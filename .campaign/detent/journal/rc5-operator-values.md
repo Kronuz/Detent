@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (round 2 follow-up: carry_default and behavior probes at 325e842e)
+State: ready for review
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,14 +31,28 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   The missing read is round 1's TMP-family getenv loop, which D6 reverted (config.cc's six getenv
   equal main's). Every own read has a census row; added rows for reject_removed_options
   (DETENT_AUTHORITY_WORKERS) and the geteuid ownership refusals.
+- Round 2 follow-up (lead, after the b9dde87c jobs): carry_default's FAILs are c3's, the control,
+  working: 250 is the head's default (src/detent_relay/configuration.cc:100, golden
+  release-1/config-effective.txt:499 `minimal/detent-relay.json: mirror.interval_ms=250`); 500 is the
+  probe's own synthetic 1.2 (its perl edit of that line). PREV's minimal file sets no interval_ms, so
+  HEAD-1.2 on it reads 500: the detector, not a carry defect. The job's exit 1 came from r2's pre-D7
+  EXPECTs: c1 (1.1 adds the key to minimal/) expected pass, and D7 refuses it
+  (tests/release/compat/config_dump.py:442): `FAIL config-effective: carry: corpus file
+  minimal/detent-relay.json gained key mirror.interval_ms; minimal/ keeps PREV's keys`; c2 (1.2 after
+  that refused 1.1) passed only on a 1.1 that cannot land. The quest's copy
+  (.scratch/detent/rc5-operator-values/carry_default.sh) expects c1's refusal, drops the impossible c2
+  for 1.2 on PREV's own corpus, adds a pass control c0, and each case must show its named line.
+- behavior.sh: part B builds main's tree (`--ref MAIN=`) in its own build directory and compares main's
+  dumper and detent-agent with the head's (UID leaf normalized); value lines asserted (TMPDIR, TMP,
+  TEMP, TEMPDIR chosen, XDG_RUNTIME_DIR, --status naming the XDG config file). Part A was vacuous at
+  b9dde87c (0 of 48 accepted: no RELEASE_DUMP_ROOT); now it sets it and a config-free HOME and requires
+  >= 20 accepted and >= 3 log levels. Parts C-E (print-only, no verdict) dropped: the census covers them.
+- test_reader_capacity links detent_cli_host and includes host.hh (46dd1f41). Main merged (325e842e).
 
 ## Next
 
-1. Submitted at b9dde87c (ids in Evidence); pushed.
-2. When they end: read each log whole; a surviving mutant or a failed probe is a finding.
-3. Next round's doc edit (not made now: it would move the head past the round's jobs): in the fix
-   table, D7's proof cell cites carry_default.sh 261221-215201-bffdab as below; D6's cites the diff
-   check below, not behavior.sh (its part B cannot build main's config.cc against the Host seam).
+1. Jobs at 6f66d588 (ids in Evidence); when they end, read each log whole.
+2. Then the lead's design re-review.
 
 Mutants (`bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch TEST`):
 - test_release_config_effective: config_key_renamed, ignored_application_keys, flag_dropped,
@@ -98,6 +112,12 @@ open. The mechanism is docs/mechanisms/operator-input-freeze.md.>
 - Mutant patches come from `.scratch/detent/rc5-operator-values/mkmutants.py` on a clean tree.
 
 ## Rulings I made
+
+- Follow-up: test_reader_capacity's link is a shape change (one way to get Host::live), not a behavior
+  fix: the suite building and running it is its test; no new check (the structural lint is deleted).
+- Follow-up: the r2 probes the evidence cites run from the quest's copies in
+  .scratch/detent/rc5-operator-values/ (build.sh, carry_default.sh, behavior.sh); account_probe.sh is the
+  reviewer's, unchanged.
 
 - Round 2: the dumper refuses to run without RELEASE_DUMP_ROOT (a root `/` would read the host's
   system files); test_release_dumper_hermetic runs each role without it (mutant dump_root_default).
