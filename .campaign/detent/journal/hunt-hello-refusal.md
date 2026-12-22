@@ -1,6 +1,6 @@
 # hunt-hello-refusal: journal
 
-State: ready for review at consensus:210b9d4
+State: ready for review at consensus:bc89f1a
 Quest: .campaign/detent/quests/hunt-hello-refusal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,9 +17,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Fix row 1 at consensus:7ff94c1 (judge_hello_magic in Peers' session and Connection::read_hello; no byte change). Row 2 not fixed: the acceptor would have to reply a refusing DTHL0003 (refused flag, its own wire range) before closing so the dialer's check_node_hello names WireVersionRefused; that is a new reply on the wire, so to the lead (Blocked on).
 - Lead: suite 261222-150641-acd752 failed to build at 14d4682 (links.h:350 co_await inside a catch handler). Fixed at consensus:210b9d4: the refusal is held as an exception_ptr, the reply written after the handler, then rethrown; a failed reply leaves the refusal as the error. Fails-without 261222-150627-c3dfc9 (exit 8, hello_version: the wire 2-2 end named 0 refusals with the reply reverted) still holds.
 
+- Fix round (review CHANGES at 210b9d4): F1 test added at bc89f1a (connection_test short_later_major; hello_test version holds a 100-byte DTHL0004 hello open on a Links acceptor with a 30 s handshake and expects version_refused == 1); F6 hello.md; F7 host 1's count printed on its own. F5's difference check skipped (the fixture resends and redials, so a stop-time difference is timing-dependent). F8 left to the lead. Scripts: Detent/.scratch/detent/hunt-hello-refusal-fixes/f1-f3.sh.
+
 ## Next
 
-1. A3 suite job (campaign verify --for A3); then the (row 1) and the suite after the lead rules on row 2.
+1. Round jobs (A2 F1/F2/F3 fails-without, A3 suite) at bc89f1a; then review. Earlier: A3 suite job (campaign verify --for A3); then the (row 1) and the suite after the lead rules on row 2.
 
 ## Blocked on
 
