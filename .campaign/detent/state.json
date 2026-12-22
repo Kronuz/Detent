@@ -24159,11 +24159,40 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-founding",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T04:25:44",
+          "ci_skipped": "branch CI green on 9 of 10 jobs at consensus:e2f9550 (run 51016256568: macos-x86_64, linux-arm64-gcc, tsan, asan-ubsan, freebsd); macos-arm64 was never given a GitHub-hosted runner twice (capacity), no code ran there; it reruns on consensus main after landing",
+          "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "criteria": {
+            "A1": "261222-025441-3e0dde; fails without: 261222-005059-4b56d8, 261222-005104-bf7d2a, 261222-025443-748768, 261222-025446-b77d28, 261222-025449-fbbc4f",
+            "A2": "261222-025451-419bbf, 261222-025705-6cfce6",
+            "A3": "[artifact] `docs/mechanisms/founding.md` (consensus:e2f9550): the API table, the Names table, and its callers (Xapiand C2, Detent C3b, Issuer)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-025451-419bbf",
+              "level": "light",
+              "seconds": 1627.0,
+              "state": "done",
+              "what": "consensus-founding check suite at e2f9550f4210"
+            }
+          ],
+          "final": true,
+          "from": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "reason": "",
+          "tested": "e2f9550f42102bf3dcbf232775f876e4c102ebf1"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -24171,10 +24200,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T04:00:41",
-      "worktree": "../consensus-wt/detent/consensus-founding"
+      "updated": "2026-12-22T04:25:51",
+      "worktree": ""
     },
     "consensus-full-window-stall": {
       "accepted": {
