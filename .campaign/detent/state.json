@@ -24044,7 +24044,58 @@
       "worktree": ""
     },
     "consensus-founding": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-22T04:00:41",
+          "base": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "blobs": {
+            "CHANGELOG.md": "100644:61259ad9488b87c3349017d95ff9775830294d3c",
+            "CMakeLists.txt": "100644:f5a9f01ae75104d08d059719b4f4a0cba49781cf",
+            "docs/mechanisms/admission.md": "100644:3689b1edb1dc9d7c845fbdd6b19b853d390b5d41",
+            "docs/mechanisms/founding.md": "100644:9fe31d62e98aa6601ee0fc5579f3cb70801ec0fe",
+            "include/consensus/transport/admission_join.h": "100644:d4cd9fe76628151b7f631881db6451499ba63610",
+            "include/consensus/transport/founding.h": "100644:0a70904daf3ca74f247c4fcbb170958fdab2a4af",
+            "test/transport/admission_mutants.py": "100755:e8dfb8c20e50661d26474f51327a906590829e4b",
+            "test/transport/founding_test.cc": "100644:23d5d719d8abdf124815b3999cd07524606baad1"
+          },
+          "by": "review",
+          "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "criteria": "2ad0ea4f8ae77ecf",
+          "diffs": {
+            "CHANGELOG.md": "d55a296a6ef3d56d",
+            "CMakeLists.txt": "d8ec005670138ab1",
+            "docs/mechanisms/admission.md": "0e1aa2c9dc550168",
+            "docs/mechanisms/founding.md": "1e6fdafcf9f9e805",
+            "include/consensus/transport/admission_join.h": "098ff1747e126b47",
+            "include/consensus/transport/founding.h": "0b4c25c8acb58035",
+            "test/transport/admission_mutants.py": "31cdcd70b4946390",
+            "test/transport/founding_test.cc": "370a265cf9fc931e"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 --target consensus_transport_founding_test && .scratch/build/consensus_transport_founding_test'",
+                  "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261222-025441-3e0dde",
+                  "level": "light",
+                  "seconds": 10.3,
+                  "state": "done",
+                  "what": "sh -c 'set -o pipefail; cmake -S . -B .scratch/build -G Ninj at e2f9550f4210"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "717b6d4fd03a9a9f54e475c2b5c06cb674e59562",
+          "reviewed": "7f580f5565b5942c28953aa0638616ebe46db1c8",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "514f00863ab129199a3602b463dd546a39d7e7bb",
       "branch": "quest/detent/consensus-founding",
@@ -24107,7 +24158,7 @@
       "risk": "high",
       "status": "review",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T02:44:21",
+      "updated": "2026-12-22T04:00:41",
       "worktree": "../consensus-wt/detent/consensus-founding"
     },
     "consensus-full-window-stall": {
