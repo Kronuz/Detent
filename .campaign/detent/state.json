@@ -36960,9 +36960,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T14:42:34",
+      "updated": "2026-12-22T15:07:12",
       "worktree": "../consensus-wt/detent/hunt-hello-refusal"
     },
     "hunt-https-broken-pipe": {
