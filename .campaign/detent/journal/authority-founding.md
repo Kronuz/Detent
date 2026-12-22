@@ -9,8 +9,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
+- Round 1 code at 423ea0aa: founding.{hh,cc}, main.cc, config.cc's candidate, consensus pin
+  7c51134, test_founding.py (142 PASS locally, macOS), test_founding_container.sh, rpm.yml's
+  founding job, 7 mutants (tests/detent_authority/test_founding_mutant_*.patch). Local runs only
+  under `quiet light`; no job submitted yet: test_state_door fails 3 rows that founding changes
+  (Blocked on 2), so the suite cannot pass until the file set grows.
 - N1 (the lead's note): every verifier a founded leaf meets, below; the lifetime question is under
-  "Blocked on". The leaf's lifetime is one constant in founding.cc (`kLeafLifetime`).
+  "Blocked on". The leaf's lifetime is one constant, `kLeafLifetime` in founding.hh.
 
 ### Verifiers a founded leaf meets (N1)
 
@@ -37,11 +42,14 @@ TLS server leaf over 825 days.
 
 ## Next
 
-1. Pin consensus to 7c51134 (consensus main: founding 7f580f5, e2f9550, 7c51134 over 514f008).
-2. config.cc: the `S/founded/detent-authority.json` candidate (not for root; through the door).
-3. founding.{hh,cc}: D1's table, steps 1-8; main.cc: founding in `run`, re-parse, the warning.
-4. Tests: test_founding (C++ and Python), mutants, the container script, rpm.yml's founding job.
-5. A3: census and goldens, once the file set holds their files.
+1. When the file set grows (Blocked on 2): test_state_door.cc's 3 rows (absent, own, acl deny:
+   start now "parsed": founding takes them), test_state_door_container.sh's last row ("bob's
+   start beside his S" now founds), the root_line mutant regenerated (parse's block moved), the
+   config.hh shared name, docs/mechanisms/authority-founding.md, operator-input-freeze.md's rows.
+2. Then State "ready for review" and the jobs: `campaign verify authority-founding --for A2`;
+   A1 plain `tests/ctest_mutant.sh - test_founding` and one `--fails-without` per mutant; A3 the
+   census against a fresh main baseline and the release goldens; push for CI (A1's container
+   half, A4).
 
 ## Blocked on
 
@@ -58,11 +66,16 @@ TLS server leaf over 825 days.
    Recommendation: 1, as D7 rules: no Detent client is Apple's, the quick start uses none, and a
    leaf that outlives its renewal machinery would make every founded host stop at a year. Coded
    as `kLeafLifetime` in founding.cc meanwhile at D7's value; the ruling is a one-line change.
-2. The lead: the file set (msg to the lead, below). Needed: `src/detent_cli/config.hh` (one
-   shared name for `founded`, so config.cc's candidate and founding.cc name it once);
-   `docs/mechanisms/authority-founding.md` (new, the how-it-works note); A3's
-   `docs/mechanisms/operator-input-freeze.md` and `tests/release/**` (state-door needed the same).
-   Code inside the set goes on meanwhile.
+2. The lead: the file set (msg-1475, and the second message). Needed:
+   1. `tests/detent_cli/test_state_door.cc`, `tests/detent_cli/test_state_door_container.sh`,
+      `tests/detent_cli/test_state_door_mutant_root_line.patch`: founding turns three of
+      test_state_door's start rows (S absent, S own, S own with a deny-only ACL) from release 1's
+      64 into a start that founds (parse answers "parsed"), and the container's "bob's start
+      beside his S" now founds; the root_line mutant's context moved. Without them A2 fails.
+   2. `src/detent_cli/config.hh`: one shared name for `founded` (config.cc and founding.hh each
+      spell it today, ruling 3).
+   3. `docs/mechanisms/authority-founding.md` (new): the how-it-works note.
+   4. A3: `docs/mechanisms/operator-input-freeze.md` and `tests/release/**`, as state-door had.
 
 ## Evidence
 
@@ -79,4 +92,24 @@ TLS server leaf over 825 days.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. parse keeps the no-file start's refusals that release 1 and the door have (root R1, an S that
+   cannot be located or searched, a foreign S); founding (in run) takes only the rows where it may
+   found, an own S or none (ENOENT). One place per row; state-door's tests keep meaning. Founding
+   reads S again itself (a race since parse is refused as there), and its provisioning call
+   refuses root regardless (the door's R1).
+2. Founding's lock is completion's directory owner lock on S/.founding's PosixIO; the PosixIOs are
+   opened by path and tied to the door's descriptor by inode (`io_at`), so a name swapped after
+   the check fails the founding instead of redirecting it.
+3. Until config.hh joins the set, config.cc spells `founded` and `detent-authority.json` itself
+   beside founding.hh's kFounded and kMain.
+4. Founding sets umask 077 from the provisioning call on and sets S/.founding's mode to 0700 when
+   it reuses a leftover, so every founded mode is 0700 or 0600 whatever the caller's umask.
+5. The founded line is `founded authority <hex> in <S>/founded`: stderr before the fork with
+   --daemonize, and a log warning, as the fitted-clients warning is.
+6. The expiry warning names the certificate path and whole days, `left / 86400`.
+7. A start that runs from S/founded's main file (parse found it) syncs S first (`settle`).
+8. The test twin gains DETENT_AUTHORITY_STOP_SIGNAL=KILL and DETENT_AUTHORITY_HOLD_AT/_FILE; its
+   phases: parsed, founding-stores, founding-read, founding-staging, founding-locked,
+   founding-emptied, founding-tls, founding-identity, founding-configuration, founding-renamed,
+   founding-synced.
+9. The release job in rpm.yml waits for the founding job, as for state-door's.
