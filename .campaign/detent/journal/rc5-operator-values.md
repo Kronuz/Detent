@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261221-230654-425b34 261221-230657-c692ae 261221-230700-06544a 261221-230704-1daa13 261221-230527-cb5ab3
+State: ready for review (round 2 follow-up; jobs at 87cffd62 passed)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -51,8 +51,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs at 6f66d588 (ids in Evidence); when they end, read each log whole.
-2. Then the lead's design re-review.
+1. The lead's design re-review (D3-D7, the launch environment).
 
 Mutants (`bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch TEST`):
 - test_release_config_effective: config_key_renamed, ignored_application_keys, flag_dropped,
@@ -77,9 +76,17 @@ fails-without result that still holds.
 
 | Criterion | Evidence |
 |---|---|
-| A4 | (pending, at b9dde87c) suite 261221-215150-01baec; goldens `tests/release/fixtures/release-1/config-effective.txt` (1110 lines; publisher_uid 60123/60124/60125, launch lines under @ROOT@, PATH=/usr/bin:/bin), `cli/*.exits`, `operator/detent-get.txt`; account_probe.sh 261221-215159-8ce066 (the golden with and without the publisher account), carry_default.sh 261221-215201-bffdab, after r2 build.sh 261221-215158-d9025a; behavior.sh 261221-215203-c78459 (examined) |
-| A8 | (pending, at b9dde87c) `--fails-without`, mutant.sh PATCH test_release_config_effective: config_key_renamed 261221-215218-b0ce5f, ignored_application_keys 215221-6b0a5f, flag_dropped 215225-dc92f2, ignored_authority_flag 215229-00b136, ignored_system 215233-e5f997, ignored_mapping_bytes 215237-f1e618, env_dropped 215242-e28738, ignored_reader_env 215246-0828d9, ignored_runtime_dir 215249-569c38; loader_key_shared_name 215253-40c28b, logging_flag_added 215256-42be17, verbose_not_repeated 215300-35fe82, location_variable_added 215304-54cef0, logger_variable_unlisted 215307-d35c39, excluded_flag_dropped 215310-9ecfa5, quiet_refused 215312-611dea, get_validation_refused 215315-5b3a28, system_dir 215318-262668, system_publisher 215320-de4c60, authority_system_location 215323-33cf23, relay_system_location 215325-30a986, get_launch_no_path 215328-7d0516, launch_drops_generation_dir 215331-f484e2, launch_sibling_ignored 215334-e32dcd, start_scrubs_environment 215336-535a0e, launch_reader_validation_dropped 215339-484f33, corpus_uid_host 215342-cf73ef; test_release_config_selftest: carry_disabled 215345-8bb04b, minimal_key_added 215348-23cd4c; test_release_dumper_hermetic: dump_root_default 215351-929ed7 |
+| A4 | 261221-230654-425b34, 261221-230527-cb5ab3 (passed at fb5e9e9972c4; ignores docs-only docs/mechanisms/operator-input-freeze.md), 261221-230700-06544a, 261221-230704-1daa13 |
+| A8 | 261221-230654-425b34; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215328-7d0516, 261221-215331-f484e2, 261221-215334-e32dcd, 261221-215336-535a0e, 261221-215339-484f33, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7 |
 
+Examined at 87cffd62 (code 325e842e plus docs): suite 261221-230654-425b34 passed (258/258, tagged A4,A8);
+account_probe 261221-230700-06544a passed (no-account, account-exists); carry_default
+261221-230704-1daa13 passed: c0 pass control shows `PASS ... 621 effective values and 350 operator inputs
+..., 0 new`, c1 shows D7's refusal line, c2 and c3 show `minimal/detent-relay.json: mirror.interval_ms: 250
+became 500`; behavior 261221-230527-cb5ab3 passed: A identical (48 vectors, 24 accepted, 3 log levels), B
+identical (25 environments, 19 runtime directories), values shown. Probes before it: carry
+261221-225241-1c814e passed; behavior 261221-225243-f92e0c failed (A vacuous: my malformed user config
+under HOME; fixed with a config-free HOME). Build 261221-230657-c692ae.
 Examined at b9dde87c: account_probe.sh 261221-215159-8ce066 passed (no-account and account-exists:
 621 effective values, 350 inputs, 0 new). carry_default.sh 261221-215201-bffdab exit 1, as D7
 designs: c1 (1.1 writes mirror.interval_ms 250 into minimal/) is refused, "minimal/detent-relay.json
