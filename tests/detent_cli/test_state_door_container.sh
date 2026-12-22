@@ -177,5 +177,15 @@ probe "bob's provisioning, S absent" "own" "/home/alice" -- bob HOME=/home/bob X
 [ "$(stat -c '%u %a %F' "$s")" = "$bob 700 directory" ] && pass "provisioning created S 0700, bob's" ||
 	fail "provisioning made S $(stat -c '%u %a %F' "$s")"
 probe "bob's read of his S" "own" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
-expect "bob's start beside his S" 64 "$none" "/srv/states" -- bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority"
+# A start beside his own S founds there (authority-founding); detached, then stopped.
+runuser -u bob -- mkdir -m 0700 /home/bob/run
+got=$(as bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$authority" --runtime-dir /home/bob/run --daemonize 2>&1 >/dev/null)
+rc=$?
+if [ "$rc" = 0 ] && grep -Eq "founded authority [0-9a-f]{32} in $s/founded\$" <<<"$got" &&
+	[ "$(stat -c '%u %a' "$s/founded/detent-authority.json")" = "$bob 600" ]; then
+	pass "bob's start beside his S founds there"
+else
+	fail "bob's start beside his S: exit $rc, stderr \"$got\""
+fi
+pid=$(cat /home/bob/run/detent-authority-8317.pid 2>/dev/null) && kill "$pid"
 exit $status

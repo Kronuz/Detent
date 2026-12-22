@@ -12,8 +12,8 @@
 
 namespace detent::authority::founding {
 
-// The names founding owns in S, and the main file the lookup's last candidate reads.
-inline constexpr char kFounded[] = "founded", kStaging[] = ".founding", kMain[] = "detent-authority.json";
+// Founding's staging name in S; the names it publishes there are config.hh's kFounded and kFoundedMain.
+inline constexpr char kStaging[] = ".founding";
 
 // The founded CA's lifetime, and the leaf's (D7). A leaf as long as its CA ends at the CA's notAfter.
 inline constexpr std::chrono::seconds kCaLifetime = std::chrono::hours(24 * 3652);

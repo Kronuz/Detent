@@ -145,10 +145,10 @@ int main(int argc, char** argv) {
 	};
 	const std::string refusal = "state directory ";
 
-	{ // Absent S: a read is absent, a start gets release 1's refusal, provisioning creates S 0700.
+	{ // Absent S: a read is absent, parse leaves a start to founding (C3b), provisioning creates S 0700.
 		const auto s = state_home("absent");
 		same(standing(detent_cli::read_state_dir(me)), "absent", "absent: read");
-		same(start(me), "usage: " + kNone, "absent: start");
+		same(start(me), "parsed", "absent: start, which founding takes");
 		same(entries(s), "<absent>", "absent: the start created nothing");
 		same(provision(me), "own", "absent: provisioning");
 		struct stat status{};
@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
 				  status.st_uid == uid,
 			"absent: provisioning created S a 0700 directory of the caller's");
 		same(standing(detent_cli::read_state_dir(me)), "own", "absent: read after provisioning");
-		same(start(me), "usage: " + kNone, "own: start");
+		same(start(me), "parsed", "own: start, which founding takes");
 		same(provision(me), "own", "own: provisioning again");
 		same(entries(s), "", "own: nothing created inside S");
 	}
@@ -335,7 +335,7 @@ int main(int argc, char** argv) {
 			check(shell("/bin/chmod +a 'everyone deny delete,add_file' '" + s.string() + "'"), "acl deny: chmod +a");
 			same(standing(detent_cli::read_state_dir(me)), "own", "acl deny: read");
 			same(provision(me), "own", "acl deny: provisioning");
-			same(start(me), "usage: " + kNone, "acl deny: start");
+			same(start(me), "parsed", "acl deny: start, which founding takes");
 		}
 		{ // The owner's own allow entry is beyond the mode too, as for the store's directories.
 			const auto s = state_home("acl-owner");

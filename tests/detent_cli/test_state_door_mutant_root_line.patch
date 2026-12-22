@@ -1,10 +1,10 @@
 --- a/src/detent_authority/main.cc
 +++ b/src/detent_authority/main.cc
-@@ -137,7 +137,6 @@
- 		const std::string none = "no configuration file: pass --config FILE or create detent-authority.json";
- 		// Where a start would found: root first, before any read in S (R1), then an S that opens and is not
- 		// the caller's own (R2); docs/mechanisms/state-door.md.
--		if (host.uid == 0) throw usage_error(none + "\ndetent-authority: " + detent_cli::kRootRemedy);
- 		if (const auto state = detent_cli::read_state_dir(host, settings.system); state.foreign())
- 			throw detent_cli::config_error(state.refusal());
- 		throw usage_error(none);
+@@ -141,7 +141,6 @@
+ 		// Where a start would found (D1): root first, before any read in S (R1); then an S that cannot be
+ 		// located or searched (release 1's refusal) or that opens and is not the caller's own (R2,
+ 		// docs/mechanisms/state-door.md). Founding, in run, takes the rest: an own S, or none at all.
+-		if (host.uid == 0) throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
+ 		const auto state = detent_cli::read_state_dir(host, settings.system);
+ 		if (state.foreign()) throw detent_cli::config_error(state.refusal());
+ 		struct stat entry{};

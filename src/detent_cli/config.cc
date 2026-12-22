@@ -194,9 +194,8 @@ std::filesystem::path default_agent_state_dir(const Host& host, bool system) {
 namespace {
 
 // The authority's last candidate (design D1): S/founded/detent-authority.json, which founding
-// publishes (src/detent_authority/founding.hh names the same). Read only through the door, never as
-// root (R1); present as a regular file in a directory S/founded, neither a link.
-constexpr char kFounded[] = "founded", kFoundedMain[] = "detent-authority.json";
+// publishes. Read only through the door, never as root (R1); present as a regular file in a
+// directory S/founded, neither a link.
 std::filesystem::path founded_main(const Host& host, bool system) {
 	if (host.uid == 0) return {};
 	const auto state = read_state_dir(host, system);

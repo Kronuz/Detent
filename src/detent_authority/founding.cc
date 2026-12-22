@@ -25,6 +25,9 @@
 #include <vector>
 
 namespace detent::authority::founding {
+
+using detent_cli::kFounded;
+using detent_cli::kFoundedMain;
 namespace {
 using detent_cli::config_error;
 namespace transport = kronuz::consensus::transport;
@@ -168,7 +171,8 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
 	const Descriptor directory(open_directory_at(state, kFounded));
 	if (directory.get() < 0) return unfit(founded, std::strerror(errno));
 	const auto names = entries(directory.get());
-	if (!names.empty()) return unfit(founded / names.front(), std::string("an entry with no ") + kMain + " beside it");
+	if (!names.empty())
+		return unfit(founded / names.front(), std::string("an entry with no ") + kFoundedMain + " beside it");
 	return {Row::Kind::found, {}, {}};
 }
 
@@ -308,7 +312,8 @@ std::string stage(PosixIO& staging, const std::filesystem::path& path, const std
 	const auto files = configuration(transport::identity_hex(cluster), transport::identity_hex(group),
 		transport::identity_hex(epoch), store);
 	const transport::IdentityFile configuration[] = {{"authority-secrets.json", files.secrets, true},
-		{"managed.json", files.managed, true}, {"producer.json", files.producer, true}, {kMain, files.main, true}};
+		{"managed.json", files.managed, true}, {"producer.json", files.producer, true},
+		{kFoundedMain, files.main, true}};
 	transport::publish(staging, configuration);
 	at(hook, "founding-configuration");
 	return transport::identity_hex(cluster);
@@ -330,7 +335,7 @@ class Umask {
 
 void settle(const detent_cli::Host& host, bool system, const std::filesystem::path& main) {
 	const auto path = detent_cli::locate_state_dir(host, system);
-	if (path.empty() || main != std::filesystem::absolute(path / kFounded / kMain)) return;
+	if (path.empty() || main != std::filesystem::absolute(path / kFounded / kFoundedMain)) return;
 	if (const auto state = detent_cli::read_state_dir(host, system); state.own()) sync_directory(state.descriptor(), path);
 }
 
@@ -413,7 +418,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
 		at(hook, "founding-renamed");
 		sync_directory(directory, path);
 		at(hook, "founding-synced");
-		return {Start::Answer::run, path / kFounded / kMain, std::move(cluster)};
+		return {Start::Answer::run, path / kFounded / kFoundedMain, std::move(cluster)};
 	} catch (const config_error&) {
 		throw;
 	} catch (const std::exception& error) {
