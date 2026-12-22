@@ -36631,14 +36631,14 @@
       "hunt": "macos-x86_64 `test_authority_transport_https`",
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
       "status": "planned",
       "title": "macos-x86_64 test_authority_transport_https aborts on an uncaught write: Broken pipe",
-      "updated": "2026-12-22T00:41:30"
+      "updated": "2026-12-22T00:41:51"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
