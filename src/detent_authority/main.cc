@@ -22,6 +22,8 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <cerrno>
+#include <sys/stat.h>
 #include <utility>
 #include <vector>
 
@@ -135,6 +137,17 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 	if (auto v = value("--shutdown-timeout-ms")) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
 	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
+	if (!settings.status && settings.configuration.empty()) {
+		// Where a start would found (D1): root first, before any read in S (R1); then an S that cannot be
+		// located or searched (release 1's refusal) or that opens and is not the caller's own (R2,
+		// docs/mechanisms/state-door.md). Founding, in run, takes the rest: an own S, or none at all.
+		if (host.uid == 0) throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
+		const auto state = detent_cli::read_state_dir(host, settings.system);
+		if (state.foreign()) throw detent_cli::config_error(state.refusal());
+		struct stat entry{};
+		if (!state.own() && (state.path().empty() || ::lstat(state.path().c_str(), &entry) == 0 || errno != ENOENT))
+			throw usage_error(kNoConfiguration);
+	}
 	auto runtime = value("--runtime-dir");
 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
 	settings.upstream_ca = value("--upstream-ca");
@@ -350,8 +363,6 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
 		const auto start = founding::start(host, settings.system,
 			[&] { return detent::authority::process::parse(host, args).configuration; },
 			[](const char* phase) { stop_at(phase); });
-		if (start.answer == founding::Start::Answer::root)
-			throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
 		if (start.answer == founding::Start::Answer::no_configuration) throw usage_error(kNoConfiguration);
 		settings = detent::authority::process::parse(host, args);
 		if (settings.configuration.empty()) throw usage_error(kNoConfiguration);

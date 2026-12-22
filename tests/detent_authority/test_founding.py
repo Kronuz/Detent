@@ -470,6 +470,28 @@ def check_read_order() -> None:
             case.close()
 
 
+def check_planted() -> None:
+    """R2 on the provisioning call's descriptor: an S made group- and other-writable while a start is
+    held between the table read and the door's provisioning call is refused naming S, nothing written.
+    The container half plants another login user's S (test_founding_container.sh)."""
+    case = Case("planted")
+    try:
+        if APPLE:
+            case.config.mkdir(parents=True, mode=0o700)
+        late, hold = held(case, "founding-read", "planted")
+        check("planted S: the start held before provisioning", wait_for(Path(f"{hold}.reached")))
+        case.state.mkdir(parents=True)
+        case.state.chmod(0o777)
+        before = snapshot(case.state)
+        hold.touch()
+        _, err = late.communicate(timeout=120)
+        check("planted S: exits EX_CONFIG naming S and the reason",
+              late.returncode == EX_CONFIG and str(case.state) in err and "other-writable" in err, (late.returncode, err))
+        check("planted S: S entry for entry as before", snapshot(case.state) == before)
+    finally:
+        case.close()
+
+
 def check_copy_in_c_wins() -> None:
     """A main file copied into C with absolute names wins over S/founded's."""
     case = Case("copy-in-c")
@@ -563,6 +585,7 @@ CHECKS: dict[str, Callable[[], None]] = {
     "configuration": check_configuration_untouched,
     "refusals": check_refusals,
     "read-order": check_read_order,
+    "planted": check_planted,
     "copy-in-c": check_copy_in_c_wins,
     "expiry": check_expiry_warning,
     "rename": check_rename_semantics,

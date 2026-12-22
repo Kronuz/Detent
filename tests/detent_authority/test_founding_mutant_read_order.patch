@@ -1,0 +1,23 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index de271f90..885dcf89 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -139,6 +139,8 @@ bool absent_or_empty(int state, const char* name) {
+ // lookup's main file, then S/founded by lstat and its entries. `state` is -1 for an absent S.
+ Row read_table(int state, const std::filesystem::path& path, const std::function<std::filesystem::path()>& lookup,
+ 	Hook hook) {
++	auto main = lookup();
++	at(hook, "founding-stores");
+ 	const char* lost = nullptr;
+ 	if (state >= 0)
+ 		for (const char* name : kStores)
+@@ -146,8 +148,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
+ 				lost = name;
+ 				break;
+ 			}
+-	at(hook, "founding-stores");
+-	if (auto main = lookup(); !main.empty()) return {Row::Kind::run, std::move(main), {}};
++	if (!main.empty()) return {Row::Kind::run, std::move(main), {}};
+ 	if (lost)
+ 		return {Row::Kind::refuse, {},
+ 			(path / lost).string() + " holds an authority's state, and no configuration names it: restore the "

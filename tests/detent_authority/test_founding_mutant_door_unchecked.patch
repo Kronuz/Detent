@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index de271f90..4f95de83 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -355,7 +355,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 	at(hook, "founding-read");
+ 
+ 	// Step 2: the door's provisioning call; R2 holds on the descriptor every later step names S by.
+-	const auto provisioned = detent_cli::provision_state_dir(host, system);
++	const auto provisioned = detent::local::provision_directory(path, 0700);
+ 	const int directory = provisioned.descriptor();
+ 	const Umask umask;
+ 	const auto staging = path / kStaging;

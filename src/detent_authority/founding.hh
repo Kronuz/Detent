@@ -21,7 +21,7 @@ inline constexpr std::chrono::seconds kLeafLifetime = kCaLifetime;
 
 // What a start with no main file does (D1's rows).
 struct Start {
-	enum class Answer { run, no_configuration, root };
+	enum class Answer { run, no_configuration };
 	Answer answer = Answer::run;
 	std::filesystem::path main;  // run: the main file to run from
 	std::string founded;         // the cluster's hex when this start founded, else empty
@@ -30,11 +30,12 @@ struct Start {
 // A test seam called at each named step; the stop-hooked twin stops or holds there.
 using Hook = void (*)(const char* phase);
 
-// D1's rows and the founding lifecycle for a start whose parse found no main file, in user mode or
-// under --system. `lookup` is the configuration lookup (process::parse's), made again here: an empty
-// path when it finds no main file. Answers root (R1) and no_configuration (S cannot be located or
-// searched) for release 1's refusal; throws detent_cli::config_error naming the entry for every
-// other refusal and for a failed founding, which leaves no S/.founding.
+// D1's rows past R1 and the founding lifecycle for a start whose parse found no main file and refused
+// neither root nor S, in user mode or under --system. `lookup` is the configuration lookup
+// (process::parse's), made again here: an empty path when it finds no main file. Answers
+// no_configuration when S can no longer be located or searched (release 1's refusal); throws
+// detent_cli::config_error naming the entry for every other refusal and for a failed founding, which
+// leaves no S/.founding. Founding never runs as root: the door's provisioning call refuses it.
 Start start(const detent_cli::Host& host, bool system, const std::function<std::filesystem::path()>& lookup,
 	Hook hook = nullptr);
 

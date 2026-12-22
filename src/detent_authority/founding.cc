@@ -335,16 +335,16 @@ void settle(const detent_cli::Host& host, bool system, const std::filesystem::pa
 }
 
 Start start(const detent_cli::Host& host, bool system, const std::function<std::filesystem::path()>& lookup, Hook hook) {
-	// Step 1, with no lock and before any write: R1, S through the door, then the table.
-	if (host.uid == 0) return {Start::Answer::root, {}, {}};
+	// Step 1, with no lock and before any write: S through the door again (process::parse refused
+	// root, R1), then the table.
 	const auto state = detent_cli::read_state_dir(host, system);
 	const auto& path = state.path();
-	if (path.empty()) return {Start::Answer::no_configuration, {}, {}};
 	if (state.foreign()) throw config_error(state.refusal());
 	if (!state.own()) {
 		// Absent for a read: founding creates S only where nothing is (an S it cannot search is not absent).
 		struct stat status{};
-		if (::lstat(path.c_str(), &status) == 0 || errno != ENOENT) return {Start::Answer::no_configuration, {}, {}};
+		if (path.empty() || ::lstat(path.c_str(), &status) == 0 || errno != ENOENT)
+			return {Start::Answer::no_configuration, {}, {}};
 	}
 	auto row = read_table(state.descriptor(), path, lookup, hook);
 	if (row.kind == Row::Kind::refuse) throw config_error(row.refusal);
