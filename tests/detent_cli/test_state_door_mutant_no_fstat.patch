@@ -1,8 +1,8 @@
 --- a/src/detent_cli/config.cc
 +++ b/src/detent_cli/config.cc
-@@ -96,6 +96,7 @@
- // R2 on a directory's descriptor (opened O_DIRECTORY): the caller its owner, no group or other
- // write. Empty when it holds.
+@@ -97,6 +97,7 @@
+ // write in it, by mode or by access control list, as the store's directories are checked
+ // (`acceptable_acl`, deny entries allowed). Empty when it holds.
  std::string not_own(int descriptor, std::uint32_t uid) {
 +	return {};
  	struct stat status{};

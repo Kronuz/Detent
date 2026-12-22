@@ -93,8 +93,9 @@ std::filesystem::path default_state_dir(const Host& host, bool system) {
 
 namespace {
 
-// R2 on a directory's descriptor (opened O_DIRECTORY): the caller its owner, no group or other
-// write. Empty when it holds.
+// R2 on a directory's descriptor (opened O_DIRECTORY): the caller its owner, and no one else may
+// write in it, by mode or by access control list, as the store's directories are checked
+// (`acceptable_acl`, deny entries allowed). Empty when it holds.
 std::string not_own(int descriptor, std::uint32_t uid) {
 	struct stat status{};
 	if (::fstat(descriptor, &status)) return std::string("cannot inspect: ") + std::strerror(errno);
@@ -104,12 +105,15 @@ std::string not_own(int descriptor, std::uint32_t uid) {
 		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
 		return std::string("group- or other-writable (mode ") + mode + ")";
 	}
+	if (!detent::internal::acceptable_acl(descriptor, detent::internal::AclPolicy::DenialsAllowed))
+		return "an access control list grants beyond its mode";
 	return {};
 }
 
 // Why S itself did not open, from its own entry: a link or a non-directory is S's; empty when the
-// failure is the path's (absent, an ancestor, not searchable). Names a reason, decides nothing:
-// R2 is decided on a descriptor.
+// failure is the path's (absent, an ancestor, not searchable). Its answer decides only absent
+// against foreign for a name that opened nothing, so a swap after the open changes the refusal, not
+// what is used: R2's own is decided on a descriptor.
 std::string entry_reason(const std::filesystem::path& path) {
 	struct stat entry{};
 	if (::lstat(path.c_str(), &entry)) return {};

@@ -1,0 +1,11 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -105,7 +105,7 @@
+ 		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
+ 		return std::string("group- or other-writable (mode ") + mode + ")";
+ 	}
+-	if (!detent::internal::acceptable_acl(descriptor, detent::internal::AclPolicy::DenialsAllowed))
++	if (false)
+ 		return "an access control list grants beyond its mode";
+ 	return {};
+ }

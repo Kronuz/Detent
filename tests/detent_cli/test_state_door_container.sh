@@ -13,7 +13,7 @@ pass() { echo "PASS $*"; }
 fail() { echo "FAIL $*"; status=1; }
 setup() { echo "setup: $*"; exit 2; }
 
-dnf install -y findutils shadow-utils util-linux >/dev/null || setup "tools"
+dnf install -y acl findutils shadow-utils util-linux >/dev/null || setup "tools"
 dnf install -y "$rpm" >/dev/null || setup "install $rpm"
 door=/usr/local/bin/test_state_door
 install -m 0755 "$probe_binary" "$door" || setup "install test_state_door"
@@ -119,6 +119,33 @@ foreign "S a link to bob's own directory" "a symbolic link"
 [ -z "$(ls -A /home/bob/target)" ] && pass "S a link: nothing created in its target" || fail "S a link: its target holds entries"
 reset; runuser -u bob -- sh -c "echo x > $s"
 foreign "S a file of bob's" "not a directory"
+
+echo "== R2 by POSIX ACL: a named entry's rights are masked by the group bits"
+reset; runuser -u bob -- mkdir -m 0700 "$s" && runuser -u bob -- setfacl -m "u:alice:rwx" "$s"
+foreign "S bob's with alice's write entry" "group- or other-writable (mode 0770)"
+runuser -u bob -- chmod g-w "$s"
+probe "S bob's, alice's entry under a mask without write: read" "own" "/srv/states" -- \
+	bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
+runuser -u alice -- touch "$s/x" 2>/dev/null && fail "alice wrote in bob's S through a masked entry" ||
+	pass "alice cannot write in bob's S through a masked entry"
+p=/srv/states/alice-parent
+runuser -u alice -- mkdir -m 0777 "$p" && runuser -u alice -- chmod 0777 "$p" &&
+	runuser -u alice -- setfacl -d -m "u:alice:rwx,m::rwx,o::rwx" "$p" || setup "alice's parent with a default entry"
+probe "bob's provisioning below alice's default entry" "own" "/home/alice" -- \
+	bob HOME=/home/bob XDG_STATE_HOME="$p" "$door" probe provision
+[ "$(stat -c '%u %a' "$p/detent")" = "$bob 700" ] && pass "the S below alice's default entry is bob's, its mask empty" ||
+	fail "the S below alice's default entry: $(stat -c '%u %a' "$p/detent"); $(getfacl -p "$p/detent" 2>&1 | tr '\n' ' ')"
+runuser -u alice -- touch "$p/detent/x" 2>/dev/null && fail "alice wrote in bob's S through an inherited entry" ||
+	pass "alice cannot write in bob's S through an inherited entry"
+rm -rf "$p"
+
+echo "== Provisioning's modes under a umask that clears the owner's bits"
+q=/srv/states/umask
+got=$(runuser -u bob -- sh -c "umask 0777; exec env -i PATH=/usr/bin:/bin HOME=/home/bob XDG_STATE_HOME=$q/b $door probe provision" 2>&1)
+modes=$(stat -c '%a' "$q" "$q/b" "$q/b/detent" 2>&1 | tr '\n' ' ')
+[ "$got" = own ] && [ "$modes" = "700 700 700 " ] && pass "bob's provisioning under umask 0777: each new component private" ||
+	fail "bob's provisioning under umask 0777: \"$got\", modes $modes"
+rm -rf "$q"
 
 echo "== B10: release 1's answers where S cannot be searched or located"
 reset; runuser -u bob -- mkdir -m 0000 "$s"

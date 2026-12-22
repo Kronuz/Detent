@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <pwd.h>
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -85,6 +86,16 @@ std::string entries(const fs::path& directory) {
 void make_directory(const fs::path& path, unsigned mode) {
 	fs::create_directories(path);
 	check(::chmod(path.c_str(), mode) == 0, "chmod " + path.string());
+}
+
+// Runs a shell command (an ACL tool); true when it exits 0.
+bool shell(const std::string& command) { return std::system(command.c_str()) == 0; }
+
+// S's mode bits, or -1 when it does not stat as a directory.
+int directory_mode(const fs::path& path) {
+	struct stat status{};
+	if (::lstat(path.c_str(), &status) || !S_ISDIR(status.st_mode)) return -1;
+	return int(status.st_mode & 07777);
 }
 
 int probe(int argc, char** argv) {
@@ -263,6 +274,109 @@ int main(int argc, char** argv) {
 			"system writable: provisioning");
 		same(entries(s), "", "system: nothing created inside S");
 	}
+	for (const unsigned mask : {0022u, 0077u, 0277u, 0477u, 0777u}) { // Provisioning's modes, whatever the umask.
+		char octal[8];
+		std::snprintf(octal, sizeof octal, "%04o", mask);
+		const std::string name = std::string("umask ") + octal;
+		const auto home = state_home(std::string("umask-") + octal).parent_path() / "a" / "b";
+		::setenv("XDG_STATE_HOME", home.c_str(), 1);
+		const auto saved = ::umask(mask);
+		const auto answer = provision(me);
+		::umask(saved);
+		same(answer, "own", name + ": provisioning");
+		for (const auto& created : {home.parent_path(), home, home / "detent"}) {
+			char got[8];
+			std::snprintf(got, sizeof got, "%04o", unsigned(directory_mode(created)));
+			check(directory_mode(created) == 0700, name + ": " + created.lexically_relative(home.parent_path().parent_path()).string() +
+				" is private to the caller (mode " + (directory_mode(created) < 0 ? std::string("absent") : got) + ")");
+		}
+		same(standing(detent_cli::read_state_dir(me)), "own", name + ": read after");
+		::chmod(home.parent_path().c_str(), 0700);
+		::chmod(home.c_str(), 0700);
+	}
+#ifdef __APPLE__
+	{ // R2 by ACL, the store directories' rule: any allow entry is foreign at every site; deny entries pass.
+		const std::string writes = "list,search,add_file,add_subdirectory,delete_child";
+		const std::string everyone = "an access control list grants beyond its mode";
+		auto refused = [&](const fs::path& s, const std::string& reason, const std::string& name, bool system = false) {
+			same(standing(detent_cli::read_state_dir(me, system)), "foreign: " + reason, name + ": read");
+			same(start(me, system ? std::vector<std::string>{"--system"} : std::vector<std::string>{}),
+				"config: " + refusal + s.string() + " is not the caller's own: " + reason, name + ": start");
+			same(provision(me, system), "config: " + refusal + s.string() + " is not the caller's own: " + reason,
+				name + ": provisioning");
+		};
+		{ // A: a parent whose inheritable entry grants everyone write; the S provisioning creates inherits it.
+			const auto s = state_home("acl-inherited");
+			check(shell("/bin/chmod +a 'everyone allow " + writes + ",file_inherit,directory_inherit' '" +
+				s.parent_path().string() + "'"), "acl A: chmod +a");
+			same(provision(me), "config: " + refusal + s.string() + " is not the caller's own: " + everyone,
+				"acl A: provisioning");
+			check(directory_mode(s) == 0700, "acl A: S private by mode, yet foreign");
+			refused(s, everyone, "acl A, S created");
+			same(entries(s), "", "acl A: nothing created inside S");
+		}
+		{ // B: the caller's S private by mode, an explicit entry granting everyone write.
+			const auto s = state_home("acl-explicit");
+			make_directory(s, 0700);
+			check(shell("/bin/chmod +a 'everyone allow " + writes + "' '" + s.string() + "'"), "acl B: chmod +a");
+			refused(s, everyone, "acl B");
+			same(entries(s), "", "acl B: nothing created inside S");
+		}
+		{ // An inherit-only entry reaches what is written inside S.
+			const auto s = state_home("acl-inherit-only");
+			make_directory(s, 0700);
+			check(shell("/bin/chmod +a 'everyone allow add_file,only_inherit,file_inherit' '" + s.string() + "'"),
+				"acl inherit-only: chmod +a");
+			refused(s, everyone, "acl inherit-only");
+		}
+		{ // A deny entry (macOS puts `everyone deny delete` on home directories) leaves S the caller's own.
+			const auto s = state_home("acl-deny");
+			make_directory(s, 0700);
+			check(shell("/bin/chmod +a 'everyone deny delete,add_file' '" + s.string() + "'"), "acl deny: chmod +a");
+			same(standing(detent_cli::read_state_dir(me)), "own", "acl deny: read");
+			same(provision(me), "own", "acl deny: provisioning");
+			same(start(me), "usage: " + kNone, "acl deny: start");
+		}
+		{ // The owner's own allow entry is beyond the mode too, as for the store's directories.
+			const auto s = state_home("acl-owner");
+			make_directory(s, 0700);
+			const auto* account = ::getpwuid(uid);
+			check(account && shell("/bin/chmod +a 'user:" + std::string(account ? account->pw_name : "") + " allow " +
+				writes + "' '" + s.string() + "'"), "acl owner: chmod +a");
+			refused(s, everyone, "acl owner");
+		}
+		{ // --system: the package's S, opened, is checked the same.
+			const fs::path s = detent_cli::locate_state_dir(me, true);
+			check(::chmod(s.c_str(), 0700) == 0, "acl system: chmod");
+			check(shell("/bin/chmod +a 'everyone allow " + writes + "' '" + s.string() + "'"), "acl system: chmod +a");
+			refused(s, everyone, "acl system", true);
+			check(shell("/bin/chmod -N '" + s.string() + "'"), "acl system: chmod -N");
+			same(provision(me, true), "own", "acl system, entry removed: provisioning");
+		}
+	}
+#endif
+#ifdef __linux__
+	if (::access("/usr/bin/setfacl", X_OK) == 0) { // POSIX ACLs: a named entry's rights are masked by the group bits.
+		const std::string named = "u:" + std::to_string(uid + 1) + ":rwx";
+		{ // A named write entry raises the mask, so the group bits refuse S.
+			const auto s = state_home("acl-named");
+			make_directory(s, 0700);
+			check(shell("/usr/bin/setfacl -m " + named + " '" + s.string() + "'"), "acl named: setfacl");
+			same(standing(detent_cli::read_state_dir(me)), "foreign: group- or other-writable (mode 0770)", "acl named: read");
+			same(provision(me), "config: " + refusal + s.string() + " is not the caller's own: group- or other-writable (mode 0770)",
+				"acl named: provisioning");
+		}
+		{ // A parent's default entry: the S provisioning creates inherits it under an empty mask.
+			const auto s = state_home("acl-default");
+			check(shell("/usr/bin/setfacl -d -m " + named + ",m::rwx '" + s.parent_path().string() + "'"), "acl default: setfacl");
+			same(provision(me), "own", "acl default: provisioning");
+			check(directory_mode(s) == 0700, "acl default: S's mask (its group bits) grants nothing");
+			same(standing(detent_cli::read_state_dir(me)), "own", "acl default: read");
+		}
+	} else {
+		std::printf("note: no /usr/bin/setfacl; the POSIX ACL cases are the container's\n");
+	}
+#endif
 	{ // The thrown default keeps release 1's message for its callers outside the door.
 		::unsetenv("XDG_STATE_HOME");
 		const char* home = std::getenv("HOME");

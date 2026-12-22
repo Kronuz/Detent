@@ -17,8 +17,14 @@ creates it.
 | `default_state_dir(host, system)` | `locate_state_dir`, throwing release 1's `cannot locate state directory: HOME is unset` | release 1's callers outside the door (C5 moves them in) |
 
 R2, on a descriptor (`fstat`): a directory, `st_uid == host.uid` (the effective user, D4's seam),
-and no group or other write, completion's `PosixIO` rule. R1: `host.uid == 0`
-is refused before any creation, in both modes, with `kRootRemedy`.
+and no one but its owner may write in it. By mode: no group or other write, completion's `PosixIO`
+rule. Beyond the mode, the descriptor passes the rule the store's directories pass
+(`include/detent/config_trust_internal.hh`, deny-only entries allowed): on macOS no extended allow
+entry, whoever it names, the owner and inherit-only entries included, since those reach what is
+written inside `S`; deny entries pass, as macOS puts `everyone deny delete` on home directories. On
+FreeBSD nothing beyond the trivial list the mode implies. On Linux the mode check bounds the POSIX
+entries already: the kernel masks a named entry's rights by the group bits. R1: `host.uid == 0` is
+refused before any creation, in both modes, with `kRootRemedy`.
 
 ## What each `S` answers
 
@@ -31,18 +37,34 @@ is refused before any creation, in both modes, with `kRootRemedy`.
 | not a directory | foreign, `not a directory` | refused | 78 |
 | another user's | foreign, `owned by uid N, not M` | refused | 78 |
 | group- or other-writable | foreign, `group- or other-writable (mode M)` | refused | 78 |
+| an entry beyond its mode (macOS, FreeBSD) | foreign, its reason saying the entries grant beyond the mode | refused | 78 |
 | the caller's own | own, with its descriptor | the descriptor | release 1's 64 (founding is C3b's) |
 | any, the caller root | not reached by the start | refused with R1's line | 64 with R1's line, before any read in `S` |
 
-The reason a link or a file is named comes from `lstat` after the open failed; it only names the
-refusal. The decision is the descriptor's, so a name swapped after the check redirects nothing that
-is written relative to the descriptor. An ancestor of `S` is not checked (R2 checks the directory
-written, D243): `provision_directory` follows existing ancestor links and creates missing ones.
+After the open failed, `lstat` of the name tells a link or a file (foreign) from a missing path
+(absent). That answer opens nothing: a name swapped between the open and the `lstat` changes which
+refusal a start reports, never what is used. Own is decided on the descriptor, so a name swapped
+after the check redirects nothing written relative to it. An ancestor of `S` is not checked (R2
+checks the directory written, D243): `provision_directory` follows existing ancestor links and
+creates missing ones.
+
+An `S` that provisioning creates inside a parent whose inheritable entry grants another user write
+inherits that entry and is refused like any other, naming `S`; the door does not strip it. The door
+decides and never repairs: stripping would need provisioning to report which `S` it created, and it
+would hide from the operator a parent that someone else can write in. On Linux the same parent's
+default entry is inherited under the mask provisioning sets, which grants nothing.
+
+`provision_directory` gives each component it creates its mode whatever the umask: a umask that
+clears the owner's read or search bit leaves the new component unopenable, so it sets the mode on
+the entry itself, never through a link, opens it again, and sets the mode once more on the
+descriptor.
 
 ## Tests
 
 `tests/detent_cli/test_state_door.cc` runs every row as one user: another user's `S` is a `Host`
-whose `uid` is not the directory's owner, root a `Host` with `uid` 0. Its mutants
+whose `uid` is not the directory's owner, root a `Host` with `uid` 0. It adds extended
+entries on macOS, and POSIX ones on Linux when the tool is present, and provisions under each umask. Its mutants
 (`tests/detent_cli/*.patch`, run by `tests/ctest_mutant.sh`) drop one check each.
 `tests/detent_cli/test_state_door_container.sh` runs the installed `detent-authority` and
-`test_state_door probe` as root and as a second login user in `rpm.yml`'s rockylinux 8 job.
+`test_state_door probe` as root and as a second login user in `rpm.yml`'s rockylinux 8 job, where a
+masked or inherited named entry is shown to give the second user no write in `S`.
