@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 4, design and model at the commit after fd398ad2; job in Evidence)
+State: ready for review (revision 4, design and model at 6b3c918f, job 261221-195911-c3678d)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,11 +68,12 @@ beside that role's files instead of refusing (D1, Lost); and `/etc/detent` becom
 |---|---|
 | A1 | `docs/design/quickstart-zero-config.md`: "## First run" |
 | A2 | `docs/design/quickstart-zero-config.md`: "## Changes" |
-| A3 | `docs/design/quickstart-zero-config.md`: "## Security"; model job (round 4, below) |
+| A3 | `docs/design/quickstart-zero-config.md`: "## Security"; model job 261221-195911-c3678d |
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 4: the model job `--for A3` at the revision 4 commit (id recorded in the next commit).
+Jobs, round 4: 261221-195911-c3678d, the model at 6b3c918f (queued as a probe: `--for A3` is refused,
+A3 being an [artifact] criterion proven in the journal).
 Local run before it (nice 19, 3 min 54 s): the design 31,294 runs, 0 failures, hosts 25/25,
 operator states 31,954/31,954; each ablation fails: lock 52,579 (ENOENT, mixed), lastsync 30,022
 (served unsynced), runsync 93, readorder 3,290 (refused `S/authority` beside a founding), inplace
