@@ -33,6 +33,9 @@ on:
       - include/detent_local/directory.hh
       - src/detent_authority/main.cc
       - tests/detent_cli/**
+      # Founding, whose system and planted-S checks run in the container (founding job).
+      - src/detent_authority/founding.*
+      - tests/detent_authority/test_founding*
 
 permissions:
   contents: write
@@ -157,9 +160,37 @@ jobs:
             bash /w/tests/detent_cli/test_state_door_container.sh /w/build/tests/detent_cli/test_state_door \
             "/w/dist/${rpm_file}"
 
+  # Founding as the system account beside the RPM's samples, and a login user's start held while a
+  # second one plants S (docs/mechanisms/authority-founding.md): the installed detent-authority and
+  # the stop-hooked twin, built static here so it runs on the container's glibc.
+  founding:
+    name: Founding (rocky-8, the account and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build detent-authority-stop-hooked
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target detent-authority-stop-hooked
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: The system account and a planted S in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_authority/test_founding_container.sh \
+            /w/build/tests/detent_authority/detent-authority-stop-hooked "/w/dist/${rpm_file}"
+
   release:
     name: Check the version and publish
-    needs: [test, state-door]
+    needs: [test, state-door, founding]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
