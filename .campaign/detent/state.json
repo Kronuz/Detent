@@ -23893,6 +23893,41 @@
       "updated": "2026-11-24T07:39:43",
       "worktree": ""
     },
+    "consensus-founding": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/founding.h",
+        "include/consensus/transport/admission_join.h",
+        "src/**",
+        "tests/**",
+        "docs/**",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "consensus:founding"
+      ],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
+      "updated": "2026-12-22T00:33:50"
+    },
     "consensus-full-window-stall": {
       "accepted": {
         "correctness": {
