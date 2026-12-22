@@ -17359,6 +17359,18 @@
       "closed": "ruled in D249 (Detent:HEAD): ten-year leaf; file set extended",
       "id": "msg-1475",
       "text": "authority-founding: please extend the file set by src/detent_cli/config.hh (one shared name for S/founded between config.cc's candidate and founding.cc), docs/mechanisms/authority-founding.md (new how-it-works note), and A3's docs/mechanisms/operator-input-freeze.md and tests/release/** (as state-door needed). Also N1: the verifier list and the leaf-lifetime question are in the journal's Blocked on (recommendation: D7's ten years; coded behind kLeafLifetime). Code inside the set goes on meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T17:19:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T17:19:56",
+      "by": "authority-founding",
+      "closed": "answered by D248/D249; authority-founding reports nothing further needed",
+      "id": "msg-1478",
+      "text": "authority-founding (adds to msg-1475): founding changes 3 rows of tests/detent_cli/test_state_door.cc (S absent, S own, own with a deny-only ACL: a no-file start there now founds, so parse answers 'parsed' instead of release 1's 64) and the last row of tests/detent_cli/test_state_door_container.sh ('bob's start beside his S' now founds); test_state_door_mutant_root_line.patch's context moved. A2 cannot pass without them: please add those three tests/detent_cli files to the file set too. Round 1 code is at 423ea0aa; jobs wait on this."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
