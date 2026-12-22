@@ -74,6 +74,7 @@ def settled(
     outcome unknown: the retry carries the same nonce or producer sequence, which the
     authority reconciles."""
     deadline = time.monotonic() + 10
+    answers: list[tuple[int, str]] = []
     while time.monotonic() < deadline:
         try:
             status, body = send()
@@ -81,8 +82,11 @@ def settled(
             status, body = 0, {}
         if status == 200:
             return body
+        answers.append((status, str(body)[:80]))
         time.sleep(0.02)
-    raise AssertionError(f"request failed: {what}")
+    raise AssertionError(
+        f"request failed: {what}: {len(answers)} refusals, last {answers[-3:]}"
+    )
 
 
 def main() -> None:
