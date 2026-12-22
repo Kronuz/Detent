@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: ready for review
+State: waiting on jobs 261221-180904-c9092e 261221-181745-247e66 261221-181749-c2b015
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
