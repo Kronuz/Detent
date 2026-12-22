@@ -1,93 +1,105 @@
 # quickstart-zero-config review: design
 
-Commit: a0aaa5b6adeb75eecdf17b3a9b37038874001250
-Verdict: CHANGES
+Commit: 987e06bf44ba53ef66855bdc72026b046f5c5062
+Verdict: APPROVE
 Date: 2026-12-21
 
-Round 7 of the design lens: the D243 converge check of revision 8 (Detent:4745921e; the head adds
-only journal lines), diff Detent:fece7fc9..a0aaa5b6, against the architecture review at
-Detent:cd66f8f0, sections 2-4. Earlier rounds (B1-B11, N19-N28) are in this file's git history.
+Round 8 of the design lens is the B12 fix check of revision 9 (Detent:b7e484a6; the head
+adds only journal lines). It covers the diff Detent:a0aaa5b6..987e06bf under D243 and the lead's
+B12 ruling: the C3a door owns provisioning. Rounds 1-7 (B1-B12, N19-N34) are in this file's git
+history. Round 7's other conclusions (the deletions, R1 at every site, the planted window, the
+ablations, the split order, D238-D241) are not re-derived here.
 
 ## Evidence I relied on
 
-- Model job 261221-232302-08e7af at Detent:4745921e (the model and design are byte-identical at
-  a0aaa5b6): exit 0, `RESULT pass`; `none` 33,697 runs, 0 failures, hosts 70/70, operator states 76,762/76,762, readers 174/174; all 16 ablations fail, `owner` and `descriptor` at hosts 67/70 (the planted directory founds, or `S/.founding` is written inside it) and `root` at hosts 65/70, readers 163/174.
-- Docs check 261221-232315-9cc05c: exit 0 at Detent:fe794423.
-- The architect's jobs at Detent:fece7fc9: 261221-224612-c955c2 (exit 0; Part 3 runs round 6's
-  cases under design (b): root refused before any write in both layouts, a planted `S` refused, the
-  macOS group-writable-`HOME` residual founds with `S` the account's) and 261221-225958-3517bb (exit
-  0; the 23 lines of the `root` ablation). Revision 8's model reproduces them (probe part A below).
+- Model job 261221-235715-a7913e at Detent:b7e484a6. The model and design are byte-identical at
+  987e06bf. It exited 0 with `RESULT pass`.
+  - `none`: 33,697 runs, 0 failures, hosts 102/102, operator states 76,762/76,762, readers 174/174.
+  - All 18 ablations fail.
+  - `storepath` and `statepath` fail at hosts 96/102 each.
+  - `root` fails at hosts 95/102 and readers 168/174.
+  - `owner` and `descriptor` fail at hosts 89/102 each.
 
 ## What I checked myself
 
-Probe job 261221-232939-252b65, script
-`.scratch/detent/review-quickstart-zero-config-design-r7/planted_probe.py MODEL` (imports the model
-at the job's checkout): exit 0, `RESULT pass`, at Detent:a0aaa5b6.
+Probe job 261222-000125-55a71b ran at Detent:987e06bf and exited 0 with `RESULT pass`. Its script is
+`.scratch/detent/review-quickstart-zero-config-design-r8/stores_probe.py MODEL`. It prints every
+`stores` failure line for each ablation, and every `root` failure line in every scenario.
 
-- Part A prints every failure line of `none`, `root`, `owner` and `descriptor` over the principal,
-  planted and readers scenarios. `none`: 0 lines. `root`: 24 lines: root's user-mode start runs in
-  the account's `HOME` (Linux; macOS with and without `C`), root's `--system` start beside a
-  root-owned `S` runs, and each following account start is refused `S owned by root`: R1's reason.
-  The other 16 reader lines and 4 lifecycle-versus-oracle lines come from R2's removal for root
-  (N29). `owner`: 6 lines: a planted directory at `S` founds and `S/.founding` is written inside it;
-  a planted link fails `ENOENT`. `descriptor`: 4 lines: `S/.founding` written inside the planted
-  directory; the link `ENOENT`. Each ablation fails for the reason it names.
-- Part B plants another user's directory, or a link, at every step of a start before its first
-  write (not only after the three reads), in both layouts, and on macOS at `C` too: 28 plants. At
-  `S`, each of the 20 is refused naming `S` with nothing written beneath it. Another user's `C` on
-  macOS (4) founds with `S` the caller's own, the residual the design states (Security, "Who
-  founds"). A link at `C` (4) ends `error ENOENT` with nothing written; the model does not resolve
-  links (N30). No outcome is a write in a directory that is not the caller's.
-- By reading, at the code: `provision_directory` (`src/detent_local/directory.cc:65-133`) opens the
-  last component `O_NOFOLLOW` (`:89-90`), so a link at `S` fails there, and returns the descriptor
-  R2 checks (`:131-134`); a non-last component that exists is accepted and entered with no owner
-  check, following a link (`:86-90`). D4's store is provisioned by full path
-  (`src/detent_agent/managed_host.cc:235-237`), the path `default_agent_state_dir(false)`, that is
-  `default_state_dir(false) / "agent"` (`src/detent_cli/config.cc:78-80`, `src/detent_agent/main.cc:67-68`).
+1. **Every creator and reader goes through the door.** Yes, at every site where release 1 creates
+   `S` today.
+   - The census of release 1 (`grep` over `src/`, `include/`, `compat/`) finds one locator call
+     outside `config.cc`: `src/detent_agent/main.cc:68`. That call feeds the one creator,
+     `managed_host.cc:237`. `provision_directory` has no other caller.
+   - Revision 9 routes that path through the door (D4, design 157-176). Founding (step 2, 253-259)
+     and D5's state (178-185) take the same provisioning call. Each names its paths relative to the
+     returned descriptor.
+   - The Readers and creators table gains the provisioning row (434) and both creation rows
+     (444-445). Each names a planted-`S` container test that fails with full-path provisioning (C4
+     and C5, 533-534).
+   - Under `--system`, the door opens the package's `S` and runs the same `fstat` check on that
+     descriptor (60, 255). The package's `S` passes that check on every platform:
+     `StateDirectoryMode=0700` (`packaging/systemd/detent-authority.service:16`) and `install -d -o
+     detent -m 0700` (`packaging/rc.d/detent_authority:16`). That branch's refusal has no named test
+     (N36).
+   - Two overstatements, both non-blocking. First, "enters it by path" is stronger than the census
+     can pin (N37). Second, the door now also refuses an existing store that release 1 serves (N35).
+2. **The census in C5 is sound.**
+   - It cannot sit in C3a with no exceptions. `main.cc:67-68` is in neither C3a's file set nor its
+     scope (D4's change is C5's), so at C3a's head the census would have to fail or list an
+     exception.
+   - The landed interval from C3a to C5 keeps release 1's own creator and adds none. C3b creates
+     only through the door and has its own planted check (532). C4 lands after C5 (523), so the
+     census binds it.
+   - All eight quests land before the tag (D239). No release has a creator outside the door, and
+     no new creator lands outside it.
+3. **The `stores` scenario and the ablations fail for the reasons they name.** Part A of the probe
+   shows each one.
+   - `none` passes all 32 `stores` runs.
+   - `storepath` gives 14 lines, all D4. `statepath` gives 14, all D5.
+   - The directory lines are the store or state written inside the planted `S`, the named reason.
+     Under each ablation, the "beside another's `S`" case writes `S/agent` or `S/producer/c1` there.
+     The link lines end `ENOENT`, which is the model's unresolved link (stated, model 47-51).
+   - `root` now removes R1 alone, so N29 is closed. Part B shows 18 lines.
+     - The principal lines: root founds, or is refused on R2.
+     - The `stores` lines: D4 and D5 create as root.
+     - Six reader lines, all of one kind: under the ablation the lifecycle runs or is refused on R2,
+       where the oracle refuses root.
+     - No line has root reading the account's founded files.
+   - `descriptor` in `stores` is identical to `owner` (N38).
+4. **N34.** The design states the refusal. A linked `S` is refused `EX_CONFIG` naming `S` (row
+   83), and D4 and D5 refuse an `S` that fails the check (167-168, 184-185). It does not state that
+   C6's page names the remedy: C6's row and checks name only root's remedy (517, 535). The journal
+   records N34 as "not taken". Revision 9 also falsifies N34's premise that "release 1's own
+   `S/agent` path keeps following the link" (N35).
 
-The six questions:
+Round 7's notes, checked:
 
-1. **Deletions.** Complete. No ancestor rule is left: the remaining "ancestor" words describe what
-   `provision_directory` creates (design 86, 207, 232), the stated residual (544) and the model's
-   path helper. Revision 7's root rows are one R1 row (design 73), which is R1 itself, not a case
-   split; `test_founding_root` and the model's `at` inference and `ancestor` ablation are gone. One
-   remnant: `design_read`'s root branch under `root` (N29).
-2. **R1 and R2 at every site.** R1 is at D1 (43-48, row 73), lifecycle step 1, System founding
-   (369-371), Readers (404, 415, 416), D4 (157-158), D5 (164), Security (540-543), Quick-start block
-   2, and C3a's, C4's and C5's root checks (496, 498, 499). R2 is at D1 (50-67, row 75), the
-   lifecycle preamble, path row and steps 1-2, Readers (395-409), D3 (121), Security and `--status`
-   (92). Not at the creation half of D4 and D5: B12.
-3. **The planted window.** Every outcome is refused naming `S`, or founds in an `S` that is the
-   caller's own (probe part B), and C3b's check names the container test. The same window at D4's
-   and D5's creations has no check: B12.
-4. **The ablations.** Each fails for its named reason (probe part A, matching 3517bb); `root`
-   also carries R2's removal in the readers oracle (N29).
-5. **The split.** C3a after rc5-operator-values; C3b after C1 and C3a; C5 after C3a beside C3b; C4
-   after C5; C7 after C3b and C5; C6 last; eight quests before the tag. Each of C3a and C3b names
-   its checks and file set. One file-set gap (N31).
-6. **D238-D241.** Hold. Three commands for every non-root user (First run); `--system` founds as
-   the unit's account (`User=detent`, rc.d's `install -d -o detent -m 0700` then `daemon -u`,
-   launchd's `UserName`), each `S` passing R2 (`0700`); the files are ordinary and edited as the
-   account or by a copy in `C`; `detent set` and `*` unchanged. R1's cost, root refused, is Q1,
-   adopted by D243 and open to the owner.
+| Note | Status | Where |
+|---|---|---|
+| N29 | closed | model 1232-1237; probe Part B |
+| N30 | closed | model 47-51 |
+| N31 | closed | design 515-516, 522-523 |
+| N32 | closed | design 71-72 |
+| N33 | closed | design 580-583 |
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| B12 | yes | gap | this branch | R2's check on `provision_directory`'s descriptor is specified for founding only, while D4 and D5 also create an absent `S` in user mode. D4 initializes "when `S` opens as the caller's own, or is absent in user mode and created by a caller R1 admits", naming no check of the created `S` (design 154-156); D5's state is reached "as D4's store is" (163-164). The door that C5 and C4 use (C3a, design 479) locates and opens `S` but creates nothing. Release 1's store path provisions `S/agent` by full path (`managed_host.cc:235-237`; `main.cc:67-68`), and `provision_directory` enters an existing `S` without an owner check (`directory.cc:86-90`). So another user who creates `S` between the agent's door read and that call gets the caller's store written inside their directory: the window founding refuses (probe part B; C3b's last check). The census does not catch it, because `main.cc:68` is one of release 1's listed sites (design 406, 496). The journal's R2 row names D4 and D5 as sites but gives neither a model case nor a test in its split. | Design 50-56, 154-156, 163-164, 406, 479, 481-482, 496-499; `src/detent_agent/managed_host.cc:235-237`; `src/detent_local/directory.cc:86-90`; journal "Round 8" R2 row | Option 1 (recommended): one provisioning call in the door (C3a): `provision_directory(S, 0700)` in user mode, then R2 on the descriptor it returns, used by founding (C3b), D4 (C5) and D5 (C4), each creating `agent`, `producer` and `.founding` relative to it. C5 and C4 each gain C3b's check: `XDG_STATE_HOME` naming a `1777` directory, the command held at a hook between the door's read and provisioning while a second login user creates `S` (`0777`), exits naming `S` with nothing created inside. It fails without the descriptor check. Option 2: D4 and D5 never create `S`: an absent `S` gives release 1's answer (`managed store is missing`) or D5's exit 1. This narrows new behavior and is the owner's call. | `S` used only as the caller's own (R2; "whoever founds owns the place") | |
-| N29 | no | nit | this branch | The `root` ablation removes R1 in `table()` (model 356-357) but makes root's view "mine" in `design_read` (model 1080-1082, comment "root searches any S"). That also removes R2 for root in the readers oracle: 16 reader lines (root reading the account's founded files) and 4 lifecycle-versus-oracle mismatches come from R2's absence, not R1's. The hosts lines alone show R1's reason. | Probe 261221-232939-252b65 part A; model 1080-1082 | Under `root`, keep root's view of the account's `S` "foreign" so the ablation removes R1 alone; drop the comment. | ablation names its removal | revision 8 |
-| N30 | no | nit | this branch | The model's filesystem does not resolve links (`put` raises `ENOENT` under a link, model 232-234), while the kernel, and `provision_directory` at any component but the last (`directory.cc:89-90`), follow them. A link at macOS's `C` ends `error ENOENT` in the model. The kernel would create `C/state` in the link's target, the caller's own when writable, which is the stated residual. The `owner` and `descriptor` link lines read `ENOENT` for the same reason. | Probe part B (macOS link at `C`); model 232-234 | One clause in the model's "Not modeled" paragraph: links are not resolved; a non-final link leads to the residual Part 3 runs. | model lists its adversaries | |
-| N31 | no | gap | this branch | C5's new root check and C4's container checks run in the RPM container (design 498-499), but their file sets omit `.github/workflows/rpm.yml` (481-482). C3b holds that file while C5 runs beside it (486-488). | Design 481-482, 486-488, 498-499 | Add `rpm.yml` to C4's and C5's file sets and run C5 after C3b, or run both quests' container checks in C3a's door job. | split complete | revision 8 (C5); C4 since revision 7 |
-| N32 | no | nit | this branch | R2's paragraph says an `S` that does not open as the caller's own makes "each such invocation" give release 1's answer (design 62-64). Row 75 refuses a start `EX_CONFIG` naming `S`. | Design 62-64, 75 | "each such read", with the start's row named as the exception. | D1 table | |
-| N33 | no | nit | this branch | Step 9's release 1 path reads `S/founded/...` and creates `S/authority` by name, not relative to the checked descriptor (design 253; `service_runtime.cc:922-929`). In the stated residual (a parent another user may write), that user can also put an older `S` back later, a rollback of the store, which "move `S` away, so the next start refuses or founds anew" understates (design 544-546). | Design 253, 544-546 | One clause in Security's residual: or restore an older copy of `S`. | residual stated | |
-| N34 | no | nit | this branch | An `S` that is a link, a user's state directory linked to another disk, gets no founding and no D3 default (N25, R2). Release 1's own `S/agent` path keeps following the link. Keeping this is fine; the page can name the remedy (`XDG_STATE_HOME` at the target). Owner's call. | Design 75, 81 | Optional: one line in C6's page. | | |
-| N8 | no | defect | main | A hunt candidate, unchanged: the lookup's fallback to the system file. Also for the lead: the architecture review's hunt row for `provision_directory`'s unchecked walk (`directory.cc:86-90`), in the journal's "For the lead" list. | Journal "Hunt candidates" | Hunt rows for the lead | system configuration fallback; unchecked walk | |
+| B12 | no | gap | this branch | Closed. One door call creates or opens `S` and checks the returned descriptor. Founding, D4 and D5 create their names relative to it. Each site has a planted-`S` container test that fails with full-path provisioning. The model's `stores` scenario and its `storepath` and `statepath` ablations show each site is load-bearing. | Design 53-64, 157-185, 253-259, 434, 444-445, 513-516, 532-534; jobs 261221-235715-a7913e and 261222-000125-55a71b | | `S` used only as the caller's own | |
+| N35 | no | gap | this branch | D4 now opens an existing default store through the door (163-168, "for an existing store too"). So an `S` that is a link, or the caller's own but group- or other-writable, refuses an agent start or `detent get --managed M` over an existing `S/agent`. Release 1 serves these: `PosixIO` opens only the final component `O_NOFOLLOW`, and "trusted ancestors are a caller precondition" (completion `posix.h:73-96`, used at `disk_store.cc:480`). C5 then refuses an invocation release 1 accepts, which contradicts "Each is an invocation release 1 refuses" (506). This narrows user-visible behavior, so it is the owner's call. | Design 163-171, 445, 506; completion `include/completion/posix.h:73-96`; `src/detent_local/disk_store.cc:480` | Options. 1: keep it, and state it in D4 as a Lost line with C6's page remedy (`XDG_STATE_HOME` at the link's target), or rely on D243's greenfield ruling. 2: the door's check applies only when `S/agent` is created; an existing store opens as release 1 does, by `PosixIO`'s rule on `S/agent` plus the identity check. This keeps release 1 behavior and leaves B12's window closed: that window needs an absent `S`. | additive on release 1 hosts | revision 9 (B12's fix) |
+| N36 | no | gap | this branch | The door's `--system` branch (open the package's `S`, then the same `fstat` check, 60 and 255) has no refusal test. C3a's root starts are refused by R1 first. C3b's system founding is the pass path. C4's `--system` login-user case exits at the credential read first (533). | Design 60, 255, 531-534 | One container check in C4 or C3a: a login user runs `detent set --system` with `DETENT_PRODUCER_CONFIG` naming their own credential. It exits 1 naming `S` with nothing created. | every branch has a check | |
+| N37 | no | nit | this branch | "Nothing else in any program creates `S` or enters it by path, which C5's census pins" (63-64) claims more than the census checks. The census pins the locators (`default_state_dir`, `default_agent_state_dir`, `XDG_STATE_HOME`). Opens by path after the check remain: step 9's `S/authority` (`service_runtime.cc:922-929`), the store's open before its identity check (`disk_store.cc:480`), and the generation readers (`src/detent_agent/main.cc:198-203,310`). Each lies within the residual Security states (580-583). | Design 63-64, 434; the files cited | Write "nothing else locates `S`". The planted tests pin the creations, and Security's residual covers the opens by path. | census matches its claim | revision 9 |
+| N38 | no | nit | this branch | In `stores`, `descriptor` fails exactly as `owner` does (probe Part A, 28 identical lines, "beside another's `S`" included). `create_beneath`'s door read is only a marker (model 558), so in this scenario the ablation also removes R2 at the read, which its comment says it keeps (model 104). | Probe 261222-000125-55a71b Part A; model 104, 558 | Check R2 at the read in `create_beneath`, so that `descriptor` fails only on plants after the read. Or say in the comment that `stores` has no separate read check. | ablation names its removal | revision 9 |
+| N34 | no | nit | this branch | Owner's call, as the lead ruled. The refusal is stated (row 83; D4 and D5). The remedy on C6's page is not (517, 535). | Design 83, 517, 535 | One line in C6's row and checks, together with N35 if option 1 is taken. | | |
+| N8 | no | defect | main | Hunt candidate, unchanged: the lookup's fallback to the system file. The lead also has the architecture review's hunt row for `provision_directory`'s unchecked walk (`directory.cc:86-90`). D4 now removes that walk for the default user store; a named `--generation-dir` and `--initialize-managed` on it keep it. | Journal "Hunt candidates", "For the lead" | Hunt rows for the lead | system configuration fallback; unchecked walk | |
 
 ## Not run
 
-- No probe of D4 or D5: the model has no agent-store or producer-state creation, so B12 stands on
-  `file:line`. Its fix's test is a container test in C5 and C4.
-- Permission bits, and a rename of `S` after the check: not modeled, as the model states. They are
-  C3a's and C3b's container tests.
-- Nothing was built; no C++ ran.
+- Nothing was built and no C++ ran. The door's tests and the planted-`S` tests are container tests
+  for C3a, C3b, C4 and C5.
+- N35 stands on `file:line`; no run backs it. Neither the model nor any probe runs an existing
+  store under a linked or group-writable `S`. Its test, under either option, belongs in C5.
+- The model has no permission bits and does not resolve links, as it states.
+- Session note: this reviewer runs as a subagent, not as a titled session.
