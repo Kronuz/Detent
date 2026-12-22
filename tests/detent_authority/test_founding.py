@@ -394,12 +394,14 @@ def check_configuration_untouched() -> None:
         case.close()
 
 
-def refused(case: Case, label: str, names: str, prepare: Callable[[], None]) -> None:
+def refused(case: Case, label: str, names: str, reason: str, prepare: Callable[[], None]) -> None:
     prepare()
     before = snapshot(case.state)
     result = case.start()
-    check(f"{label}: exits EX_CONFIG naming {names}",
-          result.returncode == EX_CONFIG and names in result.stderr, (result.returncode, result.stderr))
+    check(f"{label}: exits EX_CONFIG naming {names}: {reason}",
+          result.returncode == EX_CONFIG and f"{names}: {reason}" in result.stderr
+          if reason != "lost" else result.returncode == EX_CONFIG and f"{names} holds an authority's state" in result.stderr,
+          (result.returncode, result.stderr))
     check(f"{label}: S byte-identical, no S/.founding", snapshot(case.state) == before)
 
 
@@ -408,23 +410,23 @@ def check_refusals() -> None:
         case.state.mkdir(parents=True, mode=0o700)
         case.state.chmod(0o700)
 
-    rows: list[tuple[str, Callable[[Case], str], Callable[[Case], None]]] = [
-        ("S/founded a file", lambda c: str(c.founded),
+    rows: list[tuple[str, Callable[[Case], str], str, Callable[[Case], None]]] = [
+        ("S/founded a file", lambda c: str(c.founded), "not a directory",
          lambda c: (state(c), c.founded.write_text("x"), c.founded.chmod(0o600))),
-        ("S/founded a dangling link", lambda c: str(c.founded),
+        ("S/founded a dangling link", lambda c: str(c.founded), "a symbolic link",
          lambda c: (state(c), c.founded.symlink_to(c.root / "nowhere"))),
-        ("S/founded holding an operator file", lambda c: str(c.founded / "notes.txt"),
+        ("S/founded holding an operator file", lambda c: str(c.founded / "notes.txt"), "an entry with no detent-authority.json beside it",
          lambda c: (state(c), c.founded.mkdir(mode=0o700), (c.founded / "notes.txt").write_text("mine"))),
-        ("a lost configuration in S/authority", lambda c: str(c.state / "authority"),
+        ("a lost configuration in S/authority", lambda c: str(c.state / "authority"), "lost",
          lambda c: (state(c), (c.state / "authority").mkdir(mode=0o700), (c.state / "authority" / "journal").write_text("j"))),
-        ("only S/authority.history holding files", lambda c: str(c.state / "authority.history"),
+        ("only S/authority.history holding files", lambda c: str(c.state / "authority.history"), "lost",
          lambda c: (state(c), (c.state / "authority.history").mkdir(mode=0o700),
                     (c.state / "authority.history" / "h").write_text("h"))),
     ]
-    for label, name, prepare in rows:
+    for label, name, reason, prepare in rows:
         case = Case(re.sub(r"[^a-z]+", "-", label.lower()))
         try:
-            refused(case, label, name(case), lambda: prepare(case))
+            refused(case, label, name(case), reason, lambda: prepare(case))
         finally:
             case.close()
     case = Case("empty-founded")
@@ -457,6 +459,8 @@ def check_read_order() -> None:
     for phase in ("parsed", "founding-stores"):
         case = Case(f"read-order-{phase}")
         try:
+            case.state.mkdir(parents=True, mode=0o700)  # an own S, so the late start reads its stores first
+            case.state.chmod(0o700)
             late, hold = held(case, phase, "late")
             check(f"read order ({phase}): the late start held", wait_for(Path(f"{hold}.reached")))
             first = case.start()

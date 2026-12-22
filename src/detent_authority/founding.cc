@@ -168,7 +168,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
 	const Descriptor directory(open_directory_at(state, kFounded));
 	if (directory.get() < 0) return unfit(founded, std::strerror(errno));
 	const auto names = entries(directory.get());
-	if (!names.empty()) return unfit(founded / names.front(), std::string("not a founded ") + kMain);
+	if (!names.empty()) return unfit(founded / names.front(), std::string("an entry with no ") + kMain + " beside it");
 	return {Row::Kind::found, {}, {}};
 }
 
