@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: fixing F1, F2, F3
+State: ready for review
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
