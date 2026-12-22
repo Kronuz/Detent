@@ -1,6 +1,6 @@
 # consensus-founding: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/consensus-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 code at consensus:7f580f5: `include/consensus/transport/founding.h` (new), `admission_join.h`
+  (public `IdentityFile`/`publish`, `SubjectAltNames`, `join_detail::sign_leaf` shared by `Issuer` and
+  `found_node`), `test/transport/founding_test.cc` (43 checks, passing locally), two mutants in
+  `test/transport/admission_mutants.py`, `docs/mechanisms/founding.md`, `admission.md` touched.
 
 ## Next
 
-1. <step>
+1. Read the round's jobs; then a correctness reviewer (the lead's).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,25 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- `found_ca`'s CN is `<common_name> <cluster hex>` (Xapiand `"Xapiand cluster"`, Detent `"Detent authority"`):
+  the only use of `cluster` in Xapiand's `make_ca`, so the signature keeps it.
+- `found_node`'s last parameter is an absolute `system_clock::time_point until`, not a duration: the
+  criterion asks the leaf's notAfter to equal the CA's, which a relative lifetime cannot promise across a
+  clock second. `not_after(X509*)` gives the CA's. Xapiand (C2) passes `now + 1 year` for today's leaf.
+- The CA backdates min(1 h, valid / 12), the Issuer's rule; at Xapiand's ten years that is its fixed 1 h.
+- The leaf is signed directly (`sign_leaf`), not through a CSR and `Issuer::issue` on a loop as Xapiand
+  did: the CSR adds nothing to the certificate (the founding test compares the two leaves' fields).
+- SANs are built from a list with `a2i_GENERAL_NAME` (the function `X509V3_EXT_conf_nid` uses), not a
+  `"URI:...,DNS:..."` string: no name can split into two at a comma. The URI-only extension is byte for
+  byte the configured one (founding_test, "Issuer: the URI-only extension...").
+- `IdentityFile` and `publish` moved to `kronuz::consensus::transport`; `join_detail` keeps two
+  using-declarations because Xapiand's `src/cluster/membership_root.cc:1030-1031` spells them
+  `cjd::IdentityFile`/`cjd::publish` and lies outside C2's file set. Lead: once C2 (or its lead) renames
+  those two lines, delete the declarations.
+- `fresh_identity()` added (Xapiand's `cluster[0] |= 1` draw, identity.cc:359-362): Detent needs the same
+  nonzero 16-byte draw for cluster, group and epoch.
+- Tests live in `test/transport/` (the repo has no `tests/`): read the file set's `tests/**` as `test/**`.
+  `test/transport/admission_mutants.py` gained two mutants and its `backdate-300` text moved to
+  `sign_leaf`'s line.
+- Not written, outside the file set: a `CHANGELOG.md` entry, and Detent's `docs/LIBRARY_BOUNDARIES.md`
+  record (AGENTS.md asks for both on landing). Lead's call.
