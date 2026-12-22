@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: ready for review
+State: waiting on jobs 261221-182919-54f12d 261221-182923-ba62f0 261221-182926-ac2789
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,7 +50,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. A1 exclusive (base test under load fails), A2 exclusive (fixed test x50 under at most 8 loops), A3 suite.
+1. Wait on A1 261221-182919-54f12d (base, 2 streams + 6 loops, light --cpus 8; if no FAIL, report the count and stop), A2 261221-182923-ba62f0 (fixed, 2x25 runs; 30 min may be short: size from a run's time), A3 suite 261221-182926-ac2789. Was: A1 exclusive (base test under load fails), A2 exclusive (fixed test x50 under at most 8 loops), A3 suite.
 
 ## Blocked on
 
