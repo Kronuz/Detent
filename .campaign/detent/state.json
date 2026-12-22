@@ -17224,6 +17224,18 @@
       "closed": "file set extended (descriptors.hh added)",
       "id": "msg-1467",
       "text": "state-door, addendum to msg-1466: the code and tests are done and green in the worktree (test_state_door passes; all 9 mutants killed, each dropping one check), uncommitted only because they need files outside the set. Exact list: src/CMakeLists.txt (1 line: detent_cli links detent::local_directory), src/detent_local/CMakeLists.txt (directory.cc moves from detent_local_publication into a new detent_local_directory library), tests/CMakeLists.txt (add_subdirectory(detent_cli)), src/detent_cli/descriptors.hh (config_error moves to config.hh, since config.cc throws it and descriptors.hh pulls reactor.h, which the reader-only build lacks; descriptors.hh includes config.hh), docs/mechanisms/state-door.md (new), and for A3 tests/release/** and docs/mechanisms/operator-input-freeze.md. Two findings for you: (a) doors.sh's B-own-env expectation hardcodes config.cc and main.cc line numbers already stale at main (main's config.cc getenv lines are 27,30,49,66,69,140; doors.sh wants 28,40,43,62,79,82,151), so the census job fails at main and at any head; I will compare main's and the head's OWN-ENV lists by file and count unless you say otherwise. (b) Pre-existing on main: configuring with DETENT_BUILD_TESTS=ON and MANAGED_AGENT, AUTHORITY, RELAY all OFF fails (tests/detent_relay/CMakeLists.txt:131 links hashes::hashes, absent); my rpm.yml job builds its probe on the runner with ci.yml's agent configuration instead."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:22:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:22:39",
+      "by": "state-door contributor",
+      "closed": "file set extended (descriptors.hh added)",
+      "id": "msg-1469",
+      "text": "state-door: thanks; one file is still missing from the set: src/detent_cli/descriptors.hh (msg-1467 named it). config_error moves from it into config.hh, because config.cc (the door's provisioning) and parse's R2 refusal throw it and descriptors.hh pulls reactor.h, which reader-only builds lack; descriptors.hh then includes config.hh. A 5-line change; without it the code does not compile (two definitions). Recommendation: add it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
