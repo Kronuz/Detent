@@ -1,6 +1,6 @@
 # hunt-hello-refusal: journal
 
-State: waiting on jobs 261222-145004-338d45
+State: ready for review
 Quest: .campaign/detent/quests/hunt-hello-refusal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,15 +13,16 @@ One entry (a `-` bullet) per step, newest last; the live part of this journal (S
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
 - Read 40833e6 and 45d84b6: neither closes either row. Peers (session.h:131) reads exactly 120 bytes and Connection::read_hello (connection.h:136) waits for 180 before judging the magic, so a later major's shorter hello waits out the deadline (row 1, N2). Row 2 (N3): adopt() (links.h:~345) throws WireVersionRefused from check_node_hello before replying, so the acceptor counts version_refused but the dialer only sees a closed connection (catch(...), no count); hello_test version() checks only the acceptor's counter.
-- Experiment 1 (confirm at main): tests added at 9686d30 (Peers listener and dialer, a 100-byte DTHL0002 hello; probe print of the wire 2-2 end's version_refused). Job 261222-145004-338d45 (probe, expect refused-hellos/dials CHECK failures and probe 0).
+- Experiment 1 (confirm at main): tests added at 9686d30 (Peers listener and dialer, a 100-byte DTHL0002 hello; probe print of the wire 2-2 end's version_refused). Job 261222-145004-338d45 (probe at main): ROW 1 CONFIRMED (refused-hellos listener CHECK failed at peers_test.cc:1489: the 100-byte DTHL0002 hello was not refused in 3 s); ROW 2 CONFIRMED (probe: the wire 2-2 end counted version_refused 0 while the acceptor counted).
+- Fix row 1 at consensus:7ff94c1 (judge_hello_magic in Peers' session and Connection::read_hello; no byte change). Row 2 not fixed: the acceptor would have to reply a refusing DTHL0003 (refused flag, its own wire range) before closing so the dialer's check_node_hello names WireVersionRefused; that is a new reply on the wire, so to the lead (Blocked on).
 
 ## Next
 
-1. Read the probe; fix row 1 (judge the 8-byte magic as soon as it arrives, both readers; no byte changes); row 2 fix needs a reply hello (wire behavior): to the lead.
+1. Jobs for A1/A2 (row 1) and the suite after the lead rules on row 2.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+lead: row 2 (N3). Disjoint wire ranges: acceptor counts version_refused and closes without replying; dialer sees "closed before its hello", counts nothing. Options: (a) acceptor replies one DTHL0003 with refused=1 and its own wire range (same 180 bytes, an existing format; release 1 never sends it because every 1.x range is 1-1; 1.0 dialers already count it via check_node_hello); then dialer counts WireVersionRefused by name. (b) leave: acceptor counts, dialer cannot name it (documented). Recommend (a). Needs your ruling since it adds a reply on the wire.
 
 ## Evidence
 
