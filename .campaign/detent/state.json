@@ -66,10 +66,10 @@
       "evidence": 13
     },
     "rc5-operator-values": {
-      "at": 1797926380.8980951,
+      "at": 1797941369.165923,
       "base": {
         "correctness": 4,
-        "design": 4
+        "design": 5
       },
       "decisions": [
         {
@@ -88,11 +88,17 @@
           "at": "2026-12-22T01:59:41",
           "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
           "what": "ruling: D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args)); the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "76e4242946f8d31443f90cba5bb32aa1143149cb",
+          "at": "2026-12-22T06:09:30",
+          "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D245 (fabb7628) on architecture r3 (Detent:76e42429): the boundary is over fields; the dumper's own managed_settings call is deleted, every input-written field of main's results gets a dump line (managed_run settings incl. detach, max_clients_explicit, five loader copies), the rest is in the doc's field census; one bounded round R1-R4; whole-struct compile check goes to operator-input-doors A5; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 5,
+      "evidence": 6,
       "ruling": {
-        "text": "D244 (Detent:424df19b) on architecture r2 (Detent:68de23ef): revert the dumper's launch, the dump holds the parse and the shipped binary's record holds A4's acts; one bounded round R1-R5 (review section 4) before the tag; main's 56 glue lines split to operator-input-doors as run(configure(host,args))"
+        "text": "D245 (fabb7628) on architecture r3 (Detent:76e42429): the boundary is over fields; the dumper's own managed_settings call is deleted, every input-written field of main's results gets a dump line (managed_run settings incl. detach, max_clients_explicit, five loader copies), the rest is in the doc's field census; one bounded round R1-R4; whole-struct compile check goes to operator-input-doors A5"
       }
     },
     "reader-shared-chain-flake": {
@@ -17114,6 +17120,21 @@
         "todo": "d2024088"
       },
       "text": "to do, critical path first:\ntodo: review consensus-founding (its journal says waiting on jobs 261222-005054-d39989 261222-005059-4b56d8 261222-005104-bf7d2a 261222-005108-069642; then launch its correctness review; new): `campaign set consensus-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T04:03:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T04:03:19",
+      "by": "campaign",
+      "closed": "read the six jobs: all passed as they must; correctness accepted at consensus:e2f9550; landing waits on the macos-arm64 CI rerun",
+      "id": "msg-1462",
+      "settles": {
+        "todo": "ac583a26"
+      },
+      "text": "to do, critical path first:\ntodo: resume consensus-founding (its journal waits on jobs 261222-025441-3e0dde, 261222-025443-748768, 261222-025446-b77d28, 261222-025449-fbbc4f, 261222-025705-6cfce6 and 261222-025451-419bbf, which passed 3 min ago; new): `campaign status consensus-founding`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -24044,7 +24065,58 @@
       "worktree": ""
     },
     "consensus-founding": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-22T04:00:41",
+          "base": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "blobs": {
+            "CHANGELOG.md": "100644:61259ad9488b87c3349017d95ff9775830294d3c",
+            "CMakeLists.txt": "100644:f5a9f01ae75104d08d059719b4f4a0cba49781cf",
+            "docs/mechanisms/admission.md": "100644:3689b1edb1dc9d7c845fbdd6b19b853d390b5d41",
+            "docs/mechanisms/founding.md": "100644:9fe31d62e98aa6601ee0fc5579f3cb70801ec0fe",
+            "include/consensus/transport/admission_join.h": "100644:d4cd9fe76628151b7f631881db6451499ba63610",
+            "include/consensus/transport/founding.h": "100644:0a70904daf3ca74f247c4fcbb170958fdab2a4af",
+            "test/transport/admission_mutants.py": "100755:e8dfb8c20e50661d26474f51327a906590829e4b",
+            "test/transport/founding_test.cc": "100644:23d5d719d8abdf124815b3999cd07524606baad1"
+          },
+          "by": "review",
+          "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "criteria": "2ad0ea4f8ae77ecf",
+          "diffs": {
+            "CHANGELOG.md": "d55a296a6ef3d56d",
+            "CMakeLists.txt": "d8ec005670138ab1",
+            "docs/mechanisms/admission.md": "0e1aa2c9dc550168",
+            "docs/mechanisms/founding.md": "1e6fdafcf9f9e805",
+            "include/consensus/transport/admission_join.h": "098ff1747e126b47",
+            "include/consensus/transport/founding.h": "0b4c25c8acb58035",
+            "test/transport/admission_mutants.py": "31cdcd70b4946390",
+            "test/transport/founding_test.cc": "370a265cf9fc931e"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 --target consensus_transport_founding_test && .scratch/build/consensus_transport_founding_test'",
+                  "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261222-025441-3e0dde",
+                  "level": "light",
+                  "seconds": 10.3,
+                  "state": "done",
+                  "what": "sh -c 'set -o pipefail; cmake -S . -B .scratch/build -G Ninj at e2f9550f4210"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "717b6d4fd03a9a9f54e475c2b5c06cb674e59562",
+          "reviewed": "7f580f5565b5942c28953aa0638616ebe46db1c8",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "514f00863ab129199a3602b463dd546a39d7e7bb",
       "branch": "quest/detent/consensus-founding",
@@ -24093,11 +24165,40 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-founding",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T04:25:44",
+          "ci_skipped": "branch CI green on 9 of 10 jobs at consensus:e2f9550 (run 51016256568: macos-x86_64, linux-arm64-gcc, tsan, asan-ubsan, freebsd); macos-arm64 was never given a GitHub-hosted runner twice (capacity), no code ran there; it reruns on consensus main after landing",
+          "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "criteria": {
+            "A1": "261222-025441-3e0dde; fails without: 261222-005059-4b56d8, 261222-005104-bf7d2a, 261222-025443-748768, 261222-025446-b77d28, 261222-025449-fbbc4f",
+            "A2": "261222-025451-419bbf, 261222-025705-6cfce6",
+            "A3": "[artifact] `docs/mechanisms/founding.md` (consensus:e2f9550): the API table, the Names table, and its callers (Xapiand C2, Detent C3b, Issuer)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-025451-419bbf",
+              "level": "light",
+              "seconds": 1627.0,
+              "state": "done",
+              "what": "consensus-founding check suite at e2f9550f4210"
+            }
+          ],
+          "final": true,
+          "from": "514f00863ab129199a3602b463dd546a39d7e7bb",
+          "reason": "",
+          "tested": "e2f9550f42102bf3dcbf232775f876e4c102ebf1"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -24105,10 +24206,10 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T02:44:21",
-      "worktree": "../consensus-wt/detent/consensus-founding"
+      "updated": "2026-12-22T04:25:51",
+      "worktree": ""
     },
     "consensus-full-window-stall": {
       "accepted": {
@@ -55583,7 +55684,7 @@
       "risk": "critical",
       "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-22T01:59:41",
+      "updated": "2026-12-22T06:09:30",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
