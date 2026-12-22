@@ -9,10 +9,8 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <filesystem>
-#include <span>
 #include <stdexcept>
 #include <string_view>
-#include <system_error>
 
 namespace detent_cli {
 
@@ -23,16 +21,6 @@ constexpr std::string_view kStateVariables[]{"XDG_STATE_HOME", "HOME"};
 // XDG_RUNTIME_DIR, then std::filesystem::temp_directory_path's order (libc++ and libstdc++).
 constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
 
-std::filesystem::path temp_directory() {
-	for (const auto name : std::span(kRuntimeVariables).subspan(1))
-		if (const char* value = std::getenv(std::string(name).c_str()); value && *value) {
-			if (!std::filesystem::is_directory(value))
-				throw std::filesystem::filesystem_error("temp_directory_path", value,
-					std::make_error_code(std::errc::not_a_directory));
-			return value;
-		}
-	return "/tmp";
-}
 } // namespace
 
 std::filesystem::path user_config_dir() {
@@ -63,8 +51,8 @@ std::filesystem::path default_runtime_dir(bool system) {
 		return std::filesystem::path(xdg) / "detent";
 	}
 	// A private per-user temporary directory is the portable fallback when
-	// no session manager supplies XDG_RUNTIME_DIR.
-	return temp_directory() / ("detent-" + std::to_string(::geteuid()));
+	// no session manager supplies XDG_RUNTIME_DIR. Honor TMPDIR on all OSes.
+	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(::geteuid()));
 }
 
 std::filesystem::path default_state_dir(bool system) {

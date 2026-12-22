@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (round 2: table committed, code next)
+State: working (round 2: doc, D6, D7 committed; D4 next)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,15 +19,39 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. D6 revert, D7 carry (equal minimal/ leaf paths, selftest case minimal_key_added).
-2. D4 Host seam (config.hh `Host`, `Host::live` under `#ifndef DETENT_PROCESS_SETTINGS_ONLY`; the
-   dumper defines the macro first; RELEASE_DUMP_ROOT; uid 60123; account table); golden re-record;
-   config_selftest case dumper_no_getpw (`nm -u`); drop UID placeholder and the uid_whole case.
-3. Rows */--system-location (r2's authority_system_location.patch in
-   .scratch/detent/review-rc5-operator-values-correctness-r2/ in the home) and their mutants.
-4. D5 launch_plan/start, argv0:/exec: tokens, the stand-in, env lines; four mutants.
-5. Census rerun (architect's imports.sh, doors.sh), suite --for A4, account_probe, carry_default,
-   behavior.sh, all mutants --for A8 --fails-without.
+1. D4 Host seam. config.hh: `struct Host { std::filesystem::path root{"/"}; std::uint32_t uid;
+   std::function<std::uint32_t(const std::string&)> account; std::filesystem::path executable;
+   static Host live(std::filesystem::path argv0); }`, `live` defined inline under `#ifndef
+   DETENT_PROCESS_SETTINGS_ONLY` with agent config.cc's getpwnam_r loop moved as is (message
+   `cannot resolve publisher user: NAME` kept). config.cc: the location functions and load_config
+   take `const Host&` (system dirs `host.root / "etc/detent"`, runtime leaf `host.uid`);
+   agent config.cc publisher_uid(host, user, system) uses host.uid / host.account; callers:
+   authority main.cc:95,138, relay main.cc:74,117, agent main.cc:118,127,133,159 (each process
+   parse/load gains `const detent_cli::Host&`; main() builds `Host::live(argv[0])`), tests
+   test_reader_capacity.cc:25-37, test_private_config.cc:30. config_dump.cc: move
+   `#define DETENT_PROCESS_SETTINGS_ONLY 1` above the first include; its Host: root
+   getenv("RELEASE_DUMP_ROOT"), uid 60123, account table (_detent/detent 60124, detent-row-user
+   60125, else throw), executable getenv("RELEASE_DUMP_ARGV0") or "detent"; publisher_text's
+   masks go. config_dump.py run(): env RELEASE_DUMP_ROOT=ROOT/system; KEYED keeps only
+   process.system_publisher. config_dump.sh: system_* values under $root/system, drop UID,
+   RUNTIME_LEAF (golden prints detent-60123). Re-record the golden (`.scratch/probe/record.sh`).
+   test_release_dumper_hermetic (committed, `config_selftest.sh dumper`) fails until this lands.
+2. Rows authority/--system-location, relay/--system-location: user file placed under
+   @ROOT@/home/@USER_CONFIG@ and system file under @SYSTEM_CONFIG@, `--system`, KEYS
+   process.config_path; mutants from r2's authority_system_location.patch (home
+   .scratch/detent/review-rc5-operator-values-correctness-r2/) and a relay twin.
+3. D5 per the doc: launch_plan/start in agent main.cc's process region (compiled without
+   DETENT_READER, so the dumper has it); tokens argv0: (RELEASE_DUMP_ARGV0) and exec: (stand-in
+   script in config_dump.py writing $0, args, DETENT_*/PATH env); `env PATH` in `inputs get`;
+   rows get/launch-sibling, -sibling-relative, -path, -env; mutants get_launch_no_path (r2's
+   patch), launch_drops_generation_dir, launch_sibling_ignored, start_scrubs_environment.
+4. Census: architect's imports.sh and doors.sh (home .scratch/detent/rc5-operator-values-architecture/)
+   at the head, `--slot detent-review-opv` per review Notes; every own read in the doc's census
+   table has a row.
+5. Commit, State "ready for review", submit: suite --for A4; account_probe.sh and carry_default.sh
+   (need r2's build.sh first, same slot); behavior.sh; mutants --for A8 --fails-without (the nine
+   family + loader/logging/location/... class mutants + minimal_key_added on
+   test_release_config_selftest + the D4/D5/system-location ones). Then State "waiting on jobs", push.
 
 ## Blocked on
 
@@ -82,6 +106,18 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   ignored_reader_env, ignored_runtime_dir).
 
 ## Rulings I made
+
+- Round 2: tmp_fallbacks.patch and uid_whole.patch deleted: the code they mutated is gone (D6's
+  hand loop; D4 removes the UID placeholder). The env:TMP-family rows freeze the library's order by
+  value. minimal_key_added.patch (config_dump.py) is D7's mutant, killed by config_selftest.sh.
+- Round 2: `Host::live` is inline in config.hh under `#ifndef DETENT_PROCESS_SETTINGS_ONLY` rather
+  than in a new .cc: a new detent_cli source needs src/CMakeLists.txt (outside the file set), and the
+  macro makes naming it from the dumper a compile error; `nm -u` (test_release_dumper_hermetic)
+  proves nothing links it.
+- Round 2: the dumper's command line is release 1's frozen surface, so its Host and argv[0] arrive as
+  RELEASE_DUMP_ROOT and RELEASE_DUMP_ARGV0 (set by config_dump.py), not new arguments.
+- Round 2: `process.system_publisher` stays keyed: `_detent` on macOS, `detent` elsewhere is the
+  platform's name, not host state.
 
 - Design round (ae7ed922) supersedes three round-1 rulings below: config.cc's own TMP-family loop
   (D6: temp_directory_path again), masking publisher_uid and system_publisher by key (D4: the

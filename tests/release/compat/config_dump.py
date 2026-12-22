@@ -14,7 +14,8 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
   later   check, for a later release's DUMPER: its inputs the table does not name are new, not gaps;
           and `carry`: HEAD_CORPUS keeps CORPUS's rows, exclusions and corpus keys
   carry   HEAD_CORPUS's table holds each row of PREV_CORPUS's (ID, BASE, INPUTS, KEYS among its own),
-          each exclusion (as one, or as a row naming its input) and each key of each corpus file
+          each exclusion (as one, or as a row naming its input) and each key of each corpus file; a
+          minimal/ file keeps exactly PREV's keys
 Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
 (KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists or
 the parsers report (input_observer), each leaf key of the corpus and each key a loader's list accepts,
@@ -402,9 +403,12 @@ def carry(prev: Path, head: Path) -> None:
         if not other.is_file():
             fail(f"carry: corpus file {relative} is gone from HEAD")
             continue
-        missing = set(leaf_paths(template(path))) - set(leaf_paths(template(other)))
-        for leaf in sorted(missing):
+        before, after = set(leaf_paths(template(path))), set(leaf_paths(template(other)))
+        for leaf in sorted(before - after):
             fail(f"carry: corpus file {relative} lost key {leaf}")
+        if relative.parts[0] == "minimal":  # required keys only: a new one would hide the default it sets
+            for leaf in sorted(after - before):
+                fail(f"carry: corpus file {relative} gained key {leaf}; minimal/ keeps PREV's keys")
 
 
 def read_golden(path: Path) -> tuple[dict[str, Lines], dict[str, Lines]]:

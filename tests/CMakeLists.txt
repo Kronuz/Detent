@@ -123,6 +123,10 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
     detent::delivery_config detent_cli detent_logging detent::local_view)
+  # D4: no object of the dumper resolves a user account (Host::live is the mains' only).
+  add_test(NAME test_release_dumper_hermetic
+           COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh dumper $<TARGET_FILE:release_config_dump>)
+  set_tests_properties(test_release_dumper_hermetic PROPERTIES TIMEOUT 60)
   add_test(NAME test_release_config_effective
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config

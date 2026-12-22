@@ -1,31 +1,28 @@
 #!/usr/bin/env bash
-# config_dump.py's own checks, without a dumper: the UID placeholder rewrites no other number on any
-# host (UIDs 0, 500, 501, 1000, 1001, 2002), and `carry` refuses a later corpus that drops a row, an
-# exclusion or a key of release 1's, or changes a row's inputs.
-#   config_selftest.sh CORPUS GOLDEN
+# config_dump.py's own checks, without a dumper: `carry` refuses a later corpus that drops a row, an
+# exclusion or a key of release 1's, changes a row's inputs, or adds a key to a minimal/ file. With
+# `dumper DUMPER`: the dumper links no user-database reader (D4: only Host::live resolves accounts,
+# and no object of the dumper holds it).
+#   config_selftest.sh CORPUS GOLDEN | config_selftest.sh dumper DUMPER
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-corpus=$(cd "${1:?usage: config_selftest.sh CORPUS GOLDEN}" && pwd)
-golden=${2:?usage: config_selftest.sh CORPUS GOLDEN}
 python=${PYTHON:-python3}
 failures=0
 fail() { echo "FAIL config-selftest: $*"; failures=$((failures + 1)); }
 pass() { echo "PASS config-selftest: $*"; }
 
-# Each recorded all-digit value, as KEY=VALUE, besides the UID's own key.
-numbers=()
-while IFS= read -r line; do numbers+=("$line"); done < <(sed -n 's/^[^:]*: \([^=]*=[0-9][0-9]*\)$/\1/p' "$golden" |
-	grep -v '^process.publisher_uid=' | sort -u)
-[ "${#numbers[@]}" -gt 10 ] || fail "setup: $golden holds ${#numbers[@]} numbers"
-for uid in 0 500 501 1000 1001 2002; do
-	changed=$("$python" -I "$here/config_dump.py" placeholders "UID=$uid" -- "${numbers[@]}" "process.publisher_uid=$uid" |
-		awk '{ split($1, kv, "="); if ($1 ~ /^process.publisher_uid=/) { if ($3 != "@UID@") print } else if ($3 != kv[2]) print }')
-	if [ -n "$changed" ]; then
-		fail "UID $uid: $(printf '%s; ' $changed)"
-	else
-		pass "UID $uid masks process.publisher_uid only (${#numbers[@]} numbers kept)"
-	fi
-done
+if [ "${1:-}" = dumper ]; then
+	dumper=${2:?usage: config_selftest.sh dumper DUMPER}
+	[ -x "$dumper" ] || { echo "FAIL config-selftest: setup: $dumper is missing"; exit 1; }
+	imports=$(nm -u "$dumper") || { echo "FAIL config-selftest: setup: nm -u $dumper"; exit 1; }
+	found=$(printf '%s\n' "$imports" | grep -E 'getpw|getgr' || true)
+	[ -z "$found" ] || { echo "FAIL config-selftest: the dumper imports $(echo $found)"; exit 1; }
+	pass "the dumper imports no getpw* or getgr* ($(printf '%s\n' "$imports" | wc -l | tr -d ' ') imports)"
+	exit 0
+fi
+corpus=$(cd "${1:?usage: config_selftest.sh CORPUS GOLDEN}" && pwd)
+golden=${2:?usage: config_selftest.sh CORPUS GOLDEN}
+[ -f "$golden" ] || fail "setup: $golden is missing"
 
 mkdir -p .scratch
 scratch=$(mktemp -d "$PWD/.scratch/config-selftest.XXXXXX")
@@ -52,5 +49,7 @@ carry_case "the TMPDIR rows dropped" "row authority/env:TMPDIR" drop '/env:TMPDI
 carry_case "an exclusion dropped" "exclude get flag --hash" drop '^exclude get flag --hash:'
 carry_case "a row's input changed" "row authority/--port changed" sed -i.bak 's/^authority\/--port | \(.*\) | --port 40022 |/authority\/--port | \1 | --port 40025 |/' inputs.txt
 carry_case "a corpus key dropped" "lost key application_limits.keys" sed -i.bak 's/"keys": 500000, //' detent-authority.json
+carry_case "a minimal/ key added" "minimal/detent-relay.json gained key mirror.interval_ms" sed -i.bak \
+	's/"mirror": {/"mirror": { "interval_ms": 250,/' minimal/detent-relay.json
 [ "$failures" = 0 ] || { echo "FAIL config-selftest: $failures checks"; exit 1; }
-pass "placeholders and carry"
+pass "carry"
