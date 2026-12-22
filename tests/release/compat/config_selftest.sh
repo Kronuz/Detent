@@ -49,6 +49,13 @@ carry_case() { # NAME EXPECTED EDIT...: a copy of CORPUS with EDIT run in it; EX
 	shift 2
 	rm -rf "$scratch/head" && cp -R "$corpus" "$scratch/head"
 	(cd "$scratch/head" && "$@")
+	find "$scratch/head" -name '*.bak' -exec rm -f {} +
+	# An EDIT other than `true` must change the copy: one that matches nothing in CORPUS is a setup failure.
+	if [ "$1" != true ] && diff -r -q "$corpus" "$scratch/head" >/dev/null; then
+		echo "FAIL config-selftest: setup: carry $name: the edit changes nothing in $corpus"
+		failures=$((failures + 1))
+		return
+	fi
 	out=$("$python" -I "$here/config_dump.py" carry "$corpus" "$scratch/head") || status=$?
 	if [ "$expected" = pass ]; then
 		[ "$status" = 0 ] && pass "carry $name" || fail "carry $name: $out"

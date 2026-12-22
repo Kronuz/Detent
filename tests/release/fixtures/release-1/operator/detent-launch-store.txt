@@ -8,6 +8,7 @@ stderr ERR missing: svc:absent
 started no
 ## store-other-namespace
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: other:knob (no durable local generation available)
 started yes

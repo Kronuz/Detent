@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 98db0ca0..66cf04d6 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -418,7 +418,7 @@ int cmd_get(const std::vector<std::string> &args) {
+ 	}
+ 	std::fprintf(stderr, "ERR %s: %s%s\n", detent_status_name(found.status), name.c_str(),
+ 				 found.status == DETENT_UNAVAILABLE ? " (no durable local generation available)" : "");
+-	return 1;
++	return found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed ? 2 : 1; // mutant: get exits 2 after a failed start
+ }
+ 
+ #endif

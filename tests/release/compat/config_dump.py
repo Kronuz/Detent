@@ -360,16 +360,18 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
 def logger_environment(dumper: Dumper) -> None:
     """Each daemon's `env logging` list against the getenv calls of the pinned logger's sources."""
     sources = [Path(d) for d in os.environ.get("LOGGER_SOURCES", "").split(os.pathsep) if d]
+    # The sources are a harness input (tests/CMakeLists.txt sets them): each failure here is setup.
     if not sources:
-        fail("coverage: LOGGER_SOURCES names no logger source directory (tests/CMakeLists.txt sets it)")
-        return
+        raise SystemExit("FAIL config-effective: setup: LOGGER_SOURCES names no logger source directory")
     read: set[str] = set()
     for directory in sources:
+        if not directory.is_dir():
+            raise SystemExit(f"FAIL config-effective: setup: LOGGER_SOURCES names {directory}, not a directory")
         for path in sorted(directory.iterdir()):
             if path.suffix in (".h", ".hh", ".cc"):
                 read |= set(re.findall(r'getenv\("(\w+)"\)', path.read_text(encoding="utf-8")))
     if not read:
-        fail(f"coverage: no getenv call in {os.pathsep.join(map(str, sources))}")
+        raise SystemExit(f"FAIL config-effective: setup: no getenv call in LOGGER_SOURCES {os.pathsep.join(map(str, sources))}")
     for role in ("authority", "relay", "agent"):
         listed = {name for kind, scope, accepted, _ in dumper.observed.get(role, [])
                   if kind == "env" and scope == "logging" for name in accepted}

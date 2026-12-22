@@ -1,5 +1,6 @@
 ## sibling-every-flag
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -36,6 +37,7 @@ env XDG_STATE_HOME=<root>/state
 ## sibling-relative-default
 exit 0
 stdout 5
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 started yes
 start <root>/bin/detent-agent
 argv[0]=<root>/bin/detent-agent
@@ -57,6 +59,7 @@ env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
 ## path-bare
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -80,6 +83,7 @@ env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
 ## environment
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -107,6 +111,7 @@ env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
 ## file-under-home
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -136,6 +141,7 @@ stderr ERR unavailable: svc:knob (no durable local generation available)
 started no
 ## sibling-symlinked
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -159,6 +165,7 @@ env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
 ## sibling-dotted
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
@@ -182,6 +189,7 @@ env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
 ## forwarded-relative-config
 exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes

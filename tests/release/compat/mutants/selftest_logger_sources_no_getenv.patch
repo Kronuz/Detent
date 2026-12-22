@@ -1,0 +1,13 @@
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 65cd18d5..1106a604 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -129,7 +129,7 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
+   FetchContent_GetProperties(term_color)
+   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
+                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+-                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
++                       ENVIRONMENT "LOGGER_SOURCES=${PROJECT_SOURCE_DIR}/docs")
+ endif()
+ 
+ # config_dump.py's own checks: a later corpus keeps release 1's table and corpus. With the dumper and the

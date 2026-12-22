@@ -70,6 +70,11 @@ if [ $# -ge 4 ]; then
 	setup_only "config_selftest.sh's launch cases without a C compiler" CC=false -- "$here/config_selftest.sh" "$corpus" \
 		"$golden/config-effective.txt" "$dumper" "$bin"
 	setup_only "config_selftest.sh with a missing golden" -- "$here/config_selftest.sh" "$corpus" "$root/absent.txt"
+	cp -R "$corpus" "$root/corpus-noop"
+	sed -i.bak 's/"keys": 500000, /"keys":  500000, /' "$root/corpus-noop/detent-authority.json"
+	rm "$root/corpus-noop/detent-authority.json.bak"
+	setup_only "config_selftest.sh with a carry edit that matches nothing" -- "$here/config_selftest.sh" \
+		"$root/corpus-noop" "$golden/config-effective.txt"
 	mkdir "$root/empty-bin"
 	setup_only "cli_flags.sh without binaries" -- "$here/cli_flags.sh" "$golden/cli" "$root/empty-bin"
 fi

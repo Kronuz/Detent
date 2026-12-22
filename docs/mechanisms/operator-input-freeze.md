@@ -76,19 +76,29 @@ N1: the owner's call).
   `posix_spawn*`, test_release_dumper_hermetic). tests/release/compat/launch.sh runs the shipped
   `detent get` under a closed environment (`env -i`, a PATH naming only directories under the root)
   beside a compiled stand-in `detent-agent` (launch_recorder.c, built by the script, as cross_version.sh
-  builds PREV's consumer.c) that appends one start to its record and exits 3, so get does not wait.
-  A start holds every field of the exec the kernel takes from its parent: the file that runs (the
-  platform's own record of the image, resolved: `_NSGetExecutablePath`, `KERN_PROC_PATHNAME`,
-  `/proc/self/exe`, never argv[0]), argv, the working directory, the umask, the open descriptors
-  below 64 with their kinds, and the whole environment, sorted bytewise: no filter, no list of names
-  (a shell stand-in adds `PWD`, `SHLVL` and `_`). Each case runs from the root under launch.sh's own umask, with
-  only descriptors 0-2 open, so the fields are the case's, not the host's; a second start would show as a
-  second `start` line. get sets none of the cwd, the umask or the descriptors itself (`start` is fork
-  and execvp; the reader opens with `O_CLOEXEC`): the record shows they reach the agent unchanged.
-  Each case records get's exit, stdout and stderr, and whether the stand-in ran. operator.sh runs it
-  twice, against `operator/detent-launch.txt` and, beside the store it
-  publishes, `operator/detent-launch-store.txt`; in D9 the script, the stand-in and the goldens are
-  PREV's and only `detent` is HEAD's.
+  builds PREV's consumer.c) that appends one start to its record, then fails its start as an agent
+  does: one line on its stderr (`detent-agent: launch_recorder: startup failed`) and exit 3, so get
+  does not wait. The record freezes D244's acts and nothing wider (D246), each by value in a case:
+  1. Whether get starts the agent (`started yes` or `started no`; a second start is a second
+     `start` line).
+  2. The program: the file that runs, from the platform's own record of the image, resolved
+     (`_NSGetExecutablePath`, `KERN_PROC_PATHNAME`, `/proc/self/exe`, never argv[0]).
+  3. argv.
+  4. The whole environment, sorted bytewise: no filter, no list of names (a shell stand-in adds
+     `PWD`, `SHLVL` and `_`).
+  5. The working directory.
+  6. get's answer when the start fails: its exit, stdout and stderr, with the stand-in's startup
+     error as get passes it on (every starting case).
+
+  The rest of the process state an exec carries is runtime state outside the freeze: the signal mask
+  and dispositions, the session and process group, resource limits, the nice value, the umask, and
+  which file each descriptor is. The record also prints the umask and the kind of each descriptor
+  below 64, and the goldens hold those lines, but the freeze claims only the list above. Each case
+  runs from the root under launch.sh's own umask, with only descriptors 0-2 open and stdin
+  `/dev/null`, so the printed fields are the case's, not the host's. operator.sh runs it twice,
+  against `operator/detent-launch.txt` and, beside the store it publishes,
+  `operator/detent-launch-store.txt`; in D9 the script, the stand-in and the goldens are PREV's and
+  only `detent` is HEAD's.
 
 | Case | Holds |
 |---|---|
@@ -101,6 +111,7 @@ N1: the owner's call).
 | sibling-symlinked | argv[0] through a symlink into another directory starts the sibling in the symlink's directory, not the target's |
 | sibling-dotted | a dotted argv[0] keeps its dot: `absolute()`, neither `canonical()` nor `lexically_normal()` |
 | forwarded-relative-config | a relative `--config` reaches the agent as written, in get's working directory |
+| every starting case | get's answer to a failed start: its exit, stdout and stderr, the stand-in's startup error on stderr as get passes it on |
 | no-start-invalid-name | a read of an invalid name, with a managed source, starts nothing |
 | no-start-invalid-argument, no-start-untrusted | an open the reader refuses (a mapping cap below its floor; a world-writable generation directory) starts nothing |
 | store-value, store-missing, store-other-namespace | beside the published store with a managed source set: a read that finds its value, or the store without the knob, starts nothing; a namespace with no generation starts the agent |
@@ -125,7 +136,7 @@ N1: the owner's call).
 | get's flags | each one get takes; `--hash`, `--switch`, `--default` not forwarded | sibling-every-flag, sibling-relative-default |
 | the environment | `DETENT_*`, `XDG_*`, `HOME`, `TMPDIR`, a variable no list names | environment (whole, by `CANARY`) |
 | the working directory | the root; a relative path forwarded | every case's `cwd` line; forwarded-relative-config |
-| the umask, the descriptors | inherited from get's parent | every case's `umask` and `fd` lines |
+| the umask, the descriptors | inherited from get's parent | outside the freeze (D246); every case's `umask` and `fd` lines print them |
 
 - **D6 temp_directory back to the library.** config.cc's runtime fallback calls
   `std::filesystem::temp_directory_path()` again, as main does: the first set TMP-family variable

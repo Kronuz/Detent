@@ -3,10 +3,11 @@
 # The agent `detent get` starts, recorded whole from the shipped detent (A4; the launch record of
 # docs/mechanisms/operator-input-freeze.md). Each case runs BINDIR's detent under a closed environment
 # (`env -i`, a PATH naming only directories under the root, so no installed detent-agent is reachable)
-# beside a compiled stand-in detent-agent (launch_recorder.c, built here) and records get's exit,
-# stdout and stderr, and each start of the stand-in with every field of its exec: the file that runs,
-# argv, the working directory, the umask, the open descriptors and the whole environment, no filter
-# and no list of names. Each case runs from the cwd R with umask 0027 and only descriptors 0-2 open.
+# beside a compiled stand-in detent-agent (launch_recorder.c, built here) that fails its start with one
+# line on its stderr, and records get's exit, stdout and stderr (the stand-in's line as get passes it
+# on), and each start of the stand-in with the fields of its exec: the file that runs, argv, the
+# working directory, the umask, the open descriptors and the whole environment, no filter and no list
+# of names. Each case runs from the cwd R with umask 0027 and only descriptors 0-2 open.
 # Starts no daemon. Run from PREV's checkout against HEAD's detent (operator.sh, which
 # cross_version.sh runs), PREV's golden must hold whole.
 #   launch.sh BINDIR GOLDEN [--record]                       the thirteen cases with no store

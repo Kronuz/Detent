@@ -1,8 +1,9 @@
-/* detent get's agent stand-in for launch.sh: appends one start to its record, every field of the exec
+/* detent get's agent stand-in for launch.sh: appends one start to its record, the fields of the exec
  * the kernel took from its parent as passed (compiled, so no shell adds a variable): the file that runs
  * by its physical path, argv, the working directory, the umask, the open descriptors below 64 with
- * their kinds, and the environment sorted bytewise. Then it exits 3 so detent get does not wait for a
- * generation. The record goes to $LAUNCH_RECORD, else to ./launch-record.orphan. */
+ * their kinds, and the environment sorted bytewise. Then it fails its start as an agent does: one line
+ * on its stderr, which get passes on, and exit 3, so detent get does not wait for a generation. The
+ * record goes to $LAUNCH_RECORD, else to ./launch-record.orphan. */
 #define _DEFAULT_SOURCE
 #define _DARWIN_C_SOURCE
 #include <fcntl.h>
@@ -92,5 +93,6 @@ int main(int argc, char **argv) {
 	for (size_t i = 0; i < count; i++)
 		fprintf(out, "env %s\n", sorted[i]);
 	fclose(out);
+	fprintf(stderr, "detent-agent: launch_recorder: startup failed (exit 3)\n");
 	return 3;
 }
