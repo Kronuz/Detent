@@ -63035,10 +63035,40 @@
         "docs/mechanisms/state-door.md",
         "src/detent_cli/descriptors.hh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T16:29:03",
+          "ci_skipped": "GitHub hosted macOS arm64 capacity: ci/macos-arm64 and bindings-macos-15 were not acquired by a runner after multiple attempts (run 51167949110); every other leg green at 1fe0aea7, macos-x86_64 and the rocky-8 RPM run included; macOS door tests and mutants passed locally (261222-145605-d84dbf, 261222-145613-375162)",
+          "commit": "7b7a2e4395d11df6fc89f4fb6a1a22038bdc9976",
+          "criteria": {
+            "A1": "261222-145609-514b07 (passed at f7bc255fc8bb; only 1 merge from main since, none touching its files); fails without: 261222-124502-4bb385, 261222-124504-05ccfb, 261222-124506-9c92b1, 261222-124508-d1850b, 261222-124510-7f8b77, 261222-124512-fae204, 261222-124515-7c0dbd, 261222-124517-7f05d5, 261222-145613-375162, 261222-145617-7eb2ec, 261222-145621-a20401",
+            "A2": "261222-145605-d84dbf (passed at f7bc255fc8bb; only 1 merge from main since, none touching its files)",
+            "A3": "261222-145656-c4e411 (passed at f7bc255fc8bb; only 1 merge from main since, none touching its files), 261222-145701-03518d (passed at f7bc255fc8bb; only 1 merge from main since, none touching its files)",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "e16324d694af768c3a2d3e1e2f425cedc49b1e61",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-145605-d84dbf",
+              "level": "light",
+              "seconds": 1161.2,
+              "state": "done",
+              "what": "state-door check suite at e16324d694af"
+            }
+          ],
+          "final": true,
+          "from": "dfb8c355d6dec6d4b6c65656131561a7bcf1e876",
+          "reason": "",
+          "tested": "7b7a2e4395d11df6fc89f4fb6a1a22038bdc9976"
+        }
+      ],
       "lenses": [
         "security"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "rc5-operator-values"
@@ -63048,9 +63078,9 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T15:32:43",
+      "updated": "2026-12-22T16:29:15",
       "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {
