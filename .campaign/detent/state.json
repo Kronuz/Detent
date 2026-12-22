@@ -17186,6 +17186,43 @@
       "title": "Actors documentation",
       "updated": "2026-11-08T15:38:08"
     },
+    "agent-default-source": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [
+        "detent:state-door"
+      ],
+      "files": [
+        "src/detent_agent/main.cc",
+        "src/detent_agent/managed_host.cc",
+        "src/detent_agent/managed_host.hh",
+        "src/detent_local/disk_store.cc",
+        "tests/detent_agent/**",
+        ".github/workflows/rpm.yml"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [
+        "state-door"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
+      "updated": "2026-12-22T00:33:56"
+    },
     "agent-no-tree-builds": {
       "accepted": {
         "correctness": {
