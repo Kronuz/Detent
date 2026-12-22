@@ -54906,7 +54906,8 @@
         "tests/detent_agent/test_agent_cli.cmake",
         "src/detent_agent/config.cc",
         "src/detent_cli/logging.cc",
-        "include/detent/json_fields_internal.hh"
+        "include/detent/json_fields_internal.hh",
+        "docs/mechanisms/operator-input-freeze.md"
       ],
       "landed": [],
       "lenses": [
@@ -54920,7 +54921,7 @@
       "risk": "critical",
       "status": "active",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T18:27:18",
+      "updated": "2026-12-21T18:27:32",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
