@@ -36967,17 +36967,50 @@
         "tests/detent_authority/CMakeLists.txt"
       ],
       "hunt": "Authority storage initialization drops a fence",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T14:28:04",
+          "ci_skipped": "CI run 51144480181 at Detent:9740844f (same code): every job green but ci/macos-arm64 and bindings-macos-15, never given a GitHub-hosted runner (capacity, all day)",
+          "commit": "8268dc4d6aa292094f27a9904af6dc736cbd91c5",
+          "criteria": {
+            "A1": "261222-130610-363acc; fails without: 261222-130614-0f6151",
+            "A2": "261222-130610-363acc; fails without: 261222-130614-0f6151",
+            "A3": "261222-133730-cceb36",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "0b8d6e6ae0946ba33a476a4024c2fe253fb46139",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-133730-cceb36",
+              "level": "light",
+              "seconds": 1004.1,
+              "state": "done",
+              "what": "hunt-init-fence-reason check suite at 0b8d6e6ae094"
+            }
+          ],
+          "final": true,
+          "from": "a7eeb6f953859582fb93eb4abe3396d7adb1b3bf",
+          "reason": "",
+          "tested": "0b8d6e6ae0946ba33a476a4024c2fe253fb46139",
+          "waived": {
+            "261222-130617-270f3c": "its one failure, test_system_agent_build_sites (relay delta-as-pages), is outside this quest's code (the authority init loop only); the same suite passed twice at this code (261222-132302-996cd5, 261222-133730-cceb36); hunt row recorded"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Authority storage initialization keeps a fence's reason",
-      "updated": "2026-12-22T13:23:51",
-      "worktree": "../Detent-wt/detent/hunt-init-fence-reason"
+      "updated": "2026-12-22T14:28:08",
+      "worktree": ""
     },
     "hunt-publish-empty-list": {
       "accepted": {},
