@@ -36931,6 +36931,36 @@
       "updated": "2026-12-22T12:48:09",
       "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
     },
+    "hunt-hello-refusal": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/**",
+        "test/transport/**",
+        "CHANGELOG.md",
+        "docs/**"
+      ],
+      "hunt": "A shorter hello from a later major",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
+      "updated": "2026-12-22T14:42:10"
+    },
     "hunt-https-broken-pipe": {
       "accepted": {},
       "after": [],
