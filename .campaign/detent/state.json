@@ -36957,6 +36957,8 @@
     "hunt-publish-empty-list": {
       "accepted": {},
       "after": [],
+      "base": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+      "branch": "quest/detent/hunt-publish-empty-list",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -36972,6 +36974,7 @@
         "CHANGELOG.md"
       ],
       "hunt": "consensus transport `publish` with an empty file list",
+      "journal": "../Detent-wt/detent/hunt-publish-empty-list",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -36979,9 +36982,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus publish: an empty list and a bad name refuse by system_error",
-      "updated": "2026-12-22T12:43:23"
+      "updated": "2026-12-22T12:43:56",
+      "worktree": "../consensus-wt/detent/hunt-publish-empty-list"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
