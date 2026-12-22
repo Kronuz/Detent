@@ -36934,6 +36934,8 @@
     "hunt-hello-refusal": {
       "accepted": {},
       "after": [],
+      "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
+      "branch": "quest/detent/hunt-hello-refusal",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -36950,6 +36952,7 @@
         "docs/**"
       ],
       "hunt": "A shorter hello from a later major",
+      "journal": "../Detent-wt/detent/hunt-hello-refusal",
       "landed": [],
       "lenses": [],
       "milestone": "Release (D193)",
@@ -36957,9 +36960,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T14:42:10"
+      "updated": "2026-12-22T14:42:34",
+      "worktree": "../consensus-wt/detent/hunt-hello-refusal"
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
