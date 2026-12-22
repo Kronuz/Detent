@@ -18,8 +18,7 @@ fixture_setup() {
 		[ -x "$bin/$binary" ] || fail "setup: $bin/$binary is missing"
 	done
 	ACCOUNT=$(id -un)
-	mkdir -p .scratch
-	root=$(mktemp -d "$PWD/.scratch/compat.XXXXXX")
+	root=$(scratch_root compat)
 	holder=
 	keep=1
 	trap fixture_cleanup EXIT

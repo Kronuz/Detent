@@ -154,15 +154,15 @@ class Dumper:
 
     def run(self, role: str, file: Path | None, args: list[str], env: dict[str, str]) -> tuple[Lines | None, str]:
         command = [self.path, role]
-        if role == "managed":
-            command += [str(file), str(self.root / "agent-state")]
+        if role == "managed":  # detent-agent's arguments, the file as an operator names it
+            command += ["-", "--managed", str(file), *args]
         else:
             command += [str(file) if file else "-", *args]
         # A clean environment: no DETENT_* variable, the default directories under ROOT and the dumper's
-        # host (D4) rooted at ROOT/system; the cwd is ROOT (a relative argv[0] or path resolves under it).
+        # host (D4) rooted at ROOT/system; the cwd is ROOT (a relative path resolves under it).
         environment = {
             "RELEASE_DUMP_ROOT": str(self.root / "system"),
-            "PATH": "/usr/bin:/bin",  # one value on every host: a launch prints it
+            "PATH": "/usr/bin:/bin",
             "HOME": str(self.root / "home"),
             "XDG_RUNTIME_DIR": str(self.root / "run"),
             "XDG_STATE_HOME": str(self.root / "state"),
@@ -211,30 +211,6 @@ def set_path(document: Any, path: str, value: Any) -> None:
         document[last] = value
 
 
-STAND_IN = """#!/bin/sh
-# detent get's agent stand-in (config_dump.py's exec: rows): records how detent started it.
-{
-	printf 'started=%s\\nstarted_argv=' "$0"
-	sep=
-	for arg in "$@"; do printf '%s%s' "$sep" "$arg"; sep=,; done
-	printf '\\n'
-	/usr/bin/env | while IFS= read -r line; do printf 'env.%s\\n' "$line"; done
-} >"$RELEASE_DUMP_STARTED"
-"""
-
-
-def stand_in(root: Path) -> Path:
-    """ROOT/bin/detent-agent, the stand-in; returns the file it records to (absent until a start)."""
-    script = root / "bin" / "detent-agent"
-    if not script.exists():
-        script.parent.mkdir(mode=0o700, exist_ok=True)
-        script.write_text(STAND_IN, encoding="utf-8")
-        script.chmod(0o700)
-    record = root / "started.txt"
-    record.unlink(missing_ok=True)
-    return record
-
-
 def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
     root = dumper.root
     file = None if row.base.startswith("none:") else root / row.base.removeprefix("get:")
@@ -252,10 +228,6 @@ def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
             if file is None:
                 raise SystemExit(f"FAIL config-effective: setup: row {row.id}: a key edit needs a corpus base")
             edits.append((file.parent / name, path, json.loads(dumper.render(value))))
-        elif token.startswith("argv0:"):
-            env["RELEASE_DUMP_ARGV0"] = dumper.render(token[6:])
-        elif token == "exec:":
-            env["RELEASE_DUMP_STARTED"] = str(stand_in(root))
         elif token.startswith("place:"):
             source, directory = token[6:].split(":", 1)
             placed.append(Path(dumper.render(directory)) / Path(source).name)
@@ -278,7 +250,6 @@ def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
             path.chmod(0o600)
         for path in placed:
             path.unlink()
-        (root / "started.txt").unlink(missing_ok=True)
 
 
 def row_lines(row: Row, dump: Lines, base: Lines) -> Lines:

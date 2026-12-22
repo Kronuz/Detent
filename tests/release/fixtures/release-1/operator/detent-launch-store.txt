@@ -1,0 +1,25 @@
+## store-value
+exit 0
+stdout 42
+started no
+## store-missing
+exit 1
+stderr ERR missing: svc:absent
+started no
+## store-other-namespace
+exit 1
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: other:knob (no durable local generation available)
+started yes
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/store.json
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state

@@ -8,8 +8,9 @@
 // the defaults they choose as `process.` lines (config_path, system_publisher). The command line, key
 // names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
 // config_dump.py (cross_version.sh).
-//   release_config_dump authority|relay|agent|get FILE|- [ARGS...]   (- passes no --config)
-//   release_config_dump managed FILE GENERATION_DIR
+//   release_config_dump authority|relay|agent|get|managed FILE|- [ARGS...]   (- passes no --config)
+// managed: detent-agent's arguments (`- --managed FILE` as an operator names the file), through the
+// function detent-agent's run_agent calls (process::managed_run), into the managed loader.
 //   release_config_dump inputs authority|relay|agent|get
 // service.hh comes first: node.hh's SHA256 member must precede OpenSSL's SHA256 function.
 #include "detent_authority/service.hh"
@@ -37,7 +38,6 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -119,11 +119,11 @@ void put_logging(const detent_logging::Settings &logging) {
 std::string g_role;
 std::map<std::string, std::string, std::less<>> g_values;
 
-// D4: the dumper's host. Its system locations are under $RELEASE_DUMP_ROOT, its effective UID is 60123, it
-// knows the system publisher (60124) and detent-row-user (60125), and its argv[0] is $RELEASE_DUMP_ARGV0
-// (`detent` unset). No row value is one of these UIDs; nothing here reads the host's own state.
+// D4: the dumper's host. Its system locations are under $RELEASE_DUMP_ROOT, its effective UID is 60123 and
+// it knows the system publisher (60124) and detent-row-user (60125). No row value is one of these UIDs;
+// nothing here reads the host's own state. Its executable is unread: the launch is operator.sh's record.
 detent_cli::Host dump_host() {
-	const char *root = std::getenv("RELEASE_DUMP_ROOT"), *argv0 = std::getenv("RELEASE_DUMP_ARGV0");
+	const char *root = std::getenv("RELEASE_DUMP_ROOT");
 	if (!root || !*root)
 		throw std::runtime_error("RELEASE_DUMP_ROOT is unset");
 	return {root, 60123, [](const std::string &name) -> std::uint32_t {
@@ -132,7 +132,7 @@ detent_cli::Host dump_host() {
 		if (name == "detent-row-user")
 			return 60125;
 		throw std::runtime_error("cannot resolve publisher user: " + name);
-	}, argv0 && *argv0 ? argv0 : "detent"};
+	}, "detent"};
 }
 void observed(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
 			  std::span<const std::string_view> present) {
@@ -351,10 +351,17 @@ void relay(const std::string &file, const std::vector<std::string> &args) {
 	}
 }
 
-void managed(const std::filesystem::path &file, const std::filesystem::path &directory) {
-	const auto o = detent::delivery::load_managed_options(file, directory, detent::local::StoreOpenMode::ExistingManaged,
-														  false);
+// The managed loader as detent-agent runs it: its arguments parsed by process::load and handed on by
+// process::managed_run, run_agent's own call.
+void managed(const std::string &file, const std::vector<std::string> &extra) {
+	auto args = arguments(file, extra);
+	const auto p = detent_agent::process::load(dump_host(), args);
+	detent_agent::process::check_args(args);
+	const auto run = detent_agent::process::managed_run(p, args);
+	const auto o = detent::delivery::load_managed_options(run.configuration, run.directory, run.mode, run.system);
 	const auto &c = o.coordinator;
+	put("directory", c.directory);
+	put("open_mode", o.disk.mode);
 	put("cluster", c.cluster);
 	put("namespaces", c.all ? std::string("all") : joined(c.namespaces));
 	put("token", c.source.token);
@@ -420,8 +427,7 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
-	put("process.shutdown_timeout_ms",
-		detent_agent::process::shutdown_timeout(p, args).value_or(detent_agent::ManagedSettings{}.shutdown_timeout));
+	put("process.shutdown_timeout_ms", detent_agent::process::managed_settings(p, args).shutdown_timeout);
 	const bool prepared = detent_agent::process::prepared_reader(p, args);
 	put("process.reader_validation", prepared ? "prepared" : "full");
 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
@@ -457,25 +463,6 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.generation_dir", p.generation_dir);
 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
-	// D5: the agent a read would start. With $RELEASE_DUMP_STARTED (a row's `exec:`), start it: the
-	// stand-in config_dump.py places writes its $0, its arguments and its environment there.
-	const auto plan = detent_agent::process::launch_plan(host, args);
-	put("process.launch.program", plan.program);
-	put("process.launch.argv", joined(plan.argv));
-	const char *started = std::getenv("RELEASE_DUMP_STARTED");
-	if (!started || !*started)
-		return;
-	detent_agent::process::start(plan);
-	std::ifstream record(started);
-	std::map<std::string, std::string> environment;
-	for (std::string line; std::getline(record, line);) {
-		if (line.starts_with("started=") || line.starts_with("started_argv="))
-			put("process.launch." + line.substr(0, line.find('=')), line.substr(line.find('=') + 1));
-		else if (line.starts_with("env.DETENT_") || line.starts_with("env.PATH="))
-			environment.emplace(line.substr(0, line.find('=')), line.substr(line.find('=') + 1));
-	}
-	for (const auto &[name, value] : environment)
-		put("process.launch." + name, value);
 }
 
 template <class List> void list(const char *kind, const List &items) {
@@ -500,7 +487,7 @@ int inputs(const std::string &role) {
 			std::cout << "flag --system\n";
 			list("flag", p::kGetValueFlags);
 			std::cout << "env " << p::kGetMappingBytes.second << '\n';
-			std::cout << "env PATH\n"; // execvp's lookup of the agent it starts (launch_plan)
+			std::cout << "env PATH\n"; // execvp's lookup of the agent it starts: operator.sh's launch record
 			return 0;
 		}
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
@@ -529,15 +516,14 @@ int main(int argc, char **argv) {
 			authority(argv[2], args);
 		else if (role == "relay")
 			relay(argv[2], args);
-		else if (role == "managed" && argc == 4)
-			managed(argv[2], argv[3]);
+		else if (role == "managed")
+			managed(argv[2], args);
 		else if (role == "agent")
 			agent(argv[2], args);
 		else if (role == "get")
 			get(argv[2], args);
 		else {
-			std::cerr << "usage: release_config_dump authority|relay|agent|get FILE|- [ARGS...] | managed FILE "
-						 "GENERATION_DIR | inputs ROLE\n";
+			std::cerr << "usage: release_config_dump authority|relay|agent|get|managed FILE|- [ARGS...] | inputs ROLE\n";
 			return 2;
 		}
 	} catch (const std::exception &error) {

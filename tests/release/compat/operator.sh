@@ -3,9 +3,11 @@
 # Release 1's operator surfaces, by value (A4): each environment variable a binary reads (the test
 # hooks DETENT_AUTHORITY_STOP_AT and DETENT_AUTHORITY_STOP_SIGNAL excluded by name), the configuration
 # file locations, the precedence flags over environment over file, the removed names' refusals, and
-# `detent get`'s output and exit codes against GOLDEN/detent-get.txt. Run from PREV's checkout against
-# HEAD's binaries, every variable and case PREV knows must hold at HEAD: PREV's set is a subset.
-#   operator.sh BINDIR GOLDEN_DIR [--record]   (--record writes GOLDEN_DIR/detent-get.txt instead)
+# `detent get`'s output and exit codes against GOLDEN/detent-get.txt, and the agent get starts
+# (launch.sh: GOLDEN/detent-launch.txt, and beside the published store GOLDEN/detent-launch-store.txt).
+# Run from PREV's checkout against HEAD's binaries, every variable and case PREV knows must hold at
+# HEAD: PREV's set is a subset.
+#   operator.sh BINDIR GOLDEN_DIR [--record]   (--record writes GOLDEN_DIR's goldens instead)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../services/lib.sh"
@@ -17,6 +19,8 @@ corpus_setup operator "${1:?usage: operator.sh BINDIR GOLDEN_DIR [--record]}"
 write_authority_config "$config" "$root/state" "$TLS" "$port"
 write_agent_config "$config" "$TLS" "$port" ",\"generation_dir\":\"$root/agent-state\",\"runtime_dir\":\"$root/agent-run\""
 chmod 0600 "$config/detent-authority.json" "$config/detent-agent.json"
+# The agent detent get starts, with no store: the record of what crosses exec.
+bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || fail "launch: detent get's agent start"
 authority=("$bin/detent-authority" --config "$config/detent-authority.json" --runtime-dir "$root/authority-run")
 empty=$root/home
 mkdir -p "$empty"
@@ -107,6 +111,12 @@ check_get "the file's generation_dir" 42 "$DETENT" get "$KNOB" --config "$config
 check_get "DETENT_GENERATION_DIR over the file's" "" DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --config "$config/get.json"
 check_get "DETENT_GENERATION_DIR with no file" 42 DETENT_GENERATION_DIR="$root/agent-state" "$DETENT" get "$KNOB"
 check_get "--generation-dir over DETENT_GENERATION_DIR" 42 DETENT_GENERATION_DIR="$root/nowhere" "$DETENT" get "$KNOB" --generation-dir "$root/agent-state"
+# The agent detent get starts beside the published store, with a managed source set.
+printf '{"managed_path":"%s","generation_dir":"%s","runtime_dir":"%s"}\n' "$config/managed.json" "$root/agent-state" \
+	"$root/agent-run" >"$config/launch-store.json"
+chmod 0600 "$config/launch-store.json"
+bash "$here/launch.sh" "$bin" "$golden/detent-launch-store.txt" ${record:+"$record"} --store "$config/launch-store.json" "$KNOB" ||
+	fail "launch: detent get's agent start beside the store"
 check_get "DETENT_READER_MAPPING_BYTES below the floor" "" DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json"
 out=$(clean DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json" 2>&1) || true
 grep -q 'invalid_argument' <<<"$out" || fail "get: DETENT_READER_MAPPING_BYTES=4096 is not refused as invalid_argument: $out"

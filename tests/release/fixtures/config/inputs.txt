@@ -218,7 +218,9 @@ relay/key:credentials[].principal | full/detent-relay.json | key:relay-secrets.j
 relay/key:credentials[].policy_epoch | full/detent-relay.json | key:relay-secrets.json:credentials[0].policy_epoch=2 | credentials.0.policy_epoch | src/detent_relay/configuration.cc:201
 relay/key:credentials[].namespaces | full/detent-relay.json | key:relay-secrets.json:credentials[0].namespaces=["app"] | credentials.0.namespaces.allows.svc | src/detent_relay/configuration.cc:201
 
-# The managed file (detent_delivery::load_managed_options): keys only; the agent reads it.
+# The managed file (detent_delivery::load_managed_options), through detent-agent's own arguments
+# (`- --managed FILE`) and process::managed_run, run_agent's call: its keys, then the two mode flags the
+# loader receives.
 managed/key:cluster | full/managed.json | key:managed.json:cluster="c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5" | cluster | src/detent_delivery/configuration.cc:66
 managed/key:namespaces | full/managed.json | key:managed.json:namespaces=["app","svc"] | namespaces | src/detent_delivery/configuration.cc:67
 managed/key:token | full/managed.json | key:managed.json:token="row3token0123456789abcdef0123456789abcdef" | token | src/detent_delivery/configuration.cc:68
@@ -253,6 +255,8 @@ managed/key:image_limits.definition_bytes | full/managed.json | key:managed.json
 managed/key:authority_endpoints[].address | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].address="127.0.0.2" | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
 managed/key:authority_endpoints[].port | full/managed-pool.json | key:managed-pool.json:authority_endpoints[0].port=40035 | authority_endpoints endpoint | src/detent_delivery/configuration.cc:130
 managed/key:quorum_refresh_ms | full/managed-pool.json | key:managed-pool.json:quorum_refresh_ms=20000 | quorum_refresh_ms | src/detent_delivery/configuration.cc:137
+managed/--system | minimal/managed.json | --system | artifact_mode directory | src/detent_agent/main.cc:255
+managed/--initialize-managed | full/managed.json | --initialize-managed | open_mode | src/detent_agent/main.cc:253
 
 # detent-agent: flags (process::check_args), variables (process::load, ReaderCapacity), then keys.
 agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
@@ -344,7 +348,7 @@ agent/key:reader_owners | full/detent-agent.json | key:detent-agent.json:reader_
 # per-read --hash, --switch and --default are lookups, held by operator.sh's detent-get golden.
 get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
 get/--system-config | none:get | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
-get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | process.launch.argv | src/detent_agent/main.cc:105
+get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | - | src/detent_agent/main.cc:105
 get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
 get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
 get/--generation-dir | get:full/detent-agent.json | --generation-dir @ROOT@/flag-state | process.generation_dir | src/detent_agent/main.cc:43
@@ -371,13 +375,6 @@ get/key:generation_dir | get:full/detent-agent.json | key:detent-agent.json:gene
 get/key:publisher_user | get:full/detent-agent.json | key:detent-agent.json:publisher_user="4243" | process.publisher_uid | src/detent_agent/config.cc:55
 get/key:reader_mapping_bytes | get:full/detent-agent.json | key:detent-agent.json:reader_mapping_bytes=67108864 | process.mapping_bytes | src/detent_agent/config.cc:61
 get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent-row-user | process.publisher_uid | src/detent_agent/config.cc:31
-# The agent detent get starts (launch_plan, start): `argv0:` sets detent's argv[0], `exec:` starts the plan
-# against config_dump.py's stand-in @ROOT@/bin/detent-agent, which records its $0, arguments and DETENT_*
-# and PATH variables.
-get/launch-sibling | get:full/detent-agent.json | argv0:@ROOT@/bin/detent exec: | process.launch.program process.launch.started | src/detent_agent/main.cc:189
-get/launch-sibling-relative | get:full/detent-agent.json | argv0:bin/detent exec: | process.launch.program process.launch.started | src/detent_agent/main.cc:189
-get/launch-path | get:full/detent-agent.json | env:PATH=@ROOT@/bin:/usr/bin:/bin exec: | process.launch.started process.launch.env.PATH | src/detent_agent/main.cc:216
-get/launch-env | get:full/detent-agent.json | argv0:@ROOT@/bin/detent env:DETENT_GENERATION_DIR=@ROOT@/env-state exec: | process.launch.env.DETENT_GENERATION_DIR | src/detent_agent/main.cc:216
 
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
 # lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
@@ -391,6 +388,7 @@ exclude get flag --config: as authority's --config
 exclude get flag --hash: a lookup, not a setting: operator.sh's detent-get golden reads one knob with and without it
 exclude get flag --switch: a lookup, as --hash
 exclude get flag --default: a lookup, as --hash
+exclude get env PATH: execvp's lookup of the agent detent get starts, an act: operator.sh's launch record (operator/detent-launch.txt, path-bare) holds it
 exclude get key reader_validation: detent get reads prepared generations only and never reads the key
 exclude get key log_level: detent has no logging; the key is detent-agent's (agent/key:log_level)
 exclude get key verbosity: as log_level

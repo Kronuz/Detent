@@ -14,8 +14,7 @@ corpus_setup() {
 		[ -x "$bin/$binary" ] || fail "setup: $bin/$binary is missing"
 	done
 	ACCOUNT=$(id -un)
-	mkdir -p .scratch
-	root=$(mktemp -d "$PWD/.scratch/$1.XXXXXX")
+	root=$(scratch_root "$1")
 	keep=1
 	trap corpus_cleanup EXIT
 	"$python" -I - "$compat/../../support" "$root/ports" <<'EOF' &

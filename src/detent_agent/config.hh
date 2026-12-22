@@ -7,6 +7,11 @@
 
 namespace detent_agent {
 inline constexpr auto managed_startup_timeout = std::chrono::seconds(180);
+// The process settings of the daemon (server composition, Options).
+struct ManagedSettings {
+	bool detach = false;
+	std::chrono::milliseconds shutdown_timeout{35'000};
+};
 
 using detent_cli::Config;
 using detent_cli::user_config_dir;

@@ -28,8 +28,7 @@ if [ -n "$golden" ] && [ "$mode" = print ]; then mode=check; fi
 python=${PYTHON:-python3}
 [ -x "$dumper" ] || fail "setup: $dumper is missing"
 ACCOUNT=$(id -un)
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/config-effective.XXXXXX")
+root=$(scratch_root config-effective)
 trap 'rm -rf "$root"' EXIT
 TLS=$root/tls
 make_certificates "$TLS"

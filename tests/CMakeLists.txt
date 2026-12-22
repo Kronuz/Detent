@@ -107,13 +107,6 @@ add_test(NAME test_release_record_guard COMMAND bash ${PROJECT_SOURCE_DIR}/tests
 set_tests_properties(test_release_comparators test_release_record_guard PROPERTIES TIMEOUT 120
                      WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-# config_dump.py's own checks: placeholders deterministic for any UID, and a later corpus keeps release 1's.
-add_test(NAME test_release_config_selftest
-         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh
-                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
-                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
-set_tests_properties(test_release_config_selftest PROPERTIES TIMEOUT 120 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
-
 # A4's configuration dumper: each loader's parsed configuration and each operator input's effective value,
 # for config_dump.sh.
 if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET detent::delivery_config)
@@ -136,6 +129,22 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   FetchContent_GetProperties(term_color)
   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+                       ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
+endif()
+
+# config_dump.py's own checks: a later corpus keeps release 1's table and corpus. With the dumper and the
+# release binaries, the golden check and the launch cases from a symlinked start directory.
+set(release_selftest_with)
+if(TARGET release_config_dump AND TEST test_release_bindir)
+  set(release_selftest_with $<TARGET_FILE:release_config_dump> ${release_bin})
+endif()
+add_test(NAME test_release_config_selftest
+         COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
+                 ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt ${release_selftest_with})
+set_tests_properties(test_release_config_selftest PROPERTIES TIMEOUT 600 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+if(release_selftest_with)
+  set_tests_properties(test_release_config_selftest PROPERTIES FIXTURES_REQUIRED release_bin
                        ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
 endif()
 

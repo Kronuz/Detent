@@ -6,9 +6,9 @@
 #   comparators_check.sh FIXTURES
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../services/scratch.sh"
 fixtures=$(cd "${1:?usage: comparators_check.sh FIXTURES}" && pwd)
-mkdir -p "$PWD/.scratch"
-work=$(mktemp -d "$PWD/.scratch/comparators.XXXXXX")
+work=$(scratch_root comparators)
 trap 'rm -rf "$work"' EXIT
 failures=0
 python3 -I - "$fixtures" "$work" <<'EOF'

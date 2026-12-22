@@ -7,6 +7,7 @@
 #   cli_flags.sh --record GOLDEN_DIR BINDIR   writes BINDIR's goldens: <binary>.flags, <binary>.exits
 # Bash 3.2 compatible. Prints PASS or FAIL lines; exits 1 on any FAIL.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../services/scratch.sh"
 binaries='detent detent-agent detent-authority detent-relay'
 record=
 if [ "${1:-}" = --record ]; then
@@ -22,8 +23,7 @@ failures=0
 fail() { printf 'FAIL cli: %s\n' "$*"; failures=$((failures + 1)); }
 pass() { printf 'PASS cli: %s\n' "$*"; }
 
-mkdir -p .scratch
-scratch=$(mktemp -d "$PWD/.scratch/cli-flags.XXXXXX")
+scratch=$(scratch_root cli-flags)
 trap 'rm -rf "$scratch"' EXIT
 
 flags() { # BINARY: the flags its --help names, one per line, sorted

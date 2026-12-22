@@ -4,10 +4,10 @@
 #   fixtures_mutated.sh BINDIR FIXTURES
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../services/scratch.sh"
 bin=${1:?usage: fixtures_mutated.sh BINDIR FIXTURES}
 fixtures=$(cd "${2:?usage: fixtures_mutated.sh BINDIR FIXTURES}" && pwd)
-mkdir -p "$PWD/.scratch"
-work=$(mktemp -d "$PWD/.scratch/fixtures-mutated.XXXXXX")
+work=$(scratch_root fixtures-mutated)
 failures=0
 # NAME ARCHIVE MEMBER_PREFIX FAIL_PATTERN: the copy, its flipped byte, and the verdict
 mutated() {

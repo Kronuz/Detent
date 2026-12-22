@@ -6,10 +6,10 @@
 #   ctest_mutant_check.sh
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../services/scratch.sh"
 runner=$here/../../ctest_mutant.sh
 [ -x /usr/bin/clang ] && [ -x /usr/bin/clang++ ] || { echo "SKIP ctest-mutant: no /usr/bin/clang"; exit 77; }
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/ctest-mutant-check.XXXXXX")
+root=$(scratch_root ctest-mutant-check)
 trap 'rm -rf "$root"' EXIT
 project=$root/project
 mkdir "$project"

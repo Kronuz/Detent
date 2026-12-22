@@ -5,10 +5,10 @@
 #   record_guard.sh
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../services/scratch.sh"
 src=$(cd "$here/../../.." && pwd)
 fx=$src/tests/release/fixtures/release-1
-mkdir -p "$PWD/.scratch"
-work=$(mktemp -d "$PWD/.scratch/record-guard.XXXXXX")
+work=$(scratch_root record-guard)
 trap 'rm -rf "$work"' EXIT
 ln -s "$fx" "$work/link"
 failures=0

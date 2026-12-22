@@ -9,13 +9,13 @@
 #     bash -c 'tests/release/compat/cross_version.sh "$JOB_REF_PREV" .' 
 # Bash 3.2 compatible. Prints PASS, SKIP and FAIL lines; exits 1 when any case fails.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../services/scratch.sh"
 usage="usage: cross_version.sh PREV HEAD"
 prev=$(cd "${1:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: PREV '$1' is not a directory"; exit 2; }
 head=$(cd "${2:?$usage}" 2>/dev/null && pwd) || { echo "FAIL cross-version: setup: HEAD '$2' is not a directory"; exit 2; }
 compat=$prev/tests/release/compat
 fixtures=$prev/tests/release/fixtures/release-1
-mkdir -p .scratch
-root=$(mktemp -d "$PWD/.scratch/cross-version.XXXXXX")
+root=$(scratch_root cross-version)
 failures=0
 run() { # WHAT CMD...: one case; its own lines go to the log, its verdict here
 	local what=$1 status=0

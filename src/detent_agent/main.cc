@@ -9,6 +9,7 @@
 #include "reader_capacity.hh"
 #ifndef DETENT_READER
 #include "../detent_cli/logging.hh"
+#include "detent_local/disk_store.hh"
 #endif
 
 #include <sys/wait.h>
@@ -225,6 +226,35 @@ inline void start(LaunchPlan plan) {
 	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
 		throw std::runtime_error("detent-agent startup failed");
 }
+
+#ifndef DETENT_READER
+// The daemon's settings: detach and the shutdown timeout.
+inline ManagedSettings managed_settings(const Settings& settings, const std::vector<std::string>& args) {
+	ManagedSettings daemon;
+	daemon.detach = settings.daemonize;
+	if (const auto timeout = shutdown_timeout(settings, args))
+		daemon.shutdown_timeout = *timeout;
+	return daemon;
+}
+
+// What run_agent hands run_managed: the managed file, the store directory, its open mode, --system and
+// the daemon's settings. A4's dumper prints the loader's options through it.
+struct ManagedRun {
+	std::filesystem::path configuration, directory;
+	detent::local::StoreOpenMode mode;
+	bool system;
+	ManagedSettings settings;
+};
+
+inline ManagedRun managed_run(const Settings& settings, const std::vector<std::string>& args) {
+	if (!settings.managed)
+		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or set managed_path");
+	return {*settings.managed, *settings.generation_dir,
+			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
+										: detent::local::StoreOpenMode::ExistingManaged,
+			settings.system, managed_settings(settings, args)};
+}
+#endif
 } // namespace detent_agent::process
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
@@ -294,27 +324,18 @@ std::optional<pid_t> locked_pid() { return detent_cli::locked_pid(pid_path()); }
 
 #ifndef DETENT_READER
 int run_agent(const std::vector<std::string> &args) {
-	const bool detach = g_settings.daemonize;
-	if (g_settings.system && detach) throw std::runtime_error("system services must run in the foreground");
-	if (!g_settings.managed)
-		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or set managed_path");
+	if (g_settings.system && g_settings.daemonize) throw std::runtime_error("system services must run in the foreground");
+	const auto run = detent_agent::process::managed_run(g_settings, args);
 #ifdef DETENT_WITH_MANAGED_AGENT
-	detent_agent::ManagedSettings managed;
-	managed.detach = detach;
-	if (const auto timeout = detent_agent::process::shutdown_timeout(g_settings, args))
-		managed.shutdown_timeout = *timeout;
 	return detent_cli::run_daemon(
-		detach, runtime_dir() / "agent.log", [&](const detent_cli::Ready &ready) {
+		run.settings.detach, runtime_dir() / "agent.log", [&](const detent_cli::Ready &ready) {
 			detent_cli::ProcessLock lock(pid_path(), g_settings.system);
 			if (!lock.acquired())
 				return 0;
 			task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 			detent_logging::Session logging(g_settings.logging);
-			return detent_agent::run_managed(
-				*g_settings.managed, *g_settings.generation_dir,
-				g_settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
-													   : detent::local::StoreOpenMode::ExistingManaged,
-				g_settings.system, managed, ready, signals);
+			return detent_agent::run_managed(run.configuration, run.directory, run.mode, run.system, run.settings,
+											 ready, signals);
 		}, detent_agent::managed_startup_timeout);
 #else
 	throw std::runtime_error("managed agent support is disabled in this build");
