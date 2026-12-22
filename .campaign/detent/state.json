@@ -16977,6 +16977,21 @@
         "todo": "22f20423"
       },
       "text": "to do, critical path first:\ntodo: converge rc5-operator-values (a blocking design finding of class \"coverage from the parsers' own lists\" again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-operator-values --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T18:31:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T18:31:22",
+      "by": "campaign",
+      "closed": "the site-table design is being written (contributor running); its design review launches when the journal says ready for review",
+      "id": "msg-1455",
+      "settles": {
+        "todo": "1fe38f27"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-operator-values (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set rc5-operator-values status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
