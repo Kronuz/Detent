@@ -25,7 +25,6 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
   check: a renamed configuration key, a dropped or ignored flag, a dropped or ignored environment
   variable (D235: split to rc5-operator-values).
 
-
 ## Contracts
 
 Consumes rc5-freeze's release-1 fixtures and goldens (tests/release/fixtures/release-1/) and its D9 harness; adds goldens beside them under the same `--record` guard.
@@ -35,6 +34,10 @@ Consumes rc5-freeze's release-1 fixtures and goldens (tests/release/fixtures/rel
 - Lead (2026-12-21, D235): split from rc5-freeze by the architecture review at Detent:41e0a20c; starts when rc5-freeze lands (file sets overlap) and lands before the v1.0.0 tag.
 - Table first: the journal's first artifact is the input table (binary, input, parser site file:line, non-default value, the dump line it changes at PREV); code follows it.
 - Owner to confirm (D235): "by value" is D210's "never removes" read as "never stops honoring".
+
+Lead, 2026-12-21 (converge): ruling: Three classes end by construction, table first. (1) Coverage: each program reads every operator input (flag, environment variable, configuration key, logger variable, location) through one registry, the same lists its parser uses; the dumper calls the program's own loader function (no hand copy of main's calls), and a structural test refuses any getenv, argv parse or loader call outside the registry files; each site gets a mutant. (2) Hermetic dump: system locations, the system publisher account and the host's own system files reach the dumper only through an injected root and account resolver, so no golden depends on the host (C-F3 class: UIDs, accounts, /etc files). (3) Every derived value is dumped: each default, location (authority and relay --system included) and the get agent launch (PATH lookup, sibling binary, forwarded flags: PATH is an honored variable under D236) is an effective value in the dump, and the carry rule freezes minimal/ keys as well as rows, so a default cannot move behind a new minimal key. No production behavior change: temp_directory keeps main's refusal of empty TMP-family values (C-F6 reverted). The contributor writes the lifecycle and site table first (every input reader by file:line, its registry, its test, its mutant), a design review approves it, then the code.; the count resets after a design-lens APPROVE reviewed after it.
+
+Lead, 2026-12-21 (converge): ruling: Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment.; the count resets after a design-lens APPROVE reviewed after it.
 
 ## May land early
 

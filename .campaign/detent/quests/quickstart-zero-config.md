@@ -33,6 +33,8 @@ Consumes the release 1 CLI and configuration surface (D3, D236): every change is
 2. Design only: no code in this quest. One design review (lens `design`, with the security
    questions) before any implementation quest starts.
 
+Lead, 2026-12-21 (converge): ruling: The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
