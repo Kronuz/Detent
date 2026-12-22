@@ -56273,19 +56273,60 @@
         "tests/detent_authority/CMakeLists.txt",
         "tests/detent_agent/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T11:44:15",
+          "ci_skipped": "CI run 51120467438 at Detent:28911ebd (same code as the head): 12 jobs green incl. macos-x86_64, linux-arm64-gcc, tsan, asan-ubsan, bindings-ubuntu; ci/macos-arm64 and bindings-macos-15 were never given a GitHub-hosted runner (capacity, three runs today); they rerun on main after landing",
+          "commit": "39ef3502d6842dde05ba51e7eb77dfe1de289d23",
+          "criteria": {
+            "A4": "261222-111503-5cb9dd",
+            "A8": "261222-111503-5cb9dd, 261222-111505-ade51e; fails without: 261222-094607-f02b93, 261222-094610-83ebcd, 261222-094612-a46b56, 261222-094614-2b0a29, 261222-094616-fa56ea, 261222-094618-217931, 261222-094620-453e93, 261222-094622-ace622, 261222-094624-16875c, 261222-094626-d934bd, 261222-094628-173b82, 261222-094630-357ed9, 261222-094633-b45c2f, 261222-111508-ca1eab, 261222-111510-beab46, 261222-111512-490605, 261222-111515-6d92f9, 261222-111517-07f193"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "65a9dac91aaf535d6a35335951512abd570f9272",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-111503-5cb9dd",
+              "level": "light",
+              "seconds": 880.9,
+              "state": "done",
+              "what": "rc5-operator-values check suite at 65a9dac91aaf"
+            }
+          ],
+          "final": true,
+          "from": "525bd8cebf8df52c2518900ebd501d194f36c23a",
+          "reason": "",
+          "tested": "3697394b2f65e7b22dad2963efa82d65d409e6c0"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-21T13:03:27",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "39ef3502d684",
+          "at": "2026-12-21T13:03:27",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead: docs/DEPENDENCY_UPGRADES.md (in your file set) still mentions the group feature level, which D228 removed from release 1. Remove it (present tense, no history) in this quest; found by rc5-docs."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "review",
+      "status": "landed",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-22T11:32:32",
+      "updated": "2026-12-22T11:44:15",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
