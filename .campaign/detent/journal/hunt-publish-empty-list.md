@@ -1,6 +1,6 @@
 # hunt-publish-empty-list: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-publish-empty-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code at consensus:7c51134: check_names (admission_join.h) runs first in publish; tests in founding_test.cc publish_refuses; mutant publish-unchecked (e05555f) in admission_mutants.py; CHANGELOG Fixed entry.
 
 ## Next
 
-1. <step>
+1. Submit A1 fails-without, A3 suite; wait.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -33,7 +33,21 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending jobs |
+| A2 | sweep table below; founding_test publish_refuses |
+| A3 | pending suite job |
+| A4 | CI at landing |
+| A5 | CHANGELOG.md, 2026-12-22 Fixed entry |
+
+Sweep (publish/stage path, caller input -> error type, all std::system_error after the fix):
+| Input | Before | After |
+|---|---|---|
+| empty list | SIGSEGV (files.front()) | EINVAL, nothing written |
+| name empty / . / .. / slash / leading NUL | std::invalid_argument from IO, earlier files staged | EINVAL, nothing written |
+| null name | crash | EINVAL |
+| name repeated | second rename ENOENT after first renamed (partial) | EINVAL, nothing written |
+| secret file on a world-readable IO | EACCES named | unchanged |
+| IO failures (create, write, sync, rename) | system_error named | unchanged |
 
 ## Result
 
