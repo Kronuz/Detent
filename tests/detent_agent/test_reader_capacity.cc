@@ -1,7 +1,6 @@
 #include "../../src/detent_agent/config.hh"
 #include "../../src/detent_agent/reader_capacity.hh"
-// Host::live is detent_cli_host's, which this test's target does not link: compiled here.
-#include "../../src/detent_cli/host.cc"
+#include "../../src/detent_cli/host.hh"
 #include <cassert>
 #include <fstream>
 #include <sys/stat.h>
