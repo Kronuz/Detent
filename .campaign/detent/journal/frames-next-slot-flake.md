@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: ready for review
+State: waiting on jobs 261221-192530-efd160 261221-192533-a387b1 261221-192537-5b73d6 261221-192541-e918dd 261221-192545-29dd99
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,7 +58,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait on A1 261221-182919-54f12d (base, 2 streams + 6 loops, light --cpus 8; if no FAIL, report the count and stop), A2 261221-182923-ba62f0 (fixed, 2x25 runs; 30 min may be short: size from a run's time), A3 suite 261221-182926-ac2789. Was: A1 exclusive (base test under load fails), A2 exclusive (fixed test x50 under at most 8 loops), A3 suite.
+0. Round 2 jobs at ce43bbb1: A1 261221-192530-efd160; A2 x3 (2 streams x 9 runs each, 54 total) 261221-192533-a387b1, -192537-5b73d6, -192541-e918dd; A3 261221-192545-29dd99. Then fill the Evidence table and Result.
+1. (superseded) Wait on A1 261221-182919-54f12d (base, 2 streams + 6 loops, light --cpus 8; if no FAIL, report the count and stop), A2 261221-182923-ba62f0 (fixed, 2x25 runs; 30 min may be short: size from a run's time), A3 suite 261221-182926-ac2789. Was: A1 exclusive (base test under load fails), A2 exclusive (fixed test x50 under at most 8 loops), A3 suite.
 
 ## Blocked on
 
@@ -97,6 +98,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
+Cause (pending its jobs): the test asked under a read lease that a starved build had let lapse. The authority refuses any
+read once its member's lease ended (service_runtime.cc:603-614 lease_gate, :687-691 held_back, :703, :1416-1419), and a
+request past its task deadline answers outcome_unknown (:1330-1331); the base test retried only source_not_leader in setup and
+accepted nothing else. The base failed on outcome_unknown in setup (A1 round 2) and on not_ready for S2 while S1 streamed
+(probe 6 at 16 loops). Fix (test only): wait for lease_ms before each ask, retry both refusals in setup, and repeat the
+measured attempt whole on a counted not_ready or an outcome_unknown; any other answer to S2 while S1 streams fails.
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
