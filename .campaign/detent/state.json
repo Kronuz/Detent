@@ -36661,14 +36661,14 @@
       "hunt": "linux-tsan `test_authority_snapshot_catchup`",
       "landed": [],
       "lenses": [],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
       "status": "planned",
       "title": "linux-tsan test_authority_snapshot_catchup: /v2/read never succeeds after the catch-up",
-      "updated": "2026-12-22T00:41:32"
+      "updated": "2026-12-22T00:42:05"
     },
     "install-no-rpm-tooling": {
       "accepted": {},
