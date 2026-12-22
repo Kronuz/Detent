@@ -1,6 +1,6 @@
 # hunt-hello-refusal: journal
 
-State: waiting on jobs 261222-153051-5e54bf 261222-153100-b0697d 261222-153105-53be48 261222-153109-330629 (consensus:bc89f1a)
+State: waiting on jobs 261222-164601-15169b 261222-164603-ebaf04 261222-164605-715302 261222-153109-330629 (consensus:bc89f1a)
 Quest: .campaign/detent/quests/hunt-hello-refusal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,7 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | suite 261222-153109-330629 at bc89f1a (running); earlier 261222-145004-338d45 (probe at main) |
-| A2 | F1 261222-153051-5e54bf (drop connection.h:138; hello_version and connection short_later_major fail); F2 261222-153100-b0697d (Peers judge reverted, only refused-hellos and refused-dials, fails at the short-hello checks; supersedes 261222-145727-67ae03, which stopped at peers_test.cc:1355, a timing check); F3 261222-153105-53be48 (links.h at main, hello_version; supersedes 261222-150627-c3dfc9) |
+| A2 | F1 261222-164601-15169b (scripts now exit with the mutant's status; resubmitted; drop connection.h:138; hello_version and connection short_later_major fail); F2 261222-164603-ebaf04 (Peers judge reverted, only refused-hellos and refused-dials, fails at the short-hello checks; supersedes 261222-145727-67ae03, which stopped at peers_test.cc:1355, a timing check); F3 261222-164605-715302 (links.h at main, hello_version; supersedes 261222-150627-c3dfc9) |
 | A3 | suite 261222-153109-330629 (running); 261222-151832-073656 superseded |
 
 ## Result
