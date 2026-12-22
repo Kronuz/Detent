@@ -24056,9 +24056,9 @@
       ],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T00:35:00",
+      "updated": "2026-12-22T01:33:05",
       "worktree": "../consensus-wt/detent/consensus-founding"
     },
     "consensus-full-window-stall": {
