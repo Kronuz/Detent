@@ -34483,16 +34483,51 @@
         "tests/detent_authority/test_frames_next_slot.py"
       ],
       "hunt": "test_authority_frames_next_slot under TSan",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T21:08:22",
+          "ci": {
+            "commit": "0933cd6cb089a82ffd12756e190a1d463260d384",
+            "runs": [
+              50944551888
+            ]
+          },
+          "commit": "0a9c1de734368ca4763b36ad7fe6652aa41e1588",
+          "criteria": {
+            "A1": "261221-192533-a387b1; fails without: 261221-192530-efd160",
+            "A2": "261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd",
+            "A3": "261221-192545-29dd99",
+            "A4": "CI green at 0933cd6cb089"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "bb9b556aa52bbd427fe2e367ae8a4d2f81b2f525",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-192545-29dd99",
+              "level": "light",
+              "seconds": 587.9,
+              "state": "done",
+              "what": "frames-next-slot-flake check suite at bb9b556aa52b"
+            }
+          ],
+          "final": true,
+          "from": "6a1dfd8c3f1fe382f8008dd93605f4c42dd2006e",
+          "reason": "",
+          "tested": "a07df6bf2cc05d9f32c25fee45182d871a918908"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_frames_next_slot: S2's next refused not_ready under slow builds",
-      "updated": "2026-12-21T16:37:00",
+      "updated": "2026-12-21T21:09:03",
       "worktree": "../Detent-wt/detent/frames-next-slot-flake"
     },
     "frames-service-race": {
