@@ -1,6 +1,6 @@
 # hunt-publish-empty-list: journal
 
-State: ready for review
+State: waiting on jobs 261222-125216-363824 261222-125302-febe95 261222-125220-234a0b (suite)
 Quest: .campaign/detent/quests/hunt-publish-empty-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
