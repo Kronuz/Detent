@@ -24062,6 +24062,7 @@
         "include/consensus/transport/admission_join.h",
         "src/**",
         "tests/**",
+        "test/**",
         "docs/**",
         "CMakeLists.txt"
       ],
@@ -24079,7 +24080,7 @@
       "risk": "high",
       "status": "review",
       "title": "Founding primitives in consensus: found_ca, found_node, the SPIFFE prefix builder, public publish, Issuer SANs",
-      "updated": "2026-12-22T01:33:05",
+      "updated": "2026-12-22T02:41:25",
       "worktree": "../consensus-wt/detent/consensus-founding"
     },
     "consensus-full-window-stall": {
