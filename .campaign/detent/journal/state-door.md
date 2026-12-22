@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: ready for review
+State: waiting on jobs 261222-145605-d84dbf 261222-145609-514b07 261222-145613-375162 261222-145617-7eb2ec 261222-145621-a20401 261222-145656-c4e411 261222-145701-03518d
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -67,6 +67,12 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
      provisioning).
   4. `process::parse` start refusal, through `read_state_dir` (acl A/B/owner: start; acl system:
      `--system` start).
+
+- Security fix round jobs at e16324d6: A2 suite 261222-145605-d84dbf; A1 plain test
+  261222-145609-514b07; A1 fails-without no_acl 261222-145613-375162, umask_open
+  261222-145617-7eb2ec, no_fstat (patch regenerated) 261222-145621-a20401; A3 census
+  261222-145656-c4e411, release goldens 261222-145701-03518d. Pushed for CI (rpm.yml state-door:
+  the setfacl and umask container cases).
 
 ## Next
 
