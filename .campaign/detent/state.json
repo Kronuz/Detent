@@ -17150,6 +17150,21 @@
         "todo": "41cdd742"
       },
       "text": "to do, critical path first:\ntodo: finish rc5-operator-values (nothing moved it for 62 min: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review); to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...` (the suite job); new): `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T09:37:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T09:37:34",
+      "by": "campaign",
+      "closed": "correctness r4 CHANGES (Detent:e7b79ae0): F1 and F2 go to a fresh contributor's round 5; F3's hunt row is Detent:730869a1",
+      "id": "msg-1464",
+      "settles": {
+        "todo": "4b7ceefd"
+      },
+      "text": "to do, critical path first:\ntodo: finish rc5-operator-values (nothing moved it for 2 h: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review); to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): F3: a hunt.md row each; new): `campaign accept rc5-operator-values correctness --confirm FINDING=JOB ...`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
