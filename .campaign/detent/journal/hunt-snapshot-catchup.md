@@ -24,4 +24,13 @@ A1: no reproduction (jobs above); A2: n/a; A3/A4 not run (diagnostic only).
 
 ## Result
 
-Cause not found; ruled out: plain load up to 32 busy loops + 6 TSan streams on 16 CPUs.
+Not reproduced; a diagnostic landed instead. Target: test_multivoter.py:300, the read after the leader is killed, waits on a new leader's election and lease; `settled` hid every refusal, so CI job 153193213435 (17.5 s, linux-tsan) cannot say what was answered.
+
+78 runs on a TSan clang build, instrumented copy, all passed:
+- 261222-004854-b0f4d0: 2 streams x6, 6 busy loops, 12/12.
+- 261222-005125-baf1bb: 3x6, 16 loops, 18/18.
+- 261222-005425-cd0f62: 6x8, 32 loops (runs 40 s vs 20 s idle), 48/48.
+
+Ruled out: slow TSan builds and plain CPU oversubscription (up to 32 loops on 16 CPUs) as the trigger; the 100-200 ms unconfirmed-lease window (voter-read-freshness.md) as the whole story, since 10 s is far past it. Remaining hypothesis: a CI-only condition (ctest parallelism, 2-4 vCPU runner), unshown.
+
+Change: `settled`'s failure carries the refusal count and the last three (status, body); `--settled-failure` checks it with a read aimed at a closed port. The hunt row stays open until the next CI sighting: a counted `not_ready`/`source_not_leader` means frames-next-slot-flake's retry; anything else points to production code.
