@@ -36908,11 +36908,12 @@
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
+      "reason": "already fixed on main by frames-service-race (Detent:f8411f5f pins answers to the oracle's seal, Detent:3957c69e seal_after 1 min, Detent:a20536d0 seal-gap hook); the hunt row was stale",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "dropped",
       "title": "test_authority_frames_service byte-for-byte failure at :389",
-      "updated": "2026-12-22T12:44:09",
+      "updated": "2026-12-22T12:48:09",
       "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
     },
     "hunt-https-broken-pipe": {
