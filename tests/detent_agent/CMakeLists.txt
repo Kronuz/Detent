@@ -4,6 +4,34 @@ set_tests_properties(test_agent_cli PROPERTIES TIMEOUT 60)
 if(DETENT_BUILD_MANAGED_AGENT)
   add_test(NAME test_agent_secrets_mode COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_secrets_mode.sh $<TARGET_FILE:detent-agent>)
   set_tests_properties(test_agent_secrets_mode PROPERTIES TIMEOUT 60)
+  # Test-only twin of detent-agent that holds at a named store phase (DETENT_AGENT_HOLD_AT); never
+  # installed. The test's name is the twin's, so tests/ctest_mutant.sh builds what it runs.
+  set(agent_sources main.cc config.cc reader_capacity.cc managed_host.cc)
+  list(TRANSFORM agent_sources PREPEND ${PROJECT_SOURCE_DIR}/src/detent_agent/)
+  add_executable(test_agent_default_source ${agent_sources})
+  target_compile_definitions(test_agent_default_source PRIVATE DETENT_WITH_MANAGED_AGENT=1 DETENT_AGENT_HOLD_HOOK=1)
+  target_link_libraries(test_agent_default_source PRIVATE detent_cli detent_cli_host detent_logging
+    detent::delivery_config logger::logger)
+  add_dependencies(test_agent_default_source detent-agent detent-reader)
+  add_test(NAME test_agent_default_source COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_agent_default_source.sh
+    $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-agent> $<TARGET_FILE:test_agent_default_source>
+    ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture/ca.pem)
+  set_tests_properties(test_agent_default_source PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 300)
+endif()
+
+# The state census (design C5): no object built from src/ but config.cc's locates S. Its target
+# builds the programs whose objects it reads.
+find_package(Python3 3.12 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND)
+  add_custom_target(test_state_census)
+  foreach(program detent-agent detent-reader detent-authority detent-relay)
+    if(TARGET ${program})
+      add_dependencies(test_state_census ${program})
+    endif()
+  endforeach()
+  add_test(NAME test_state_census COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_state_census.py
+    ${PROJECT_BINARY_DIR}/src)
+  set_tests_properties(test_state_census PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(test_logging test_logging.cc)

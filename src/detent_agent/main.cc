@@ -12,6 +12,8 @@
 #include "detent_local/disk_store.hh"
 #endif
 
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -57,6 +59,7 @@ struct Settings {
 	detent_logging::Settings logging;
 #endif
 	std::optional<std::string> runtime_dir, managed, generation_dir;
+	bool default_store = false; // generation_dir is the agent's own store, none named (D4, B9)
 };
 
 inline std::optional<std::string> arg_value(const std::vector<std::string>& args, const std::string& flag) {
@@ -115,6 +118,27 @@ inline void check_get_args(const std::vector<std::string>& args) {
 	}
 }
 
+// D3's gate: S/founded/managed.json, present in an S that opens as the caller's own. Never throws.
+inline std::optional<std::string> founded_managed(const detent_cli::Host& host, bool system) {
+	const auto state = detent_cli::read_state_dir(host, system);
+	if (!state.own()) return std::nullopt;
+	const int founded = ::openat(state.descriptor(), "founded", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (founded < 0) return std::nullopt;
+	struct stat entry{};
+	const bool present = ::fstatat(founded, "managed.json", &entry, AT_SYMLINK_NOFOLLOW) == 0;
+	::close(founded);
+	if (!present) return std::nullopt;
+	return (state.path() / "founded" / "managed.json").string();
+}
+
+// The agent's own store: S/agent in user mode, the system agent's under --system.
+inline std::filesystem::path agent_store(const detent_cli::Host& host, bool system) {
+	if (system) return detent_cli::default_agent_state_dir(host, true);
+	const auto state = detent_cli::locate_state_dir(host);
+	if (state.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
+	return state / "agent";
+}
+
 // Reads the file and the environment; removes the logging flags from ARGS.
 inline Settings load(const detent_cli::Host& host, std::vector<std::string>& args) {
 	Settings settings;
@@ -130,8 +154,9 @@ inline Settings load(const detent_cli::Host& host, std::vector<std::string>& arg
 	static_assert(sizeof targets / sizeof *targets == std::size(kVariables));
 	for (std::size_t i = 0; i != std::size(kVariables); ++i)
 		*targets[i] = setting(settings, args, kVariables[i].first, kVariables[i].second);
-	if (settings.managed && !settings.generation_dir)
-		settings.generation_dir = detent_cli::default_agent_state_dir(host, settings.system).string();
+	if (!settings.managed && !settings.generation_dir) settings.managed = founded_managed(host, settings.system);
+	settings.default_store = !settings.generation_dir && (settings.managed || settings.system);
+	if (settings.default_store) settings.generation_dir = agent_store(host, settings.system).string();
 	return settings;
 }
 
@@ -237,12 +262,13 @@ inline ManagedSettings managed_settings(const Settings& settings, const std::vec
 	return daemon;
 }
 
-// What run_agent hands run_managed: the managed file, the store directory, its open mode, --system and
-// the daemon's settings. A4's dumper prints the loader's options through it.
+// What run_agent hands run_managed: the managed file, the store directory, its open mode, --system,
+// whether the store is the agent's own default (D4) and the daemon's settings. A4's dumper prints the
+// loader's options through it.
 struct ManagedRun {
 	std::filesystem::path configuration, directory;
 	detent::local::StoreOpenMode mode;
-	bool system;
+	bool system, default_store;
 	ManagedSettings settings;
 };
 
@@ -252,7 +278,7 @@ inline ManagedRun managed_run(const Settings& settings, const std::vector<std::s
 	return {*settings.managed, *settings.generation_dir,
 			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
 										: detent::local::StoreOpenMode::ExistingManaged,
-			settings.system, managed_settings(settings, args)};
+			settings.system, settings.default_store, managed_settings(settings, args)};
 }
 #endif
 } // namespace detent_agent::process
@@ -334,8 +360,8 @@ int run_agent(const std::vector<std::string> &args) {
 				return 0;
 			task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
 			detent_logging::Session logging(g_settings.logging);
-			return detent_agent::run_managed(run.configuration, run.directory, run.mode, run.system, run.settings,
-											 ready, signals);
+			return detent_agent::run_managed(g_host, run.configuration, run.directory, run.mode, run.system,
+											 run.default_store, run.settings, ready, signals);
 		}, detent_agent::managed_startup_timeout);
 #else
 	throw std::runtime_error("managed agent support is disabled in this build");
@@ -431,7 +457,9 @@ const char *kUsage = "usage: detent get NAME [--hash VAL] [--switch VAL] [--defa
 					 "       detent help | --help | --version\n"
 					 "A user read starts the managed detent-agent when no durable generation is present;\n"
 					 "system reads attach to the managed service. Without --managed or --generation-dir\n"
-					 "(or managed_path or generation_dir in the config) the read fails: no source configured.\n"
+					 "(or managed_path or generation_dir in the config) the managed file is the state\n"
+					 "directory's founded/managed.json, when present; else the read fails: no source\n"
+					 "configured. A --system read with neither reads the system agent's store.\n"
 					 "Config: detent-agent.json in the standard Detent config directory.\n"
 					 "Managed readers: --publisher-user USER_OR_UID; --reader-mapping-bytes N caps the\n"
 					 "bytes the reader maps (default 512 MiB). The other reader_* settings are detent-agent's.\n"
@@ -448,7 +476,9 @@ const char *kUsage =
 	"  detent-agent --status\n"
 	"  detent-agent --help | -h | --version\n"
 	"\n"
-	"Without --managed (or managed_path in the config) it fails: no source configured.\n"
+	"Without --managed or --generation-dir (or managed_path or generation_dir in the config) the\n"
+	"managed file is the state directory's founded/managed.json, when present; else it fails: no\n"
+	"source configured. An absent or empty store directory is initialized, never by root.\n"
 	"Runs in the foreground unless --daemonize is supplied.\n"
 	"SIGINT or SIGTERM stops: delivery closes and drains within --shutdown-timeout-ms (default 35000).\n"
 	"A second signal hurries the stop: a drain not finished is abandoned one grace (5 s) later, not at\n"

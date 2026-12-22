@@ -1,7 +1,8 @@
 set(root "${CMAKE_CURRENT_BINARY_DIR}/agent-cli")
 file(REMOVE_RECURSE "${root}")
-file(MAKE_DIRECTORY "${root}/config/detent")
-set(env "${CMAKE_COMMAND}" -E env --unset=DETENT_MANAGED_CONFIG --unset=DETENT_GENERATION_DIR --unset=DETENT_SOURCE_PATH "DETENT_RUNTIME_DIR=${root}/run" "XDG_CONFIG_HOME=${root}/config")
+file(MAKE_DIRECTORY "${root}/config/detent" "${root}/home")
+set(env "${CMAKE_COMMAND}" -E env --unset=DETENT_MANAGED_CONFIG --unset=DETENT_GENERATION_DIR --unset=DETENT_SOURCE_PATH
+  --unset=XDG_STATE_HOME "HOME=${root}/home" "DETENT_RUNTIME_DIR=${root}/run" "XDG_CONFIG_HOME=${root}/config")
 function(check expected_code expected_output)
   set(binary "${AGENT}")
   if("${ARGV2}" STREQUAL "get")
@@ -29,7 +30,9 @@ endforeach()
 # Starting or reading with no source configured is a hard error, whatever fallbacks are given.
 check(1 "no source configured" get search:max_results)
 check(1 "no source configured" get search:max_results --default 99)
-check(1 "no source configured" get search:max_results --system)
+# A system read with nothing named reads the system agent's store (B9), absent here.
+check(1 "no durable local generation" get search:max_results --system --publisher-user 4242)
+check(0 "^7\n$" get search:max_results --system --publisher-user 4242 --default 7)
 check(1 "no source configured")
 check(1 "no source configured" --daemonize)
 check(1 "no source configured" --system)
