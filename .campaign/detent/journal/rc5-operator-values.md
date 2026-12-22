@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-094603-cdc058 261222-094605-dd7dd3 261222-094607-f02b93 261222-094610-83ebcd 261222-094612-a46b56 261222-094614-2b0a29 261222-094616-fa56ea 261222-094618-217931 261222-094620-453e93 261222-094622-ace622 261222-094624-16875c 261222-094626-d934bd 261222-094628-173b82 261222-094630-357ed9 261222-094633-b45c2f
+State: waiting on jobs 261222-094620-453e93 261222-094622-ace622 261222-094624-16875c 261222-094626-d934bd 261222-094628-173b82 261222-094630-357ed9 261222-094633-b45c2f
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,6 +28,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   setup_wrapped_operator_store -094622-ace622, setup_wrapped_selftest -094624-16875c, setup_count_line
   -094626-d934bd, setup_named_first -094628-173b82, setup_cli_unmarked -094630-357ed9,
   scratch_root_cdpath -094633-b45c2f.
+
+- Round 5 read so far, each log grepped whole: suite 261222-094603-cdc058 259/259; mutant_selftest
+  261222-094605-dd7dd3 exit 0 (V0 `MUTANT SURVIVED`; V1, V2 `NO VERDICT ... failed on a harness setup
+  line: FAIL launch: setup: launch_recorder.c does not compile`); MUTANT KILLED on record lines:
+  get_starts_on_failed_read (no-start-invalid-name `started yes`), launch_sibling_canonical (`start
+  <root>/real/detent-agent`), launch_argv_order (`argv[1]=--quiet`), launch_child_chdir (`cwd /`),
+  launch_child_umask (`umask 0077`), launch_child_fd_leak (`fd 3 character`). The seven harness
+  mutants wait behind another campaign's strict hold.
 
 ## Next
 
