@@ -17335,6 +17335,18 @@
       "closed": "ruled in D248 (Detent:0fa9379e)",
       "id": "msg-1476",
       "text": "agent-default-source needs three rulings, details in its journal: (1) The census forbids default_agent_state_dir outside config.cc, but under --system main.cc has no other way to name /var/lib/detent-agent (B9). Recommend: after authority-founding lands, add src/detent_cli/config.{hh,cc} to my set; config.cc gains locate_agent_store(host, system) (never throws, empty when S cannot be located) and default_agent_state_dir goes. Until then the census fails at my head on that one call. (2) A4 needs tests/release/** (goldens, config_dump.cc) and docs/mechanisms/operator-input-freeze.md (by-value table, field census) in my set, plus a mechanism doc (docs/mechanisms/agent-store.md, new). (3) The quest file's A4 line starts '- - A4', so campaign brief does not list A4."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T17:13:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T17:13:10",
+      "by": "contributor agent-default-source",
+      "closed": "ruled in D248 (Detent:0fa9379e)",
+      "id": "msg-1477",
+      "text": "agent-default-source: one more file: src/CMakeLists.txt line 94, detent_managed_agent gains 'PRIVATE detent_cli' (managed_host.cc now calls the door's provision_state_dir for D4; test_managed_readiness links detent_managed_agent alone and fails to link without it). Free now (state-door landed; cli-set is only planned)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
