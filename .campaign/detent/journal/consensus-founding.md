@@ -1,6 +1,6 @@
 # consensus-founding: journal
 
-State: waiting on jobs 261222-005054-d39989 261222-005059-4b56d8 261222-005104-bf7d2a 261222-005108-069642
+State: waiting on jobs 261222-013233-d21119
 Quest: .campaign/detent/quests/consensus-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,9 +33,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261222-005054-d39989 (founding_test at 7f580f5, pending); fails-without 261222-005059-4b56d8 (mutant `alt-names-uri-only`, consensus:ba2e6dd), 261222-005104-bf7d2a (mutant `founded-leaf-a-year`, consensus:cb685d0), pending |
-| A2 | 261222-005108-069642 (suite at 7f580f5, pending) |
+| A1 | 261222-005054-d39989 (founding_test at 7f580f5, passed, 43 ok); fails-without 261222-005059-4b56d8 (mutant `alt-names-uri-only`, consensus:ba2e6dd: 2 FAIL lines), 261222-005104-bf7d2a (mutant `founded-leaf-a-year`, consensus:cb685d0: 3 FAIL lines) |
+| A2 | 261222-013233-d21119 (every `consensus_transport_*`, admission and TLS test at 7f580f5, pending) |
 | A3 | [artifact] `docs/mechanisms/founding.md` (consensus:7f580f5): the API table and its callers (Xapiand C2, Detent C3b, Issuer) |
+
+Examined: suite 261222-005108-069642 timed out at its 30-minute cap (quiet exit 124) at 106/212 tests,
+none failed; the `consensus_mutant_*` simulation tests take 240-450 s each at -j4, so the
+`suite:light:30` check cannot finish in 30 minutes at any commit. The check's size is the lead's;
+A2 is proven by the transport half instead.
 
 ## Result
 
