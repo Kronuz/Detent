@@ -22,7 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-lead: row 2 (N3). Disjoint wire ranges: acceptor counts version_refused and closes without replying; dialer sees "closed before its hello", counts nothing. Options: (a) acceptor replies one DTHL0003 with refused=1 and its own wire range (same 180 bytes, an existing format; release 1 never sends it because every 1.x range is 1-1; 1.0 dialers already count it via check_node_hello); then dialer counts WireVersionRefused by name. (b) leave: acceptor counts, dialer cannot name it (documented). Recommend (a). Needs your ruling since it adds a reply on the wire.
+Nothing. Row 2 ruled D247 (implement the reply). Peers (DTHL0001) has no wire ranges, so its dialer cannot raise this refusal; the test is hello_test version() (Links dialer, value check version_refused >= 1) and node_hello_test (WireVersionRefused message by value).
 
 ## Evidence
 
@@ -47,3 +47,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+- Row 2 fix at consensus:14d4682 (links.h adopt writes a refusing reply on WireVersionRefused; hello.md Refusals updated).
