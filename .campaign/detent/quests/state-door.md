@@ -16,7 +16,7 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 
 - A1 The C3a checks in the design's table, each a test: as root in rpm.yml's rockylinux 8 container, and as a second login user (another user's S at 0777, the caller's at 0770, S a link, S a file), each refused naming S with nothing created, the first failing without R2's fstat; B10's cases; plus N36: the --system branch's refusal of a package S that fails R2: jobs tagged `--for A1`, each new test with a `--fails-without` job at the mutant that drops its check.
 - A2 The suite passes: the suite check.
-- - A3 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A3`.
+- A3 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A3`.
 - A4 [ci] CI is green at the landed commit, rpm.yml's container job included.
 
 ## Contracts
