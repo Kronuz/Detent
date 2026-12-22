@@ -1,13 +1,13 @@
 diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
-index de271f90..021f0e7d 100644
+index 3eeb5f0d..2bfcc172 100644
 --- a/src/detent_authority/founding.cc
 +++ b/src/detent_authority/founding.cc
 @@ -168,7 +168,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
  	const Descriptor directory(open_directory_at(state, kFounded));
  	if (directory.get() < 0) return unfit(founded, std::strerror(errno));
  	const auto names = entries(directory.get());
--	if (!names.empty()) return unfit(founded / names.front(), std::string("not a founded ") + kMain);
-+	if (false && !names.empty()) return unfit(founded / names.front(), std::string("not a founded ") + kMain);
+-	if (!names.empty()) return unfit(founded / names.front(), std::string("an entry with no ") + kMain + " beside it");
++	if (false && !names.empty()) return unfit(founded / names.front(), std::string("an entry with no ") + kMain + " beside it");
  	return {Row::Kind::found, {}, {}};
  }
  
