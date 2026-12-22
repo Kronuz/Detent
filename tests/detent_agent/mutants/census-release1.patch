@@ -1,0 +1,15 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 2f512494..7acc4a26 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -134,9 +134,7 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host,
+ // The agent's own store: S/agent in user mode, the system agent's under --system.
+ inline std::filesystem::path agent_store(const detent_cli::Host& host, bool system) {
+ 	if (system) return detent_cli::default_agent_state_dir(host, true);
+-	const auto state = detent_cli::locate_state_dir(host);
+-	if (state.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
+-	return state / "agent";
++	return detent_cli::default_agent_state_dir(host, false);
+ }
+ 
+ // Reads the file and the environment; removes the logging flags from ARGS.
