@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (round 4, D245: R1-R4, table first)
+State: ready for review (round 4, D245: R1-R4 coded at c1e9fefb; jobs next)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,6 +29,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   outside by one of four criteria the doc states. Sites: ManagedRun.settings (detach, shutdown_timeout:
   R1), authority and relay Settings.max_clients_explicit (R2), ManagedOptions view_limits' four copies
   and ServiceOptions node.configuration.configuration (R3); every other field is in the doc's census (R4).
+
+- Coded R1-R4 (c1e9fefb). Probe 261222-061446-2c1c64 recorded the golden and passed 10 of 10 config and
+  operator ctests. Golden: none:agent's `process.shutdown_timeout_ms=35000` became
+  `process.managed_run=refused: no source configured; ...`; every agent set gained `process.detach`;
+  the authority and relay sets `process.max_clients_explicit` (full true, minimal and voter false); the
+  authority sets `configuration=@GROUP@`; the managed sets the four `view_limits.*`; rows
+  agent/env:XDG_CONFIG_HOME and agent/env:HOME gained both managed_run lines. The nine mutants are the
+  reviewers' patches, copied as is (each applies at c1e9fefb).
 
 ## Next
 
@@ -89,6 +97,17 @@ Open: design re-review; main's glue and run(configure(...)) stay operator-input-
 - Mutant patches come from `.scratch/detent/rc5-operator-values/mkmutants.py` on a clean tree.
 
 ## Rulings I made
+
+- Round 4 R1: the agent role catches only `managed_run`'s refusal when no managed source is set (it
+  rethrows when `p.managed` is set), so a row main refuses for another reason (a bad shutdown
+  timeout) still fails as "does not load" rather than printing a line. The key is
+  `process.managed_run`, the call's name.
+- Round 4 R2: the new rows are `authority/--max-clients:minimal` and `relay/--max-clients:minimal`.
+- Round 4 R3: the copies print as `view_limits.records`, `.namespaces`, `.strings`, `.overrides` (the
+  struct's names) and `configuration` (FixedConfiguration's field name).
+- Round 4: differential.sh runs without `--for`: its part B must now differ on `agent agent-plain.json`
+  with no DETENT_MANAGED_CONFIG (D245 expects it), so the script exits 1 by its own rule; the log is read
+  for exactly that one difference and part A's 207 of 207.
 
 - Round 3 R1: `scratch_root` lives in tests/release/services/scratch.sh, which lib.sh sources; the eight
   sites whose scripts do not source lib.sh source scratch.sh alone (lib.sh installs `set -E`, an ERR
