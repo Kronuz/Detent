@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 6, design and model at 98abcff0, jobs 261221-211453-97cdfe 261221-211455-d69fcf)
+State: ready for review (revision 6 at 98abcff0, main merged at 2cc1ae18; model 261221-211453-97cdfe)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
