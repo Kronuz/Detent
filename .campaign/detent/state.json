@@ -17200,6 +17200,77 @@
         "todo": "589b519b"
       },
       "text": "to do, critical path first:\ntodo: answer state-door (its journal waits on the lead: blocked on lead: file set (msg-1466, msg-1467); it asks: msg-1466 (lead): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt (directory.cc into a small library detent_cli can link: today it is only in detent_local_publication, which needs completion), tests/CMakeLists.txt (add_subdirectory), and A3's files: tests/release/** and\u2026; new): `campaign status state-door`, answer it (`campaign message state-door TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T11:59:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T11:59:42",
+      "by": "state-door contributor",
+      "closed": "file set extended at Detent:a54b1bd0",
+      "id": "msg-1466",
+      "text": "state-door needs its file set extended (it blocks the build, not the code): (1) src/detent_local/CMakeLists.txt and src/CMakeLists.txt: directory.cc is compiled only into detent_local_publication (needs completion), and detent_cli (config.cc, the door) is built without completion for detent-reader; I split directory.cc into a small detent_local_directory library that both link. (2) tests/CMakeLists.txt: add_subdirectory(detent_cli) for tests/detent_cli/. (3) For A3: the files that hold the new exits' rows, and where are 'the candidate goldens'? C3a adds two exits of a detent-authority start with no main file: root gets release 1's 64 plus R1's remedy line; a non-root caller whose S is present but not its own gets EX_CONFIG (78) naming S and the reason (D1's row 5; B10's S at 0000 and HOME unset stay 64). No new input and no new getenv/geteuid door (the door compares with Host::uid). The dumper has no no-config authority row, so these are exit rows (cli/operator goldens), not inputs.txt rows; tests/release/fixtures/release-1 is frozen. I propose tests/release/** and docs/mechanisms/operator-input-freeze.md join the file set, plus docs/mechanisms/state-door.md (new). Recommendation: extend by (1)-(3); I continue the code inside the set meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:19:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:19:29",
+      "by": "state-door contributor",
+      "closed": "file set extended (descriptors.hh added)",
+      "id": "msg-1467",
+      "text": "state-door, addendum to msg-1466: the code and tests are done and green in the worktree (test_state_door passes; all 9 mutants killed, each dropping one check), uncommitted only because they need files outside the set. Exact list: src/CMakeLists.txt (1 line: detent_cli links detent::local_directory), src/detent_local/CMakeLists.txt (directory.cc moves from detent_local_publication into a new detent_local_directory library), tests/CMakeLists.txt (add_subdirectory(detent_cli)), src/detent_cli/descriptors.hh (config_error moves to config.hh, since config.cc throws it and descriptors.hh pulls reactor.h, which the reader-only build lacks; descriptors.hh includes config.hh), docs/mechanisms/state-door.md (new), and for A3 tests/release/** and docs/mechanisms/operator-input-freeze.md. Two findings for you: (a) doors.sh's B-own-env expectation hardcodes config.cc and main.cc line numbers already stale at main (main's config.cc getenv lines are 27,30,49,66,69,140; doors.sh wants 28,40,43,62,79,82,151), so the census job fails at main and at any head; I will compare main's and the head's OWN-ENV lists by file and count unless you say otherwise. (b) Pre-existing on main: configuring with DETENT_BUILD_TESTS=ON and MANAGED_AGENT, AUTHORITY, RELAY all OFF fails (tests/detent_relay/CMakeLists.txt:131 links hashes::hashes, absent); my rpm.yml job builds its probe on the runner with ci.yml's agent configuration instead."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:22:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:22:39",
+      "by": "state-door contributor",
+      "closed": "file set extended (descriptors.hh added)",
+      "id": "msg-1469",
+      "text": "state-door: thanks; one file is still missing from the set: src/detent_cli/descriptors.hh (msg-1467 named it). config_error moves from it into config.hh, because config.cc (the door's provisioning) and parse's R2 refusal throw it and descriptors.hh pulls reactor.h, which reader-only builds lack; descriptors.hh then includes config.hh. A 5-line change; without it the code does not compile (two definitions). Recommendation: add it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T12:44:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T12:44:05",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1470",
+      "items": {
+        "hunt-frames-service-invariant": "frees tests/detent_authority/test_frames_service.cc, src/detent_authority/frames* for hunt-frames-service-invariant"
+      },
+      "settles": {
+        "start": [
+          "hunt-frames-service-invariant"
+        ]
+      },
+      "text": "set hunt-init-fence-reason: unlocks frees tests/detent_authority/test_frames_service.cc, src/detent_authority/frames* for hunt-frames-service-invariant"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T14:31:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T14:31:26",
+      "by": "campaign",
+      "closed": "state-door set to review; security reviewer launched",
+      "id": "msg-1471",
+      "settles": {
+        "todo": "17a1c085"
+      },
+      "text": "to do, critical path first:\ntodo: review state-door (its journal says waiting on jobs 261222-134249-39cefd 261222-134258-1422a7 261222-134300-b7bde5 261222-134309-213eb3; then launch its security review; new): `campaign set state-door status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -36828,6 +36899,38 @@
       "updated": "2026-11-17T08:34:07",
       "worktree": ""
     },
+    "hunt-frames-service-invariant": {
+      "accepted": {},
+      "after": [],
+      "base": "f29cc1f8bed4e653f8e97b9a0748405bfea93c65",
+      "branch": "quest/detent/hunt-frames-service-invariant",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_frames_service.cc",
+        "src/detent_authority/frames*"
+      ],
+      "hunt": "test_authority_frames_service failed once",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "reason": "already fixed on main by frames-service-race (Detent:f8411f5f pins answers to the oracle's seal, Detent:3957c69e seal_after 1 min, Detent:a20536d0 seal-gap hook); the hunt row was stale",
+      "repo": ".",
+      "risk": "normal",
+      "status": "dropped",
+      "title": "test_authority_frames_service byte-for-byte failure at :389",
+      "updated": "2026-12-22T12:48:09",
+      "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
+    },
     "hunt-https-broken-pipe": {
       "accepted": {},
       "after": [],
@@ -36858,6 +36961,135 @@
       "title": "macos-x86_64 test_authority_transport_https aborts on an uncaught write: Broken pipe",
       "updated": "2026-12-22T01:04:16",
       "worktree": "../Detent-wt/detent/hunt-https-broken-pipe"
+    },
+    "hunt-init-fence-reason": {
+      "accepted": {},
+      "after": [],
+      "base": "beb4e006c3f2a8322aa7a288f82049e675223fad",
+      "branch": "quest/detent/hunt-init-fence-reason",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/service_runtime.cc",
+        "tests/detent_authority/test_init_fence*",
+        "tests/detent_authority/CMakeLists.txt"
+      ],
+      "hunt": "Authority storage initialization drops a fence",
+      "landed": [
+        {
+          "at": "2026-12-22T14:28:04",
+          "ci_skipped": "CI run 51144480181 at Detent:9740844f (same code): every job green but ci/macos-arm64 and bindings-macos-15, never given a GitHub-hosted runner (capacity, all day)",
+          "commit": "8268dc4d6aa292094f27a9904af6dc736cbd91c5",
+          "criteria": {
+            "A1": "261222-130610-363acc; fails without: 261222-130614-0f6151",
+            "A2": "261222-130610-363acc; fails without: 261222-130614-0f6151",
+            "A3": "261222-133730-cceb36",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "0b8d6e6ae0946ba33a476a4024c2fe253fb46139",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-133730-cceb36",
+              "level": "light",
+              "seconds": 1004.1,
+              "state": "done",
+              "what": "hunt-init-fence-reason check suite at 0b8d6e6ae094"
+            }
+          ],
+          "final": true,
+          "from": "a7eeb6f953859582fb93eb4abe3396d7adb1b3bf",
+          "reason": "",
+          "tested": "0b8d6e6ae0946ba33a476a4024c2fe253fb46139",
+          "waived": {
+            "261222-130617-270f3c": "its one failure, test_system_agent_build_sites (relay delta-as-pages), is outside this quest's code (the authority init loop only); the same suite passed twice at this code (261222-132302-996cd5, 261222-133730-cceb36); hunt row recorded"
+          }
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "landed",
+      "title": "Authority storage initialization keeps a fence's reason",
+      "updated": "2026-12-22T14:28:08",
+      "worktree": ""
+    },
+    "hunt-publish-empty-list": {
+      "accepted": {},
+      "after": [],
+      "base": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+      "branch": "quest/detent/hunt-publish-empty-list",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/admission_join.h",
+        "test/transport/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "consensus transport `publish` with an empty file list",
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T13:45:12",
+          "ci_skipped": "consensus CI run 51141582259 at consensus:7c51134: 9 of 10 jobs green incl. macos-x86_64, tsan, asan-ubsan; ci/macos-arm64 was never given a GitHub-hosted runner (capacity, all day); reruns on main",
+          "commit": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "criteria": {
+            "A1": "261222-125302-febe95; fails without: 261222-125216-363824",
+            "A2": "261222-125302-febe95; fails without: 261222-125216-363824",
+            "A3": "261222-125220-234a0b",
+            "A4": "CI waived by --no-ci",
+            "A5": "CHANGELOG.md, 2026-12-22 Fixed entry"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "7c5113401a5407b8882f626ee55f2bcc71525996",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-125220-234a0b",
+              "level": "light",
+              "seconds": 1726.3,
+              "state": "done",
+              "what": "hunt-publish-empty-list check suite at 7c5113401a54"
+            }
+          ],
+          "final": true,
+          "from": "e2f9550f42102bf3dcbf232775f876e4c102ebf1",
+          "reason": "",
+          "tested": "7c5113401a5407b8882f626ee55f2bcc71525996"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "landed",
+      "title": "consensus publish: an empty list and a bad name refuse by system_error",
+      "updated": "2026-12-22T13:45:17",
+      "worktree": ""
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
@@ -62622,7 +62854,8 @@
         "tests/CMakeLists.txt",
         "tests/release/**",
         "docs/mechanisms/operator-input-freeze.md",
-        "docs/mechanisms/state-door.md"
+        "docs/mechanisms/state-door.md",
+        "src/detent_cli/descriptors.hh"
       ],
       "landed": [],
       "lenses": [
@@ -62637,9 +62870,9 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "The state-directory door: one way to S, R1 refuses root, R2 checks the descriptor",
-      "updated": "2026-12-22T12:22:12",
+      "updated": "2026-12-22T14:31:36",
       "worktree": "../Detent-wt/detent/state-door"
     },
     "strata-close-flush-both-devices": {
