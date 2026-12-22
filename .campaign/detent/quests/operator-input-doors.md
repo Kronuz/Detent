@@ -17,6 +17,7 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 - A1 The X1-X4 reader shapes (a compared word, an index, a character matcher, a computed name) and an entry made beside the table fail to compile on clang and g++, and the control parses its table and refuses an unknown word: a job compiling each probe, tagged `--for A1`.
 - A2 The import list fails on an unclassified symbol and on a door symbol referenced outside its owner object, for each of X7-X10 (system/popen, config_from_env, setlocale, a dependency's environ) and a getenv outside the environment object: one `--fails-without` job per shape.
 - A3 The dumped table of every program equals rc5-operator-values' frozen golden at the landed code (no behavior change), and the suite passes: the suite check plus the release golden job.
+- A5 (D244) Each of detent-agent, detent-authority and detent-relay is `run(configure(host, args))`: `configure` is the only function that receives `Args`, its result is the only thing `run` receives, and the dumper prints that result whole through a structured binding per struct, so a field without its dump line fails to compile; the 56 glue lines of the census (architecture r2 section 4, Detent:68de23ef) read fields and nothing else, and a differential shows each program answers rc5-operator-values' vectors as before the move: a compile probe per shape plus the differential job, tagged `--for A5`.
 - A4 [ci] CI is green at the landed commit on every platform, the import list run on each.
 
 ## Contracts
