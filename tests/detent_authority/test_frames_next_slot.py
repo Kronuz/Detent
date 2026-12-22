@@ -5,11 +5,10 @@ S2 (no store of `small`, which has a newer frame) asks a next with wait_ms 0. S2
 stalls, and a 200 with `small`'s frame once S1 drains. Without the guard before the idle answer
 (service_runtime.cc, `framing && task.looked != applied`) S2 gets 204 at once.
 test_frames_next_slot_mutant_no_look.patch removes that guard; test_mutant.sh runs the test against it.
-A gate refusal (503 `not_ready`: the authority's read lease lapsed, as it does when a slow build starves the
-authority) measures nothing: the step waits for a lease before it asks, and a refused attempt is repeated whole only
-when /health's `lease_refusals` rose (the authority itself counted a lapsed-lease refusal); a refusal it did not count
-fails. Any other answer to S2 while S1 streams fails. A 503 `outcome_unknown` in setup retries
-the same request, as docs/AUTHORITY_ARCHITECTURE.md prescribes.
+A refusal of a starved authority measures nothing: 503 `not_ready` (its read lease lapsed, counted in /health's
+`lease_refusals`; an uncounted one fails) or 503 `outcome_unknown` (its deadline expired; the same request is retried,
+docs/AUTHORITY_ARCHITECTURE.md). Setup retries both; the measured step waits for a lease before it asks and repeats
+a refused attempt whole. Any other answer to S2 while S1 streams fails.
 Usage: test_frames_next_slot.py DETENT_AUTHORITY TLS_FIXTURE_DIR
 """
 
@@ -275,8 +274,16 @@ class Refused(Exception):
 
 
 def gated(authority: Authority, counted: int, status: int, body: bytes) -> bool:
-    """Whether a 503 `not_ready` is the authority's counted lease refusal; one it did not count is a failure."""
-    if status != 503 or b"not_ready" not in body:
+    """Whether a 503 is the starved authority's refusal, which measures nothing and repeats the attempt.
+
+    `not_ready` must be a lapsed-lease refusal the authority counted; `outcome_unknown` is its expired deadline (the
+    same request is retried). Any other answer, or an uncounted `not_ready`, is the caller's to fail on.
+    """
+    if status != 503:
+        return False
+    if b"outcome_unknown" in body:
+        return True
+    if b"not_ready" not in body:
         return False
     assert authority.lease_refusals() > counted, "not_ready refused while the authority counted no lapsed lease"
     return True
