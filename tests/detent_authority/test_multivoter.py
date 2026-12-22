@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import shutil
 import ssl
 import subprocess
@@ -15,9 +16,8 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
-from ports import lease_ports  # noqa: E402
-
 import readiness_load
+from ports import lease_ports
 
 # The authority's floor for consensus_limits.log_entries; a checkpoint falls due every half of it.
 LOG_ENTRIES = 64
@@ -74,6 +74,7 @@ def settled(
     outcome unknown: the retry carries the same nonce or producer sequence, which the
     authority reconciles."""
     deadline = time.monotonic() + 10
+    answers: list[tuple[int, str]] = []
     while time.monotonic() < deadline:
         try:
             status, body = send()
@@ -81,11 +82,36 @@ def settled(
             status, body = 0, {}
         if status == 200:
             return body
+        answers.append((status, str(body)[:80]))
         time.sleep(0.02)
-    raise AssertionError(f"request failed: {what}")
+    raise AssertionError(
+        f"request failed: {what}: {len(answers)} refusals, last {answers[-3:]}"
+    )
+
+
+def check_settled_failure() -> None:
+    """A read aimed at a port nobody serves exhausts `settled`; its failure names the refusals."""
+    (port,) = lease_ports(1)
+    context = ssl.create_default_context()
+    try:
+        settled(
+            lambda: request(port, context, "/read", {"namespace": "ns", "keys": []}),
+            "/read",
+        )
+    except AssertionError as error:
+        message = str(error)
+        count = re.search(r"(\d+) refusals, last \[(.*)\]$", message)
+        assert count and int(count.group(1)) > 3, f"FAIL: no refusal count: {message}"
+        assert count.group(2).count("(0, '{}')") == 3, f"FAIL: last three: {message}"
+        print("settled failure names its refusals:", message)
+        return
+    raise AssertionError("FAIL: settled answered a read nobody serves")
 
 
 def main() -> None:
+    if "--settled-failure" in sys.argv[1:]:
+        check_settled_failure()
+        return
     binary = Path(sys.argv[1]).resolve()
     certificates = Path(sys.argv[2]).resolve()
     load = "--load" in sys.argv[3:]
@@ -408,9 +434,7 @@ def main() -> None:
                 "/read", {"namespace": "ns", "keys": ["ns:key"]}
             )
             assert after_election["key_revisions"]["ns:key"] == last + 1
-            _, retained = successful(
-                "/result", {"generation": 1, "sequence": last + 1}
-            )
+            _, retained = successful("/result", {"generation": 1, "sequence": last + 1})
             assert retained == continued
             start(replaced)
             print(
