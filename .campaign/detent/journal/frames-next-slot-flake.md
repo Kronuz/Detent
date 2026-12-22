@@ -1,6 +1,6 @@
 # frames-next-slot-flake: journal
 
-State: waiting on jobs 261221-182919-54f12d 261221-182923-ba62f0 261221-182926-ac2789
+State: ready for review
 Quest: .campaign/detent/quests/frames-next-slot-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -47,6 +47,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   probe 6's log (261221-175121-1bf76b, TSan, 16 busy loops): `FAIL: frames next slot: S2's next (wait_ms 0, never looked at)
   got 503 after 2.908 s while S1 streamed: {"error":"not_ready"}` at the base test. A load generator is never a light
   job: A1 and A2 resubmitted `--level exclusive` with `.scratch/frames-load.sh` (FAIL lines first).
+
+- Round 2 results (head ccf6dd7e): A1 261221-182919-54f12d (base, 2 streams + 6 loops, light cpus 8): both streams FAILed at
+  run 5 on `503 outcome_unknown` in setup (the base's `retry` handled only source_not_leader, :140-145 of the base test).
+  A2 261221-182923-ba62f0 timed out (31 ok, 0 fail, 6 counted not_ready refusals repeated, runs 75-170 s). A3 suite
+  261221-182926-ac2789 256/256. Class: a starved authority's refusal (not_ready, outcome_unknown) to any request. Sites:
+  setup write, open_session, next (s0, sb) go through `retry` (UNAVAILABLE, fixed test); S1/S2 in `measure` through
+  `gated` (not_ready needs a counted lease_refusals, outcome_unknown repeats; ce43bbb1). outcome_unknown on S1/S2 is the
+  frames loop's task deadline (service_runtime.cc:1330-1331), not an answer. Code changed, so A1-A3 rerun at the head.
 
 ## Next
 
