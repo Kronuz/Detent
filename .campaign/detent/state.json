@@ -36951,6 +36951,35 @@
       "title": "Authority storage initialization keeps a fence's reason",
       "updated": "2026-12-22T12:43:19"
     },
+    "hunt-publish-empty-list": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/admission_join.h",
+        "test/transport/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "consensus transport `publish` with an empty file list",
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus publish: an empty list and a bad name refuse by system_error",
+      "updated": "2026-12-22T12:43:23"
+    },
     "hunt-snapshot-catchup": {
       "accepted": {},
       "after": [],
