@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: ready for review (round 4, D245 R1-R4: every job passed at 36c2bae1; awaiting the design re-review)
+State: ready for review (round 5: correctness r4 F1, F2, F4; design r6 N1, N2 at Detent:428f5859)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,38 +12,43 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Coded R1-R4 (c1e9fefb). Probe 261222-061446-2c1c64 recorded the golden and passed 10 of 10 config and
-  operator ctests. Golden: none:agent's `process.shutdown_timeout_ms=35000` became
-  `process.managed_run=refused: no source configured; ...`; every agent set gained `process.detach`;
-  the authority and relay sets `process.max_clients_explicit` (full true, minimal and voter false); the
-  authority sets `configuration=@GROUP@`; the managed sets the four `view_limits.*`; rows
-  agent/env:XDG_CONFIG_HOME and agent/env:HOME gained both managed_run lines. The nine mutants are the
-  reviewers' patches, copied as is (each applies at c1e9fefb).
-
-- Round 4 jobs at 1a94cb93: suite 261222-062002-cfa4f4 passed; the nine mutants 261222-062009-8bd39c ..
-  -062050-186987 gave NO VERDICT (exit 126, "can't open patch"): the patches were not in c1e9fefb (the
-  add ran against the home's paths). Committed in bcdf11d6; the nine are resubmitted. Differential
-  261222-062113-670186 (MAIN=d0558c38), read whole: "A: 207 of 207 vectors identical"; "B: 38 of 39
-  identical", the one difference `DIFFERENT B agent agent-plain.json []` with only
-  `-out: process.shutdown_timeout_ms=35000` (main's dumper printed it, main's binary never computes it:
-  D245's expected change); exit 1 by the script's rule on any difference.
+- Round 5 (correctness r4 CHANGES, design r6 N1/N2) at 428f5859, after merging main (d262a55c). Probe
+  261222-093347-3742ea (the built detent beside the stand-in) settled F2(a)'s case table: with a
+  managed source and no store, `Bad!Name`, `knob`, `svc:` read invalid_name and start nothing; `:knob`
+  and DETENT_READER_MAPPING_BYTES=4096 fail detent_open (invalid_argument), a 0777 generation
+  directory and `--publisher-user 0` fail it (untrusted): get exits before the read. Probe
+  261222-094311-e5474d re-recorded the goldens (13 and 3 cases) and passed 7 of 7 release ctests,
+  test_release_harness_selftest included.
 
 ## Next
 
-1. The lead's design re-review of round 4 (brief's converge item); fold its findings by id.
+1. Read round 5's jobs whole (ids under Evidence once queued); then the lead's re-review.
 
-Round 4 examined at 36c2bae1 (code c1e9fefb, patches bcdf11d6), every log grepped whole: suite
-261222-064609-37ee82 258/258; behavior.sh 261222-064627-3d4fe8, account_probe 261222-064629-65f9f6,
-carry_default 261222-064630-30cac8 exit 0; 9 of 9 MUTANT KILLED on value lines:
-managed_run_default_settings 261222-064416-8aef46 (`process.shutdown_timeout_ms: 30000 became 35000`),
-managed_settings_ignores_daemonize 261222-064423-98f784 (`process.detach: true became false`),
-authority_ and relay_max_clients_implicit 261222-064431-2700ce, -064442-a66f42
-(`process.max_clients_explicit: true became false`), managed_view_records/namespaces/strings/overrides_copy
-261222-064454-1f14a1, -064506-2a5103, -064517-913513, -064529-987f81 (`view_limits.*` lines),
-authority_configuration_group_copy 261222-064540-0a0854 (`configuration: @GROUP@ became @CLUSTER@`).
-Differential 261222-062113-670186 at 1a94cb93 (same dumper code): A 207/207; B 38/39, the one
-difference D245's expected `-process.shutdown_timeout_ms=35000` on `agent agent-plain.json` (exit 1 by
-the script's rule; cited by reading, not by tag). The round-4 table is in the history file (trimmed).
+F1's class, "a mutant is killed only by a FAIL on a value or record line; a setup failure gives no
+verdict". Sites, each with its test (test_release_harness_selftest = H; mutant_selftest.sh = V):
+mutant.sh:63's rule, now verdict.sh `fail_verdict` (H's fail_verdict cases; mutant setup_named_first;
+V1, V2); operator.sh:23 (H "operator.sh's first launch"; setup_wrapped_operator); operator.sh:118 (H
+"beside the store", CC that compiles once; setup_wrapped_operator_store); config_selftest.sh:83
+symlinked (H "config_selftest.sh's launch cases"; setup_wrapped_selftest); config_selftest.sh:71 and
+:89 count lines and :43 golden (H "a missing golden"; setup_count_line); cli_flags.sh:76/78/81
+unmarked missing binaries and :108 count line (H "cli_flags.sh without binaries"; setup_cli_unmarked);
+launch.sh's own :28/:31/:107/:120 setup lines (H "launch.sh without a C compiler"). The scripts
+mutant.sh scores for this quest: test_release_operator, _config_selftest, _config_effective,
+_dumper_hermetic, _config_strict, _cli_flags (job list). config_dump.sh/.py, config_strict.sh and
+corpus_env.sh mark every setup failure `setup:` and print no wrapper or count line: no change.
+Outside: prev_mutant.sh:58 skips setup lines like the old rule (cross_version's own scorer, not
+mutant.sh's) and lib.sh's `harness:` lines (F3): the lead's hunt rows.
+
+F2's class, "every field of the exec get makes, and every input of its start decision, has a case or
+a doc row". The recorder writes the file that runs (the platform's image path, resolved), argv,
+cwd, umask, descriptors below 64 with kinds, the sorted environment, one `start` per exec (appended:
+r4's note on a second start). get sets none of cwd, umask or descriptors (start() is fork+execvp; the
+reader opens O_CLOEXEC), so the record shows the inherited ones: launch_case fixes umask 0027 and
+closes 3-63. The inputs' table is operator-input-freeze.md D5 ("The inputs of get's start
+decision"): each read result class, argv[0] bare/relative/absolute/symlinked/dotted, PATH, flags,
+variables, cwd, umask, descriptors. Mutants (each test_release_operator): get_starts_on_failed_read,
+launch_sibling_canonical, launch_argv_order (r4's, as is), launch_child_chdir (r4's M4),
+launch_child_umask, launch_child_fd_leak.
 
 ## Blocked on
 
@@ -85,6 +90,25 @@ the compile-checked printing is operator-input-doors A5's.
 - Mutant patches come from `.scratch/detent/rc5-operator-values/mkmutants.py` on a clean tree.
 
 ## Rulings I made
+
+- Round 5 F1: one rule in one place: verdict.sh's `fail_verdict`, which mutant.sh sources and the
+  harness selftest uses to judge each case. A wrapper prints a child's FAIL lines as they are and
+  adds none (operator.sh exits 1; config_selftest.sh prints a context line without FAIL); count lines
+  lose their FAIL prefix. A child that fails with no FAIL line adds no FAIL line either, so mutant.sh
+  reads it as no verdict, as before.
+- Round 5 F1: V0-V2 are mutant_selftest.sh, a job, not a ctest: they apply a patch to the checkout and
+  build it. The control patch is mutants/comment_only.patch. The cheap per-site test is the ctest
+  test_release_harness_selftest; its child output is indented (`  | `) so its own verdict is its own.
+- Round 5 F2: the file that runs is recorded from the kernel's side (`_NSGetExecutablePath`,
+  `KERN_PROC_PATHNAME`, `/proc/self/exe`) and resolved, so argv[0] and the image are two lines. The
+  child's environment is sorted by the recorder (strcmp, LC_ALL=C's order) and launch.sh prints the
+  record whole, in order.
+- Round 5 F2: read results outside the cases have doc rows: `not_opened` (get opens its name's own
+  namespace), an attach failure of a published namespace (`source_failure`, `untrusted`, `no_memory`,
+  `io`: a damaged generation or failing host), and open refusals `source_failure`, `no_memory`, `io`
+  (the refusal path two cases hold).
+- Round 5 F4: `CDPATH='' cd` in scratch_root only; the other 61 `$(cd X && pwd)` sites take the
+  absolute paths ctest passes.
 
 - Round 4 R1: the agent role catches only `managed_run`'s refusal when no managed source is set (it
   rethrows when `p.managed` is set), so a row main refuses for another reason (a bad shutdown
