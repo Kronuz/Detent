@@ -91,7 +91,7 @@ add_executable(detent-agent detent_agent/main.cc detent_agent/config.cc detent_a
 target_link_libraries(detent-agent PRIVATE detent_cli detent_cli_host detent_logging)
 if(DETENT_BUILD_MANAGED_AGENT)
   add_library(detent_managed_agent detent_agent/managed_host.cc)
-  target_link_libraries(detent_managed_agent PUBLIC detent::delivery_config PRIVATE logger::logger)
+  target_link_libraries(detent_managed_agent PUBLIC detent::delivery_config PRIVATE detent_cli logger::logger)
   target_link_libraries(detent-agent PRIVATE detent_managed_agent)
   target_compile_definitions(detent-agent PRIVATE DETENT_WITH_MANAGED_AGENT=1)
 else()
