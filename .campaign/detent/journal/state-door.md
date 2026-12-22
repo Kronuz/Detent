@@ -1,6 +1,6 @@
 # state-door: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/state-door.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -64,7 +64,7 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
 
 ## Blocked on
 
-msg-1469 (lead): src/detent_cli/descriptors.hh into the file set; the commit waits on it.
+Nothing. msg-1469 answered: descriptors.hh joined the set; code committed (e3cd6ebf).
 Done (msg-1466, msg-1467): extend the file set by src/CMakeLists.txt and src/detent_local/CMakeLists.txt
 (directory.cc into a small library detent_cli can link: today it is only in
 detent_local_publication, which needs completion), tests/CMakeLists.txt (add_subdirectory), and
