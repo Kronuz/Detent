@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: ready for review (revision 8 at 4745921e; model 261221-232302-08e7af)
+State: ready for review (revision 8 at 4745921e; model 261221-232302-08e7af, docs 261221-232315-9cc05c)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -72,7 +72,7 @@ it in `S`; `rm -r S/founded S/authority S/authority.history` undoes it (D1).
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs, round 8: 261221-232302-08e7af, the model at revision 8 (a probe; A3 is [artifact]); DOCSJOB, the docs
+Jobs, round 8: 261221-232302-08e7af, the model at revision 8 (a probe; A3 is [artifact]); 261221-232315-9cc05c, the docs
 check. Local runs (nice 19, before the job): `--ablate none` 33,697 runs, 0 failures, hosts 70/70,
 operator states 76,762/76,762, readers 174/174; `root` fails (hosts 65/70, readers 163/174: root's
 `--system` start beside a root-owned `S` runs, root's user-mode start founds); `owner` fails (hosts
