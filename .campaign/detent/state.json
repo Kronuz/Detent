@@ -15,6 +15,24 @@
       "evidence": 6,
       "extend": 2
     },
+    "quickstart-zero-config": {
+      "at": 1797910854.2803981,
+      "base": {
+        "correctness": 0,
+        "design": 4
+      },
+      "decisions": [
+        {
+          "at": "2026-12-21T21:40:55",
+          "was": "converge quickstart-zero-config: 4 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 0,
+      "ruling": {
+        "text": "The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds."
+      }
+    },
     "rc5-freeze": {
       "at": 1797875116.5570009,
       "base": {
@@ -53593,7 +53611,7 @@
       "risk": "low",
       "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T21:40:42",
+      "updated": "2026-12-21T21:40:55",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
