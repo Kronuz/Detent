@@ -1,6 +1,6 @@
 # quickstart-zero-config: journal
 
-State: waiting on jobs 261221-182509-903e66
+State: ready for review (design at 775fa666, model at d50ca886)
 Quest: .campaign/detent/quests/quickstart-zero-config.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -61,8 +61,10 @@ Nothing.
 | A4 | `docs/design/quickstart-zero-config.md`: "## Quick-start" |
 | A5 | D239 (owner): a must for v1.0.0, before the tag |
 
-Jobs: 261221-182509-903e66 (founding model, `python3 -I docs/design/quickstart-zero-config-model.py`: the
-design holds, each ablation fails). Examined: the reviewer's probe 261221-174422-69d1d2.
+Jobs: 261221-182509-903e66 at d50ca886, passed (exit 0, 15 s): the design 10,837 runs, 0 failures, the
+lost configuration the only refusal; ablations fail as expected: lock 32,435 (mixed foundings,
+stale clients), seed 1,570 (stale clients), order 746 and lastsync 14 (partial load), cleanup
+10,195 (seed left). Examined: the reviewer's probe 261221-174422-69d1d2.
 
 ## Result
 
