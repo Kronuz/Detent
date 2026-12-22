@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: ready for review (round 1 at d2920618; config.cc, A4 and rpm.yml wait on authority-founding, D248)
+State: waiting on jobs 261222-173636-d57702 261222-173640-49c12b 261222-173645-35489f 261222-173650-935e17 261222-173657-54a1d1 261222-173713-ad85c3 (round 1 at 68760b01; config.cc, A4 and rpm.yml wait on authority-founding, D248)
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
@@ -41,9 +41,9 @@ Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit i
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <pending: Blocked on 1> |
-| A2 | <pending> |
-| A3 | <pending> |
+| A1 | at 68760b01: test 261222-173636-d57702; fails-without d4-store-by-path (planted S) 261222-173640-49c12b, d4-identity-unchecked 261222-173645-35489f, d3-reads-foreign-state 261222-173650-935e17; suite 261222-173713-ad85c3 (expected to fail on the census's interim call and B9's release rows only); census fails-without after Next 1 |
+| A2 | at 68760b01: test 261222-173636-d57702 (A2 rows); fails-without a2-door-for-existing 261222-173657-54a1d1 |
+| A3 | <pending: Next 1 and 2> |
 | A4 | <pending: Blocked on 2> |
 | A5 | <pending> |
 
