@@ -1,52 +1,41 @@
 # agent-default-source: journal
 
-State: working
+State: ready for review (round 1 at d2920618; config.cc, A4 and rpm.yml wait on authority-founding, D248)
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
 
-- Round 1 code: D3's gate (`process::load`, main.cc `founded_managed`), the --system generation
-  default (B9), D4 in managed_host.cc (`uninitialized`, `DefaultStore` through
-  `provision_state_dir`, identity checked when D4 creates), the census, the twin
-  `test_agent_default_source` (DETENT_AGENT_HOLD_AT door|store|opened), its local test and the
-  container script. Local, with Blocked on 4's line applied uncommitted: 51 agent/release/state
-  tests, 47 pass; test_agent_default_source 24/24 PASS. The 4 failures are the blocks: the census
-  on the one interim call (1), and test_release_config_effective (and the two selftests that run
-  it) on rows agent/--system-config and get/--system-config, `process.generation_dir: none became
-  @SYSTEM_AGENT_STATE@`, B9's intended new value, an A4 candidate golden (2).
+- Round 1 code is in (355dc03d, mutants 79188e90, d2920618: detent_managed_agent links detent_cli,
+  census adds the system store's path literal and names the source, docs/mechanisms/agent-store.md).
+  Local at d2920618 (.scratch/build): test_agent_cli, test_agent_default_source (24/24),
+  test_reader_capacity, test_managed_readiness pass. test_state_census fails on exactly the interim
+  call, main.cc:136 `agent_store`'s `default_agent_state_dir(host, true)` (D248 (1), until config.cc
+  joins the set), compiled into both programs:
+  `FAIL src/detent_agent/main.cc (CMakeFiles/detent-agent.dir/detent_agent/main.cc.o) locates S
+  outside the door: default_agent_state_dir`, the same for detent-reader.dir, `2 outside the door`.
 
 ## Next
 
-1. On the lead's ruling for Blocked on 1: config.cc's location call; then the census passes, then
-   the fails-without jobs (census-release1, d4-store-by-path, a2-door-for-existing,
-   d4-identity-unchecked).
-2. On Blocked on 2: A4's rows (by-value table, field census, config_dump.cc's
-   `process.default_store` line, goldens), the door census rerun, docs/mechanisms/agent-store.md.
-3. rpm.yml step (below) once authority-founding lands and the lead adds rpm.yml.
+1. After authority-founding lands and config.{hh,cc} join the set: config.cc gains
+   `locate_agent_store(host, system)` (never throws; empty when S cannot be located),
+   `default_agent_state_dir` goes (test_reader_capacity moves to it), main.cc's `agent_store` calls
+   it; the census then passes. Then a mutant `census-system-path-spelled` (main.cc spells
+   `var/lib/detent-agent`, option b) and the census fails-without jobs (census-release1, it).
+2. A4: rows in the by-value table, field census, config_dump.cc's `process.default_store` line,
+   goldens (agent/--system-config and get/--system-config: `process.generation_dir: none` becomes
+   `@SYSTEM_AGENT_STATE@`, B9's value), the door census rerun.
+3. rpm.yml step (Blocked on 1), the container job.
 
 ## Blocked on
 
-1. The lead (msg-1476): the census forbids `default_agent_state_dir` outside config.cc, and under
-   `--system` main.cc has no other name for `/var/lib/detent-agent` (B9). Options: (a, recommended)
-   after authority-founding lands, add `src/detent_cli/config.{hh,cc}` to this quest's set;
-   config.cc gains `locate_agent_store(host, system)` (never throws; empty when S cannot be
-   located) and `default_agent_state_dir` goes, test_reader_capacity moving to it; (b) main.cc
-   spells the system path itself (a second copy of config.cc's literal). Interim: main.cc's
-   `agent_store` calls `default_agent_state_dir(host, true)` for --system only, so the census fails
-   at the head on exactly that call.
-2. The lead (msg-1476): A4 needs `tests/release/**` and `docs/mechanisms/operator-input-freeze.md`
-   in the set, and a mechanism doc (`docs/mechanisms/agent-store.md`, new). Also: the quest file's
-   A4 line reads `- - A4`, so `campaign brief` does not list A4.
-3. rpm.yml (authority-founding's now): a job like `state-door`, needs `build`, runs
-   `docker run --rm -v "$GITHUB_WORKSPACE:/w:ro" rockylinux:8 bash
-   /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/$rpm_file"` after
-   downloading `rpm-x86_64`; no build step (the held start is a sibling script). Add
-   `src/detent_agent/**` and `tests/detent_agent/test_agent_default_source*` to its paths, and the
-   job to `release`'s needs.
-
-4. The lead (msg-1477): `src/CMakeLists.txt:94`, `detent_managed_agent` gains `PRIVATE detent_cli`
-   (managed_host.cc calls `provision_state_dir`; test_managed_readiness links the library alone
-   and fails to link without it). Until then the suite fails to build at this head.
+1. authority-founding's landing (D248): config.{hh,cc} (Next 1), tests/release/** and
+   operator-input-freeze.md (A4, Next 2) and rpm.yml join this set after it lands. The rpm.yml step:
+   a job like `state-door`, needs `build`, runs `docker run --rm -v "$GITHUB_WORKSPACE:/w:ro"
+   rockylinux:8 bash /w/tests/detent_agent/test_agent_default_source_container.sh
+   "/w/dist/$rpm_file"` after downloading `rpm-x86_64`; no build step (the held start is a sibling
+   script). Add `src/detent_agent/**` and `tests/detent_agent/test_agent_default_source*` to its
+   paths, and the job to `release`'s needs. Until then the suite fails on test_state_census (the
+   interim call) and test_release_config_effective with its two selftests (B9's golden rows).
 
 ## Evidence
 
@@ -77,7 +66,8 @@ Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit i
 4. D3's presence test is `fstatat(founded, "managed.json", AT_SYMLINK_NOFOLLOW)` after
    `openat(S, "founded", O_NOFOLLOW | O_DIRECTORY)`: any entry counts, so a bad file is refused by
    the private-file reader by name rather than read as "no source".
-5. The census reads objects (`nm -u`, and the bytes for XDG_STATE_HOME), not source text: a
+5. The census reads objects (`nm -u`, and the bytes for XDG_STATE_HOME and the system store's
+   path, D248's one spelling), not source text: a
    declaration in config.hh is not a reference, and every spelling of a call links the symbol
    (D242's lesson). It reads `build/src` only; test twins and the dumper are under `build/tests`.
 6. The --system checks in test_agent_cli and the local script name `--publisher-user`: the system
@@ -85,3 +75,5 @@ Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit i
 7. The twin holds on a file (`DETENT_AGENT_HOLD_FILE`), writing its pid to `FILE.held`, and is
    compiled only into `test_agent_default_source` (never installed), like the authority's
    stop-hooked twin.
+8. The uncommitted managed_host.cc hunk the last session left was the d4-store-by-path mutant
+   applied by hand (identical to .scratch/mh.orig once reverted); reverted, not committed.
