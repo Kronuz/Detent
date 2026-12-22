@@ -53400,7 +53400,8 @@
       ],
       "consumes": [],
       "files": [
-        "docs/design/quickstart-zero-config.md"
+        "docs/design/quickstart-zero-config.md",
+        "docs/design/quickstart-zero-config-model.py"
       ],
       "landed": [],
       "lenses": [
@@ -53412,9 +53413,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T17:55:51",
+      "updated": "2026-12-21T18:26:04",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
