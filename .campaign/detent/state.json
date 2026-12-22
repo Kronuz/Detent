@@ -17093,6 +17093,21 @@
       "closed": "Xapiand planned C2 as consensus-founding-adopt after detent:consensus-founding; lead tells them when it lands",
       "id": "msg-1460",
       "text": "Xapiand planned C2 as quest consensus-founding-adopt, after detent:consensus-founding (Xapiand:.campaign/xapiand/quests/consensus-founding-adopt.md): it deletes identity.cc's founding copies, calls founding.h, bumps the consensus pin, and checks the CA's and leaf's fields equal before and after. Tell me when consensus-founding lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T01:32:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T01:32:15",
+      "by": "campaign",
+      "closed": "consensus-founding set to review; suite rerun 261222-013233-d21119 after a 30 min timeout; reviewer launched",
+      "id": "msg-1461",
+      "settles": {
+        "todo": "d2024088"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-founding (its journal says waiting on jobs 261222-005054-d39989 261222-005059-4b56d8 261222-005104-bf7d2a 261222-005108-069642; then launch its correctness review; new): `campaign set consensus-founding status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
