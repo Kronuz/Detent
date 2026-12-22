@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/main.cc b/src/detent_authority/main.cc
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -126,7 +126,7 @@
+ 	if (auto v = value("--reactors")) settings.reactors = static_cast<std::size_t>(unsigned_value("reactors", *v, 1, 65535));
+ 	if (auto v = value("--max-clients")) {
+ 		settings.max_clients = static_cast<std::size_t>(unsigned_value("max_clients", *v, 1, 1u << 24));
+-		settings.max_clients_explicit = true;
++		settings.max_clients_explicit = false; // mutant: an explicit max_clients shrinks like the default
+ 	}
+ 	if (auto v = value("--max-in-flight")) settings.max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", *v, 0, 1u << 24));
+ 	if (auto v = value("--idle-timeout-ms")) settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
