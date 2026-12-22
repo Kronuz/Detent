@@ -17081,6 +17081,18 @@
         "todo": "4d0eef5e"
       },
       "text": "to do, critical path first:\ntodo: converge quickstart-zero-config (its ruling waits for a design-lens APPROVE reviewed after it (`accept quickstart-zero-config design` and land wait for it), and a blocking design finding of class \"s is the caller's (founding principal)\" again, after an earlier round's (new rounds refused). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/quickstart-zero-config-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge quickstart-zero-config --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T00:36:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T00:36:00",
+      "by": "lead",
+      "closed": "Xapiand planned C2 as consensus-founding-adopt after detent:consensus-founding; lead tells them when it lands",
+      "id": "msg-1460",
+      "text": "Xapiand planned C2 as quest consensus-founding-adopt, after detent:consensus-founding (Xapiand:.campaign/xapiand/quests/consensus-founding-adopt.md): it deletes identity.cc's founding copies, calls founding.h, bumps the consensus pin, and checks the CA's and leaf's fields equal before and after. Tell me when consensus-founding lands."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
