@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261221-172621-9f97d1 261221-172624-fb9552..261221-172741-ce6255 (fix round 1 at 3dec6c78)
+State: ready for review (design round: docs/mechanisms/operator-input-freeze.md at ae7ed922, lens design)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,18 +12,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Fix round 1 (9b02d9ac and the working tree): observer lists, TMP/TEMP/TEMPDIR, -vvv, system mode,
-  carry, UID by key; then D236's logger environment (logging.cc kLoggerVariables, LOGGER_SOURCES
-  match, rows for all six per daemon), stale exclusions of unlisted inputs dropped, SITE lines refreshed.
-- Committed 6747dd8a (logger environment, goldens; record probe 261221-164324-c9df3c recorded
-  them, probe 261221-164558-eb2181 passed config_effective at that tree and killed
-  logger_variable_unlisted); merged main 4e8b61e8 (site docs and tests/docs only).
+- Converge (ruling 2026-12-21): design round, no code. ae7ed922 docs/mechanisms/operator-input-freeze.md:
+  D1-D8 (registry of Input entries per program, regions in main.cc/config.cc/logging.cc/agent
+  config.cc; the dumper calls each program's load and role loaders; Host{root, uid, account,
+  executable}; launch as a value through libc's execvp and a stand-in; temp_directory_path back;
+  carry freezes minimal/ keys; SITE by entry), the site table (58 sites: shared 20, authority 10,
+  relay 8, detent-agent 12, detent 8, each with entry, row, mutant), rules R1-R12 of
+  test_release_inputs_structure, the lifecycle table, findings map, Q1-Q2. Census probe
+  261221-184606-35e024 (.scratch/census/census.py): 11 getenv, 92 flag-literal lines, 30 loader
+  lines, 9 system paths in src/include; 7 dependency getenv (logger 3, term_color 4).
 
 ## Next
 
-1. Read the round's jobs (Evidence; full logs under ~/.scratch/campaign/jobs/<id>/a1/log). A
-   mutant with NO VERDICT or a survivor: fix and resubmit that one.
-2. When they pass: `campaign accept` correctness and design with the suite job; Result.
+1. Design review (lens design) of docs/mechanisms/operator-input-freeze.md at ae7ed922; the lead
+   extends the file set (Blocked on) before code.
+2. After an APPROVE: code in the doc's "First buildable steps" order, table first in inputs.txt.
 
 ## Fix round 1 (reviews at b45ee559: correctness C-F1..F5, design D-F1..F3, N1..N5)
 
@@ -54,8 +57,21 @@ COLORTERM, TERM_PROGRAM, LC_TERMINAL: listed and rowed (ruling below).
 
 ## Blocked on
 
-Nothing. The table is ready for the design lens (architecture review section 3 asks the design
-review to read it before code); I continue with the code meanwhile and fold in its findings.
+Lead: the code round needs files outside the file set (`campaign get rc5-operator-values files`):
+1. src/detent_cli/config.hh: `Input`, `Host`, `environment`, the location and `load_config`
+   signatures on Host.
+2. src/detent_cli/logging.hh: logging's entries and `configure(settings)`.
+3. src/detent_agent/config.hh: `publisher_uid` on Host's account resolver and UID.
+4. src/detent_agent/reader_capacity.hh, reader_capacity.cc: ReaderCapacity reads by field index;
+   `is_reader_option` and the names move to the registry (R3).
+5. src/detent_relay/host.hh, host.cc: HostSettings carries the registry's role loader; host.cc:140
+   calls it (R5).
+6. src/detent_agent/managed_host.hh, managed_host.cc: run_managed takes the registry's loader;
+   managed_host.cc:210 calls it (R5).
+7. tests/detent_agent/test_reader_capacity.cc, tests/detent_agent/test_private_config.cc: their
+   calls follow 3-4 and the Host parameter.
+Recommendation: extend the set with these ten; the alternative (leave host.cc, managed_host.cc and
+ReaderCapacity as they are) keeps design F3 (e) and the reader-name copy open.
 
 ## Evidence
 
@@ -71,6 +87,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A4 | suite 261221-172621-9f97d1 (pending) at 3dec6c78: test_release_config_effective (HEAD loads PREV's corpus, every key, defaults and row by value; coverage from the parsers' own lists, logger environment matched to LOGGER_SOURCES), test_release_config_selftest (carry, UID placeholders), test_release_config_strict, test_release_cli_flags, test_release_operator; goldens `tests/release/fixtures/release-1/config-effective.txt`, `cli/*.exits`, `operator/detent-get.txt` |
 | A8 | fails-without at 3dec6c78 (pending), `mutant.sh PATCH test_release_config_effective`: config_key_renamed 261221-172624-fb9552, ignored_application_keys 172627-29ea69, flag_dropped 172630-3552cd, ignored_authority_flag 172633-863dcf, ignored_system 172637-ad5a94, ignored_mapping_bytes 172640-c47e1d, env_dropped 172644-f06138, ignored_reader_env 172647-f442ce, ignored_runtime_dir 172650-59480d; class mutants: loader_key_shared_name 172654-9e4f3b, logging_flag_added 172658-4a48fb, verbose_not_repeated 172703-dbd1dc, location_variable_added 172707-9fe9aa, tmp_fallbacks 172711-1d032b, logger_variable_unlisted 172715-d5176e, excluded_flag_dropped 172718-67475b, quiet_refused 172723-feec46, get_validation_refused 172727-47262e, system_dir 172730-105f21, system_publisher 172734-bb75f5; `test_release_config_selftest`: carry_disabled 172737-e5306f, uid_whole 172741-ce6255 |
 
+Examined, review r2 probes (correctness, failing by design: each shows a finding): mutants.sh
+261221-175037-61398d (F3, F4), account_probe.sh 261221-175357-0eb665 (F1), carry_default.sh
+261221-180823-e7d798 (F5); the design doc's map names where each ends.
+
 Examined, superseded at b45ee559: suite 261221-150117-919ad5 and its nine A8 jobs (passed, other code).
 
 Messages: msg-1 (DEPENDENCY_UPGRADES.md feature level): removed in 47fee678, present tense, the
@@ -83,6 +103,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Resume (for a fresh contributor)
+
+- Design round: the doc is docs/mechanisms/operator-input-freeze.md; code waits for a design-lens
+  APPROVE and the file-set extension (Blocked on). Then follow its "First buildable steps".
 
 - Probes are unversioned jobs, never evidence (`campaign job submit --quest rc5-operator-values
   --unversioned --cwd <worktree> --minutes 40 -- bash <script>`): `.scratch/probe/build.sh [print]
@@ -99,6 +122,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   ignored_reader_env, ignored_runtime_dir).
 
 ## Rulings I made
+
+- Design round (ae7ed922) supersedes three round-1 rulings below: config.cc's own TMP-family loop
+  (D6: temp_directory_path again), masking publisher_uid and system_publisher by key (D4: the
+  dumper's Host), and `inputs ROLE` with file:line SITEs (D3, D8). The registry stays in main.cc's
+  process namespaces (D2) rather than new inputs.hh headers.
 
 - Round 1: one mechanism for coverage, `detent::internal::input_observer` (json_fields_internal.hh):
   fields() reports each list with the members present, detent_cli::load_config its schema, logging

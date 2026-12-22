@@ -19,3 +19,11 @@ Doing entries trimmed from the journal, oldest first.
   and the role's minimal dump, records `row/ID: key=value` lines in config-effective.txt
   (`--record`), and checks HEAD's row dump against PREV's base overlaid with the row's lines.
 
+- Fix round 1 (9b02d9ac and the working tree): observer lists, TMP/TEMP/TEMPDIR, -vvv, system mode,
+  carry, UID by key; then D236's logger environment (logging.cc kLoggerVariables, LOGGER_SOURCES
+  match, rows for all six per daemon), stale exclusions of unlisted inputs dropped, SITE lines refreshed.
+
+- Committed 6747dd8a (logger environment, goldens; record probe 261221-164324-c9df3c recorded
+  them, probe 261221-164558-eb2181 passed config_effective at that tree and killed
+  logger_variable_unlisted); merged main 4e8b61e8 (site docs and tests/docs only).
+
