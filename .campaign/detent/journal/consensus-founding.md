@@ -1,6 +1,6 @@
 # consensus-founding: journal
 
-State: ready for review
+State: fixing F1
 Quest: .campaign/detent/quests/consensus-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
