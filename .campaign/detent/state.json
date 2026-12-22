@@ -15,6 +15,24 @@
       "evidence": 6,
       "extend": 2
     },
+    "quickstart-zero-config": {
+      "at": 1797910854.2803981,
+      "base": {
+        "correctness": 0,
+        "design": 4
+      },
+      "decisions": [
+        {
+          "at": "2026-12-21T21:40:55",
+          "was": "converge quickstart-zero-config: 4 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge quickstart-zero-config --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 0,
+      "ruling": {
+        "text": "The class (founding touching a name it does not own, and a reader reaching into a directory it cannot search) is ended by design, not by guards: founding stages S/.founding and publishes it by one rename onto an absent or empty S/founded, never writing C; every program reaches S through one helper that reads an unlocatable, unsearchable or foreign-owned S as absent; under --system get defaults to the agent's 0755 store. Revision 6 (98abcff0) holds it; model job 261221-211453-97cdfe: 33,697 runs, 0 failures, 76,762/76,762 operator states, 162/162 readers, all 14 ablations fail (b9, b10 included). The whole-mechanism re-review at max (0a516138) found the write protocol holds."
+      }
+    },
     "rc5-freeze": {
       "at": 1797875116.5570009,
       "base": {
@@ -41,6 +59,30 @@
         }
       ],
       "evidence": 13
+    },
+    "rc5-operator-values": {
+      "at": 1797908712.6298308,
+      "base": {
+        "correctness": 2,
+        "design": 3
+      },
+      "decisions": [
+        {
+          "at": "2026-12-21T18:26:57",
+          "was": "converge rc5-operator-values: a blocking design finding of class \"coverage from the parsers' own lists\" again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Three classes end by construction, table first. (1) Coverage: each program reads every operator input (flag, environment variable, configuration key, logger variable, location) through one registry, the same lists its parser uses; the dumper calls the program's own loader function (no hand copy of main's calls), and a structural test refuses any getenv, argv parse or loader call outside the registry files; each site gets a mutant. (2) Hermetic dump: system locations, the system publisher account and the host's own system files reach the dumper only through an injected root and account resolver, so no golden depends on the host (C-F3 class: UIDs, accounts, /etc files). (3) Every derived value is dumped: each default, location (authority and relay --system included) and the get agent launch (PATH lookup, sibling binary, forwarded flags: PATH is an honored variable under D236) is an effective value in the dump, and the carry rule freezes minimal/ keys as well as rows, so a default cannot move behind a new minimal key. No production behavior change: temp_directory keeps main's refusal of empty TMP-family values (C-F6 reverted). The contributor writes the lifecycle and site table first (every input reader by file:line, its registry, its test, its mutant), a design review approves it, then the code.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "de35bb27b66be6d1fdf96060ce32a469110da4b1",
+          "at": "2026-12-21T21:05:13",
+          "was": "converge rc5-operator-values: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc5-operator-values design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc5-operator-values-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 2,
+      "ruling": {
+        "text": "Per the architecture review at Detent:de35bb27: delete the structural lint (R1-R12, inputs_structure.py, its S mutants) before it is written and move the registry (D1, D2, D8) out of this quest. This quest lands Detent:3dec6c78's code plus one table-first round: D4 host seam (Host::live outside the dumper; nm -u of the dumper lists no getpw*), the */--system-location rows, D5 launch as a value including its environment (r3 F3) and absolute(), D7 carry on equal leaf paths, D6 temp_directory reverted, and the door census (imports.sh, doors.sh) at the landing head with a row per own read. A8 gets its family mutants --for A8. r3 F1/F2 are superseded; closure against later readers (opaque Args by the compiler, one environment door and an import list per image by the linker) splits to operator-input-doors. The design re-review reads the revised document's D3-D7 and the launch environment."
+      }
     },
     "reader-shared-chain-flake": {
       "at": 1797383069.656139,
@@ -16932,6 +16974,78 @@
         "todo": "2764baf4"
       },
       "text": "to do, critical path first:\ntodo: resume rc5-release-candidate (nothing moved it for 64 min: blocked on rc5-operator-values: it lands before the tag (D236); then merge main and run the D10 candidate step (msg-2); new): `campaign status rc5-release-candidate`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T17:20:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T17:20:17",
+      "by": "lead",
+      "closed": "relayed to quickstart-zero-config's design contributor: pin master's M1-M4; design ca.pem as a bundle from v1.0.0 so cert-ca-replace changes nothing Detent freezes",
+      "id": "msg-1453",
+      "text": "Xapiand lead (2026-12-21), re Detent D239 (quickstart-zero-config): M1-M4 are landed and settled on Xapiand master, with directory-state founding, the pki CA and node certificates, consensus join tokens and the local-socket noun-verb one-shots; pin those. What still moves, by quest: 1. cert-renewal (blocked behind strata-pin-leave-rows): node certificates renew at 2/3 of their lifetime through the root, and peers accept old and new while both are valid. It changes src/cluster/identity.*, joins.*, src/tls.* and docs/design/cluster-membership.md M8, adding to M3, never changing its first-issue bytes. 2. cert-ca-replace (after cert-renewal): CA bundles, so ca.pem becomes a bundle and consensus's join pins any CA in it; that one does change the CA file shape and the join pin, so pin before it or after it. 3. consensus-spki-pin (planned): Xapiand moves to consensus a02f17ee+ (your consensus-peers-spki), with SPKI peer identity; it is your change, adopted here. 4. strata-pin-leave-rows (planned): moves consensus to 008482d with its journal pin, nothing about first run. 5. root-close-deadline (active): node stop path only. Shape to pin now: master's M1-M4; the CA-file-as-bundle change in cert-ca-replace is the one to wait for or design around."
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T18:26:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T18:26:12",
+      "by": "campaign",
+      "closed": "converged by ruling (three classes by construction, table first, design review before code)",
+      "id": "msg-1454",
+      "settles": {
+        "todo": "22f20423"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc5-operator-values (a blocking design finding of class \"coverage from the parsers' own lists\" again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc5-operator-values --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc5-operator-values --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T18:31:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T18:31:22",
+      "by": "campaign",
+      "closed": "the site-table design is being written (contributor running); its design review launches when the journal says ready for review",
+      "id": "msg-1455",
+      "settles": {
+        "todo": "1fe38f27"
+      },
+      "text": "to do, critical path first:\ntodo: review rc5-operator-values (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set rc5-operator-values status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T19:23:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T19:23:52",
+      "by": "campaign",
+      "closed": "resumed frames-next-slot-flake contributor with A1/A2/A3 results; A2 split into three light jobs",
+      "id": "msg-1456",
+      "settles": {
+        "todo": "f87bf260"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-next-slot-flake (its journal waits on jobs 261221-182919-54f12d, 261221-182923-ba62f0 and 261221-182926-ac2789, which ended (done, timeout) 1 min ago; new): `campaign status frames-next-slot-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-21T20:58:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-21T20:58:22",
+      "by": "campaign",
+      "closed": "flake jobs read: A1 fails-without, A2 54/54, A3 suite; journal filled at 16631b76",
+      "id": "msg-1457",
+      "settles": {
+        "todo": "a02dbf65"
+      },
+      "text": "to do, critical path first:\ntodo: resume frames-next-slot-flake (its journal waits on jobs 261221-192530-efd160, 261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd and 261221-192545-29dd99, which passed 2 min ago; new): `campaign status frames-next-slot-flake`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -34387,16 +34501,51 @@
         "tests/detent_authority/test_frames_next_slot.py"
       ],
       "hunt": "test_authority_frames_next_slot under TSan",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-21T21:08:22",
+          "ci": {
+            "commit": "0933cd6cb089a82ffd12756e190a1d463260d384",
+            "runs": [
+              50944551888
+            ]
+          },
+          "commit": "0a9c1de734368ca4763b36ad7fe6652aa41e1588",
+          "criteria": {
+            "A1": "261221-192533-a387b1; fails without: 261221-192530-efd160",
+            "A2": "261221-192533-a387b1, 261221-192537-5b73d6, 261221-192541-e918dd",
+            "A3": "261221-192545-29dd99",
+            "A4": "CI green at 0933cd6cb089"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "bb9b556aa52bbd427fe2e367ae8a4d2f81b2f525",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261221-192545-29dd99",
+              "level": "light",
+              "seconds": 587.9,
+              "state": "done",
+              "what": "frames-next-slot-flake check suite at bb9b556aa52b"
+            }
+          ],
+          "final": true,
+          "from": "6a1dfd8c3f1fe382f8008dd93605f4c42dd2006e",
+          "reason": "",
+          "tested": "a07df6bf2cc05d9f32c25fee45182d871a918908"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_frames_next_slot: S2's next refused not_ready under slow builds",
-      "updated": "2026-12-21T16:37:00",
+      "updated": "2026-12-21T21:09:03",
       "worktree": "../Detent-wt/detent/frames-next-slot-flake"
     },
     "frames-service-race": {
@@ -51611,6 +51760,48 @@
       "updated": "2026-11-20T17:45:29",
       "worktree": ""
     },
+    "operator-input-doors": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_cli/**",
+        "src/detent_agent/main.cc",
+        "src/detent_agent/config.cc",
+        "src/detent_agent/config.hh",
+        "src/detent_authority/main.cc",
+        "src/detent_relay/main.cc",
+        "include/detent/json_fields_internal.hh",
+        "tests/detent_cli/**",
+        "tests/release/**",
+        "tests/CMakeLists.txt",
+        "docs/mechanisms/operator-input-freeze.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [
+        "rc5-operator-values"
+      ],
+      "provides": [
+        "detent:operator-inputs"
+      ],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
+      "updated": "2026-12-21T21:05:29"
+    },
     "pack-scrub-hash-count": {
       "accepted": {},
       "after": [],
@@ -53376,6 +53567,8 @@
     "quickstart-zero-config": {
       "accepted": {},
       "after": [],
+      "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
+      "branch": "quest/detent/quickstart-zero-config",
       "checks": [
         {
           "cmd": "test -s docs/design/quickstart-zero-config.md",
@@ -53386,20 +53579,56 @@
       ],
       "consumes": [],
       "files": [
-        "docs/design/quickstart-zero-config.md"
+        "docs/design/quickstart-zero-config.md",
+        "docs/design/quickstart-zero-config-model.py"
+      ],
+      "history": [
+        {
+          "at": "2026-12-21T21:40:42",
+          "reason": "the quest lands only a design document and its executable model (docs/design/quickstart-zero-config*.{md,py}); its design review ran as a whole-mechanism re-review at max and is accepted; every code change it plans is its own high-risk quest (C1-C7) with its own code review",
+          "risk": [
+            "high",
+            "low"
+          ],
+          "voided": [
+            "design"
+          ],
+          "weakened": [
+            "risk high -> low"
+          ]
+        },
+        {
+          "at": "2026-12-21T21:41:16",
+          "lenses": [
+            [
+              "correctness",
+              "design"
+            ],
+            [
+              "design"
+            ]
+          ],
+          "reason": "low-risk design document: the design lens is its review; code reviews belong to C1-C7",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
       ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "design"
       ],
-      "milestone": "",
+      "milestone": "Release (D193)",
       "needs": [],
+      "off_release": "design runs now; whether it lands before the v1.0.0 tag is the owner's (A5, D238)",
       "provides": [],
       "repo": ".",
-      "risk": "high",
-      "status": "planned",
+      "risk": "low",
+      "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T17:14:41"
+      "updated": "2026-12-21T21:41:16",
+      "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
       "accepted": {},
@@ -54856,7 +55085,23 @@
         "tests/detent_agent/test_agent_cli.cmake",
         "src/detent_agent/config.cc",
         "src/detent_cli/logging.cc",
-        "include/detent/json_fields_internal.hh"
+        "include/detent/json_fields_internal.hh",
+        "docs/mechanisms/operator-input-freeze.md",
+        "src/detent_cli/config.hh",
+        "src/detent_cli/logging.hh",
+        "src/detent_agent/config.hh",
+        "src/detent_agent/reader_capacity.hh",
+        "src/detent_agent/reader_capacity.cc",
+        "src/detent_relay/host.hh",
+        "src/detent_relay/host.cc",
+        "src/detent_agent/managed_host.hh",
+        "src/detent_agent/managed_host.cc",
+        "tests/detent_agent/test_reader_capacity.cc",
+        "tests/detent_agent/test_private_config.cc",
+        "src/CMakeLists.txt",
+        "src/detent_cli/host.cc",
+        "src/detent_cli/host.hh",
+        "tests/detent_authority/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [
@@ -54868,9 +55113,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "review",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-21T15:46:54",
+      "updated": "2026-12-21T21:40:40",
       "worktree": "../Detent-wt/detent/rc5-operator-values"
     },
     "rc5-platforms": {
@@ -55278,10 +55523,10 @@
       "title": "RC-5: the composed release candidate",
       "until": [
         "rc5-operator-values",
-        "docs-quick-demo",
-        "frames-next-slot-flake"
+        "frames-next-slot-flake",
+        "quickstart-zero-config"
       ],
-      "updated": "2026-12-21T16:37:19",
+      "updated": "2026-12-21T17:19:12",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
