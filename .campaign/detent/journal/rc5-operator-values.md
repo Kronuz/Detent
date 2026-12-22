@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: working (round 3, D244: R1-R5, table first)
+State: ready for review (round 3 at eb27bc5a: R1-R5; code d4189512, mutants eb27bc5a)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,7 +35,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   - correctness r3 F1 (class: placeholders are deterministic on every host; sites: every harness root
     handed to a shipped binary or a golden, the 12 mktemp sites): R1's helper.
 
-- Coded R1-R5 (uncommitted while probe 261222-021536-d930f2 builds and records the goldens): scratch.sh
+- Coded R1-R5 (d4189512; mutants eb27bc5a). Probe 261222-021536-d930f2: the managed/--system row on
+  full/managed.json did not change artifact_mode (full sets 384); the row's base is minimal/. Probe
+  261222-033611-348933 recorded the goldens (config-effective: 36 lines out, 13 in; detent-launch.txt 7
+  cases, detent-launch-store.txt 3; detent-get.txt unchanged) and passed 13 of 13 release ctests. Was: scratch.sh
   and the 12 sites; the dumper's launch out, its import check with fork/execv*/posix_spawn* and the managed
   role's root refusal; launch.sh, launch_recorder.c, operator.sh's two calls; managed_settings and
   managed_run in main.cc (ManagedSettings moved to config.hh), the managed role on `- --managed FILE`,
