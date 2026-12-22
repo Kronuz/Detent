@@ -49,6 +49,24 @@ One entry (a `-` bullet) per step, newest last; the live part stays under about 
 - Fix-round jobs at e9cb3f41: suite 261222-134249-39cefd, plain test 261222-134258-1422a7, census
   261222-134300-b7bde5, release goldens 261222-134309-213eb3; the 9 fails-without hold (config.cc and
   main.cc unchanged). Pushed for CI.
+- Security fix round (review Detent:15d5a9dc, CHANGES) at Detent:04a507dd, merged main (3940d259):
+  F1: `not_own` adds `acceptable_acl(fd, DenialsAllowed)` on the descriptor (config.cc), the
+  store directories' rule; F2: `provision_directory` sets a new component's mode by entry
+  (`fchmodat`, no follow) and reopens it after EACCES (directory.cc); F3: `entry_reason`'s
+  comment states what its lstat decides. Tests in test_state_door: ACL A (inherited from the
+  parent), B (explicit), inherit-only, owner's allow, deny-only (own), system S; umask
+  0022/0077/0277/0477/0777; Linux setfacl cases when present. Container: setfacl cases (masked
+  named entry, a parent's default entry; alice cannot write) and umask 0777. Mutants no_acl and
+  umask_open (new), no_fstat regenerated (context moved). Local iteration: all pass; no_acl,
+  umask_open, no_fstat each killed.
+  The door's "own" decisions, each tested (macOS ACL cases name each):
+  1. `read_state_dir`: `not_own` on the read descriptor (acl A/B/inherit-only/owner/system: read).
+  2. `provision_state_dir`, user mode: `not_own` on `provision_directory`'s descriptor (acl A, B,
+     inherit-only, owner: provisioning; umask cases).
+  3. `provision_state_dir`, `--system`: `not_own` on `open_directory`'s descriptor (acl system:
+     provisioning).
+  4. `process::parse` start refusal, through `read_state_dir` (acl A/B/owner: start; acl system:
+     `--system` start).
 
 ## Next
 
@@ -137,3 +155,24 @@ The state directory's door (C3a), at e9cb3f41 (merged with main at c0016aad):
    "candidate golden" file exists in tests/release, so none is written (msg-1466 asked).
 9. C3a's `symlink_status(p, ec)` presence inside `S` has no caller here; C3b's candidate lookup
    owns it.
+10. F1's ACL rule is the store directories' predicate, `acceptable_acl(fd, DenialsAllowed)`
+    (config_trust_internal.hh, used by generation.cc and the publisher walk), not a new
+    write-rights list: one ACL rule in Detent. It is stricter than the review's list, never
+    looser: on macOS any allow entry is refused (the owner's own and read-only ones included),
+    on FreeBSD any non-trivial ACL (NFSv4 or POSIX.1e). Deny entries pass on macOS. Message:
+    `an access control list grants beyond its mode`.
+11. Provisioning refuses an S that inherits such an entry (naming S); it does not strip it. The
+    door decides and never repairs: stripping needs provisioning to report which S it created,
+    and hides a parent another user can write in. The refused S stays on disk.
+12. Linux: the mode check covers POSIX ACLs (the kernel masks named entries by the group bits);
+    shown in the container (a named rwx entry reads 0770 and is refused; under a mask without
+    write, alice cannot write; a parent's default entry is inherited under an empty mask).
+    Linux NFSv4 ACLs on a directory are not read, as for the store's directories.
+13. FreeBSD: covered by the shared predicate, compiled and run by release-services.yml's FreeBSD
+    job for the store; not run here (no host).
+14. F2 is fixed only where `fchmodat` supports AT_SYMLINK_NOFOLLOW (macOS, FreeBSD, glibc 2.32 and
+    later, the static probe); glibc before 2.32 (rocky 8's own) answers ENOTSUP and fails closed
+    as before. The normal path is unchanged: the retry runs only after EACCES on a component it
+    created.
+15. The doc avoids the docs check's permission spellings (it allows them only in the
+    configuration reference or rule_exceptions.txt, outside the file set).
