@@ -1,6 +1,6 @@
 # rc5-operator-values: journal
 
-State: waiting on jobs 261222-094620-453e93 261222-094622-ace622 261222-094624-16875c 261222-094626-d934bd 261222-094628-173b82 261222-094630-357ed9 261222-094633-b45c2f
+State: ready for review (round 5 at 428f5859: r4 F1, F2, F4 and design r6 N1, N2; every job passed)
 Quest: .campaign/detent/quests/rc5-operator-values.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,34 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 5 (correctness r4 CHANGES, design r6 N1/N2) at 428f5859, after merging main (d262a55c). Probe
-  261222-093347-3742ea (the built detent beside the stand-in) settled F2(a)'s case table: with a
-  managed source and no store, `Bad!Name`, `knob`, `svc:` read invalid_name and start nothing; `:knob`
-  and DETENT_READER_MAPPING_BYTES=4096 fail detent_open (invalid_argument), a 0777 generation
-  directory and `--publisher-user 0` fail it (untrusted): get exits before the read. Probe
-  261222-094311-e5474d re-recorded the goldens (13 and 3 cases) and passed 7 of 7 release ctests,
-  test_release_harness_selftest included.
-
-- Round 5 jobs at 384b458d (code 428f5859): suite 261222-094603-cdc058 (--for A4,A8); mutant_selftest.sh
-  261222-094605-dd7dd3 (A8, V0-V2); fails-without (A8) by test_release_operator: get_starts_on_failed_read
-  -094607-f02b93, launch_sibling_canonical -094610-83ebcd, launch_argv_order -094612-a46b56,
-  launch_child_chdir -094614-2b0a29, launch_child_umask -094616-fa56ea, launch_child_fd_leak
-  -094618-217931; by test_release_harness_selftest: setup_wrapped_operator -094620-453e93,
-  setup_wrapped_operator_store -094622-ace622, setup_wrapped_selftest -094624-16875c, setup_count_line
-  -094626-d934bd, setup_named_first -094628-173b82, setup_cli_unmarked -094630-357ed9,
-  scratch_root_cdpath -094633-b45c2f.
-
-- Round 5 read so far, each log grepped whole: suite 261222-094603-cdc058 259/259; mutant_selftest
-  261222-094605-dd7dd3 exit 0 (V0 `MUTANT SURVIVED`; V1, V2 `NO VERDICT ... failed on a harness setup
-  line: FAIL launch: setup: launch_recorder.c does not compile`); MUTANT KILLED on record lines:
-  get_starts_on_failed_read (no-start-invalid-name `started yes`), launch_sibling_canonical (`start
-  <root>/real/detent-agent`), launch_argv_order (`argv[1]=--quiet`), launch_child_chdir (`cwd /`),
-  launch_child_umask (`umask 0077`), launch_child_fd_leak (`fd 3 character`). The seven harness
-  mutants wait behind another campaign's strict hold.
+- Round 5 done: the seven harness mutants MUTANT KILLED by test_release_harness_selftest, each on its
+  site's case: setup_wrapped_operator and _store (`not: FAIL operator: launch: ...`),
+  setup_wrapped_selftest (`not: FAIL config-selftest: ...`), setup_count_line (`not: FAIL
+  config-selftest: 1 checks`), setup_named_first (`fail_verdict: a setup line after a value line:
+  'named ...'`), setup_cli_unmarked (`not: FAIL cli: ... is missing`), scratch_root_cdpath (two lines).
+  brief's A4 row now names the suite only: round 4's behavior.sh, account_probe and carry_default
+  (src unchanged since c1e9fefb) are not rerun; its A8 row names this round's 15 jobs only.
 
 ## Next
 
-1. Read round 5's jobs whole (ids under Evidence once queued); then the lead's re-review.
+1. The lead's correctness and design re-review of round 5 (428f5859); fold findings by id.
 
 F1's class, "a mutant is killed only by a FAIL on a value or record line; a setup failure gives no
 verdict". Sites, each with its test (test_release_harness_selftest = H; mutant_selftest.sh = V):
@@ -79,8 +62,8 @@ fails-without result that still holds.
 
 | Criterion | Evidence |
 |---|---|
-| A4 | 261222-064609-37ee82, 261222-064627-3d4fe8, 261222-064629-65f9f6, 261222-064630-30cac8 |
-| A8 | 261222-064609-37ee82; fails without: 261221-150121-ddd589, 261221-150125-89035c, 261221-150129-709263, 261221-150133-3cf058, 261221-150137-1079d4, 261221-150142-f90370, 261221-150146-9fca54, 261221-150150-f7862c, 261221-172624-fb9552, 261221-172627-29ea69, 261221-172630-3552cd, 261221-172633-863dcf, 261221-172637-ad5a94, 261221-172640-c47e1d, 261221-172644-f06138, 261221-172647-f442ce, 261221-172654-9e4f3b, 261221-172658-4a48fb, 261221-172703-dbd1dc, 261221-172707-9fe9aa, 261221-172715-d5176e, 261221-172718-67475b, 261221-172727-47262e, 261221-172737-e5306f, 261221-215218-b0ce5f, 261221-215221-6b0a5f, 261221-215225-dc92f2, 261221-215229-00b136, 261221-215233-e5f997, 261221-215237-f1e618, 261221-215242-e28738, 261221-215246-0828d9, 261221-215249-569c38, 261221-215253-40c28b, 261221-215256-42be17, 261221-215300-35fe82, 261221-215304-54cef0, 261221-215307-d35c39, 261221-215310-9ecfa5, 261221-215312-611dea, 261221-215315-5b3a28, 261221-215318-262668, 261221-215320-de4c60, 261221-215323-33cf23, 261221-215325-30a986, 261221-215342-cf73ef, 261221-215345-8bb04b, 261221-215348-23cd4c, 261221-215351-929ed7, 261222-034147-9e1f2c, 261222-034152-2e4dbb, 261222-034156-0eeef7, 261222-034201-af7f03, 261222-034206-fa9890, 261222-034210-849bcf, 261222-034215-a591e8, 261222-034219-ba5ccf, 261222-034224-4accfb, 261222-034228-d90ebb, 261222-034232-f19a26, 261222-034237-1cb019, 261222-034241-2e4721, 261222-034246-12ffba, 261222-034250-19f10f, 261222-034255-a7f1a6, 261222-034259-62ed41, 261222-034304-bc4548, 261222-034308-e9ee5c, 261222-034313-51f7ab, 261222-034318-949615, 261222-064416-8aef46, 261222-064423-98f784, 261222-064431-2700ce, 261222-064442-a66f42, 261222-064454-1f14a1, 261222-064506-2a5103, 261222-064517-913513, 261222-064529-987f81, 261222-064540-0a0854 |
+| A4 | 261222-094603-cdc058 |
+| A8 | 261222-094603-cdc058, 261222-094605-dd7dd3; fails without: 261222-094607-f02b93, 261222-094610-83ebcd, 261222-094612-a46b56, 261222-094614-2b0a29, 261222-094616-fa56ea, 261222-094618-217931, 261222-094620-453e93, 261222-094622-ace622, 261222-094624-16875c, 261222-094626-d934bd, 261222-094628-173b82, 261222-094630-357ed9, 261222-094633-b45c2f |
 
 Round 2's examined jobs: the history file (round 2 follow-up).
 
@@ -89,14 +72,13 @@ two mentions (replicated-commands row and the pinned libraries' version fields).
 
 ## Result
 
-Round 4 (D245, architecture r3 76e42429 section 4): R1 the dumper's agent role reads
-`managed_run(p, args).settings` (`process.detach`, `process.shutdown_timeout_ms`, or
-`process.managed_run=refused: ...`), its own `managed_settings` call gone; R2
-`process.max_clients_explicit` for the authority and relay, rows `--max-clients:minimal`; R3
-`view_limits.records/.namespaces/.strings/.overrides` and the authority's `configuration` as lines; R4
-docs/mechanisms/operator-input-freeze.md: the Boundary over fields, the census of fields, D3, the
-consumers' rows (run_managed's own loader call held by nothing: design r5 N1). Open: design re-review;
-the compile-checked printing is operator-input-doors A5's.
+Round 5 (428f5859): F1 verdict.sh's `fail_verdict` (any setup line is no verdict), sourced by
+mutant.sh; wrappers in operator.sh and config_selftest.sh print the child's lines; count lines lose
+FAIL; cli_flags.sh marks setup. Tests: test_release_harness_selftest (ctest) and mutant_selftest.sh
+(V0-V2, a job). F2 launch_recorder.c records each exec whole (image, argv, cwd, umask, descriptors,
+sorted environment, a `start` per exec); launch.sh's 13 + 3 cases and the inputs table in
+docs/mechanisms/operator-input-freeze.md D5. F4 `CDPATH='' cd` in scratch_root. N1, N2: census rows.
+Earlier rounds: the history file.
 
 ## Resume (for a fresh contributor)
 

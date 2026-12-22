@@ -161,3 +161,31 @@ link, fixed in 3b3f8933); census 261221-214725-258809, 261221-214731-55da8c (abo
   D245's expected change); exit 1 by the script's rule on any difference.
 
 
+- Round 5 (correctness r4 CHANGES, design r6 N1/N2) at 428f5859, after merging main (d262a55c). Probe
+  261222-093347-3742ea (the built detent beside the stand-in) settled F2(a)'s case table: with a
+  managed source and no store, `Bad!Name`, `knob`, `svc:` read invalid_name and start nothing; `:knob`
+  and DETENT_READER_MAPPING_BYTES=4096 fail detent_open (invalid_argument), a 0777 generation
+  directory and `--publisher-user 0` fail it (untrusted): get exits before the read. Probe
+  261222-094311-e5474d re-recorded the goldens (13 and 3 cases) and passed 7 of 7 release ctests,
+  test_release_harness_selftest included.
+
+
+- Round 5 jobs at 384b458d (code 428f5859): suite 261222-094603-cdc058 (--for A4,A8); mutant_selftest.sh
+  261222-094605-dd7dd3 (A8, V0-V2); fails-without (A8) by test_release_operator: get_starts_on_failed_read
+  -094607-f02b93, launch_sibling_canonical -094610-83ebcd, launch_argv_order -094612-a46b56,
+  launch_child_chdir -094614-2b0a29, launch_child_umask -094616-fa56ea, launch_child_fd_leak
+  -094618-217931; by test_release_harness_selftest: setup_wrapped_operator -094620-453e93,
+  setup_wrapped_operator_store -094622-ace622, setup_wrapped_selftest -094624-16875c, setup_count_line
+  -094626-d934bd, setup_named_first -094628-173b82, setup_cli_unmarked -094630-357ed9,
+  scratch_root_cdpath -094633-b45c2f.
+
+
+- Round 5 read so far, each log grepped whole: suite 261222-094603-cdc058 259/259; mutant_selftest
+  261222-094605-dd7dd3 exit 0 (V0 `MUTANT SURVIVED`; V1, V2 `NO VERDICT ... failed on a harness setup
+  line: FAIL launch: setup: launch_recorder.c does not compile`); MUTANT KILLED on record lines:
+  get_starts_on_failed_read (no-start-invalid-name `started yes`), launch_sibling_canonical (`start
+  <root>/real/detent-agent`), launch_argv_order (`argv[1]=--quiet`), launch_child_chdir (`cwd /`),
+  launch_child_umask (`umask 0077`), launch_child_fd_leak (`fd 3 character`). The seven harness
+  mutants wait behind another campaign's strict hold.
+
+
