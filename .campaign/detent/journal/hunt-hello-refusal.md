@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs for A1/A2 (row 1) and the suite after the lead rules on row 2.
+1. A3 suite job (campaign verify --for A3); then the (row 1) and the suite after the lead rules on row 2.
 
 ## Blocked on
 
@@ -35,7 +35,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261222-145004-338d45 (probe at main 9686d30: row 1 and row 2 confirmed); 261222-145435-e0a89f (peers + node_hello at fix 7ff94c1 pass) |
+| A2 | 261222-145727-67ae03 (fails-without: peers test with the two reader fixes reverted fails at the short-hello checks), row 1 only; row 2 awaits the lead |
 
 ## Result
 
