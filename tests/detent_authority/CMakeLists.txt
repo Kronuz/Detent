@@ -126,7 +126,7 @@ if(DETENT_BUILD_AUTHORITY)
   # Test-only twin of detent-authority that stops itself at a named startup phase; never installed.
   add_executable(detent-authority-stop-hooked ${CMAKE_CURRENT_SOURCE_DIR}/../../src/detent_authority/main.cc)
   target_compile_definitions(detent-authority-stop-hooked PRIVATE REACTOR_TRACE_HEADER="logger.h" DETENT_AUTHORITY_STOP_HOOK=1)
-  target_link_libraries(detent-authority-stop-hooked PRIVATE detent_authority_service detent_cli detent_logging http::http reactor::tls logger::logger task::asio)
+  target_link_libraries(detent-authority-stop-hooked PRIVATE detent_authority_service detent_cli detent_cli_host detent_logging http::http reactor::tls logger::logger task::asio)
   add_test(NAME test_authority_daemon_stop COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_stop.sh $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-authority-stop-hooked> ${Python3_EXECUTABLE})
   set_tests_properties(test_authority_daemon_stop PROPERTIES TIMEOUT 90)
   add_test(NAME test_authority_daemon_sigterm COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_sigterm.sh $<TARGET_FILE:detent-authority>)

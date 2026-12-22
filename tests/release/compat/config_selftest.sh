@@ -2,7 +2,7 @@
 # config_dump.py's own checks, without a dumper: `carry` refuses a later corpus that drops a row, an
 # exclusion or a key of release 1's, changes a row's inputs, or adds a key to a minimal/ file. With
 # `dumper DUMPER`: the dumper links no user-database reader (D4: only Host::live resolves accounts,
-# and no object of the dumper holds it).
+# and no object of the dumper holds it), and each role refuses to run without RELEASE_DUMP_ROOT.
 #   config_selftest.sh CORPUS GOLDEN | config_selftest.sh dumper DUMPER
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,6 +18,17 @@ if [ "${1:-}" = dumper ]; then
 	found=$(printf '%s\n' "$imports" | grep -E 'getpw|getgr' || true)
 	[ -z "$found" ] || { echo "FAIL config-selftest: the dumper imports $(echo $found)"; exit 1; }
 	pass "the dumper imports no getpw* or getgr* ($(printf '%s\n' "$imports" | wc -l | tr -d ' ') imports)"
+	# Each role's dump refuses to run without its root: a host root `/` would read the host's files.
+	for role in authority relay agent get; do
+		status=0
+		out=$(env -u RELEASE_DUMP_ROOT "$dumper" "$role" - 2>&1) || status=$?
+		if [ "$status" = 1 ] && printf '%s\n' "$out" | grep -qF "release_config_dump $role: RELEASE_DUMP_ROOT is unset"; then
+			pass "$role refuses an unset RELEASE_DUMP_ROOT"
+		else
+			fail "$role without RELEASE_DUMP_ROOT: exit $status: $out"
+		fi
+	done
+	[ "$failures" = 0 ] || exit 1
 	exit 0
 fi
 corpus=$(cd "${1:?usage: config_selftest.sh CORPUS GOLDEN}" && pwd)

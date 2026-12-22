@@ -114,6 +114,10 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 | D6 `temp_directory()` reverted | correctness r2 F6; design N7 | `git diff main -- src/detent_cli/config.cc` keeps `temp_directory_path`; r2's behavior.sh |
 | Door census at the head | the table names every door open today | imports.sh and doors.sh rerun; each own read above has a row |
 | A8 family mutants `--for A8` | A8 had no cited job | the nine family mutants as `--fails-without` |
+| Every target compiling a program's `main.cc` links `detent_cli_host` (detent-agent, detent-reader, detent-relay, detent-authority, detent-authority-stop-hooked); release_config_dump does not | `Host::live` undefined at the stop-hooked twin's link | the suite builds and runs test_authority_daemon_stop; test_release_dumper_hermetic |
+| The dumper refuses to run without `RELEASE_DUMP_ROOT` | a dump that would read the host's own system files at `/` | test_release_dumper_hermetic's four role cases; mutant dump_root_default |
+| The corpus's `@UID@` renders as 60123, the dumper host's UID | a golden that changes with the recording account | the golden with and without the publisher account; mutant corpus_uid_host |
+| get/--reader-validation keys `process.launch.argv` | a row keyed by a value get no longer prints (the flag is the agent's, forwarded) | the row's golden line; mutants get_validation_refused, launch_reader_validation_dropped |
 
 Superseded by the architecture review: design r3 F1 and F2 (rules over text), the structural test,
 the registry (D1, D2, D8) and its S mutants. Design r3 N7 and N9 fall with the rules; N1, N2, N6, N8
