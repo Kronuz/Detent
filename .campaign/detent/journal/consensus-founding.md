@@ -1,6 +1,6 @@
 # consensus-founding: journal
 
-State: ready for review
+State: waiting on jobs 261222-025441-3e0dde 261222-025443-748768 261222-025446-b77d28 261222-025449-fbbc4f 261222-025705-6cfce6 261222-025451-419bbf
 Quest: .campaign/detent/quests/consensus-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit round 2 evidence (founding_test, three fails-without, `campaign verify`), then wait.
+1. Read the round 2 jobs (below); the suite (261222-025451-419bbf, 90-minute budget) settles F1:
+   `campaign accept consensus-founding correctness --confirm F1=<suite job>` is the lead's. Branch
+   pushed at consensus:e2f9550.
 
 ## F1 class sweep
 
@@ -54,14 +56,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261222-005054-d39989 (founding_test at 7f580f5, passed, 43 ok); fails-without 261222-005059-4b56d8 (mutant `alt-names-uri-only`, consensus:ba2e6dd: 2 FAIL lines), 261222-005104-bf7d2a (mutant `founded-leaf-a-year`, consensus:cb685d0: 3 FAIL lines) |
-| A2 | 261222-013233-d21119 (every `consensus_transport_*`, admission and TLS test at 7f580f5: 97/97 passed, admission_nodes issue/save/short included) |
-| A3 | [artifact] `docs/mechanisms/founding.md` (consensus:7f580f5): the API table and its callers (Xapiand C2, Detent C3b, Issuer) |
+| A1 | 261222-025441-3e0dde (founding_test at e2f9550, pending); fails-without 261222-005059-4b56d8 (mutant `alt-names-uri-only`, consensus:ba2e6dd: 2 FAIL lines), 261222-005104-bf7d2a (mutant `founded-leaf-a-year`, consensus:cb685d0: 3 FAIL lines), 261222-025443-748768 (F1 mutant `dns-characters-only`, consensus:69a5a15, pending), 261222-025446-b77d28 (sweep mutant `prefix-any-text`, consensus:fd9a0c1, pending), 261222-025449-fbbc4f (sweep mutant `ca-name-unchecked`, consensus:12858e0, pending) |
+| A2 | 261222-025705-6cfce6 (every `consensus_transport_*`, admission and TLS test at e2f9550, rerun of 261222-013233-d21119, pending) |
+| A3 | [artifact] `docs/mechanisms/founding.md` (consensus:e2f9550): the API table, the Names table, and its callers (Xapiand C2, Detent C3b, Issuer) |
 
-Examined: suite 261222-005108-069642 timed out at its 30-minute cap (quiet exit 124) at 106/212 tests,
-none failed; the `consensus_mutant_*` simulation tests take 240-450 s each at -j4, so the
-`suite:light:30` check cannot finish in 30 minutes at any commit. The check's size is the lead's;
-A2 is proven by the transport half instead.
+Suite check (A1/A2 gate, F1's confirm): 261222-025451-419bbf at e2f9550 (pending); 261222-024225-e82229
+at 7f580f5 cancelled, superseded by the fix.
+
+Examined: suite 261222-005108-069642 timed out at its old 30-minute cap at 106/212 tests, none failed
+(the check is now 90 minutes). 261222-013724-5eb9f3 (the correctness reviewer's name probe, exit 1
+from its Swift step only, per the review): its "accepted ." ... rows are F1, fixed here.
 
 ## Result
 
@@ -95,5 +99,17 @@ Founding is public in consensus (`include/consensus/transport/founding.h`, conse
 - Tests live in `test/transport/` (the repo has no `tests/`): read the file set's `tests/**` as `test/**`.
   `test/transport/admission_mutants.py` gained two mutants and its `backdate-300` text moved to
   `sign_leaf`'s line.
-- Not written, outside the file set: a `CHANGELOG.md` entry, and Detent's `docs/LIBRARY_BOUNDARIES.md`
-  record (AGENTS.md asks for both on landing). Lead's call.
+- CHANGELOG.md entry written at consensus:e2f9550 (2026-12-22: Added founding, public `publish`/
+  `IdentityFile`, `Issuer`'s `SubjectAltNames`; Changed: the name rules). Detent's
+  `docs/LIBRARY_BOUNDARIES.md` record stays outside the file set: lead's.
+- F1: a final dot is refused (`a.`): a dNSName carries no root label (RFC 5280 4.2.1.6), and
+  OpenSSL's host match compares names without it. All-digit labels are taken (RFC 1123).
+- F1 sweep: the node prefix (URI SAN) must be printable ASCII with no space, not just nonempty: a NUL
+  truncated it (`c_str()`), non-ASCII went unchecked into an IA5String. Tightens the `Issuer`'s
+  existing check; every known prefix (`node_prefix`, `spiffe://kronuz.test/node/`) passes.
+- F1 sweep: `found_ca`'s common name is 1-31 printable ASCII (`ca_name`): CN = name + space + 32 hex
+  must fit ub-common-name 64 (32+ threw `runtime_error` at signing), a NUL truncated it, and
+  `MBSTRING_ASC` re-encoded UTF-8 bytes as Latin-1. New API, so no caller changes.
+- Nits N4 (C2's quest name), N5 (`::`, `0.0.0.0`, IPv4-mapped taken) and N6 (an `until` past the
+  CA's notAfter outlives the chain) are documented lines in founding.md / founding.h, no code. N1-N3
+  are the lead's (routed).
