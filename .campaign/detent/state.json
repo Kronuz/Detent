@@ -17308,6 +17308,21 @@
         ]
       },
       "text": "state-door landed: unlocks agent-default-source; authority-founding"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:30:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:30:29",
+      "by": "campaign",
+      "closed": "agent-default-source and authority-founding started, in parallel (rpm.yml stays with authority-founding)",
+      "id": "msg-1474",
+      "settles": {
+        "todo": "49f925ed"
+      },
+      "text": "to do, critical path first:\ntodo: start agent-default-source (launchable; new): `campaign start agent-default-source`, or park it with a reason\ntodo: start authority-founding (launchable; new): `campaign start authority-founding`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
