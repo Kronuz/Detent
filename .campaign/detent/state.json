@@ -53600,7 +53600,28 @@
       "updated": "2026-11-08T15:38:08"
     },
     "quickstart-zero-config": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-22T00:25:42",
+          "base": "58b5ddde9f032ddf043d631444dcb529e1491703",
+          "blobs": {
+            "docs/design/quickstart-zero-config-model.py": "100755:b431121e31966d967f05539c7ff4613741651264",
+            "docs/design/quickstart-zero-config.md": "100644:ca0d90f2f0d1e239992a65be936d3f31cedc5d57"
+          },
+          "by": "review",
+          "commit": "987e06bf44ba53ef66855bdc72026b046f5c5062",
+          "criteria": "8714614a2ae5993a",
+          "diffs": {
+            "docs/design/quickstart-zero-config-model.py": "fe1aad309c4d549c",
+            "docs/design/quickstart-zero-config.md": "71b79fc4058a885a"
+          },
+          "findings": {},
+          "note": "",
+          "review": "a4f5d5223bac741711ef48eec29bf6998c141a57",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "3c2cdb6aee1f1c2b27b9ff312a782ae14b00bac8",
       "branch": "quest/detent/quickstart-zero-config",
@@ -53662,7 +53683,7 @@
       "risk": "low",
       "status": "review",
       "title": "Design: a real first run in two or three commands (authority, agent, publish, read)",
-      "updated": "2026-12-21T23:08:13",
+      "updated": "2026-12-22T00:25:42",
       "worktree": "../Detent-wt/detent/quickstart-zero-config"
     },
     "rc1-integration": {
