@@ -36683,17 +36683,52 @@
         "tests/detent_authority/test_multivoter.py"
       ],
       "hunt": "linux-tsan `test_authority_snapshot_catchup`",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T02:15:29",
+          "ci": {
+            "commit": "cc7d2112430667b3c374e7a4e1d1d189c1bde7b3",
+            "runs": [
+              50999349607
+            ]
+          },
+          "commit": "7a92bf87a56a745e4b3c5e6fe4836bd8d47c159b",
+          "criteria": {
+            "A1": "path: `.campaign/detent/journal/hunt-snapshot-catchup.md`, \"## Result\"",
+            "A2": "261222-012133-1aab5c; fails without: 261222-012137-9ce9b0",
+            "A3": "261222-012141-ef0004",
+            "A4": "CI green at cc7d21124306"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "9f8309252eaff205998ae6431b833ebfdab4d8e5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-012141-ef0004",
+              "level": "light",
+              "seconds": 640.4,
+              "state": "done",
+              "what": "hunt-snapshot-catchup check suite at 9f8309252eaf"
+            }
+          ],
+          "final": true,
+          "from": "0fe1ea639a5e60bc6a2a3f9f7316eef0beda1d2f",
+          "reason": "",
+          "tested": "cc7d2112430667b3c374e7a4e1d1d189c1bde7b3"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "linux-tsan test_authority_snapshot_catchup: /v2/read never succeeds after the catch-up",
-      "updated": "2026-12-22T00:42:09",
-      "worktree": "../Detent-wt/detent/hunt-snapshot-catchup"
+      "updated": "2026-12-22T02:15:36",
+      "worktree": ""
     },
     "install-no-rpm-tooling": {
       "accepted": {},
