@@ -19075,11 +19075,41 @@
         "tests/detent_cli/test_state_door_mutant_root_line.patch",
         "docs/mechanisms/state-door.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T22:50:50",
+          "ci_skipped": "RPM run 51240803066: Install (aarch64, opensuse-leap-15) exceeded its 20-minute limit twice at fb213371 (an install smoke on an emulated aarch64 runner, unchanged by this quest, green at b5daf1d0 run 51231661595); every other RPM leg, the founding container job included, and all of CI run 51240803455 green at fb213371",
+          "commit": "3619946ab87477837076564484898c0230f2e7dd",
+          "criteria": {
+            "A1": "261222-214733-140ff8; fails without: 261222-182621-0a71e6, 261222-182626-c52327, 261222-182630-d5d43d, 261222-182635-fb0da5, 261222-182639-0d22fe, 261222-182643-242e2b, 261222-182648-2d1cc0, 261222-182652-43e3fa, 261222-182657-0163f9, 261222-182703-07e6c7, 261222-182708-eef074, 261222-182714-14050f, 261222-182721-6c3db5, 261222-182727-1e45f0",
+            "A2": "261222-214725-a5498d",
+            "A3": "261222-214736-4fa3b9, 261222-214736-d5bc0d",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "fb213371d7444291e03f9f2554deae1373d0569f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-214725-a5498d",
+              "level": "light",
+              "seconds": 647.8,
+              "state": "done",
+              "what": "authority-founding check suite at fb213371d744"
+            }
+          ],
+          "final": true,
+          "from": "da344e07b7cdff88c22e21390e3be9d007bba43a",
+          "reason": "",
+          "tested": "f0a56710807c0d8e8301fc883d98224d207c2844"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "state-door",
@@ -19088,9 +19118,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T22:31:41",
+      "updated": "2026-12-22T22:51:00",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
