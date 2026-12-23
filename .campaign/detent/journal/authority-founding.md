@@ -1,6 +1,6 @@
 # authority-founding: journal
 
-State: waiting on jobs 261222-174400-faf635 261222-174413-b802ed 261222-174416-46184c 261222-174419-5a07b8 261222-174422-61799f 261222-174424-5f26a6 261222-174427-2f46b2 261222-174430-f3d358 261222-174433-65795f 261222-174436-e5e5c6 261222-174438-3ec2fd 261222-174441-47a58f
+State: ready for review
 Quest: .campaign/detent/quests/authority-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,41 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 head 55dae7d2 (D249: shared names in config.hh, state-door rows, mechanism note, A3 rows).
-  Local, quiet light: mutant loop plain exit 0 and all 7 killed (before the rename);
-  test_state_door and test_founding pass after it; docs check clean.
-- Round 1 code at 423ea0aa: founding.{hh,cc}, main.cc, config.cc's candidate, consensus pin
-  7c51134, test_founding.py (142 PASS locally, macOS), test_founding_container.sh, rpm.yml's
-  founding job, 7 mutants (tests/detent_authority/test_founding_mutant_*.patch). Local runs only
-  under `quiet light`. test_state_door's three start rows (absent, own, acl deny) now answer
-  "parsed" and the container's last row founds (D249 added those files).
-- N1 (the lead's note): every verifier a founded leaf meets, below; the lifetime question is under
-  "Blocked on". The leaf's lifetime is one constant, `kLeafLifetime` in founding.hh.
+- Round 2 (fix): correctness review CHANGES at d691c669 (`.campaign/detent/reviews/authority-founding-correctness.md`).
+  Code at 477f3378, mutants and docs at a55b0847. Local, quiet light: full test_founding 190 PASS;
+  each of the 13 mutants killed for its own reason (`.scratch/authority-founding/mutants/loop.sh`,
+  `full.sh`; door_unchecked by planted's new SIGKILL, in_place by two-starts); docs check clean.
+- Round 1 code at 55dae7d2: founding.{hh,cc}, main.cc, config.cc's candidate, consensus pin 7c51134,
+  test_founding.py, test_founding_container.sh, rpm.yml's founding job, mutants.
+
+### Findings, round 2
+
+| Finding | Fix | Test (value) | Mutant |
+|---|---|---|---|
+| F1 (blocking) | `abandon`: hook `founding-failed`, then (held and not renamed) `remove_held` + sync S, then release | failed-cleanup: first start fails at its first write (RLIMIT_FSIZE 1, SIGXFSZ ignored), held at founding-failed: flock still held; second start not at founding-locked; then founds whole | released_first |
+| F1 class site: removal without the lock | only a start that held the lock on the named inode removes; `remove_held` unlinks only while the name is that inode | refusals: S/.founding a link, a file, a 0777 leftover: 78 naming it, S byte-identical | removed_unlocked |
+| F1 class site: step 4's removal | `remove_held` (by inode) | recheck: the refusing holder leaves no S/.founding | (in unrechecked's run) |
+| F10 flock | (kept) | lock: S/.founding flocked at founding-locked; a second start waits, then runs from S/founded | unlocked |
+| F10 inode recheck | (kept) | recheck: second start opened S/.founding (`founding-opened`, a new phase) before the holder refused and removed it: founds on a fresh one | unrechecked |
+| F10 leftover emptying | (kept) | leftover (existing) | leftover_kept |
+| R2 descriptor check | (kept) | planted: also SIGKILL at founding-staging, so only a provisioning refusal passes | door_unchecked |
+| F10 sync of S | (kept) | none | none: unobservable without power loss |
+| F3 | step 3: at most 50 tries, 100 ms apart, then 78 naming S/.founding | retargeted: HOME a link retargeted at founding-staging: 78 naming S/.founding, nothing written where it leads | unbounded |
+| F2 | (behavior existed) | refusals: link and file rows | removed_unlocked |
+| F4 | state-door.md's start column: user mode founds, --system 78 naming S, own S founds/runs/78 | docs | - |
+| F5 | (behavior existed) | container: --system, /var/lib/detent absent: 78 naming it, /var/lib as before, no /run/detent | CI rpm.yml founding job |
+| F6 | config_error under the lock goes through `abandon` too | recheck (step-4 refusal leaves no S/.founding) | - |
+| F7 | settle compares `absolute(...).lexically_normal()` both sides | none: the skipped sync is unobservable | - |
+| F8 | a main file in S/founded: link refuses "a symbolic link", other kind "not a regular file", regular runs | refusals: S/founded's main file a link | - |
+| F9 | explicit absent --config asserts exit 1 and its text; the fresh founding's log has no expiry warning | status, expiry | - |
+| F11 | (behavior existed) | acl-deny (macOS): an own S with `everyone deny delete,add_file` founds whole | - |
+
+Class (F1): S/.founding is emptied, renamed or removed only by the holder of its lock, on the
+inode S names. Sites: step 3's retry (releases only), step 4 (remove_held), step 5 (handle),
+step 8's rename, the failure path (abandon), a failure before the lock (nothing).
 
 ### Verifiers a founded leaf meets (N1)
+
 
 Probe `.scratch/detent/authority-founding/curl_verifiers.sh` (macOS 15, run under `quiet light`):
 a P-256 CA of ten years, leaves of ten years and one year with the founded SANs, served by
@@ -45,15 +68,14 @@ TLS server leaf over 825 days.
 
 ## Next
 
-1. State "ready for review", then the jobs: `campaign verify authority-founding --for A2`; A1
-   plain `tests/ctest_mutant.sh - test_founding` and one `--fails-without` per mutant (7), and
-   test_state_door's root_line; A3 the census (`.scratch/detent/authority-founding/census.sh`,
-   main's baseline job 261222-172839-dadf55) and the release goldens; push for CI (A1's
-   container half, A4).
+1. State "ready for review", then the jobs at the head: suite (`campaign verify authority-founding
+   --for A2`); A1 plain `tests/ctest_mutant.sh - test_founding` and one `--fails-without` per mutant
+   (13) and test_state_door's root_line; A3 the census (`.scratch/detent/authority-founding/census.sh`
+   against main's 261222-172839-dadf55) and the release goldens; push for CI (A1's container, A4).
 
 ## Blocked on
 
-Nothing. D249 ruled N1 (the ten-year leaf, D7's) and grew the file set (msg-1475, msg-1478).
+Nothing.
 
 ## Messages
 
@@ -64,9 +86,9 @@ Nothing. D249 ruled N1 (the ten-year leaf, D7's) and grew the file set (msg-1475
 
 | Criterion | Evidence |
 |---|---|
-| A1 | plain test_founding 261222-174413-b802ed; fails-without door_unchecked 261222-174416-46184c, founded_nonempty 261222-174419-5a07b8, in_place 261222-174422-61799f, link_followed 261222-174424-5f26a6, lost_ignored 261222-174427-2f46b2, parse_lookup 261222-174430-f3d358, read_order 261222-174433-65795f, test_state_door root_line 261222-174436-e5e5c6; the container half: rpm.yml's founding job (CI at the head) |
-| A2 | suite 261222-174400-faf635 |
-| A3 | census against main's baseline 261222-172839-dadf55: 261222-174438-3ec2fd; release goldens 261222-174441-47a58f; operator-input-freeze.md's founding rows at 55dae7d2 |
+| A1 | <round 2 jobs> |
+| A2 | <round 2 suite> |
+| A3 | <round 2 census, goldens> |
 | A4 | CI at the landed commit |
 
 ## Result
@@ -74,6 +96,7 @@ Nothing. D249 ruled N1 (the ten-year leaf, D7's) and grew the file set (msg-1475
 <When the round's jobs pass.>
 
 ## Rulings I made
+
 
 1. parse keeps the no-file start's refusals that release 1 and the door have (root R1, an S that
    cannot be located or searched, a foreign S); founding (in run) takes only the rows where it may
@@ -98,3 +121,16 @@ Nothing. D249 ruled N1 (the ten-year leaf, D7's) and grew the file set (msg-1475
 9. The release job in rpm.yml waits for the founding job, as for state-door's.
 10. test_state_door_container.sh's last row ("bob's start beside his S") now founds detached
     with `--runtime-dir`, checks the founded line and the main file's owner and mode, then stops it.
+11. (Round 2) A start that never held S/.founding's lock leaves it as it is: a planted link or
+    file, or a leftover not private to its owner (0777), refuses 78 naming S/.founding until the
+    operator removes it. Founding never makes such an entry.
+12. (Round 2) A regular S/founded main file that read_table sees after the lookup missed it was
+    published by a completing founding: the row runs (main.cc parses again), not a refusal.
+13. (Round 2) The F1 test forces the failure with RLIMIT_FSIZE of one byte and SIGXFSZ ignored in
+    the twin's child, so the twin needs one hold only; `founding-opened` and `founding-failed` are
+    new hook phases, the env names unchanged (the census exclusions stand).
+14. (Round 2) F7 and the sync of S get no test: a skipped sync is unobservable without power loss.
+15. (Round 2) F6's cleanup made door_unchecked survive the planted check: the lookup's read under
+    the lock refuses the planted S too, and now removes S/.founding. The planted start therefore
+    also runs with STOP_AT=founding-staging (KILL): a start that writes in the planted S is killed
+    there, so the refusal must come from the provisioning call (D152: stronger, not looser).
