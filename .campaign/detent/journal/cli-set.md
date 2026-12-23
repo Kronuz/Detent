@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working (fix round 3, D255: probe 261223-091716-9d44ef)
+State: ready for review
 
 Lead, at 9b16d641: architecture review (Detent:4f8ebf8c), D255: no HTTP code clears or keeps a
 request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and
@@ -41,7 +41,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. When probe 9d44ef passes: commit State "ready for review", submit the evidence set (list in
+1. Probe 261223-091716-9d44ef (test_set at cli-set:f9133bcd) passed, 73.8 s. Submit the evidence set (list in
    Evidence), push, commit State "waiting on jobs <ids>".
 2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
    add the lowered-request_bytes test (413 delivered, then /result).
