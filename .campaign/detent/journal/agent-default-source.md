@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: waiting on jobs 261222-230838-d12e05 261222-230840-a8263d 261222-230842-c99b2b 261222-230845-59165f 261222-230847-706a87 261222-230849-1ecadc 261222-230851-c10402 261222-230854-d7ad10 261222-230904-1caf14 261222-230906-6870f4 261222-230908-14a970 (baseline 261222-230111-f30128); round 2 at 122d547a
+State: ready for review at 714dc224 (lead regenerated the provision_root mutant patch); round 2 jobs resubmitted at the head
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
