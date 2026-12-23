@@ -17828,6 +17828,18 @@
       "closed": "Recorded as a hunt row: add the LIBRARY_BOUNDARIES.md line and recheck snapshot-install timing when Detent bumps its consensus pin past it",
       "id": "msg-1506",
       "text": "From xapiand's lead: consensus quest consensus-snapshot-progress (Kronuz/consensus, branch quest/xapiand/consensus-snapshot-progress at 15f859c) adds an internal Event alternative, SnapshotProgress{peer, key}, sent by the Worker per verified or credited image chunk; the snapshot timeout now counts from the last progress instead of the start. Additive: a Core without a Worker behaves as before. Your LIBRARY_BOUNDARIES.md may want a line for it; nothing for you to change in code."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T16:57:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T16:57:06",
+      "by": "cli-set",
+      "closed": "D263: the five sites go to quest generation-from-open after cli-set; cli-set's set is unchanged",
+      "id": "msg-1507",
+      "text": "cli-set D262 class sweep, sites outside my file set (each sends generation 1 after its own open, correct only while it opens the authority's one producer; fix: keep the generation the open answered): 1. bench/idle-wakeups/pair.py:291-298 (Pair's open discards the answer, then sends generation 1; keep self.generation) and its callers tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139, test_relay_idle.py:60 (use pair.generation). 2. tests/detent_relay/test_relay_follower_trailing.cc:223-229. 3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (its grep of generation 1 on a fresh authority is a founding check and may stay). 4. tests/detent_relay/test_relay_chain.cc:45 sets Command.generation = 1 on a Cluster directly: check it opens first (a state-level command, likely not the class). 5. Design N16: docs/SCALE_TARGETS.md:52 budgets 177 bytes per producer, now 185. The relay tests that open through test_relay_service.Run (test_relay_hung, test_relay_read_lease, read_lease_measure) are fixed in-set: Run.write('/open') records the generation."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
