@@ -109,13 +109,16 @@ diverged one leaves the mark alone and says the file holds no session the author
 file forgets its session with the request: it is then the lost state file. The next set opens a
 session at expected generation 0, which the authority answers `session_fenced` while it knows the
 producer name, a closed session included (an open cannot take it), until the remedy every diverged
-status names, a new producer name, after which that open succeeds and the set publishes. The new
-name's session has a generation no state file held, so every other state of the credential (a copy,
-a backup, a removed file put back) meets `session_fenced` and forgets its session: the rename
-separates them, and a request one of them kept never applies again.
+status names, a new producer name. The new name's session has a generation no state file held: the
+first state of the credential to run under the new name takes it, and every other one (a copy, a
+backup, a removed file put back) meets `unknown_session` or `session_fenced` and forgets its
+session. The rename separates them, and a request one of them kept never applies again.
 
 `/open` has its own identity, the saved nonce, which the state machine replays: a 4xx without a
-status keeps `open`, and the same nonce is sent again.
+status keeps `open`, and the same nonce is sent again. Each open draws a fresh nonce, so a file
+that never sent the live session's open cannot replay it into that session. The file is keyed by
+the credential's cluster, and the authority refuses another cluster's, group's or epoch's request
+(`foreign request authority`), so a re-founded authority's sessions stay apart from the old ones.
 
 ## Lifecycle
 
@@ -149,13 +152,18 @@ resent over it: the 413 read, refused through `/result`, cleared, the next set p
 carrying a kept request whose sequence another state took (`kept_carried`: identity_conflict,
 granted and through `/result`), a restored state reissuing identical bytes (`same_bytes`: the
 earlier receipt, exit 0), the remedy from a state with a session (`remedy`: forgotten,
-session_fenced, then published under a new producer name), and the agent found beside detent's own
+session_fenced, then published under a new producer name), exactly once across the rename
+(`renamed` and `lost_reopens`: a kept request applied under the old name meets `session_fenced`;
+`copy_joins`: a copy that never diverged does not join the new name's session), and the agent found beside detent's own
 executable (a copy alone, a link beside a decoy, a `PATH` decoy). Each
 `tests/detent_agent/test_set_mutant_*.patch` but `reader_tls` and `bound_raised` fails it:
 `retry_dropped`, `state_by_path`, `name_first`, `any_status_consumes`, `bound_dropped`,
 `conflict_cleared`, `unlisted_consumed`, `transport_cleared`, `framing_retried`, `fate_skipped`,
 `fate_kept`, `open_cleared`, `lowered_kept`, `result_order`, `result_retry_kept`,
-`producer_digest_wrong` and `resend_reencoded` (`refusals`) and `diverged_kept` (`remedy`);
+`producer_digest_wrong` and `resend_reencoded` (`refusals`), `diverged_kept` and
+`open_diverged_kept` (`remedy`), `nonce_constant` (`remedy`, `lost_reopens`) and `state_unkeyed`
+(`planted_state`); `renamed`, `lost_reopens` and `copy_joins` each fail
+`tests/detent_authority/test_state_mutant_application_generation_per_name.patch`;
 `kept_carried` fails `tests/detent_authority/test_state_mutant_lookup_unbound.patch` and
 `same_bytes` its `apply_unbound`; `TEST_SET_CASES` (comma-separated case names) runs only those
 cases. `bound_raised` fails `test_set_bound`. `tests/detent_agent/test_set_linkage.sh` (ctest

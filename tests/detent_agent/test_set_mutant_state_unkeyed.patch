@@ -1,0 +1,15 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index c52ec092..60b53df8 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -497,8 +497,8 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 	auto state = detent_cli::provision_state_dir(host, system);
+ 	const auto location = detent_cli::locate_state_dir(host, system) / kStateName;
+ 	const auto directory = producer_directory(state, location);
+-	const auto path = location / credential.cluster;
+-	StateFile file(directory.value, credential.cluster, path);
++	const auto path = location / "state"; // mutant: one state file for every authority
++	StateFile file(directory.value, "state", path);
+ 	auto saved = file.load();
+ 	const auto until = Clock::now() + deadline();
+ 	// The request's answer; after a 4xx without a status, /result's for its (generation, sequence,

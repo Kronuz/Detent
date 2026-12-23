@@ -1070,8 +1070,10 @@ def lost_reopens() -> None:
         kept = applied_unanswered(case)
         case.state_file().unlink()
         fenced = case.run("set", "svc:b", '{"default":9}')
-        if fenced.returncode != 1 or "detent: the session open: session_fenced: " not in fenced.stderr:
-            raise RuntimeError(f"setup: the removed file's open met session_fenced: {fenced}")
+        # Its open's nonce is fresh: it cannot replay the live session's open, which it never sent.
+        check("lost_reopens: the removed file's open meets the live session: session_fenced, nothing applied",
+              fenced.returncode == 1 and "detent: the session open: session_fenced: " in fenced.stderr
+              and strong_read(case, "svc:b") == "absent", (fenced, strong_read(case, "svc:b")))
         reopened(case, kept, "lost_reopens")
     finally:
         case.close()

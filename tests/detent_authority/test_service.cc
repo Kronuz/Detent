@@ -373,6 +373,20 @@ int main() {
 			std::cerr << "open failed: " << opened.code << " " << opened.body << "\n";
 		}
 		assert(opened.code == 200 && opened.body.find("\"generation\":1") != std::string::npos);
+		// Another authority's cluster, group or epoch is refused before the state reads the request, so a
+		// re-founded authority's sessions stay apart; nothing applies (the transaction below is revision 1).
+		const auto own = authority;
+		const std::string unanswered = "\"generation\":1,\"sequence\":1,\"digest\":\"" + std::string(64, '0') + "\"";
+		for (const auto *part : {"\"63", "\"67", "\"65"}) {
+			authority = own;
+			authority.replace(authority.find(part), 3, "\"66");
+			for (const auto &[path, fields] : {std::pair<std::string, std::string>{"/open", open},
+											   {"/transactions", transaction}, {"/result", unanswered}}) {
+				const auto refused = call(service, path, fields);
+				assert(refused.code == 400 && refused.body.find("foreign request authority") != std::string::npos);
+			}
+		}
+		authority = own;
 		auto duplicate = transaction;
 		auto at = duplicate.find("\"default\":10");
 		assert(at != std::string::npos);

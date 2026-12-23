@@ -1192,6 +1192,35 @@ void unique_generations() {
 	auto earlier = bytes;
 	earlier.replace(0, 8, "DTAIMG03");
 	assert(refusal([&] { State::restore(earlier, context()); }) == "foreign application image");
+	// Two producers opening in one entry: the counter carries between its commands on every path.
+	const std::vector<Command> pair{open(), named("second", 0, 's')};
+	auto issued = [](const std::vector<Result> &results) {
+		return results.size() == 2 && results[0].status == Status::Applied && results[0].generation == 1 &&
+			   results[1].status == Status::Applied && results[1].generation == 2;
+	};
+	State batched(context());
+	assert(issued(batched.apply_batch(1, pair)) && batched.last_generation() == 2);
+	BatchApplication advanced(State(context()), 1, 1, pair.size());
+	for (const auto &command : pair)
+		advanced.advance(command);
+	auto advanced_outcome = advanced.finish();
+	assert(issued(advanced_outcome.results) && advanced_outcome.state.checkpoint() == batched.checkpoint());
+	BatchApplication stepped(State(context()), 1, 1, pair.size());
+	for (const auto &command : pair) {
+		auto encoded = encode(command);
+		CommandDecoder decoder(encoded);
+		while (!decoder.done()) {
+			CommandWorkBudget budget;
+			decoder.step(budget);
+		}
+		stepped.start(decoder.take());
+		while (stepped.command_pending()) {
+			CommandWorkBudget budget;
+			stepped.step(budget);
+		}
+	}
+	auto stepped_outcome = stepped.finish();
+	assert(issued(stepped_outcome.results) && stepped_outcome.state.checkpoint() == batched.checkpoint());
 }
 } // namespace
 int main() {
