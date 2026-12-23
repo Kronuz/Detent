@@ -84,7 +84,7 @@ exec "$agent" "\$@"
 EOF
 chown alice "$held/detent-agent" && chmod 0700 "$held/detent-agent" || setup "the hold's mode"
 managed alice
-as alice XDG_STATE_HOME=/srv/states DETENT_RUNTIME_DIR="$held/run" "$held/detent" get svc:k --managed "$m" \
+as alice HOME=/home/alice XDG_STATE_HOME=/srv/states DETENT_RUNTIME_DIR="$held/run" "$held/detent" get svc:k --managed "$m" \
 	>"$work/planted.out" 2>"$work/planted.err" &
 get=$!
 for _ in $(seq 400); do [ -e "$held/started" ] && break; sleep 0.05; done
