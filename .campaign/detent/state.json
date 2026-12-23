@@ -17494,6 +17494,28 @@
         "todo": "cd1282d1"
       },
       "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the snapshot pruning fix (review F15); then launch its correctness and design review; required probes, the last round's Not run: correctness: From the confirmation at d172754d, queued then at 5d1c40a7; not rechecked here. Land waits on them:; design: - Linux: the probe runs on macOS only. Linux's S is `~/.local/state/detent`, outside C, and the agent-producer list is the same code path. CI at fb213371 (running) covers it. - No deterministic fails-without for the race. It is a timing flake (F14), and the probe's 5 repeats are a sample, not a proof.; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:08:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:08:55",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1486",
+      "items": {
+        "cli-set": "cli-set",
+        "packaging-first-run": "packaging-first-run"
+      },
+      "settles": {
+        "start": [
+          "cli-set",
+          "packaging-first-run"
+        ]
+      },
+      "text": "agent-default-source landed: unlocks cli-set; packaging-first-run"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -53422,6 +53444,8 @@
     "packaging-first-run": {
       "accepted": {},
       "after": [],
+      "base": "63fa7fe8834b0f277da5536b51114760bbdb8e6b",
+      "branch": "quest/detent/packaging-first-run",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -53448,9 +53472,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-22T00:34:00"
+      "updated": "2026-12-23T01:15:23",
+      "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
       "accepted": {},
