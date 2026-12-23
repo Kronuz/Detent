@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: in correctness review at 714dc224; round 2 jobs all passed (suite 264 of 264; 8 fails-without mutants killed)
+State: in correctness review at 1eeb7578 (lead: container HOME and docs rule exceptions, for branch CI); round 2 jobs resubmitted at the head
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
