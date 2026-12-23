@@ -1,7 +1,7 @@
 # cli-set review: design
 
-Commit: a0efe676
-Verdict: CHANGES
+Commit: 749e7580
+Verdict: APPROVE pending 261223-102719-fbf604 261223-102723-3d82cf 261223-102725-d65318 261223-102728-ca06ed 261223-102711-c3adcc 261223-102714-1c5dba 261223-102717-9f6d6a 261223-102656-aa28bd 261223-102706-7e6cf8
 Date: 2026-12-23
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
@@ -12,149 +12,218 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-This reviews converge ruling D255 as built at Detent:a0efe676 (code in Detent:f71b3772 and
-Detent:f9133bcd), against section 3 of the architecture review (Detent:4f8ebf8c). It replaces the
-design review at Detent:9b16d641, whose D1 the rule closes. The rule itself ends the class. The one
-blocking finding is in a test row, not the rule: f9133bcd lets test_set's 413-then-reset row accept
-either outcome on Linux, where the evidence and producer-state.md both name exactly one.
+This reviews the producer's whole request mechanism as built at Detent:749e7580 against D255 and
+section 3 of the architecture review: send, the answer, the `/result` query, keep or clear, the next
+set's resend and `/open`'s nonce. It also reviews fix round 4 (Detent:a0efe676..Detent:749e7580),
+the fix for F1 of the review at Detent:a0efe676, and replaces that review. The code is at
+Detent:2c74fbaf; Detent:749e7580 and the branch's later Detent:7e46a1e0 change only the journal.
+
+The round changes no producer logic: one comment in `producer.cc` is reworded. It bumps `http_lib`
+to http:a0f833aa8bf3, replaces test_set's 413-then-reset row with a lingering-close row and adds
+`lowered`. F1 is closed. The new row and `lowered` each have one expectation, and all five Linux
+CI jobs and macos-x86_64 pass them at the new pin. No finding blocks. The verdict waits only on the queued mutants
+behind the class table's sites and D255's three.
 
 ## Evidence I relied on
 
-- 261223-091716-9d44ef (test_set at Detent:f9133bcd, passed, 74 s, macOS x86_64). It holds the
-  five founded-authority cases (narrowed grants, rotated token, ungranted namespace, another service
-  of the CA, open with the epoch wrong) and the path-answering stand-in's 6 x 5 grid of a 4xx with
-  each of `/result`'s answers (a receipt, `out_of_order`, a diverged status, a 4xx, a 503).
-- 261223-085736-8d714e (the architect's probe): the six properties hold with the rule at the
-  unpatched authority.
-- CI at Detent:9b16d641 (run 51356113574), read with `--log-failed`. The five Linux jobs
-  (x86_64-gcc, x86_64-clang, arm64-gcc, asan-ubsan, tsan) each fail only the 413-then-reset row, with
-  exit 75, the request kept at sequence 2, and `http response truncated: Connection reset by peer`.
-  macos-x86_64 passes test_set; its one failure is test_release_operator ("Subprocess killed").
-- Not relied on: the round's 14 mutants, test_set_linkage, the A4 goldens and the suite at
-  Detent:27a82d77 are queued or running. They are the correctness lens's and the lead's to read;
-  this verdict does not wait on them.
+- test_set 261223-102201-7b9c12 at Detent:2c74fbaf, passed (70.6 s, macOS x86_64). It runs every
+  case, `lowered` and the lingering-close row included. ctest keeps only the result line, and any
+  FAIL line or setup error fails the run.
+- CI run 51381823259 at Detent:749e7580. Each job checks out 749e7580 and FetchContent clones
+  `http_lib` at the revision in `cmake/dependencies.json` (http:a0f833aa8bf3). `cmake.yml` caches
+  only ccache, so http is built at the pin. test_set passed on all five Linux jobs, with no
+  sanitizer report:
+
+  | Job | test_set | Suite |
+  |---|---|---|
+  | linux-x86_64-gcc | 43.8 s | 267 of 267 |
+  | linux-x86_64-clang | 44.6 s | 267 of 267 |
+  | linux-arm64-gcc | 43.7 s | 267 of 267 |
+  | linux-asan-ubsan | 51.1 s | 267 of 267 |
+  | linux-tsan | 52.0 s | 265 of 265 |
+
+  macos-x86_64 passed 268 of 268. In it, test_set took 58.9 s, and test_release_operator passed in
+  43.2 s under the runner's `bash`; at Detent:3b2d4300 that test was killed at 312.6 s (run
+  51367897979). macos-arm64 was cancelled after 20 minutes queued, with no step run, along with
+  every other macOS arm64 job of the push (bindings-macos-15, install-macos-arm64). That is a
+  runner shortage, not this code, and A5 needs the job rerun.
+- http CI 51377286257 at http:a0f833aa8bf3, on http's main. `limits` passed on linux-x86_64-gcc and
+  on freebsd-x86_64. Its [L] section sends a 1 MiB body against a 256 KiB cap and reads the 413 in
+  every round, plain and TLS. Together with http-early-reply-drain's fails-without ec7f3d (with the
+  linger removed, [L] fails), this proves the lingering close itself on Linux and FreeBSD.
+- test_set_bound 261223-102654-63a72e and test_set_linkage 261223-102731-4c9ca6 at
+  Detent:749e7580, passed.
+- Pending, named in the verdict. Each is a mutant job, and each passes when its mutant is killed:
+
+  | Job | Mutant |
+  |---|---|
+  | fbf604 | lowered_kept, run by `lowered` |
+  | 3d82cf | lowered_kept, run by `answers` |
+  | d65318 | result_order |
+  | ca06ed | result_retry_kept |
+  | c3adcc | fate_skipped |
+  | 1c5dba | fate_kept |
+  | 9f6d6a | open_cleared |
+  | aa28bd | bound_dropped |
+  | 7e6cf8 | transport_cleared |
+
+  The suite 7aa720 and A4's goldens under `/bin/bash` 3.2 (e7195a) are the quest's own gates and
+  are not in the verdict.
 
 ## What I checked myself
 
-Scripts are in `.scratch/detent/review-cli-set-design-2/` in the home checkout. `run.sh [ROUNDS]`
-builds Release in the job's checkout and runs `probe.py` on test_set's fixture with the founded
-authority. `MINMS` and `MAXMS` set the kill window, 0-40 ms by default.
+The scripts are in `.scratch/detent/review-cli-set-design-3/` in the home checkout:
 
-- Crash window, 261223-093348-355a25 (0-40 ms, 24 rounds, passed). Each round plants sequence
-  s+1 in flight, with the twin killed at `persisted`. A twin resends it, and the authority is
-  SIGKILLed 0-40 ms in. The authority restarts with the grants narrowed to `other`, so the resend
-  meets `400 unauthorized namespace` and the producer asks `/result`. Then the grants return. All 24
-  rounds read `refused` (`out_of_order`). `/result` still answers `out_of_order` after the restart,
-  and the next set takes s+1 and applies. In every round the kill landed before the authority took
-  the request.
-- Crash window, wider, 261223-094358-8e5806 (40-400 ms, 30 rounds; exit 1 from a probe bug). The
-  kill now lands inside the exchange. 7 rounds had nothing in flight at the kill. 4 were consumed:
-  the resend got 400, `/result` gave `applied`, and the state took the sequence. 12 were refused:
-  `out_of_order`, which still held after the grants returned, and the next set applied at that
-  sequence. The 7 marked BROKEN are the probe's classifier, not the producer. Each is the twin's own
-  s+2 in flight at the kill, resent and consumed through `/result`'s `no_change` receipt: the log
-  shows "the request left in flight (sequence 11): no_change revision=10", the state at sequence 11,
-  and `/result` `(200, 'no_change')`. The probe matched only `applied revision=`. So in all 23
-  rounds with a request in flight, the producer cleared it only on `/result`'s status, and
-  `out_of_order` never turned into an applied sequence. 261223-094924-b9b585 is the same run with
-  the classifier fixed (40 rounds); it was still queued when I wrote this. 261223-094010-e9dd74 was
-  an earlier run that expected s+1 when s+2 was in flight, and stopped at its setup check. It is not
-  evidence.
-- Read, at Detent:a0efe676:
-  1. `producer.cc` `publish` (`:492-507`), `without_status` (`:304-307`), the `/open` branch
-     (`:535-536`) and `refusal` (`:410-440`), against section 3's table.
-  2. `state.cc:408-429` `lookup`: `out_of_order` iff `sequence > high_water`, a receipt by
-     sequence, `result_unavailable` for an evicted one, and never `identity_conflict`.
-  3. `service.cc:145-174` and `:274-400`. Every 4xx a process gives identical bytes comes from
-     these checks, and each depends only on the bytes and the credential. The credentials are fixed
-     at start (`service.cc:59`, no reload or signal path in `src/detent_authority`). http's only
-     4xx is the body cap's 413 (http `connection.h:264-266`). A second command for a producer while
-     one is in flight meets `429 producer_busy` (`service.cc:397`), which retries.
-  4. `service_runtime.cc:1651-1655`: `/result` is answered only at the leader, and a follower
-     answers 503 (retried). `:1188-1191`: the lookup runs at the read's completion, behind
-     `node.read`.
-  5. The 9b16d641 CI log (above) and `test_set.py:566-584` after f9133bcd.
+| Script | What it does |
+|---|---|
+| `bash32_pad.sh` | the job below |
+| `ci_wait.sh`, `ci_wait_job.sh` | poll CI every 240 s |
+| `ci/` | the CI logs I read |
+
+- 261223-104111-7744fe (`bash32_pad.sh` at Detent:749e7580, passed, 6.7 s). Under macOS
+  `/bin/bash` 3.2.57, `${pad// /v}` takes 0.09 s at 1000 bytes, 0.59 s at 2000 bytes and 3.61 s at
+  4000 bytes. That growth is about n^2.6, so 131040 bytes would take hours. The new line, read from
+  the job's own `operator.sh`, builds the 131040 v's in 0.05 s, and at 3000 bytes the old and new
+  lines give the same bytes. The `bash` on PATH here is 5.3.20, which is why the local jobs passed.
+- Read at Detent:749e7580, every state and event of the mechanism:
+  1. `producer.cc`: `attempt` (`:356-398`), `without_status` (`:304-307`), `transport`
+     (`:311-315`), `publish` (`:492-507`), the in-flight resend (`:510-523`), `/open`
+     (`:526-545`) and the new transaction (`:548-561`). I compared them with section 3's table and
+     producer-state.md's Answers and Lifecycle tables.
+  2. `test_set.py`: `Endpoint` (`:337-407`), `answers` (`:509-599`), `refusals` (`:667-769`),
+     `bound` (`:772-795`), `lowered` (`:798-851`), `main` (`:881-900`), and every `APPLE` branch.
+  3. http at a0f833aa8bf3:
+     - `http_request_parser.h:242-259`: the headers callback (`:249`) runs before the
+       Content-Length cap (`:255`, `cl > body_limit_`), so `has_body` is set (`connection.h:222`)
+       before the 413 is thrown (`:277`).
+     - `connection.h:510-512`: any `RequestRejected` whose headers announced a body lingers.
+     - `connection_io.h:360-405`: the linger sends close_notify and a FIN, then discards up to
+       max(`max_body`, 16 MiB), bounded by the request's deadline.
+     - `src/detent_authority/main.cc:443-452`: the authority passes `request_bytes` as `max_body`.
+  4. The authority's refusals:
+     - At headers, `admit` (`service.cc:144-222`) refuses with 401, 403 and 503, and
+       `create_extension` (`:244`) with 404.
+     - After the body, `prepare` (`:274-381`) gives 400 for a foreign authority, the grants, the
+       definition bound (`encode`, `:378`) and malformed fields.
+     - `service_internal.hh:44` takes only 32-hex identities, so `/open`'s body (199 bytes) and
+       `/result`'s (at most 198) stay under the smallest `request_bytes` a founding accepts (256,
+       `state.cc:23`).
+  5. CI:
+     - `ci.yml:16-25` sets `freebsd: false`.
+     - `release-platforms.yml:4-12` runs the freebsd-suite only on dispatch or on a change to its
+       own paths.
+     - Run 49656462647 of the freebsd-suite found Python 3.12.16, so test_set is defined there.
+- The lifecycle at this code:
+  - Each of the four states meets each event (consumed, diverged, refused, retry and kept) as the
+    Lifecycle table says. The four states are no session, `open` in flight, an idle session and
+    `request` in flight.
+  - A 4xx without a status is not an event. Nothing is saved between it and `/result`'s answer.
+  - `/result` is asked with `saved.generation`. That is the request's own generation, because
+    `/open` runs only once the in-flight request has settled.
+  - A refused in-flight request is cleared and the run goes on. Its sequence goes to the new set:
+    `lowered`'s kept resend checks this by value (`case.saved() == session | {"sequence": ahead}`).
+  - `/open` maps a 4xx without a status to kept, so the nonce stays (`:536`).
+  - A request is cleared on a status alone. Consumed and diverged come from `kStatuses`, and
+    refused comes only from `/result`'s `out_of_order` (`:499-502`).
 
 ## Answers
 
-1. **Does the built rule end the class?** Yes. A request is cleared only on a `status`, from its own
-   resend or from `/result`. It is kept only when `/result` gives none, and then the only things
-   left are the token, the endpoint or availability, which the operator changes.
-   - D1 (the grants narrowed after an applied request): `/result`'s receipt consumes it, and the
-     next set publishes the next sequence. 9d44ef `narrowed`; 8d714e `refusal`.
-   - The ungranted-namespace wedge: `400`, then `out_of_order`, so it is cleared with `sequence`
-     unchanged and later sets in `svc` publish (9d44ef `ungranted`). No 403 is needed (D254 is
-     gone).
-   - A 404 from another service of the same CA: `/result` gets the same 404, so the request is kept
-     at exit 1 with both answers printed. At the authority it is the receipt, then the next set
-     (9d44ef `elsewhere`).
-   - A 400 on `/open`: the open and its nonce are kept, and the open replays once the epoch is back
-     (9d44ef `open`). Every 4xx `/open` can get (401, `publish_forbidden`, `foreign request
-     authority`, 404) depends on the credential or the endpoint. Its body holds only the credential's
-     fields, `expected_generation` 0 and the nonce, so nothing an operator typed can wedge it.
-   - `/result` failing: a 4xx keeps the request at exit 1; a 503 or a transport failure retries
-     until the shared deadline, then exit 75, kept. The next set resends `/transactions` first, so a
-     kill or a deadline between the two exchanges repeats both (the 6 x 5 grid in 9d44ef). A 4xx at
-     the deadline's edge leaves `/result` no time; `send` then returns `retry`, and the request is
-     kept at 75, never cleared.
-2. **Is `/result`'s answer authoritative?** Yes, for every history I could construct or run.
-   - The window that matters is an earlier attempt still in the log when a 4xx arrives.
-     Inside one process it does not open: the 4xx checks depend only on the bytes and on
-     credentials fixed at start, and a concurrent second command meets `429 producer_busy`.
-   - Across a crash, the restarted authority answers `/result` from a settled log. 355a25 and 8e5806 show this
-     over 47 kills with a request in flight: 4 consumed by a receipt, 7 by `no_change`, and 36 left
-     `out_of_order`, none of which applied later.
-   - A lagging or deposed leader: results are answered only by the leader, through `node.read`
-     (the consensus library's ReadIndex quorum probe, or its lease under `lease_drift`), and a
-     follower answers 503. I relied on consensus's own read tests and did not probe a multi-voter
-     authority.
-   - A re-founding is a new `cluster`, `group` and `epoch`. Both exchanges then get `400 foreign
-     request authority`, so the request is kept at exit 1, and the new credential names a new state
-     file. It is never `out_of_order`.
-   - An authority restored from an older backup answers `out_of_order` for a sequence it has
-     forgotten. That is the restored state's truth, so the producer's mark agrees with it (N4).
-3. **The 413-then-reset row on Linux.** It should pin each platform's outcome (F1). On macOS:
-   exit 1, the request cleared through `/result`'s `out_of_order`, and the message names
-   `request_bytes`, as now. On Linux: exit 75, the request kept at sequence + 1 byte for byte, "the
-   outcome is unknown at the deadline", the reset named, and `/result` never asked. All five Linux CI
-   jobs at 9b16d641 gave exactly that, under every build flavor's timing, each over several resends
-   within its 400 ms deadline. producer-state.md (f9133bcd) states the Linux outcome as a fact. The
-   disjunction lets the row pass with the outcome no Linux run has produced, so a change in the
-   kernel's or http's behavior, or a false sentence in the doc, would never surface. D152 forbids
-   that. Pinning loses no producer coverage: the delivered-413 path is pinned on Linux by the grid's
-   unreset 413 rows. A platform with no run yet (FreeBSD's job is skipped) gets its pin from its
-   first run, not from either branch.
-4. **Is producer-state.md exact, with one mechanism?** Yes, but for two nits. The Answers table is the
-   rule: no code clears or keeps a request, and the 401 and 403 paragraph, the `refused` row and the
-   premise that a 4xx "refuses the bytes" are gone from the code and the docs. `without_status` keeps
-   only retry (409, 429, 5xx) or ask (any other 4xx), which is section 3's row. The nits:
-   - N1: from `/result`, the code clears `identity_conflict` as diverged, but the table's "a status
-     no row names" keeps it. `lookup` never returns it, so this is unreachable.
-   - N2: `Outcome::ask` reaches `refusal` from nowhere.
+1. **Does the class table cover every site?** Yes, by value. No site is checked by count only.
+   Every check compares the exit, the exact stdout, the whole state file and the stderr text, and
+   `answers` also compares the paths the stand-in was asked.
+   - Body size against the cap:
+     - Over the cap and inside the socket buffers (5 and 30 KB) or past them (100, 200 and
+       250 KB), against `request_bytes` 4096, three times each, the request is refused through
+       `/result` and the next set publishes.
+     - A kept request over the cap is resent and refused the same way.
+     - Over the producer's own bound, nothing is sent.
+     - At the edge the two bounds agree: http refuses `cl > max_body`, and the producer refuses
+       only above 262144.
+   - Headers-time against body-time:
+     - At headers: the real 413 (`lowered`) and the stand-in's 413 followed by the lingering
+       close.
+     - After the whole body: the stand-in grid's read-mode 4xx rows and the founded authority's
+       `ungranted` 400.
+     - The producer sends a Content-Length, so http's body-time 413 (a chunked body past the cap)
+       cannot reach it.
+   - Plain against TLS: the producer speaks TLS only (`attempt` always runs the handshake,
+     `producer.cc:371-373`), and http's [L] covers its own server both ways.
+   - Platforms: the five Linux CI flavors, macos-x86_64 in CI, and macOS x86_64 in local jobs
+     pass. macos-arm64 has no run: no runner took it.
+   - Three items are missing or unproven, and none of them blocks:
+     - FreeBSD: no test_set run (N8).
+     - The other headers-time refusals at a large body (N10).
+     - The Linux kill of the old pin (N9, ruling 28).
+2. **Is F1 closed?** Yes.
+   - The 413-then-reset row is gone.
+   - Its replacement (`test_set.py:573-582`) has one expectation on every platform: exit 1, the
+     request cleared, `endpoint.asked[:2] == ["/transactions", "/result"]`, and stderr containing
+     `refused (larger than the authority's request_bytes): HTTP 413 Payload Too Large`.
+   - `lowered` has no platform branch either.
+   - test_set's three `APPLE` branches choose the state path (`:73`), the service account
+     (`:255`) and the bound's macOS-only 600 KB word (`:782`). None of them accepts two outcomes.
+   - Linux CI runs the row and `lowered` at http:a0f833aa8bf3, and all five flavors pass. That
+     includes TSan, under the row's 400 ms deadline with a 200 KB body.
+3. **Rulings 25-28.**
+   - 25 is right. The cause is measured above, and the fix is linear and gives the same bytes. In
+     CI, macos-x86_64's test_release_operator now passes in 43.2 s; before the fix it was killed
+     at 312.6 s. `operator.sh` runs as `bash operator.sh` (`tests/CMakeLists.txt:80`), so the
+     `bash` on PATH decides which shell runs it. That is 5.3 here, and on the macOS runners a shell
+     slow enough to be killed on the old line. A4's job e7195a puts `/bin/bash` first on PATH,
+     which is the right check. No other `${x//}` in `operator.sh` works on a long string.
+   - 26 is right. Each half of the old row's outcome is still pinned by value elsewhere:
+     - Linux's half (reply lost, exit 75, kept) is the no-answer reset row (`:583-595`).
+     - macOS's half (the 413 read) is the read-mode and lingering rows.
+     - At the pin, the authority's http does not reset an unread body that stays under the 16 MiB
+       linger cap and within the request's deadline, and the producer's bound keeps every body
+       under 256 KiB. So the row modelled a server that is no longer on this path, and dropping it
+       loses no producer path.
+   - 27 is right. `request_bytes` is fixed at the store's creation. The first small set's
+     `applied revision=1`, then a 413 for a 5 KB body, shows the founding took the lowered limit:
+     a default authority's http cap does not refuse 5 KB.
+   - 28 is accurate. macOS delivers the 413 at both pins at 250 KB or less (correctness probes
+     28037b and 9272e5), so only a Linux run can kill the old pin there. The test would still
+     catch a lost reply. A lost 413 is exit 75 with "the outcome is unknown at the deadline", as
+     the no-answer reset row and run 51356113574's Linux jobs show. `lowered` needs exit 1 and
+     `refused`, so it fails on a lost 413 on any platform. The mechanism's own fails-without is
+     ec7f3d. Running CI on a branch at the old pin is optional and the lead's call (N9).
+4. **Is producer-state.md exact, with one mechanism?** Yes, except for one nit.
+   - The Answers and Lifecycle tables match the code row for row.
+   - "The bound" now names the 413 and http's lingering close (N3 closed).
+   - The diverged "then" row names `identity_conflict` (N1 closed).
+   - The Checks paragraph lists the 15 mutants that fail test_set, which with `reader_tls` and
+     `bound_raised` are the 17 patch files.
+   - One mechanism decides every answer. `publish` handles both the resend and the new
+     transaction. `/open` maps `ask` to kept, and refused comes only from `/result`.
+   - The nit (N7): the Answers section's opening sentence says more than its table does.
+   - N2's dead `case Outcome::ask:` is still in the code.
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | gap | this branch | test_set's 413-then-reset row accepts either outcome on Linux (`test_set.py:569-584`): the 413 read and cleared, or the reply lost and kept at 75. Linux gives one, and producer-state.md says which. A disjunction wider than its evidence is a loosened check (D152): it passes if Linux ever starts delivering, and the doc's claim would go unchecked. | CI run 51356113574 at 9b16d641: 5 of 5 Linux jobs exit 75, kept, `Connection reset by peer`; f9133bcd's producer-state.md line "Linux drops the unread reply on the reset: exit 75, kept" | Pin each platform. `APPLE`: as now, plus `endpoint.asked[:2] == ["/transactions", "/result"]`. `sys.platform == "linux"`: `after(..., 75, "kept")`, "reset" in stderr, `/result` not in `endpoint.asked`. Elsewhere: a printed SKIP naming the row until a run pins it. Confirmed by Linux CI green at the fixed head. | test strength (D152) | fix round 3 (f9133bcd) |
-| N1 | no | nit | this branch | `publish` clears any diverged `/result` status, `identity_conflict` included (`producer.cc:503`), but producer-state.md's "then" rows name only `unknown_session`, `session_fenced` and `result_unavailable`, and send "a status no row names" to kept. `lookup` cannot return it (`state.cc:408-429`). | Read | Name `identity_conflict` in the diverged "then" row, or clear only the three named statuses. | doc exactness | |
-| N2 | no | nit | this branch | `Outcome::ask` never reaches `refusal`: `publish` maps it to refused, consumed, diverged, retry or kept, and `/open` maps it to kept, so `case Outcome::ask:` (`producer.cc:416`) is dead. | Read | Optional: let `without_status` return a flag for ask, or keep it. | one mechanism | |
-| N3 | no | nit | this branch | producer-state.md's bound paragraph says the authority "may close before its 413 arrives; the producer would then see a write error". Once http-early-reply-drain lands (cli-set lands after it), the drain delivers the 413. | producer-state.md "The bound" | Reword when the pin is bumped. The bound's own fate is the owner's (architecture review, split 2). | doc exactness | |
-| N4 | no | nit | main | An authority restored from an older backup answers `out_of_order` for a sequence the lost state applied, and the producer reuses it. The producer agrees with the authority it talks to, so nothing applies twice. | `state.cc:420-421` | None. One sentence in producer-state.md if the owner wants restores named. | terminal-outcome classification | |
-| N5 | no | nit | main | `/result`'s lookup compares no digest, so with two state files on one credential a 4xx'd resend can print another body's receipt. Already a hunt row from the architecture review. | `state.cc:422-426` | Hunt row. | terminal-outcome classification | |
-| N6 | no | nit | this branch | `publish` asks `/result` with `saved.generation`, not the request's own. They are equal because `/open` runs only after the in-flight request settles, but `State::Request` does not record it. | `producer.cc:496` | Optional: carry the generation in `State::Request`. | one mechanism | |
+| F1 | no | gap | this branch | Closed. The 413-then-reset row that accepted either outcome on Linux is gone (ruling 26). Its replacement, a 413 at the head with the 200 KB body unread and then the lingering close, has one expectation on every platform (`test_set.py:573-582`). The real server's half, `lowered` (`:798-851`), has one expectation too. No `APPLE` branch accepts two outcomes. | CI 51381823259 at 749e7580, test_set passed on all five Linux jobs and on macos-x86_64 at http:a0f833aa8bf3; 7b9c12 locally on macOS | none | test strength (D152) | fix round 3 (f9133bcd) |
+| N1 | no | nit | this branch | Closed. The diverged "then" row names `identity_conflict` (producer-state.md:73). | Read | none | doc exactness | |
+| N2 | no | nit | this branch | Unchanged. `case Outcome::ask:` in `refusal` (`producer.cc:416`) is dead: `publish` and `/open` map `ask` away first. | Read | Optional; the journal leaves it to the lead | one mechanism | |
+| N3 | no | nit | this branch | Closed. "The bound" names the 413 and http's lingering close (producer-state.md:55-57, `producer.cc:474-475`). | Read | none | doc exactness | |
+| N4 | no | nit | main | Unchanged. An authority restored from an older backup answers `out_of_order` for a sequence it forgot, and the producer agrees with it. | `state.cc:420-421` | None, or one sentence if the owner wants restores named | terminal-outcome classification | |
+| N5 | no | nit | main | Unchanged. `/result`'s lookup compares no digest. It is already a hunt row. | `state.cc:422-426` | Hunt row | terminal-outcome classification | |
+| N6 | no | nit | this branch | Unchanged. `publish` asks `/result` with `saved.generation` (`producer.cc:496`). It equals the request's own generation, but `State::Request` does not record it. | Read | Optional | one mechanism | |
+| N7 | no | nit | this branch | producer-state.md:61-62 says a request is "kept only when `/result` gives none". Its own table keeps a request without asking `/result`: a retry at the deadline (exit 75, `:69`), and TLS trust, framing, the reply bound, a non-4xx code without a status or a status no row names (`:75`). The table matches the code (`producer.cc:304-315`). The sentence repeats D255's shorthand. | producer-state.md:61-75 | "...from its own resend or from `/result`; after a 4xx without a status, it is kept only when `/result` gives none." | doc exactness | |
+| N8 | no | gap | this branch | No test_set run on FreeBSD backs the class table's platforms row, or producer-state.md:57 ("on every platform"). `ci.yml:25` sets `freebsd: false`, and the freebsd-suite runs only on dispatch or on a change to its own paths. The lingering close itself passed [L] on FreeBSD at the pin, and the producer's side is the same code on every platform. | `release-platforms.yml:4-12`; http CI 51377286257, freebsd-x86_64 | Name FreeBSD in the platforms row, citing that run. test_set on FreeBSD comes with the release candidate's freebsd-suite, or sooner if the lead dispatches `release-platforms.yml` at the head. | platform coverage | |
+| N9 | no | gap | this branch | Ruling 28: no run shows `lowered` failing on Linux at the old pin. Its checks (exit 1, `refused` from `/result`) fail by construction on a lost 413 (exit 75), and ec7f3d is the drain's own fails-without. | journal ruling 28; `answers` no-answer reset row; run 51356113574's Linux jobs | Optional, the lead's call: CI of a branch at http:2c2e688 (`ci.yml` has `workflow_dispatch`) | test strength | |
+| N10 | no | nit | this branch | Headers-time refusals other than the 413 take the same lingering path and are untested at a large body: `admit`'s 401, 403 and 503 (`service.cc:144-222`) and `create_extension`'s 404 (`:244`), through http `connection.h:510-512`. At the pin they reach `/result` as the 413 does. A 401, or another service's 404, keeps the request, because `/result` gets the same answer. A 403 is settled by `/result`'s status, since `admit` checks publish only for `/open`, `/close` and `/transactions`. A 503 retries. | Read | None, or a line in the class table naming them | every refused request answered by /result | |
 
 ## Not run
 
-- Linux: no Linux host here. F1's Linux outcome is CI's at 9b16d641, and the pin's proof is CI at
-  the fixed head.
-- A multi-voter authority, a leader change between attempt 1 and the 4xx, and a lease read under
-  clock drift. Q2 relies on consensus's ReadIndex and lease tests for these.
-- The round's mutants (fate_skipped, fate_kept, open_cleared and the rest), the suite, and A4 at
-  Detent:27a82d77: they were queued when I wrote this.
-- 261223-094924-b9b585, the crash-window rerun with the classifier fixed, was queued. Its result
-  confirms 8e5806's reading and changes nothing above. If it shows a BROKEN round, that round is a
-  new finding.
-- A quarantined authority's `/result`.
+- Linux at the old pin (N9). There is no Linux host here, Docker's daemon is down, and I may not
+  push a branch.
+- test_set on FreeBSD (N8).
+- macos-arm64 CI at Detent:749e7580. It was cancelled without a runner, and A5 needs it rerun.
+- The pending mutants named in the verdict, the suite 7aa720, A4's e7195a, and the other three
+  mutants of the Answers table (conflict_cleared 98e71f, unlisted_consumed 4311f1,
+  framing_retried 053558). All were queued.
+- A multi-voter or quarantined authority behind `/result`. This is unchanged from the last review,
+  which relies on consensus's ReadIndex and lease tests.
 
 I am a subagent, not a session of my own, so the session-title rule does not apply.
