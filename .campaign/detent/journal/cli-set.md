@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working: fix round 5 (F5, D256, D257)
+State: ready for review at cli-set:1e371ebe (fix round 5: F5, D256, D257)
 
 Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
 a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
