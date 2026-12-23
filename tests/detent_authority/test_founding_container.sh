@@ -1,7 +1,7 @@
 #!/bin/bash
 # Founding as the system account and the planted-S race (design C3b; D1, D240, R2), in rpm.yml's
-# rockylinux 8 container: the installed detent-authority founds under --system beside the RPM's
-# samples, and the stop-hooked twin (built static on the runner) holds a login user's start between
+# rockylinux 8 container: the installed detent-authority refuses --system with S absent, founds
+# under --system beside the RPM's samples, and the stop-hooked twin (built static on the runner) holds a login user's start between
 # the table read and the door's provisioning call while a second login user plants S. Prints one
 # PASS or FAIL line per check and exits 1 on any FAIL; `setup:` lines are the harness's own.
 #   test_founding_container.sh STOP_HOOKED RPM
@@ -26,9 +26,6 @@ install -m 0755 "$twin_binary" "$twin" || setup "install the stop-hooked twin"
 authority=$(command -v detent-authority) || setup "detent-authority is not installed"
 useradd -m alice && useradd -m bob || setup "login users"
 alice=$(id -u alice) bob=$(id -u bob)
-# systemd's StateDirectory=detent (0700) and RuntimeDirectory=detent, made by hand here.
-mkdir -p /var/lib/detent /run/detent && chown detent:detent /var/lib/detent /run/detent &&
-	chmod 0700 /var/lib/detent && chmod 0755 /run/detent || setup "the unit's directories"
 mkdir -p /srv/states /srv/holds && chmod 1777 /srv/states /srv/holds || setup "shared directories"
 logs=/root/founding-logs
 mkdir -p "$logs"
@@ -57,6 +54,19 @@ stop() { # PID: SIGTERM, then SIGKILL after 10 s
 	kill -9 "$1" 2>/dev/null
 }
 daemon() { cat /run/detent/detent-authority-8317.pid 2>/dev/null; } # the --system authority's pid
+
+echo "== --system with S absent (review F5): 78 naming S, nothing created"
+[ -e /var/lib/detent ] && setup "/var/lib/detent exists before the unit's directories"
+system_before=$(tree /var/lib)
+as detent timeout 60 "$authority" --system >"$logs/system-absent.log" 2>&1
+rc=$?
+check "the account's --system start with /var/lib/detent absent exits EX_CONFIG (exit $rc)" test "$rc" = 78
+check "its stderr names /var/lib/detent" grep -qF "state directory /var/lib/detent: " "$logs/system-absent.log"
+check "it creates nothing: /var/lib as before, no /run/detent" test "$(tree /var/lib)" = "$system_before" -a ! -e /run/detent
+
+# systemd's StateDirectory=detent (0700) and RuntimeDirectory=detent, made by hand here.
+mkdir -p /var/lib/detent /run/detent && chown detent:detent /var/lib/detent /run/detent &&
+	chmod 0700 /var/lib/detent && chmod 0755 /run/detent || setup "the unit's directories"
 
 echo "== System founding as the account, beside the RPM's samples"
 etc_before=$(tree /etc/detent)

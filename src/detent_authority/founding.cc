@@ -35,6 +35,8 @@ namespace transport = kronuz::consensus::transport;
 constexpr char kTls[] = "tls";
 constexpr const char* kStores[] = {"authority", "authority.history"};
 constexpr std::chrono::milliseconds kLockRetry{100};
+// Step 3's tries at a S/.founding its path reaches: each other start that renames or removes it costs one.
+constexpr int kStagingAttempts = 50;
 
 void at(Hook hook, const char* phase) {
 	if (hook) hook(phase);
@@ -101,15 +103,20 @@ void remove_entries(int fd) {
 	}
 }
 
-// Removes S/.founding and everything beneath it; an absent one is no error.
-void remove_staging(int state) {
-	const Descriptor staging(open_directory_at(state, kStaging));
-	if (staging.get() < 0) {
+bool same_inode(const struct stat& a, const struct stat& b) { return a.st_dev == b.st_dev && a.st_ino == b.st_ino; }
+
+// Empties the locked staging directory `held` and removes S/.founding while that name is still it.
+// Only the lock's holder renames or removes the name, so it cannot change between the check and the unlink.
+void remove_held(int state, int held) {
+	remove_entries(held);
+	struct stat locked{}, named{};
+	if (::fstat(held, &locked)) system_failure(std::string("inspect ") + kStaging);
+	if (::fstatat(state, kStaging, &named, AT_SYMLINK_NOFOLLOW)) {
 		if (errno == ENOENT) return;
-		system_failure(std::string("open ") + kStaging);
+		system_failure(std::string("inspect ") + kStaging);
 	}
-	remove_entries(staging.get());
-	if (::unlinkat(state, kStaging, AT_REMOVEDIR) && errno != ENOENT) system_failure(std::string("remove ") + kStaging);
+	if (same_inode(locked, named) && ::unlinkat(state, kStaging, AT_REMOVEDIR))
+		system_failure(std::string("remove ") + kStaging);
 }
 
 // Makes the directory's entries durable: F_FULLFSYNC on macOS, PosixIO's full flush.
@@ -119,8 +126,6 @@ void sync_directory(int fd, const std::filesystem::path& path) {
 #endif
 	if (::fsync(fd)) system_failure("sync " + path.string());
 }
-
-bool same_inode(const struct stat& a, const struct stat& b) { return a.st_dev == b.st_dev && a.st_ino == b.st_ino; }
 
 // D1's rows past the main file, read with no lock and no write: what a start does.
 struct Row {
@@ -171,6 +176,13 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
 	const Descriptor directory(open_directory_at(state, kFounded));
 	if (directory.get() < 0) return unfit(founded, std::strerror(errno));
 	const auto names = entries(directory.get());
+	if (std::find(names.begin(), names.end(), kFoundedMain) != names.end()) {
+		// The lookup answers a regular file only: a regular one here was published after it, by a founding.
+		if (::fstatat(directory.get(), kFoundedMain, &status, AT_SYMLINK_NOFOLLOW))
+			return unfit(founded / kFoundedMain, std::strerror(errno));
+		if (S_ISREG(status.st_mode)) return {Row::Kind::run, founded / kFoundedMain, {}};
+		return unfit(founded / kFoundedMain, S_ISLNK(status.st_mode) ? "a symbolic link" : "not a regular file");
+	}
 	if (!names.empty())
 		return unfit(founded / names.front(), std::string("an entry with no ") + kFoundedMain + " beside it");
 	return {Row::Kind::found, {}, {}};
@@ -335,7 +347,10 @@ class Umask {
 
 void settle(const detent_cli::Host& host, bool system, const std::filesystem::path& main) {
 	const auto path = detent_cli::locate_state_dir(host, system);
-	if (path.empty() || main != std::filesystem::absolute(path / kFounded / kFoundedMain)) return;
+	const auto absolute = [](const std::filesystem::path& name) {
+		return std::filesystem::absolute(name).lexically_normal();
+	};
+	if (path.empty() || absolute(main) != absolute(path / kFounded / kFoundedMain)) return;
 	if (const auto state = detent_cli::read_state_dir(host, system); state.own()) sync_directory(state.descriptor(), path);
 }
 
@@ -369,10 +384,26 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
 	};
 	std::unique_ptr<PosixIO> io;
 	std::unique_ptr<kronuz::journal::OwnerLock> lock;
-	bool renamed = false;
+	bool held = false, renamed = false; // held: `lock` is on the inode S names .founding
+	// Step 8's failure: S/.founding is removed and S synced before the lock is released, so no start
+	// takes the lock on an inode being emptied. A start that never held it changes nothing.
+	const auto abandon = [&] {
+		at(hook, "founding-failed");
+		if (held && !renamed) try {
+				remove_held(directory, io->native_directory_handle());
+				sync_directory(directory, path);
+			} catch (const std::exception&) { // a failing device: the next start empties it
+			}
+		lock.reset();
+		io.reset();
+	};
 	try {
 		// Step 3: S/.founding, created or a leftover, locked; still the one S names, or again.
-		for (;;) {
+		for (int attempt = 0; !held; ++attempt) {
+			if (attempt == kStagingAttempts)
+				throw std::runtime_error(staging.string() + " by its path is not the state directory's after " +
+					std::to_string(kStagingAttempts) + " tries");
+			if (attempt) std::this_thread::sleep_for(kLockRetry);
 			if (::mkdirat(directory, kStaging, 0700) && errno != EEXIST) system_failure("create " + staging.string());
 			at(hook, "founding-staging");
 			try {
@@ -381,6 +412,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
 				if (error.code() == std::errc::no_such_file_or_directory) continue; // removed by a start that ran
 				throw;
 			}
+			at(hook, "founding-opened");
 			for (;;) {
 				try {
 					lock = io->acquire_directory_owner();
@@ -390,18 +422,21 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
 				}
 				std::this_thread::sleep_for(kLockRetry);
 			}
-			struct stat held{}, named{};
-			if (::fstat(io->native_directory_handle(), &held)) system_failure("inspect " + staging.string());
-			if (::fstatat(directory, kStaging, &named, AT_SYMLINK_NOFOLLOW) == 0 && same_inode(held, named)) break;
-			lock.reset();
-			io.reset();
+			struct stat locked{}, named{};
+			if (::fstat(io->native_directory_handle(), &locked)) system_failure("inspect " + staging.string());
+			held = ::fstatat(directory, kStaging, &named, AT_SYMLINK_NOFOLLOW) == 0 && same_inode(locked, named);
+			if (!held) {
+				lock.reset();
+				io.reset();
+			}
 		}
 		at(hook, "founding-locked");
 		// Step 4: the table again, under the lock.
 		row = read_table(directory, path, lookup, hook);
 		if (row.kind != Row::Kind::found) {
-			remove_staging(directory);
+			remove_held(directory, io->native_directory_handle());
 			sync_directory(directory, path);
+			held = false;
 			if (row.kind == Row::Kind::refuse) throw config_error(row.refusal);
 			return {Start::Answer::run, std::move(row.main), {}};
 		}
@@ -420,14 +455,10 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
 		at(hook, "founding-synced");
 		return {Start::Answer::run, path / kFounded / kFoundedMain, std::move(cluster)};
 	} catch (const config_error&) {
+		abandon();
 		throw;
 	} catch (const std::exception& error) {
-		lock.reset();
-		io.reset();
-		if (!renamed) try {
-				remove_staging(directory);
-			} catch (const std::exception&) { // a failing device: the next start empties it
-			}
+		abandon();
 		throw failed(error);
 	}
 }

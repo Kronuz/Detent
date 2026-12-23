@@ -12,6 +12,7 @@ import http.client
 import json
 import os
 import re
+import resource
 import shutil
 import signal
 import ssl
@@ -88,7 +89,12 @@ class Case:
         self.pids: list[int] = []
 
     def run(
-        self, *args: str, program: Path | None = None, env: dict[str, str] | None = None, wait: bool = True
+        self,
+        *args: str,
+        program: Path | None = None,
+        env: dict[str, str] | None = None,
+        wait: bool = True,
+        preexec: Callable[[], None] | None = None,
     ) -> subprocess.CompletedProcess[str] | subprocess.Popen[str]:
         command = [str(program or binary), *args]
         environment = self.env | (env or {})
@@ -96,7 +102,8 @@ class Case:
         try:
             if not wait:
                 return subprocess.Popen(
-                    command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                    command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                    preexec_fn=preexec, restore_signals=preexec is None,
                 )
             return subprocess.run(command, env=environment, capture_output=True, text=True, timeout=120)
         finally:
@@ -275,8 +282,8 @@ def check_status_never_founds() -> None:
               (result.returncode, result.stdout))
         check("--status never founds: nothing created in HOME", not any(case.home.iterdir()))
         explicit = case.run("--config", str(case.root / "absent.json"), *case.start_args())
-        check("an explicit absent --config stays refused", explicit.returncode not in (0,) and not any(case.home.iterdir()),
-              (explicit.returncode, explicit.stderr))
+        check("an explicit absent --config stays refused: release 1's exit 1, nothing created in HOME",
+              explicit.returncode == 1 and "cannot open private configuration" in explicit.stderr and not any(case.home.iterdir()), (explicit.returncode, explicit.stderr))
     finally:
         case.close()
 
@@ -290,12 +297,48 @@ def wait_for(path: Path, seconds: float = 60) -> bool:
     return False
 
 
-def held(case: Case, phase: str, name: str) -> tuple[subprocess.Popen[str], Path]:
+def held(
+    case: Case, phase: str, name: str, preexec: Callable[[], None] | None = None
+) -> tuple[subprocess.Popen[str], Path]:
     hold = case.root / f"hold-{name}"
-    process = case.run(*case.start_args(), program=hooked, wait=False,
+    process = case.run(*case.start_args(), program=hooked, wait=False, preexec=preexec,
                        env={"DETENT_AUTHORITY_HOLD_AT": phase, "DETENT_AUTHORITY_HOLD_FILE": str(hold)})
     assert isinstance(process, subprocess.Popen)
     return process, hold
+
+
+def reached(hold: Path, seconds: float = 60) -> bool:
+    return wait_for(Path(f"{hold}.reached"), seconds)
+
+
+def locked(path: Path) -> bool:
+    """Whether another process holds `path`'s flock: a probe that never waits and keeps nothing."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(descriptor)
+    return False
+
+
+def no_writes() -> None:
+    """A child whose regular-file writes fail with EFBIG: founding fails at its first publish."""
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (1, 1))
+
+
+def finish(process: subprocess.Popen[str]) -> tuple[int | None, str]:
+    """The exit and stderr of `process`, killed when it runs past 60 s (None)."""
+    try:
+        _, err = process.communicate(timeout=60)
+        return process.returncode, err
+    except subprocess.TimeoutExpired:
+        process.kill()
+        _, err = process.communicate()
+        return None, err
 
 
 def check_two_starts() -> None:
@@ -422,6 +465,20 @@ def check_refusals() -> None:
         ("only S/authority.history holding files", lambda c: str(c.state / "authority.history"), "lost",
          lambda c: (state(c), (c.state / "authority.history").mkdir(mode=0o700),
                     (c.state / "authority.history" / "h").write_text("h"))),
+        ("S/founded's main file a link", lambda c: str(c.founded / "detent-authority.json"), "a symbolic link",
+         lambda c: (state(c), c.founded.mkdir(mode=0o700), (c.state / "main.json").write_text("{}"),
+                    (c.founded / "detent-authority.json").symlink_to(c.state / "main.json"))),
+        # S/.founding planted, or a leftover founding never makes: the start never held its lock, so it
+        # changes nothing there.
+        ("S/.founding a link", lambda c: str(c.state / ".founding"), "open journal directory",
+         lambda c: (state(c), (c.state / "elsewhere").mkdir(mode=0o700), (c.state / "elsewhere" / "kept").write_text("k"),
+                    (c.state / ".founding").symlink_to(c.state / "elsewhere"))),
+        ("S/.founding a file", lambda c: str(c.state / ".founding"), "open journal directory",
+         lambda c: (state(c), (c.state / ".founding").write_text("x"))),
+        ("S/.founding group- and other-writable", lambda c: str(c.state / ".founding"),
+         "journal directory requires exclusive ownership",
+         lambda c: (state(c), (c.state / ".founding").mkdir(), (c.state / ".founding").chmod(0o777),
+                    (c.state / ".founding" / "kept").write_text("k"))),
     ]
     for label, name, reason, prepare in rows:
         case = Case(re.sub(r"[^a-z]+", "-", label.lower()))
@@ -530,13 +587,16 @@ def check_expiry_warning() -> None:
         first = case.start()
         check("expiry: founded", first.returncode == 0, first.stderr)
         case.stop()
+        log_path = case.runtime / f"detent-authority-{case.port}.log"
+        fresh = log_path.read_text(errors="replace")
+        check("expiry: a fresh founding logs no expiry warning", "expires in" not in fresh, fresh[-400:])
         tls = case.founded / "tls"
         subprocess.run(["openssl", "req", "-x509", "-new", "-key", str(tls / "node.key"), "-days", "7",
                         "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1",
                         "-out", str(tls / "node.pem")], check=True, capture_output=True)
         (tls / "node.pem").chmod(0o600)
         result = case.start()
-        log = (case.runtime / f"detent-authority-{case.port}.log").read_text(errors="replace")
+        log = log_path.read_text(errors="replace")[len(fresh):]
         check("expiry: a certificate within 14 days logs the warning",
               result.returncode == 0 and re.search(r"certificate .*node\.pem expires in [67] days", log) is not None,
               (result.returncode, result.stderr, log[-400:]))
@@ -579,11 +639,146 @@ def check_rename_semantics() -> None:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def check_lock() -> None:
+    """Step 3's flock: a start held at founding-locked holds S/.founding's lock, and a second start
+    waits on it until the first has founded, then runs from S/founded."""
+    case = Case("lock")
+    try:
+        first, first_hold = held(case, "founding-locked", "first")
+        check("lock: the first start held at founding-locked", reached(first_hold))
+        staging = case.state / ".founding"
+        check("lock: S/.founding's flock is held there", locked(staging))
+        second, second_hold = held(case, "founding-locked", "second")
+        time.sleep(2)
+        check("lock: the second start does not pass the lock while the first holds it", not reached(second_hold, 0))
+        first_hold.touch()
+        code, err = finish(first)
+        check("lock: the first start founds", code == 0 and founded_line(err) is not None, (code, err))
+        case.remember(case.port)
+        check("lock: the second start passes the lock after", reached(second_hold))
+        check("lock: on its own S/.founding, locked", staging.is_dir() and locked(staging))
+        second_hold.touch()
+        code, err = finish(second)
+        check("lock: the second start runs from S/founded", code == 0 and founded_line(err) is None, (code, err))
+        founded_whole(case, "lock")
+    finally:
+        case.close()
+
+
+def check_failed_cleanup() -> None:
+    """Step 8's failure (review F1): a start that fails after S/.founding exists removes it and syncs
+    S before it releases the lock, so a second start never takes the lock on the inode being removed."""
+    case = Case("failed-cleanup")
+    try:
+        first, first_hold = held(case, "founding-failed", "first", preexec=no_writes)
+        check("failed cleanup: the first start fails at its first write, held there", reached(first_hold))
+        staging = case.state / ".founding"
+        check("failed cleanup: S/.founding's flock is still held between the failure and the removal",
+              staging.is_dir() and locked(staging))
+        second, second_hold = held(case, "founding-locked", "second")
+        time.sleep(2)
+        check("failed cleanup: the second start does not reach founding-locked meanwhile", not reached(second_hold, 0))
+        first_hold.touch()
+        code, err = finish(first)
+        check("failed cleanup: the first start exits EX_CONFIG naming S/.founding",
+              code == EX_CONFIG and f"cannot found an authority in {staging}: " in err, (code, err))
+        check("failed cleanup: the second start reaches founding-locked after", reached(second_hold))
+        check("failed cleanup: on its own S/.founding, empty and locked",
+              staging.is_dir() and not any(staging.iterdir()) and locked(staging))
+        second_hold.touch()
+        code, err = finish(second)
+        case.remember(case.port)
+        check("failed cleanup: the second start founds", code == 0 and founded_line(err) is not None, (code, err))
+        founded_whole(case, "failed cleanup")
+    finally:
+        case.close()
+
+
+def check_recheck() -> None:
+    """Step 3's inode recheck: a start that opened S/.founding and waits on its lock while the holder
+    refuses and removes it locks a fresh S/.founding, and founds."""
+    case = Case("recheck")
+    try:
+        case.state.mkdir(parents=True, mode=0o700)
+        case.state.chmod(0o700)
+        first, first_hold = held(case, "founding-locked", "first")
+        check("recheck: the first start holds the lock", reached(first_hold))
+        second, second_hold = held(case, "founding-opened", "second")
+        check("recheck: the second start opened the same S/.founding", reached(second_hold))
+        store = case.state / "authority"
+        store.mkdir(mode=0o700)
+        (store / "journal").write_text("j")
+        first_hold.touch()
+        code, err = finish(first)
+        check("recheck: the first start refuses under the lock, naming S/authority",
+              code == EX_CONFIG and f"{store} holds an authority's state" in err, (code, err))
+        check("recheck: the refusal removed S/.founding before the lock's release",
+              not os.path.lexists(case.state / ".founding"))
+        shutil.rmtree(store)
+        second_hold.touch()
+        code, err = finish(second)
+        case.remember(case.port)
+        check("recheck: the second start founds on a fresh S/.founding", code == 0 and founded_line(err) is not None,
+              (code, err))
+        founded_whole(case, "recheck")
+    finally:
+        case.close()
+
+
+def check_retargeted() -> None:
+    """Review F3: S's path stops reaching the door's descriptor (an ancestor link retargeted, which R2
+    leaves out) between the provisioning call and the PosixIO: the start refuses naming S/.founding
+    after step 3's tries, writing nothing where the path now leads."""
+    case = Case("retargeted")
+    try:
+        first, second = case.root / "home-a", case.root / "home-b"
+        case.home.rename(first)
+        second.mkdir(mode=0o700)
+        case.home.symlink_to(first.name)
+        process, hold = held(case, "founding-staging", "retargeted")
+        check("retargeted: the start held after S/.founding's mkdirat", reached(hold))
+        relink = case.root / "home.new"
+        relink.symlink_to(second.name)
+        relink.replace(case.home)
+        hold.touch()
+        code, err = finish(process)
+        check("retargeted: exits EX_CONFIG naming S/.founding, within its tries",
+              code == EX_CONFIG and f"cannot found an authority in {case.state / '.founding'}: " in err
+              and "tries" in err, (code, err))
+        check("retargeted: nothing written where the path leads", not any(second.iterdir()))
+    finally:
+        case.close()
+
+
+def check_acl_deny() -> None:
+    """Review F11 (macOS): an own S with `everyone deny delete,add_file`, the door's own S, founds."""
+    if not APPLE:
+        return
+    case = Case("acl-deny")
+    try:
+        case.state.mkdir(parents=True, mode=0o700)
+        case.state.chmod(0o700)
+        subprocess.run(["/bin/chmod", "+a", "everyone deny delete,add_file", str(case.state)], check=True)
+        result = case.start()
+        check("acl deny: an own S with a deny entry founds and runs", result.returncode == 0
+              and founded_line(result.stderr) is not None, (result.returncode, result.stderr))
+        founded_whole(case, "acl deny")
+    finally:
+        case.stop()
+        subprocess.run(["/bin/chmod", "-N", str(case.state)], check=False)
+        case.close()
+
+
 CHECKS: dict[str, Callable[[], None]] = {
     "fresh": check_fresh,
     "umask": check_umask,
     "status": check_status_never_founds,
     "two-starts": check_two_starts,
+    "lock": check_lock,
+    "failed-cleanup": check_failed_cleanup,
+    "recheck": check_recheck,
+    "retargeted": check_retargeted,
+    "acl-deny": check_acl_deny,
     "kills": check_kills,
     "leftover": check_leftover,
     "configuration": check_configuration_untouched,
