@@ -17516,6 +17516,21 @@
         ]
       },
       "text": "agent-default-source landed: unlocks cli-set; packaging-first-run"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:11:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:11:04",
+      "by": "campaign",
+      "closed": "cli-set and packaging-first-run started under D250; contributors launched",
+      "id": "msg-1487",
+      "settles": {
+        "todo": "3959acd3"
+      },
+      "text": "to do, critical path first:\ntodo: start cli-set (launchable; new): `campaign start cli-set`, or park it with a reason\ntodo: start packaging-first-run (launchable; new): `campaign start packaging-first-run`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
