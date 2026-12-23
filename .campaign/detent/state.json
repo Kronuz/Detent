@@ -37159,7 +37159,8 @@
         "test/**",
         "docs/**",
         "CHANGELOG.md",
-        "ARCHITECTURE.md"
+        "ARCHITECTURE.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/http-early-reply-drain",
       "landed": [],
@@ -37175,7 +37176,7 @@
       "risk": "high",
       "status": "review",
       "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
-      "updated": "2026-12-23T08:26:38",
+      "updated": "2026-12-23T09:18:09",
       "worktree": "../http-wt/detent/http-early-reply-drain"
     },
     "http-idle-cost": {
