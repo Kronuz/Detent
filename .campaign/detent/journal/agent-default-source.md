@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: ready for review at 714dc224 (lead regenerated the provision_root mutant patch); round 2 jobs resubmitted at the head
+State: waiting on jobs 261222-231457-26767b 261222-231502-beaff9 261222-231507-3fb684 261222-231512-b66811 261222-231516-f469f8 261222-231521-67246e 261222-231526-69668c 261222-231530-e743f6 261222-231535-cdc4fd 261222-231551-0d6aa1 261222-231556-43acbc 261222-231601-3a1681 (baseline 261222-230111-f30128); round 2 at 714dc224
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
@@ -52,10 +52,10 @@ and its backgrounded held start. The d3 mutant job is the value test of the firs
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at 122d547a: test 261222-230838-d12e05; census 261222-230849-1ecadc; fails-without d4-store-by-path (planted S) 261222-230840-a8263d, d4-identity-unchecked 261222-230842-c99b2b, d3-reads-foreign-state 261222-230845-59165f, census-release1 261222-230851-c10402, census-system-path-spelled 261222-230854-d7ad10. Round 1 at 68760b01: d57702 passed; 49c12b, 35489f, 54a1d1 killed; 935e17 no verdict (the hang, fixed) |
-| A2 | at 122d547a: test 261222-230838-d12e05 (A2 rows); fails-without a2-door-for-existing 261222-230847-706a87 |
-| A3 | suite 261222-230908-14a970 (local: 20 targeted agent, release and door tests pass) |
-| A4 | release goldens 261222-230904-1caf14; door census vs main 261222-230906-6870f4 (baseline at 9ae88823: 261222-230111-f30128) |
+| A1 | at 714dc224: test 261222-231457-26767b; census 261222-231521-67246e; fails-without d4-store-by-path (planted S) 261222-231502-beaff9, d4-identity-unchecked 261222-231507-3fb684, d3-reads-foreign-state 261222-231512-b66811, census-release1 261222-231526-69668c, census-system-path-spelled 261222-231530-e743f6, state-door provision_root (regenerated) 261222-231535-cdc4fd. Round 1 at 68760b01: d57702 passed; 49c12b, 35489f, 54a1d1 killed; 935e17 no verdict (the hang, fixed) |
+| A2 | at 714dc224: test 261222-231457-26767b (A2 rows); fails-without a2-door-for-existing 261222-231516-f469f8 |
+| A3 | suite 261222-231601-3a1681 (local: 20 targeted agent, release and door tests pass) |
+| A4 | release goldens 261222-231551-0d6aa1; door census vs main 261222-231556-43acbc (baseline at 9ae88823: 261222-230111-f30128) |
 | A5 | CI on the pushed branch (rpm.yml's agent-default-source job included) |
 
 ## Result
