@@ -5,32 +5,30 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+After D257 a receipt keeps the SHA-256 of the request's `/transactions` body, and nothing reads the
+canonical command digest the codec still computes (state_codec.cc:511-520, state.hh:164-185, per
+the cli-set architecture review, Detent:1de66c48). It is removed: one digest per request, computed
+in one place, with no dead encoder or field left behind.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 No canonical command digest is computed or stored: grep finds no caller, and the authority unit tests still pass (test_authority_state, test_authority_service), with values checked.
+- A2 Receipt identity is unchanged: a resend with the same bytes returns the original receipt, and one with other bytes gets identity_conflict, at the landed code: test_set's same_bytes and diverged_receipt cases.
+- A3 The suite passes: the suite check.
+- A4 [ci] CI green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changes: the body digest of D257 is the only identity, on the wire and in the log.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D257, D258 (lead).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor (maintenance, economical, medium).
