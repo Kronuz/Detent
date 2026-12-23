@@ -1,12 +1,12 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-082638-3ccc2a 261223-082641-3614a6 261223-082644-47c378 261223-082647-73e9c2 261223-082650-eeaa7e 261223-082653-cd49d9 261223-082656-c23cf6 261223-082659-53f394 261223-082703-816ff6 261223-082706-a92666 261223-082709-3fd153 261223-082712-06b3a8 261223-082715-6ee0e6 261223-082717-5038a6 261223-082721-cf8bba 261223-082723-745a62 261223-082727-2f3edc 261223-082737-5e28b8 261223-082739-71c388 261223-075206-ac0950 261223-082745-bf6cf8
+State: working (fix round 3, D255: probe 261223-091716-9d44ef)
 
-Lead, at fc1a861c: correctness CHANGES, F4 blocking (a body over request_bytes never gets its 413:
-kept, exit 75, forever); converge ruling D253. Fix round 2 is the last: the producer's bound, one
-classification table, the 600 KB and reset-mode tests, N7, N8. http-early-reply-drain (Kronuz/http)
-delivers the early 413; when it lands the lead names its commit: bump http_lib and add the lowered
-request_bytes test.
+Lead, at 9b16d641: architecture review (Detent:4f8ebf8c), D255: no HTTP code clears or keeps a
+request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and
+acts on its status; kept only when /result gives none; /open keeps its nonce. D252, D253 (1)-(2)
+stand. service.cc, test_service.cc left the set (D254 not landed). The http_lib bump and the
+lowered-request_bytes test wait on http-early-reply-drain's commit, from the lead.
 
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
@@ -16,37 +16,39 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Rounds 1-2 and fix round 1: `detent set` in detent-agent (D252), F1-F4, N1-N5 (cli-set:5dcee0be
-  through cli-set:64145bd4; reviewed at fc1a861c).
-- Fix round 2 (cli-set:7585748d and later), D253:
-  - Bound: `set` builds its transaction at the widest generation and sequence before `S` is touched
-    and refuses one over `kRequestBytes` (262144, producer.hh) naming request_bytes, nothing saved or
-    sent; test_set_bound pins it to `detent::authority::Limits{}.request_bytes`.
-  - One table in producer.cc (`Outcome`: consumed, diverged, refused, retry, kept; `kStatuses`,
-    `without_status`, `transport`); producer-state.md's Answers table is its documentation.
-  - test_set: `answers()` runs every row against the Endpoint (and its reset mode); `bound()`;
-    `outcomes()` keeps the founded authority's own diverged answers.
+- Rounds 1-2, fix rounds 1-2: `detent set` in detent-agent (D252), F1-F4, N1-N8, the bound (D253)
+  (cli-set:5dcee0be through cli-set:9b16d641; their tables in git at cli-set:9b16d641's journal).
+- Fix round 3 (cli-set:f71b3772, cli-set:f9133bcd), D255:
+  - producer.cc: `without_status` answers `ask` for every 4xx but 409 and 429; `publish` (both
+    transaction sites) asks `/result` for (generation, sequence) after `ask`: a receipt or a
+    diverged status is the answer, `out_of_order` refuses (cleared, sequence unchanged), no status
+    or an unlisted one keeps with both answers printed (retry when /result's answer retries).
+    `/open`'s `ask` is kept (its nonce). The 401/403 branch and "every other 4xx refuses the
+    bytes" are gone.
+  - producer-state.md: the Answers table to the rule, the 401/403 paragraph replaced by /result's
+    and /open's; the Lifecycle table's refused column is /result's out_of_order.
+  - test_set: Endpoint answers by path and records the paths asked; every 4xx row x /result's five
+    answers (receipt, out_of_order, session_fenced, 404, 503); rows that never ask check /result is
+    not asked; `refusals()` on the founded authority: narrowed grants (D1) with /result's receipt
+    and out_of_order, rotated token (401, /result 401), ungranted namespace, another service of the
+    CA (404), the applied open resent with the epoch wrong.
+  - Mutants: refusal_kept, credential_cleared, 413_kept deleted; fate_skipped, fate_kept,
+    open_cleared added; conflict_cleared, retry_dropped, unlisted_consumed regenerated (context).
+  - CI at 9b16d641 failed test_set's 413-then-reset row on every Linux job (exit 75: Linux drops
+    the unread reply on the reset); fixed in cli-set:f9133bcd (ruling 21). macOS CI's
+    test_release_operator was "Subprocess killed" at 322 s (TIMEOUT 600), after its get cases and
+    before set's: cause unknown, reported to the lead; this round's CI is the check.
 
 ## Next
 
-1. Read each evidence job whole when it ends (fails-without "failed" = survived); paste `campaign
-   brief`'s Evidence table; CI at the pushed head. Probes at cli-set:03318c36 passed:
-   261223-075218-1a245d (test_set_bound, test_set), 261223-075206-ac0950 (release goldens, 15/15).
+1. When probe 9d44ef passes: commit State "ready for review", submit the evidence set (list in
+   Evidence), push, commit State "waiting on jobs <ids>".
 2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
-   add a lowered-request_bytes test (413 delivered and cleared).
+   add the lowered-request_bytes test (413 delivered, then /result).
 
 ## Blocked on
 
-- Lead decision (does not hold the round's jobs): D253 says every received 4xx but a conflict
-  clears. I kept 401 and 403 (the request kept, exit 1, as at fc1a861c) and clear every other 4xx.
-  Why: 401 and 403 refuse the credential, not the bytes. A resent request whose earlier attempt's
-  outcome was unknown (503 outcome_unknown, a reset after the proposal) may have applied; a token
-  rotated in the secrets file before producer.json then answers 401, and clearing would hand that
-  sequence to the next body: identity_conflict, and the producer needs a new name. Kept, it waits on
-  the credential, which the operator fixes, and the same bytes then get their answer, so it is not
-  F4's class. Options: (1) keep 401/403 kept (implemented; mutant `credential_cleared` pins it);
-  (2) clear them as D253 reads (one line in `without_status`; the 401/403 rows flip to cleared).
-  Recommendation: (1).
+- Nothing. (The 401/403 question of fix round 2 is moot under D255.)
 
 ## Messages
 
@@ -55,44 +57,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Fix round 2, all at cli-set:f5613459 (code at cli-set:7585748d and cli-set:03318c36); A2's timing
-stands at 261223-062826-6383d0 (get's path unchanged this round).
-
-| Criterion | Evidence |
-|---|---|
-| A1 | test_set 261223-082638-3ccc2a, test_set_bound 261223-082641-3614a6; fails-without (test_set): retry_dropped 082644-47c378, state_by_path 082647-73e9c2, name_first 082650-eeaa7e, 413_kept 082653-cd49d9, any_status_consumes 082656-c23cf6, bound_dropped 082659-53f394, refusal_kept 082703-816ff6, conflict_cleared 082706-a92666, credential_cleared 082709-3fd153, unlisted_consumed 082712-06b3a8, transport_cleared 082715-6ee0e6, framing_retried 082717-5038a6; (test_set_bound): bound_raised 082721-cf8bba; container: rpm.yml `producer` job in CI |
-| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 261223-082723-745a62, fails-without reader_tls 082727-2f3edc |
-| A3 | suite 261223-082745-bf6cf8 |
-| A4 | release goldens 261223-075206-ac0950 (15/15, the oversized row); door census 261223-082739-71c388 after baseline 261223-082737-5e28b8 at main |
-| A5 | CI at the pushed head (pending) |
+<pending: fix round 3's set>
 
 ## Class sweeps
 
-Fix round 1's F1-F3 rows closed at fc1a861c (correctness review); their sites and tests stand in
-git (cli-set:fc1a861c's journal).
+Fix rounds 1-2 (F1-F4) closed or superseded; their tables stand in git (cli-set:9b16d641's journal).
 
-F4 (fix round 2), class: a kept request that can never get a terminal answer. Invariant: every
-answer is terminal (consumed, diverged or refused: cleared) or retriable (the same bytes until the
-deadline, exit 75); a request is kept past its run only for an answer that the credential, its CA
-or the endpoint gives until the operator changes them; and no request reaches the authority over
-its default request_bytes. Sites, each with its value test (test_set unless named) and mutant:
+Fix round 3, class: a request cleared or kept from an HTTP code. Invariant, both directions: a
+request is cleared only on a `status` for its sequence (its resend's or /result's), and kept only
+while /result gives no status (or the transport, trust or framing has no answer at all).
 
 | Site | Value test | Mutant |
 |---|---|---|
-| the bound, before `S` | bound: 262 KB name+definition (every platform), 600 KB definition (macOS): exit 1 naming request_bytes, HOME entry for entry, the next set publishes | bound_dropped |
-| the bound's value | test_set_bound: `kRequestBytes == Limits{}.request_bytes` | bound_raised |
-| applied, no_change | answers rows: exit 0, consumed (and set_then_get) | any_status_consumes (reverse: rows below) |
-| conflict, capacity, exhausted | answers rows: exit 1, consumed | |
-| unknown_session, session_fenced, out_of_order, result_unavailable, identity_conflict | answers rows: exit 1, cleared, sequence unchanged; outcomes: the founded authority's own | any_status_consumes |
-| a status no row names | answers row: exit 1, kept | unlisted_consumed |
-| 400, 404, 413, 431 without status | answers rows: exit 1, cleared; 413 names request_bytes | refusal_kept (404, 431), 413_kept |
-| 401, 403 | answers rows: exit 1, kept (Blocked on: lead decision) | credential_cleared |
-| 409, 429, 500, 503 without status | answers rows: exit 75, kept | conflict_cleared (409) |
-| 200 without status, 302 | answers rows: exit 1, kept | |
-| a reply that is no HTTP (framing) | answers row: exit 1, kept | framing_retried |
-| a 413 at the head, then SO_LINGER 0 | answers row: exit 1, cleared, names request_bytes | 413_kept |
-| the write-error path (asio::system_error: connect, handshake, write) and a read reset | kill_retry: the authority down, exit 75, kept, applied after; answers: a reset with no answer through detent, exit 75 (N8), then the authority applies the kept bytes | transport_cleared |
-| the in-flight resend | outcomes: out_of_order resend cleared; kill_retry: resend applied once | retry_dropped |
+| a new transaction's 4xx without a status | answers: each 4xx x /result's five answers (exit, state, both answers printed, /result asked once); refusals: ungranted namespace cleared, later sets publish | fate_skipped, fate_kept |
+| the in-flight resend's 4xx | refusals: narrowed grants (receipt consumes, the next refused), rotated token (kept, then applied), another service's 404 (kept, then applied) | fate_skipped |
+| `/open`'s 4xx | refusals: the applied open, epoch wrong: kept with its nonce, replayed after | open_cleared |
+| /result's own answers | answers: receipt (stdout), out_of_order (refused, 413 names request_bytes), session_fenced, 404, 503 (exit 75) | any_status_consumes, unlisted_consumed |
+| 409, 429, 5xx, transport: never ask | answers rows: "/result is not asked" with /result answering a receipt | conflict_cleared, transport_cleared |
+| trust, no HTTP, 1xx-3xx | answers rows: kept, exit 1 | framing_retried |
+| a 413 then a reset | answers: macOS cleared through /result; Linux either that or exit 75 kept | |
 
 ## Result
 
@@ -158,3 +141,12 @@ its default request_bytes. Sites, each with its value test (test_set unless name
 20. N7: producer-state.md now says result_unavailable and identity_conflict leave the file behind a
     mark at or past the request's, the remedy the only way on. N8: the no-answer reset runs through
     `detent` itself (30 s deadline), exit 75 through the exec.
+21. The 413-then-reset row is platform-pinned: macOS delivers the 413 read before the RST (cleared
+    through /result); Linux drops the unread reply (exit 75, kept), as every Linux CI job showed at
+    9b16d641. On Linux the row accepts either outcome; both clear nothing without a status.
+22. `ask` is its own Outcome (a 4xx without a status), resolved by `publish` before any caller sees
+    it; `/open` maps it to kept explicitly. `refused` now comes only from /result's out_of_order.
+    A status /result answers that no row names keeps the request with both answers, as kept does.
+23. test_set.py keeps its own style (no repository ruff config; `ruff format` would rewrite the
+    whole file): `ruff check` clean for F and E9.
+24. test_set's TIMEOUT rises from 300 to 600 s for the 30 matrix runs and five founded cases.
