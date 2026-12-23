@@ -21,21 +21,27 @@
       }
     },
     "cli-set": {
-      "at": 1798032894.4657788,
+      "at": 1798038350.164395,
       "base": {
         "correctness": 2,
-        "design": 0
+        "design": 1
       },
       "decisions": [
         {
           "at": "2026-12-23T07:34:55",
           "was": "converge cli-set: a blocking correctness finding of class 'terminal-outcome classification' again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: D253: the class is a kept request that can never get a terminal answer. It ends by (1) http's server delivering every early refusal (quest http-early-reply-drain), (2) the producer's own bound at the default request_bytes before saving, and (3) one classification table in producer.cc, where every received 4xx refusal clears. Sites: producer.cc's status classification and its write-error path; the 600 KB founded-authority test and a reset-mode Endpoint test pin them.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "4f8ebf8c2c102bb1d66346898ba5f560c9ff9b5c",
+          "at": "2026-12-23T09:05:51",
+          "was": "converge cli-set: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept cli-set design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D255, per the architecture review (Detent:4f8ebf8c): no HTTP code clears or keeps a request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and acts on its status; a request is kept only when /result gives no status; /open keeps its nonce. D252 and D253 (1)-(2) stand. Sites: without_status's 4xx branches and producer-state.md's Answers table; the probe's five cases become test_set cases with three mutants.; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 4,
+      "evidence": 6,
       "ruling": {
-        "text": "D253: the class is a kept request that can never get a terminal answer. It ends by (1) http's server delivering every early refusal (quest http-early-reply-drain), (2) the producer's own bound at the default request_bytes before saving, and (3) one classification table in producer.cc, where every received 4xx refusal clears. Sites: producer.cc's status classification and its write-error path; the 600 KB founded-authority test and a reset-mode Endpoint test pin them."
+        "text": "D255, per the architecture review (Detent:4f8ebf8c): no HTTP code clears or keeps a request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and acts on its status; a request is kept only when /result gives no status; /open keeps its nonce. D252 and D253 (1)-(2) stand. Sites: without_status's 4xx branches and producer-state.md's Answers table; the probe's five cases become test_set cases with three mutants."
       }
     },
     "namespace-s6-authority-delete": {
@@ -20443,7 +20449,7 @@
       "risk": "high",
       "status": "active",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T08:46:27",
+      "updated": "2026-12-23T09:05:51",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
