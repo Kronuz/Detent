@@ -1,14 +1,45 @@
 # authority-founding review: correctness
 
-Commit: d172754d99ffb0e5b71088b4484f280656d8bf9a
-Verdict: APPROVE
+Commit: b5daf1d0066114bcb4e25965127231cdcd16aa85
+Verdict: CHANGES
 Date: 2026-12-22
 
-Confirmation of F12's fix at Detent:d172754d. The earlier verdict here was CHANGES at
-Detent:e193a40e with F12 the one blocking finding. Detent:4c232642 and Detent:d172754d change only
-the twin's build step in `.github/workflows/rpm.yml`; Detent:5d1c40a7 adds only the journal. The
-code is the same as at Detent:cb020e1c, where the round's jobs ran. F12 is closed and nothing new
-blocks. F1-F13 keep their IDs below.
+Confirmation of Detent:aaa09aee, the one code commit since Detent:d172754d (Detent:b5daf1d0 adds
+only the journal). It narrows the agent-producer case's snapshot to `S/agent` and `S/producer` after
+CI run 51215623647 failed on linux-x86_64-gcc: `snapshot(case.state)` walked
+`S/authority.history` beside the running authority and a `.tmp-seal-0000000000000002` vanished
+under `lstat` (`test_founding.py:507` then `:57`, FileNotFoundError). The fix is right and keeps
+the check's strength (F14). One sibling site of the same race remains, on macOS (F15, blocking).
+F1-F13 keep their IDs below.
+
+## The snapshot fix
+
+1. D152: the check is unchanged in strength for what it names. `snapshot(S/agent)` and
+   `snapshot(S/producer)` each hold the root entry (`.`, its type and mode) and every entry
+   beneath, so both trees are compared entry for entry: type, mode, bytes or link target. A
+   removed tree (`{}`), a tree replaced by a link (the root's `lstat`) and a changed `kept` all
+   still fail. The old prefix filter also caught a new sibling such as `S/agent.new`; the new one
+   does not, which is outside "S/agent and S/producer untouched" (note N4).
+2. Every `snapshot(` call site (`test_founding.py`), by whether an authority runs during it:
+   1. `:253`, `:258`: `S/founded` beside a running authority. Founding publishes `S/founded` once
+      by `renameat`, and the running authority writes only `S/authority` and
+      `S/authority.history`, so nothing changes beneath it. Safe.
+   2. `:419`: before the start. Safe.
+   3. `:422`: `snapshot(case.config)` after `case.start()` succeeds, the authority still running.
+      On Linux C is `~/.config/detent`, apart from S. On macOS S is `C/state` (`:82-84`), so the
+      walk `lstat`s and reads every entry of `C/state/authority.history` before the
+      `startswith("state")` filter drops them: the same race as the CI failure (F15).
+   4. `:442`, `:448` (`refused`) and `:550`, `:555` (`check_planted`): every start there refuses
+      with 78, so no authority runs. Safe.
+   5. `:505`, `:508`: the fixed site.
+   The fresh case's `case.home.rglob("*")` (`:242`, macOS) walks S too, but takes names only, no
+   `lstat`, and drops S's names. Safe.
+3. Jobs at b5daf1d0: suite 261222-204907-459628 exit 0, 262 of 262 (one skip,
+   test_local_trusted_paths), and plain run 261222-204911-493501 exit 0, test_founding passed in
+   37.0 s. I read both logs.
+4. CI run 51231662476 at b5daf1d0: every Linux job succeeded (linux-x86_64-gcc, -clang,
+   arm64-gcc, asan-ubsan, tsan), and macos-x86_64 too. The run's conclusion is failure only
+   because macos-arm64 was cancelled after 29 minutes with no step run (note N5).
 
 ## F12's fix
 
@@ -149,6 +180,8 @@ binaries at the job's checkout, then runs `probe2.py`).
 | F11 | no | gap | this branch | Fixed: a macOS acl-deny start founds whole. | check_acl_deny; suite | | | |
 | F12 | no | defect | this branch | Fixed. The twin's build step adds `ZLIB_USE_STATIC_LIBS`, `OPENSSL_USE_STATIC_LIBS` and pinned lz4 and zstd, so `-static` gets only archives (`libz.a`, `libcrypto.a`, `liblz4.a`, `libzstd.a`). The founding job now links and runs all 23 checks, with 23 PASS lines, no FAIL and no `setup:` line. Each check compares a value: an exit code, an exact stderr line or pattern, owners and modes by `stat`, and trees by entry, owner, mode and sha256. The run covers F5's row, system founding as the account, `/etc/detent` byte for byte, and bob's planted S refusing alice's held start with the exact uid line. | RPM run 51215622854 at d172754d (`ci/founding-d172754d.log:138,232,455,511-536`); failed before the fix: 51208364955 at cb020e1c (libz.so), 51213386364 at 4c232642 (liblz4.so) | `.github/workflows/rpm.yml:176-179` | CI evidence names its job | RPM founding job; fails without: 51208364955 |
 | F13 | no | gap | main | A second authority on another port in the same S exits 1 with "lock journal owner: Resource temporarily unavailable". The exclusion is right, but the message names neither `S/authority` nor the running authority. This is release 1's store open, outside the file set. Hunt candidate. | probe 261222-183448-782ff2 slow-holder | Name the store and that another authority holds it. | refusals name their entry | |
+| F14 | no | defect | this branch | Fixed. The agent-producer case snapshots `S/agent` and `S/producer` themselves, not all of S, so it no longer walks the running authority's `S/authority.history`. The comparison is entry for entry over both trees, as before. | CI 51215623647 linux-x86_64-gcc (FileNotFoundError on `authority.history/.tmp-seal-0000000000000002`, `test_founding.py:507`); `test_founding.py:504-509` at aaa09aee; CI 51231662476 Linux green; suite 261222-204907-459628 | `test_founding.py:504-509` | no walk of S beside a running authority | linux-x86_64-gcc, flaky (no deterministic fails-without) |
+| F15 | yes | defect | this branch | The same race on macOS. `check_configuration_untouched` takes `snapshot(case.config)` after a successful start, the authority still running, and on macOS S is `C/state`, so it `lstat`s and reads `C/state/authority.history` while the daemon creates and removes `.tmp-seal-*` there. It can fail exactly as F14 did. | `test_founding.py:82-84,420-422` | Snapshot only C's own names: `{n: snapshot(case.config / n) for n in names}` with C's listing minus `state`, or the same per-name dict as F14. | no walk of S beside a running authority | macos-x86_64, macos-arm64 |
 
 Non-blocking notes:
 
@@ -161,10 +194,15 @@ Non-blocking notes:
   link-time glibc's NSS at run time (`ci/founding-d172754d.log:456-463`). The twin's one row
   passes on rocky-8, and a row that sends the twin through account or name lookups should expect
   that hazard.
+- N4: the agent-producer check no longer sees a new sibling of `S/agent` or `S/producer` (say
+  `S/agent.new`). Other cases (`founded_whole`, the refusal rows) do not cover that either; add a
+  listing of S's names minus `authority`, `authority.history` and `founded` if it matters.
+- N5: CI run 51231662476's macos-arm64 job was cancelled with no step run, so the run is not green
+  as a whole; A4 needs that job rerun at the head.
 
 ## Not run
 
-Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:
+From the confirmation at d172754d, queued then at 5d1c40a7; not rechecked here. Land waits on them:
 
 - Mutants 261222-182708-eef074, 261222-182714-14050f and 261222-182721-6c3db5, root_line
   261222-182727-1e45f0, and 261222-193133-c3b79d.
