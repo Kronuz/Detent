@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working: fix round 6 (D258) at cli-set:13c22f00, probe 261223-133405-0c8561 (test_set) running
+State: ready for review at 13c22f00 (fix round 6, D258); probe 261223-133405-0c8561 passed test_set (210 PASS, 0 FAIL)
 
 Lead, at 4e36cdd9: converge ruled D258 (architecture review Detent:1de66c48). D256 and D257 stand;
 a diverged status forgets the session too, so the remedy works; producer-state.md states the bytes
