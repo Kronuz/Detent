@@ -1,10 +1,12 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-045835-8c87b9 261223-045839-10345e 261223-045843-cc651f 261223-045847-882e3e 261223-045850-9b3e74 261223-045854-6de61c 261223-045858-249609 261223-045902-a52a1a 261223-045906-3d39ad 261223-045918-418eeb 261223-045923-4e75e4 261223-045927-d26a4a 261223-045930-55be3e
+State: fixing F4 (fix round 2: D253's bound and table)
 
-Lead, at 4191a094: round 2's jobs passed; CI red (Linux golden, RPM argument order, Docs), A2 +87.5%
-(get loads OpenSSL). Fix round 1 folds in review F1-F4 (.campaign/detent/reviews/cli-set-correctness.md)
-and D252.
+Lead, at fc1a861c: correctness CHANGES, F4 blocking (a body over request_bytes never gets its 413:
+kept, exit 75, forever); converge ruling D253. Fix round 2 is the last: the producer's bound, one
+classification table, the 600 KB and reset-mode tests, N7, N8. http-early-reply-drain (Kronuz/http)
+delivers the early 413; when it lands the lead names its commit: bump http_lib and add the lowered
+request_bytes test.
 
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
@@ -14,31 +16,37 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 code (cli-set:5dcee0be, cli-set:673194e8, cli-set:079dd28b): `detent set`, its twin and
-  test_set.py, the container check and rpm.yml `producer` job, A4 rows and goldens, A2 harness.
-- Fix round 1 (cli-set:2456e0a1 and later): F1-F4 of the correctness review, D252.
-  - F2/D252: producer.cc and its TLS move to detent-agent (src/CMakeLists.txt); `detent set` resolves
-    its own executable (`_NSGetExecutablePath`, `/proc/self/exe`, `KERN_PROC_PATHNAME`; canonical)
-    and execs the sibling `detent-agent set ARGS`; no sibling: exit 1 "set runs in the detent-agent
-    beside detent: cannot execute PATH: ERR". The twin test_set is detent-agent's (run `test_set set`).
-  - F1/N1: `split_args` takes positionals (words starting no flag) and flags in any order; set's
-    flags alone reach `load_set`; get takes the same shape and is reordered name first.
-  - F4/N2: 413 is `invalid` like 400 (refusal names request_bytes); `consumed()` (applied,
-    no_change, conflict, capacity, exhausted) alone advances `sequence`; the diverged five name the
-    remedy (session_fenced's message).
-  - F3: `@SYSTEM_STATE@` in config_dump.sh and the golden; READS gains producer.json; producer-state
-    lines reworded; `producer_path` keyed by its own name (no `--producer`), check_docs' key scan
-    reads such entries, configuration.md documents it, DETENT_PRODUCER_CONFIG and the permissions.
+- Rounds 1-2 and fix round 1: `detent set` in detent-agent (D252), F1-F4, N1-N5 (cli-set:5dcee0be
+  through cli-set:64145bd4; reviewed at fc1a861c).
+- Fix round 2 (cli-set:7585748d and later), D253:
+  - Bound: `set` builds its transaction at the widest generation and sequence before `S` is touched
+    and refuses one over `kRequestBytes` (262144, producer.hh) naming request_bytes, nothing saved or
+    sent; test_set_bound pins it to `detent::authority::Limits{}.request_bytes`.
+  - One table in producer.cc (`Outcome`: consumed, diverged, refused, retry, kept; `kStatuses`,
+    `without_status`, `transport`); producer-state.md's Answers table is its documentation.
+  - test_set: `answers()` runs every row against the Endpoint (and its reset mode); `bound()`;
+    `outcomes()` keeps the founded authority's own diverged answers.
 
 ## Next
 
-1. Read each job whole when it ends (fails-without "failed" = survived); paste `campaign brief`'s
-   Evidence table; CI at the pushed head, rpm.yml's `producer` job included (the container runs the
-   printed `sudo -u detent` line). Probes: 261223-034849-e8b2f0, 261223-041354-d14334.
+1. Read probe 261223-075014-f8784e whole (test_set_bound, test_set at cli-set:7585748d); fix what
+   fails; then commit State "ready for review" and submit the round's evidence (test_set, 14
+   mutants, linkage, census baseline at main and census, release goldens, suite); push.
+2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
+   add a lowered-request_bytes test (413 delivered and cleared).
 
 ## Blocked on
 
-Nothing.
+- Lead decision (does not hold the round's jobs): D253 says every received 4xx but a conflict
+  clears. I kept 401 and 403 (the request kept, exit 1, as at fc1a861c) and clear every other 4xx.
+  Why: 401 and 403 refuse the credential, not the bytes. A resent request whose earlier attempt's
+  outcome was unknown (503 outcome_unknown, a reset after the proposal) may have applied; a token
+  rotated in the secrets file before producer.json then answers 401, and clearing would hand that
+  sequence to the next body: identity_conflict, and the producer needs a new name. Kept, it waits on
+  the credential, which the operator fixes, and the same bytes then get their answer, so it is not
+  F4's class. Options: (1) keep 401/403 kept (implemented; mutant `credential_cleared` pins it);
+  (2) clear them as D253 reads (one line in `without_status`; the 401/403 rows flip to cleared).
+  Recommendation: (1).
 
 ## Messages
 
@@ -60,14 +68,33 @@ code change since the merge base Detent:1abaca5a).
 
 Round 2's evidence (at cli-set:4191a094) stands in `campaign job list --quest cli-set`.
 
-## Class sweeps (fix round 1)
+## Class sweeps
 
-| Finding | Invariant | Sites, each with its value test |
+Fix round 1's F1-F3 rows closed at fc1a861c (correctness review); their sites and tests stand in
+git (cli-set:fc1a861c's journal).
+
+F4 (fix round 2), class: a kept request that can never get a terminal answer. Invariant: every
+answer is terminal (consumed, diverged or refused: cleared) or retriable (the same bytes until the
+deadline, exit 75); a request is kept past its run only for an answer that the credential, its CA
+or the endpoint gives until the operator changes them; and no request reaches the authority over
+its default request_bytes. Sites, each with its value test (test_set unless named) and mutant:
+
+| Site | Value test | Mutant |
 |---|---|---|
-| F1, N1 (CLI argument order) | a command's words are those that start no flag and are no flag's value; flags are read from the flag words alone, in any position | set's parse (`--system` after, `--config` first and between: test_set set_then_get, planted_state, no_credential); the printed remedy run as printed (test_set no_credential; the container, as root through `sudo -u detent`); DEFINITION's position never a flag (`set NAME --system`, `--config --system`); get's parse (`get --runtime-dir R NAME` reads 25); launch_plan, fed name-first (that get is the one that starts the agent); config_dump's set role (release goldens); detent-agent's `set` mode (every twin case) |
-| F2 (get's startup cost) | detent links nothing get does not run: no TLS | detent's link (test_set_linkage, otool -L / readelf NEEDED, and OpenSSL entry points); the sibling exec (test_set sibling: a copy alone exits 1 naming the path, a link beside a decoy, a PATH decoy); get's wall (A2, exclusive) |
-| F3 (CI green) | each CI job passes at the head | Linux state_dir golden (`@SYSTEM_STATE@`); RPM rows (F1's parse, flags first and last); check_docs exits 0 (READS, two lines, producer_path, no `--producer`) |
-| F4, N2 (terminal-outcome classification) | the state file mirrors the authority: a request is cleared only when it can never apply, and `sequence` advances only when the authority took it | 400 (set_then_get) and 413 (outcomes: cleared, next set publishes); consuming: applied/no_change (set_then_get), capacity (outcomes: sequence the request's); conflict (set sends no expectation) and exhausted (revision 2^64-1) unreachable, by reading; diverged: unknown_session, out_of_order, identity_conflict, result_unavailable, session_fenced (outcomes: sequence unchanged); the in-flight resend path (outcomes: out_of_order resend cleared, sequence unchanged) |
+| the bound, before `S` | bound: 262 KB name+definition (every platform), 600 KB definition (macOS): exit 1 naming request_bytes, HOME entry for entry, the next set publishes | bound_dropped |
+| the bound's value | test_set_bound: `kRequestBytes == Limits{}.request_bytes` | bound_raised |
+| applied, no_change | answers rows: exit 0, consumed (and set_then_get) | any_status_consumes (reverse: rows below) |
+| conflict, capacity, exhausted | answers rows: exit 1, consumed | |
+| unknown_session, session_fenced, out_of_order, result_unavailable, identity_conflict | answers rows: exit 1, cleared, sequence unchanged; outcomes: the founded authority's own | any_status_consumes |
+| a status no row names | answers row: exit 1, kept | unlisted_consumed |
+| 400, 404, 413, 431 without status | answers rows: exit 1, cleared; 413 names request_bytes | refusal_kept (404, 431), 413_kept |
+| 401, 403 | answers rows: exit 1, kept (Blocked on: lead decision) | credential_cleared |
+| 409, 429, 500, 503 without status | answers rows: exit 75, kept | conflict_cleared (409) |
+| 200 without status, 302 | answers rows: exit 1, kept | |
+| a reply that is no HTTP (framing) | answers row: exit 1, kept | framing_retried |
+| a 413 at the head, then SO_LINGER 0 | answers row: exit 1, cleared, names request_bytes | 413_kept |
+| the write-error path (asio::system_error: connect, handshake, write) and a read reset | kill_retry: the authority down, exit 75, kept, applied after; answers: a reset with no answer through detent, exit 75 (N8), then the authority applies the kept bytes | transport_cleared |
+| the in-flight resend | outcomes: out_of_order resend cleared; kill_retry: resend applied once | retry_dropped |
 
 ## Result
 
@@ -118,3 +145,18 @@ Round 2's evidence (at cli-set:4191a094) stands in `campaign job list --quest cl
     request_bytes and results cannot change after founding, keys only rise, and a real 413 on a body
     over 256 KiB races the client's write against the server's close. out_of_order,
     identity_conflict, session_fenced and unknown_session are the founded authority's own answers.
+17. The bound is checked on the transaction built at generation and sequence 2^64-1, before the door:
+    nothing is created or sent, at the cost of refusing a request up to 38 bytes under the bound.
+    `kRequestBytes` lives in producer.hh (state.hh is outside detent-agent's link); test_set_bound
+    links detent::authority and pins the two equal.
+18. D253's table: 409 without a status (session_busy, D253's "conflict") retries; framing and limit
+    failures and 1xx-3xx without a status are kept with exit 1 (no publisher API answer: fix the
+    endpoint), as trust is; a status no row names is kept. 401/403: see Blocked on.
+19. The reset-mode Endpoint answers with a small body, so the client's write completes and the 413
+    is read before the reset: exit 1, cleared. A body that the reset cuts mid-write is the bound's
+    job (the probe at 270 KB got its 413 10 of 10; 600 KB and 1 MB, written past the buffers, reset).
+    The write-error catch shares `retry` with connect, handshake and read failures; kill_retry's
+    authority-down case and the no-answer reset pin it.
+20. N7: producer-state.md now says result_unavailable and identity_conflict leave the file behind a
+    mark at or past the request's, the remedy the only way on. N8: the no-answer reset runs through
+    `detent` itself (30 s deadline), exit 75 through the exec.
