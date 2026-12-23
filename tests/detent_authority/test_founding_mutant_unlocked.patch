@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..1fc7ed1d 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -415,7 +415,6 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 			at(hook, "founding-opened");
+ 			for (;;) {
+ 				try {
+-					lock = io->acquire_directory_owner();
+ 					break;
+ 				} catch (const std::system_error& error) {
+ 					if (error.code() != std::errc::operation_would_block) throw;

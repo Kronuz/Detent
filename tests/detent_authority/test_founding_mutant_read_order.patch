@@ -1,8 +1,8 @@
 diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
-index de271f90..885dcf89 100644
+index 70ab2808..0bf01f57 100644
 --- a/src/detent_authority/founding.cc
 +++ b/src/detent_authority/founding.cc
-@@ -139,6 +139,8 @@ bool absent_or_empty(int state, const char* name) {
+@@ -147,6 +147,8 @@ bool absent_or_empty(int state, const char* name) {
  // lookup's main file, then S/founded by lstat and its entries. `state` is -1 for an absent S.
  Row read_table(int state, const std::filesystem::path& path, const std::function<std::filesystem::path()>& lookup,
  	Hook hook) {
@@ -11,7 +11,7 @@ index de271f90..885dcf89 100644
  	const char* lost = nullptr;
  	if (state >= 0)
  		for (const char* name : kStores)
-@@ -146,8 +148,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
+@@ -154,8 +156,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
  				lost = name;
  				break;
  			}

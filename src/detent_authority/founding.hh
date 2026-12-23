@@ -34,8 +34,9 @@ using Hook = void (*)(const char* phase);
 // neither root nor S, in user mode or under --system. `lookup` is the configuration lookup
 // (process::parse's), made again here: an empty path when it finds no main file. Answers
 // no_configuration when S can no longer be located or searched (release 1's refusal); throws
-// detent_cli::config_error naming the entry for every other refusal and for a failed founding, which
-// leaves no S/.founding. Founding never runs as root: the door's provisioning call refuses it.
+// detent_cli::config_error naming the entry for every other refusal and for a failed founding; one that
+// held S/.founding's lock removes it before releasing the lock. Founding never runs as root: the door's
+// provisioning call refuses it.
 Start start(const detent_cli::Host& host, bool system, const std::function<std::filesystem::path()>& lookup,
 	Hook hook = nullptr);
 

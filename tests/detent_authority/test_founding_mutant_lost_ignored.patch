@@ -1,8 +1,8 @@
 diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
-index de271f90..e5f2fe19 100644
+index 70ab2808..13f36477 100644
 --- a/src/detent_authority/founding.cc
 +++ b/src/detent_authority/founding.cc
-@@ -142,7 +142,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
+@@ -150,7 +150,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
  	const char* lost = nullptr;
  	if (state >= 0)
  		for (const char* name : kStores)

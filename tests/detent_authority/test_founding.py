@@ -298,11 +298,11 @@ def wait_for(path: Path, seconds: float = 60) -> bool:
 
 
 def held(
-    case: Case, phase: str, name: str, preexec: Callable[[], None] | None = None
+    case: Case, phase: str, name: str, preexec: Callable[[], None] | None = None, env: dict[str, str] | None = None
 ) -> tuple[subprocess.Popen[str], Path]:
     hold = case.root / f"hold-{name}"
     process = case.run(*case.start_args(), program=hooked, wait=False, preexec=preexec,
-                       env={"DETENT_AUTHORITY_HOLD_AT": phase, "DETENT_AUTHORITY_HOLD_FILE": str(hold)})
+                       env={"DETENT_AUTHORITY_HOLD_AT": phase, "DETENT_AUTHORITY_HOLD_FILE": str(hold)} | (env or {}))
     assert isinstance(process, subprocess.Popen)
     return process, hold
 
@@ -539,7 +539,10 @@ def check_planted() -> None:
     try:
         if APPLE:
             case.config.mkdir(parents=True, mode=0o700)
-        late, hold = held(case, "founding-read", "planted")
+        # A start that wrote S/.founding in the planted S would be killed there: the refusal must come
+        # from the provisioning call, not from the lookup's read under the lock.
+        late, hold = held(case, "founding-read", "planted",
+                          env={"DETENT_AUTHORITY_STOP_AT": "founding-staging", "DETENT_AUTHORITY_STOP_SIGNAL": "KILL"})
         check("planted S: the start held before provisioning", wait_for(Path(f"{hold}.reached")))
         case.state.mkdir(parents=True)
         case.state.chmod(0o777)
