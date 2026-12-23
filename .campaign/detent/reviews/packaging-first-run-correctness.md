@@ -45,10 +45,12 @@ is a separate blocking finding until its cause is found.
    `/usr/local/etc/detent`), so an operator's file still wins. Probe 261223-012848-088d7c
    (`.scratch/detent/review-packaging-first-run-correctness/install_idempotent.sh`) runs macOS
    `/usr/bin/install -d -m` over an existing 0777 directory, a file and a link, and runs the plist's
-   command string twice. The probe was still queued (behind a strict hold) when I wrote this, and no
-   finding depends on it. Until it reports, the idempotence claim rests on install(1)'s
-   `install_dir`, which chmods and chowns the final directory even when it already exists, so
-   prepare-runtime and start_precmd would reset a wrong mode or owner on each run.
+   command string twice. It passed (exit 0). An existing 0777 directory is reset to 0700 and to
+   0755. The plist's string exits 0 with modes 755, 755 and 700, and exits 0 again on a second run.
+   A file in the way exits 71, which launchd restarts. A link is followed and its target is
+   chmodded. That is harmless here, because only root can plant a link under `/var/db`. Resetting
+   the owner needs root, so the probe did not test it. install(1)'s `install_dir` chowns the final
+   directory the same way it chmods it.
    Resetting the owner needs root, so the probe does not test it.
 3. Inputs (risk 3). The units, plists and rc.d scripts pass only `--system`, which both binaries
    accept. The caveats' second command, `detent set`, is not a command at 672b1b05: the reader
