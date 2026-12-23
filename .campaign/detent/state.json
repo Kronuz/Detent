@@ -17721,10 +17721,48 @@
         "tests/detent_cli/test_state_door_mutant_provision_root.patch",
         "tests/docs/rule_exceptions.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-23T01:08:19",
+          "ci": {
+            "commit": "1eeb75789d31348bda37d9f98bec9da23e2aab4b",
+            "runs": [
+              51264581980,
+              51264582925,
+              51264582028
+            ]
+          },
+          "commit": "c2255f7cc87c3eccf9f988b29227311d9295a9fc",
+          "criteria": {
+            "A1": "261223-002018-563007, 261223-002045-ecb0b2, 261223-002031-d90258; fails without: 261222-173640-49c12b, 261222-173645-35489f, 261222-231502-beaff9, 261222-231507-3fb684, 261222-231512-b66811, 261222-231526-69668c, 261222-231530-e743f6, 261222-231535-cdc4fd, 261223-002021-f74842, 261223-002024-74df64, 261223-002026-c9936b, 261223-002033-b81ac9, 261223-002036-0b427d, 261223-002038-656c53",
+            "A2": "261223-002018-563007; fails without: 261222-173657-54a1d1, 261222-231516-f469f8, 261223-002028-66e4ac",
+            "A3": "261223-002045-ecb0b2",
+            "A4": "261223-002040-42cb9f, 261223-002042-edacd3",
+            "A5": "CI green at 1eeb75789d31"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "6310291f25343892a038342a8a2180f65956424c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-002045-ecb0b2",
+              "level": "light",
+              "seconds": 774.6,
+              "state": "done",
+              "what": "agent-default-source check suite at 6310291f2534"
+            }
+          ],
+          "final": true,
+          "from": "9e962a0fbe3f9f6dfe149f767705ad36d8dbb6d2",
+          "reason": "",
+          "tested": "6f24acde3ca261b0b0027dd22bd32d2228fcd689"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "state-door"
@@ -17732,9 +17770,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
-      "updated": "2026-12-23T00:22:10",
+      "updated": "2026-12-23T01:08:55",
       "worktree": "../Detent-wt/detent/agent-default-source"
     },
     "agent-no-tree-builds": {
