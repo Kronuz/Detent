@@ -1,6 +1,6 @@
 # authority-founding: journal
 
-State: ready for review at d172754d (F12: rpm.yml links the founding twin static; RPM run 51215622854 founding job passes)
+State: ready for review at the test_founding snapshot fix (the linux-gcc CI race)
 Quest: .campaign/detent/quests/authority-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
