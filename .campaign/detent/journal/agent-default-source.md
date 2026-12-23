@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: waiting on jobs 261222-231457-26767b 261222-231502-beaff9 261222-231507-3fb684 261222-231512-b66811 261222-231516-f469f8 261222-231521-67246e 261222-231526-69668c 261222-231530-e743f6 261222-231535-cdc4fd 261222-231551-0d6aa1 261222-231556-43acbc 261222-231601-3a1681 (baseline 261222-230111-f30128); round 2 at 714dc224
+State: in correctness review at 714dc224; round 2 jobs all passed (suite 264 of 264; 8 fails-without mutants killed)
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
