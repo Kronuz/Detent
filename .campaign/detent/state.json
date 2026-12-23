@@ -20297,7 +20297,9 @@
         "docs/mechanisms/operator-input-freeze.md",
         "src/detent_cli/config.cc",
         "src/detent_cli/config.hh",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "src/detent_agent/config.cc",
+        "docs/mechanisms/producer-state.md"
       ],
       "landed": [],
       "lenses": [
@@ -20312,7 +20314,7 @@
       "risk": "high",
       "status": "active",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T01:32:36",
+      "updated": "2026-12-23T02:12:19",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
