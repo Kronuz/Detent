@@ -118,18 +118,84 @@ inline void check_get_args(const std::vector<std::string>& args) {
 	}
 }
 
-// D3's gate: S/founded/managed.json, present in an S that opens as the caller's own. Never throws.
-inline std::optional<std::string> founded_managed(const detent_cli::Host& host, bool system) {
+// A file founding published, S/founded/NAME, present in an S that opens as the caller's own: D3's
+// managed.json, D5's producer.json. Never throws.
+inline std::optional<std::string> founded_file(const detent_cli::Host& host, bool system, const char* name) {
 	const auto state = detent_cli::read_state_dir(host, system);
 	if (!state.own()) return std::nullopt;
 	const int founded =
 		::openat(state.descriptor(), detent_cli::kFounded, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
 	if (founded < 0) return std::nullopt;
 	struct stat entry{};
-	const bool present = ::fstatat(founded, detent_cli::kFoundedManaged, &entry, AT_SYMLINK_NOFOLLOW) == 0;
+	const bool present = ::fstatat(founded, name, &entry, AT_SYMLINK_NOFOLLOW) == 0;
 	::close(founded);
 	if (!present) return std::nullopt;
-	return (state.path() / detent_cli::kFounded / detent_cli::kFoundedManaged).string();
+	return (state.path() / detent_cli::kFounded / name).string();
+}
+
+// D3's gate: S/founded/managed.json.
+inline std::optional<std::string> founded_managed(const detent_cli::Host& host, bool system) {
+	return founded_file(host, system, detent_cli::kFoundedManaged);
+}
+
+// detent set NAME DEFINITION's (D5): --system and --config PATH. Its credential is
+// DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else S/founded/producer.json.
+inline constexpr std::pair<const char*, const char*> kSetProducer{"--producer", "DETENT_PRODUCER_CONFIG"};
+#ifdef __linux__
+inline constexpr char kSystemAccount[] = "detent";
+#else
+inline constexpr char kSystemAccount[] = "_detent";
+#endif
+
+inline void check_set_args(const std::vector<std::string>& args) {
+	if (args.size() < 2 || args[0].starts_with('-'))
+		throw std::runtime_error("set requires a knob name and a definition");
+	for (std::size_t i = 2; i < args.size(); ++i) {
+		if (args[i] == "--system")
+			continue;
+		if (args[i] != "--config")
+			throw std::runtime_error("unknown argument: " + args[i]);
+		if (++i == args.size() || args[i].starts_with("--"))
+			throw std::runtime_error("--config requires a value");
+	}
+}
+
+struct SetSettings {
+	bool system = false;
+	std::optional<std::string> credential; // none: no source names one
+};
+
+// Never reads S as root (R1): main refuses root before it. A user configuration directory that
+// cannot be located (HOME and XDG_CONFIG_HOME unset) holds no detent-agent.json, so the refusal
+// names the three sources, not the environment.
+inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std::string>& args) {
+	SetSettings set;
+	set.system = has_flag(args, "--system");
+	const bool located = set.system || has_flag(args, "--config") || [] {
+		try {
+			return !detent_cli::user_config_dir().empty();
+		} catch (const std::exception&) {
+			return false;
+		}
+	}();
+	Settings file;
+	if (located) file.config = detent_agent::load_config(host, args);
+	set.credential = setting(file, args, kSetProducer.first, kSetProducer.second);
+	if (!set.credential) set.credential = founded_file(host, set.system, detent_cli::kFoundedProducer);
+	return set;
+}
+
+// The refusal without a credential: the three sources, and under --system the account that holds the
+// founded one. Names no filesystem error: an S that cannot be read is one with no credential.
+inline std::string no_credential(const detent_cli::Host& host, bool system) {
+	const auto state = detent_cli::locate_state_dir(host, system);
+	std::string message = "no producer credential: none in " +
+						  (state.empty() ? std::string("the state directory's ") + detent_cli::kFounded : (state / detent_cli::kFounded).string()) +
+						  "/" + detent_cli::kFoundedProducer + ", producer_path in detent-agent.json or " + kSetProducer.second;
+	if (system)
+		message += std::string("; the system authority's founded credential is its account's: run sudo -u ") + kSystemAccount +
+				   " detent set --system NAME DEFINITION";
+	return message;
 }
 
 // The agent's own store: S/agent in user mode, the system agent's under --system.
@@ -293,6 +359,9 @@ inline ManagedRun managed_run(const Settings& settings, const std::vector<std::s
 #include "../detent_cli/daemon.hh"
 #include "config.hh"
 #include "reader_capacity.hh"
+#ifdef DETENT_WITH_PRODUCER
+#include "producer.hh"
+#endif
 #include "detent/identity.hh"
 #include "../detent_cli/config.hh"
 #include "detent/reader.hh"
@@ -447,6 +516,22 @@ int cmd_get(const std::vector<std::string> &args) {
 	return 1;
 }
 
+
+// Publishes one knob definition (D5): root creates nothing and gets R1's line, before any read in S.
+int cmd_set(const std::vector<std::string> &args) {
+	detent_agent::process::check_set_args(args);
+	if (g_host.uid == 0)
+		throw std::runtime_error(detent_cli::kRootRemedy);
+	const auto settings = detent_agent::process::load_set(g_host, args);
+	if (!settings.credential)
+		throw std::runtime_error(detent_agent::process::no_credential(g_host, settings.system));
+#ifdef DETENT_WITH_PRODUCER
+	const auto credential = detent_agent::producer::load_credential(*settings.credential);
+	return detent_agent::producer::set(g_host, settings.system, credential, args[0], args[1]);
+#else
+	throw std::runtime_error("producer support is disabled in this build");
+#endif
+}
 #endif
 
 #ifdef DETENT_READER
@@ -454,7 +539,12 @@ const char *kBinary = "detent";
 const char *kUsage = "usage: detent get NAME [--hash VAL] [--switch VAL] [--default VAL]\n"
 					 "                  [--config PATH] [--runtime-dir PATH] [--system]\n"
 					 "                  [--generation-dir PATH] [--managed PRIVATE_CONFIG]\n"
+					 "       detent set NAMESPACE:KEY DEFINITION [--config PATH] [--system]\n"
 					 "       detent help | --help | --version\n"
+					 "set publishes DEFINITION (a knob definition such as '{\"default\":25}', or null to\n"
+					 "delete) with the producer credential: DETENT_PRODUCER_CONFIG, else producer_path in\n"
+					 "detent-agent.json, else the state directory's founded/producer.json. It exits 0 when\n"
+					 "applied or unchanged, 1 when refused, 75 when the outcome stays unknown (rerun it).\n"
 					 "A user read starts the managed detent-agent when no durable generation is present;\n"
 					 "system reads attach to the managed service. Without --managed or --generation-dir\n"
 					 "(or managed_path or generation_dir in the config) the managed file is the state\n"
@@ -528,12 +618,13 @@ int main(int argc, char** argv) {
 #endif
 	try {
 #ifdef DETENT_READER
-		if (command != "get")
+		if (command != "get" && command != "set")
 			throw std::runtime_error("unknown command: " + command);
 		if (args.empty()) {
 			std::fputs(kUsage, stderr);
 			return 2;
 		}
+		if (command == "set") return cmd_set(args);
 		detent_agent::process::check_get_args(args);
 #endif
 		g_settings = detent_agent::process::load(g_host, args);

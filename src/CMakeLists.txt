@@ -117,6 +117,13 @@ set_target_properties(detent-reader PROPERTIES OUTPUT_NAME detent)
 target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
 target_link_libraries(detent-reader PRIVATE detent_cli detent_cli_host)
 target_link_libraries(detent-reader PRIVATE detent::local_view detent::reader)
+# detent set (design D5): the publisher API's HTTPS client, where the build has it.
+if(TARGET http::client_tls)
+  find_package(OpenSSL 3.0 REQUIRED)
+  target_sources(detent-reader PRIVATE detent_agent/producer.cc)
+  target_compile_definitions(detent-reader PRIVATE DETENT_WITH_PRODUCER=1)
+  target_link_libraries(detent-reader PRIVATE http::client_tls OpenSSL::Crypto)
+endif()
 install(TARGETS detent-reader RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Authority application semantics remain independent of transport and consensus.
