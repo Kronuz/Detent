@@ -17621,6 +17621,21 @@
         "todo": "42563ec2"
       },
       "text": "to do, critical path first:\ntodo: review cli-set (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T08:26:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T08:26:30",
+      "by": "campaign",
+      "closed": "http-early-reply-drain in review: correctness reviewer launched at 9ba985a",
+      "id": "msg-1493",
+      "settles": {
+        "todo": "e4b282a1"
+      },
+      "text": "to do, critical path first:\ntodo: review http-early-reply-drain (its journal says waiting on jobs 261223-080404-846656 261223-080406-ec7f3d 261223-080408-902177; then launch its correctness review; new): `campaign set http-early-reply-drain status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
