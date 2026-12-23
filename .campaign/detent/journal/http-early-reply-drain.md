@@ -12,15 +12,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 (implementation): lingering close in http_asio/connection.h + connection_io.h
+  (`linger`, `send_close_notify`, `linger_bytes`); tests in test/limits_test.cc section [L]
+  (plain and TLS). Building in http worktree .scratch/build (RelWithDebInfo, Ninja).
 
 ## Next
 
-1. <step>
+1. Build, run limits_test [L] plain+TLS, then the suite locally under quiet light.
+2. Docs: docs/TRANSPORT.md (rejections), docs/mechanisms/coroutine-handlers.md (lifecycle table),
+   ARCHITECTURE.md, CHANGELOG.md.
+3. Commit, State ready for review, submit A1 (limits test + fails-without at the linger removed),
+   A2 (limits test), A3 (campaign verify); State waiting on jobs.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
