@@ -280,9 +280,10 @@ std::string digest(std::string_view body) {
 }
 
 // What an answer does with its request (producer-state.md's Answers table): consumed (the authority
-// took its sequence) and diverged or refused (it never will) clear it; retry sends the same bytes
-// again until the deadline, then keeps it (exit 75); kept ends the run (exit 1) keeping it. ask, a 4xx
-// without a status, refuses only this attempt: /result answers for the request, by its sequence and digest.
+// took its sequence) and diverged or refused (it never will) clear it, diverged with the session; retry
+// sends the same bytes again until the deadline, then keeps it (exit 75); kept ends the run (exit 1)
+// keeping it. ask, a 4xx without a status, refuses only this attempt: /result answers for the request,
+// by its sequence and digest.
 enum class Outcome { consumed, diverged, refused, retry, kept, ask };
 
 struct Answer {
@@ -520,6 +521,14 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 		answer.detail += "; /result: " + asked.detail;
 		return answer;
 	};
+	// A settled answer clears the request: consumed takes its sequence, diverged forgets the session (no
+	// session the authority accepts), so the next set opens one, as from a lost state file.
+	const auto settle = [&](const Answer& answer) {
+		if (answer.outcome == Outcome::consumed) saved.sequence = saved.request->sequence;
+		if (answer.outcome == Outcome::diverged) saved.generation = saved.sequence = 0;
+		saved.request.reset();
+		file.save(saved);
+	};
 
 	// The request a killed or timed-out set left in flight goes first, byte for byte.
 	if (saved.request) {
@@ -527,9 +536,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 		const auto answer = publish(*saved.request);
 		if (!settled(answer)) return refusal(answer, what, path);
 		stop_at("resent");
-		if (answer.outcome == Outcome::consumed) saved.sequence = saved.request->sequence;
-		saved.request.reset();
-		file.save(saved);
+		settle(answer);
 		if (success(answer))
 			std::fprintf(stderr, "detent: %s: %s revision=%llu\n", what.c_str(), answer.status.c_str(),
 				static_cast<unsigned long long>(answer.revision));
@@ -568,9 +575,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	const auto what = "set " + key;
 	if (!settled(answer)) return refusal(answer, what, path);
 	stop_at("answered");
-	if (answer.outcome == Outcome::consumed) saved.sequence = sequence;
-	saved.request.reset();
-	file.save(saved);
+	settle(answer);
 	if (!success(answer)) return refusal(answer, what, path);
 	std::printf("%s revision=%llu\n", answer.status.c_str(), static_cast<unsigned long long>(answer.revision));
 	return 0;

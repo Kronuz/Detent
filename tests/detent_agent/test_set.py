@@ -408,18 +408,22 @@ class Endpoint:
         release_ports([self.port])
 
 
+# The state file after a diverged status: the request and the session forgotten (D258).
+NO_SESSION = {"generation": 0, "sequence": 0}
+
+
 def outcomes() -> None:
     """The founded authority's own answers: a diverged status (unknown_session, out_of_order,
-    identity_conflict, session_fenced) clears the request and keeps the state file's sequence."""
+    identity_conflict, session_fenced) clears the request and the session."""
     case = Case("outcomes")
     try:
         case.found()
         # A state file whose session the authority never opened: unknown_session.
         case.save({"generation": 1, "sequence": 0})
         unknown = case.run("set", "svc:a", '{"default":1}')
-        check("unknown_session exits 1 naming the remedy, the sequence unchanged",
+        check("unknown_session exits 1 naming the remedy, the session forgotten",
               unknown.returncode == 1 and "unknown_session" in unknown.stderr and "a new producer name" in unknown.stderr
-              and case.saved() == {"generation": 1, "sequence": 0}, (unknown, case.saved()))
+              and case.saved() == NO_SESSION, (unknown, case.saved()))
         case.state_file().unlink()
         for revision in (1, 2):
             first = case.run("set", "svc:a", f'{{"default":{revision}}}')
@@ -428,7 +432,7 @@ def outcomes() -> None:
         session = case.saved()
         generation, sequence = session["generation"], session["sequence"]
         check("the session took sequence 2", sequence == 2, session)
-        # The founded authority's own answers that leave its high-water mark (2) keep the file's sequence.
+        # The founded authority's own answers that leave its high-water mark (2) forget the file's session.
         rows = (
             ("out_of_order", {"generation": generation, "sequence": sequence + 2}),
             ("identity_conflict", {"generation": generation, "sequence": sequence - 1}),
@@ -437,10 +441,11 @@ def outcomes() -> None:
         for status, planted in rows:
             case.save(planted)
             refused = case.run("set", "svc:a", '{"default":4}')
-            check(f"{status} exits 1 naming the remedy, the sequence unchanged",
+            check(f"{status} exits 1 naming the remedy, the session forgotten",
                   refused.returncode == 1 and f": {status}: " in refused.stderr and "a new producer name" in refused.stderr
-                  and case.saved() == planted, (refused, case.saved()))
-        # A request in flight answered out_of_order is cleared, the sequence unchanged, before the new one.
+                  and case.saved() == NO_SESSION, (refused, case.saved()))
+        # A request in flight answered out_of_order is cleared with the session; the open that follows meets
+        # the authority's live session: session_fenced.
         credential = case.credential()
         ahead = sequence + 2
         body = json.dumps({"cluster": credential["cluster"], "group": credential["group"], "epoch": credential["epoch"],
@@ -448,10 +453,11 @@ def outcomes() -> None:
                            "operations": [{"key": "svc:a", "value": {"default": 5}}]}, separators=(",", ":"))
         case.save({"generation": generation, "sequence": ahead, "request": {"sequence": ahead + 1, "body": body}})
         resent = case.run("set", "svc:a", '{"default":4}')
-        check("a request in flight answered out_of_order: cleared, the sequence unchanged",
+        check("a request in flight answered out_of_order: cleared with the session, the open session_fenced",
               resent.returncode == 1
               and resent.stderr.startswith(f"detent: the request left in flight (sequence {ahead + 1}): out_of_order: ")
-              and case.saved() == {"generation": generation, "sequence": ahead}, (resent, case.saved()))
+              and "\ndetent: the session open: session_fenced: " in resent.stderr
+              and case.saved() == NO_SESSION, (resent, case.saved()))
         case.save(session)
         last = case.run("set", "svc:a", '{"default":4}')
         check("the session's own state publishes the next sequence",
@@ -463,7 +469,8 @@ def outcomes() -> None:
 
 # Every answer detent set can receive (producer.cc's table, producer-state.md's Answers): the HTTP
 # status, its body, the exit, and the request after it: consumed (cleared, the sequence the request's),
-# cleared (the sequence unchanged) or kept (in flight, sent first by the next set).
+# cleared (the sequence unchanged), forgotten (cleared with the session) or kept (in flight, sent first
+# by the next set).
 def reply(status: str, **fields: object) -> str:
     return json.dumps({"status": status, "revision": 7, "generation": 1} | fields)
 
@@ -474,11 +481,11 @@ ANSWERS = (
     (409, "Conflict", reply("conflict"), 1, "consumed"),
     (429, "Too Many Requests", reply("capacity"), 1, "consumed"),
     (409, "Conflict", reply("exhausted"), 1, "consumed"),
-    (409, "Conflict", reply("unknown_session"), 1, "cleared"),
-    (409, "Conflict", reply("session_fenced"), 1, "cleared"),
-    (409, "Conflict", reply("out_of_order"), 1, "cleared"),
-    (409, "Conflict", reply("result_unavailable"), 1, "cleared"),
-    (409, "Conflict", reply("identity_conflict"), 1, "cleared"),
+    (409, "Conflict", reply("unknown_session"), 1, "forgotten"),
+    (409, "Conflict", reply("session_fenced"), 1, "forgotten"),
+    (409, "Conflict", reply("out_of_order"), 1, "forgotten"),
+    (409, "Conflict", reply("result_unavailable"), 1, "forgotten"),
+    (409, "Conflict", reply("identity_conflict"), 1, "forgotten"),
     (409, "Conflict", reply("a_status_of_a_later_authority"), 1, "kept"),
     (409, "Conflict", '{"error":"session_busy"}', 75, "kept"),
     (429, "Too Many Requests", '{"error":"producer_busy"}', 75, "kept"),
@@ -501,7 +508,7 @@ REFUSALS = (
 RESULTS = (
     (200, "OK", reply("applied"), 0, "consumed", "a receipt"),
     (409, "Conflict", reply("out_of_order"), 1, "cleared", "out_of_order"),
-    (409, "Conflict", reply("session_fenced"), 1, "cleared", "a diverged status"),
+    (409, "Conflict", reply("session_fenced"), 1, "forgotten", "a diverged status"),
     (404, "Not Found", '{"error":"unknown_endpoint"}', 1, "kept", "a 4xx"),
     (503, "Service Unavailable", '{"error":"outcome_unknown"}', 75, "kept", "a 503"),
 )
@@ -531,6 +538,7 @@ def answers() -> None:
             request = saved.get("request") or {}
             state = {"consumed": saved == session | {"sequence": sequence + 1},
                      "cleared": saved == session,
+                     "forgotten": saved == NO_SESSION,
                      "kept": saved.get("sequence") == sequence and request.get("sequence") == sequence + 1
                      and f'"key":"{key}"' in str(request.get("body"))}
             message = {75: "the outcome is unknown at the deadline", 0: "", 1: ""}[want_exit]
@@ -870,7 +878,8 @@ def diverged_receipt() -> None:
     """F5 (D256): a state file restored one set behind takes no other set's receipt as its own. Its next
     sequence holds the other state's receipt; a set the authority refuses with a 413 (over request_bytes
     4096) or a 400 (a namespace the credential lacks) asks /result with its own body's digest and gets
-    identity_conflict: exit 1, the remedy named, nothing reported applied; a granted set gets the same."""
+    identity_conflict: exit 1, the remedy named, nothing reported applied, the session forgotten; a granted
+    set gets the same."""
     case = Case("diverged-receipt")
     try:
         lower(case)
@@ -889,7 +898,107 @@ def diverged_receipt() -> None:
             result = case.run("set", name, definition)
             check(f"a state one set behind, a set {what}: identity_conflict, the remedy named, nothing applied",
                   result.returncode == 1 and ": identity_conflict: " in result.stderr and remedy in result.stderr
-                  and "applied" not in result.stdout + result.stderr and case.saved() == behind, (result, case.saved()))
+                  and "applied" not in result.stdout + result.stderr and case.saved() == NO_SESSION,
+                  (result, case.saved()))
+    finally:
+        case.close()
+
+
+def kept_carried() -> None:
+    """D258: a copy of the state file that carries a kept request (saved, never sent) whose sequence another
+    state then took. Its resend never reports the other request's receipt: granted, /transactions answers
+    identity_conflict; with the grants narrowed (400), /result answers identity_conflict for the kept
+    body's digest. Exit 1, nothing reported applied, the session forgotten (the open then session_fenced)."""
+    case = Case("kept-carried")
+    try:
+        case.found()
+        first = case.run("set", "svc:a", '{"default":1}')
+        behind = case.saved()
+        killed = case.run("set", "svc:k", '{"default":"kept"}', program=twin, env={"DETENT_SET_STOP_AT": "persisted"})
+        kept = case.saved()
+        case.save(behind)
+        other = case.run("set", "svc:b", '{"default":2}')
+        if first.returncode or killed.returncode != -signal.SIGKILL or (kept.get("request") or {}).get("sequence") != 2 \
+                or other.stdout != "applied revision=2\n":
+            raise RuntimeError(f"setup: sequence 2 kept in one copy, taken by the other: {first}, {killed}, {other}")
+        mine = digest(kept["request"]["body"])
+        asked = post(case, "/result", {"generation": kept["generation"], "sequence": 2, "digest": mine})
+        check("/result for the kept body's digest at the taken sequence: identity_conflict",
+              asked == (409, "identity_conflict"), asked)
+        for what in ("granted", "the grants narrowed (400, then /result)"):
+            if what != "granted":
+                grant(case, namespaces=["other"])
+            case.save(kept)
+            result = case.run("set", "svc:c", '{"default":3}')
+            check(f"the carried kept request, {what}: identity_conflict, nothing applied, the session forgotten",
+                  result.returncode == 1
+                  and result.stderr.startswith("detent: the request left in flight (sequence 2): identity_conflict: ")
+                  and "\ndetent: the session open: session_fenced: " in result.stderr
+                  and "applied" not in result.stdout + result.stderr and case.saved() == NO_SESSION,
+                  (result, case.saved()))
+    finally:
+        case.close()
+
+
+def same_bytes() -> None:
+    """D257, D258: a request is its bytes at (producer, generation, sequence). A state restored one set
+    behind that issues the bytes its next sequence already carried is that request: the earlier receipt,
+    exit 0, while the key reads the later revision. Its next set in other bytes is identity_conflict, the
+    session forgotten; the state never behind still publishes."""
+    case = Case("same-bytes")
+    try:
+        case.found()
+        first = case.run("set", "svc:a", '{"default":1}')
+        behind = case.saved()
+        later = [case.run("set", "svc:a", f'{{"default":{value}}}') for value in (2, 3)]
+        ahead = case.saved()
+        if [r.stdout for r in (first, *later)] != [f"applied revision={n}\n" for n in (1, 2, 3)]:
+            raise RuntimeError(f"setup: revisions 1, 2 and 3: {first}, {later}")
+        case.save(behind)
+        replay = case.run("set", "svc:a", '{"default":2}')
+        check("the restored state's identical bytes: the earlier receipt (applied revision=2), exit 0, sequence 2",
+              (replay.returncode, replay.stdout, replay.stderr) == (0, "applied revision=2\n", "")
+              and case.saved() == behind | {"sequence": 2}, (replay, case.saved()))
+        check("the key still reads the later definition", read_until(case, "svc:a", "3", 20))
+        other = case.run("set", "svc:a", '{"default":7}')
+        check("its next set, other bytes at a taken sequence: identity_conflict, the session forgotten",
+              other.returncode == 1 and ": identity_conflict: " in other.stderr and case.saved() == NO_SESSION,
+              (other, case.saved()))
+        case.save(ahead)
+        forward = case.run("set", "svc:a", '{"default":4}')
+        check("the state never behind publishes the next sequence (applied revision=4)",
+              (forward.returncode, forward.stdout) == (0, "applied revision=4\n"), forward)
+    finally:
+        case.close()
+
+
+def remedy() -> None:
+    """D258: the remedy a diverged status names works from a state file with a session. A state one set
+    behind meets identity_conflict and forgets its session; its next set's open meets the live session
+    (session_fenced); after a new producer name the next set opens a session and publishes."""
+    case = Case("remedy")
+    try:
+        case.found()
+        first = case.run("set", "svc:a", '{"default":1}')
+        copy = case.saved()
+        second = case.run("set", "svc:b", '{"default":2}')
+        if (first.stdout, second.stdout) != ("applied revision=1\n", "applied revision=2\n"):
+            raise RuntimeError(f"setup: revisions 1 and 2: {first}, {second}")
+        named = "give the credential a new producer name"
+        case.save(copy)
+        diverged = case.run("set", "svc:c", '{"default":3}')
+        check("a state one set behind: identity_conflict naming the remedy, the session forgotten",
+              diverged.returncode == 1 and ": identity_conflict: " in diverged.stderr and named in diverged.stderr
+              and case.saved() == NO_SESSION, (diverged, case.saved()))
+        fenced = case.run("set", "svc:c", '{"default":3}')
+        check("before the remedy: the open meets the live session, session_fenced naming the remedy",
+              fenced.returncode == 1 and "detent: the session open: session_fenced: " in fenced.stderr
+              and named in fenced.stderr and case.saved() == NO_SESSION, (fenced, case.saved()))
+        grant(case, producer="cli2")
+        after = case.run("set", "svc:c", '{"default":3}')
+        check("after a new producer name: a new session publishes (applied revision=3)",
+              (after.returncode, after.stdout, after.stderr) == (0, "applied revision=3\n", "")
+              and case.saved() == {"generation": 1, "sequence": 1}, (after, case.saved()))
     finally:
         case.close()
 
@@ -932,7 +1041,7 @@ def main() -> int:
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
         tests = (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, lowered,
-                 diverged_receipt, sibling)
+                 diverged_receipt, kept_carried, same_bytes, remedy, sibling)
         # TEST_SET_CASES=a,b runs only those cases: a mutant's job names the cases that kill it.
         only = {name for name in os.environ.get("TEST_SET_CASES", "").split(",") if name}
         for test in tests:

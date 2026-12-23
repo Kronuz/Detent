@@ -129,7 +129,10 @@ revision. The last 256 results of the current generation are retained, each
 with its request's digest, the SHA-256 of the exact body applied: a retry with
 the same bytes returns the original outcome, a retry with other bytes returns
 `identity_conflict`, and a sequence whose result was evicted returns
-`result_unavailable` and never executes again.
+`result_unavailable` and never executes again. A request is its bytes at
+(producer, generation, sequence): the same bytes sent twice at one sequence are
+one request with one result, whoever sends them, so a producer that rebuilds a
+body must rebuild it byte for byte, and exactly once rests on the sequence.
 
 ---
 
