@@ -26,9 +26,10 @@ std::filesystem::path user_config_dir();
 // The system locations are under host.root; the per-user runtime leaf is `detent-<host.uid>`.
 std::filesystem::path system_config_dir(const Host& host);
 std::filesystem::path default_runtime_dir(const Host& host, bool system = false);
-// Throws `cannot locate state directory: HOME is unset` where locate_state_dir finds none.
+// Where locate_state_dir finds no S.
+inline constexpr char kStateUnlocated[] = "cannot locate state directory: HOME is unset";
+// Throws kStateUnlocated where locate_state_dir finds none.
 std::filesystem::path default_state_dir(const Host& host, bool system = false);
-std::filesystem::path default_agent_state_dir(const Host& host, bool system = false);
 // A condition of the environment the operator must change (exit EX_CONFIG), not a bad option value.
 struct config_error : std::runtime_error {
 	using std::runtime_error::runtime_error;
@@ -40,11 +41,15 @@ struct config_error : std::runtime_error {
 // R1's remedy, the line beside a refusal where root would found or create S.
 inline constexpr char kRootRemedy[] =
 	"not as root: run as your own user, or start the system service, which runs as its account";
-// The names founding publishes in S (docs/mechanisms/authority-founding.md): S/founded and its main
-// file, the authority's last lookup candidate.
-inline constexpr char kFounded[] = "founded", kFoundedMain[] = "detent-authority.json";
+// The names founding publishes in S (docs/mechanisms/authority-founding.md): S/founded, its main
+// file, the authority's last lookup candidate, and the agent's managed file (D3).
+inline constexpr char kFounded[] = "founded", kFoundedMain[] = "detent-authority.json",
+					  kFoundedManaged[] = "managed.json";
 // S's location; empty when user mode has neither XDG_STATE_HOME nor HOME. Never throws.
 std::filesystem::path locate_state_dir(const Host& host, bool system = false);
+// The agent's own store: S/agent in user mode, the system agent's directory under --system (B9).
+// Empty where locate_state_dir finds no S. Never throws.
+std::filesystem::path locate_agent_store(const Host& host, bool system = false);
 // A read of S. Never throws: an S that cannot be located, opened or searched is absent; one that
 // opens and is not the caller's own is foreign, with the reason. Only an own S has a descriptor.
 class StateDirectory {

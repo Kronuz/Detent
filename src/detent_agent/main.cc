@@ -122,21 +122,21 @@ inline void check_get_args(const std::vector<std::string>& args) {
 inline std::optional<std::string> founded_managed(const detent_cli::Host& host, bool system) {
 	const auto state = detent_cli::read_state_dir(host, system);
 	if (!state.own()) return std::nullopt;
-	const int founded = ::openat(state.descriptor(), "founded", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	const int founded =
+		::openat(state.descriptor(), detent_cli::kFounded, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
 	if (founded < 0) return std::nullopt;
 	struct stat entry{};
-	const bool present = ::fstatat(founded, "managed.json", &entry, AT_SYMLINK_NOFOLLOW) == 0;
+	const bool present = ::fstatat(founded, detent_cli::kFoundedManaged, &entry, AT_SYMLINK_NOFOLLOW) == 0;
 	::close(founded);
 	if (!present) return std::nullopt;
-	return (state.path() / "founded" / "managed.json").string();
+	return (state.path() / detent_cli::kFounded / detent_cli::kFoundedManaged).string();
 }
 
 // The agent's own store: S/agent in user mode, the system agent's under --system.
 inline std::filesystem::path agent_store(const detent_cli::Host& host, bool system) {
-	if (system) return detent_cli::default_agent_state_dir(host, true);
-	const auto state = detent_cli::locate_state_dir(host);
-	if (state.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
-	return state / "agent";
+	auto store = detent_cli::locate_agent_store(host, system);
+	if (store.empty()) throw std::runtime_error(detent_cli::kStateUnlocated);
+	return store;
 }
 
 // Reads the file and the environment; removes the logging flags from ARGS.

@@ -36,6 +36,10 @@ on:
       # Founding, whose system and planted-S checks run in the container (founding job).
       - src/detent_authority/founding.*
       - tests/detent_authority/test_founding*
+      # The agent's default source and store, whose root and planted-S checks run in the container
+      # (agent-default-source job).
+      - src/detent_agent/**
+      - tests/detent_agent/test_agent_default_source*
 
 permissions:
   contents: write
@@ -191,9 +195,28 @@ jobs:
             bash /w/tests/detent_authority/test_founding_container.sh \
             /w/build/tests/detent_authority/detent-authority-stop-hooked "/w/dist/${rpm_file}"
 
+  # The agent's default source as root and as two login users (docs/mechanisms/agent-store.md): the
+  # installed detent and detent-agent only, the held start a sibling script, so nothing is built here.
+  agent-default-source:
+    name: Agent default source (rocky-8, root and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root and two login users in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/${rpm_file}"
+
   release:
     name: Check the version and publish
-    needs: [test, state-door, founding]
+    needs: [test, state-door, founding, agent-default-source]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

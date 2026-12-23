@@ -87,7 +87,7 @@ std::filesystem::path locate_state_dir(const Host& host, bool system) {
 
 std::filesystem::path default_state_dir(const Host& host, bool system) {
 	auto path = locate_state_dir(host, system);
-	if (path.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
+	if (path.empty()) throw std::runtime_error(kStateUnlocated);
 	return path;
 }
 
@@ -156,7 +156,7 @@ StateDirectory read_state_dir(const Host& host, bool system) {
 
 detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system) {
 	const auto path = locate_state_dir(host, system);
-	if (path.empty()) throw config_error("cannot locate state directory: HOME is unset");
+	if (path.empty()) throw config_error(kStateUnlocated);
 	if (host.uid == 0) throw config_error("state directory " + path.string() + ": " + kRootRemedy);
 	auto opened = [&] {
 		try {
@@ -181,9 +181,11 @@ std::filesystem::path system_config_dir(const Host& host) {
 #endif
 }
 
-std::filesystem::path default_agent_state_dir(const Host& host, bool system) {
-	if (!system)
-		return default_state_dir(host, false) / "agent";
+std::filesystem::path locate_agent_store(const Host& host, bool system) {
+	if (!system) {
+		auto state = locate_state_dir(host);
+		return state.empty() ? state : state / "agent";
+	}
 #ifdef __linux__
 	return host.root / "var/lib/detent-agent";
 #else

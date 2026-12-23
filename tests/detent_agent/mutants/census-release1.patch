@@ -1,15 +1,31 @@
-diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
-index 2f512494..7acc4a26 100644
+--- a/src/detent_cli/config.hh
++++ b/src/detent_cli/config.hh
+@@ -30,6 +30,7 @@
+ inline constexpr char kStateUnlocated[] = "cannot locate state directory: HOME is unset";
+ // Throws kStateUnlocated where locate_state_dir finds none.
+ std::filesystem::path default_state_dir(const Host& host, bool system = false);
++std::filesystem::path default_agent_state_dir(const Host& host, bool system = false);
+ // A condition of the environment the operator must change (exit EX_CONFIG), not a bad option value.
+ struct config_error : std::runtime_error {
+ 	using std::runtime_error::runtime_error;
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -180,6 +180,8 @@
+ 	return host.root / "etc/detent";
+ #endif
+ }
++
++std::filesystem::path default_agent_state_dir(const Host& host, bool system) { return locate_agent_store(host, system); }
+ 
+ std::filesystem::path locate_agent_store(const Host& host, bool system) {
+ 	if (!system) {
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -134,9 +134,7 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host,
+@@ -134,6 +134,7 @@
+ 
  // The agent's own store: S/agent in user mode, the system agent's under --system.
  inline std::filesystem::path agent_store(const detent_cli::Host& host, bool system) {
- 	if (system) return detent_cli::default_agent_state_dir(host, true);
--	const auto state = detent_cli::locate_state_dir(host);
--	if (state.empty()) throw std::runtime_error("cannot locate state directory: HOME is unset");
--	return state / "agent";
-+	return detent_cli::default_agent_state_dir(host, false);
- }
- 
- // Reads the file and the environment; removes the logging flags from ARGS.
++	if (system) return detent_cli::default_agent_state_dir(host, true);
+ 	auto store = detent_cli::locate_agent_store(host, system);
+ 	if (store.empty()) throw std::runtime_error(detent_cli::kStateUnlocated);
+ 	return store;

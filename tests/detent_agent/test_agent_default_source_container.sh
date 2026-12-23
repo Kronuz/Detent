@@ -31,18 +31,28 @@ managed() { # OWNER: m, a managed file OWNER reads
 		"$(hex 16)" "$(hex 24)" "$work/ca.pem" >"$m" && chown "$1" "$m" && chmod 0600 "$m" || setup "$m"
 }
 snapshot() { find "$@" -printf '%p %u %m %y\n' 2>/dev/null | sort; }
-as() { # USER ENV... CMD...: CMD as USER with a closed environment
+as() { # USER ENV... CMD...: CMD as USER with a closed environment, killed after 60 s (exit 137)
 	local user=$1
 	shift
-	if [ "$user" = root ]; then env -i PATH=/usr/bin:/bin "$@"; else runuser -u "$user" -- env -i PATH=/usr/bin:/bin "$@"; fi
+	if [ "$user" = root ]; then
+		timeout -s KILL 60 env -i PATH=/usr/bin:/bin "$@"
+	else
+		timeout -s KILL 60 runuser -u "$user" -- env -i PATH=/usr/bin:/bin "$@"
+	fi
+}
+# check USER ENV... CMD...: sets rc and got (stdout and stderr), through a file an agent CMD starts
+# cannot hold open.
+check() {
+	as "$@" >"$work/got" 2>&1
+	rc=$?
+	got=$(cat "$work/got")
 }
 
 # R1 and D4: root initializes nothing implicitly. With a login user's HOME and no S, root's read
 # with a managed file named gives release 1's answer and creates nothing.
 managed root
 before=$(snapshot /home/alice)
-got=$(as root HOME=/home/alice DETENT_RUNTIME_DIR=/run/root-get "$detent" get svc:k --managed "$m" 2>&1)
-rc=$?
+check root HOME=/home/alice DETENT_RUNTIME_DIR=/run/root-get "$detent" get svc:k --managed "$m"
 if [ "$rc" = 1 ] && grep -qF "detent: open journal directory: No such file or directory" <<<"$got" &&
 	[ "$before" = "$(snapshot /home/alice)" ]; then
 	pass "root, alice's HOME, no S: release 1's answer, nothing created"
@@ -52,8 +62,7 @@ fi
 mkdir -p /root/.local/state/detent/agent && chmod 0700 /root/.local/state/detent /root/.local/state/detent/agent ||
 	setup "root's empty store"
 before=$(snapshot /root/.local)
-got=$(as root HOME=/root DETENT_RUNTIME_DIR=/run/root-get "$detent" get svc:k --managed "$m" 2>&1)
-rc=$?
+check root HOME=/root DETENT_RUNTIME_DIR=/run/root-get "$detent" get svc:k --managed "$m"
 if [ "$rc" = 1 ] && grep -qF "detent: managed store is missing: initialize it first" <<<"$got" &&
 	[ "$before" = "$(snapshot /root/.local)" ]; then
 	pass "root, its own empty S/agent: release 1's managed store is missing, nothing created"
@@ -97,17 +106,14 @@ else
 fi
 
 # B9: with nothing named, a login user's system read is the system agent's store, never S.
-got=$(as alice HOME=/home/alice "$detent" get svc:k --system --default 7 2>&1)
-rc=$?
+check alice HOME=/home/alice "$detent" get svc:k --system --default 7
 [ "$rc" = 0 ] && [ "$got" = 7 ] && pass "alice's detent get --system --default 7 prints 7" ||
 	fail "alice's detent get --system --default 7: exit $rc: $got"
-got=$(as alice HOME=/home/alice "$detent" get svc:k --system 2>&1)
-rc=$?
+check alice HOME=/home/alice "$detent" get svc:k --system
 [ "$rc" = 1 ] && [ "$got" = "ERR unavailable: svc:k (no durable local generation available)" ] &&
 	pass "alice's detent get --system: the system store's answer" ||
 	fail "alice's detent get --system: exit $rc: $got"
-got=$(as alice HOME=/home/alice "$agent" --status --system 2>&1)
-rc=$?
+check alice HOME=/home/alice "$agent" --status --system
 [ "$rc" = 1 ] && [ "$(sed -n 1p <<<"$got")" = "not running" ] &&
 	grep -q '^local generation unavailable: ' <<<"$(sed -n 2p <<<"$got")" &&
 	pass "alice's detent-agent --status --system: the generation line" ||

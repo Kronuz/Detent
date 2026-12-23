@@ -1,14 +1,7 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -12,6 +12,7 @@
- #include "detent_local/disk_store.hh"
- #endif
- 
-+#include <sys/stat.h>
- #include <sys/wait.h>
- #include <unistd.h>
- 
-@@ -214,6 +215,7 @@
+@@ -239,6 +239,7 @@
  	if (child < 0)
  		throw std::runtime_error("cannot launch detent-agent");
  	if (child == 0) {

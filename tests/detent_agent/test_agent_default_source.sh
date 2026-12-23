@@ -21,6 +21,7 @@ root=$(mktemp -d "$PWD/.scratch/default-source.XXXXXX") || setup "scratch direct
 pids=()
 cleanup() {
 	for pid in "${pids[@]}"; do kill -KILL "$pid" 2>/dev/null; done
+	for held in "$root"/hold-*.held; do [ -e "$held" ] && kill -KILL "$(cat "$held")" 2>/dev/null; done
 	chmod -R u+rwx "$root" 2>/dev/null
 	rm -rf "$root"
 }
@@ -83,15 +84,18 @@ start() {
 	pids+=("$started")
 }
 held_pid() { cat "$1.held"; } # HOLD: the held twin's pid
+release() { [ ! -e "$1.held" ] || kill -KILL "$(held_pid "$1")" 2>/dev/null; } # HOLD: stops a held twin
 
-# expect NAME CODE STDOUT STDERR ENV... CMD...: the exit, stdout and stderr whole.
+# expect NAME CODE STDOUT STDERR ENV... CMD...: the exit, stdout and stderr whole, within 60 s
+# (124 after). Output goes to files, which an agent CMD starts cannot hold open.
 expect() {
 	local name=$1 code=$2 want_out=$3 want_err=$4
 	shift 4
 	case_number=$((case_number + 1))
 	local got_out got_err rc
-	got_out=$(run "$@" 2>"$root/stderr") && rc=0 || rc=$?
-	got_err=$(cat "$root/stderr")
+	run "$@" >"$root/stdout" 2>"$root/stderr" &
+	wait_exit $! 60 && rc=0 || rc=$?
+	got_out=$(cat "$root/stdout") got_err=$(cat "$root/stderr")
 	if [ "$rc" != "$code" ]; then
 		fail "$name: exit $rc, want $code (stdout: $got_out; stderr: $got_err)"
 	elif [ "$got_out" != "$want_out" ]; then
@@ -122,6 +126,7 @@ for shape in 0000 0770 link; do
 		XDG_STATE_HOME="$states" DETENT_AGENT_HOLD_AT=door DETENT_AGENT_HOLD_FILE="$hold" "$bin/detent" get svc:k
 	[ "$before" = "$(snapshot "$states")" ] && [ ! -e "$hold.held" ] && pass "S $shape: nothing started or created" ||
 		fail "S $shape: an agent started or S changed"
+	release "$hold"
 	chmod 0700 "$states/detent" 2>/dev/null
 done
 
@@ -147,6 +152,7 @@ expect "--generation-dir with S/founded/managed.json starts nothing" 1 "" \
 	"$bin/detent" get svc:k --generation-dir "$root/missing"
 [ ! -e "$hold.held" ] && [ ! -e "$states/detent/agent" ] && pass "--generation-dir: no agent, no S/agent" ||
 	fail "--generation-dir: an agent started or S/agent was created"
+release "$hold"
 
 # Neither named: detent get starts the agent from S/founded/managed.json, which creates S/agent
 # through the door (D4) and opens its store.
