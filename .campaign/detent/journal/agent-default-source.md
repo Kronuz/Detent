@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: ready for review at 1eeb7578 (lead: container HOME and docs rule exceptions, for branch CI); round 2 jobs resubmitted at the head
+State: ready for review at 1eeb7578 (lead: container HOME and docs rule exceptions, for branch CI); waiting on jobs 261223-002018-563007 261223-002021-f74842 261223-002024-74df64 261223-002026-c9936b 261223-002028-66e4ac 261223-002031-d90258 261223-002033-b81ac9 261223-002036-0b427d 261223-002038-656c53 261223-002040-42cb9f 261223-002042-edacd3 261223-002045-ecb0b2
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
@@ -52,10 +52,10 @@ and its backgrounded held start. The d3 mutant job is the value test of the firs
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at 714dc224: test 261222-231457-26767b; census 261222-231521-67246e; fails-without d4-store-by-path (planted S) 261222-231502-beaff9, d4-identity-unchecked 261222-231507-3fb684, d3-reads-foreign-state 261222-231512-b66811, census-release1 261222-231526-69668c, census-system-path-spelled 261222-231530-e743f6, state-door provision_root (regenerated) 261222-231535-cdc4fd. Round 1 at 68760b01: d57702 passed; 49c12b, 35489f, 54a1d1 killed; 935e17 no verdict (the hang, fixed) |
-| A2 | at 714dc224: test 261222-231457-26767b (A2 rows); fails-without a2-door-for-existing 261222-231516-f469f8 |
-| A3 | suite 261222-231601-3a1681 (local: 20 targeted agent, release and door tests pass) |
-| A4 | release goldens 261222-231551-0d6aa1; door census vs main 261222-231556-43acbc (baseline at 9ae88823: 261222-230111-f30128) |
+| A1 | at 1eeb7578: test 261223-002018-563007; census 261223-002031-d90258; fails-without d4-store-by-path (planted S) 261223-002021-f74842, d4-identity-unchecked 261223-002024-74df64, d3-reads-foreign-state 261223-002026-c9936b, census-release1 261223-002033-b81ac9, census-system-path-spelled 261223-002036-0b427d, state-door provision_root (regenerated) 261223-002038-656c53. Round 1 at 68760b01: d57702 passed; 49c12b, 35489f, 54a1d1 killed; 935e17 no verdict (the hang, fixed) |
+| A2 | at 1eeb7578: test 261223-002018-563007 (A2 rows); fails-without a2-door-for-existing 261223-002028-66e4ac |
+| A3 | suite 261223-002045-ecb0b2 (local: 20 targeted agent, release and door tests pass) |
+| A4 | release goldens 261223-002040-42cb9f; door census vs main 261223-002042-edacd3 (baseline at 9ae88823: 261222-230111-f30128) |
 | A5 | CI on the pushed branch (rpm.yml's agent-default-source job included) |
 
 ## Result
