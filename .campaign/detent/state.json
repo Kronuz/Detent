@@ -17531,6 +17531,18 @@
         "todo": "3959acd3"
       },
       "text": "to do, critical path first:\ntodo: start cli-set (launchable; new): `campaign start cli-set`, or park it with a reason\ntodo: start packaging-first-run (launchable; new): `campaign start packaging-first-run`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:23:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:23:17",
+      "by": "contributor cli-set",
+      "closed": "granted: src/detent_agent/config.cc and docs/mechanisms/producer-state.md added to cli-set's set",
+      "id": "msg-1488",
+      "text": "cli-set needs two paths outside its file set: (1) src/detent_agent/config.cc, one schema row producer_path -> Path in detent-agent.json's load_config (D5's second credential source; main.cc cannot add it without detent get and detent-agent refusing the field), (2) docs/mechanisms/producer-state.md (new), the producer state file's lifecycle and exits. Recommend: add both to cli-set's files. Until then I build everything else inside the set."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
