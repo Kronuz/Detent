@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..557d3444 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -474,7 +474,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 	};
+ 	// The bound, at the widest generation and sequence, before S is touched: the authority refuses a larger
+ 	// body at its headers, before reading it, and may close before its 413 arrives.
+-	if (const auto bytes = transaction(UINT64_MAX, UINT64_MAX).size(); bytes > kRequestBytes)
++	if (const auto bytes = transaction(UINT64_MAX, UINT64_MAX).size(); false && bytes > kRequestBytes)
+ 		throw std::invalid_argument("set " + key + ": the request takes up to " + std::to_string(bytes) +
+ 									" bytes, over the authority's default request_bytes (" +
+ 									std::to_string(kRequestBytes) + "); nothing was saved or sent");

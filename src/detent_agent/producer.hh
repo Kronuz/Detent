@@ -22,6 +22,9 @@ namespace detent_agent::producer {
 
 inline constexpr int kTempFail = 75; // EX_TEMPFAIL: the outcome stays unknown, the request is kept
 inline constexpr char kStateName[] = "producer"; // S/producer, the producer's state directory
+// The authority's default request_bytes (Limits in src/detent_authority/state.hh; test_set_bound pins
+// them equal): detent set refuses a larger request before saving or sending it.
+inline constexpr std::size_t kRequestBytes = 256 * 1024;
 
 // producer.json (First run): managed.json's connection fields and defaults, plus group and epoch.
 struct Credential {

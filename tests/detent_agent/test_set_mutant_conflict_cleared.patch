@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..9099e466 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -303,7 +303,7 @@ Outcome with_status(std::string_view status) {
+ // these bytes; any other 4xx refuses the bytes before a proposal, as on every resend; the rest is no
+ // publisher API answer.
+ Outcome without_status(int code) {
+-	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
++	if (code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
+ 	if (code == 401 || code == 403) return Outcome::kept;
+ 	return code >= 400 && code < 500 ? Outcome::refused : Outcome::kept;
+ }

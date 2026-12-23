@@ -1,12 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..1ed7d332 100644
 --- a/src/detent_agent/producer.cc
 +++ b/src/detent_agent/producer.cc
-@@ -373,8 +373,7 @@
- // (state.cc); the others (unknown_session, session_fenced, out_of_order, result_unavailable,
- // identity_conflict) leave it where it was, and so does the state file.
- bool consumed(const Answer& answer) {
--	return success(answer) || (answer.kind == Answer::Kind::status &&
--								  (answer.status == "conflict" || answer.status == "capacity" || answer.status == "exhausted"));
-+	return answer.kind == Answer::Kind::status;
+@@ -295,7 +295,7 @@ constexpr std::pair<std::string_view, Outcome> kStatuses[] = {
+ 
+ Outcome with_status(std::string_view status) {
+ 	for (const auto& [name, outcome] : kStatuses)
+-		if (name == status) return outcome;
++		if (name == status) return Outcome::consumed;
+ 	return Outcome::kept;
  }
  
- // What the command prints for an answer that is not success, naming the request.

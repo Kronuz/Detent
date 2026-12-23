@@ -24,6 +24,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <thread>
 #include <utility>
@@ -265,15 +266,55 @@ std::string nonce() {
 	return text;
 }
 
-// The authority's answer to one request: a status (consumed() says whether it took the request's
-// sequence); invalid (400 or 413, the body refused before any proposal, as it is on every attempt:
-// nothing consumed); unknown (send the same bytes again); or kept (this run ends, the request kept:
-// TLS trust, the credential refused).
+// What an answer does with its request (producer-state.md's Answers table): consumed (the authority
+// took its sequence) and diverged or refused (it never will) clear it; retry sends the same bytes
+// again until the deadline, then keeps it (exit 75); kept ends the run (exit 1) keeping it, for an
+// answer the credential, its CA or the endpoint gives until the operator changes them.
+enum class Outcome { consumed, diverged, refused, retry, kept };
+
 struct Answer {
-	enum class Kind { status, invalid, unknown, kept } kind = Kind::unknown;
+	Outcome outcome = Outcome::retry;
 	std::string status, detail;
 	std::uint64_t revision = 0, generation = 0;
 };
+
+// The publisher API's statuses (state.cc): those that make the request's sequence the authority's
+// high-water mark, and those that leave the mark where it was. Any other status is kept.
+constexpr std::pair<std::string_view, Outcome> kStatuses[] = {
+	{"applied", Outcome::consumed},
+	{"no_change", Outcome::consumed},
+	{"conflict", Outcome::consumed},
+	{"capacity", Outcome::consumed},
+	{"exhausted", Outcome::consumed},
+	{"unknown_session", Outcome::diverged},
+	{"session_fenced", Outcome::diverged},
+	{"out_of_order", Outcome::diverged},
+	{"result_unavailable", Outcome::diverged},
+	{"identity_conflict", Outcome::diverged},
+};
+
+Outcome with_status(std::string_view status) {
+	for (const auto& [name, outcome] : kStatuses)
+		if (name == status) return outcome;
+	return Outcome::kept;
+}
+
+// An answer without a status: 409 (busy), 429 and 5xx retry; 401 and 403 refuse the credential, not
+// these bytes; any other 4xx refuses the bytes before a proposal, as on every resend; the rest is no
+// publisher API answer.
+Outcome without_status(int code) {
+	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
+	if (code == 401 || code == 403) return Outcome::kept;
+	return code >= 400 && code < 500 ? Outcome::refused : Outcome::kept;
+}
+
+// A transport failure: trust, framing and limit repeat until the CA or the endpoint changes; any
+// other (connect, write, read, the attempt's deadline) leaves the outcome unknown.
+Outcome transport(http::client::Failure failure) {
+	using http::client::Failure;
+	return failure == Failure::trust || failure == Failure::framing || failure == Failure::limit ? Outcome::kept
+																								  : Outcome::retry;
+}
 
 class Publisher {
   public:
@@ -300,7 +341,7 @@ class Publisher {
 		auto pause = 100ms;
 		for (;;) {
 			auto answer = attempt(path, body, std::min(until, Clock::now() + kAttempt));
-			if (answer.kind != Answer::Kind::unknown || Clock::now() + pause >= until) return answer;
+			if (answer.outcome != Outcome::retry || Clock::now() + pause >= until) return answer;
 			std::this_thread::sleep_for(pause);
 			pause = std::min<std::chrono::milliseconds>(pause * 2, 1s);
 		}
@@ -334,10 +375,10 @@ class Publisher {
 				co_await http::client::exchange(stream, wire, parser, token);
 			});
 		} catch (const http::client::Error& error) {
-			answer.kind = error.failure() == http::client::Failure::trust ? Answer::Kind::kept : Answer::Kind::unknown;
+			answer.outcome = transport(error.failure());
 			answer.detail = error.what();
 			return answer;
-		} catch (const asio::system_error& error) {
+		} catch (const asio::system_error& error) { // connect, handshake, write: retry
 			answer.detail = error.what();
 			return answer;
 		}
@@ -348,14 +389,12 @@ class Publisher {
 		answer.detail = "HTTP " + std::to_string(int(response.status)) + " " + response.body.substr(0, 256);
 		while (answer.detail.ends_with('\n') || answer.detail.ends_with('\r')) answer.detail.pop_back();
 		if (parsed && reply.HasMember("status") && reply["status"].IsString()) {
-			answer.kind = Answer::Kind::status;
 			answer.status = reply["status"].GetString();
+			answer.outcome = with_status(answer.status);
 			if (reply.HasMember("revision") && reply["revision"].IsUint64()) answer.revision = reply["revision"].GetUint64();
 			if (reply.HasMember("generation") && reply["generation"].IsUint64()) answer.generation = reply["generation"].GetUint64();
-		} else if (response.status >= 500 || response.status == 429) {
-			answer.kind = Answer::Kind::unknown;
 		} else {
-			answer.kind = response.status == 400 || response.status == 413 ? Answer::Kind::invalid : Answer::Kind::kept;
+			answer.outcome = without_status(int(response.status));
 		}
 		return answer;
 	}
@@ -366,49 +405,44 @@ class Publisher {
 };
 
 bool success(const Answer& answer) {
-	return answer.kind == Answer::Kind::status && (answer.status == "applied" || answer.status == "no_change");
-}
-
-// The statuses with which the authority took the sequence, its high-water mark now the request's
-// (state.cc); the others (unknown_session, session_fenced, out_of_order, result_unavailable,
-// identity_conflict) leave it where it was, and so does the state file.
-bool consumed(const Answer& answer) {
-	return success(answer) || (answer.kind == Answer::Kind::status &&
-								  (answer.status == "conflict" || answer.status == "capacity" || answer.status == "exhausted"));
+	return answer.outcome == Outcome::consumed && (answer.status == "applied" || answer.status == "no_change");
 }
 
 // What the command prints for an answer that is not success, naming the request.
 int refusal(const Answer& answer, const std::string& what, const std::filesystem::path& state) {
-	if (answer.kind == Answer::Kind::unknown) {
+	switch (answer.outcome) {
+	case Outcome::retry:
 		std::fprintf(stderr, "detent: %s: the outcome is unknown at the deadline (%s); it is kept in %s and sent first by the next detent set\n",
 			what.c_str(), answer.detail.c_str(), state.c_str());
 		return kTempFail;
-	}
-	if (answer.kind == Answer::Kind::kept) {
+	case Outcome::kept:
 		std::fprintf(stderr, "detent: %s: %s; it is kept in %s and sent first by the next detent set\n", what.c_str(),
 			answer.detail.c_str(), state.c_str());
 		return 1;
-	}
-	if (answer.kind == Answer::Kind::invalid) {
+	case Outcome::refused:
 		std::fprintf(stderr, "detent: %s: refused%s: %s\n", what.c_str(),
 			answer.detail.starts_with("HTTP 413 ") ? " (larger than the authority's request_bytes)" : "",
 			answer.detail.c_str());
 		return 1;
-	}
-	if (!consumed(answer)) {
+	case Outcome::diverged:
 		std::fprintf(stderr,
 			"detent: %s: %s: %s holds no session the authority accepts (the state was lost, or another state "
 			"publishes with this credential); give the credential a new producer name in the authority's secrets "
 			"file and restart the authority\n",
 			what.c_str(), answer.status.c_str(), state.c_str());
 		return 1;
+	case Outcome::consumed:
+		break;
 	}
 	std::fprintf(stderr, "detent: %s: %s revision=%llu\n", what.c_str(), answer.status.c_str(),
 		static_cast<unsigned long long>(answer.revision));
 	return 1;
 }
 
-bool settled(const Answer& answer) { return answer.kind == Answer::Kind::status || answer.kind == Answer::Kind::invalid; }
+// An answer that clears the request: the authority took it, or it never will.
+bool settled(const Answer& answer) {
+	return answer.outcome == Outcome::consumed || answer.outcome == Outcome::diverged || answer.outcome == Outcome::refused;
+}
 
 } // namespace
 
@@ -421,9 +455,31 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	value.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(definition.data(), definition.size());
 	if (value.HasParseError() || !(value.IsObject() || value.IsNull()))
 		throw std::invalid_argument("DEFINITION must be a knob definition (a JSON object) or null");
+	Publisher publisher(credential); // the CA and the endpoint, before any write
+	const std::string key(name), name_space(name.substr(0, colon));
+	const auto transaction = [&](std::uint64_t generation, std::uint64_t sequence) {
+		return publisher.body([&](Writer& w) {
+			put(w, "generation", generation);
+			put(w, "sequence", sequence);
+			put(w, "namespace", name_space);
+			w.Key("operations");
+			w.StartArray();
+			w.StartObject();
+			put(w, "key", key);
+			w.Key("value");
+			value.Accept(w);
+			w.EndObject();
+			w.EndArray();
+		});
+	};
+	// The bound, at the widest generation and sequence, before S is touched: the authority refuses a larger
+	// body at its headers, before reading it, and may close before its 413 arrives.
+	if (const auto bytes = transaction(UINT64_MAX, UINT64_MAX).size(); bytes > kRequestBytes)
+		throw std::invalid_argument("set " + key + ": the request takes up to " + std::to_string(bytes) +
+									" bytes, over the authority's default request_bytes (" +
+									std::to_string(kRequestBytes) + "); nothing was saved or sent");
 	// What set creates is private to its owner whatever the operator's umask: S/producer 0700, its files 0600.
 	::umask(077);
-	Publisher publisher(credential); // the CA and the endpoint, before any write
 	hold_at("door");
 	auto state = detent_cli::provision_state_dir(host, system);
 	const auto location = detent_cli::locate_state_dir(host, system) / kStateName;
@@ -439,7 +495,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 		const auto answer = publisher.send("/transactions", saved.request->body, until);
 		if (!settled(answer)) return refusal(answer, what, path);
 		stop_at("resent");
-		if (consumed(answer)) saved.sequence = saved.request->sequence;
+		if (answer.outcome == Outcome::consumed) saved.sequence = saved.request->sequence;
 		saved.request.reset();
 		file.save(saved);
 		if (success(answer))
@@ -471,28 +527,15 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	}
 
 	// The transaction: saved, then sent.
-	const std::string key(name), name_space(name.substr(0, colon));
 	const auto sequence = saved.sequence + 1;
-	saved.request = State::Request{sequence, publisher.body([&](Writer& w) {
-		put(w, "generation", saved.generation);
-		put(w, "sequence", sequence);
-		put(w, "namespace", name_space);
-		w.Key("operations");
-		w.StartArray();
-		w.StartObject();
-		put(w, "key", key);
-		w.Key("value");
-		value.Accept(w);
-		w.EndObject();
-		w.EndArray();
-	})};
+	saved.request = State::Request{sequence, transaction(saved.generation, sequence)};
 	file.save(saved);
 	stop_at("persisted");
 	const auto answer = publisher.send("/transactions", saved.request->body, until);
 	const auto what = "set " + key;
 	if (!settled(answer)) return refusal(answer, what, path);
 	stop_at("answered");
-	if (consumed(answer)) saved.sequence = sequence;
+	if (answer.outcome == Outcome::consumed) saved.sequence = sequence;
 	saved.request.reset();
 	file.save(saved);
 	if (!success(answer)) return refusal(answer, what, path);

@@ -47,38 +47,64 @@ locks it, syncs it, renames it over the name and syncs `S/producer`, then keeps 
 a waiter that locked the replaced inode sees the name moved and opens again, so the lock follows
 the name. A kill or power loss leaves the old file or the new one, whole.
 
+## The bound
+
+Before `S` is touched, `detent set` builds its transaction at the widest generation and sequence and
+refuses it when it is over the authority's default `request_bytes` (262144, `kRequestBytes`; ctest
+`test_set_bound` pins it to `Limits` in `src/detent_authority/state.hh`): exit 1 naming
+`request_bytes`, nothing saved or sent. The authority refuses a larger body at its headers, without
+reading it, and may close before its 413 arrives; the producer would then see a write error.
+
+## Answers
+
+Every answer is one row of `producer.cc`'s table, and each row is terminal or retriable.
+
+| Answer | Outcome | The request | Exit |
+|---|---|---|---|
+| `applied`, `no_change` | consumed | cleared, `sequence` the request's | 0 |
+| `conflict`, `capacity`, `exhausted` | consumed | cleared, `sequence` the request's | 1 |
+| `unknown_session`, `session_fenced`, `out_of_order`, `result_unavailable`, `identity_conflict` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
+| no status: 400, 413 (named `request_bytes`), every other 4xx but 401, 403 and 409 | refused | cleared, `sequence` unchanged | 1 |
+| no status: 409, 429, 5xx; a connect, handshake, write or read failure; the attempt's deadline | retry | the same bytes again until the deadline, then kept | 75 |
+| no status: 401, 403; TLS trust; a reply that is no HTTP response or over the reply bound; any other status or code | kept | kept, sent first by the next `detent set` | 1 |
+
+A consuming status makes the request's sequence the authority's high-water mark (`state.cc`). A
+diverged one leaves the mark alone: `unknown_session`, `session_fenced` and `out_of_order` where it
+was, below the request's; `result_unavailable` and `identity_conflict` at or past it, so the state
+file then lags the mark and the next set meets the same status. The way out of every diverged status
+is the remedy it names, a new producer name. A refused request is refused before any proposal, as
+it would be on every resend, so keeping it would wedge every later `detent set`. A kept one waits on
+the credential, its CA or the endpoint, which the operator changes; the same bytes then get an
+answer. 401 and 403 refuse the credential, not the bytes: an earlier attempt of a resent request may
+have applied, and clearing it would give its sequence to another body (`identity_conflict`).
+
 ## Lifecycle
 
 Each row is what the state file holds when an event arrives; each cell what is saved, and the exit.
-A consuming status (`applied`, `no_change`, `conflict`, `capacity`, `exhausted`) is one with which the
-authority takes the sequence as its high-water mark (`state.cc`); a diverged one (`unknown_session`,
-`session_fenced`, `out_of_order`, `result_unavailable`, `identity_conflict`) leaves that mark where it
-was, so the state file's `sequence` stays too.
 
-| State \ event | start | consuming status | diverged status | 400 or 413 (refused before proposal) | unknown (5xx, 429, transport) at the deadline | TLS trust or other 4xx |
+| State \ event | start | consumed | diverged | refused | retry, at the deadline | kept |
 |---|---|---|---|---|---|---|
 | no session | save `open`, send it | `generation` from the answer, `sequence` 0, `open` cleared (`capacity`, `exhausted`: no session; exit 1) | `open` cleared; exit 1 naming the remedy | `open` cleared; exit 1 | `open` kept; exit 75 | `open` kept; exit 1 |
 | `open` in flight | send the saved `open` again | as above | as above | as above | as above | as above |
-| session, idle | save `request` (`sequence + 1`), send it | `sequence` = the request's, `request` cleared; exit 0 (`applied`, `no_change`) or 1 | `request` cleared, `sequence` unchanged; exit 1 naming the remedy | `request` cleared, `sequence` unchanged; exit 1 (413 names `request_bytes`) | `request` kept; exit 75 | `request` kept; exit 1 |
+| session, idle | save `request` (`sequence + 1`), send it | `sequence` = the request's, `request` cleared; exit 0 (`applied`, `no_change`) or 1 | `request` cleared, `sequence` unchanged; exit 1 naming the remedy | `request` cleared, `sequence` unchanged; exit 1 | `request` kept; exit 75 | `request` kept; exit 1 |
 | `request` in flight | send it first, report its outcome on stderr, then the new one | as above, then idle | as above, then idle | as above, then idle | kept; exit 75 | kept; exit 1 |
-
-The remedy a diverged status names (the state was lost, or another state publishes with the
-credential) is a new producer name in the authority's secrets file. 400 and 413 refuse the body
-before it is parsed into a proposal, as they would on every resend, so keeping the request would
-wedge every later `detent set`.
 
 ## Checks
 
 `tests/detent_agent/test_set.py` (ctest `test_set`, with detent-agent's test-only twin that stops or
 holds at a phase): set then get, a kill at `persisted` and `answered` resent once, exit 75 and the
 resend, a removed `S/producer`, the three credential sources and their order, flags before, between
-and after the words and the refusal's printed command run as printed, the planted-`S` check, a 413
-cleared and each diverged status leaving `sequence`, and the agent found beside detent's own
-executable (a copy alone, a link beside a decoy, a `PATH` decoy). The mutants
-`test_set_mutant_retry_dropped.patch`, `test_set_mutant_state_by_path.patch`,
-`test_set_mutant_name_first.patch`, `test_set_mutant_413_kept.patch` and
-`test_set_mutant_any_status_consumes.patch` each fail it. `tests/detent_agent/test_set_linkage.sh`
-(ctest `test_set_linkage`) checks that detent names no libssl, libcrypto or OpenSSL entry point;
+and after the words and the refusal's printed command run as printed, the planted-`S` check, the
+founded authority's diverged statuses leaving `sequence`, every row of the Answers table from a
+stand-in endpoint (a reply that is no HTTP, a 413 at the head followed by a reset, and a reset with no
+answer through `detent`, exit 75, then applied by the authority), the bound (a 262 KB name and
+definition, and on macOS a 600 KB definition), and the agent found beside detent's own executable (a
+copy alone, a link beside a decoy, a `PATH` decoy). Each `tests/detent_agent/test_set_mutant_*.patch`
+but `reader_tls` and `bound_raised` fails it: `retry_dropped`, `state_by_path`, `name_first`,
+`413_kept`, `any_status_consumes`, `bound_dropped`, `refusal_kept`, `conflict_cleared`,
+`credential_cleared`, `unlisted_consumed`, `transport_cleared` and `framing_retried`.
+`bound_raised` fails `test_set_bound`. `tests/detent_agent/test_set_linkage.sh` (ctest
+`test_set_linkage`) checks that detent names no libssl, libcrypto or OpenSSL entry point;
 `test_set_mutant_reader_tls.patch` fails it. `tests/detent_agent/test_set_container.sh` (rpm.yml's
 `producer` job): root, `--system` as a login user and its printed `sudo -u detent` command run as
 printed, a second user's `S`.

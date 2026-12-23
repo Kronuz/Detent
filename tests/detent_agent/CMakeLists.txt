@@ -44,6 +44,12 @@ if(TARGET http::client_tls AND TARGET detent-authority)
   endif()
 endif()
 
+# detent set refuses a request over the authority's default request_bytes: the two bounds are one.
+add_executable(test_set_bound test_set_bound.cc)
+target_link_libraries(test_set_bound PRIVATE detent_cli detent::authority)
+add_test(NAME test_set_bound COMMAND test_set_bound)
+set_tests_properties(test_set_bound PROPERTIES TIMEOUT 30)
+
 # D252: detent links no TLS; detent set's HTTPS client is detent-agent's. The target builds detent.
 add_custom_target(test_set_linkage)
 add_dependencies(test_set_linkage detent-reader)

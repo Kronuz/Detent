@@ -1,0 +1,21 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..8544bb07 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -313,7 +313,7 @@ Outcome without_status(int code) {
+ Outcome transport(http::client::Failure failure) {
+ 	using http::client::Failure;
+ 	return failure == Failure::trust || failure == Failure::framing || failure == Failure::limit ? Outcome::kept
+-																								  : Outcome::retry;
++																								  : Outcome::refused;
+ }
+ 
+ class Publisher {
+@@ -379,6 +379,7 @@ class Publisher {
+ 			answer.detail = error.what();
+ 			return answer;
+ 		} catch (const asio::system_error& error) { // connect, handshake, write: retry
++		answer.outcome = Outcome::refused;
+ 			answer.detail = error.what();
+ 			return answer;
+ 		}

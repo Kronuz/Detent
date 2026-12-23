@@ -1,11 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..4f81c4f6 100644
 --- a/src/detent_agent/producer.cc
 +++ b/src/detent_agent/producer.cc
-@@ -355,7 +355,7 @@
- 		} else if (response.status >= 500 || response.status == 429) {
- 			answer.kind = Answer::Kind::unknown;
- 		} else {
--			answer.kind = response.status == 400 || response.status == 413 ? Answer::Kind::invalid : Answer::Kind::kept;
-+			answer.kind = response.status == 400 ? Answer::Kind::invalid : Answer::Kind::kept;
- 		}
- 		return answer;
- 	}
+@@ -305,7 +305,7 @@ Outcome with_status(std::string_view status) {
+ Outcome without_status(int code) {
+ 	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
+ 	if (code == 401 || code == 403) return Outcome::kept;
+-	return code >= 400 && code < 500 ? Outcome::refused : Outcome::kept;
++	return code >= 400 && code < 500 && code != 413 ? Outcome::refused : Outcome::kept;
+ }
+ 
+ // A transport failure: trust, framing and limit repeat until the CA or the endpoint changes; any

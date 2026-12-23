@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.hh b/src/detent_agent/producer.hh
+index 43f7c4fd..bfc9192a 100644
+--- a/src/detent_agent/producer.hh
++++ b/src/detent_agent/producer.hh
+@@ -24,7 +24,7 @@ inline constexpr int kTempFail = 75; // EX_TEMPFAIL: the outcome stays unknown,
+ inline constexpr char kStateName[] = "producer"; // S/producer, the producer's state directory
+ // The authority's default request_bytes (Limits in src/detent_authority/state.hh; test_set_bound pins
+ // them equal): detent set refuses a larger request before saving or sending it.
+-inline constexpr std::size_t kRequestBytes = 256 * 1024;
++inline constexpr std::size_t kRequestBytes = 512 * 1024;
+ 
+ // producer.json (First run): managed.json's connection fields and defaults, plus group and epoch.
+ struct Credential {

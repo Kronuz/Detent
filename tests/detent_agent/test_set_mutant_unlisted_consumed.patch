@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..86853f02 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -296,7 +296,7 @@ constexpr std::pair<std::string_view, Outcome> kStatuses[] = {
+ Outcome with_status(std::string_view status) {
+ 	for (const auto& [name, outcome] : kStatuses)
+ 		if (name == status) return outcome;
+-	return Outcome::kept;
++	return Outcome::consumed;
+ }
+ 
+ // An answer without a status: 409 (busy), 429 and 5xx retry; 401 and 403 refuse the credential, not
