@@ -53504,7 +53504,6 @@
       "consumes": [],
       "files": [
         "packaging/**",
-        "site/src/content/docs/reference/configuration.md",
         "tests/docs/run_e2e.py",
         ".github/workflows/bottles.yml"
       ],
@@ -53525,7 +53524,7 @@
       "until": [
         "cli-set"
       ],
-      "updated": "2026-12-23T01:32:33",
+      "updated": "2026-12-23T03:31:16",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
