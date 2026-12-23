@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-021106-1a2ea7 261223-021109-092a82 261223-021111-c320aa 261223-021113-2987c5 261223-021123-b47891 261223-021125-15e770 261223-021127-bd16a6 261223-021130-a382a5
+State: ready for review
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,23 +9,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 code done (cli-set:5dcee0be, cli-set:673194e8): `detent set` (producer.{hh,cc}, main.cc),
-  twin `test_set` + test_set.py (23 PASS locally), container check + rpm.yml `producer` job (D251),
-  A4 freeze (dumper set/producer roles, inputs.txt rows, config-effective, operator
-  detent-set.txt, config_strict producer.json, freeze doc rows), A2 harness
-  test_set_get_wall.sh. Local: test_release_* 15/15 pass.
+- Round 1 code done (cli-set:5dcee0be, cli-set:673194e8, cli-set:079dd28b): `detent set`
+  (producer.{hh,cc}, main.cc), twin `test_set` + test_set.py, container check + rpm.yml `producer`
+  job (D251), A4 freeze rows and goldens, A2 harness test_set_get_wall.sh; `producer_path` in
+  detent-agent.json (config.cc) with its inputs row, corpus key and goldens, and test_set checks of
+  the key and its order; docs/mechanisms/producer-state.md (sources, state file, lifecycle table).
+- Probe 261223-021815-6d2b9b at cli-set:079dd28b: test_release_* 15/15 and test_set pass.
 
 ## Next
 
-1. Submit A1 (suite job, two fails-without mutants), A2 (build then exclusive timing), A3
-   (verify), A4 (release goldens, census at main then vs main); push.
-2. producer_path once src/detent_agent/config.cc is in the set (msg-1488); doc
-   docs/mechanisms/producer-state.md likewise.
+1. Submit the evidence set at the round head; State "waiting on jobs"; push for CI (rpm.yml).
 
 ## Blocked on
 
-msg-1488 to the lead: add `src/detent_agent/config.cc` (one schema row `producer_path`, Path) and
-`docs/mechanisms/producer-state.md` (new) to the file set. Everything else proceeds.
+Nothing.
+
+## Messages
+
+- msg-1488 (file set: config.cc, producer-state.md): answered by the lead; both done in
+  cli-set:079dd28b.
 
 ## Evidence
 
