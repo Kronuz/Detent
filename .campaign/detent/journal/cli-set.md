@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working: fix round 7 (D262, F7)
+State: ready for review at d1594829 (fix round 7: D262, F7)
 
 Lead, round 7 (reviews at 7f12ad14, design F1 = correctness F6, correctness F7): D262, a session's
 generation unique across every producer; F7, the image tag DTAIMG04 and a DTAIMG03 refusal test;
@@ -21,12 +21,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Commit the code, regenerate any mutant patch that no longer applies, add the round's mutants.
-2. Probe jobs at the code commit; then State "ready for review", the evidence, State "waiting on jobs".
+1. Read each evidence job whole when it ends (fails-without "failed" = survived; grep every FAIL);
+   fill the Evidence table.
+2. Then the lead's design and correctness re-reviews of D262 and F7 (correctness asks for its
+   rename_aba, rename_aba_read, pl_open, pl_inflight_remedy and f5_shapes at the fixed head).
 
 ## Blocked on
 
 - Nothing blocks.
+- For the lead (design review at 7f12ad14): N1, N2 folded (producer-state.md, one line each); N5
+  folded (test_daemon.sh's foreign-epoch /result carries a digest and checks the detail); N4 is a
+  job this round; N3 (an in-flight diverged answer, then open and publish in one run) is a test row,
+  not folded; N6 is moot under D262 (the other copy meets session_fenced, the rename separates).
+- Pre-existing, not this round's: test_state.cc's `concurrent_cas` and
+  `registry_and_generation_limits` are defined and never called (on main too, a hunt candidate);
+  `test_multi_voter_idle_mutant_{no_wake,retained_poll}.patch` and
+  `mutants/n6-rename-before-fsync.patch` do not apply on main, and `mutants/d3-reads-foreign-state.patch`
+  stopped applying on this branch before round 7 (src/detent_agent/main.cc).
 
 ## Messages
 
@@ -34,7 +45,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Round 6: cli-set:7f12ad14's journal. Round 7: pending.
+Round 6: cli-set:7f12ad14's journal. Round 7, code at cli-set:d1594829. All ids 261223-:
+
+- Probe 154057-18bd76 (no --for): test_authority_state, test_authority_cluster,
+  test_authority_service passed; test_set passed, 217 PASS 0 FAIL (slot LastTest.log), renamed,
+  lost_reopens and copy_joins included; test_authority_daemon had no build target (the suite runs it).
+- Evidence: pending, submitted at the ready State.
 
 ## Class sweeps
 
