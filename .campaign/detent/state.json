@@ -20586,7 +20586,18 @@
         "tests/docs/check_docs.py",
         "tests/docs/rule_exceptions.txt",
         "site/src/content/docs/reference/configuration.md",
-        "cmake/dependencies.json"
+        "cmake/dependencies.json",
+        "src/detent_authority/state.cc",
+        "src/detent_authority/state.hh",
+        "src/detent_authority/state_codec.cc",
+        "src/detent_authority/service.cc",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/founding.cc",
+        "tests/detent_authority/test_state*",
+        "tests/detent_authority/test_service.cc",
+        "tests/detent_authority/CMakeLists.txt",
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "site/src/content/docs/reference/http-api/authority.md"
       ],
       "landed": [],
       "lenses": [
@@ -20602,7 +20613,7 @@
       "risk": "high",
       "status": "review",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T12:10:44",
+      "updated": "2026-12-23T12:12:14",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
