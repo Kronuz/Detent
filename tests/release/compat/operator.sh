@@ -183,7 +183,8 @@ fi
 
 # detent set (D5): a founded authority of one in a fresh HOME, on its own port, and each case's exit,
 # stdout and stderr against GOLDEN/detent-set.txt (the run's root as <root>, its state directory as
-# <S> or <state>, identities as <id>, an unknown outcome's transport error as DETAIL).
+# <S> or <state>, identities as <id>, an unknown outcome's transport error as DETAIL, and the
+# oversized case's two 131040-byte runs, each under Linux's 128 KiB argv word, as <pad>).
 sethome=$root/set-home
 mkdir -m 0700 "$sethome"
 case $(uname -s) in
@@ -201,6 +202,7 @@ refused by the authority|svc:set {\"default\":\"x\"}
 not a definition|svc:set 3
 no namespace|knob {\"default\":1}
 no definition|svc:set
+over request_bytes|--oversized
 unknown argument|svc:set {\"default\":1} --hash x
 no credential|svc:set {\"default\":1} --home-empty
 lost state|svc:set {\"default\":4} --lost
@@ -210,6 +212,7 @@ while IFS='|' read -r label args; do
 	home=$sethome
 	case $args in
 	*--home-empty) args=${args% --home-empty} home=$empty ;;
+	--oversized) printf -v pad '%*s' 131040 '' && pad=${pad// /v} && args="svc:$pad {\"default\":\"$pad\"}" ;;
 	*--lost) args=${args% --lost} && rm -rf "$set_state/producer" ;;
 	*--stopped) args=${args% --stopped} && stop_status env -i PATH="$PATH" HOME="$sethome" "$bin/detent-authority" \
 		--port "$relay_port" --runtime-dir "$root/set-run" --status ;;
@@ -218,7 +221,7 @@ while IFS='|' read -r label args; do
 	out=$(env -i PATH="$PATH" HOME="$home" "$DETENT" set "$@" 2>"$root/stderr") && status=0 || status=$?
 	printf '%s | exit %s | stdout %s | stderr %s\n' "$label" "$status" "$out" \
 		"$(sed -e "s|$set_state|<S>|g" -e "s|$root|<root>|g" -e 's#Library/Application Support/Detent/state#<state>#' \
-			-e 's#\.local/state/detent#<state>#' -e 's/[0-9a-f]\{32\}/<id>/g' -e 's/ (.*); it is kept/ (DETAIL); it is kept/' \
+			-e 's#\.local/state/detent#<state>#' -e 's/[0-9a-f]\{32\}/<id>/g' -e 's/ (.*); it is kept/ (DETAIL); it is kept/' -e 's/vvvvvvvvvvvvvvvv*/<pad>/g' \
 			"$root/stderr" | tr '\n' ' ' |
 			sed 's/ *$//')" >>"$root/detent-set.txt"
 done <<<"$set_cases"
