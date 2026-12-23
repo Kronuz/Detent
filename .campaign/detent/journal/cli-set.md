@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review
+State: waiting on jobs 261223-045835-8c87b9 261223-045839-10345e 261223-045843-cc651f 261223-045847-882e3e 261223-045850-9b3e74 261223-045854-6de61c 261223-045858-249609 261223-045902-a52a1a 261223-045906-3d39ad 261223-045918-418eeb 261223-045923-4e75e4 261223-045927-d26a4a 261223-045930-55be3e
 
 Lead, at 4191a094: round 2's jobs passed; CI red (Linux golden, RPM argument order, Docs), A2 +87.5%
 (get loads OpenSSL). Fix round 1 folds in review F1-F4 (.campaign/detent/reviews/cli-set-correctness.md)
@@ -32,12 +32,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Probe 261223-034849-e8b2f0 at cli-set:2456e0a1: check_docs 0, 17 of 18 pass (test_release_* 14,
-   test_set_linkage, test_agent_cli); test_set failed only its outcomes case: the founded authority
-   refuses a lower request_bytes at restart ("only keys, state_bytes and image_bytes rise"). Now a
-   stand-in HTTPS endpoint (the founded node certificate) gives 413, capacity and result_unavailable.
-2. Probe 261223-041354-d14334 at cli-set:64145bd4: test_set passes. Round code done; submit the
-   evidence set at the head.
+1. Read each job whole when it ends (fails-without "failed" = survived); paste `campaign brief`'s
+   Evidence table; CI at the pushed head, rpm.yml's `producer` job included (the container runs the
+   printed `sudo -u detent` line). Probes: 261223-034849-e8b2f0, 261223-041354-d14334.
 
 ## Blocked on
 
@@ -50,16 +47,18 @@ Nothing.
 
 ## Evidence
 
-All at cli-set:4191a094 (code at cli-set:079dd28b); main baseline at Detent:1d2a820a (no code change
-since the merge base Detent:1abaca5a).
+Fix round 1, all at cli-set:fc1a861c (code at cli-set:64145bd4); main baseline at main's head (no
+code change since the merge base Detent:1abaca5a).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | test_set 261223-022758-13a658; fails-without 261223-022800-1b6c09 (mutant set-retry-dropped) and 261223-022802-82cec9 (mutant set-state-by-path); container checks: rpm.yml `producer` job in CI (pending) |
-| A2 | 261223-022819-e058d1 (exclusive, detent get wall main, head, main again; pending) |
-| A3 | suite 261223-022821-104b77 (pending) |
-| A4 | release goldens 261223-022817-81acfe; door census vs main 261223-022815-c8ad6e after baseline 261223-022804-a22257 at Detent:1d2a820a (pending) |
+| A1 | test_set 261223-045835-8c87b9; fails-without: 261223-045839-10345e (retry_dropped), 261223-045843-cc651f (state_by_path), 261223-045847-882e3e (name_first, F1), 261223-045850-9b3e74 (413_kept, F4), 261223-045854-6de61c (any_status_consumes, N2); container: rpm.yml `producer` job in CI |
+| A2 | 261223-045927-d26a4a (exclusive: get wall main, head, main again); test_set_linkage 261223-045858-249609, fails-without 261223-045902-a52a1a (reader_tls, F2) |
+| A3 | suite 261223-045930-55be3e |
+| A4 | release goldens 261223-045923-4e75e4; door census 261223-045918-418eeb after baseline 261223-045906-3d39ad at main |
 | A5 | CI at the pushed head (pending) |
+
+Round 2's evidence (at cli-set:4191a094) stands in `campaign job list --quest cli-set`.
 
 ## Class sweeps (fix round 1)
 
