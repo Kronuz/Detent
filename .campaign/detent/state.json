@@ -17591,6 +17591,21 @@
         "todo": "55588b69"
       },
       "text": "to do, critical path first:\ntodo: review cli-set (its journal says waiting on jobs 261223-022758-13a658 261223-022800-1b6c09 261223-022802-82cec9 261223-022804-a22257 261223-022815-c8ad6e 261223-022817-81acfe 261223-022819-e058d1 261223-022821-104b77; then launch its correctness review; required probes, the last round's Not run: correctness: - `sudo -u detent detent set --system` against a running system authority (packaging-first-run's e2e, D251). - A power-loss model of the save (only SIGKILL: the storm probe). The fsync order is checked by reading. - Linux timing of `detent get` (N4). - I am a subagent, not a session of my own, so the session-title rule does not apply.; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T07:34:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T07:34:30",
+      "by": "campaign",
+      "closed": "converged by D253 (ruling recorded; design review running); http-early-reply-drain started",
+      "id": "msg-1491",
+      "settles": {
+        "todo": "9df540cf"
+      },
+      "text": "to do, critical path first:\ntodo: converge cli-set (a blocking correctness finding of class 'terminal-outcome classification' again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge cli-set --ruling TEXT`\ntodo: start http-early-reply-drain (launchable; new): `campaign start http-early-reply-drain`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
