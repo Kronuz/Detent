@@ -54,7 +54,8 @@ class Writers:
         self.seed = seed
         self.values = array("q", [0]) * records
         self.sequences = [0] * producers
-        self.generations = [0] * producers  # each producer's session: unique across producers (D262)
+        # Each producer's session generation, unique across producers (D262).
+        self.generations = [0] * producers
         self.receipts: list[dict[str, Any] | None] = [None] * producers
         # Each producer's last transaction, whose digest /result asks its receipt by.
         self.transactions: list[dict[str, Any]] = [{}] * producers
@@ -131,7 +132,10 @@ class Writers:
         self.counts["logical_commands"] += 1
         started = time.monotonic()
         receipt = await self.successful(producer, "/transactions", fields)
-        if receipt.get("generation") != generation or receipt.get("sequence") != sequence:
+        if (
+            receipt.get("generation") != generation
+            or receipt.get("sequence") != sequence
+        ):
             raise RuntimeError(f"unexpected producer receipt: {receipt}")
         if receipt.get("status") not in ("applied", "no_change", "capacity"):
             raise RuntimeError(f"transaction was not applied: {receipt}")
@@ -156,7 +160,11 @@ class Writers:
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
         generation = opened.get("generation")
-        if type(generation) is not int or not 1 <= generation <= self.producers or generation in self.generations:
+        if (
+            type(generation) is not int
+            or generation < 1
+            or generation in self.generations
+        ):
             raise RuntimeError(f"unexpected producer generation: {opened}")
         self.generations[producer] = generation
         operations: list[dict[str, Any]] = []

@@ -29,7 +29,8 @@ State::State(Context c, Limits l) : context_(c), limits_(l) {
 			"authority resource ceiling");
 	auto metadata =
 		std::uint64_t{1024} + static_cast<std::uint64_t>(l.namespaces) * 248 +
-		static_cast<std::uint64_t>(l.producers) * (136 + producer_bytes + static_cast<std::uint64_t>(l.results) * receipt_bytes);
+		static_cast<std::uint64_t>(l.producers) *
+			(136 + producer_bytes + static_cast<std::uint64_t>(l.results) * receipt_bytes);
 	require(metadata <= l.image_bytes && l.state_bytes <= l.image_bytes - metadata,
 			"application image cannot hold configured state and receipts");
 	definitions_ = std::make_shared<detail::DeferredValues<KnobDef>>();

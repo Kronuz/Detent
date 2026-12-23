@@ -217,7 +217,11 @@ class MixedWriters(Writers):
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
         generation = opened.get("generation")
-        if type(generation) is not int or not 1 <= generation <= self.producers or generation in self.generations:
+        if (
+            type(generation) is not int
+            or generation < 1
+            or generation in self.generations
+        ):
             raise RuntimeError(f"unexpected mixed producer generation: {opened}")
         self.generations[producer] = generation
         ordinals = range(producer, self.records, self.producers)

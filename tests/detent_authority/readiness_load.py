@@ -63,7 +63,9 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
                     return index, code, reply, time.monotonic() - started
                 generation = reply["generation"]  # unique across producers (D262)
                 assert type(generation) is int and generation >= 1, reply
-                code, reply = request("/transactions", transaction(index, generation), token)
+                code, reply = request(
+                    "/transactions", transaction(index, generation), token
+                )
                 return index, code, reply, time.monotonic() - started
             except OSError as error:
                 return (

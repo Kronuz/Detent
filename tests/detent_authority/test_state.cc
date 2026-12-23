@@ -1164,7 +1164,8 @@ void unique_generations() {
 	close.nonce = {};
 	assert(both(close).status == Status::Applied);
 	auto reopened = both(open(1, 'b'));
-	assert(reopened.status == Status::Applied && reopened.generation == 3 && whole.producer("writer")->previous == 1);
+	assert(reopened.status == Status::Applied && reopened.generation == 3 &&
+		   whole.producer("writer")->previous == 1);
 	assert(both(transaction(1, {{"ns:b", KnobDef{2}, {}, {}}}, 1)).status == Status::FencedSession);
 	auto bytes = whole.checkpoint();
 	assert(bytes.starts_with("DTAIMG04"));
@@ -1186,7 +1187,8 @@ void unique_generations() {
 	auto spent = State::restore(patched(std::numeric_limits<std::uint64_t>::max()), context());
 	auto spent_bounded = spent;
 	assert(spent.apply(index + 1, third).status == Status::Exhausted && !spent.producer("third"));
-	assert(applied(spent_bounded, index + 1, third).status == Status::Exhausted && !spent_bounded.producer("third"));
+	assert(applied(spent_bounded, index + 1, third).status == Status::Exhausted &&
+		   !spent_bounded.producer("third"));
 	auto earlier = bytes;
 	earlier.replace(0, 8, "DTAIMG03");
 	assert(refusal([&] { State::restore(earlier, context()); }) == "foreign application image");

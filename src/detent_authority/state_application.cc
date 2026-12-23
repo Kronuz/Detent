@@ -410,8 +410,8 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 					if (d.producer->receipts.size() > d.validated.limits_.results)
 						d.producer->receipts.pop_front();
 				}
-				detail::DeferredValues<Producer>::set_encoded_size(*d.producer,
-																   producer_bytes + d.producer->receipts.size() * receipt_bytes);
+				detail::DeferredValues<Producer>::set_encoded_size(
+					*d.producer, producer_bytes + d.producer->receipts.size() * receipt_bytes);
 				d.phase = Phase::StoreProducer;
 				break;
 			case Phase::StoreProducer:
