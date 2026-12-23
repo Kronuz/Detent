@@ -37037,6 +37037,40 @@
       "updated": "2026-11-19T18:32:24",
       "worktree": ""
     },
+    "http-early-reply-drain": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "http_asio/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "ARCHITECTURE.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "http:server"
+      ],
+      "repo": "../http",
+      "risk": "high",
+      "status": "planned",
+      "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
+      "updated": "2026-12-23T07:34:22"
+    },
     "http-idle-cost": {
       "accepted": {
         "correctness": {
