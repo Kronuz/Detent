@@ -1127,6 +1127,68 @@ void restart_raise() {
 	assert(refusal([&] { decode_administrative(encode(layout, raised), old); })
 			   .starts_with("authority application_limits.keys 2 is below the recorded 4"));
 }
+// D262: an open issues the generation after every one issued to any producer, on both application
+// paths, so no state file of one producer addresses another's session; the counter and each session's
+// fenced generation survive an image, and an image of the earlier format (DTAIMG03) is refused.
+void unique_generations() {
+	State whole(context()), bounded(context());
+	std::uint64_t index = 0;
+	auto both = [&](const Command &command) {
+		++index;
+		auto result = whole.apply(index, command);
+		assert(applied(bounded, index, command) == result && bounded.checkpoint() == whole.checkpoint());
+		return result;
+	};
+	auto named = [](const char *producer, std::uint64_t expected, char nonce) {
+		auto c = open(expected, nonce);
+		c.producer = producer;
+		return c;
+	};
+	auto first = both(open());
+	assert(first.status == Status::Applied && first.generation == 1 && whole.last_generation() == 1);
+	auto renamed = both(named("renamed", 0, 'r'));
+	assert(renamed.status == Status::Applied && renamed.generation == 2 && whole.last_generation() == 2);
+	auto replay = both(named("renamed", 0, 'r'));
+	assert(replay.status == Status::Applied && replay.generation == 2 && whole.last_generation() == 2);
+	auto other_fence = both(named("renamed", 1, 'r')); // the nonce, but not the generation it fenced
+	assert(other_fence.status == Status::FencedSession && whole.producer("renamed")->generation == 2);
+	auto old_body = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}}, 1); // the writer's session's body
+	old_body.producer = "renamed";
+	assert(both(old_body).status == Status::FencedSession && whole.revision() == 0 && !whole.find("ns:a"));
+	auto own = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}}, 2);
+	own.producer = "renamed";
+	assert(both(own).status == Status::Applied && whole.revision() == 1);
+	Command close = open();
+	close.kind = Kind::Close;
+	close.generation = 1;
+	close.nonce = {};
+	assert(both(close).status == Status::Applied);
+	auto reopened = both(open(1, 'b'));
+	assert(reopened.status == Status::Applied && reopened.generation == 3 && whole.producer("writer")->previous == 1);
+	assert(both(transaction(1, {{"ns:b", KnobDef{2}, {}, {}}}, 1)).status == Status::FencedSession);
+	auto bytes = whole.checkpoint();
+	assert(bytes.starts_with("DTAIMG04"));
+	auto restored = State::restore(bytes, context());
+	assert(restored.last_generation() == 3 && restored.checkpoint() == bytes);
+	auto reopen_again = open(1, 'b');
+	assert(restored.apply(index + 1, reopen_again).generation == 3); // the replay, by the image's `previous`
+	auto third = named("third", 0, 't');
+	assert(restored.apply(index + 2, third).generation == 4);
+	// The counter is the eight bytes before the producer count and the first producer's name.
+	auto counter = bytes.find("renamed") - 24;
+	auto patched = [&](std::uint64_t value) {
+		auto image = bytes;
+		for (unsigned i = 0; i < 8; ++i)
+			image[counter + i] = static_cast<char>(value >> (i * 8));
+		return image;
+	};
+	assert(refusal([&] { State::restore(patched(2), context()); }) == "invalid producer generation");
+	auto spent = State::restore(patched(std::numeric_limits<std::uint64_t>::max()), context());
+	assert(spent.apply(index + 1, third).status == Status::Exhausted && !spent.producer("third"));
+	auto earlier = bytes;
+	earlier.replace(0, 8, "DTAIMG03");
+	assert(refusal([&] { State::restore(earlier, context()); }) == "foreign application image");
+}
 } // namespace
 int main() {
 	restart_raise();
@@ -1141,5 +1203,6 @@ int main() {
 	streaming_images();
 	semantics();
 	request_identities();
+	unique_generations();
 	std::cout << "authority state histories passed\n";
 }

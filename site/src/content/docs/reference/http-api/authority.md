@@ -49,7 +49,10 @@ Authorization: Bearer TOKEN
 | `expected_generation` | The producer's previous session generation (`0` the first time) |
 | `nonce` | Nonzero, 32 hex digits; binds retries of this open |
 
-A successful open fences every older generation of this producer.
+A successful open fences every older generation of this producer. Its
+`generation` is the one after every generation the authority has issued to any
+producer, so a body made for one session is never valid in another's, under any
+producer name.
 
 ## `POST /close`
 

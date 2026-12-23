@@ -25,10 +25,10 @@ def credentials() -> list[dict[str, Any]]:
     ]
 
 
-def transaction(index: int) -> dict[str, Any]:
-    """Producer INDEX's one transaction, sequence 1."""
+def transaction(index: int, generation: int) -> dict[str, Any]:
+    """Producer INDEX's one transaction, sequence 1 of its session GENERATION."""
     return {
-        "generation": 1,
+        "generation": generation,
         "sequence": 1,
         "namespace": f"load{index}",
         "operations": [
@@ -61,8 +61,9 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
                 )
                 if code != 200:
                     return index, code, reply, time.monotonic() - started
-                assert reply["generation"] == 1, reply
-                code, reply = request("/transactions", transaction(index), token)
+                generation = reply["generation"]  # unique across producers (D262)
+                assert type(generation) is int and generation >= 1, reply
+                code, reply = request("/transactions", transaction(index, generation), token)
                 return index, code, reply, time.monotonic() - started
             except OSError as error:
                 return (
@@ -79,7 +80,7 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
             ):
                 durations.append(elapsed)
                 if code == 200:
-                    assert reply["generation"] == 1 and reply["sequence"] == 1, reply
+                    assert reply["generation"] >= 1 and reply["sequence"] == 1, reply
                     if index in retained:
                         assert reply == retained[index], (
                             "retry changed an acknowledged receipt"
@@ -124,7 +125,11 @@ def verify_receipts(
     for index, expected in retained.items():
         code, actual = request(
             "/result",
-            {"generation": 1, "sequence": 1, "digest": digest(transaction(index))},
+            {
+                "generation": expected["generation"],
+                "sequence": 1,
+                "digest": digest(transaction(index, expected["generation"])),
+            },
             writer_credentials[index]["token"],
         )
         assert code == 200 and actual == expected, (index, code, actual, expected)

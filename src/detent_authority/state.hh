@@ -209,8 +209,10 @@ struct Receipt {
 	Digest digest;
 	Result result;
 };
+// A producer's session. Its generation is unique across producers (D262); `previous` is the generation
+// its open fenced (0 for the producer's first), which a replay of that open names.
 struct Producer {
-	std::uint64_t generation = 0, high_water = 0;
+	std::uint64_t generation = 0, previous = 0, high_water = 0;
 	bool active = false;
 	Identity nonce{};
 	std::deque<Receipt> receipts;
@@ -228,6 +230,8 @@ class State {
 	Revision revision() const noexcept { return revision_; }
 	std::uint64_t applied_index() const noexcept { return applied_; }
 	std::uint64_t applied_term() const noexcept { return applied_term_; }
+	// The last session generation issued to any producer; an open issues the next (D262).
+	std::uint64_t last_generation() const noexcept { return last_generation_; }
 	std::size_t size() const noexcept { return records_.size(); }
 	std::size_t logical_bytes() const noexcept { return bytes_; }
 	const Record *find(std::string_view key) const { return records_.find(key); }
@@ -313,6 +317,7 @@ class State {
 	Limits limits_;
 	Revision revision_ = 0;
 	std::uint64_t applied_ = 0, applied_term_ = 0;
+	std::uint64_t last_generation_ = 0;
 	std::size_t bytes_ = 0;
 	Identity seed_{}; // Nonzero once the enabling entry applied.
 	std::uint64_t directory_head_ = 0;

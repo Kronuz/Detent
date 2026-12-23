@@ -89,7 +89,10 @@ A request is its bytes at (producer, generation, sequence): the same bytes issue
 sequence are one request with one receipt, and a resend in other bytes is `identity_conflict`. So a
 state restored behind the mark that issues the bytes its next sequence already carried gets that
 receipt (exit 0), and its divergence shows at its first set in other bytes. Exactly once rests on the
-sequence: one at or below the mark never applies again. The body of
+sequence: one at or below the mark never applies again. And it holds across producer names, because
+an open issues the generation after every one the authority has issued to any producer (D262): a
+body names (generation, sequence) and no producer, so a state file can address only a session it
+opened, never another name's. The body of
 `/result` is the credential's `cluster`, `group` and `epoch`, two integers and the digest, so
 nothing in the kept request can make it refuse: what keeps a request is the token, the endpoint or
 availability, which the operator changes, and the same bytes then get an answer.
@@ -99,14 +102,17 @@ commit index at the read's admission (consensus `core.h:1271`). The producer tak
 the assumption that the 4xx came from the process the earlier attempt reached, which decides it
 from the bytes, the credential and start-time configuration before the task is queued. A refusal
 from elsewhere (a voter with another secrets file, a middlebox) may be followed by the request
-applying; the next set then meets `identity_conflict`.
+applying; the next set in other bytes then meets `identity_conflict`.
 
 A consuming status makes the request's sequence the authority's high-water mark (`state.cc`). A
 diverged one leaves the mark alone and says the file holds no session the authority accepts, so the
 file forgets its session with the request: it is then the lost state file. The next set opens a
-session at expected generation 0, which the authority answers `session_fenced` while the producer's
-session lives (an open cannot take it), until the remedy every diverged status names, a new producer
-name, after which that open succeeds and the set publishes.
+session at expected generation 0, which the authority answers `session_fenced` while it knows the
+producer name, a closed session included (an open cannot take it), until the remedy every diverged
+status names, a new producer name, after which that open succeeds and the set publishes. The new
+name's session has a generation no state file held, so every other state of the credential (a copy,
+a backup, a removed file put back) meets `session_fenced` and forgets its session: the rename
+separates them, and a request one of them kept never applies again.
 
 `/open` has its own identity, the saved nonce, which the state machine replays: a 4xx without a
 status keeps `open`, and the same nonce is sent again.

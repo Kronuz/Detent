@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
 	auto other = open;
 	other.producer = "other";
 	other.nonce[0] = 'o';
-	assert(group.request(0, 33, other).results[0].generation == 1);
+	assert(group.request(0, 33, other).results[0].generation == 2); // after writer's 1 (D262)
 	group.until([&] {
 		return group.nodes[1]->state().producer("other") && group.nodes[2]->state().producer("other");
 	});
@@ -124,6 +124,7 @@ int main(int argc, char **argv) {
 
 	auto other_transaction = group.transaction(1, 123);
 	other_transaction.producer = "other";
+	other_transaction.generation = 2;
 	other_transaction.mutations[0].key = "ns:other";
 	bool other_submitted = false;
 	group.until([&] {

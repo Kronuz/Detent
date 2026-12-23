@@ -608,10 +608,10 @@ def answers() -> None:
         case.close()
 
 
-def post(case: Case, path: str, fields: dict[str, object], token: str | None = None,
-         seconds: float = 20) -> tuple[int, str]:
-    """One HTTPS POST to the founded authority as the producer credential: its HTTP status and the
-    body's `status` (or `error`). Waits out a restart (no connection, 503)."""
+def exchange(case: Case, path: str, fields: dict[str, object], token: str | None = None,
+             seconds: float = 20) -> tuple[int, str]:
+    """One HTTPS POST to the founded authority as the producer credential: its HTTP status and body.
+    Waits out a restart (no connection, 503)."""
     c = case.credential()
     body = json.dumps({"cluster": c["cluster"], "group": c["group"], "epoch": c["epoch"]} | fields).encode()
     host = str(c.get("hostname", "localhost"))
@@ -634,11 +634,31 @@ def post(case: Case, path: str, fields: dict[str, object], token: str | None = N
         if code not in (0, 503) or time.monotonic() >= deadline:
             break
         time.sleep(0.2)
+    return code, text
+
+
+def post(case: Case, path: str, fields: dict[str, object], token: str | None = None,
+         seconds: float = 20) -> tuple[int, str]:
+    """exchange's HTTP status and the body's `status` (or `error`)."""
+    code, text = exchange(case, path, fields, token, seconds)
     try:
         document = json.loads(text)
     except ValueError:
         return code, text
     return code, str(document.get("status") or document.get("error") or "")
+
+
+def strong_read(case: Case, name: str) -> str:
+    """NAME as the authority's strong POST /read answers it, "DEFAULT@REVISION" ("absent" when it has no
+    such key): `Case.restart` stops the agent too, so `detent get` reads an older generation (N13)."""
+    code, text = exchange(case, "/read", {"namespace": name.split(":")[0], "keys": [name]})
+    try:
+        reply = json.loads(text)
+        if name not in reply["knobs"]:
+            return "absent"
+        return f"{reply['knobs'][name]['default']}@{reply['key_revisions'][name]}"
+    except (ValueError, KeyError, TypeError):
+        return f"HTTP {code} {text[:160]}"
 
 
 def digest(body: str) -> str:
@@ -998,7 +1018,98 @@ def remedy() -> None:
         after = case.run("set", "svc:c", '{"default":3}')
         check("after a new producer name: a new session publishes (applied revision=3)",
               (after.returncode, after.stdout, after.stderr) == (0, "applied revision=3\n", "")
-              and case.saved() == {"generation": 1, "sequence": 1}, (after, case.saved()))
+              and case.saved() == {"generation": 2, "sequence": 1}, (after, case.saved()))
+    finally:
+        case.close()
+
+
+def reopened(case: Case, kept: dict[str, object], name: str) -> None:
+    """The second half of `renamed` and `lost_reopens`: after the remedy, B opens a session of the new
+    name and publishes svc:a 3; then A's kept request (sequence 2, applied under the old name at revision
+    2, its answer lost) is resent. It addresses no session it opened (D262): session_fenced, nothing
+    applied again, svc:a still 3 at revision 3, A's session forgotten."""
+    grant(case, producer="cli2")
+    b = case.run("set", "svc:a", '{"default":3}')
+    check(f"{name}: B opens the new name's session, the generation after every one issued (2), revision 3",
+          (b.returncode, b.stdout) == (0, "applied revision=3\n") and case.saved() == {"generation": 2, "sequence": 1}
+          and strong_read(case, "svc:a") == "3@3", (b, case.saved(), strong_read(case, "svc:a")))
+    case.save(kept)
+    resent = case.run("set", "svc:c", '{"default":4}')
+    now = strong_read(case, "svc:a")
+    check(f"{name}: A's kept request meets session_fenced, nothing applied again, svc:a 3 at revision 3",
+          resent.returncode == 1
+          and resent.stderr.startswith("detent: the request left in flight (sequence 2): session_fenced: ")
+          and "\ndetent: the session open: session_fenced: " in resent.stderr
+          and "applied" not in resent.stdout + resent.stderr and case.saved() == NO_SESSION and now == "3@3"
+          and strong_read(case, "svc:c") == "absent", (resent, case.saved(), now))
+
+
+def renamed() -> None:
+    """D262: exactly once across the remedy. A keeps sequence 2, applied under `cli` at revision 2 with its
+    answer lost; B, a copy one set behind, meets identity_conflict and forgets its session (D258); the
+    producer is renamed `cli2`. B's new session and A's kept request: `reopened`."""
+    case = Case("renamed")
+    try:
+        kept = applied_unanswered(case)
+        if strong_read(case, "svc:a") != "2@2":
+            raise RuntimeError(f"setup: svc:a 2 at revision 2: {strong_read(case, 'svc:a')}")
+        case.save({"generation": kept["generation"], "sequence": 1})
+        diverged = case.run("set", "svc:b", '{"default":9}')
+        if diverged.returncode != 1 or ": identity_conflict: " not in diverged.stderr or case.saved() != NO_SESSION:
+            raise RuntimeError(f"setup: B diverged and forgot its session: {diverged}, {case.saved()}")
+        reopened(case, kept, "renamed")
+    finally:
+        case.close()
+
+
+def lost_reopens() -> None:
+    """D262: `renamed` with B a removed state file, the remedy for a lost file: its open meets the live
+    session (session_fenced), then the rename and `reopened`."""
+    case = Case("lost-reopens")
+    try:
+        kept = applied_unanswered(case)
+        case.state_file().unlink()
+        fenced = case.run("set", "svc:b", '{"default":9}')
+        if fenced.returncode != 1 or "detent: the session open: session_fenced: " not in fenced.stderr:
+            raise RuntimeError(f"setup: the removed file's open met session_fenced: {fenced}")
+        reopened(case, kept, "lost_reopens")
+    finally:
+        case.close()
+
+
+def copy_joins() -> None:
+    """D262: a copy that never diverged does not join the new name's session. A is at sequence 2; B, one
+    set behind, diverges and, after the rename, publishes twice in `cli2`. A's next set meets
+    session_fenced: exit 1, nothing applied, its session forgotten; B's next set still publishes."""
+    case = Case("copy-joins")
+    try:
+        case.found()
+        first = case.run("set", "svc:a", '{"default":1}')
+        behind = case.saved()
+        second = case.run("set", "svc:a", '{"default":2}')
+        a = case.saved()
+        case.save(behind)
+        diverged = case.run("set", "svc:b", '{"default":9}')
+        if (first.stdout, second.stdout) != ("applied revision=1\n", "applied revision=2\n") \
+                or diverged.returncode != 1 or case.saved() != NO_SESSION:
+            raise RuntimeError(f"setup: A at sequence 2, B diverged: {first}, {second}, {diverged}")
+        grant(case, producer="cli2")
+        b = [case.run("set", "svc:x", f'{{"default":{n}}}') for n in (5, 6)]
+        b_state = case.saved()
+        check("copy_joins: B publishes twice in the new name's session (generation 2), revisions 3 and 4",
+              [r.stdout for r in b] == ["applied revision=3\n", "applied revision=4\n"]
+              and b_state == {"generation": 2, "sequence": 2}, (b, b_state))
+        case.save(a)
+        joined = case.run("set", "svc:y", '{"default":7}')
+        check("copy_joins: A's next set meets session_fenced, nothing applied, its session forgotten",
+              joined.returncode == 1 and joined.stderr.startswith("detent: set svc:y: session_fenced: ")
+              and "applied" not in joined.stdout + joined.stderr and case.saved() == NO_SESSION
+              and strong_read(case, "svc:y") == "absent", (joined, case.saved()))
+        case.save(b_state)
+        again = case.run("set", "svc:x", '{"default":8}')
+        check("copy_joins: B's next set publishes (applied revision=5) and svc:x reads 8 at revision 5",
+              (again.returncode, again.stdout) == (0, "applied revision=5\n") and strong_read(case, "svc:x") == "8@5",
+              (again, strong_read(case, "svc:x")))
     finally:
         case.close()
 
@@ -1041,7 +1152,7 @@ def main() -> int:
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
         tests = (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, lowered,
-                 diverged_receipt, kept_carried, same_bytes, remedy, sibling)
+                 diverged_receipt, kept_carried, same_bytes, remedy, renamed, lost_reopens, copy_joins, sibling)
         # TEST_SET_CASES=a,b runs only those cases: a mutant's job names the cases that kill it.
         only = {name for name in os.environ.get("TEST_SET_CASES", "").split(",") if name}
         for test in tests:

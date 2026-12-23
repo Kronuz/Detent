@@ -29,7 +29,7 @@ State::State(Context c, Limits l) : context_(c), limits_(l) {
 			"authority resource ceiling");
 	auto metadata =
 		std::uint64_t{1024} + static_cast<std::uint64_t>(l.namespaces) * 248 +
-		static_cast<std::uint64_t>(l.producers) * (177 + static_cast<std::uint64_t>(l.results) * 80);
+		static_cast<std::uint64_t>(l.producers) * (136 + producer_bytes + static_cast<std::uint64_t>(l.results) * receipt_bytes);
 	require(metadata <= l.image_bytes && l.state_bytes <= l.image_bytes - metadata,
 			"application image cannot hold configured state and receipts");
 	definitions_ = std::make_shared<detail::DeferredValues<KnobDef>>();
@@ -250,9 +250,10 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 		collect(allocations() - allocations_before + 128);
 		return result;
 	};
+	// An open issues the generation after every one issued to any producer (D262), so a body names one
+	// session; the same open again (its nonce and the generation it fenced) answers that session.
 	if (c.kind == Kind::Open) {
-		if (current && current->active && current->nonce == c.nonce && current->generation &&
-			c.generation == current->generation - 1) {
+		if (current && current->active && current->nonce == c.nonce && current->previous == c.generation) {
 			result.generation = current->generation;
 			return finish();
 		}
@@ -264,12 +265,13 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 			result.status = Status::Capacity;
 			return finish();
 		}
-		if (c.generation == maximum) {
+		if (last_generation_ == maximum) {
 			result.status = Status::Exhausted;
 			return finish();
 		}
-		auto p = next.producer_values_->create(41);
-		p->generation = c.generation + 1;
+		auto p = next.producer_values_->create(producer_bytes);
+		p->generation = next.last_generation_ = last_generation_ + 1;
+		p->previous = c.generation;
 		p->active = true;
 		p->nonce = c.nonce;
 		next.producers_ = producers_.set(c.producer, p);
@@ -389,7 +391,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	if (p->receipts.size() > limits_.results) {
 		p->receipts.pop_front();
 	}
-	detail::DeferredValues<Producer>::set_encoded_size(*p, 41 + p->receipts.size() * 80);
+	detail::DeferredValues<Producer>::set_encoded_size(*p, producer_bytes + p->receipts.size() * receipt_bytes);
 	next.producers_ = producers_.set(c.producer, p);
 	return finish();
 }

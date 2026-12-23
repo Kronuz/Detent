@@ -54,6 +54,7 @@ class Writers:
         self.seed = seed
         self.values = array("q", [0]) * records
         self.sequences = [0] * producers
+        self.generations = [0] * producers  # each producer's session: unique across producers (D262)
         self.receipts: list[dict[str, Any] | None] = [None] * producers
         # Each producer's last transaction, whose digest /result asks its receipt by.
         self.transactions: list[dict[str, Any]] = [{}] * producers
@@ -120,8 +121,9 @@ class Writers:
         self, producer: int, operations: list[dict[str, Any]]
     ) -> bool:
         sequence = self.sequences[producer] + 1
+        generation = self.generations[producer]
         fields = {
-            "generation": 1,
+            "generation": generation,
             "sequence": sequence,
             "namespace": f"load{producer}",
             "operations": operations,
@@ -129,7 +131,7 @@ class Writers:
         self.counts["logical_commands"] += 1
         started = time.monotonic()
         receipt = await self.successful(producer, "/transactions", fields)
-        if receipt.get("generation") != 1 or receipt.get("sequence") != sequence:
+        if receipt.get("generation") != generation or receipt.get("sequence") != sequence:
             raise RuntimeError(f"unexpected producer receipt: {receipt}")
         if receipt.get("status") not in ("applied", "no_change", "capacity"):
             raise RuntimeError(f"transaction was not applied: {receipt}")
@@ -153,8 +155,10 @@ class Writers:
             "/open",
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
-        if opened.get("generation") != 1:
+        generation = opened.get("generation")
+        if type(generation) is not int or not 1 <= generation <= self.producers or generation in self.generations:
             raise RuntimeError(f"unexpected producer generation: {opened}")
+        self.generations[producer] = generation
         operations: list[dict[str, Any]] = []
         for ordinal in range(producer, self.records, self.producers):
             operations.append(
@@ -200,7 +204,7 @@ class Writers:
             producer,
             "/result",
             {
-                "generation": 1,
+                "generation": self.generations[producer],
                 "sequence": self.sequences[producer],
                 "digest": request_digest(self.transactions[producer]),
             },
