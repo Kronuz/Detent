@@ -14,17 +14,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 code done (cli-set:5dcee0be, cli-set:673194e8, cli-set:079dd28b): `detent set`
-  (producer.{hh,cc}, main.cc), twin `test_set` + test_set.py, container check + rpm.yml `producer`
-  job (D251), A4 freeze rows and goldens, A2 harness test_set_get_wall.sh; `producer_path` in
-  detent-agent.json (config.cc) with its inputs row, corpus key and goldens, and test_set checks of
-  the key and its order; docs/mechanisms/producer-state.md (sources, state file, lifecycle table).
-- Probe 261223-021815-6d2b9b at cli-set:079dd28b: test_release_* 15/15 and test_set pass.
+- Round 1 code (cli-set:5dcee0be, cli-set:673194e8, cli-set:079dd28b): `detent set`, its twin and
+  test_set.py, the container check and rpm.yml `producer` job, A4 rows and goldens, A2 harness.
+- Fix round 1 (cli-set:2456e0a1 and later): F1-F4 of the correctness review, D252.
+  - F2/D252: producer.cc and its TLS move to detent-agent (src/CMakeLists.txt); `detent set` resolves
+    its own executable (`_NSGetExecutablePath`, `/proc/self/exe`, `KERN_PROC_PATHNAME`; canonical)
+    and execs the sibling `detent-agent set ARGS`; no sibling: exit 1 "set runs in the detent-agent
+    beside detent: cannot execute PATH: ERR". The twin test_set is detent-agent's (run `test_set set`).
+  - F1/N1: `split_args` takes positionals (words starting no flag) and flags in any order; set's
+    flags alone reach `load_set`; get takes the same shape and is reordered name first.
+  - F4/N2: 413 is `invalid` like 400 (refusal names request_bytes); `consumed()` (applied,
+    no_change, conflict, capacity, exhausted) alone advances `sequence`; the diverged five name the
+    remedy (session_fenced's message).
+  - F3: `@SYSTEM_STATE@` in config_dump.sh and the golden; READS gains producer.json; producer-state
+    lines reworded; `producer_path` keyed by its own name (no `--producer`), check_docs' key scan
+    reads such entries, configuration.md documents it, DETENT_PRODUCER_CONFIG and the permissions.
 
 ## Next
 
-1. Read each job whole when it ends; paste `campaign brief`'s Evidence table; CI at the pushed head
-   (rpm.yml's `producer` job).
+1. Probe 261223-034849-e8b2f0 at cli-set:2456e0a1: check_docs 0, 17 of 18 pass (test_release_* 14,
+   test_set_linkage, test_agent_cli); test_set failed only its outcomes case: the founded authority
+   refuses a lower request_bytes at restart ("only keys, state_bytes and image_bytes rise"). Now a
+   stand-in HTTPS endpoint (the founded node certificate) gives 413, capacity and result_unavailable.
+2. Probe test_set again, then commit the round and submit the evidence set.
 
 ## Blocked on
 
@@ -47,6 +59,15 @@ since the merge base Detent:1abaca5a).
 | A3 | suite 261223-022821-104b77 (pending) |
 | A4 | release goldens 261223-022817-81acfe; door census vs main 261223-022815-c8ad6e after baseline 261223-022804-a22257 at Detent:1d2a820a (pending) |
 | A5 | CI at the pushed head (pending) |
+
+## Class sweeps (fix round 1)
+
+| Finding | Invariant | Sites, each with its value test |
+|---|---|---|
+| F1, N1 (CLI argument order) | a command's words are those that start no flag and are no flag's value; flags are read from the flag words alone, in any position | set's parse (`--system` after, `--config` first and between: test_set set_then_get, planted_state, no_credential); the printed remedy run as printed (test_set no_credential; the container, as root through `sudo -u detent`); DEFINITION's position never a flag (`set NAME --system`, `--config --system`); get's parse (`get --runtime-dir R NAME` reads 25); launch_plan, fed name-first (that get is the one that starts the agent); config_dump's set role (release goldens); detent-agent's `set` mode (every twin case) |
+| F2 (get's startup cost) | detent links nothing get does not run: no TLS | detent's link (test_set_linkage, otool -L / readelf NEEDED, and OpenSSL entry points); the sibling exec (test_set sibling: a copy alone exits 1 naming the path, a link beside a decoy, a PATH decoy); get's wall (A2, exclusive) |
+| F3 (CI green) | each CI job passes at the head | Linux state_dir golden (`@SYSTEM_STATE@`); RPM rows (F1's parse, flags first and last); check_docs exits 0 (READS, two lines, producer_path, no `--producer`) |
+| F4, N2 (terminal-outcome classification) | the state file mirrors the authority: a request is cleared only when it can never apply, and `sequence` advances only when the authority took it | 400 (set_then_get) and 413 (outcomes: cleared, next set publishes); consuming: applied/no_change (set_then_get), capacity (outcomes: sequence the request's); conflict (set sends no expectation) and exhausted (revision 2^64-1) unreachable, by reading; diverged: unknown_session, out_of_order, identity_conflict, result_unavailable, session_fenced (outcomes: sequence unchanged); the in-flight resend path (outcomes: out_of_order resend cleared, sequence unchanged) |
 
 ## Result
 
@@ -78,3 +99,22 @@ since the merge base Detent:1abaca5a).
    `--system` or `--config` names it, so the refusal names the three credential sources.
 10. operator.sh's set cases run against a founded authority on the relay port lease (operator.sh
     runs no relay); the golden masks S, identities and the transport detail of exit 75.
+11. F1's shape for get too (the review's option 1): one `split_args` for both commands, get's words
+    reordered name first so `launch_plan` and `cmd_get` are unchanged. Only additive: every order
+    accepted before is accepted with the same result.
+12. `producer_path` is keyed by its own name in the agent schema (`{"producer_path",
+    {"producer_path", Path}}`) rather than a flag no command accepts; check_docs' config-key scan now
+    reads entries keyed so (else the key would vanish from the check).
+13. The five diverged statuses print session_fenced's remedy; the request is cleared (it never
+    applied) and `sequence` stays. 413's refusal names `request_bytes`; detail lines lose a trailing
+    newline.
+14. detent-agent's `set` is a first-word mode (`detent-agent set ...`), before --help/--version.
+    get's own agent launch (`launch_plan`, argv[0] then PATH) is unchanged: unifying it with
+    `exec_set`'s own-executable lookup changes get's behavior and is the lead's call.
+15. Container: alice's row keeps `--system` first (the remedy's order), root's --system row puts it
+    last; root then runs the printed `sudo -u detent ...` line literally (sudo added to the dnf list).
+16. test_set's 413, capacity and result_unavailable come from a stand-in endpoint (`Endpoint`, the
+    founded authority's certificate, same cluster so the same state file): a founded authority's
+    request_bytes and results cannot change after founding, keys only rise, and a real 413 on a body
+    over 256 KiB races the client's write against the server's close. out_of_order,
+    identity_conflict, session_fenced and unknown_session are the founded authority's own answers.

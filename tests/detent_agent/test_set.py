@@ -15,10 +15,13 @@ import os
 import shlex
 import shutil
 import signal
+import socket
+import ssl
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -168,10 +171,11 @@ def set_then_get() -> None:
         cluster = case.credential()["cluster"]
         modes = [stat.S_IMODE(p.lstat().st_mode) for p in (case.state / "producer", case.state / "producer" / cluster)]
         check("S/producer 0700, its state file 0600", modes == [0o700, 0o600], [oct(m) for m in modes])
+        before = case.run("get", "--runtime-dir", str(case.runtime), "search:max_results")
+        check("set then get, its flag before its name, starts the agent and reads 25",
+              (before.returncode, before.stdout) == (0, "25\n"), before)
         got = case.run("get", "search:max_results")
         check("set then get reads 25", (got.returncode, got.stdout) == (0, "25\n"), got)
-        before = case.run("get", "--runtime-dir", str(case.runtime), "search:max_results")
-        check("get with a flag before its name reads 25", (before.returncode, before.stdout) == (0, "25\n"), before)
         between = case.run("set", "search:max_results", "--config", str(case.root / "absent.json"), '{"default":25}')
         check("set with a flag between its name and definition reads that flag",
               between.returncode == 1 and str(case.root / "absent.json") in between.stderr, between)
@@ -329,10 +333,64 @@ def planted_state() -> None:
         case.close()
 
 
+class Endpoint:
+    """An HTTPS endpoint with the founded authority's own certificate on a leased port: each request read
+    whole, then answered with the reply set last. It gives the answers the founded authority's limits
+    keep out of reach (its request_bytes and results cannot change after founding)."""
+
+    def __init__(self, case: Case) -> None:
+        self.port = lease_ports(1)[0]
+        self.reply = b""
+        self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.context.load_cert_chain(case.founded / "tls" / "node.pem", case.founded / "tls" / "node.key")
+        self.listener = socket.create_server(("127.0.0.1", self.port))
+        self.listener.settimeout(0.2)
+        self.stopped = threading.Event()
+        self.thread = threading.Thread(target=self.serve, daemon=True)
+        self.thread.start()
+        credential = case.credential() | {"port": self.port, "ca": str(case.founded / "tls" / "ca.pem")}
+        self.credential = case.root / "endpoint-producer.json"
+        self.credential.write_text(json.dumps(credential))
+        self.credential.chmod(0o600)
+
+    def answer(self, status: int, reason: str, body: str) -> None:
+        self.reply = (f"HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n"
+                      f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n{body}").encode()
+
+    def serve(self) -> None:
+        while not self.stopped.is_set():
+            try:
+                raw, _ = self.listener.accept()
+            except OSError:
+                continue
+            try:
+                raw.settimeout(10)
+                with self.context.wrap_socket(raw, server_side=True) as connection:
+                    data = b""
+                    while b"\r\n\r\n" not in data and (chunk := connection.recv(65536)):
+                        data += chunk
+                    head, _, body = data.partition(b"\r\n\r\n")
+                    length = next((int(line.split(b":", 1)[1]) for line in head.split(b"\r\n")
+                                   if line.lower().startswith(b"content-length:")), 0)
+                    while len(body) < length and (chunk := connection.recv(65536)):
+                        body += chunk
+                    connection.sendall(self.reply)
+            except OSError:
+                pass
+
+    def close(self) -> None:
+        self.stopped.set()
+        self.thread.join()
+        self.listener.close()
+        release_ports([self.port])
+
+
 def outcomes() -> None:
     """The state file mirrors the authority: a request refused before proposal (400, 413) is cleared,
-    its sequence unchanged; only applied, no_change, conflict, capacity and exhausted take the sequence."""
+    its sequence unchanged; only applied, no_change, conflict, capacity and exhausted take the sequence.
+    conflict needs an expected revision, which detent set never sends; exhausted, revision 2^64-1."""
     case = Case("outcomes")
+    endpoint: Endpoint | None = None
     try:
         case.found()
         # A state file whose session the authority never opened: unknown_session.
@@ -344,16 +402,15 @@ def outcomes() -> None:
         case.state_file().unlink()
         first = case.run("set", "svc:a", '{"default":1}')
         check("a new session publishes", (first.returncode, first.stdout) == (0, "applied revision=1\n"), first)
-        # Requests of at most 1 KiB, one receipt per producer.
-        case.stop()
-        case.edit(case.founded / "detent-authority.json",
-                  application_limits={"request_bytes": 1024, "definition_bytes": 1024, "results": 1})
-        restarted = case.restart()
-        check("the authority restarts with smaller limits", restarted.returncode == 0, restarted)
         session = case.saved()
-        big = case.run("set", "svc:big", json.dumps({"default": 1, "pad": "x" * 2048}))
-        check("a body over request_bytes: 413 refused, cleared, the sequence unchanged",
-              big.returncode == 1 and "refused (larger than the authority's request_bytes): HTTP 413" in big.stderr
+        # The endpoint answers in the authority's place, the same cluster, so the same state file.
+        endpoint = Endpoint(case)
+        elsewhere = {"DETENT_PRODUCER_CONFIG": str(endpoint.credential)}
+        endpoint.answer(413, "Payload Too Large", "Payload Too Large\n")
+        big = case.run("set", "svc:big", '{"default":1}', env=elsewhere)
+        check("413: refused naming request_bytes, cleared, the sequence unchanged",
+              (big.returncode, big.stderr) == (1, "detent: set svc:big: refused (larger than the authority's "
+                                                   "request_bytes): HTTP 413 Payload Too Large\n")
               and case.saved() == session, (big, case.saved()))
         after = case.run("set", "svc:a", '{"default":2}')
         check("the next set after a 413 publishes, nothing left in flight",
@@ -361,12 +418,22 @@ def outcomes() -> None:
         session = case.saved()
         generation, sequence = session["generation"], session["sequence"]
         check("the session took sequence 2", sequence == 2, session)
-        # Each status that leaves the authority's high-water mark keeps the state file's sequence.
+        endpoint.answer(429, "Too Many Requests", json.dumps({"status": "capacity", "revision": 2}))
+        full = case.run("set", "svc:b", '{"default":1}', env=elsewhere)
+        check("capacity exits 1 and takes the sequence",
+              (full.returncode, full.stderr) == (1, "detent: set svc:b: capacity revision=2\n")
+              and case.saved() == session | {"sequence": sequence + 1}, (full, case.saved()))
+        endpoint.answer(409, "Conflict", json.dumps({"status": "result_unavailable", "revision": 2}))
+        case.save(session)
+        gone = case.run("set", "svc:b", '{"default":1}', env=elsewhere)
+        check("result_unavailable exits 1 naming the remedy, the sequence unchanged",
+              gone.returncode == 1 and ": result_unavailable: " in gone.stderr and "a new producer name" in gone.stderr
+              and case.saved() == session, (gone, case.saved()))
+        # The founded authority's own answers that leave its high-water mark (2) keep the file's sequence.
         rows = (
-            ("out_of_order", {"generation": generation, "sequence": 5}),
-            ("identity_conflict", {"generation": generation, "sequence": 1}),
-            ("result_unavailable", {"generation": generation, "sequence": 0}),
-            ("session_fenced", {"generation": generation + 1, "sequence": 2}),
+            ("out_of_order", {"generation": generation, "sequence": sequence + 2}),
+            ("identity_conflict", {"generation": generation, "sequence": sequence - 1}),
+            ("session_fenced", {"generation": generation + 1, "sequence": sequence}),
         )
         for status, planted in rows:
             case.save(planted)
@@ -374,11 +441,26 @@ def outcomes() -> None:
             check(f"{status} exits 1 naming the remedy, the sequence unchanged",
                   refused.returncode == 1 and f": {status}: " in refused.stderr and "a new producer name" in refused.stderr
                   and case.saved() == planted, (refused, case.saved()))
+        # A request in flight answered out_of_order is cleared, the sequence unchanged, before the new one.
+        credential = case.credential()
+        ahead = sequence + 2
+        body = json.dumps({"cluster": credential["cluster"], "group": credential["group"], "epoch": credential["epoch"],
+                           "generation": generation, "sequence": ahead + 1, "namespace": "svc",
+                           "operations": [{"key": "svc:a", "value": {"default": 5}}]}, separators=(",", ":"))
+        case.save({"generation": generation, "sequence": ahead, "request": {"sequence": ahead + 1, "body": body}})
+        resent = case.run("set", "svc:a", '{"default":4}')
+        check("a request in flight answered out_of_order: cleared, the sequence unchanged",
+              resent.returncode == 1
+              and resent.stderr.startswith(f"detent: the request left in flight (sequence {ahead + 1}): out_of_order: ")
+              and case.saved() == {"generation": generation, "sequence": ahead}, (resent, case.saved()))
         case.save(session)
         last = case.run("set", "svc:a", '{"default":4}')
         check("the session's own state publishes the next sequence",
-              (last.returncode, last.stdout) == (0, "applied revision=3\n") and case.saved()["sequence"] == 3, last)
+              (last.returncode, last.stdout) == (0, "applied revision=3\n") and case.saved()["sequence"] == sequence + 1,
+              (last, case.saved()))
     finally:
+        if endpoint:
+            endpoint.close()
         case.close()
 
 
