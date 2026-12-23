@@ -1,6 +1,9 @@
 # packaging-first-run: journal
 
 State: blocked on cli-set (D251). Correctness review CHANGES at 672b1b05 (.campaign/detent/reviews/packaging-first-run-correctness.md): F1 caveats run `detent set` before it exists; F2 prepare-runtime's directories untested. After cli-set lands: take back rpm.yml and tests/release/services/**, merge main, add the bottles.yml caveats step checking 25 (fails at 672b1b05), extend prepare_runtime_leg
+
+CI at 672b1b05 (lead): RPM 51274881628's Package e2e failed: 19 of 25 docs blocks failed in `run_e2e.py --installed /usr` as alice, and the log does not say which or why (make the test print each failed block). The system-mode rows all passed. On macOS, CI, Bindings and Bottle (macos-15) were cancelled: no hosted runner was acquired.
+
 Quest: .campaign/detent/quests/packaging-first-run.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
