@@ -20339,9 +20339,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T02:12:19",
+      "updated": "2026-12-23T02:31:00",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
