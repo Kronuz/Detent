@@ -501,10 +501,11 @@ def check_refusals() -> None:
         for name in ("agent", "producer"):
             (case.state / name).mkdir(mode=0o700)
             (case.state / name / "kept").write_text(name)
-        before = {k: v for k, v in snapshot(case.state).items() if k.startswith(("agent", "producer"))}
+        # Only the two subtrees: the founded authority keeps writing S/authority.history meanwhile.
+        before = {name: snapshot(case.state / name) for name in ("agent", "producer")}
         result = case.start()
         check("S/agent and S/producer alone do not block", result.returncode == 0, (result.returncode, result.stderr))
-        after = {k: v for k, v in snapshot(case.state).items() if k.startswith(("agent", "producer"))}
+        after = {name: snapshot(case.state / name) for name in ("agent", "producer")}
         check("S/agent and S/producer untouched", after == before)
     finally:
         case.close()
