@@ -153,7 +153,9 @@ class Writers:
         self.counts["acknowledged" if applied else "terminal_capacity_rejections"] += 1
         return applied
 
-    async def prepare(self, producer: int) -> None:
+    async def open(self, producer: int) -> int:
+        """Opens PRODUCER's session and keeps the generation its answer names (D262): the only
+        source of a generation, which no other producer's session holds."""
         opened = await self.successful(
             producer,
             "/open",
@@ -167,6 +169,10 @@ class Writers:
         ):
             raise RuntimeError(f"unexpected producer generation: {opened}")
         self.generations[producer] = generation
+        return generation
+
+    async def prepare(self, producer: int) -> None:
+        await self.open(producer)
         operations: list[dict[str, Any]] = []
         for ordinal in range(producer, self.records, self.producers):
             operations.append(

@@ -211,19 +211,7 @@ class MixedWriters(Writers):
     @override
     async def prepare(self, producer: int) -> None:
         self.namespace(producer)
-        opened = await self.successful(
-            producer,
-            "/open",
-            {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
-        )
-        generation = opened.get("generation")
-        if (
-            type(generation) is not int
-            or generation < 1
-            or generation in self.generations
-        ):
-            raise RuntimeError(f"unexpected mixed producer generation: {opened}")
-        self.generations[producer] = generation
+        await self.open(producer)
         ordinals = range(producer, self.records, self.producers)
         for offset in range(0, len(ordinals), ATOMIC_OPERATIONS):
             edits = [

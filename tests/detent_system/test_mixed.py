@@ -27,6 +27,10 @@ class ModelAuthority:
         self.knobs: dict[str, Any] = {}
         self.revisions: dict[str, int] = {}
         self.receipts: dict[tuple[int, int], dict[str, Any]] = {}
+        # Each producer's session, issued from one counter (D262); sessions issued before the test's
+        # make no producer's generation 1 or its ordinal plus one.
+        self.issued = 4
+        self.sessions: dict[int, int] = {}
         self.commands: list[tuple[int, str, dict[str, Any]]] = []
         self.capacity = False
         self.unknown = False
@@ -50,7 +54,10 @@ class ModelAuthority:
             raise ValueError("model authority requires request fields")
         self.commands.append((producer, path, copy.deepcopy(fields)))
         if path == "/open":
-            return 200, {"generation": 1}
+            if producer not in self.sessions:
+                self.issued += 1
+                self.sessions[producer] = self.issued
+            return 200, {"generation": self.sessions[producer]}
         if path == "/read":
             keys = fields["keys"]
             knobs = {
@@ -68,6 +75,8 @@ class ModelAuthority:
                 },
                 "knobs": knobs,
             }
+        if fields["generation"] != self.sessions.get(producer):
+            raise RuntimeError("model request names another session's generation")
         sequence = int(fields["sequence"])
         identity = (producer, sequence)
         if path == "/result":
@@ -127,7 +136,7 @@ class ModelAuthority:
                             self.revisions[key] = self.revision
                 receipt = {
                     "status": status,
-                    "generation": 1,
+                    "generation": self.sessions[producer],
                     "sequence": sequence,
                     "revision": self.revision,
                     "namespace_revision": self.namespaces.get(namespace, 0),

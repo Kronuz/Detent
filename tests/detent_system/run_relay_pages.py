@@ -131,11 +131,7 @@ def widen(directory: Path) -> None:
 
 
 async def seed(writers: Writers) -> None:
-    opened = await writers.successful(
-        0, "/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
-    )
-    if opened.get("generation") != 1:
-        raise RuntimeError(f"unexpected producer generation: {opened}")
+    await writers.open(0)
     await rewrite(writers, list(range(writers.records)), 0)
 
 
