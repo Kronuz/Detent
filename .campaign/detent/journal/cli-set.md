@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at 322ce49f
+State: blocked on lead: converge cli-set waits on the architect's review; the 16 jobs of 1e371ebe are to be resubmitted at 322ce49f after the ruling
 
 Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
 a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
