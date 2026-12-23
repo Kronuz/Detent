@@ -1184,7 +1184,9 @@ void unique_generations() {
 	};
 	assert(refusal([&] { State::restore(patched(2), context()); }) == "invalid producer generation");
 	auto spent = State::restore(patched(std::numeric_limits<std::uint64_t>::max()), context());
+	auto spent_bounded = spent;
 	assert(spent.apply(index + 1, third).status == Status::Exhausted && !spent.producer("third"));
+	assert(applied(spent_bounded, index + 1, third).status == Status::Exhausted && !spent_bounded.producer("third"));
 	auto earlier = bytes;
 	earlier.replace(0, 8, "DTAIMG03");
 	assert(refusal([&] { State::restore(earlier, context()); }) == "foreign application image");
