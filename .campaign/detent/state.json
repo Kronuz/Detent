@@ -20659,7 +20659,9 @@
         "tests/detent_relay/test_relay_service.py",
         "docs/AUTHORITY_ARCHITECTURE.md",
         "site/src/content/docs/reference/http-api/authority.md",
-        "site/src/content/docs/guides/durable-authority.md"
+        "site/src/content/docs/guides/durable-authority.md",
+        "docs/mechanisms/authority-capacity-raise.md",
+        "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
       ],
       "landed": [],
       "lenses": [
@@ -20675,7 +20677,7 @@
       "risk": "high",
       "status": "review",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T12:41:35",
+      "updated": "2026-12-23T12:59:19",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
