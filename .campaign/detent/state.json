@@ -2,6 +2,24 @@
   "campaign": "detent",
   "ci": "github",
   "converge": {
+    "authority-founding": {
+      "at": 1797997629.323206,
+      "base": {
+        "correctness": 4,
+        "design": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-22T21:47:10",
+          "was": "converge authority-founding: 4 correctness review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge authority-founding --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: a test snapshot that walks a directory a running authority writes (its S, or C/state, which is S on macOS) races the authority's history seals. Mechanism that ends it: test_founding's snapshot() takes top-level names to prune and never walks them; every snapshot beside a live authority prunes the authority's own entries (authority, authority.history, founded, .founding) or C/state. Sites, all audited by review r4: :253/258 S/founded (no writer), :419/422 C (prunes state), :442/448 and :549/554 refusals (no authority runs), :504/507 S (prunes the authority's entries). Product code is unchanged since the approved d172754d; rounds 3 and 4 found only rpm.yml's static link and these two test sites.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 4,
+      "ruling": {
+        "text": "Class: a test snapshot that walks a directory a running authority writes (its S, or C/state, which is S on macOS) races the authority's history seals. Mechanism that ends it: test_founding's snapshot() takes top-level names to prune and never walks them; every snapshot beside a live authority prunes the authority's own entries (authority, authority.history, founded, .founding) or C/state. Sites, all audited by review r4: :253/258 S/founded (no writer), :419/422 C (prunes state), :442/448 and :549/554 refusals (no authority runs), :504/507 S (prunes the authority's entries). Product code is unchanged since the approved d172754d; rounds 3 and 4 found only rpm.yml's static link and these two test sites."
+      }
+    },
     "namespace-s6-authority-delete": {
       "at": 1797447742.404686,
       "base": {},
@@ -17286,6 +17304,196 @@
         "todo": "82726769"
       },
       "text": "to do, critical path first:\ntodo: resume state-door (its journal waits on jobs 261222-145605-d84dbf, 261222-145609-514b07, 261222-145613-375162, 261222-145617-7eb2ec, 261222-145621-a20401, 261222-145656-c4e411 and 261222-145701-03518d, which passed 0 min ago; new): `campaign status state-door`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:29:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:29:15",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1473",
+      "items": {
+        "agent-default-source": "agent-default-source",
+        "authority-founding": "authority-founding"
+      },
+      "settles": {
+        "start": [
+          "agent-default-source",
+          "authority-founding"
+        ]
+      },
+      "text": "state-door landed: unlocks agent-default-source; authority-founding"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:30:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:30:29",
+      "by": "campaign",
+      "closed": "agent-default-source and authority-founding started, in parallel (rpm.yml stays with authority-founding)",
+      "id": "msg-1474",
+      "settles": {
+        "todo": "49f925ed"
+      },
+      "text": "to do, critical path first:\ntodo: start agent-default-source (launchable; new): `campaign start agent-default-source`, or park it with a reason\ntodo: start authority-founding (launchable; new): `campaign start authority-founding`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:50:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:50:25",
+      "by": "contributor agent-default-source",
+      "closed": "ruled in D248 (Detent:0fa9379e)",
+      "id": "msg-1476",
+      "text": "agent-default-source needs three rulings, details in its journal: (1) The census forbids default_agent_state_dir outside config.cc, but under --system main.cc has no other way to name /var/lib/detent-agent (B9). Recommend: after authority-founding lands, add src/detent_cli/config.{hh,cc} to my set; config.cc gains locate_agent_store(host, system) (never throws, empty when S cannot be located) and default_agent_state_dir goes. Until then the census fails at my head on that one call. (2) A4 needs tests/release/** (goldens, config_dump.cc) and docs/mechanisms/operator-input-freeze.md (by-value table, field census) in my set, plus a mechanism doc (docs/mechanisms/agent-store.md, new). (3) The quest file's A4 line starts '- - A4', so campaign brief does not list A4."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T17:13:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T17:13:10",
+      "by": "contributor agent-default-source",
+      "closed": "ruled in D248 (Detent:0fa9379e)",
+      "id": "msg-1477",
+      "text": "agent-default-source: one more file: src/CMakeLists.txt line 94, detent_managed_agent gains 'PRIVATE detent_cli' (managed_host.cc now calls the door's provision_state_dir for D4; test_managed_readiness links detent_managed_agent alone and fails to link without it). Free now (state-door landed; cli-set is only planned)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T16:49:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T16:49:54",
+      "by": "authority-founding",
+      "closed": "ruled in D249 (Detent:HEAD): ten-year leaf; file set extended",
+      "id": "msg-1475",
+      "text": "authority-founding: please extend the file set by src/detent_cli/config.hh (one shared name for S/founded between config.cc's candidate and founding.cc), docs/mechanisms/authority-founding.md (new how-it-works note), and A3's docs/mechanisms/operator-input-freeze.md and tests/release/** (as state-door needed). Also N1: the verifier list and the leaf-lifetime question are in the journal's Blocked on (recommendation: D7's ten years; coded behind kLeafLifetime). Code inside the set goes on meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T17:19:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T17:19:56",
+      "by": "authority-founding",
+      "closed": "answered by D248/D249; authority-founding reports nothing further needed",
+      "id": "msg-1478",
+      "text": "authority-founding (adds to msg-1475): founding changes 3 rows of tests/detent_cli/test_state_door.cc (S absent, S own, own with a deny-only ACL: a no-file start there now founds, so parse answers 'parsed' instead of release 1's 64) and the last row of tests/detent_cli/test_state_door_container.sh ('bob's start beside his S' now founds); test_state_door_mutant_root_line.patch's context moved. A2 cannot pass without them: please add those three tests/detent_cli files to the file set too. Round 1 code is at 423ea0aa; jobs wait on this."
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T18:05:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T18:05:30",
+      "by": "campaign",
+      "closed": "stale: the review already ran (CHANGES at d691c669, Detent:a67c1fc1); those jobs were cancelled as superseded; a fresh contributor is on the fix round, and the next round's review reads its jobs, the rpm.yml founding job and Linux CI",
+      "id": "msg-1479",
+      "settles": {
+        "todo": "a6154c35"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says waiting on jobs 261222-174400-faf635 261222-174413-b802ed 261222-174416-46184c 261222-174419-5a07b8 261222-174422-61799f 261222-174424-5f26a6 261222-174427-2f46b2 261222-174430-f3d358 261222-174433-65795f 261222-174436-e5e5c6 261222-174438-3ec2fd 261222-174441-47a58f; then launch its correctness review; required probes, the last round's Not run: correctness: - Every job of the round (named above), CI at d691c669 included, and my probe 261222-175616-7bf879. Whether each fails-without job is killed for its own reason is unread. Its log is at `/Users/kronuz/.scratch/campaign/jobs/<id>/a1/log`; read it whole once it ends. The rpm.yml founding job (system founding as the account, the bob-planted S) has not run. - Linux behavior. test_founding runs on Linux only through CI's ctest matrix and the container. I ran nothing on Linux. - Power loss: the design's model covers it, and I did not rerun the model.; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T18:26:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T18:26:47",
+      "by": "campaign",
+      "closed": "not ready for review: the round-1 jobs are read (unmutated test passed, the four mutants killed, the suite failed only on the census and the three release-golden tests that wait on D248's files); review follows its round 2 after authority-founding lands (config.cc locate_agent_store, A4 rows, rpm.yml)",
+      "id": "msg-1480",
+      "settles": {
+        "todo": "c6edcdba"
+      },
+      "text": "to do, critical path first:\ntodo: review agent-default-source (its journal says waiting on jobs 261222-173636-d57702 261222-173640-49c12b 261222-173645-35489f 261222-173650-935e17 261222-173657-54a1d1 261222-173713-ad85c3 (round 1 at 68760b01; config.cc, A4 and rpm.yml wait on authority-founding, D248); then launch its correctness review; new): `campaign set agent-default-source status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T19:31:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T19:31:42",
+      "by": "campaign",
+      "closed": "parked on authority-founding's landing (D248, after=authority-founding); authority-founding is in its last confirmation (F12 fixed, RPM founding job green, suite and plain rerunning at d172754d); round 2 starts when it lands",
+      "id": "msg-1481",
+      "settles": {
+        "todo": "4cac9323"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-default-source (nothing moved it for 65 min: blocked on authority-founding (D248): round 2 adds config.cc locate_agent_store, the A4 rows and the rpm.yml job once it lands; new): `campaign status agent-default-source`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T20:40:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T20:40:26",
+      "by": "campaign",
+      "closed": "review done: correctness APPROVE at d172754d (Detent:d1ab3200), accepted; a linux-gcc CI race in test_founding's snapshot is fixed at aaa09aee; suite, plain, census and goldens rerun at b5daf1d0",
+      "id": "msg-1482",
+      "settles": {
+        "todo": "66bf3036"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at d172754d (F12: rpm.yml links the founding twin static; RPM run 51215622854 founding job passes); then launch its correctness review; required probes, the last round's Not run: correctness: Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T21:17:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T21:17:04",
+      "by": "campaign",
+      "closed": "review accepted (APPROVE at d172754d); the snapshot fix aaa09aee is test-only, landed with --fix-scope; jobs at b5daf1d0 passed, landing waits on branch CI",
+      "id": "msg-1483",
+      "settles": {
+        "todo": "0274e5f5"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the test_founding snapshot fix (the linux-gcc CI race); then launch its correctness review; required probes, the last round's Not run: correctness: Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T21:42:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T21:42:43",
+      "by": "campaign",
+      "closed": "review accepted at d172754d with --fix-scope for the test-only snapshot fix; landing in progress",
+      "id": "msg-1484",
+      "settles": {
+        "todo": "ebde357b"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the test_founding snapshot fix (the linux-gcc CI race); then launch its correctness review; required probes, the last round's Not run: correctness: Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T22:34:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T22:34:20",
+      "by": "campaign",
+      "closed": "both reviews accepted at the head (correctness with F15=261222-222712-b56b7c, design APPROVE at fb213371); Linux is covered by the CI rerun at fb213371, which landing waits on",
+      "id": "msg-1485",
+      "settles": {
+        "todo": "cd1282d1"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the snapshot pruning fix (review F15); then launch its correctness and design review; required probes, the last round's Not run: correctness: From the confirmation at d172754d, queued then at 5d1c40a7; not rechecked here. Land waits on them:; design: - Linux: the probe runs on macOS only. Linux's S is `~/.local/state/detent`, outside C, and the agent-producer list is the same code path. CI at fb213371 (running) covers it. - No deterministic fails-without for the race. It is a timing flake (F14), and the probe's 5 repeats are a sample, not a proof.; new): `campaign set authority-founding status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -17396,6 +17604,8 @@
       "after": [
         "authority-founding"
       ],
+      "base": "840052212d7b946c7b280d98861bd8e281ce5ddf",
+      "branch": "quest/detent/agent-default-source",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -17412,7 +17622,14 @@
         "src/detent_agent/managed_host.cc",
         "src/detent_agent/managed_host.hh",
         "src/detent_local/disk_store.cc",
-        "tests/detent_agent/**"
+        "tests/detent_agent/**",
+        "src/CMakeLists.txt",
+        "docs/mechanisms/agent-store.md",
+        "src/detent_cli/config.cc",
+        "src/detent_cli/config.hh",
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md",
+        ".github/workflows/rpm.yml"
       ],
       "landed": [],
       "lenses": [
@@ -17425,9 +17642,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
-      "updated": "2026-12-22T16:31:20"
+      "updated": "2026-12-22T22:51:15",
+      "worktree": "../Detent-wt/detent/agent-default-source"
     },
     "agent-no-tree-builds": {
       "accepted": {
@@ -18646,8 +18864,191 @@
       "worktree": ""
     },
     "authority-founding": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-22T22:31:41",
+          "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
+          "blobs": {
+            ".github/workflows/rpm.yml": "100644:8d09efb80d3b9ede028e53ec24e1faab2fd97dae",
+            "cmake/dependencies.json": "100644:da937d1e16efdddaa043cf9c962b99c284f1d0d2",
+            "docs/mechanisms/authority-founding.md": "100644:0027d459fdc769b027c0b892fda82c6c0ae82ed9",
+            "docs/mechanisms/operator-input-freeze.md": "100644:398950354c881d47eae957c75fd819e8baea630d",
+            "docs/mechanisms/state-door.md": "100644:23742a42231a2298e300a545345c9809c7ac5c8f",
+            "src/detent_authority/CMakeLists.txt": "100644:653c514523faccc7438ac6fffb25e4dabc009878",
+            "src/detent_authority/founding.cc": "100644:70ab28080c92f98beef5ffc9867ea9ca67dc1f8a",
+            "src/detent_authority/founding.hh": "100644:ba17d9ff1e0775ef52ea41441e59663d29753ab6",
+            "src/detent_authority/main.cc": "100644:9b07ea8272a78e019c5617b1a4c56a3b5c0369c5",
+            "src/detent_cli/config.cc": "100644:5f294b5a3e696da1ad5d351d52628d683581d4b0",
+            "src/detent_cli/config.hh": "100644:ae1beda1f3c90626e9bc23abb625fae726ec1e4e",
+            "tests/detent_authority/CMakeLists.txt": "100644:f443e1e913f3aa8526a6b5e3c48ac320b113d5b9",
+            "tests/detent_authority/test_founding.py": "100644:f248687456c8bbd05f2fd1aa453df35ec60103c8",
+            "tests/detent_authority/test_founding_container.sh": "100644:f71efcfe3e2e23b4da1a7c755354e31ffa383c4e",
+            "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "100644:4acdf35fe129f524c971ebe71744b6dd824239d0",
+            "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "100644:2928a0a558ded4aae60e9916457a855f4e9b1114",
+            "tests/detent_authority/test_founding_mutant_in_place.patch": "100644:8a885ba70e33c43cfcad971ce286a7081fecf3ef",
+            "tests/detent_authority/test_founding_mutant_leftover_kept.patch": "100644:f461e84889e37763cde0633d97771082a1ec2c63",
+            "tests/detent_authority/test_founding_mutant_link_followed.patch": "100644:5f063269b059ceb97b50a3d2f04ccf73b4ec31a9",
+            "tests/detent_authority/test_founding_mutant_lost_ignored.patch": "100644:8b6010462f08b196fd4ed1c8fa8f9c4a0859b4aa",
+            "tests/detent_authority/test_founding_mutant_parse_lookup.patch": "100644:cad6b3ef2d813a7eee572d5d829fbbf756dc2d8b",
+            "tests/detent_authority/test_founding_mutant_read_order.patch": "100644:33a2c3afd7563b086979e92a6008713fb893aeb9",
+            "tests/detent_authority/test_founding_mutant_released_first.patch": "100644:b109e2a9762d4535f8b4f289cc3f521c75e7bb7e",
+            "tests/detent_authority/test_founding_mutant_removed_unlocked.patch": "100644:9aa838a23e19f5cd69eedb70f731b2a4d9cabede",
+            "tests/detent_authority/test_founding_mutant_unbounded.patch": "100644:65bf6efef524fda85e0a3197f0d3163e8cb69ed2",
+            "tests/detent_authority/test_founding_mutant_unlocked.patch": "100644:540fd4aca24ac83d57537a795ffd12600d4762df",
+            "tests/detent_authority/test_founding_mutant_unrechecked.patch": "100644:cfb4d0cbdc3b2a5e5959b0dbbc6f6824c2598cfe",
+            "tests/detent_cli/test_state_door.cc": "100644:ed371821075c56b033c5a21b2d348727e354be2e",
+            "tests/detent_cli/test_state_door_container.sh": "100644:60b88a327ab272f17f25988a19d8772c6b4aa3be",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "100644:d0fe74722671625ba13e42d7fa012d1d0213ee10",
+            "tests/release/compat/operator.sh": "100755:f93b47e9ac855a550277721f69b22bc51874bc49",
+            "tests/release/fixtures/config/inputs.txt": "100644:ee1bc140400e5fe78115f6a917911a8badd11d5b"
+          },
+          "by": "review",
+          "commit": "f0a56710807c0d8e8301fc883d98224d207c2844",
+          "criteria": "dee30f02f5c976a8",
+          "diffs": {
+            "": "75226ba180c090f3",
+            ".github/workflows/rpm.yml": "9cfc2defce8d0a34",
+            "cmake/dependencies.json": "7f1320ccbe2963f3",
+            "docs/mechanisms/authority-founding.md": "b0e1be9b924f95a0",
+            "docs/mechanisms/operator-input-freeze.md": "3467e45dd7c8c026",
+            "docs/mechanisms/state-door.md": "7ae048a37f9235ed",
+            "src/detent_authority/CMakeLists.txt": "2edf6253e8ad62d3",
+            "src/detent_authority/founding.cc": "02e01fc33979892c",
+            "src/detent_authority/founding.hh": "c442106212cd67b6",
+            "src/detent_authority/main.cc": "463fe043656b7143",
+            "src/detent_cli/config.cc": "5710ddf90236e397",
+            "src/detent_cli/config.hh": "31b5818047900acc",
+            "tests/detent_authority/CMakeLists.txt": "dbee332a9d0edd0e",
+            "tests/detent_authority/test_founding.py": "32598a2181c50951",
+            "tests/detent_authority/test_founding_container.sh": "bf4e27d69b2011d0",
+            "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "06ef0e168799f981",
+            "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "cf6796ca3541a9d9",
+            "tests/detent_authority/test_founding_mutant_in_place.patch": "fda21127b8e18316",
+            "tests/detent_authority/test_founding_mutant_leftover_kept.patch": "96f852d6cdb5a375",
+            "tests/detent_authority/test_founding_mutant_link_followed.patch": "2290a965bb833578",
+            "tests/detent_authority/test_founding_mutant_lost_ignored.patch": "9f6ba9907fe7f089",
+            "tests/detent_authority/test_founding_mutant_parse_lookup.patch": "fbec773cff9b4eaa",
+            "tests/detent_authority/test_founding_mutant_read_order.patch": "dc4316a23d496ed8",
+            "tests/detent_authority/test_founding_mutant_released_first.patch": "f2a6db0cf946e4b5",
+            "tests/detent_authority/test_founding_mutant_removed_unlocked.patch": "ef5ec0e3464b84dc",
+            "tests/detent_authority/test_founding_mutant_unbounded.patch": "046b38b4cbf0cf40",
+            "tests/detent_authority/test_founding_mutant_unlocked.patch": "2e084f478a24556c",
+            "tests/detent_authority/test_founding_mutant_unrechecked.patch": "e55933cd821757c4",
+            "tests/detent_cli/test_state_door.cc": "1c549cf12819ffac",
+            "tests/detent_cli/test_state_door_container.sh": "4c41b4067c1031c0",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "4752b22eb5279069",
+            "tests/release/compat/operator.sh": "95d9c66027519121",
+            "tests/release/fixtures/config/inputs.txt": "3eb456a498d4f806"
+          },
+          "findings": {
+            "F15": {
+              "jobs": [
+                {
+                  "cmd": "/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-authority-founding-design/probe.sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-authority-founding-design/live_state.py",
+                  "commit": "fb213371d7444291e03f9f2554deae1373d0569f",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261222-222712-b56b7c",
+                  "level": "light",
+                  "seconds": 224.4,
+                  "state": "done",
+                  "what": "/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-auth at fb213371d744"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "dbfae3c22e8fa79603b3a14054f6c8efc1c4d160",
+          "reviewed": "b5daf1d0066114bcb4e25965127231cdcd16aa85",
+          "verdict": "CHANGES"
+        },
+        "design": {
+          "at": "2026-12-22T22:31:30",
+          "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
+          "blobs": {
+            ".github/workflows/rpm.yml": "100644:8d09efb80d3b9ede028e53ec24e1faab2fd97dae",
+            "cmake/dependencies.json": "100644:da937d1e16efdddaa043cf9c962b99c284f1d0d2",
+            "docs/mechanisms/authority-founding.md": "100644:0027d459fdc769b027c0b892fda82c6c0ae82ed9",
+            "docs/mechanisms/operator-input-freeze.md": "100644:398950354c881d47eae957c75fd819e8baea630d",
+            "docs/mechanisms/state-door.md": "100644:23742a42231a2298e300a545345c9809c7ac5c8f",
+            "src/detent_authority/CMakeLists.txt": "100644:653c514523faccc7438ac6fffb25e4dabc009878",
+            "src/detent_authority/founding.cc": "100644:70ab28080c92f98beef5ffc9867ea9ca67dc1f8a",
+            "src/detent_authority/founding.hh": "100644:ba17d9ff1e0775ef52ea41441e59663d29753ab6",
+            "src/detent_authority/main.cc": "100644:9b07ea8272a78e019c5617b1a4c56a3b5c0369c5",
+            "src/detent_cli/config.cc": "100644:5f294b5a3e696da1ad5d351d52628d683581d4b0",
+            "src/detent_cli/config.hh": "100644:ae1beda1f3c90626e9bc23abb625fae726ec1e4e",
+            "tests/detent_authority/CMakeLists.txt": "100644:f443e1e913f3aa8526a6b5e3c48ac320b113d5b9",
+            "tests/detent_authority/test_founding.py": "100644:f248687456c8bbd05f2fd1aa453df35ec60103c8",
+            "tests/detent_authority/test_founding_container.sh": "100644:f71efcfe3e2e23b4da1a7c755354e31ffa383c4e",
+            "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "100644:4acdf35fe129f524c971ebe71744b6dd824239d0",
+            "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "100644:2928a0a558ded4aae60e9916457a855f4e9b1114",
+            "tests/detent_authority/test_founding_mutant_in_place.patch": "100644:8a885ba70e33c43cfcad971ce286a7081fecf3ef",
+            "tests/detent_authority/test_founding_mutant_leftover_kept.patch": "100644:f461e84889e37763cde0633d97771082a1ec2c63",
+            "tests/detent_authority/test_founding_mutant_link_followed.patch": "100644:5f063269b059ceb97b50a3d2f04ccf73b4ec31a9",
+            "tests/detent_authority/test_founding_mutant_lost_ignored.patch": "100644:8b6010462f08b196fd4ed1c8fa8f9c4a0859b4aa",
+            "tests/detent_authority/test_founding_mutant_parse_lookup.patch": "100644:cad6b3ef2d813a7eee572d5d829fbbf756dc2d8b",
+            "tests/detent_authority/test_founding_mutant_read_order.patch": "100644:33a2c3afd7563b086979e92a6008713fb893aeb9",
+            "tests/detent_authority/test_founding_mutant_released_first.patch": "100644:b109e2a9762d4535f8b4f289cc3f521c75e7bb7e",
+            "tests/detent_authority/test_founding_mutant_removed_unlocked.patch": "100644:9aa838a23e19f5cd69eedb70f731b2a4d9cabede",
+            "tests/detent_authority/test_founding_mutant_unbounded.patch": "100644:65bf6efef524fda85e0a3197f0d3163e8cb69ed2",
+            "tests/detent_authority/test_founding_mutant_unlocked.patch": "100644:540fd4aca24ac83d57537a795ffd12600d4762df",
+            "tests/detent_authority/test_founding_mutant_unrechecked.patch": "100644:cfb4d0cbdc3b2a5e5959b0dbbc6f6824c2598cfe",
+            "tests/detent_cli/test_state_door.cc": "100644:ed371821075c56b033c5a21b2d348727e354be2e",
+            "tests/detent_cli/test_state_door_container.sh": "100644:60b88a327ab272f17f25988a19d8772c6b4aa3be",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "100644:d0fe74722671625ba13e42d7fa012d1d0213ee10",
+            "tests/release/compat/operator.sh": "100755:f93b47e9ac855a550277721f69b22bc51874bc49",
+            "tests/release/fixtures/config/inputs.txt": "100644:ee1bc140400e5fe78115f6a917911a8badd11d5b"
+          },
+          "by": "review",
+          "commit": "f0a56710807c0d8e8301fc883d98224d207c2844",
+          "criteria": "dee30f02f5c976a8",
+          "diffs": {
+            "": "75226ba180c090f3",
+            ".github/workflows/rpm.yml": "9cfc2defce8d0a34",
+            "cmake/dependencies.json": "7f1320ccbe2963f3",
+            "docs/mechanisms/authority-founding.md": "b0e1be9b924f95a0",
+            "docs/mechanisms/operator-input-freeze.md": "3467e45dd7c8c026",
+            "docs/mechanisms/state-door.md": "7ae048a37f9235ed",
+            "src/detent_authority/CMakeLists.txt": "2edf6253e8ad62d3",
+            "src/detent_authority/founding.cc": "02e01fc33979892c",
+            "src/detent_authority/founding.hh": "c442106212cd67b6",
+            "src/detent_authority/main.cc": "463fe043656b7143",
+            "src/detent_cli/config.cc": "5710ddf90236e397",
+            "src/detent_cli/config.hh": "31b5818047900acc",
+            "tests/detent_authority/CMakeLists.txt": "dbee332a9d0edd0e",
+            "tests/detent_authority/test_founding.py": "32598a2181c50951",
+            "tests/detent_authority/test_founding_container.sh": "bf4e27d69b2011d0",
+            "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "06ef0e168799f981",
+            "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "cf6796ca3541a9d9",
+            "tests/detent_authority/test_founding_mutant_in_place.patch": "fda21127b8e18316",
+            "tests/detent_authority/test_founding_mutant_leftover_kept.patch": "96f852d6cdb5a375",
+            "tests/detent_authority/test_founding_mutant_link_followed.patch": "2290a965bb833578",
+            "tests/detent_authority/test_founding_mutant_lost_ignored.patch": "9f6ba9907fe7f089",
+            "tests/detent_authority/test_founding_mutant_parse_lookup.patch": "fbec773cff9b4eaa",
+            "tests/detent_authority/test_founding_mutant_read_order.patch": "dc4316a23d496ed8",
+            "tests/detent_authority/test_founding_mutant_released_first.patch": "f2a6db0cf946e4b5",
+            "tests/detent_authority/test_founding_mutant_removed_unlocked.patch": "ef5ec0e3464b84dc",
+            "tests/detent_authority/test_founding_mutant_unbounded.patch": "046b38b4cbf0cf40",
+            "tests/detent_authority/test_founding_mutant_unlocked.patch": "2e084f478a24556c",
+            "tests/detent_authority/test_founding_mutant_unrechecked.patch": "e55933cd821757c4",
+            "tests/detent_cli/test_state_door.cc": "1c549cf12819ffac",
+            "tests/detent_cli/test_state_door_container.sh": "4c41b4067c1031c0",
+            "tests/detent_cli/test_state_door_mutant_root_line.patch": "4752b22eb5279069",
+            "tests/release/compat/operator.sh": "95d9c66027519121",
+            "tests/release/fixtures/config/inputs.txt": "3eb456a498d4f806"
+          },
+          "findings": {},
+          "note": "",
+          "review": "9b762a0e2cd1d1e2412873f35b43a2337c12268e",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
+      "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
+      "branch": "quest/detent/authority-founding",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -18666,15 +19067,54 @@
         "src/detent_authority/main.cc",
         "src/detent_authority/CMakeLists.txt",
         "src/detent_cli/config.cc",
+        "src/detent_cli/config.hh",
         "cmake/dependencies.json",
         "tests/detent_authority/test_founding*",
         "tests/detent_authority/CMakeLists.txt",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md",
+        "docs/mechanisms/authority-founding.md",
+        "tests/detent_cli/test_state_door.cc",
+        "tests/detent_cli/test_state_door_container.sh",
+        "tests/detent_cli/test_state_door_mutant_root_line.patch",
+        "docs/mechanisms/state-door.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-22T22:50:50",
+          "ci_skipped": "RPM run 51240803066: Install (aarch64, opensuse-leap-15) exceeded its 20-minute limit twice at fb213371 (an install smoke on an emulated aarch64 runner, unchanged by this quest, green at b5daf1d0 run 51231661595); every other RPM leg, the founding container job included, and all of CI run 51240803455 green at fb213371",
+          "commit": "3619946ab87477837076564484898c0230f2e7dd",
+          "criteria": {
+            "A1": "261222-214733-140ff8; fails without: 261222-182621-0a71e6, 261222-182626-c52327, 261222-182630-d5d43d, 261222-182635-fb0da5, 261222-182639-0d22fe, 261222-182643-242e2b, 261222-182648-2d1cc0, 261222-182652-43e3fa, 261222-182657-0163f9, 261222-182703-07e6c7, 261222-182708-eef074, 261222-182714-14050f, 261222-182721-6c3db5, 261222-182727-1e45f0",
+            "A2": "261222-214725-a5498d",
+            "A3": "261222-214736-4fa3b9, 261222-214736-d5bc0d",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "fb213371d7444291e03f9f2554deae1373d0569f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-214725-a5498d",
+              "level": "light",
+              "seconds": 647.8,
+              "state": "done",
+              "what": "authority-founding check suite at fb213371d744"
+            }
+          ],
+          "final": true,
+          "from": "da344e07b7cdff88c22e21390e3be9d007bba43a",
+          "reason": "",
+          "tested": "f0a56710807c0d8e8301fc883d98224d207c2844"
+        }
+      ],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "state-door",
@@ -18683,9 +19123,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "landed",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T00:33:53"
+      "updated": "2026-12-22T22:51:00",
+      "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
       "accepted": {},
@@ -36948,7 +37389,100 @@
       "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
     },
     "hunt-hello-refusal": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-22T17:25:52",
+          "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "blobs": {
+            "docs/mechanisms/hello.md": "100644:3ae3111f7782fed2fb103f80ec1b8f0c2744a76e",
+            "include/consensus/transport/connection.h": "100644:9e7a122573c2dbb5acdeb669014cf30f51ba4cee",
+            "include/consensus/transport/hello.h": "100644:90234fe4a778c0cf66a769849dbecb5179227e8f",
+            "include/consensus/transport/links.h": "100644:f9d0f27c0b6e5f6508b04b7af2e129b1e2af998f",
+            "include/consensus/transport/session.h": "100644:4843baded2028481501e32172e8a0889858e53d6",
+            "test/transport/connection_test.cc": "100644:d0142372bf070f4e3876f3dda1b3cf89d788e520",
+            "test/transport/hello_test.cc": "100644:52e841e7c2c106cb077f3c137147a6127b2db203",
+            "test/transport/node_hello_test.cc": "100644:2478086cf0a206d96a52893ac987b13aaa8de86f",
+            "test/transport/peers_test.cc": "100644:fc031671cd6e126e5953d46653ffc095a328b75d"
+          },
+          "by": "review",
+          "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "criteria": "9a0f225d2bd0e2b6",
+          "diffs": {
+            "docs/mechanisms/hello.md": "823246801e8ff6a0",
+            "include/consensus/transport/connection.h": "db9ef35ceb335068",
+            "include/consensus/transport/hello.h": "aaea3cdb8b7c6e37",
+            "include/consensus/transport/links.h": "0c6976d5ee5892e9",
+            "include/consensus/transport/session.h": "88b174adda654bae",
+            "test/transport/connection_test.cc": "2b28d3aeacf1a5f3",
+            "test/transport/hello_test.cc": "789433c168f193fd",
+            "test/transport/node_hello_test.cc": "9b49dd587863d169",
+            "test/transport/peers_test.cc": "5a3a78fa756e66b7"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f1.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261222-164601-15169b",
+                  "level": "light",
+                  "seconds": 48.3,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f2.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261222-164603-ebaf04",
+                  "level": "light",
+                  "seconds": 21.9,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-hello-refusal-fixes/f3.sh",
+                  "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261222-164605-715302",
+                  "level": "light",
+                  "seconds": 90.6,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/hunt-h at bc89f1af74a2"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "test/transport/connection_test.cc"
+            ],
+            "reason": "bc89f1a adds only tests (connection_test short_later_major, hello_test's Links acceptor case and its diagnostics) and hello.md prose for F1, F6 and F7; no code beyond 210b9d4, which the review saw"
+          },
+          "note": "",
+          "review": "33e2c2e8ddcae7cf531643b6b7176c731af7c8cc",
+          "reviewed": "210b9d4454f143ee4e6e547c775cc6fc454c8ccb",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "7c5113401a5407b8882f626ee55f2bcc71525996",
       "branch": "quest/detent/hunt-hello-refusal",
@@ -36968,18 +37502,53 @@
         "docs/**"
       ],
       "hunt": "A shorter hello from a later major",
-      "journal": "../Detent-wt/detent/hunt-hello-refusal",
-      "landed": [],
-      "lenses": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-22T17:34:57",
+          "ci_skipped": "GitHub hosted macOS arm64 capacity: ci/macos-arm64 was not acquired by a runner (consensus run 51175096629); every other leg green at bc89f1a; the hello tests passed on this macOS host (suite 261222-153109-330629, A2 261222-173245-039931)",
+          "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "criteria": {
+            "A1": "261222-153109-330629",
+            "A2": "261222-153109-330629, 261222-173245-039931; fails without: 261222-145727-67ae03, 261222-150627-c3dfc9, 261222-164601-15169b, 261222-164603-ebaf04, 261222-164605-715302",
+            "A3": "261222-153109-330629",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261222-153109-330629",
+              "level": "light",
+              "seconds": 1014.8,
+              "state": "done",
+              "what": "hunt-hello-refusal check suite at bc89f1af74a2"
+            }
+          ],
+          "final": true,
+          "from": "7c5113401a5407b8882f626ee55f2bcc71525996",
+          "reason": "",
+          "tested": "bc89f1af74a2c186089d3362b95872fa5f6e4e5c",
+          "waived": {
+            "261222-173006-f7a588": "the lead's own job: its ctest regex matched three peers_wake tests whose binary it never built (Not Run); the other 9 passed, and 261222-173245-039931 reran them without peers_wake and passed 9 of 9"
+          }
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "consensus hello: a later major's short hello and disjoint ranges refuse by name",
-      "updated": "2026-12-22T15:07:12",
-      "worktree": "../consensus-wt/detent/hunt-hello-refusal"
+      "updated": "2026-12-22T17:35:07",
+      "worktree": ""
     },
     "hunt-https-broken-pipe": {
       "accepted": {},

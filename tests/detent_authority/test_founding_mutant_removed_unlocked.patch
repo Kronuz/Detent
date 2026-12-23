@@ -1,0 +1,15 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..1cd569d6 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -394,6 +394,10 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 				sync_directory(directory, path);
+ 			} catch (const std::exception&) { // a failing device: the next start empties it
+ 			}
++		if (!held && !renamed) {
++			std::error_code ignored;
++			std::filesystem::remove_all(staging, ignored);
++		}
+ 		lock.reset();
+ 		io.reset();
+ 	};

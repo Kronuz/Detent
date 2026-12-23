@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..e7fd02a1 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -400,7 +400,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 	try {
+ 		// Step 3: S/.founding, created or a leftover, locked; still the one S names, or again.
+ 		for (int attempt = 0; !held; ++attempt) {
+-			if (attempt == kStagingAttempts)
++			if (false && attempt == kStagingAttempts)
+ 				throw std::runtime_error(staging.string() + " by its path is not the state directory's after " +
+ 					std::to_string(kStagingAttempts) + " tries");
+ 			if (attempt) std::this_thread::sleep_for(kLockRetry);

@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..24c850fd 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -441,7 +441,6 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 			return {Start::Answer::run, std::move(row.main), {}};
+ 		}
+ 		// Step 5: a leftover's entries are a killed founding's own; it publishes at founding's mode.
+-		remove_entries(io->native_directory_handle());
+ 		if (::fchmod(io->native_directory_handle(), 0700)) system_failure("set the mode of " + staging.string());
+ 		at(hook, "founding-emptied");
+ 		// Steps 6 and 7.

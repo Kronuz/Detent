@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/main.cc b/src/detent_authority/main.cc
+index 9b07ea82..584467c9 100644
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -361,7 +361,7 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
+ 		// lookup again (N17), and the parse after it reads the main file it answers.
+ 		stop_at("parsed");
+ 		const auto start = founding::start(host, settings.system,
+-			[&] { return detent::authority::process::parse(host, args).configuration; },
++			[&] { return settings.configuration; },
+ 			[](const char* phase) { stop_at(phase); });
+ 		if (start.answer == founding::Start::Answer::no_configuration) throw usage_error(kNoConfiguration);
+ 		settings = detent::authority::process::parse(host, args);

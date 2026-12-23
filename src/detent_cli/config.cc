@@ -193,6 +193,21 @@ std::filesystem::path default_agent_state_dir(const Host& host, bool system) {
 
 namespace {
 
+// The authority's last candidate (design D1): S/founded/detent-authority.json, which founding
+// publishes. Read only through the door, never as root (R1); present as a regular file in a
+// directory S/founded, neither a link.
+std::filesystem::path founded_main(const Host& host, bool system) {
+	if (host.uid == 0) return {};
+	const auto state = read_state_dir(host, system);
+	if (!state.own()) return {};
+	std::error_code error;
+	const auto founded = state.path() / kFounded;
+	if (std::filesystem::symlink_status(founded, error).type() != std::filesystem::file_type::directory || error) return {};
+	auto main = founded / kFoundedMain;
+	if (std::filesystem::symlink_status(main, error).type() != std::filesystem::file_type::regular || error) return {};
+	return main;
+}
+
 std::filesystem::path config_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
 	bool& explicit_path) {
 	for (std::size_t i = 0; i < args.size(); ++i) {
@@ -203,10 +218,13 @@ std::filesystem::path config_path(const Host& host, const std::vector<std::strin
 		explicit_path = true;
 		return args[i + 1];
 	}
-	if (std::find(args.begin(), args.end(), "--system") != args.end()) return system_config_dir(host) / filename;
-	auto user_path = user_config_dir() / filename;
-	if (std::filesystem::exists(user_path)) return user_path;
-	return system_config_dir(host) / filename;
+	const bool system = std::find(args.begin(), args.end(), "--system") != args.end();
+	auto path = system_config_dir(host) / filename;
+	if (!system)
+		if (auto user_path = user_config_dir() / filename; std::filesystem::exists(user_path)) return user_path;
+	if (filename == kFoundedMain && !std::filesystem::exists(path))
+		if (auto founded = founded_main(host, system); !founded.empty()) return founded;
+	return path;
 }
 
 std::filesystem::path searched_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,

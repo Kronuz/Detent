@@ -17,7 +17,7 @@ needs a job tagged `--for A1` passing at the landed code, often the suite; tag o
 - A1 The C4 checks in the design's table, each a test (set then get reads 25, kill-retry applied once, removed S/producer, HOME unset, --system as a login user and as root, the planted-S check at D5's creation): jobs tagged `--for A1`, with `--fails-without` jobs for the retry and the planted-S check.
 - A2 `detent get`'s wall time before and after, `quiet exclusive`, with its spread: a job tagged `--for A2`.
 - A3 The suite passes: the suite check.
-- - A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
+- A4 Every operator input or exit this quest adds has its row in rc5-operator-values' by-value table and the candidate goldens, and the door census (D242) rerun at the landed code differs from main's only by those rows: the release golden job and the census job, tagged `--for A4`.
 - A5 [ci] CI is green at the landed commit.
 
 ## Contracts
