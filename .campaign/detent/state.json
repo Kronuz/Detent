@@ -37122,9 +37122,9 @@
       ],
       "repo": "../http",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
-      "updated": "2026-12-23T07:35:20",
+      "updated": "2026-12-23T08:26:38",
       "worktree": "../http-wt/detent/http-early-reply-drain"
     },
     "http-idle-cost": {
