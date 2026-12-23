@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: waiting on jobs f1dcfc e569ec 2eeb4d f504ed 6e8571 ef373d 2158e1 060a06 0f2850 eeb958 8f1556 fb5560 1de10a a8a1cd 20c62f deb7a5 9c3ad9 7322f3 1cbe53 53ede9 64265e 0de284 bf6eab
+State: working (fix round 8, F2: probe 261223-165654-bcdd32 at cli-set:ab0b8d57)
 
 Lead, round 7 (reviews at 7f12ad14, design F1 = correctness F6, correctness F7): D262, a session's
 generation unique across every producer; F7, the image tag DTAIMG04 and a DTAIMG03 refusal test;
@@ -15,20 +15,27 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Fix round 7 (D262, F7). The class table below comes first; then the authority's open (state.cc,
-  state_application.cc), the image (state_image.cc, DTAIMG04), test_state's `unique_generations`,
-  test_set's three cases, the multi-producer tests that assumed generation 1, the docs, the mutants.
+- Fix round 8 (design F2 at 97f11b5a; CI 51449058411 failed 4 tests on all 7 jobs). Cause, verified
+  in the log and the code: the harness, not a product path. Round 7's `Writers` sent the generation
+  only `prepare` recorded; run_relay_pages' seed (relay_pages, agent_build_sites, agent_sigterm) and
+  test_restart_capacity opened through `successful` and sent generation 0, which the authority
+  refuses (400 invalid transaction identity, state_codec.cc:90); runner_runtime's model authority
+  answered generation 1 to every producer. The producer takes the open's answer (producer.cc:561).
+  Fix cli-set:1090d663, sweep cli-set:1a95aedb, N14/N15 cli-set:ab0b8d57.
 
 ## Next
 
-1. Read each evidence job whole when it ends (fails-without "failed" = survived; grep every FAIL);
-   fill the Evidence table.
-2. Then the lead's design and correctness re-reviews of D262 and F7 (correctness asks for its
-   rename_aba, rename_aba_read, pl_open, pl_inflight_remedy and f5_shapes at the fixed head).
+1. Probe bcdd32 passes: commit State ready, submit round 8's evidence (round 7's 21 resubmitted, the
+   new mutants, the suite), push, read CI whole.
+2. Then the lead's design and correctness re-reviews (correctness asks for its rename_aba,
+   rename_aba_read, pl_open, pl_inflight_remedy and f5_shapes at the fixed head).
 
 ## Blocked on
 
 - Nothing blocks.
+- For the lead (design review at 97f11b5a): N6 (the diverged message's remedy with two live states
+  or two credentials of a cluster) and N17 (the image decoder accepts two producers at one
+  generation) are the lead's calls; N16 is outside the set (msg-1507); N11, N12, N13 folded.
 - For the lead (design review at 7f12ad14): N1, N2 folded (producer-state.md, one line each); N5
   folded (test_daemon.sh's foreign-epoch /result carries a digest and checks the detail); N4 is a
   job this round; N3 (an in-flight diverged answer, then open and publish in one run) is a test row,
@@ -42,6 +49,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Messages
 
 - None open (msg-1488 to msg-1502 answered at cli-set:4e36cdd9).
+- Sent msg-1507: the class's sites outside the set (bench/idle-wakeups/pair.py and its three relay
+  callers, test_relay_follower_trailing.cc, test_managed_process.sh, test_relay_chain.cc to check,
+  N16's SCALE_TARGETS.md).
 
 ## Evidence
 
@@ -88,6 +98,34 @@ Class 2 (correctness F7): every persisted encoding whose meaning changed carries
 | Image (state_image.cc) | the receipt digest (D256), the counter and `previous` (D262) | DTAIMG04 | `unique_generations`: a DTAIMG03 image is refused, "foreign application image" | `image_tag_kept` |
 | Batch (DTABAT02) | none: it wraps commands, which carry their own tag | unchanged | round 5's | none |
 
+Fix round 8, class 3 (design F2): every client sends the generation its open answered (D262).
+Invariant: no client derives, assumes or defaults a session generation; it keeps the open's answer.
+
+| Site | Before | Now | Value test | Mutant |
+|---|---|---|---|---|
+| `Writers` (writers.py), both `prepare`s | only `prepare` recorded it | `Writers.open`, the one opener, records it and refuses one another producer holds | test_writers `test_each_producer_sends_the_generation_its_open_answered` (answers 7 and 9); test_system_authority_writers (16 producers, generations 1-16) | `writers-generation-derived` (generation 1) by runner_runtime and by authority_writers |
+| run_relay_pages `seed` | own open, then generation 0 | `writers.open(0)` | test_system_relay_pages, agent_build_sites, agent_sigterm | `relay-pages-seed-unrecorded` by relay_pages |
+| test_restart_capacity (no ctest) | own open; retry sent 1 | `writers.open(0)`; retry `writers.generations[0]` | read: not a ctest | none (no ctest) |
+| Model authorities (test_mixed, test_writers) | generation 1 to every open | a counter from 5, a request naming another session raises | runner_runtime's mixed cases (2 producers) | as above |
+| Authority Python tests: multivoter, multi_voter_idle, descriptor_budget, frames_next_slot | sent 1 | the open's answer | each its ctest (one producer: no mutant tells them apart) | none |
+| test_daemon.sh | sent 1 | `sed` of open.json; its grep of 1 stays, the founding row | test_authority_daemon | none |
+| test_relay_service.Run (and test_relay_hung, read_lease, read_lease_measure through it) | churn sent 1 | `write("/open")` records it | test_relay_service | none |
+| Release: services/lib.sh `open_session`/`publish`, operator.sh, peers.sh | grep 1, sent 1 | the answer saved in CONFIG/generation, or read | release goldens job | none |
+| transcript.py record and publish (N13) | 1; publish `--generation G` sent G - 1, required G | the open's answer; publish `--expected-generation E` takes the answered one | release goldens, fixture round trip | none |
+| C++ service tests: restart_wake, distribution_service, multi_voter_persist, frames_service, history_ranges, idle_wake | sent 1 | parsed from the open's body | each its ctest | none |
+| test_service.cc, test_service_wire.cc fixed bodies | sent 1 | kept: fixed strings and digests name the founded first session, and each asserts the open answered 1 | test_authority_service, service_wire | none |
+| Product: producer.cc open | the answer (`saved.generation = answer.generation`) | unchanged | test_set | (rounds 1-7) |
+| Outside the set | sent 1 | msg-1507 | | |
+
+Class 1 rows added (design N14, N15): the nonce, fresh per open, so a file that never sent the live
+open cannot replay it (`lost_reopens` now checks the removed file's open is session_fenced; mutant
+`nonce_constant` by remedy and lost_reopens); the file keyed by the cluster (mutant `state_unkeyed`
+by planted_state); the service's identity check (test_service: another cluster, group or epoch on
+/open, /transactions, /result is 400 `foreign request authority`; mutant `identity_unchecked`);
+State::apply's exhaustion (mutant `apply_exhausted_by_expected` by test_authority_state); the
+counter's carry within one entry (`unique_generations`: two opens in one entry on apply_batch,
+advance and step paths answer 1 and 2).
+
 Folded: N12 (`open_diverged_kept`: a diverged open keeps `open`, killed by `remedy`), N14
 (`same_bytes` paired with `application_unbound`, which it kills: 73b751).
 
@@ -106,6 +144,11 @@ Rulings 1-34: journal/cli-set-history.md and cli-set:7f12ad14's journal.
 36. The command encoding keeps DTACMD02: what a log entry holds is unchanged (an open carries its
     expected generation); the counter is the entries' result, which the image carries under DTAIMG04.
     DTACMD02 is not on main, so no store outside this branch holds it.
+38. The C++ fixed bodies in test_service.cc and test_service_wire.cc keep generation 1: their
+    transactions and digests are file-level constants naming the founded authority's first session
+    (D262's founding row), and each asserts its open answered 1, so the assumption is checked.
+39. transcript.py's publish takes `--expected-generation E` (the session it fences) and keeps the
+    nonce `E + 1`, so the recorded request bytes are unchanged.
 37. The fails-without jobs prove A1, as in rounds 1-6 (the quest's A1 asks for them); A2 is get's
     wall time, rerun at the head.
 </content>
