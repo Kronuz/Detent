@@ -1,12 +1,12 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-091716-9d44ef 261223-092109-1603f5 261223-092119-5f4ca0 261223-092122-972859 261223-092124-40c03c 261223-092127-ef350c 261223-092130-b51cd6 261223-092137-450c5a 261223-092140-4d071f 261223-092152-19c01e 261223-092155-7f4884 261223-092159-56683b 261223-092202-0e3854 261223-092209-f2107f 261223-092213-bb5921 261223-092217-299f07 261223-092221-597ef8 261223-092232-4a95d0 261223-092238-2d6392 261223-092246-62664b 261223-092251-99c8e8
+State: working: fix round 4 (correctness F4, design F1)
 
-Lead, at 9b16d641: architecture review (Detent:4f8ebf8c), D255: no HTTP code clears or keeps a
-request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and
-acts on its status; kept only when /result gives none; /open keeps its nonce. D252, D253 (1)-(2)
-stand. service.cc, test_service.cc left the set (D254 not landed). The http_lib bump and the
-lowered-request_bytes test wait on http-early-reply-drain's commit, from the lead.
+Lead, at a0efe676: two reviews CHANGES. Correctness F4: on Linux a 413 at the headers, then a reset,
+loses the reply; bump http_lib to http:a0f833aa8bf3 (http-early-reply-drain, landed) and add the
+lowered-request_bytes test on the founded authority. Design F1: the 413-then-reset row accepts
+either outcome on Linux (D152); one exact expectation. Fourth round: table first, class sweep.
+D255, D252, D253 (1)-(2) stand.
 
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
@@ -16,22 +16,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Fix round 3 (cli-set:f71b3772, cli-set:f9133bcd), D255: `without_status` answers `ask` for a 4xx
-  but 409 and 429; `publish` (both transaction sites) then asks `/result`; `/open` keeps on `ask`.
-  producer-state.md's Answers and Lifecycle tables to the rule; test_set's Endpoint answers by path
-  (each 4xx x /result's five answers) and `refusals()` runs the probe's five cases on the founded
-  authority; mutants fate_skipped, fate_kept, open_cleared replace refusal_kept, credential_cleared,
-  413_kept. CI at 9b16d641: test_set's 413-then-reset row failed on every Linux job (ruling 21);
-  macOS test_release_operator "Subprocess killed" at 322 s (TIMEOUT 600) between its get and set
-  cases, cause unknown: for the lead; this round's CI is the check.
+- Fix round 4. Invariant: every refused request is answered by /result, on every platform, at
+  every body size: a body over request_bytes gets its 413 read, /result's out_of_order clears it
+  (`refused`, naming request_bytes), and the next set publishes; never kept at exit 75.
+- Sites (the class sweep table below): each body size class against the cap, the resend, the
+  producer's own bound, the stand-in's lingering close, /result's branches, plain vs TLS, each
+  platform CI runs.
+- macOS test_release_operator "Subprocess killed" (CI 51367897979 macos-arm64, 9b16d641's
+  macos-x86_64): cause found, see ruling 25.
 
 ## Next
 
-1. Read each evidence job whole when it ends (fails-without "failed" = survived; grep every FAIL);
-   paste `campaign brief`'s Evidence table; CI at the pushed head (A5), the macOS
-   test_release_operator kill in particular.
-2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
-   add the lowered-request_bytes test (413 delivered, then /result).
+1. Code: http_lib bump, test_set `lowered` and the lingering-close row, mutants lowered_kept,
+   result_order, result_retry_kept; operator.sh's pad; producer-state.md N1, N3.
+2. Commit, State ready for review, submit: test_set, the 8 cancelled mutants and the 3 new at the
+   head, release goldens under /bin/bash, suite; push; State waiting on jobs.
 
 ## Blocked on
 
@@ -57,21 +56,23 @@ stands at 261223-062826-6383d0 (get's path unchanged).
 
 ## Class sweeps
 
-Fix rounds 1-2 (F1-F4) closed or superseded; their tables stand in git (cli-set:9b16d641's journal).
+Fix rounds 1-3 closed or superseded; their tables stand in git (cli-set:a0efe676's journal).
 
-Fix round 3, class: a request cleared or kept from an HTTP code. Invariant, both directions: a
-request is cleared only on a `status` for its sequence (its resend's or /result's), and kept only
-while /result gives no status (or the transport, trust or framing has no answer at all).
+Fix round 4, class: a refused request left without /result's answer (F4, F1). Invariant: every
+refused request is answered by /result, on every platform, at every body size.
 
 | Site | Value test | Mutant |
 |---|---|---|
-| a new transaction's 4xx without a status | answers: each 4xx x /result's five answers (exit, state, both answers printed, /result asked once); refusals: ungranted namespace cleared, later sets publish | fate_skipped, fate_kept |
-| the in-flight resend's 4xx | refusals: narrowed grants (receipt consumes, the next refused), rotated token (kept, then applied), another service's 404 (kept, then applied) | fate_skipped |
-| `/open`'s 4xx | refusals: the applied open, epoch wrong: kept with its nonce, replayed after | open_cleared |
-| /result's own answers | answers: receipt (stdout), out_of_order (refused, 413 names request_bytes), session_fenced, 404, 503 (exit 75) | any_status_consumes, unlisted_consumed |
-| 409, 429, 5xx, transport: never ask | answers rows: "/result is not asked" with /result answering a receipt | conflict_cleared, transport_cleared |
-| trust, no HTTP, 1xx-3xx | answers rows: kept, exit 1 | framing_retried |
-| a 413 then a reset | answers: macOS cleared through /result; Linux either that or exit 75 kept | |
+| body over request_bytes, inside the socket buffers (5, 30 KB at 4096), founded authority | `lowered`: exit 1, `refused (larger than the authority's request_bytes): HTTP 413` (printed only from /result's out_of_order), state unchanged, the next set publishes | lowered_kept (`lowered` alone) |
+| body over request_bytes, past the buffers (100, 200, 250 KB): the client still writing at the 413 | `lowered`, same; on Linux it needs the drain (http:731977a) | macOS: lowered_kept; Linux: the old pin http:2c2e688 (Linux CI only; for the lead) |
+| a kept request resent over request_bytes | `lowered`: "the request left in flight (sequence N): refused (larger ...)", cleared, the new set applies | lowered_kept |
+| over the producer's own bound (262144 at the widest sequence) | `bound`: exit 1, nothing saved or sent | bound_dropped; bound_raised (test_set_bound) |
+| a 413 at the head, then the pin's lingering close (FIN, drain), stand-in, 200 KB body | `answers`: exit 1, /result asked after it, cleared, request_bytes named; one expectation on every platform | lowered_kept (`answers` alone) |
+| a 413 after the whole body (each of /result's five answers) | `answers` grid | fate_skipped, fate_kept |
+| /result's branches in `publish`: out_of_order before the diverged rows, a retry kept at 75 (N9) | `answers` grid: out_of_order rows print `refused`, the 503 rows exit 75 | result_order, result_retry_kept |
+| a reset with no answer | `answers`: exit 75, kept, /result not asked, then applied | transport_cleared |
+| plain HTTP | none: detent set speaks TLS only (`Publisher`); http's limits_test [L] covers its server plain and TLS | |
+| platforms | macOS x86_64 (local jobs); CI: macos-x86_64, macos-arm64, linux x86_64-gcc, x86_64-clang, arm64-gcc, asan-ubsan, tsan | |
 
 ## Result
 
