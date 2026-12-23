@@ -28,6 +28,8 @@ Consumes detent:state-door.
 
 Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
+Lead, 2026-12-23 (converge): ruling: D253: the class is a kept request that can never get a terminal answer. It ends by (1) http's server delivering every early refusal (quest http-early-reply-drain), (2) the producer's own bound at the default request_bytes before saving, and (3) one classification table in producer.cc, where every received 4xx refusal clears. Sites: producer.cc's status classification and its write-error path; the 600 KB founded-authority test and a reset-mode Endpoint test pin them.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 Tests and internal code behind them; nothing user-visible before the review.
