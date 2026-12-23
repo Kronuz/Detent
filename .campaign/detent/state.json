@@ -17416,6 +17416,21 @@
         "todo": "4cac9323"
       },
       "text": "to do, critical path first:\ntodo: resume agent-default-source (nothing moved it for 65 min: blocked on authority-founding (D248): round 2 adds config.cc locate_agent_store, the A4 rows and the rpm.yml job once it lands; new): `campaign status agent-default-source`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T20:40:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T20:40:26",
+      "by": "campaign",
+      "closed": "review done: correctness APPROVE at d172754d (Detent:d1ab3200), accepted; a linux-gcc CI race in test_founding's snapshot is fixed at aaa09aee; suite, plain, census and goldens rerun at b5daf1d0",
+      "id": "msg-1482",
+      "settles": {
+        "todo": "66bf3036"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at d172754d (F12: rpm.yml links the founding twin static; RPM run 51215622854 founding job passes); then launch its correctness review; required probes, the last round's Not run: correctness: Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:; new): `campaign set authority-founding status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
