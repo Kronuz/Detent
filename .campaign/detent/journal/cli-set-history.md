@@ -96,3 +96,20 @@ Doing entries trimmed from the journal, oldest first.
     Linux run shows; no Linux host here, so its kill is CI's (for the lead: a mutant branch's CI, if
     wanted). macOS delivers at either pin (correctness probe 9272e5).
 29. `TEST_SET_CASES` selects cases, so each new mutant's job names the case that kills it.
+30. D256's digest: the SHA-256 of the exact `/transactions` body, which the command carries into the
+    log and the receipt keeps in place of the canonical digest (one digest per receipt). The
+    canonical one is out of the producer's reach: it covers the producer's name (producer.json has a
+    token, not the name), the authority's binary knob codec, and a 413 body may have no encoding
+    under request_bytes. So a resend must be byte for byte, which the producer's always is; the
+    authority API docs say so. Open and close carry a zero digest (validated, like the nonce).
+31. `/result`'s `digest` is 64 lowercase hex characters and required; anything else is a 400.
+32. D258's forget: one `settle` step for the in-flight resend and the new request. A diverged
+    in-flight answer goes on to the open in the same run, as a lost file's first set does: before
+    the remedy it meets session_fenced (an open at 0 cannot take a live session, state.cc:259), after
+    it the new session publishes the set without a second run.
+33. Each new case's mutant: remedy kills the new `diverged_kept`; kept_carried kills the authority's
+    `lookup_unbound` (the in-flight path through /result, which diverged_receipt does not take);
+    same_bytes kills `apply_unbound` (its other-bytes set would take sequence 3's receipt).
+34. `resend_reencoded` and `result_order` no longer applied (their context moved with `settle`, and
+    result_order's already missed round 5's digest line): regenerated against cli-set:13c22f00,
+    same mutation.
