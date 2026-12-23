@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review
+State: waiting on jobs 261223-082638-3ccc2a 261223-082641-3614a6 261223-082644-47c378 261223-082647-73e9c2 261223-082650-eeaa7e 261223-082653-cd49d9 261223-082656-c23cf6 261223-082659-53f394 261223-082703-816ff6 261223-082706-a92666 261223-082709-3fd153 261223-082712-06b3a8 261223-082715-6ee0e6 261223-082717-5038a6 261223-082721-cf8bba 261223-082723-745a62 261223-082727-2f3edc 261223-082737-5e28b8 261223-082739-71c388 261223-075206-ac0950 261223-082745-bf6cf8
 
 Lead, at fc1a861c: correctness CHANGES, F4 blocking (a body over request_bytes never gets its 413:
 kept, exit 75, forever); converge ruling D253. Fix round 2 is the last: the producer's bound, one
@@ -55,18 +55,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Fix round 1, all at cli-set:fc1a861c (code at cli-set:64145bd4); main baseline at main's head (no
-code change since the merge base Detent:1abaca5a).
+Fix round 2, all at cli-set:f5613459 (code at cli-set:7585748d and cli-set:03318c36); A2's timing
+stands at 261223-062826-6383d0 (get's path unchanged this round).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | test_set 261223-045835-8c87b9; fails-without: 261223-045839-10345e (retry_dropped), 261223-045843-cc651f (state_by_path), 261223-045847-882e3e (name_first, F1), 261223-045850-9b3e74 (413_kept, F4), 261223-045854-6de61c (any_status_consumes, N2); container: rpm.yml `producer` job in CI |
-| A2 | 261223-045927-d26a4a (exclusive: get wall main, head, main again); test_set_linkage 261223-045858-249609, fails-without 261223-045902-a52a1a (reader_tls, F2) |
-| A3 | suite 261223-045930-55be3e |
-| A4 | release goldens 261223-045923-4e75e4; door census 261223-045918-418eeb after baseline 261223-045906-3d39ad at main |
+| A1 | test_set 261223-082638-3ccc2a, test_set_bound 261223-082641-3614a6; fails-without (test_set): retry_dropped 082644-47c378, state_by_path 082647-73e9c2, name_first 082650-eeaa7e, 413_kept 082653-cd49d9, any_status_consumes 082656-c23cf6, bound_dropped 082659-53f394, refusal_kept 082703-816ff6, conflict_cleared 082706-a92666, credential_cleared 082709-3fd153, unlisted_consumed 082712-06b3a8, transport_cleared 082715-6ee0e6, framing_retried 082717-5038a6; (test_set_bound): bound_raised 082721-cf8bba; container: rpm.yml `producer` job in CI |
+| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 261223-082723-745a62, fails-without reader_tls 082727-2f3edc |
+| A3 | suite 261223-082745-bf6cf8 |
+| A4 | release goldens 261223-075206-ac0950 (15/15, the oversized row); door census 261223-082739-71c388 after baseline 261223-082737-5e28b8 at main |
 | A5 | CI at the pushed head (pending) |
-
-Round 2's evidence (at cli-set:4191a094) stands in `campaign job list --quest cli-set`.
 
 ## Class sweeps
 
