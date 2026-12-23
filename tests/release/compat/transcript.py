@@ -248,8 +248,13 @@ def authority_steps(s: Session, knobs: dict[str, Any]) -> None:
         "writer",
         b'{"cluster":"%s","cluster":"%s"}' % (ids["cluster"].encode(), ids["cluster"].encode()),
     )
-    s.exchange("result 1", "POST", "result", "writer", json_bytes({**ids, "generation": 1, "sequence": 1}))
-    s.exchange(f"result {count}", "POST", "result", "writer", json_bytes({**ids, "generation": 1, "sequence": count}))
+    last = {**ids, "generation": 1, "sequence": count, **knobs["transactions"][-1]}
+    for step, sequence, sent in (("result 1", 1, first), (f"result {count}", count, last),
+                                 ("result 1, another request's digest", 1, last)):
+        digest = hashlib.sha256(json_bytes(sent)).hexdigest()
+        s.exchange(step, "POST", "result", "writer",
+                   json_bytes({**ids, "generation": 1, "sequence": sequence, "digest": digest}))
+    s.exchange("result 1, no digest", "POST", "result", "writer", json_bytes({**ids, "generation": 1, "sequence": 1}))
     history(s, names, "reader")
     sessions(s, names, "reader")
     s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": 1}))

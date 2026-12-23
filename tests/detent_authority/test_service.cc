@@ -44,7 +44,7 @@ std::string authority =
 // /result's `digest` for a request whose FIELDS `call` sent: the SHA-256 of its body, in hex.
 std::string request_digest(const std::string &fields) {
 	const auto body = "{" + authority + fields + "}";
-	SHA256 hash;
+	class SHA256 hash;
 	hash.add(body.data(), body.size());
 	unsigned char bytes[32];
 	hash.getHash(bytes);

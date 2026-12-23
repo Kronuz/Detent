@@ -665,7 +665,7 @@ void request_identities() {
 	assert(applied(bounded, 2, first) == result);
 	for (const State *state : {&whole, &bounded}) {
 		auto restored = State::restore(state->checkpoint(), context());
-		for (const State *reader : {state, &restored}) {
+		for (const State *reader : {state, static_cast<const State *>(&restored)}) {
 			assert(reader->lookup("writer", 1, 1, mine) == result);
 			auto other = reader->lookup("writer", 1, 1, theirs);
 			assert(other.status == Status::IdentityConflict && other.sequence == 1 && other.revision == 1);

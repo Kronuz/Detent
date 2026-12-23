@@ -238,6 +238,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	require(index > applied_ && index < maximum && term && term >= applied_term_,
 			"invalid application boundary");
 	require(c.context == context_, "foreign authority context");
+	(void)encode(c, limits_); // refuses a command its log entry could not hold
 	auto allocations_before = allocations();
 	State next = *this;
 	Result result{Status::Applied, revision_, namespace_revision(c.name_space), c.generation, c.sequence};
