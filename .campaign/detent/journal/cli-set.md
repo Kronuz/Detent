@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review
+State: waiting on jobs 261223-091716-9d44ef 261223-092109-1603f5 261223-092119-5f4ca0 261223-092122-972859 261223-092124-40c03c 261223-092127-ef350c 261223-092130-b51cd6 261223-092137-450c5a 261223-092140-4d071f 261223-092152-19c01e 261223-092155-7f4884 261223-092159-56683b 261223-092202-0e3854 261223-092209-f2107f 261223-092213-bb5921 261223-092217-299f07 261223-092221-597ef8 261223-092232-4a95d0 261223-092238-2d6392 261223-092246-62664b 261223-092251-99c8e8
 
 Lead, at 9b16d641: architecture review (Detent:4f8ebf8c), D255: no HTTP code clears or keeps a
 request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and
@@ -41,8 +41,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Probe 261223-091716-9d44ef (test_set at cli-set:f9133bcd) passed, 73.8 s. Submit the evidence set (list in
-   Evidence), push, commit State "waiting on jobs <ids>".
+1. Read each evidence job whole when it ends (fails-without "failed" = survived; grep every FAIL);
+   paste `campaign brief`'s Evidence table; CI at the pushed head (A5), the macOS
+   test_release_operator kill in particular.
 2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
    add the lowered-request_bytes test (413 delivered, then /result).
 
@@ -57,7 +58,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-<pending: fix round 3's set>
+Fix round 3, at cli-set:27a82d77 (code at cli-set:f71b3772 and cli-set:f9133bcd); A2's timing
+stands at 261223-062826-6383d0 (get's path unchanged).
+
+| Criterion | Evidence |
+|---|---|
+| A1 | test_set 261223-091716-9d44ef (passed, 73.8 s), test_set_bound 092109-1603f5; fails-without (test_set): retry_dropped 092119-5f4ca0, state_by_path 092122-972859, name_first 092124-40c03c, any_status_consumes 092127-ef350c, bound_dropped 092130-b51cd6, conflict_cleared 092137-450c5a, unlisted_consumed 092140-4d071f, transport_cleared 092152-19c01e, framing_retried 092155-7f4884, fate_skipped 092159-56683b, fate_kept 092202-0e3854, open_cleared 092209-f2107f; (test_set_bound): bound_raised 092213-bb5921; container: rpm.yml `producer` job in CI |
+| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 092217-299f07, fails-without reader_tls 092221-597ef8 |
+| A3 | suite 261223-092251-99c8e8 |
+| A4 | release goldens 261223-092232-4a95d0; door census 092246-62664b after baseline 092238-2d6392 at main (Detent:a92aa73c) |
+| A5 | CI at the pushed head (pending) |
 
 ## Class sweeps
 
