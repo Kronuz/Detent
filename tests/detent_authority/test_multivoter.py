@@ -239,7 +239,10 @@ def main() -> None:
         for index in range(3):
             start(index)
         await_startup()
-        successful("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        # The open's answer names the session's generation (D262).
+        generation = successful(
+            "/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15}
+        )[1]["generation"]
         status = subprocess.run(
             [
                 str(binary),
@@ -260,7 +263,7 @@ def main() -> None:
             status.stdout + status.stderr
         )
         transaction = {
-            "generation": 1,
+            "generation": generation,
             "sequence": 1,
             "namespace": "ns",
             "operations": [
@@ -276,7 +279,7 @@ def main() -> None:
         _, duplicate = successful("/transactions", transaction)
         assert receipt == duplicate, "retry changed the durable receipt"
         lost_transaction = {
-            "generation": 1,
+            "generation": generation,
             "sequence": 2,
             "namespace": "ns",
             "operations": [
@@ -376,7 +379,7 @@ def main() -> None:
                 if last < 100:
                     last += 1
                     last_transaction = {
-                        "generation": 1,
+                        "generation": generation,
                         "sequence": last,
                         "namespace": "ns",
                         "operations": [
@@ -412,14 +415,18 @@ def main() -> None:
                 time.sleep(0.3)
             _, replayed = successful(
                 "/result",
-                {"generation": 1, "sequence": last, "digest": digest(last_transaction)},
+                {
+                    "generation": generation,
+                    "sequence": last,
+                    "digest": digest(last_transaction),
+                },
             )
             assert replayed == last_receipt
             _, read = successful("/read", {"namespace": "ns", "keys": ["ns:key"]})
             assert read["key_revisions"]["ns:key"] == last
 
             continuation = {
-                "generation": 1,
+                "generation": generation,
                 "sequence": last + 1,
                 "namespace": "ns",
                 "operations": [
@@ -441,7 +448,11 @@ def main() -> None:
             assert after_election["key_revisions"]["ns:key"] == last + 1
             _, retained = successful(
                 "/result",
-                {"generation": 1, "sequence": last + 1, "digest": digest(continuation)},
+                {
+                    "generation": generation,
+                    "sequence": last + 1,
+                    "digest": digest(continuation),
+                },
             )
             assert retained == continued
             start(replaced)

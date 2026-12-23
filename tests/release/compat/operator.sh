@@ -93,7 +93,7 @@ publish "$config" "$port" 42
 # A knob each per-read flag changes: its default 1, the employees switch 7, a full rollout 9 for any hash.
 ramp='{"key":"svc:ramp","value":{"default":1,"overrides":{"employees":7},"rollout_pct":100,"rollout_value":9}}'
 sequence=$(($(cat "$config/sequence") + 1))
-api "$config" "$port" transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[$ramp]" |
+api "$config" "$port" transactions "\"generation\":$(cat "$config/generation"),\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[$ramp]" |
 	grep '"status":"applied"' >/dev/null || fail "publish: svc:ramp was not applied"
 echo "$sequence" >"$config/sequence"
 clean "${agent[@]}" --initialize-managed --daemonize >"$root/agent.txt" 2>&1 || fail "agent: start: $(cat "$root/agent.txt")"

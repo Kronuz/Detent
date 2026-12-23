@@ -154,9 +154,10 @@ leader_api() { # ROUTE BODY_FIELDS: the first voter that answers
 	return 1
 }
 opened=$(leader_api open '"expected_generation":0,"nonce":"'"$(hex 16)"'"') || fail "publish: no voter answers the open"
-grep -q '"generation":1' <<<"$opened" || fail "publish: open answered $opened"
+generation=$(sed -nE 's/.*"generation":([0-9]+).*/\1/p' <<<"$opened") # the open's answer names it (D262)
+[ -n "$generation" ] || fail "publish: open answered $opened"
 for sequence in 1 2 3 4 5 6 7 8; do
-	answer=$(leader_api transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[{\"key\":\"$NAMESPACE:k$sequence\",\"value\":{\"default\":$sequence}}]") ||
+	answer=$(leader_api transactions "\"generation\":$generation,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[{\"key\":\"$NAMESPACE:k$sequence\",\"value\":{\"default\":$sequence}}]") ||
 		fail "publish: transaction $sequence found no leader"
 	grep -q '"status":"applied"' <<<"$answer" || fail "publish: transaction $sequence answered $answer"
 done

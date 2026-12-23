@@ -152,13 +152,14 @@ def serves(daemon: Daemon, port: int, clients: int, reactors: int) -> None:
         assert '"applied"' in body, (
             f"--reactors {reactors}: open on the last connection: {status} {body[:200]}"
         )
+        generation = json.loads(body)["generation"]  # the open's answer names it (D262)
         status, body = request(
             last,
             "POST",
             "/transactions",
             IDENTITY
             | {
-                "generation": 1,
+                "generation": generation,
                 "sequence": 1,
                 "namespace": "ns",
                 "operations": [

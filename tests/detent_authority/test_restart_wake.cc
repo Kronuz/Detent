@@ -326,11 +326,12 @@ extern "C" int aio_fsync(int op, struct aiocb *control) {
 }
 #endif
 namespace {
+std::string generation; // the session's, as the open's answer names it (D262)
 // The transaction that sets ns:key to `sequence`, on top of `revision`.
 Writer transaction(Service &service, unsigned sequence, unsigned revision) {
 	const auto n = std::to_string(sequence);
 	return call(service, "/transactions",
-				"\"generation\":1,\"sequence\":" + n +
+				"\"generation\":" + generation + ",\"sequence\":" + n +
 					",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" + n +
 					"},\"expected_revision\":" + std::to_string(revision) +
 					(revision ? "" : ",\"absent_namespace_revision\":0") + "}]");
@@ -416,6 +417,7 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			}
 			if (opened.code != 200)
 				return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+			generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 		} else {
 			// A restarted voter answers once it leads again (an election of 100 to 200 ms).
 			Writer read;

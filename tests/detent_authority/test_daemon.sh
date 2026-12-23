@@ -63,8 +63,9 @@ for ((i=0;i<200;i++)); do
     if post /open "{$identity,\"expected_generation\":0,\"nonce\":\"61000000000000000000000000000000\"}" > "$root/open.json" 2>/dev/null && grep -Eq '"status":"applied"' "$root/open.json"; then break; fi
     sleep 0.05
 done
-grep -Eq '"generation":1' "$root/open.json"
-transaction="{$identity,\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":42},\"expected_revision\":0,\"absent_namespace_revision\":0}]}"
+grep -Eq '"generation":1' "$root/open.json" # a founded authority's first session
+generation=$(sed -nE 's/.*"generation":([0-9]+).*/\1/p' "$root/open.json") # the open's answer names it (D262)
+transaction="{$identity,\"generation\":$generation,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:feature\",\"value\":{\"default\":42},\"expected_revision\":0,\"absent_namespace_revision\":0}]}"
 post /transactions "$transaction" > "$root/ack.json"
 grep -Eq '"status":"applied"' "$root/ack.json"
 "$binary" --status --port "$port" --runtime-dir "$root/runtime" > "$root/status.txt"
@@ -81,7 +82,7 @@ cmp "$root/ack.json" "$root/retry.json"
 post /read "{$identity,\"namespace\":\"ns\",\"keys\":[\"ns:feature\"]}" > "$root/read.json"
 grep -Eq '"default":42' "$root/read.json"
 foreign=${identity/65000000000000000000000000000000/66000000000000000000000000000000}
-code=$(curl -sS --max-time 10 -o "$root/foreign.json" -w '%{http_code}' -H "Authorization: Bearer $token" --data "{$foreign,\"generation\":1,\"sequence\":1,\"digest\":\"$(printf '%064d' 0)\"}" "http://127.0.0.1:$port/result")
+code=$(curl -sS --max-time 10 -o "$root/foreign.json" -w '%{http_code}' -H "Authorization: Bearer $token" --data "{$foreign,\"generation\":$generation,\"sequence\":1,\"digest\":\"$(printf '%064d' 0)\"}" "http://127.0.0.1:$port/result")
 [[ "$code" == 400 ]]
 grep -q 'foreign request authority' "$root/foreign.json"
 printf 'Authority daemon secrets mode, ACK, kill, recovery, retry, read, status and epoch fencing passed\n'

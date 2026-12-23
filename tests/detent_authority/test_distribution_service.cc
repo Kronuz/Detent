@@ -137,8 +137,10 @@ int main(int argc, char **argv) {
 					std::this_thread::sleep_for(20ms);
 				}
 				check(open.status == 200);
+				// The open's answer names the session's generation (D262).
+				const auto generation = std::to_string(std::stoull(open.body.substr(open.body.find("\"generation\":") + 13)));
 				check(call("/transactions",
-						   "\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
+						   "\"generation\":" + generation + ",\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 						   "\"ns:a\",\"value\":{\"default\":7}}]")
 						  .status == 200);
 			} else {

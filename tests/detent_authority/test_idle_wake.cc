@@ -71,8 +71,10 @@ int main() {
 		}
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+		// The open's answer names the session's generation (D262).
+		const auto generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 		const auto applied = call(service, "/transactions",
-								  "\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
+								  "\"generation\":" + generation + ",\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 								  "\"ns:key\",\"value\":{\"default\":10},\"expected_revision\":0,"
 								  "\"absent_namespace_revision\":0}]");
 		if (applied.code != 200)
