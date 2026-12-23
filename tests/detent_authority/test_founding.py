@@ -48,12 +48,19 @@ scratch = Path()
 failures: list[str] = []
 
 
-def snapshot(root: Path) -> dict[str, tuple[Any, ...]]:
-    """Every entry beneath `root`, by relative path: its type, mode and bytes or link target."""
+def snapshot(root: Path, skip: tuple[str, ...] = ()) -> dict[str, tuple[Any, ...]]:
+    """Every entry beneath `root` but `skip`'s top-level names, never walked (a live authority's state):
+    by relative path, its type, mode and bytes or link target."""
     entries: dict[str, tuple[Any, ...]] = {}
     if not os.path.lexists(root):
         return entries
-    for path in [root, *sorted(root.rglob("*"))]:
+    paths: list[Path] = []
+    for directory, dirs, files in os.walk(root):
+        if Path(directory) == root:
+            dirs[:] = [name for name in dirs if name not in skip]
+            files = [name for name in files if name not in skip]
+        paths += [Path(directory) / name for name in [*dirs, *files]]
+    for path in [root, *sorted(paths)]:
         status = path.lstat()
         name = str(path.relative_to(root))
         mode = stat.S_IMODE(status.st_mode)
@@ -416,10 +423,10 @@ def check_configuration_untouched() -> None:
         for index, name in enumerate(names):
             (case.config / name).write_bytes(os.urandom(64 + index))
             (case.config / name).chmod(0o600)
-        before = {k: v for k, v in snapshot(case.config).items() if not k.startswith("state")}
+        before = snapshot(case.config, skip=("state",))  # on macOS S is C/state, the authority's live state
         result = case.start()
         check("C's files: the start founds", result.returncode == 0, (result.returncode, result.stderr))
-        after = {k: v for k, v in snapshot(case.config).items() if not k.startswith("state")}
+        after = snapshot(case.config, skip=("state",))
         check("C's files: C entry for entry and byte for byte as before", after == before)
         founded_whole(case, "C's files")
     finally:
@@ -501,11 +508,11 @@ def check_refusals() -> None:
         for name in ("agent", "producer"):
             (case.state / name).mkdir(mode=0o700)
             (case.state / name / "kept").write_text(name)
-        # Only the two subtrees: the founded authority keeps writing S/authority.history meanwhile.
-        before = {name: snapshot(case.state / name) for name in ("agent", "producer")}
+        live = ("authority.history", "authority", "founded", ".founding")  # the founded authority's own
+        before = snapshot(case.state, skip=live)
         result = case.start()
         check("S/agent and S/producer alone do not block", result.returncode == 0, (result.returncode, result.stderr))
-        after = {name: snapshot(case.state / name) for name in ("agent", "producer")}
+        after = snapshot(case.state, skip=live)
         check("S/agent and S/producer untouched", after == before)
     finally:
         case.close()
