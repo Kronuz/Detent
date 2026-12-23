@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at d1594829 (fix round 7: D262, F7)
+State: waiting on jobs f1dcfc e569ec 2eeb4d f504ed 6e8571 ef373d 2158e1 060a06 0f2850 eeb958 8f1556 fb5560 1de10a a8a1cd 20c62f deb7a5 9c3ad9 7322f3 1cbe53 53ede9 64265e 0de284 bf6eab
 
 Lead, round 7 (reviews at 7f12ad14, design F1 = correctness F6, correctness F7): D262, a session's
 generation unique across every producer; F7, the image tag DTAIMG04 and a DTAIMG03 refusal test;
@@ -50,7 +50,16 @@ Round 6: cli-set:7f12ad14's journal. Round 7, code at cli-set:d1594829. All ids 
 - Probe 154057-18bd76 (no --for): test_authority_state, test_authority_cluster,
   test_authority_service passed; test_set passed, 217 PASS 0 FAIL (slot LastTest.log), renamed,
   lost_reopens and copy_joins included; test_authority_daemon had no build target (the suite runs it).
-- Evidence: pending, submitted at the ready State.
+- Submitted at cli-set:129753a8 (the ready State; code d1594829). Rounds 1-6's 33 fails-without jobs
+  still hold (rerun: the code each reverts is unchanged).
+
+| Criterion | Evidence |
+|---|---|
+| A1 | unmutated: test_set 160307-f1dcfc, test_authority_state 160310-e569ec, test_authority_service 160314-2eeb4d; fails-without, application_generation_per_name by renamed 160318-f504ed, by lost_reopens 160321-6e8571, by copy_joins 160324-ef373d, by test_authority_state 160326-2158e1; by test_authority_state: apply_generation_per_name 160329-060a06, open_replay_unfenced 160332-0f2850, open_replay_successor 160335-eeb958, exhausted_by_expected 160338-8f1556, founding_counter_one 160341-fb5560, image_counter_dropped 160345-1de10a, image_previous_dropped 160348-a8a1cd, image_tag_kept 160351-20c62f; open_diverged_kept by remedy 160353-deb7a5 (N12); application_unbound by same_bytes 160356-9c3ad9 (N14); result_order by answers 160359-7322f3 (N4); rounds 1-6's 33 as listed in brief |
+| A2 | get's wall time 160427-1cbe53 (exclusive; its twin 27bda6 cancelled, one run); linkage 160428-53ede9 |
+| A3 | suite 160441-bf6eab |
+| A4 | release goldens under /bin/bash 3.2 160429-64265e; door census 160429-0de284 |
+| A5 | CI at the head (pushed at this State) |
 
 ## Class sweeps
 
