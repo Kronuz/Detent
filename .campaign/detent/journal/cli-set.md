@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working (fix round 8, F2: probe 261223-165654-bcdd32 at cli-set:ab0b8d57)
+State: ready for review at cli-set:ab0b8d57 (fix round 8, F2; probe 261223-165654-bcdd32 queued)
 
 Lead, round 7 (reviews at 7f12ad14, design F1 = correctness F6, correctness F7): D262, a session's
 generation unique across every producer; F7, the image tag DTAIMG04 and a DTAIMG03 refusal test;
