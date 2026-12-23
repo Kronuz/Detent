@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/packaging-first-run.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 code committed and pushed: units (no --config, RestartPreventExitStatus=78), launchd/rc.d templates, prepare-runtime dirs, RPM without detent-agent.json (smoke-test updated), formula service+caveats, File Permissions rows, run_e2e.py --installed PREFIX, packaging/rpm/package-e2e.sh, rpm.yml `package-e2e` job, bottles.yml step.
+- CI runs on the pushed head: RPM (A1), Bottles (A1), CI, Docs, Release services (watch for breakage from the unit change: tests/release/services/lifecycle.sh installs these units).
 
 ## Next
 
-1. <step>
+1. Submit A2 job, watch RPM and Bottles runs, fix what they show.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet.
 
 ## Evidence
 
@@ -43,4 +44,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Package e2e script lives in packaging/rpm/ (in my file set). System mode publishes with the founded producer.json over the API because `detent set` is cli-set's and not landed; swap when it lands.
+- Units' sandbox (ProtectSystem=strict, no ReadWritePaths) is checked by unit text; a container has no systemd.
+- prepare-runtime plist runs `/bin/sh -c install ...` to make three directories.
