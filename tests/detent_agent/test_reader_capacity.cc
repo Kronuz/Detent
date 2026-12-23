@@ -55,11 +55,11 @@ int main(int argc, char **argv) {
 #ifdef __linux__
 	assert(detent_cli::default_runtime_dir(host, true) == "/run/detent");
 	assert(detent_cli::default_state_dir(host, true) == "/var/lib/detent");
-	assert(detent_cli::default_agent_state_dir(host, true) == "/var/lib/detent-agent");
+	assert(detent_cli::locate_agent_store(host, true) == "/var/lib/detent-agent");
 #else
 	assert(detent_cli::default_runtime_dir(host, true) == "/var/run/detent");
 	assert(detent_cli::default_state_dir(host, true) == "/var/db/detent");
-	assert(detent_cli::default_agent_state_dir(host, true) == "/var/db/detent-agent");
+	assert(detent_cli::locate_agent_store(host, true) == "/var/db/detent-agent");
 #endif
 	const detent_cli::Host fake{root / "host", 60123, [](const std::string &name) -> std::uint32_t {
 		if (name == "row-user") return 60125;
@@ -70,8 +70,17 @@ int main(int argc, char **argv) {
 	assert(detent_agent::publisher_uid(fake, "4242", false) == 4242);
 	assert(message([&] { detent_agent::publisher_uid(fake, "other", false); }) == "cannot resolve publisher user: other");
 	for (const auto &path : {detent_cli::system_config_dir(fake), detent_cli::default_runtime_dir(fake, true),
-							 detent_cli::default_state_dir(fake, true), detent_cli::default_agent_state_dir(fake, true)})
+							 detent_cli::default_state_dir(fake, true), detent_cli::locate_agent_store(fake, true)})
 		assert(path.string().starts_with((root / "host").string() + "/"));
+	// The user store is S/agent; empty where S cannot be located.
+	const std::string home = std::getenv("HOME") ? std::getenv("HOME") : "";
+	::setenv("XDG_STATE_HOME", (root / "xdg").c_str(), 1);
+	assert(detent_cli::locate_agent_store(fake) == root / "xdg" / "detent" / "agent");
+	assert(detent_cli::locate_agent_store(fake) == detent_cli::locate_state_dir(fake) / "agent");
+	::unsetenv("XDG_STATE_HOME");
+	::unsetenv("HOME");
+	assert(detent_cli::locate_agent_store(fake).empty());
+	if (!home.empty()) ::setenv("HOME", home.c_str(), 1);
 	::unsetenv("XDG_RUNTIME_DIR");
 	::setenv("TMPDIR", root.c_str(), 1);
 	assert(detent_cli::default_runtime_dir(fake) == std::filesystem::temp_directory_path() / "detent-60123");

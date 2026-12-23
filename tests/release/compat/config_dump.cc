@@ -434,12 +434,14 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
+	put("process.default_store", p.default_store);
 	// What run_agent hands run_managed. Without a managed source main refuses here, and the role prints
-	// that refusal in place of the two lines; any other refusal fails the row, as main fails.
+	// that refusal in place of the three lines; any other refusal fails the row, as main fails.
 	try {
 		const auto run = detent_agent::process::managed_run(p, args);
 		put("process.detach", run.settings.detach);
 		put("process.shutdown_timeout_ms", run.settings.shutdown_timeout);
+		put("process.managed_run.default_store", run.default_store);
 	} catch (const std::runtime_error &refused) {
 		if (p.managed)
 			throw;
@@ -478,6 +480,7 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
 	put("process.managed", p.managed);
 	put("process.generation_dir", p.generation_dir);
+	put("process.default_store", p.default_store);
 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
 }

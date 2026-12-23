@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck source-path=SCRIPTDIR
 # Release 1's operator surfaces, by value (A4): each environment variable a binary reads (the test
-# hooks DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE excluded by name), the configuration
-# file locations, the precedence flags over environment over file, the removed names' refusals, and
-# `detent get`'s output and exit codes against GOLDEN/detent-get.txt, and the agent get starts
+# hooks DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and DETENT_AGENT_HOLD_AT and
+# _HOLD_FILE, excluded by name), the configuration file locations, the precedence flags over
+# environment over file, the removed names' refusals, and `detent get`'s output and exit codes
+# against GOLDEN/detent-get.txt, and the agent get starts
 # (launch.sh: GOLDEN/detent-launch.txt, and beside the published store GOLDEN/detent-launch-store.txt).
 # Run from PREV's checkout against HEAD's binaries, every variable and case PREV knows must hold at
 # HEAD: PREV's set is a subset.

@@ -1,6 +1,7 @@
 #include "managed_host.hh"
 #include "config.hh"
 #include "managed_host_internal.hh"
+#include "../detent_cli/config.hh"
 #include "../detent_cli/logging.hh"
 #include "detent_distribution/memory_resource.hh"
 #include "detent_local/directory.hh"
@@ -8,12 +9,23 @@
 #include <asio.hpp>
 #include <atomic>
 #include <cassert>
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <dirent.h>
+#include <fcntl.h>
 #include <functional>
 #include <future>
 #include <lifecycle.hh>
 #include <optional>
+#include <sys/stat.h>
 #include <sysexits.h>
+#include <system_error>
+#include <thread>
 #include <tuple>
+#include <unistd.h>
+#include <utility>
 
 namespace detent_agent {
 namespace d = detent::distribution;
@@ -194,10 +206,100 @@ task::task<void> supervise(task::asio_scheduler &scheduler, std::shared_ptr<t::C
 	co_await task::when_all(coordinator->run(), detail::monitor(scheduler, coordinator, std::move(ready),
 																managed_startup_timeout));
 }
+
+#ifdef DETENT_AGENT_HOLD_HOOK
+// Test-only twin (tests/detent_agent/CMakeLists.txt): with DETENT_AGENT_HOLD_AT=PHASE and
+// DETENT_AGENT_HOLD_FILE=PATH it writes its pid to PATH.held at that phase and waits until PATH exists.
+void hold_at(const char *phase) {
+	const char *want = std::getenv("DETENT_AGENT_HOLD_AT"), *file = std::getenv("DETENT_AGENT_HOLD_FILE");
+	if (!want || !file || std::strcmp(want, phase))
+		return;
+	const auto held = std::string(file) + ".held", writing = held + ".new";
+	if (std::FILE *out = std::fopen(writing.c_str(), "w")) {
+		std::fprintf(out, "%d\n", int(::getpid()));
+		std::fclose(out);
+		std::rename(writing.c_str(), held.c_str());
+	}
+	while (::access(file, F_OK))
+		std::this_thread::sleep_for(std::chrono::milliseconds{5});
+}
+#else
+void hold_at(const char *) {}
+#endif
+
+// D4: an absent or empty store directory initializes; one holding anything opens as release 1's does.
+bool uninitialized(const std::filesystem::path &directory) {
+	const int descriptor = ::open(directory.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (descriptor < 0)
+		return errno == ENOENT;
+	DIR *entries = ::fdopendir(descriptor);
+	if (!entries) {
+		::close(descriptor);
+		return false;
+	}
+	bool empty = true;
+	while (const dirent *entry = ::readdir(entries))
+		if (std::strcmp(entry->d_name, ".") && std::strcmp(entry->d_name, "..")) {
+			empty = false;
+			break;
+		}
+	::closedir(entries);
+	return empty;
+}
+
+[[noreturn]] void store_failure(const char *operation, const std::filesystem::path &directory) {
+	throw std::system_error(errno, std::generic_category(), std::string(operation) + " " + directory.string());
+}
+
+// D4's default user store, S/agent: created 0700 or opened relative to the door's descriptor, which
+// passed R2. Both descriptors are held until the store's identity is checked against this one's.
+struct DefaultStore {
+	l::ProvisionedDirectory state;
+	int descriptor = -1;
+	l::DirectoryIdentity identity;
+	DefaultStore(const DefaultStore &) = delete;
+	DefaultStore &operator=(const DefaultStore &) = delete;
+	DefaultStore(const detent_cli::Host &host, const std::filesystem::path &directory)
+		: state(detent_cli::provision_state_dir(host)) {
+		const int parent = state.descriptor();
+		const bool created = ::mkdirat(parent, "agent", 0700) == 0;
+		if (!created && errno != EEXIST)
+			store_failure("create managed store", directory);
+		constexpr int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+		descriptor = ::openat(parent, "agent", flags);
+		// A umask that clears the owner's bits leaves it unopenable; S is the caller's own (R2).
+		if (descriptor < 0 && created && errno == EACCES) {
+			if (::fchmodat(parent, "agent", 0700, AT_SYMLINK_NOFOLLOW))
+				store_failure("set managed store permissions", directory);
+			descriptor = ::openat(parent, "agent", flags);
+		}
+		if (descriptor < 0)
+			store_failure("open managed store", directory);
+		if (created && (::fchmod(descriptor, 0700) || ::fsync(descriptor) || ::fsync(parent)))
+			fail("provision managed store", directory);
+		struct stat status{};
+		if (::fstat(descriptor, &status))
+			fail("inspect managed store", directory);
+		identity = {std::uint64_t(status.st_dev), std::uint64_t(status.st_ino)};
+	}
+	~DefaultStore() {
+		if (descriptor >= 0)
+			::close(descriptor);
+	}
+
+  private:
+	[[noreturn]] void fail(const char *operation, const std::filesystem::path &directory) {
+		const int error = errno;
+		::close(std::exchange(descriptor, -1));
+		errno = error;
+		store_failure(operation, directory);
+	}
+};
 } // namespace
-static int run_managed_owned(const std::filesystem::path &configuration, const std::filesystem::path &directory,
-				detent::local::StoreOpenMode mode, bool system, const ManagedSettings &settings,
-				const detent_cli::Ready &ready, task::stop_signals &signals) {
+static int run_managed_owned(const detent_cli::Host &host, const std::filesystem::path &configuration,
+							 const std::filesystem::path &directory, detent::local::StoreOpenMode mode, bool system,
+							 bool default_store, const ManagedSettings &settings, const detent_cli::Ready &ready,
+							 task::stop_signals &signals) {
 	asio::io_context io(1);
 	task::asio_scheduler scheduler(io.get_executor());
 	asio::thread_pool worker(1);
@@ -231,16 +333,27 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 	auto opening = opened.get_future();
 	asio::post(worker, [&] {
 		try {
-
+			// D4: a start initializes an absent or empty store, root never implicitly (R1). The default user
+			// store goes through the door; a named one and the system store are provisioned by path.
+			if (options.disk.mode == l::StoreOpenMode::ExistingManaged && host.uid != 0 && uninitialized(directory))
+				options.disk.mode = l::StoreOpenMode::FreshEmpty;
 			std::optional<l::ProvisionedDirectory> provisioned;
-			if (mode == l::StoreOpenMode::FreshEmpty)
-				provisioned.emplace(l::provision_directory(directory, system ? 0755 : 0700));
-			auto store = l::make_disk_store(domain, directory, account, options.disk);
-			if (provisioned) {
-				provisioned->verify_name();
-				if (provisioned->identity() != store->directory_identity())
-					throw std::runtime_error("managed store differs from provisioned root");
+			std::optional<DefaultStore> created;
+			if (options.disk.mode == l::StoreOpenMode::FreshEmpty) {
+				hold_at("door");
+				if (default_store && !system)
+					created.emplace(host, directory);
+				else
+					provisioned.emplace(l::provision_directory(directory, system ? 0755 : 0700));
 			}
+			hold_at("store");
+			auto store = l::make_disk_store(domain, directory, account, options.disk);
+			if (provisioned)
+				provisioned->verify_name();
+			if ((provisioned && provisioned->identity() != store->directory_identity()) ||
+				(created && created->identity != store->directory_identity()))
+				throw std::runtime_error("managed store differs from provisioned root");
+			hold_at("opened");
 			opened.set_value(std::move(store));
 		} catch (...) {
 			opened.set_exception(std::current_exception());
@@ -289,13 +402,15 @@ static int run_managed_owned(const std::filesystem::path &configuration, const s
 	L_NOTICE("detent-agent: managed delivery drained");
 	return result.unfinished.empty() ? 0 : EX_TEMPFAIL;
 }
-int run_managed(const std::filesystem::path &configuration, const std::filesystem::path &directory,
-				detent::local::StoreOpenMode mode, bool system, const ManagedSettings &settings,
-				const detent_cli::Ready &ready, task::stop_signals &signals) {
+int run_managed(const detent_cli::Host &host, const std::filesystem::path &configuration,
+				const std::filesystem::path &directory, detent::local::StoreOpenMode mode, bool system,
+				bool default_store, const ManagedSettings &settings, const detent_cli::Ready &ready,
+				task::stop_signals &signals) {
 	// The io_context may hold a cancelled deadline's handler until it is destroyed, so the check
 	// follows the owned run (T13).
 	[[maybe_unused]] const auto frames = task::detail::live_frames();
-	const int result = run_managed_owned(configuration, directory, mode, system, settings, ready, signals);
+	const int result = run_managed_owned(host, configuration, directory, mode, system, default_store, settings,
+										 ready, signals);
 	assert(task::detail::live_frames() == frames && "a task frame outlived the managed host (T13)");
 	return result;
 }

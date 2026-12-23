@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/managed_host.cc b/src/detent_agent/managed_host.cc
+index e4855117..2aa46177 100644
+--- a/src/detent_agent/managed_host.cc
++++ b/src/detent_agent/managed_host.cc
+@@ -346,6 +346,8 @@ static int run_managed_owned(const detent_cli::Host &host, const std::filesystem
+ 				else
+ 					provisioned.emplace(l::provision_directory(directory, system ? 0755 : 0700));
+ 			}
++			if (default_store && !system && !created)
++				created.emplace(host, directory);
+ 			hold_at("store");
+ 			auto store = l::make_disk_store(domain, directory, account, options.disk);
+ 			if (provisioned)

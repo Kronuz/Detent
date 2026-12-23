@@ -1,0 +1,14 @@
+diff --git a/src/detent_agent/managed_host.cc b/src/detent_agent/managed_host.cc
+index e4855117..e0c5540c 100644
+--- a/src/detent_agent/managed_host.cc
++++ b/src/detent_agent/managed_host.cc
+@@ -350,8 +350,7 @@ static int run_managed_owned(const detent_cli::Host &host, const std::filesystem
+ 			auto store = l::make_disk_store(domain, directory, account, options.disk);
+ 			if (provisioned)
+ 				provisioned->verify_name();
+-			if ((provisioned && provisioned->identity() != store->directory_identity()) ||
+-				(created && created->identity != store->directory_identity()))
++			if (provisioned && provisioned->identity() != store->directory_identity())
+ 				throw std::runtime_error("managed store differs from provisioned root");
+ 			hold_at("opened");
+ 			opened.set_value(std::move(store));

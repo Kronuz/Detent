@@ -262,7 +262,7 @@ managed/--initialize-managed | full/managed.json | --initialize-managed | open_m
 
 # detent-agent: flags (process::check_args), variables (process::load, ReaderCapacity), then keys.
 agent/--system | minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
-agent/--system-config | none:agent | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
+agent/--system-config | none:agent | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher process.generation_dir | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
 agent/--quiet | full/detent-agent.json | --quiet | - | src/detent_agent/main.cc:33
 agent/--daemonize | full/detent-agent.json | --daemonize | process.daemonize process.detach | src/detent_agent/main.cc:33
 agent/--status | full/detent-agent.json | --status | process.status | src/detent_agent/main.cc:33
@@ -349,7 +349,7 @@ agent/key:reader_owners | full/detent-agent.json | key:detent-agent.json:reader_
 # detent get: its settings (process::check_get_args, process::load, process::mapping_bytes); the
 # per-read --hash, --switch and --default are lookups, held by operator.sh's detent-get golden.
 get/--system | get:minimal/detent-agent.json | --system | process.system process.runtime_dir process.generation_dir | src/detent_agent/main.cc:33
-get/--system-config | none:get | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
+get/--system-config | none:get | place:minimal/detent-agent.json:@ROOT@/home/@USER_CONFIG@ --system | process.system process.system_publisher process.generation_dir | src/detent_cli/config.cc:123 src/detent_agent/config.cc:18
 get/--reader-validation | get:full/detent-agent.json | --reader-validation prepared | - | src/detent_agent/main.cc:105
 get/--runtime-dir | get:full/detent-agent.json | --runtime-dir @ROOT@/flag-run | process.runtime_dir | src/detent_agent/main.cc:42
 get/--managed | get:full/detent-agent.json | --managed @ROWS@/managed.json | process.managed | src/detent_agent/main.cc:43
@@ -381,8 +381,8 @@ get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
 # lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
 # their exit codes); --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
-# cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE are test hooks compiled only into
-# the test twin (D235).
+# cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and
+# DETENT_AGENT_HOLD_AT and _HOLD_FILE, are test hooks compiled only into the test twins (D235).
 exclude authority flag --config: every row's dump is of the file --config names; the env:XDG_CONFIG_HOME and env:HOME rows show where a run without it looks
 exclude relay flag --config: as authority's --config
 exclude agent flag --config: as authority's --config
