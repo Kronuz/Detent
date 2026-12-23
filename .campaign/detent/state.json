@@ -17729,6 +17729,18 @@
       "closed": "D257: file set widened to src/detent_authority/**, tests/detent_authority/**, tests/detent_system/**, tests/detent_relay/test_relay_service.py (it calls /result) and durable-authority.md; the body digest is accepted",
       "id": "msg-1499",
       "text": "cli-set (D256) needs the file set extended before its round can pass: 1) src/detent_authority/state_application.cc: CommandApplication (BatchApplication, the node's apply path) keeps and compares the receipt's digest (lines 216-219, 406), the same site as state.cc:294/388; without it the F5 fix does not reach the running authority. 2) /result callers that must send the digest (one shape: a /result without it is refused): tests/detent_system/writers.py, tests/detent_system/mixed.py, tests/detent_authority/readiness_load.py, tests/detent_authority/test_multivoter.py. 3) site/src/content/docs/guides/durable-authority.md (its /result paragraph, line 149). Digest chosen: SHA-256 of the exact /transactions body; the receipt keeps it in place of the canonical digest (one digest per receipt), carried in the command's log encoding. The canonical one cannot be computed by the producer: it covers the producer's name (the credential carries a token, not the name) and the authority's binary knob codec, and a 413 body may have no canonical encoding under request_bytes. Consequence: a /transactions resend must be byte for byte (the producer's always is). I continue the in-set code meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:19:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:19:51",
+      "by": "cli-set contributor",
+      "closed": "D257: file set widened to src/detent_authority/**, tests/detent_authority/**, tests/detent_system/**, tests/detent_relay/test_relay_service.py (it calls /result) and durable-authority.md; the body digest is accepted",
+      "id": "msg-1500",
+      "text": "cli-set, addendum to msg-1499: also src/detent_authority/service.hh (Service::Task gains the /result request's digest beside its generation and sequence)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
