@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,23 +9,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1, code: `src/detent_agent/producer.{hh,cc}` (credential loader inline in the header for
-  A4's dumper; StateFile; Publisher over `http::client::run`), `main.cc` `detent set` (process
-  namespace: `check_set_args`, `load_set`, `no_credential`, `founded_file`), `config.hh`
-  `kFoundedProducer`, `src/CMakeLists.txt` (producer.cc and client_tls into detent where the build
-  has it), twin `test_set` + `tests/detent_agent/test_set.py`, container
-  `tests/detent_agent/test_set_container.sh TWIN RPM`, rpm.yml job `producer` (D251).
+- Round 1 code done (cli-set:5dcee0be, cli-set:673194e8): `detent set` (producer.{hh,cc}, main.cc),
+  twin `test_set` + test_set.py (23 PASS locally), container check + rpm.yml `producer` job (D251),
+  A4 freeze (dumper set/producer roles, inputs.txt rows, config-effective, operator
+  detent-set.txt, config_strict producer.json, freeze doc rows), A2 harness
+  test_set_get_wall.sh. Local: test_release_* 15/15 pass.
 
 ## Next
 
-1. Build, run test_set.py under quiet light, fix.
-2. Mutants: set-retry-dropped (pending request dropped, its sequence reused), set-state-by-path
-   (S/producer provisioned by full path, planted S).
-3. A4: dumper `set` role and `producer FILE` role, inputs.txt rows, goldens (config-effective,
-   cli, operator), freeze doc rows (door census: producer.cc openat/mkdirat/flock/renameat,
-   DETENT_PRODUCER_CONFIG getenv in main.cc, DETENT_SET_* hooks twin-only), census job vs main.
-4. A2: `detent get` wall time, main vs head, exclusive, with A/A.
-5. producer_path once src/detent_agent/config.cc is in the set (msg-1488); doc
+1. Submit A1 (suite job, two fails-without mutants), A2 (build then exclusive timing), A3
+   (verify), A4 (release goldens, census at main then vs main); push.
+2. producer_path once src/detent_agent/config.cc is in the set (msg-1488); doc
    docs/mechanisms/producer-state.md likewise.
 
 ## Blocked on
@@ -67,5 +61,9 @@ msg-1488 to the lead: add `src/detent_agent/config.cc` (one schema row `producer
    own S (flags over environment over file, as every input). No flag names the credential.
 7. producer.json fields: cluster, group, epoch, token, ca, address, port, hostname; `address` must
    be an IP (no name resolution, as the door census lists `getaddrinfo` unopened).
-8. D251: rpm.yml's `producer` job builds the twin `test_set` static (as the founding job builds
+8. D251 (lead's message, answered here): rpm.yml's `producer` job builds the twin `test_set` static (as the founding job builds
    its twin) and runs `test_set_container.sh TWIN RPM`; tests/release/services is left alone.
+9. HOME and XDG_CONFIG_HOME unset: `load_set` skips detent-agent.json (it cannot be located) unless
+   `--system` or `--config` names it, so the refusal names the three credential sources.
+10. operator.sh's set cases run against a founded authority on the relay port lease (operator.sh
+    runs no relay); the golden masks S, identities and the transport detail of exit 75.
