@@ -1,6 +1,6 @@
 # http-early-reply-drain: journal
 
-State: ready for review
+State: waiting on jobs 261223-080404-846656 261223-080406-ec7f3d 261223-080408-902177
 Quest: .campaign/detent/quests/http-early-reply-drain.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,17 +12,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 1 (implementation): lingering close in http_asio/connection.h + connection_io.h
-  (`linger`, `send_close_notify`, `linger_bytes`); tests in test/limits_test.cc section [L]
-  (plain and TLS). Building in http worktree .scratch/build (RelWithDebInfo, Ninja).
+- Round 1 code at http:9ba985a (http:731977a the linger, http:9ba985a the cap check). Local
+  iteration on macOS: limits_test [L] all ok plain and TLS; suite 17/17. Mutants run locally
+  (not evidence): no linger kills every [L] check (0 of 20 413s read, plain and TLS); cap x64
+  in linger_bytes kills the cap check (256 MiB accepted); deadline removed kills the inactivity
+  and request_timeout checks (held 3 s).
+- Jobs submitted at http:9ba985a: 846656 (A1,A2 limits_test), ec7f3d (A1 fails-without, linger
+  removed, own slot), 902177 (A3 suite).
 
 ## Next
 
-1. Build, run limits_test [L] plain+TLS, then the suite locally under quiet light.
-2. Docs: docs/TRANSPORT.md (rejections), docs/mechanisms/coroutine-handlers.md (lifecycle table),
-   ARCHITECTURE.md, CHANGELOG.md.
-3. Commit, State ready for review, submit A1 (limits test + fails-without at the linger removed),
-   A2 (limits test), A3 (campaign verify); State waiting on jobs.
+1. When the jobs end: paste `campaign brief`'s Evidence table, write the Result.
+2. Push the branch (done after this commit) and let CI run (A4, TSan included).
 
 ## Blocked on
 
