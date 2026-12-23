@@ -1,41 +1,54 @@
 # agent-default-source: journal
 
-State: blocked on authority-founding (D248): round 2 adds config.cc locate_agent_store, the A4 rows and the rpm.yml job once it lands
+State: ready for review (round 2 at 122d547a)
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
 
-- Round 1 code is in (355dc03d, mutants 79188e90, d2920618: detent_managed_agent links detent_cli,
-  census adds the system store's path literal and names the source, docs/mechanisms/agent-store.md).
-  Local at d2920618 (.scratch/build): test_agent_cli, test_agent_default_source (24/24),
-  test_reader_capacity, test_managed_readiness pass. test_state_census fails on exactly the interim
-  call, main.cc:136 `agent_store`'s `default_agent_state_dir(host, true)` (D248 (1), until config.cc
-  joins the set), compiled into both programs:
-  `FAIL src/detent_agent/main.cc (CMakeFiles/detent-agent.dir/detent_agent/main.cc.o) locates S
-  outside the door: default_agent_state_dir`, the same for detent-reader.dir, `2 outside the door`.
+- Round 2 (after authority-founding's landing, Detent:3619946a):
+  1. config.cc `locate_agent_store(host, system)` (never throws; empty where S is not located);
+     `default_agent_state_dir` gone; main.cc's `agent_store` calls it; `kStateUnlocated` the one
+     spelling of "cannot locate state directory: HOME is unset" (config.cc's two sites, main.cc);
+     `kFoundedManaged` beside kFounded/kFoundedMain, main.cc's D3 uses both. test_reader_capacity
+     moved to the call and checks the user store (S/agent, empty with HOME and XDG_STATE_HOME unset).
+  2. Census: passes at the head. Mutants: census-release1 (the interim call restored, with
+     default_agent_state_dir back in config.{hh,cc}) and census-system-path-spelled (D248 option b).
+  3. A4: config_dump.cc prints `process.default_store` (agent, get) and
+     `process.managed_run.default_store`; inputs.txt KEYS of agent/--system-config and
+     get/--system-config gain process.generation_dir (B9); the hold hooks excluded by name
+     (inputs.txt, operator.sh); golden re-recorded: 16 added lines, none changed or dropped
+     (default_store per set, B9's two generation_dir rows); freeze doc: census of fields, consumers
+     (D3, D4), door census rows (D3 openat/fstatat, D4 open/readdir and mkdirat/openat, hold getenv).
+  4. rpm.yml: job agent-default-source (installed RPM only, no build, so no static flags), paths,
+     release's needs.
+  5. Hang fix (class below): d3-reads-foreign-state gave no verdict (261222-173650-935e17: killed,
+     then ctest's 300 s timeout).
+  6. Regenerated at the moved lines: d3-reads-foreign-state, and release compat mutants dumper_starts,
+     launch_child_stderr, launch_child_umask, managed_run_{default_settings,ignores_initialize,
+     ignores_system,other_directory}, start_scrubs_environment.
+
+## Class swept (V5)
+
+Invariant: a check that can start an agent stops it and bounds its wait; its output goes to files.
+Sites: test_agent_default_source.sh `expect` (every call: bounded 60 s, files, not `$(...)`), the
+three no-source shapes and the --generation-dir check (`release` the held twin), `cleanup` (every
+`hold-*.held` pid); the container script's `as` (timeout 60) and its five captures (`check`, files),
+and its backgrounded held start. The d3 mutant job is the value test of the first site.
 
 ## Next
 
-1. After authority-founding lands and config.{hh,cc} join the set: config.cc gains
-   `locate_agent_store(host, system)` (never throws; empty when S cannot be located),
-   `default_agent_state_dir` goes (test_reader_capacity moves to it), main.cc's `agent_store` calls
-   it; the census then passes. Then a mutant `census-system-path-spelled` (main.cc spells
-   `var/lib/detent-agent`, option b) and the census fails-without jobs (census-release1, it).
-2. A4: rows in the by-value table, field census, config_dump.cc's `process.default_store` line,
-   goldens (agent/--system-config and get/--system-config: `process.generation_dir: none` becomes
-   `@SYSTEM_AGENT_STATE@`, B9's value), the door census rerun.
-3. rpm.yml step (Blocked on 1), the container job.
+1. Jobs at the round's head: suite (verify), test A1/A2, fails-without per mutant (d4-store-by-path,
+   d4-identity-unchecked, d3-reads-foreign-state, a2-door-for-existing, census-release1,
+   census-system-path-spelled), release golden job and door census (A4).
 
 ## Blocked on
 
-1. authority-founding's landing (D248): config.{hh,cc} (Next 1), tests/release/** and
-   operator-input-freeze.md (A4, Next 2) and rpm.yml join this set after it lands. The rpm.yml step:
-   a job like `state-door`, needs `build`, runs `docker run --rm -v "$GITHUB_WORKSPACE:/w:ro"
-   rockylinux:8 bash /w/tests/detent_agent/test_agent_default_source_container.sh
-   "/w/dist/$rpm_file"` after downloading `rpm-x86_64`; no build step (the held start is a sibling
-   script). Add `src/detent_agent/**` and `tests/detent_agent/test_agent_default_source*` to its
-   paths, and the job to `release`'s needs. Until then the suite fails on test_state_census (the
-   interim call) and test_release_config_effective with its two selftests (B9's golden rows).
+1. The lead: tests/detent_cli/test_state_door_mutant_provision_root.patch (state-door's, outside this
+   set) no longer applies: its context line is now `throw config_error(kStateUnlocated);`. The
+   regenerated patch is .scratch/detent/agent-default-source/regen/test_state_door_mutant_provision_root.patch
+   in this worktree; recommendation: add the file to the set or apply it. Also pre-existing at main
+   (not this branch's): tests/detent_agent/mutants/n6-rename-before-fsync.patch and
+   tests/release/compat/mutants/scratch_root_logical.patch do not apply at main either.
 
 ## Evidence
 
