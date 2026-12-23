@@ -5,32 +5,39 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Under D262 a session's generation is whatever its open answered. The clients that cli-set's sweep
+found outside its file set (msg-1507) keep the generation their open answered, instead of sending
+1, which holds only while they open the authority's one producer:
+
+1. bench/idle-wakeups/pair.py:291-298 keeps `self.generation`, and its callers
+   tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139 and
+   test_relay_idle.py:60 use it.
+2. tests/detent_relay/test_relay_follower_trailing.cc:223-229.
+3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (the founding check that
+   greps generation 1 on a fresh authority may stay).
+4. tests/detent_relay/test_relay_chain.cc:45, if it opens through the service; a state-level
+   command that sets its own generation is not this class. Say which in the journal.
+5. docs/SCALE_TARGETS.md:52 budgets 185 bytes per producer, not 177 (cli-set design N16).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Each site sends the generation its open answered: each changed test passes with the authority opened by a second producer first, so the generation is not 1. One job per changed test, plus a fails-without at the old line for site 1.
+- A2 [artifact] docs/SCALE_TARGETS.md: "185"
+- A3 The suite passes: the suite check.
+- A4 [ci] CI green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D262, D263 (lead).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor (maintenance, economical, medium).
