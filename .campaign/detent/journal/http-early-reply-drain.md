@@ -50,4 +50,25 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 Byte cap: `linger_bytes(limits) = max(max_body, 16 MiB)` (the default max_body). Refusing a
+  body never reads more than accepting one could; with Detent's 256 KiB request_bytes it is
+  16 MiB, enough for A1's 1 MiB with room. Reads reuse one 64 KiB buffer, no per-byte cost.
+- R2 Deadline: each discard read is bounded as a body read is, `inactivity_timeout` per read and
+  the request's absolute `request_timeout` deadline, plus the session's stop token (so `stop()`
+  never waits on a lingering connection). With both timeouts off, a stalled client holds the
+  connection until it closes or the service stops, as during an accepted body's read.
+- R3 When it lingers: after a RequestRejected (413, 503s, an application's) whose headers
+  announced a body (Transfer-Encoding, or Content-Length past zero), and after a streamed
+  handler's reply when the feed was abandoned with the body incomplete. A request with no body,
+  or one read in full, closes at once as before (no 503 under overload holds a connection).
+- R4 The discard reads the TCP socket directly (`next_layer()` for TLS): the ciphertext is never
+  decrypted, and no SSL error can end the drain early. Any pending ConnectionInput read is
+  cancelled and awaited first.
+- R5 close_notify without touching http_asio_tls.h (outside the file set): `send_close_notify`
+  calls `SSL_shutdown(stream.native_handle())` unqualified, found by ADL on `SSL*` where
+  http_asio_tls.h includes OpenSSL; one retry after the socket is writable, no macros needed.
+  Alternative for the lead: an `async_shutdown` on reactor::tls::Stream.
+- R6 Tests in limits_test.cc section [L] (max_body is a Limits field) rather than a new binary,
+  reusing its plain/TLS Client and Mode.
+- Note for the lead: AGENTS.md's file map line for limits_test (outside the file set) could add
+  "[L] the lingering close".
