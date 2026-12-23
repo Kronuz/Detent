@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at 13c22f00 (fix round 6, D258); probe 261223-133405-0c8561 passed test_set (210 PASS, 0 FAIL)
+State: waiting on jobs 0c8561 6b6e58 fd8953 bd97a7 45c98f 4c38a7 886e26 61fe0c 140093 88976c 7ee31c 8e6ef9 45e47f 12a5c9 a6177c c2a222 885638 9e49b4 d79d1c
 
 Lead, at 4e36cdd9: converge ruled D258 (architecture review Detent:1de66c48). D256 and D257 stand;
 a diverged status forgets the session too, so the remedy works; producer-state.md states the bytes
@@ -23,12 +23,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. When the probe passes: commit State "ready for review at 13c22f00", submit round 6's evidence
-   (the 16 jobs of round 5 at the new head, plus kept_carried, same_bytes, remedy mutants), commit
-   State "waiting on jobs", push.
-2. Read each job whole when it ends (fails-without "failed" = survived; grep every FAIL); fill the
+1. Read each job whole when it ends (fails-without "failed" = survived; grep every FAIL); fill the
    Evidence table. If test_relay_read_lease fails in the suite again, name the job (N10).
-3. Then the lead's design-lens review of D258 and the correctness re-review of F5.
+2. Then the lead's design-lens review of D258 and the correctness re-review of F5.
 
 ## Blocked on
 
@@ -43,15 +40,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Evidence
 
 Rounds 4 and 5: cli-set:7e46a1e0's and cli-set:4e36cdd9's journals (round 5's jobs were cancelled).
-Fix round 6, code at cli-set:13c22f00: pending.
+Fix round 6, code at cli-set:13c22f00 (ready at 8068e547). All ids 261223-:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
+| A1 | test_set 133405-0c8561 (passed: 210 PASS, 0 FAIL, kept_carried, same_bytes, remedy included), test_authority_state 133721-6b6e58, test_authority_service 133723-fd8953; fails-without: lookup_unbound by diverged_receipt 133725-bd97a7 and by test_authority_state 133727-45c98f, apply_unbound 133729-4c38a7, application_unbound 133731-886e26, codec_digest_dropped 133733-61fe0c, image_digest_zeroed 133735-140093, body_digest_zero 133737-88976c, runtime_digest_dropped 133739-7ee31c, producer_digest_wrong (refusals) 133741-8e6ef9, resend_reencoded (refusals) 133743-45e47f; new: diverged_kept (remedy) 133745-12a5c9, lookup_unbound (kept_carried) 133748-a6177c, apply_unbound (same_bytes) 133750-c2a222 |
 | A2 | round 4's stand (get's path unchanged) |
-| A3 | pending |
-| A4 | pending |
-| A5 | CI at round 6's head, pending |
+| A3 | suite 133756-d79d1c |
+| A4 | release ctests under /bin/bash 3.2 133752-885638; door census 133754-9e49b4 |
+| A5 | CI at round 6's head (pushed at the waiting State) |
 
 ## Class sweeps
 
