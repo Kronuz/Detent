@@ -53487,9 +53487,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-23T01:15:23",
+      "updated": "2026-12-23T01:22:26",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
