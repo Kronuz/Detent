@@ -20332,7 +20332,9 @@
     },
     "cli-set": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "http-early-reply-drain"
+      ],
       "base": "1abaca5a889793c0a69188b531647cf11ab5752c",
       "branch": "quest/detent/cli-set",
       "checks": [
@@ -20362,7 +20364,8 @@
         "docs/mechanisms/producer-state.md",
         "tests/docs/check_docs.py",
         "tests/docs/rule_exceptions.txt",
-        "site/src/content/docs/reference/configuration.md"
+        "site/src/content/docs/reference/configuration.md",
+        "cmake/dependencies.json"
       ],
       "landed": [],
       "lenses": [
@@ -20378,7 +20381,7 @@
       "risk": "high",
       "status": "review",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T07:34:55",
+      "updated": "2026-12-23T07:35:07",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
