@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at cli-set:ab0b8d57 (fix round 8, F2; probe 261223-165654-bcdd32 queued)
+State: waiting on jobs bcdd32 3736e3 bd3152 a72da9 a26a9a d7ef14 c3b469 a99ac6 a3a317 49606e f0bcae d2b1bd 073179 31cac9 b5a323 2c6065 50843d 0d8349 cc0fcd 3454e5 df217c f89218 502aee 619709 f4db72 97426b 865b6d b9fa38 cf74b2 b36a12 c0a376 bb6cda, and CI at the head
 
 Lead, round 7 (reviews at 7f12ad14, design F1 = correctness F6, correctness F7): D262, a session's
 generation unique across every producer; F7, the image tag DTAIMG04 and a DTAIMG03 refusal test;
@@ -55,20 +55,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Round 6: cli-set:7f12ad14's journal. Round 7, code at cli-set:d1594829. All ids 261223-:
-
-- Probe 154057-18bd76 (no --for): test_authority_state, test_authority_cluster,
-  test_authority_service passed; test_set passed, 217 PASS 0 FAIL (slot LastTest.log), renamed,
-  lost_reopens and copy_joins included; test_authority_daemon had no build target (the suite runs it).
-- Submitted at cli-set:129753a8 (the ready State; code d1594829). Rounds 1-6's 33 fails-without jobs
-  still hold (rerun: the code each reverts is unchanged).
+Round 7 (code cli-set:d1594829): CI 51449058411 failed (F2); its 21 queued jobs cancelled at
+cli-set:1090d663. Round 8, code cli-set:ab0b8d57, submitted at cli-set:6101719c; all ids 261223-:
 
 | Criterion | Evidence |
 |---|---|
-| A1 | unmutated: test_set 160307-f1dcfc, test_authority_state 160310-e569ec, test_authority_service 160314-2eeb4d; fails-without, application_generation_per_name by renamed 160318-f504ed, by lost_reopens 160321-6e8571, by copy_joins 160324-ef373d, by test_authority_state 160326-2158e1; by test_authority_state: apply_generation_per_name 160329-060a06, open_replay_unfenced 160332-0f2850, open_replay_successor 160335-eeb958, exhausted_by_expected 160338-8f1556, founding_counter_one 160341-fb5560, image_counter_dropped 160345-1de10a, image_previous_dropped 160348-a8a1cd, image_tag_kept 160351-20c62f; open_diverged_kept by remedy 160353-deb7a5 (N12); application_unbound by same_bytes 160356-9c3ad9 (N14); result_order by answers 160359-7322f3 (N4); rounds 1-6's 33 as listed in brief |
-| A2 | get's wall time 160427-1cbe53 (exclusive; its twin 27bda6 cancelled, one run); linkage 160428-53ede9 |
-| A3 | suite 160441-bf6eab |
-| A4 | release goldens under /bin/bash 3.2 160429-64265e; door census 160429-0de284 |
+| A1 | probe 165654-bcdd32 (no --for: the touched tests); unmutated test_set 165854-3736e3, test_authority_state 165858-bd3152, test_authority_service 165902-a72da9; fails-without, application_generation_per_name by renamed a26a9a, lost_reopens d7ef14, copy_joins c3b469; test_authority_state by application_generation_per_name a99ac6, apply_generation_per_name a3a317, open_replay_unfenced 49606e, open_replay_successor f0bcae, exhausted_by_expected d2b1bd, apply_exhausted_by_expected 073179 (N15), founding_counter_one 31cac9, image_counter_dropped b5a323, image_previous_dropped 2c6065, image_tag_kept 50843d; open_diverged_kept by remedy 0d8349; application_unbound by same_bytes cc0fcd; result_order by answers 3454e5; nonce_constant by remedy df217c, by lost_reopens f89218 (N14); state_unkeyed by planted_state 502aee (N14); identity_unchecked by test_authority_service 619709 (N14); writers-generation-derived by runner_runtime 170046-f4db72, by authority_writers 97426b; relay-pages-seed-unrecorded by relay_pages 865b6d (F2); rounds 1-6's 33 as listed in brief |
+| A2 | get's wall time 170057-b9fa38 (exclusive); linkage cf74b2 |
+| A3 | suite 170116-bb6cda |
+| A4 | door census 170106-b36a12; release goldens under /bin/bash 3.2 c0a376 |
 | A5 | CI at the head (pushed at this State) |
 
 ## Class sweeps
