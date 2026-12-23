@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at 2c74fbaf
+State: waiting on jobs 261223-102656-aa28bd 261223-102700-98e71f 261223-102703-4311f1 261223-102706-7e6cf8 261223-102708-053558 261223-102711-c3adcc 261223-102714-1c5dba 261223-102717-9f6d6a 261223-102719-fbf604 261223-102723-3d82cf 261223-102725-d65318 261223-102728-ca06ed 261223-102731-4c9ca6 261223-102734-e7195a 261223-102737-47bdea 261223-102739-7aa720
 
 Lead, at a0efe676: two reviews CHANGES. Correctness F4: on Linux a 413 at the headers, then a reset,
 loses the reply; bump http_lib to http:a0f833aa8bf3 (http-early-reply-drain, landed) and add the
@@ -27,10 +27,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Code: http_lib bump, test_set `lowered` and the lingering-close row, mutants lowered_kept,
-   result_order, result_retry_kept; operator.sh's pad; producer-state.md N1, N3.
-2. Commit, State ready for review, submit: test_set, the 8 cancelled mutants and the 3 new at the
-   head, release goldens under /bin/bash, suite; push; State waiting on jobs.
+1. Read each job whole when it ends (fails-without "failed" = survived; grep every FAIL); paste
+   `campaign brief`'s Evidence table. CI at cli-set:749e7580 (A5): the Linux jobs run `lowered`
+   and the lingering-close row at the new pin; macOS test_release_operator under /bin/bash 3.2.
+2. Then `campaign accept cli-set correctness --confirm F4=<suite>` and design `F1=<suite>` are the
+   lead's, after a design re-review (converge).
 
 ## Blocked on
 
@@ -43,16 +44,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Fix round 3, at cli-set:27a82d77 (code at cli-set:f71b3772 and cli-set:f9133bcd); A2's timing
+Fix round 4, code at cli-set:2c74fbaf (head cli-set:749e7580, journal only after it). A2's timing
 stands at 261223-062826-6383d0 (get's path unchanged).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | test_set 261223-091716-9d44ef (passed, 73.8 s), test_set_bound 092109-1603f5; fails-without (test_set): retry_dropped 092119-5f4ca0, state_by_path 092122-972859, name_first 092124-40c03c, any_status_consumes 092127-ef350c, bound_dropped 092130-b51cd6, conflict_cleared 092137-450c5a, unlisted_consumed 092140-4d071f, transport_cleared 092152-19c01e, framing_retried 092155-7f4884, fate_skipped 092159-56683b, fate_kept 092202-0e3854, open_cleared 092209-f2107f; (test_set_bound): bound_raised 092213-bb5921; container: rpm.yml `producer` job in CI |
-| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 092217-299f07, fails-without reader_tls 092221-597ef8 |
-| A3 | suite 261223-092251-99c8e8 |
-| A4 | release goldens 261223-092232-4a95d0; door census 092246-62664b after baseline 092238-2d6392 at main (Detent:a92aa73c) |
-| A5 | CI at the pushed head (pending) |
+| A1 | test_set 261223-102201-7b9c12 (passed, 70.6 s), test_set_bound 102654-63a72e (passed); fails-without (test_set): bound_dropped 102656-aa28bd, conflict_cleared 102700-98e71f, unlisted_consumed 102703-4311f1, transport_cleared 102706-7e6cf8, framing_retried 102708-053558, fate_skipped 102711-c3adcc, fate_kept 102714-1c5dba, open_cleared 102717-9f6d6a, lowered_kept by `lowered` 102719-fbf604 and by `answers` 102723-3d82cf, result_order 102725-d65318, result_retry_kept 102728-ca06ed; round 3's retry_dropped 5f4ca0, state_by_path 972859, name_first 40c03c, any_status_consumes ef350c, bound_raised bb5921 stand (their code unchanged); container: rpm.yml `producer` job in CI |
+| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 102731-4c9ca6, round 3's reader_tls 597ef8 |
+| A3 | suite 261223-102739-7aa720 |
+| A4 | release goldens under /bin/bash 3.2 102734-e7195a; door census 102737-47bdea after baseline 092238-2d6392 at main (Detent:a92aa73c) |
+| A5 | CI at cli-set:749e7580 (pushed; pending) |
 
 ## Class sweeps
 
