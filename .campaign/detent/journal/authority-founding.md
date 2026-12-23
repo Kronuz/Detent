@@ -1,6 +1,6 @@
 # authority-founding: journal
 
-State: waiting on jobs 261222-182602-6a3cbb 261222-182616-4fa528 261222-182621-0a71e6 261222-182626-c52327 261222-182630-d5d43d 261222-182635-fb0da5 261222-182639-0d22fe 261222-182643-242e2b 261222-182648-2d1cc0 261222-182652-43e3fa 261222-182657-0163f9 261222-182703-07e6c7 261222-182708-eef074 261222-182714-14050f 261222-182721-6c3db5 261222-182727-1e45f0 261222-182733-9bd6c1 261222-182739-6a325c
+State: ready for review at d172754d (F12: rpm.yml links the founding twin static; RPM run 51215622854 founding job passes)
 Quest: .campaign/detent/quests/authority-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
