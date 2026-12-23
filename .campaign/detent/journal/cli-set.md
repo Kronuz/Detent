@@ -144,12 +144,10 @@ Rulings 1-34: journal/cli-set-history.md and cli-set:7f12ad14's journal.
 36. The command encoding keeps DTACMD02: what a log entry holds is unchanged (an open carries its
     expected generation); the counter is the entries' result, which the image carries under DTAIMG04.
     DTACMD02 is not on main, so no store outside this branch holds it.
+37. The fails-without jobs prove A1, as in rounds 1-6 (the quest's A1 asks for them); A2 is get's
+    wall time, rerun at the head.
 38. The C++ fixed bodies in test_service.cc and test_service_wire.cc keep generation 1: their
     transactions and digests are file-level constants naming the founded authority's first session
     (D262's founding row), and each asserts its open answered 1, so the assumption is checked.
 39. transcript.py's publish takes `--expected-generation E` (the session it fences) and keeps the
     nonce `E + 1`, so the recorded request bytes are unchanged.
-37. The fails-without jobs prove A1, as in rounds 1-6 (the quest's A1 asks for them); A2 is get's
-    wall time, rerun at the head.
-</content>
-</invoke>
