@@ -86,10 +86,10 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | plain test_founding 261222-182616-4fa528; fails-without released_first 261222-182621-0a71e6, unlocked 261222-182626-c52327, unrechecked 261222-182630-d5d43d, leftover_kept 261222-182635-fb0da5, removed_unlocked 261222-182639-0d22fe, unbounded 261222-182643-242e2b, door_unchecked 261222-182648-2d1cc0, founded_nonempty 261222-182652-43e3fa, in_place 261222-182657-0163f9, link_followed 261222-182703-07e6c7, lost_ignored 261222-182708-eef074, parse_lookup 261222-182714-14050f, read_order 261222-182721-6c3db5, test_state_door root_line 261222-182727-1e45f0; the container half (F5 included): rpm.yml's founding job, CI at cb020e1c |
-| A2 | suite 261222-182602-6a3cbb |
-| A3 | census against main's 261222-172839-dadf55: 261222-182733-9bd6c1; release goldens 261222-182739-6a325c (no new operator input: new refusal texts only, under founding's row) |
-| A4 | CI at the landed commit |
+| A1 | 261222-204911-493501; fails without: 261222-182621-0a71e6, 261222-182626-c52327, 261222-182630-d5d43d, 261222-182635-fb0da5, 261222-182639-0d22fe, 261222-182643-242e2b, 261222-182648-2d1cc0, 261222-182652-43e3fa, 261222-182657-0163f9, 261222-182703-07e6c7, 261222-182708-eef074, 261222-182714-14050f, 261222-182721-6c3db5, 261222-182727-1e45f0 |
+| A2 | 261222-204907-459628 |
+| A3 | 261222-204916-64ce8a, 261222-204916-a51c1d |
+| A4 | CI at the landed commit, rpm.yml's founding job included |
 
 ## Result
 
