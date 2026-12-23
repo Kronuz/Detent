@@ -17401,6 +17401,21 @@
         "todo": "c6edcdba"
       },
       "text": "to do, critical path first:\ntodo: review agent-default-source (its journal says waiting on jobs 261222-173636-d57702 261222-173640-49c12b 261222-173645-35489f 261222-173650-935e17 261222-173657-54a1d1 261222-173713-ad85c3 (round 1 at 68760b01; config.cc, A4 and rpm.yml wait on authority-founding, D248); then launch its correctness review; new): `campaign set agent-default-source status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T19:31:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T19:31:42",
+      "by": "campaign",
+      "closed": "parked on authority-founding's landing (D248, after=authority-founding); authority-founding is in its last confirmation (F12 fixed, RPM founding job green, suite and plain rerunning at d172754d); round 2 starts when it lands",
+      "id": "msg-1481",
+      "settles": {
+        "todo": "4cac9323"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-default-source (nothing moved it for 65 min: blocked on authority-founding (D248): round 2 adds config.cc locate_agent_store, the A4 rows and the rpm.yml job once it lands; new): `campaign status agent-default-source`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
