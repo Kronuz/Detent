@@ -37156,7 +37156,64 @@
       "worktree": ""
     },
     "http-early-reply-drain": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-23T09:50:03",
+          "base": "2c2e68804159748fbf9b330e07033e70abf75e75",
+          "blobs": {
+            "ARCHITECTURE.md": "100644:54b355cffa4addf260cfe4fa1ed83997ab9a7b71",
+            "CHANGELOG.md": "100644:66fabd0fd59b26252c167513f61756b4d547a5f0",
+            "CMakeLists.txt": "100644:df9edd158cb7dd1a30aa067dd3afa5b6bc20f1a4",
+            "docs/TRANSPORT.md": "100644:199c4dbdde708eee8039b2f11eb700447260330b",
+            "docs/mechanisms/coroutine-handlers.md": "100644:7c876f3ec123bee6abb2aaef3d9e21b03a1d954a",
+            "http_asio/connection.h": "100644:1f89a24fc0ec7f5c7005f3298752e6e79925dc00",
+            "http_asio/connection_io.h": "100644:c76e9858de27916e8262ccb519355930c1e96746",
+            "test/limits_test.cc": "100644:787fcc06054b221a2f9575bbc8d5f2d7f6753f93"
+          },
+          "by": "review",
+          "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+          "criteria": "73318ad83c7a525e",
+          "diffs": {
+            "ARCHITECTURE.md": "2dfb563c12cf969c",
+            "CHANGELOG.md": "42fa38bd8a42d19b",
+            "CMakeLists.txt": "3129eb226ae116bb",
+            "docs/TRANSPORT.md": "8b6f8ad7c14e88a5",
+            "docs/mechanisms/coroutine-handlers.md": "048ebdb1322db3c6",
+            "http_asio/connection.h": "7cf557eca68e26de",
+            "http_asio/connection_io.h": "a8830f88ed0878c9",
+            "test/limits_test.cc": "16b23b5c3fee910a"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+                  "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261223-091839-6c3d44",
+                  "level": "light",
+                  "seconds": 45.8,
+                  "state": "done",
+                  "what": "http-early-reply-drain check suite at a0f833aa8bf3"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "CMakeLists.txt"
+            ],
+            "reason": "CMakeLists.txt change is test scheduling only (RUN_SERIAL on the limits test), no product mechanism; F1's FreeBSD readahead passes in CI run 51366828292 at http:a0f833a"
+          },
+          "note": "",
+          "review": "c10da1aba65c18a707d019f00cd21b976b17d579",
+          "reviewed": "a398a3d05d836626f1aaa0cc38e6b26df7d1be3a",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "2c2e68804159748fbf9b330e07033e70abf75e75",
       "branch": "quest/detent/http-early-reply-drain",
@@ -37191,7 +37248,7 @@
       "risk": "high",
       "status": "review",
       "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
-      "updated": "2026-12-23T09:18:09",
+      "updated": "2026-12-23T09:50:03",
       "worktree": "../http-wt/detent/http-early-reply-drain"
     },
     "http-idle-cost": {
