@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review
+State: waiting on jobs 261223-021106-1a2ea7 261223-021109-092a82 261223-021111-c320aa 261223-021113-2987c5 261223-021123-b47891 261223-021125-15e770 261223-021127-bd16a6 261223-021130-a382a5
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,11 +31,11 @@ msg-1488 to the lead: add `src/detent_agent/config.cc` (one schema row `producer
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
-| A5 | CI green at 3619946ab874 (carried) |
+| A1 | job 261223-021106-1a2ea7 (test_set, the C4 checks; pending); fails-without 261223-021109-092a82 (mutant set-retry-dropped) and 261223-021111-c320aa (mutant set-state-by-path) (pending); container checks: rpm.yml `producer` job in CI |
+| A2 | job 261223-021127-bd16a6 (exclusive, detent get wall main vs head with main-again A/A; pending) |
+| A3 | suite 261223-021130-a382a5 (pending) |
+| A4 | release goldens 261223-021125-15e770; door census vs main 261223-021123-b47891 after baseline 261223-021113-2987c5 at main 4f99b995 (pending) |
+| A5 | CI at the pushed head (pending) |
 
 ## Result
 
