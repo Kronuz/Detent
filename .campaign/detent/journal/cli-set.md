@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review at cli-set:1e371ebe (fix round 5: F5, D256, D257)
+State: waiting on jobs 261223-125344-49ddf6 261223-125346-5dcdec 261223-125349-2e002a 261223-125351-f5144b 261223-125353-37cefb 261223-125355-326b82 261223-125358-8c3067 261223-125400-823763 261223-125402-ebdd64 261223-125404-a31c3c 261223-125407-eae14b 261223-125409-5883fe 261223-125411-396de6 261223-125421-758b03 261223-125424-59e811 261223-125426-80d86c
 
 Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
 a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
@@ -15,16 +15,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Fix round 5: code, tests, mutants and docs committed (cli-set:da951c87, 333b758a, f7fc9d64).
-  The command encoding is now DTACMD02, so release-1's fixtures were re-recorded (D43; in the
-  worktree, not yet committed); a full build and the release ctests are running locally.
+- Fix round 5: code at cli-set:1e371ebe (da951c87, 333b758a, f7fc9d64, 1e371ebe), ready for
+  review at 5fefa40c, pushed (CI pending). The command encoding is DTACMD02, so release-1's
+  fixtures are re-recorded (D43). Locally a full build of every target succeeds and the 15
+  test_release ctests pass.
 
 ## Next
 
-1. Commit the fixtures once the release ctests pass; State "ready for review"; submit A1
-   (test_set, test_authority_state, test_authority_service, the nine mutants), A3 (`campaign
-   verify`), A4 (release goldens); push.
-2. Then State "waiting on jobs <ids>"; `campaign wait` in the background.
+1. Read each job whole when it ends (fails-without "failed" = survived; grep every FAIL); fill
+   the Evidence table. If test_relay_read_lease fails in the suite again, name the job here (N10).
+2. Then the lead's re-review of F5 (correctness) at cli-set:1e371ebe.
 
 ## Blocked on
 
@@ -45,7 +45,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 Fix round 4's evidence stands in cli-set:7e46a1e0's journal (A1 test_set 261223-102201-7b9c12 and
 its mutants, A2 4c9ca6, A4 e7195a; A3 suite 7aa720 failed only N10, test_relay_read_lease).
-Fix round 5: pending.
+Fix round 5, code at cli-set:1e371ebe, jobs pending:
+
+| Criterion | Evidence |
+|---|---|
+| A1 | test_set 125344-49ddf6, test_authority_state 125346-5dcdec, test_authority_service 125349-2e002a; fails-without: lookup_unbound by diverged_receipt 125351-f5144b and by test_authority_state 125353-37cefb, apply_unbound 125355-326b82, application_unbound 125358-8c3067, codec_digest_dropped 125400-823763, image_digest_zeroed 125402-ebdd64, body_digest_zero 125404-a31c3c, runtime_digest_dropped 125407-eae14b, producer_digest_wrong (refusals) 125409-5883fe, resend_reencoded (refusals) 125411-396de6 |
+| A2 | round 4's stand (get's path unchanged) |
+| A3 | suite 261223-125426-80d86c |
+| A4 | release ctests under /bin/bash 3.2 125421-758b03; door census 125424-59e811 |
+| A5 | CI at cli-set:5fefa40c (pushed; pending) |
 
 ## Class sweeps
 
