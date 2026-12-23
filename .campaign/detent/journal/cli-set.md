@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: fixing F4 (fix round 2: D253's bound and table)
+State: ready for review
 
 Lead, at fc1a861c: correctness CHANGES, F4 blocking (a body over request_bytes never gets its 413:
 kept, exit 75, forever); converge ruling D253. Fix round 2 is the last: the producer's bound, one
@@ -29,9 +29,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read probe 261223-075014-f8784e whole (test_set_bound, test_set at cli-set:7585748d); fix what
-   fails; then commit State "ready for review" and submit the round's evidence (test_set, 14
-   mutants, linkage, census baseline at main and census, release goldens, suite); push.
+1. Read each evidence job whole when it ends (fails-without "failed" = survived); paste `campaign
+   brief`'s Evidence table; CI at the pushed head. Probes at cli-set:03318c36 passed:
+   261223-075218-1a245d (test_set_bound, test_set), 261223-075206-ac0950 (release goldens, 15/15).
 2. When the lead names http-early-reply-drain's commit: bump http_lib in cmake/dependencies.json and
    add a lowered-request_bytes test (413 delivered and cleared).
 
