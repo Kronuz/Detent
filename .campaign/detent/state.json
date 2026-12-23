@@ -20326,7 +20326,10 @@
         "src/detent_cli/config.hh",
         ".github/workflows/rpm.yml",
         "src/detent_agent/config.cc",
-        "docs/mechanisms/producer-state.md"
+        "docs/mechanisms/producer-state.md",
+        "tests/docs/check_docs.py",
+        "tests/docs/rule_exceptions.txt",
+        "site/src/content/docs/reference/configuration.md"
       ],
       "landed": [],
       "lenses": [
@@ -20341,7 +20344,7 @@
       "risk": "high",
       "status": "review",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T02:31:00",
+      "updated": "2026-12-23T03:31:18",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
