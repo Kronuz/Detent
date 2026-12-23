@@ -18813,7 +18813,7 @@
     "authority-founding": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-22T19:36:39",
+          "at": "2026-12-22T21:41:13",
           "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
           "blobs": {
             ".github/workflows/rpm.yml": "100644:8d09efb80d3b9ede028e53ec24e1faab2fd97dae",
@@ -18850,7 +18850,7 @@
             "tests/release/fixtures/config/inputs.txt": "100644:ee1bc140400e5fe78115f6a917911a8badd11d5b"
           },
           "by": "review",
-          "commit": "5d1c40a74f246a0df79efc3ab5694ac7521ecd6f",
+          "commit": "d172754d99ffb0e5b71088b4484f280656d8bf9a",
           "criteria": "dee30f02f5c976a8",
           "diffs": {
             "": "75226ba180c090f3",
@@ -18942,7 +18942,7 @@
       "risk": "high",
       "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T19:36:39",
+      "updated": "2026-12-22T21:41:13",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
