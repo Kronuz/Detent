@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working: fix round 5 (F5, D256); blocked in part on lead: file set (msg-1499, msg-1500, msg-1501)
+State: working: fix round 5 (F5, D256, D257)
 
 Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
 a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
@@ -15,22 +15,21 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Fix round 5: code in the set written (state, codec, service, runtime, producer, tests, docs);
-  building; out-of-set edits made in the worktree, uncommitted, until the lead extends the set.
+- Fix round 5: code, tests, mutants and docs committed (cli-set:da951c87, 333b758a, f7fc9d64).
+  The command encoding is now DTACMD02, so release-1's fixtures were re-recorded (D43; in the
+  worktree, not yet committed); a full build and the release ctests are running locally.
 
 ## Next
 
-1. Build and run test_state, test_service, test_set locally; commit the in-set code.
-2. On the lead's file-set answer: commit state_application.cc, the three lookup callers and the
-   Python /result callers; write the mutants; ready for review; submit the jobs below.
+1. Commit the fixtures once the release ctests pass; State "ready for review"; submit A1
+   (test_set, test_authority_state, test_authority_service, the nine mutants), A3 (`campaign
+   verify`), A4 (release goldens); push.
+2. Then State "waiting on jobs <ids>"; `campaign wait` in the background.
 
 ## Blocked on
 
-- Lead: extend the file set (msg-1499, msg-1500, msg-1501): src/detent_authority/state_application.cc
-  (the node's apply path keeps and compares the receipt's digest), service.hh (Task's digest),
-  tests/detent_authority/{test_node,test_process,test_cluster}.cc (State::lookup's new argument),
-  the /result callers tests/detent_system/{writers,mixed}.py, tests/detent_authority/
-  {readiness_load,test_multivoter}.py, and site/.../guides/durable-authority.md.
+- Nothing blocks. docs/mechanisms/authority-capacity-raise.md (outside the set; msg-1502) names the
+  DTACMD01 digest; a corrected paragraph sits uncommitted in the worktree, for the lead.
 - Carried, for the lead: design N2, N4, N5, N6; correctness N6 (see cli-set:7e46a1e0's journal).
   ValidatedCommand's canonical digest no longer names a receipt (only tests read it): removing it
   is outside D256.
@@ -39,6 +38,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 - msg-1488 (file set: config.cc, producer-state.md): answered by the lead; both done in
   cli-set:079dd28b.
+- msg-1499, msg-1500, msg-1501 (my file-set requests): the lead widened the set and accepted the
+  body digest (D257, Detent:de1f58b9); the files are committed in cli-set:f7fc9d64.
 
 ## Evidence
 
@@ -60,10 +61,12 @@ sequence answers only for the request it was made for. Digest: the SHA-256 of th
 | S2 service_runtime.cc, /result's call | passes it | yes: the Task's digest | test_service: the body's SHA-256 answers the applied body; 64 zeros 409 identity_conflict; none, 63 chars, uppercase 400 | runtime_digest_dropped |
 | S3 service.cc `/transactions`: the command's digest | source | the body's SHA-256 | test_service: a respaced resend at sequence 1 409 identity_conflict | body_digest_zero |
 | S4 `State::apply` resend (state.cc) | yes | yes: receipt.digest vs the command's | test_state semantics (conflict_identity) and request_identities (whole) | apply_unbound |
-| S5 `CommandApplication` Duplicate (state_application.cc), the node's path | yes | yes (needs the set) | test_state request_identities (bounded) | application_unbound |
+| S5 `CommandApplication` Duplicate (state_application.cc), the node's path | yes | yes | test_state request_identities (bounded) | application_unbound |
 | S6 command codec (encode, CommandEncoder, decode, CommandDecoder) | carries it | the log keeps it | test_state request_identities: decode and incremental decode give it back; an open with one throws; test_service's restart answers the digest | codec_digest_dropped |
 | S7 state_image receipts (unchanged code) | keeps it | restored receipts answer as before | test_state request_identities: restored lookups | image_digest_zeroed |
 | S8 `publish` (producer.cc): /result's receipt taken as the request's | sends it | SHA-256 of the saved body | test_set diverged_receipt (413, 400, granted: identity_conflict, nothing applied); refusals narrowed (own receipt consumed) | lookup_unbound (diverged_receipt); producer_digest_wrong (refusals) |
+| S9 each `/transactions` sender's retry (D257: byte for byte) | resends | producer: the saved body, verbatim. writers.py, mixed.py, test_relay_service.py `write()` and bench/idle-wakeups pair.py `write()` (seal_window.py, relay_latency.py): `json.dumps(CONTEXT \| fields)` of one unmutated dict per attempt, the same bytes each time. readiness_load: one attempt per producer. None re-encodes differently | producer: kill_retry and `lowered`'s kept resend; a harness resend with other bytes would meet 409 identity_conflict, which writers.successful raises on | producer: resend_reencoded (refusals: the kept request's resend with one byte more) |
+| S10 the release transcript | asks /result | own digest, another's, none | transcript.jsonl: 200, 409 identity_conflict, 400 missing digest | |
 | founding.cc `lookup` | no: the configuration lookup | n/a | | |
 | test_mixed.py's stand-in receipts | a test's fake authority | n/a | | |
 
