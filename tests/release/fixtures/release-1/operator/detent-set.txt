@@ -1,0 +1,11 @@
+applied | exit 0 | stdout applied revision=1 | stderr 
+unchanged | exit 0 | stdout no_change revision=1 | stderr 
+deleted | exit 0 | stdout applied revision=2 | stderr 
+refused by the authority | exit 1 | stdout  | stderr detent: set svc:set: refused: HTTP 400 {"authority":{"cluster":"<id>","group":"<id>","epoch":"<id>"},"error":"invalid_request","detail":"invalid knob definition"}
+not a definition | exit 1 | stdout  | stderr detent: DEFINITION must be a knob definition (a JSON object) or null
+no namespace | exit 1 | stdout  | stderr detent: set requires NAME as NAMESPACE:KEY
+no definition | exit 1 | stdout  | stderr detent: set requires a knob name and a definition
+unknown argument | exit 1 | stdout  | stderr detent: unknown argument: --hash
+no credential | exit 1 | stdout  | stderr detent: no producer credential: none in <root>/home/<state>/founded/producer.json, producer_path in detent-agent.json or DETENT_PRODUCER_CONFIG
+lost state | exit 1 | stdout  | stderr detent: the session open: session_fenced: <S>/producer/<id> holds no session the authority accepts (the state was lost, or another state publishes with this credential); give the credential a new producer name in the authority's secrets file and restart the authority
+unknown outcome | exit 75 | stdout  | stderr detent: the session open: the outcome is unknown at the deadline (DETAIL); it is kept in <S>/producer/<id> and sent first by the next detent set

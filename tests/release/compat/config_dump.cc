@@ -8,15 +8,18 @@
 // the defaults they choose as `process.` lines (config_path, system_publisher). The command line, key
 // names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
 // config_dump.py (cross_version.sh).
-//   release_config_dump authority|relay|agent|get|managed FILE|- [ARGS...]   (- passes no --config)
+//   release_config_dump authority|relay|agent|get|set|managed|producer FILE|- [ARGS...]   (- passes no --config)
 // managed: detent-agent's arguments (`- --managed FILE` as an operator names the file), through the
-// function detent-agent's run_agent calls (process::managed_run), into the managed loader.
-//   release_config_dump inputs authority|relay|agent|get
+// function detent-agent's run_agent calls (process::managed_run), into the managed loader. producer:
+// detent set's arguments, the credential DETENT_PRODUCER_CONFIG names (as an operator names it),
+// through process::load_set, cmd_set's own call, into the credential loader.
+//   release_config_dump inputs authority|relay|agent|get|set
 // service.hh comes first: node.hh's SHA256 member must precede OpenSSL's SHA256 function.
 #include "detent_authority/service.hh"
 
 #include "detent_agent/config.hh"
 #include "detent_agent/managed_host.hh"
+#include "detent_agent/producer.hh"
 #include "detent_agent/reader_capacity.hh"
 #include "detent_delivery/configuration.hh"
 #include "detent_relay/configuration.hh"
@@ -485,6 +488,36 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
 }
 
+// detent set's settings: its arguments after a knob name and a definition, checked as detent checks them.
+std::vector<std::string> set_arguments(const std::string &file, const std::vector<std::string> &extra) {
+	auto args = arguments(file, extra);
+	args.insert(args.begin(), {"svc:feature", "{\"default\":1}"});
+	detent_agent::process::check_set_args(args);
+	return args;
+}
+void set_settings(const std::string &file, const std::vector<std::string> &extra) {
+	const auto p = detent_agent::process::load_set(dump_host(), set_arguments(file, extra));
+	put("process.system", p.system);
+	put("process.credential", p.credential);
+	put("process.state_dir", p.state);
+}
+
+// The credential loader as detent set runs it: the credential load_set finds, read by load_credential.
+void producer(const std::string &file, const std::vector<std::string> &extra) {
+	const auto p = detent_agent::process::load_set(dump_host(), set_arguments(file, extra));
+	if (!p.credential)
+		throw std::runtime_error(detent_agent::process::no_credential(p));
+	const auto c = detent_agent::producer::load_credential(*p.credential);
+	put("cluster", c.cluster);
+	put("group", c.group);
+	put("epoch", c.epoch);
+	put("token", c.token);
+	put("address", c.address);
+	put("port", c.port);
+	put("hostname", c.hostname);
+	put("ca", c.ca);
+}
+
 template <class List> void list(const char *kind, const List &items) {
 	for (const auto &item : items)
 		std::cout << kind << ' ' << item << '\n';
@@ -499,6 +532,8 @@ int inputs(const std::string &role) {
 	} else if (role == "relay") {
 		namespace p = detent::relay::process;
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
+	} else if (role == "set") {
+		std::cout << "flag --system\nflag --config\nenv " << detent_agent::process::kSetProducer.second << '\n';
 	} else if (role == "agent" || role == "get") {
 		namespace p = detent_agent::process;
 		for (const auto &[flag, variable] : p::kVariables)
@@ -542,8 +577,12 @@ int main(int argc, char **argv) {
 			agent(argv[2], args);
 		else if (role == "get")
 			get(argv[2], args);
+		else if (role == "set")
+			set_settings(argv[2], args);
+		else if (role == "producer")
+			producer(argv[2], args);
 		else {
-			std::cerr << "usage: release_config_dump authority|relay|agent|get|managed FILE|- [ARGS...] | inputs ROLE\n";
+			std::cerr << "usage: release_config_dump authority|relay|agent|get|set|managed|producer FILE|- [ARGS...] | inputs ROLE\n";
 			return 2;
 		}
 	} catch (const std::exception &error) {

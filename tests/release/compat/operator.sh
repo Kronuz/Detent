@@ -4,7 +4,7 @@
 # hooks DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and DETENT_AGENT_HOLD_AT and
 # _HOLD_FILE, excluded by name), the configuration file locations, the precedence flags over
 # environment over file, the removed names' refusals, and `detent get`'s output and exit codes
-# against GOLDEN/detent-get.txt, and the agent get starts
+# against GOLDEN/detent-get.txt, `detent set`'s against GOLDEN/detent-set.txt, and the agent get starts
 # (launch.sh: GOLDEN/detent-launch.txt, and beside the published store GOLDEN/detent-launch-store.txt).
 # Run from PREV's checkout against HEAD's binaries, every variable and case PREV knows must hold at
 # HEAD: PREV's set is a subset.
@@ -179,6 +179,56 @@ else
 	diff -u "$golden/detent-get.txt" "$root/detent-get.txt" >"$root/get.diff" ||
 		fail "get: output or exit codes differ from $golden/detent-get.txt: $(tr '\n' ' ' <"$root/get.diff")"
 	pass "get: $(wc -l <"$root/detent-get.txt" | tr -d ' ') cases match $golden/detent-get.txt"
+fi
+
+# detent set (D5): a founded authority of one in a fresh HOME, on its own port, and each case's exit,
+# stdout and stderr against GOLDEN/detent-set.txt (the run's root as <root>, its state directory as
+# <S> or <state>, identities as <id>, an unknown outcome's transport error as DETAIL).
+sethome=$root/set-home
+mkdir -m 0700 "$sethome"
+case $(uname -s) in
+Darwin) set_state="$sethome/Library/Application Support/Detent/state" ;;
+*) set_state="$sethome/.local/state/detent" ;;
+esac
+founder=(env -i PATH="$PATH" HOME="$sethome" "$bin/detent-authority" --port "$relay_port" --runtime-dir "$root/set-run")
+"${founder[@]}" --daemonize >"$root/set-found.txt" 2>&1 || fail "set: founding: $(cat "$root/set-found.txt")"
+"$python" -I -c 'import json, sys; p = sys.argv[1]; d = json.load(open(p)); d["port"] = int(sys.argv[2]); open(p, "w").write(json.dumps(d))' \
+	"$set_state/founded/producer.json" "$relay_port" || fail "set: the founded credential's port"
+set_cases="applied|svc:set {\"default\":3}
+unchanged|svc:set {\"default\":3}
+deleted|svc:set null
+refused by the authority|svc:set {\"default\":\"x\"}
+not a definition|svc:set 3
+no namespace|knob {\"default\":1}
+no definition|svc:set
+unknown argument|svc:set {\"default\":1} --hash x
+no credential|svc:set {\"default\":1} --home-empty
+lost state|svc:set {\"default\":4} --lost
+unknown outcome|svc:set {\"default\":5} --stopped"
+: >"$root/detent-set.txt"
+while IFS='|' read -r label args; do
+	home=$sethome
+	case $args in
+	*--home-empty) args=${args% --home-empty} home=$empty ;;
+	*--lost) args=${args% --lost} && rm -rf "$set_state/producer" ;;
+	*--stopped) args=${args% --stopped} && stop_status env -i PATH="$PATH" HOME="$sethome" "$bin/detent-authority" \
+		--port "$relay_port" --runtime-dir "$root/set-run" --status ;;
+	esac
+	set -- $args
+	out=$(env -i PATH="$PATH" HOME="$home" "$DETENT" set "$@" 2>"$root/stderr") && status=0 || status=$?
+	printf '%s | exit %s | stdout %s | stderr %s\n' "$label" "$status" "$out" \
+		"$(sed -e "s|$set_state|<S>|g" -e "s|$root|<root>|g" -e 's#Library/Application Support/Detent/state#<state>#' \
+			-e 's#\.local/state/detent#<state>#' -e 's/[0-9a-f]\{32\}/<id>/g' -e 's/ (.*); it is kept/ (DETAIL); it is kept/' \
+			"$root/stderr" | tr '\n' ' ' |
+			sed 's/ *$//')" >>"$root/detent-set.txt"
+done <<<"$set_cases"
+if [ "$record" = --record ]; then
+	cp "$root/detent-set.txt" "$golden/detent-set.txt"
+	pass "recorded $golden/detent-set.txt"
+else
+	diff -u "$golden/detent-set.txt" "$root/detent-set.txt" >"$root/set.diff" ||
+		fail "set: output or exit codes differ from $golden/detent-set.txt: $(tr '\n' ' ' <"$root/set.diff")"
+	pass "set: $(wc -l <"$root/detent-set.txt" | tr -d ' ') cases match $golden/detent-set.txt"
 fi
 
 stop_status clean "${agent[@]}" --status

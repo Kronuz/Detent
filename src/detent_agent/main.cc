@@ -163,6 +163,7 @@ inline void check_set_args(const std::vector<std::string>& args) {
 struct SetSettings {
 	bool system = false;
 	std::optional<std::string> credential; // none: no source names one
+	std::filesystem::path state;		   // S, where the founded credential is looked for; empty: not located
 };
 
 // Never reads S as root (R1): main refuses root before it. A user configuration directory that
@@ -181,14 +182,16 @@ inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std:
 	Settings file;
 	if (located) file.config = detent_agent::load_config(host, args);
 	set.credential = setting(file, args, kSetProducer.first, kSetProducer.second);
+	set.state = detent_cli::locate_state_dir(host, set.system);
 	if (!set.credential) set.credential = founded_file(host, set.system, detent_cli::kFoundedProducer);
 	return set;
 }
 
 // The refusal without a credential: the three sources, and under --system the account that holds the
 // founded one. Names no filesystem error: an S that cannot be read is one with no credential.
-inline std::string no_credential(const detent_cli::Host& host, bool system) {
-	const auto state = detent_cli::locate_state_dir(host, system);
+inline std::string no_credential(const SetSettings& set) {
+	const auto& state = set.state;
+	const bool system = set.system;
 	std::string message = "no producer credential: none in " +
 						  (state.empty() ? std::string("the state directory's ") + detent_cli::kFounded : (state / detent_cli::kFounded).string()) +
 						  "/" + detent_cli::kFoundedProducer + ", producer_path in detent-agent.json or " + kSetProducer.second;
@@ -524,7 +527,7 @@ int cmd_set(const std::vector<std::string> &args) {
 		throw std::runtime_error(detent_cli::kRootRemedy);
 	const auto settings = detent_agent::process::load_set(g_host, args);
 	if (!settings.credential)
-		throw std::runtime_error(detent_agent::process::no_credential(g_host, settings.system));
+		throw std::runtime_error(detent_agent::process::no_credential(settings));
 #ifdef DETENT_WITH_PRODUCER
 	const auto credential = detent_agent::producer::load_credential(*settings.credential);
 	return detent_agent::producer::set(g_host, settings.system, credential, args[0], args[1]);

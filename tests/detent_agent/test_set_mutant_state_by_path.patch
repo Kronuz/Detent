@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 224c5987..08aabc8b 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -413,7 +413,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 	::umask(077);
+ 	Publisher publisher(credential); // the CA and the endpoint, before any write
+ 	hold_at("door");
+-	auto state = detent_cli::provision_state_dir(host, system);
++	auto state = detent::local::provision_directory(detent_cli::locate_state_dir(host, system), 0700);
+ 	const auto location = detent_cli::locate_state_dir(host, system) / kStateName;
+ 	const auto directory = producer_directory(state, location);
+ 	const auto path = location / credential.cluster;
