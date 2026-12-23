@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: ready for review
+State: waiting on jobs 261223-022758-13a658 261223-022800-1b6c09 261223-022802-82cec9 261223-022804-a22257 261223-022815-c8ad6e 261223-022817-81acfe 261223-022819-e058d1 261223-022821-104b77
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit the evidence set at the round head; State "waiting on jobs"; push for CI (rpm.yml).
+1. Read each job whole when it ends; paste `campaign brief`'s Evidence table; CI at the pushed head
+   (rpm.yml's `producer` job).
 
 ## Blocked on
 
@@ -31,12 +32,15 @@ Nothing.
 
 ## Evidence
 
+All at cli-set:4191a094 (code at cli-set:079dd28b); main baseline at Detent:1d2a820a (no code change
+since the merge base Detent:1abaca5a).
+
 | Criterion | Evidence |
 |---|---|
-| A1 | job 261223-021106-1a2ea7 (test_set, the C4 checks; pending); fails-without 261223-021109-092a82 (mutant set-retry-dropped) and 261223-021111-c320aa (mutant set-state-by-path) (pending); container checks: rpm.yml `producer` job in CI |
-| A2 | job 261223-021127-bd16a6 (exclusive, detent get wall main vs head with main-again A/A; pending) |
-| A3 | suite 261223-021130-a382a5 (pending) |
-| A4 | release goldens 261223-021125-15e770; door census vs main 261223-021123-b47891 after baseline 261223-021113-2987c5 at main 4f99b995 (pending) |
+| A1 | test_set 261223-022758-13a658; fails-without 261223-022800-1b6c09 (mutant set-retry-dropped) and 261223-022802-82cec9 (mutant set-state-by-path); container checks: rpm.yml `producer` job in CI (pending) |
+| A2 | 261223-022819-e058d1 (exclusive, detent get wall main, head, main again; pending) |
+| A3 | suite 261223-022821-104b77 (pending) |
+| A4 | release goldens 261223-022817-81acfe; door census vs main 261223-022815-c8ad6e after baseline 261223-022804-a22257 at Detent:1d2a820a (pending) |
 | A5 | CI at the pushed head (pending) |
 
 ## Result
