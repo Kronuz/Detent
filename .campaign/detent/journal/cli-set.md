@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: working: fix round 4 (correctness F4, design F1)
+State: ready for review at 2c74fbaf
 
 Lead, at a0efe676: two reviews CHANGES. Correctness F4: on Linux a 413 at the headers, then a reset,
 loses the reply; bump http_lib to http:a0f833aa8bf3 (http-early-reply-drain, landed) and add the
@@ -134,12 +134,30 @@ refused request is answered by /result, on every platform, at every body size.
 20. N7: producer-state.md now says result_unavailable and identity_conflict leave the file behind a
     mark at or past the request's, the remedy the only way on. N8: the no-answer reset runs through
     `detent` itself (30 s deadline), exit 75 through the exec.
-21. The 413-then-reset row is platform-pinned: macOS delivers the 413 read before the RST (cleared
-    through /result); Linux drops the unread reply (exit 75, kept), as every Linux CI job showed at
-    9b16d641. On Linux the row accepts either outcome; both clear nothing without a status.
+21. Superseded by 26.
 22. `ask` is its own Outcome (a 4xx without a status), resolved by `publish` before any caller sees
     it; `/open` maps it to kept explicitly. `refused` now comes only from /result's out_of_order.
     A status /result answers that no row names keeps the request with both answers, as kept does.
 23. test_set.py keeps its own style (no repository ruff config; `ruff format` would rewrite the
     whole file): `ruff check` clean for F and E9.
 24. test_set's TIMEOUT rises from 300 to 600 s for the 30 matrix runs and five founded cases.
+25. The macOS test_release_operator kill (CI 51367897979 macos-arm64; 9b16d641's macos-x86_64):
+    hang_watchdog (tests/detent_delivery) SIGKILLs any suite process older than 300 s. operator.sh
+    was busy in /bin/bash at the `over request_bytes` case (the artifact's detent-set.txt stops after
+    `no definition`; `sample` shows bash on CPU): macOS /bin/bash 3.2's `${pad// /v}` on 131040
+    bytes is superlinear (4000 bytes 3.6 s, 8000 bytes 28.8 s here). Local jobs passed because
+    PATH's `bash` is 5.x. Now `head -c | tr`, 0.02 s; the A4 job runs under /bin/bash to show it.
+26. The stand-in's 413-then-reset row is gone: the pinned server (http:731977a) no longer resets a
+    connection whose body is unread, so the row models a server that does not exist, and its Linux
+    outcome (reply lost, exit 75, kept) is the no-answer reset row's. In its place, one expectation
+    on every platform: a 413 at the head, its 200 KB body unread, then the lingering close (FIN, the
+    rest discarded until the client closes): exit 1, /result asked after it, cleared, request_bytes
+    named. The real server's half is `lowered` on the founded authority.
+27. `lowered` founds, stops, removes the store and sets `application_limits` (request_bytes and
+    definition_bytes 4096) before the first start that opens it (request_bytes is fixed at the
+    store's creation), as the correctness probe did. Name and definition share each size, each under
+    Linux's 128 KiB argv word.
+28. Linux fails-without for the past-the-buffers site is the old pin (http:2c2e688), which only a
+    Linux run shows; no Linux host here, so its kill is CI's (for the lead: a mutant branch's CI, if
+    wanted). macOS delivers at either pin (correctness probe 9272e5).
+29. `TEST_SET_CASES` selects cases, so each new mutant's job names the case that kills it.
