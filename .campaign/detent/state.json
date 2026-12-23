@@ -17543,6 +17543,21 @@
       "closed": "granted: src/detent_agent/config.cc and docs/mechanisms/producer-state.md added to cli-set's set",
       "id": "msg-1488",
       "text": "cli-set needs two paths outside its file set: (1) src/detent_agent/config.cc, one schema row producer_path -> Path in detent-agent.json's load_config (D5's second credential source; main.cc cannot add it without detent get and detent-agent refusing the field), (2) docs/mechanisms/producer-state.md (new), the producer state file's lifecycle and exits. Recommend: add both to cli-set's files. Until then I build everything else inside the set."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T02:14:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T02:14:45",
+      "by": "campaign",
+      "closed": "stale: round 1 jobs cancelled; a fresh contributor is adding producer_path (msg-1488); review follows its round",
+      "id": "msg-1489",
+      "settles": {
+        "todo": "c77fe83f"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its journal says waiting on jobs 261223-021106-1a2ea7 261223-021109-092a82 261223-021111-c320aa 261223-021113-2987c5 261223-021123-b47891 261223-021125-15e770 261223-021127-bd16a6 261223-021130-a382a5; then launch its correctness review; new): `campaign set cli-set status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
