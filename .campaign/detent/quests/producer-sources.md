@@ -5,32 +5,34 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Two owner decisions land after cli-set:
+
+- D260: `detent set` reads `producer_path` only from `--config`, `--system`'s file or the user
+  file. A user with no detent-agent.json of their own uses their own founded/producer.json, never
+  the system file's 0600 credential (cli-set correctness N6, probe 261223-051946-5ad7b2).
+- D261: `detent get` starts the detent-agent beside its own executable, exactly as `detent set`
+  does (D252), with no argv[0] or PATH fallback. One lookup serves both commands, in one place.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A login user with no user config, beside a system detent-agent.json that names a 0600 producer_path, runs `detent set`, which uses their own founded/producer.json and publishes; with `--system` it uses the system file's: a test_set case checking the file used and the result, with a mutant restoring the fallback that the test kills (`--fails-without`).
+- A2 `detent get` and `detent set` share one agent lookup: with a different detent-agent first on PATH and none beside the binary, both refuse and name the expected sibling path; with one beside the binary, both start it. A test checks the path started, with a mutant restoring get's PATH fallback that the test kills.
+- A3 [artifact] producer-state.md and the configuration reference state both rules in present tense.
+- A4 The suite passes: the suite check.
+- A5 [ci] CI green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changes on the wire. User-visible: get no longer falls back to PATH (D261); set no longer reads the system file without --system (D260).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D252, D260, D261 (owner).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: one contributor (implementation, economical, medium).
