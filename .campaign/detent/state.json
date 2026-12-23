@@ -17629,7 +17629,8 @@
         "src/detent_cli/config.hh",
         "tests/release/**",
         "docs/mechanisms/operator-input-freeze.md",
-        ".github/workflows/rpm.yml"
+        ".github/workflows/rpm.yml",
+        "tests/detent_cli/test_state_door_mutant_provision_root.patch"
       ],
       "landed": [],
       "lenses": [
@@ -17644,7 +17645,7 @@
       "risk": "high",
       "status": "active",
       "title": "The agent's default source: S/founded/managed.json, the --system default, D4's store through the door, the state census",
-      "updated": "2026-12-22T22:51:15",
+      "updated": "2026-12-22T23:09:44",
       "worktree": "../Detent-wt/detent/agent-default-source"
     },
     "agent-no-tree-builds": {
