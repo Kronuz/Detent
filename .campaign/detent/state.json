@@ -37062,6 +37062,8 @@
     "http-early-reply-drain": {
       "accepted": {},
       "after": [],
+      "base": "2c2e68804159748fbf9b330e07033e70abf75e75",
+      "branch": "quest/detent/http-early-reply-drain",
       "checks": [
         {
           "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
@@ -37078,6 +37080,7 @@
         "CHANGELOG.md",
         "ARCHITECTURE.md"
       ],
+      "journal": "../Detent-wt/detent/http-early-reply-drain",
       "landed": [],
       "lenses": [
         "correctness"
@@ -37089,9 +37092,10 @@
       ],
       "repo": "../http",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
-      "updated": "2026-12-23T07:34:22"
+      "updated": "2026-12-23T07:35:20",
+      "worktree": "../http-wt/detent/http-early-reply-drain"
     },
     "http-idle-cost": {
       "accepted": {
