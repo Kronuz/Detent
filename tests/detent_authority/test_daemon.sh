@@ -81,6 +81,7 @@ cmp "$root/ack.json" "$root/retry.json"
 post /read "{$identity,\"namespace\":\"ns\",\"keys\":[\"ns:feature\"]}" > "$root/read.json"
 grep -Eq '"default":42' "$root/read.json"
 foreign=${identity/65000000000000000000000000000000/66000000000000000000000000000000}
-code=$(curl -sS --max-time 10 -o "$root/foreign.json" -w '%{http_code}' -H "Authorization: Bearer $token" --data "{$foreign,\"generation\":1,\"sequence\":1}" "http://127.0.0.1:$port/result")
+code=$(curl -sS --max-time 10 -o "$root/foreign.json" -w '%{http_code}' -H "Authorization: Bearer $token" --data "{$foreign,\"generation\":1,\"sequence\":1,\"digest\":\"$(printf '%064d' 0)\"}" "http://127.0.0.1:$port/result")
 [[ "$code" == 400 ]]
+grep -q 'foreign request authority' "$root/foreign.json"
 printf 'Authority daemon secrets mode, ACK, kill, recovery, retry, read, status and epoch fencing passed\n'
