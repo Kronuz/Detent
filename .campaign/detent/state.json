@@ -20254,7 +20254,10 @@
         "src/CMakeLists.txt",
         "tests/detent_agent/test_set*",
         "tests/detent_agent/CMakeLists.txt",
-        ".github/workflows/rpm.yml"
+        "tests/release/**",
+        "docs/mechanisms/operator-input-freeze.md",
+        "src/detent_cli/config.cc",
+        "src/detent_cli/config.hh"
       ],
       "landed": [],
       "lenses": [
@@ -20269,7 +20272,7 @@
       "risk": "high",
       "status": "planned",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-22T00:33:58"
+      "updated": "2026-12-23T01:15:17"
     },
     "client-local-source": {
       "accepted": {},
