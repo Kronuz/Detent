@@ -18846,7 +18846,7 @@
     "authority-founding": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-22T21:41:13",
+          "at": "2026-12-22T22:31:41",
           "base": "3cfd507857b2067a0cfd4c8b7c5fd721f081bc58",
           "blobs": {
             ".github/workflows/rpm.yml": "100644:8d09efb80d3b9ede028e53ec24e1faab2fd97dae",
@@ -18861,7 +18861,7 @@
             "src/detent_cli/config.cc": "100644:5f294b5a3e696da1ad5d351d52628d683581d4b0",
             "src/detent_cli/config.hh": "100644:ae1beda1f3c90626e9bc23abb625fae726ec1e4e",
             "tests/detent_authority/CMakeLists.txt": "100644:f443e1e913f3aa8526a6b5e3c48ac320b113d5b9",
-            "tests/detent_authority/test_founding.py": "100644:d45f1d56e7d38f8576687ad2eb85ee0a74215cf8",
+            "tests/detent_authority/test_founding.py": "100644:f248687456c8bbd05f2fd1aa453df35ec60103c8",
             "tests/detent_authority/test_founding_container.sh": "100644:f71efcfe3e2e23b4da1a7c755354e31ffa383c4e",
             "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "100644:4acdf35fe129f524c971ebe71744b6dd824239d0",
             "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "100644:2928a0a558ded4aae60e9916457a855f4e9b1114",
@@ -18883,7 +18883,7 @@
             "tests/release/fixtures/config/inputs.txt": "100644:ee1bc140400e5fe78115f6a917911a8badd11d5b"
           },
           "by": "review",
-          "commit": "d172754d99ffb0e5b71088b4484f280656d8bf9a",
+          "commit": "f0a56710807c0d8e8301fc883d98224d207c2844",
           "criteria": "dee30f02f5c976a8",
           "diffs": {
             "": "75226ba180c090f3",
@@ -18899,7 +18899,7 @@
             "src/detent_cli/config.cc": "5710ddf90236e397",
             "src/detent_cli/config.hh": "31b5818047900acc",
             "tests/detent_authority/CMakeLists.txt": "dbee332a9d0edd0e",
-            "tests/detent_authority/test_founding.py": "5a48f6f47496e50d",
+            "tests/detent_authority/test_founding.py": "32598a2181c50951",
             "tests/detent_authority/test_founding_container.sh": "bf4e27d69b2011d0",
             "tests/detent_authority/test_founding_mutant_door_unchecked.patch": "06ef0e168799f981",
             "tests/detent_authority/test_founding_mutant_founded_nonempty.patch": "cf6796ca3541a9d9",
@@ -18920,11 +18920,29 @@
             "tests/release/compat/operator.sh": "95d9c66027519121",
             "tests/release/fixtures/config/inputs.txt": "3eb456a498d4f806"
           },
-          "findings": {},
+          "findings": {
+            "F15": {
+              "jobs": [
+                {
+                  "cmd": "/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-authority-founding-design/probe.sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-authority-founding-design/live_state.py",
+                  "commit": "fb213371d7444291e03f9f2554deae1373d0569f",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261222-222712-b56b7c",
+                  "level": "light",
+                  "seconds": 224.4,
+                  "state": "done",
+                  "what": "/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-auth at fb213371d744"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
           "note": "",
-          "review": "029c0e40a65446b953635cdb29327107279d5208",
-          "reviewed": "d172754d99ffb0e5b71088b4484f280656d8bf9a",
-          "verdict": "APPROVE"
+          "review": "dbfae3c22e8fa79603b3a14054f6c8efc1c4d160",
+          "reviewed": "b5daf1d0066114bcb4e25965127231cdcd16aa85",
+          "verdict": "CHANGES"
         },
         "design": {
           "at": "2026-12-22T22:31:30",
@@ -19057,7 +19075,7 @@
       "risk": "high",
       "status": "active",
       "title": "Authority founding by directory state through the door: one rename onto S/founded",
-      "updated": "2026-12-22T22:31:30",
+      "updated": "2026-12-22T22:31:41",
       "worktree": "../Detent-wt/detent/authority-founding"
     },
     "authority-native-sync-timing": {
