@@ -111,7 +111,8 @@ resend, a removed `S/producer`, the three credential sources and their order, fl
 and after the words and the refusal's printed command run as printed, the planted-`S` check, the
 founded authority's diverged statuses leaving `sequence`, every row of the Answers table from a
 stand-in endpoint that answers by path (each 4xx without a status with each of `/result`'s answers; a
-reply that is no HTTP, a 413 at the head followed by a reset, and a reset with no answer through
+reply that is no HTTP, a 413 at the head followed by a reset (cleared through `/result` on macOS;
+Linux drops the unread reply on the reset: exit 75, kept), and a reset with no answer through
 `detent`, exit 75, then applied by the authority), the founded authority's own 4xx answers (an applied
 request resent with the grants narrowed or the token rotated, a namespace the credential lacks, an
 applied request resent to another service of its CA, an applied open resent with the epoch wrong), the bound (a 262 KB name and

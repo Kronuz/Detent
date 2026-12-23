@@ -566,8 +566,22 @@ def answers() -> None:
         after("a reply that is no HTTP response", 1, "kept")
         endpoint.answer(413, "Payload Too Large", "Payload Too Large\n", reset=True)
         endpoint.answer(409, "Conflict", reply("out_of_order"), path="/result")
-        early = after("413 at the head, then a reset (SO_LINGER 0), then /result's out_of_order", 1, "cleared")
-        check("the early 413 names request_bytes", "(larger than the authority's request_bytes)" in early.stderr, early)
+        # macOS delivers the 413 read before the reset; Linux drops an unread reply on the reset, so the
+        # outcome there is unknown: exit 75, kept. Either way no request is cleared without a status.
+        if APPLE:
+            early = after("413 at the head, then a reset (SO_LINGER 0), then /result's out_of_order", 1, "cleared")
+            check("the early 413 names request_bytes", "(larger than the authority's request_bytes)" in early.stderr,
+                  early)
+        else:
+            case.save(session)
+            early = case.run("set", "svc:b", '{"default":1}', program=twin, env=elsewhere)
+            saved = case.saved()
+            read = (early.returncode == 1 and saved == session
+                    and "refused (larger than the authority's request_bytes)" in early.stderr)
+            lost = (early.returncode == 75 and (saved.get("request") or {}).get("sequence") == sequence + 1
+                    and "the outcome is unknown at the deadline" in early.stderr)
+            check("413 at the head, then a reset (SO_LINGER 0): the 413 read and cleared through /result, or the "
+                  "reply lost to the reset and the request kept (exit 75)", read or lost, (early, saved))
         # A reset with no answer, through detent itself (the 30 s deadline): exit 75 passes through the
         # exec, the request kept; the next set against the authority sends it first, applied once.
         endpoint.raw(None, reset=True)
