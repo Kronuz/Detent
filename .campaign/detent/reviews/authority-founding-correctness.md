@@ -1,28 +1,68 @@
 # authority-founding review: correctness
 
-Commit: e193a40e6a2d7226a7e2be317775316ab3d7444e
-Verdict: CHANGES
+Commit: d172754d99ffb0e5b71088b4484f280656d8bf9a
+Verdict: APPROVE
 Date: 2026-12-22
 
-Re-review of the fix round. Code at Detent:477f3378, mutants and docs at Detent:a55b0847. The
-round's jobs ran at Detent:cb020e1c, whose code is the same as the head's (e193a40e adds only the
-journal). Lens: correctness, carrying the quest's durability and security questions. The earlier
-review (CHANGES at d691c669) is replaced here; F1-F11 keep their IDs below.
+Confirmation of F12's fix at Detent:d172754d. The earlier verdict here was CHANGES at
+Detent:e193a40e with F12 the one blocking finding. Detent:4c232642 and Detent:d172754d change only
+the twin's build step in `.github/workflows/rpm.yml`; Detent:5d1c40a7 adds only the journal. The
+code is the same as at Detent:cb020e1c, where the round's jobs ran. F12 is closed and nothing new
+blocks. F1-F13 keep their IDs below.
+
+## F12's fix
+
+1. The diff is confined to the build step. `git diff e193a40e d172754d` is 3 added lines in
+   "Build detent-authority-stop-hooked" (`rpm.yml:176-179`): a comment and four cache variables.
+   The test step, the container script and every other job are untouched.
+2. It links from archives. The founding job's configure finds `libz.a` and `libcrypto.a`
+   (`ci/founding-d172754d.log:138,232`), fetches and builds lz4 v1.10.0 and zstd v1.5.7 as
+   `liblz4.a` and `libzstd.a`, and links the twin (`:455`). The only linker output is glibc's
+   usual static-NSS warnings (note N3). Without the pins, 4c232642's run failed on `liblz4.so`
+   (RPM run 51213386364), which is why the second commit is needed.
+3. Every required container check runs, each a PASS line that checks a value. There are 23
+   `check` calls in `test_founding_container.sh` and 23 PASS lines, with no FAIL and no `setup:`.
+   1. F5's row (`:511-513`): exit code equals 78, stderr holds the exact "state directory
+      /var/lib/detent: " prefix, and `/var/lib`'s tree (owner, group, mode, type, sha256) is
+      unchanged, with no `/run/detent`.
+   2. System founding as the account (`:515-528`): ready by `--status`, the founded line matched
+      by pattern with a 32-hex cluster, `S/founded` and `tls` `detent detent 700` by `stat`, every
+      file `detent detent 600` as one exact list, no `S/.founding`, a 200 from curl verifying the
+      founded leaf, and a second start that does not found and leaves `S/founded`'s tree unchanged.
+   3. C (`/etc/detent`) byte for byte (`:520-521`): tree with sha256 equal to before, and
+      `root 755` by `stat`.
+   4. The planted S from another account (`:530-533`): alice's twin held at `founding-read`, bob
+      makes `/srv/states/detent` 0777, and the start exits 78 with stderr equal (`grep -qxF`) to
+      "... is not the caller's own: owned by uid $bob, not $alice", and S's tree unchanged.
+4. The static build does not change what is tested.
+   1. Rows 1-3 and the last row run the installed RPM's `detent-authority`, not the twin, so they
+      test the shipped binary and the twin's link flags do not reach them.
+   2. The twin is `main.cc` with the hook, linked against `detent_authority_service` and the same
+      libraries as before (`tests/detent_authority/CMakeLists.txt:131-133`), and the job builds
+      `libdetent_authority_founding.a` into it. Only the link mode changed.
+   3. The pinned lz4 and zstd are the versions `packaging/rpm/pins.json` gives the RPM build
+      (v1.10.0, v1.5.7; `build.sh:76-83`). Its OpenSSL is Ubuntu's 3.0.13, not the RPM's 3.5.10,
+      but the twin's row refuses at the door before any TLS is minted or served, so the OpenSSL
+      version touches none of its checks.
 
 ## Evidence I relied on
 
-1. Suite 261222-182602-6a3cbb: done, exit 0, "100% tests passed out of 262". test_founding passed
-   in 45.7 s and test_state_door in 1.0 s. The one skip, test_local_trusted_paths, is not this
-   quest's. I read the log whole.
-2. Plain run 261222-182616-4fa528: done, exit 0, test_founding passed in 63.7 s.
-3. My earlier probe 261222-175616-7bf879 at the old code (55dae7d2's tree). It failed with 4 FAILs:
-   B passed the lock while A cleaned up, then exited 78 on `mkdirat tls` in an unlinked
-   `S/.founding`, and no `S/founded` was published. That run confirms F1. Its planted-link and
-   planted-file rows passed, matching F2's reading.
-4. CI at cb020e1c. Docs: success. RPM: failure, in the founding job only (F12). CI: still running.
-   No run exists at e193a40e itself, because the journal commit was not pushed.
+1. RPM run 51215622854 at d172754d: success, every job. I read the founding job's log whole
+   (`.scratch/detent/review-authority-founding-correctness/ci/founding-d172754d.log`).
+2. The round's finished fails-without jobs, at cb020e1c's code (the same as the head's). Each exits
+   1 with "MUTANT KILLED", and each FAIL line is its own mutant's reason, so none failed wrongly:
+   released_first 261222-182621-0a71e6 (failed cleanup), unlocked 261222-182626-c52327 (two
+   starts both 78), unrechecked 261222-182630-d5d43d (two starts, 0 and 64), leftover_kept
+   261222-182635-fb0da5 (restart after a kill at founding-tls), removed_unlocked
+   261222-182639-0d22fe (the three refusal rows), unbounded 261222-182643-242e2b (retargeted),
+   door_unchecked 261222-182648-2d1cc0 (planted S, SIGKILL at founding-staging), and the
+   regenerated founded_nonempty 261222-182652-43e3fa, in_place 261222-182657-0163f9 and
+   link_followed 261222-182703-07e6c7.
+3. Suite 261222-182602-6a3cbb: exit 0, 262 of 262, test_founding in 45.7 s, at cb020e1c. Plain run
+   261222-182616-4fa528: exit 0.
+4. Docs at cb020e1c: success. CI at d172754d (run 51215623647): still running.
 
-## What I checked myself
+## Founding, checked earlier at e193a40e
 
 Scripts are under `.scratch/detent/review-authority-founding-correctness/` (`run2.sh` builds both
 binaries at the job's checkout, then runs `probe2.py`).
@@ -96,18 +136,18 @@ binaries at the job's checkout, then runs `probe2.py`).
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | no | defect | this branch | Fixed. On failure, `abandon` removes `S/.founding` and syncs S under the lock, then releases it. The fix covers both catches, signals (shown by run), a failing cleanup and `config_error`. | probes 261222-175616-7bf879 (old code: 4 FAIL) and 261222-183448-782ff2 (head: cleanup cases pass); `founding.cc:387-399,457-463` | released_first 261222-182621-0a71e6 (running) | S/.founding is changed only under its lock | |
+| F1 | no | defect | this branch | Fixed. On failure, `abandon` removes `S/.founding` and syncs S under the lock, then releases it. The fix covers both catches, signals (shown by run), a failing cleanup and `config_error`. | probes 261222-175616-7bf879 (old code: 4 FAIL) and 261222-183448-782ff2 (head: cleanup cases pass); `founding.cc:387-399,457-463` | released_first 261222-182621-0a71e6 (killed: 5 FAILs in failed cleanup) | S/.founding is changed only under its lock | |
 | F2 | no | gap | this branch | Fixed: refusal rows for a link, a file and a 0777 leftover. | `test_founding.py` check_refusals; suite 261222-182602-6a3cbb | | refusals name their entry | |
-| F3 | no | defect | this branch | Fixed: 50 tries 100 ms apart, then 78 naming `S/.founding`. A slow holder spends no try. | `founding.cc:402-405`; rerun 261222-184810-d47c8a; check_retargeted | unbounded 261222-182643-242e2b (queued) | no path re-resolution | |
+| F3 | no | defect | this branch | Fixed: 50 tries 100 ms apart, then 78 naming `S/.founding`. A slow holder spends no try. | `founding.cc:402-405`; rerun 261222-184810-d47c8a; check_retargeted | unbounded 261222-182643-242e2b (killed: retargeted row) | no path re-resolution | |
 | F4 | no | gap | this branch | Fixed: state-door.md's start column now names founding. | `docs/mechanisms/state-door.md:34,41` | | one place per rule | |
-| F5 | no | gap | this branch | Row added (`test_founding_container.sh:58-65`), but it has never run (F12). | RPM run 51208364955 | Closes with F12 | refusals name their entry | |
+| F5 | no | gap | this branch | Fixed and run. The row passes in the container: the account's `--system` with `/var/lib/detent` absent exits 78, its stderr names `/var/lib/detent`, and `/var/lib` is unchanged by tree and digest, with no `/run/detent`. | RPM run 51215622854, founding job, `ci/founding-d172754d.log:511-513`; `test_founding_container.sh:58-65` | Closed with F12 | refusals name their entry | RPM founding job |
 | F6 | no | nit | this branch | Fixed: `config_error` goes through `abandon`. | `founding.cc:457-459`; check_recheck | | | |
 | F7 | no | nit | this branch | Fixed: both sides compared after `absolute(...).lexically_normal()`. Ruling 14 gives it no test, which I accept: a skipped sync is not observable. | `founding.cc:348-355` | | | |
 | F8 | no | nit | this branch | Fixed: a main file that is a link refuses naming itself. | `founding.cc:179-185`; refusal row | | refusals name their entry | |
 | F9 | no | nit | this branch | Fixed: exit 1 and its text are asserted, and a fresh founding is checked to log no warning. | `test_founding.py` status and expiry | | values, not counts | |
-| F10 | no | gap | this branch | Fixed: mutants for the flock, the recheck and the leftover emptying. The sync of S has none (ruling 14). | `unlocked`, `unrechecked`, `leftover_kept` jobs (queued) | | | |
+| F10 | no | gap | this branch | Fixed: mutants for the flock, the recheck and the leftover emptying. The sync of S has none (ruling 14). | `unlocked` 261222-182626-c52327, `unrechecked` 261222-182630-d5d43d, `leftover_kept` 261222-182635-fb0da5: each killed by its own row | | | |
 | F11 | no | gap | this branch | Fixed: a macOS acl-deny start founds whole. | check_acl_deny; suite | | | |
-| F12 | yes | defect | this branch | rpm.yml's founding job has never passed. At cb020e1c, "Build detent-authority-stop-hooked" fails to link: `/usr/bin/ld: attempted static link of dynamic object /usr/lib/x86_64-linux-gnu/libz.so`. FindZLIB hands `-static` the shared library's absolute path. So the container half of A1 has not run: system founding as the account, the bob-planted S (R2 against another account), and F5's row. A4 is red. Round 2 left the workflow unchanged, so this dates from round 1 (Detent:423ea0aa); d691c669's RPM run was cancelled. | RPM run 51208364955, job 58179213207 (`.scratch/detent/review-authority-founding-correctness/ci/founding-cb020e1c.log:330-337`) | Link zlib statically for the twin, for example `-DZLIB_USE_STATIC_LIBS=ON` (CMake 3.24 or later) or `-DZLIB_LIBRARY=.../libz.a` in that step. The founding job must then pass with every check, F5's row included. | CI evidence names its job | |
+| F12 | no | defect | this branch | Fixed. The twin's build step adds `ZLIB_USE_STATIC_LIBS`, `OPENSSL_USE_STATIC_LIBS` and pinned lz4 and zstd, so `-static` gets only archives (`libz.a`, `libcrypto.a`, `liblz4.a`, `libzstd.a`). The founding job now links and runs all 23 checks, with 23 PASS lines, no FAIL and no `setup:` line. Each check compares a value: an exit code, an exact stderr line or pattern, owners and modes by `stat`, and trees by entry, owner, mode and sha256. The run covers F5's row, system founding as the account, `/etc/detent` byte for byte, and bob's planted S refusing alice's held start with the exact uid line. | RPM run 51215622854 at d172754d (`ci/founding-d172754d.log:138,232,455,511-536`); failed before the fix: 51208364955 at cb020e1c (libz.so), 51213386364 at 4c232642 (liblz4.so) | `.github/workflows/rpm.yml:176-179` | CI evidence names its job | RPM founding job; fails without: 51208364955 |
 | F13 | no | gap | main | A second authority on another port in the same S exits 1 with "lock journal owner: Resource temporarily unavailable". The exclusion is right, but the message names neither `S/authority` nor the running authority. This is release 1's store open, outside the file set. Hunt candidate. | probe 261222-183448-782ff2 slow-holder | Name the store and that another authority holds it. | refusals name their entry | |
 
 Non-blocking notes:
@@ -117,19 +157,18 @@ Non-blocking notes:
 - N2: the authority unit still passes `--config /etc/detent/detent-authority.json`, so `--system`
   founding is unreachable under systemd until C7 drops it (design line 354). This is C7's job, not
   this quest's.
+- N3: the static twin calls `getpwnam_r` and `getaddrinfo`, and the linker warns they need the
+  link-time glibc's NSS at run time (`ci/founding-d172754d.log:456-463`). The twin's one row
+  passes on rocky-8, and a row that sends the twin through account or name lookups should expect
+  that hazard.
 
 ## Not run
 
-Still queued or running when I wrote this. Read each log whole once it ends:
+Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:
 
-- Fails-without jobs: released_first 261222-182621-0a71e6 (running), unlocked
-  261222-182626-c52327, unrechecked 261222-182630-d5d43d, leftover_kept 261222-182635-fb0da5,
-  removed_unlocked 261222-182639-0d22fe, unbounded 261222-182643-242e2b, door_unchecked
-  261222-182648-2d1cc0, the regenerated mutants 261222-182652-43e3fa, 261222-182657-0163f9,
-  261222-182703-07e6c7, 261222-182708-eef074, 261222-182714-14050f and 261222-182721-6c3db5, and
-  root_line 261222-182727-1e45f0.
+- Mutants 261222-182708-eef074, 261222-182714-14050f and 261222-182721-6c3db5, root_line
+  261222-182727-1e45f0, and 261222-193133-c3b79d.
 - Census 261222-182733-9bd6c1 and goldens 261222-182739-6a325c (A3).
-- CI's CI workflow at cb020e1c (running). No run at e193a40e.
-- The container founding job's checks, blocked by F12. On a fix, read its log for every
-  PASS and FAIL line: F5's row, the account's founding, and the planted S.
+- Suite at the head 261222-193120-ef7786 (A2).
+- CI's CI workflow at d172754d, run 51215623647 (A4).
 - Linux behavior beyond CI's ctest matrix, and power loss (the design's model, not rerun).
