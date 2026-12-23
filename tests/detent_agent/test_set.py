@@ -266,6 +266,16 @@ def planted_state() -> None:
         named = case.run("set", "svc:k", '{"default":1}', env={"DETENT_PRODUCER_CONFIG": str(credential)})
         check("a named credential publishes, its state beneath the user S",
               named.returncode == 0 and (case.state / "producer" / str(source["cluster"])).is_file(), named)
+        # producer_path in detent-agent.json, relative to the file; DETENT_PRODUCER_CONFIG over it.
+        config = case.root / "agent.json"
+        config.write_text(json.dumps({"producer_path": credential.name}))
+        config.chmod(0o600)
+        keyed = case.run("set", "svc:keyed", '{"default":3}', "--config", str(config))
+        check("producer_path in detent-agent.json, relative to it, publishes",
+              (keyed.returncode, keyed.stdout) == (0, "applied revision=2\n"), keyed)
+        over = case.run("set", "svc:keyed", '{"default":4}', "--config", str(config),
+                        env={"DETENT_PRODUCER_CONFIG": str(case.root / "absent.json")})
+        check("DETENT_PRODUCER_CONFIG over producer_path", over.returncode == 1 and "absent.json" in over.stderr, over)
     finally:
         case.close()
 
