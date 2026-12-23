@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from typing import Any, BinaryIO, override
 
 from authority import CONTEXT
-from writers import AuthorityRequests, Writers
+from writers import AuthorityRequests, Writers, request_digest
 
 MAXIMUM_GENERATION = (1 << 40) - 1
 UNSEEDED = -(1 << 63)
@@ -180,6 +180,7 @@ class MixedWriters(Writers):
                 raise RuntimeError(f"unexpected mixed producer receipt: {receipt}")
             self.sequences[producer] = sequence
             self.receipts[producer] = receipt
+            self.transactions[producer] = fields
             self.namespace_revisions[namespace] = max(
                 self.namespace_revisions[namespace], namespace_revision
             )
@@ -339,7 +340,11 @@ class MixedWriters(Writers):
         receipt = await self.successful(
             producer,
             "/result",
-            {"generation": 1, "sequence": self.sequences[producer]},
+            {
+                "generation": 1,
+                "sequence": self.sequences[producer],
+                "digest": request_digest(self.transactions[producer]),
+            },
         )
         if receipt != self.receipts[producer]:
             raise RuntimeError("retained mixed producer receipt changed")

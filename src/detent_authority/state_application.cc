@@ -215,7 +215,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 				{
 					const auto &r = d.current->receipts[d.receipt++];
 					if (r.sequence == c.sequence) {
-						if (r.digest != d.validated.digest_)
+						if (r.digest != c.request)
 							d.result.status = Status::IdentityConflict;
 						else
 							d.result = r.result;
@@ -403,7 +403,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 					d.producer->active = false;
 				else {
 					d.producer->high_water = c.sequence;
-					d.producer->receipts.push_back({c.sequence, d.validated.digest_, d.result});
+					d.producer->receipts.push_back({c.sequence, c.request, d.result});
 					if (d.producer->receipts.size() > d.validated.limits_.results)
 						d.producer->receipts.pop_front();
 				}

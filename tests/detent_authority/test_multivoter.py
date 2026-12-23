@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import http.client
 import json
 import os
@@ -27,6 +28,11 @@ CONTEXT = {
     "group": "67" + "00" * 15,
     "epoch": "65" + "00" * 15,
 }
+
+
+def digest(fields: dict[str, Any]) -> str:
+    """/result's digest of the transaction `request` sent with FIELDS: the SHA-256 of its body."""
+    return hashlib.sha256(json.dumps(CONTEXT | fields).encode()).hexdigest()
 
 
 def private_authority(path: Path, configuration: dict[str, Any]) -> Path:
@@ -369,21 +375,19 @@ def main() -> None:
                         break
                 if last < 100:
                     last += 1
-                    _, last_receipt = successful(
-                        "/transactions",
-                        {
-                            "generation": 1,
-                            "sequence": last,
-                            "namespace": "ns",
-                            "operations": [
-                                {
-                                    "key": "ns:key",
-                                    "value": {"default": last},
-                                    "expected_revision": last - 1,
-                                }
-                            ],
-                        },
-                    )
+                    last_transaction = {
+                        "generation": 1,
+                        "sequence": last,
+                        "namespace": "ns",
+                        "operations": [
+                            {
+                                "key": "ns:key",
+                                "value": {"default": last},
+                                "expected_revision": last - 1,
+                            }
+                        ],
+                    }
+                    _, last_receipt = successful("/transactions", last_transaction)
                     assert last_receipt["revision"] == last
                     deadline = time.monotonic() + 15
                 else:
@@ -406,26 +410,27 @@ def main() -> None:
                     "lagging voter did not install nonempty snapshot"
                 )
                 time.sleep(0.3)
-            _, replayed = successful("/result", {"generation": 1, "sequence": last})
+            _, replayed = successful(
+                "/result",
+                {"generation": 1, "sequence": last, "digest": digest(last_transaction)},
+            )
             assert replayed == last_receipt
             _, read = successful("/read", {"namespace": "ns", "keys": ["ns:key"]})
             assert read["key_revisions"]["ns:key"] == last
 
-            _, continued = successful(
-                "/transactions",
-                {
-                    "generation": 1,
-                    "sequence": last + 1,
-                    "namespace": "ns",
-                    "operations": [
-                        {
-                            "key": "ns:key",
-                            "value": {"default": last + 1},
-                            "expected_revision": last,
-                        }
-                    ],
-                },
-            )
+            continuation = {
+                "generation": 1,
+                "sequence": last + 1,
+                "namespace": "ns",
+                "operations": [
+                    {
+                        "key": "ns:key",
+                        "value": {"default": last + 1},
+                        "expected_revision": last,
+                    }
+                ],
+            }
+            _, continued = successful("/transactions", continuation)
             assert continued["revision"] == last + 1
             replaced = leader()
             children[replaced].kill()
@@ -434,7 +439,10 @@ def main() -> None:
                 "/read", {"namespace": "ns", "keys": ["ns:key"]}
             )
             assert after_election["key_revisions"]["ns:key"] == last + 1
-            _, retained = successful("/result", {"generation": 1, "sequence": last + 1})
+            _, retained = successful(
+                "/result",
+                {"generation": 1, "sequence": last + 1, "digest": digest(continuation)},
+            )
             assert retained == continued
             start(replaced)
             print(
@@ -497,7 +505,7 @@ def main() -> None:
                         return code, reply
                     time.sleep(0.02)
 
-            readiness_load.verify_receipts(recovered_request, receipts)
+            readiness_load.verify_receipts(recovered_request, receipts, digest)
             start(
                 next(index for index in range(3) if children[index].poll() is not None)
             )

@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
 	group.until(
 		[&] { return group.nodes[1]->state().revision() == 9 && group.nodes[2]->state().revision() == 9; });
 	assert(group.nodes[1]->worker().base_index() > 0 &&
-		   group.nodes[1]->state().lookup("writer", 1, 8) == group.nodes[0]->state().lookup("writer", 1, 8));
+		   group.nodes[1]->state().lookup("writer", 1, 8, {}) == group.nodes[0]->state().lookup("writer", 1, 8, {}));
 	assert(!read_capture->shares_reclamation_with(group.nodes[1]->state()));
 	while (!read_encoder->done()) {
 		CommandWorkBudget budget;
@@ -180,7 +180,7 @@ int main(int argc, char **argv) {
 	group.until([&] { return group.nodes[0]->state().revision() == revision + 1; });
 	for (auto &node : group.nodes) {
 		assert((*node->state().find("ns:key")->value).default_value == 99 &&
-			   node->state().lookup("writer", 1, 10) == lost.results[0]);
+			   node->state().lookup("writer", 1, 10, {}) == lost.results[0]);
 	}
 	group.until([&] {
 		return std::all_of(group.nodes.begin(), group.nodes.end(), [](const auto &node) {

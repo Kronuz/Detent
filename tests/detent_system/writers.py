@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import http.client
+import json
 import random
 import struct
 import time
@@ -11,7 +13,13 @@ from array import array
 from collections import Counter
 from typing import Any, BinaryIO, Protocol
 
+from authority import CONTEXT
 from http_activity import GeneratorAdmissionRefused
+
+
+def request_digest(fields: dict[str, Any]) -> str:
+    """/result's digest of the transaction sent with FIELDS: the SHA-256 of its body."""
+    return hashlib.sha256(json.dumps(CONTEXT | fields).encode()).hexdigest()
 
 
 class AuthorityRequests(Protocol):
@@ -47,6 +55,8 @@ class Writers:
         self.values = array("q", [0]) * records
         self.sequences = [0] * producers
         self.receipts: list[dict[str, Any] | None] = [None] * producers
+        # Each producer's last transaction, whose digest /result asks its receipt by.
+        self.transactions: list[dict[str, Any]] = [{}] * producers
         # Each producer's namespace position (D3), as its receipts name it: a write
         # before positions are enabled takes the global revision, not the next count.
         self.positions = [0] * producers
@@ -128,6 +138,7 @@ class Writers:
         self.latency_maximum = max(self.latency_maximum, elapsed)
         self.sequences[producer] = sequence
         self.receipts[producer] = receipt
+        self.transactions[producer] = fields
         position = receipt.get("namespace_revision")
         if type(position) is not int or position < self.positions[producer]:
             raise RuntimeError(f"invalid producer namespace position: {receipt}")
@@ -188,7 +199,11 @@ class Writers:
         actual = await self.successful(
             producer,
             "/result",
-            {"generation": 1, "sequence": self.sequences[producer]},
+            {
+                "generation": 1,
+                "sequence": self.sequences[producer],
+                "digest": request_digest(self.transactions[producer]),
+            },
         )
         if actual != self.receipts[producer]:
             raise RuntimeError("retained producer receipt changed")

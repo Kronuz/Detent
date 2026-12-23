@@ -123,6 +123,7 @@ class Service final : public http::HttpHandler {
 		std::string name_space;
 		std::vector<std::string> keys;
 		std::uint64_t generation = 0, sequence = 0;
+		Digest digest{}; // Result: the asked transaction's request digest
 		// HistoryFile: the range asked (D138), an offset and a length; none asks the whole file.
 		std::optional<std::pair<std::uint64_t, std::uint64_t>> range;
 		std::function<void(Reply)> complete;

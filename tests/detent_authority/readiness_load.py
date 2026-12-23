@@ -25,6 +25,23 @@ def credentials() -> list[dict[str, Any]]:
     ]
 
 
+def transaction(index: int) -> dict[str, Any]:
+    """Producer INDEX's one transaction, sequence 1."""
+    return {
+        "generation": 1,
+        "sequence": 1,
+        "namespace": f"load{index}",
+        "operations": [
+            {
+                "key": f"load{index}:key",
+                "value": {"default": index},
+                "expected_revision": 0,
+                "absent_namespace_revision": 0,
+            }
+        ],
+    }
+
+
 def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
     retained: dict[int, dict[str, Any]] = {}
     writer_credentials = credentials()
@@ -45,23 +62,7 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
                 if code != 200:
                     return index, code, reply, time.monotonic() - started
                 assert reply["generation"] == 1, reply
-                code, reply = request(
-                    "/transactions",
-                    {
-                        "generation": 1,
-                        "sequence": 1,
-                        "namespace": f"load{index}",
-                        "operations": [
-                            {
-                                "key": f"load{index}:key",
-                                "value": {"default": index},
-                                "expected_revision": 0,
-                                "absent_namespace_revision": 0,
-                            }
-                        ],
-                    },
-                    token,
-                )
+                code, reply = request("/transactions", transaction(index), token)
                 return index, code, reply, time.monotonic() - started
             except OSError as error:
                 return (
@@ -113,12 +114,17 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
     return retained
 
 
-def verify_receipts(request: Request, retained: dict[int, dict[str, Any]]) -> None:
+def verify_receipts(
+    request: Request,
+    retained: dict[int, dict[str, Any]],
+    digest: Callable[[dict[str, Any]], str],
+) -> None:
+    """Each retained receipt, asked by its transaction's DIGEST (the SHA-256 of the body `request` sent)."""
     writer_credentials = credentials()
     for index, expected in retained.items():
         code, actual = request(
             "/result",
-            {"generation": 1, "sequence": 1},
+            {"generation": 1, "sequence": 1, "digest": digest(transaction(index))},
             writer_credentials[index]["token"],
         )
         assert code == 200 and actual == expected, (index, code, actual, expected)
