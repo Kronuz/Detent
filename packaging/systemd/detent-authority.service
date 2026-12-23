@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=detent
 Group=detent
-ExecStart=/usr/local/bin/detent-authority --system --config /etc/detent/detent-authority.json
+ExecStart=/usr/local/bin/detent-authority --system
 RuntimeDirectory=detent
 RuntimeDirectoryMode=0755
 # The agent and the authority share /run/detent, which also holds the relay's: one unit's stop
@@ -17,6 +17,8 @@ StateDirectoryMode=0700
 UMask=0077
 Restart=on-failure
 RestartSec=2
+# A refused founding (EX_CONFIG) repeats until the operator acts.
+RestartPreventExitStatus=78
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

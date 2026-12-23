@@ -6,7 +6,7 @@ this checkout, in one bash session per run (the pages continue each other's shel
 `<!-- e2e:begin ... e2e:end -->` block after a block asserts on what it printed. A block with no
 assertion block must be listed in e2e_exceptions.txt (`page#N -- reason`). See docs/dev/docs-e2e.md.
 
-    run_e2e.py [--fresh-build | --build-dir DIR] [--root DIR] [--port N] [--page SLUG ...]
+    run_e2e.py [--fresh-build | --build-dir DIR | --installed PREFIX] [--root DIR] [--port N] [--page SLUG ...]
                [--keep] [--list]
 
 Exit status: 0 every block passed and every block is asserted or excepted, 1 a block failed or a
@@ -447,6 +447,12 @@ def main() -> int:
         "--build-dir", type=Path, help="use the binaries of this existing build"
     )
     ap.add_argument(
+        "--installed",
+        type=Path,
+        metavar="PREFIX",
+        help="use the installed package's PREFIX/bin, and its state directory's default (no XDG_*)",
+    )
+    ap.add_argument(
         "--deps-from",
         type=Path,
         help="reuse the dependency sources of this build on --fresh-build",
@@ -491,10 +497,13 @@ def main() -> int:
         if args.fresh_build:
             build_dir = fresh
             build(root, fresh, args.deps_from.resolve() if args.deps_from else None)
-        if build_dir is None:
-            print("need --fresh-build or --build-dir")
+        if args.installed:
+            bindir = args.installed.resolve() / "bin"
+        elif build_dir:
+            bindir = build_dir / "src"
+        else:
+            print("need --fresh-build, --build-dir or --installed")
             return 2
-        bindir = build_dir / "src"
         missing = [n for n in BINARIES if not (bindir / n).exists()]
         if missing:
             print(f"missing binaries in {bindir}: {', '.join(missing)}")
@@ -509,6 +518,7 @@ def main() -> int:
             port,
             args.page,
             args.keep,
+            args.installed is not None,
         )
     except subprocess.CalledProcessError as e:
         print(f"build failed: {e}")
@@ -522,7 +532,7 @@ def main() -> int:
 
 def execute(
     root: Path, blocks: list[Block], exceptions: dict[str, str], errors: list[str],
-    bindir: Path, sandbox: Path, port: str, pages: list[str], keep: bool,
+    bindir: Path, sandbox: Path, port: str, pages: list[str], keep: bool, installed: bool = False,
 ) -> int:  # fmt: skip
     shutil.rmtree(sandbox, ignore_errors=True)
     (sandbox / "build").mkdir(parents=True)
@@ -542,6 +552,11 @@ def execute(
         "NO_COLOR": "1",
         "LANG": "C",
     }
+    if (
+        installed
+    ):  # the package's own defaults: the state directory comes from HOME alone
+        for name in ("XDG_CONFIG_HOME", "XDG_STATE_HOME"):
+            del env[name]
     session = Session(sandbox, env)
     results: list[Result] = []
     print(f"run port {port}, sandbox {sandbox}")

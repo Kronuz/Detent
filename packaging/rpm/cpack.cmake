@@ -20,8 +20,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${PROJECT_SOURCE_DIR}/packaging/systemd/detent-authority.service"
   "${PROJECT_SOURCE_DIR}/packaging/systemd/detent-relay.service")
 
-# The agent's public configuration, and samples of the authority's and the relay's.
-install(FILES "${detent_rpm}/config/detent-agent.json" "${detent_rpm}/config/detent-authority.json.sample"
+# Samples of the authority's and the relay's configuration; the agent needs no file (it reads the
+# founded managed.json), and the authority founds its own.
+install(FILES "${detent_rpm}/config/detent-authority.json.sample"
   "${detent_rpm}/config/detent-relay.json.sample" DESTINATION /etc/detent)
 
 # project(detent VERSION) is the release (cmake/Version.cmake); rpm.yml's release job refuses a file
@@ -50,7 +51,6 @@ set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${detent_rpm}/scriptlets/postun.sh")
 # The file permissions table's owners and modes; an edited configuration survives an upgrade.
 set(CPACK_RPM_USER_FILELIST
   "%dir %attr(0755,root,root) /etc/detent"
-  "%config(noreplace) %attr(0644,root,root) /etc/detent/detent-agent.json"
   "%config(noreplace) %attr(0640,root,detent) /etc/detent/detent-authority.json.sample"
   "%config(noreplace) %attr(0640,root,detent) /etc/detent/detent-relay.json.sample")
 # Directories the distribution owns.

@@ -42,6 +42,8 @@ on:
     branches: [main, 'quest/**']
     paths:
       - packaging/homebrew/**
+      - tests/docs/**
+      - site/src/content/docs/**
       - .github/actions/build-bottle/**
       - .github/workflows/bottles.yml
       - tests/release/tap/**
@@ -100,6 +102,12 @@ jobs:
           tag: ${{ env.TAG }}
           repository: ${{ github.repository }}
           os: ${{ matrix.os }}
+      # The docs' blocks against the installed bottle, with the state directory's default (no XDG_*:
+      # launchd passes the service none).
+      - name: The docs' blocks against the installed bottle
+        run: |
+          set -eux
+          python3 tests/docs/run_e2e.py --installed "$(brew --prefix kronuz/tap/detent)"
 
   bottle-intel:
     name: Bottle (x86_64 on macos-15-intel)

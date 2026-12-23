@@ -17,8 +17,6 @@
 	<array>
 		<string>/usr/local/bin/detent-agent</string>
 		<string>--system</string>
-		<string>--config</string>
-		<string>/Library/Application Support/Detent/detent-agent.json</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

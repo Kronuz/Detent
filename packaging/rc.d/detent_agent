@@ -22,5 +22,5 @@ detent_directories() {
 # The pidfile is the supervisor's (-P), which rc.subr checks against command, its default procname;
 # -f detaches it from the starting session.
 command="/usr/sbin/daemon"
-command_args="-f -r -P ${pidfile} -o /var/log/detent/agent.log /usr/local/bin/detent-agent --system --config /usr/local/etc/detent/detent-agent.json"
+command_args="-f -r -P ${pidfile} -o /var/log/detent/agent.log /usr/local/bin/detent-agent --system"
 run_rc_command "$1"

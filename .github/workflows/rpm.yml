@@ -26,6 +26,8 @@ on:
     paths:
       - packaging/rpm/**
       - packaging/systemd/**
+      - tests/docs/**
+      - site/src/content/docs/**
       - .github/workflows/rpm.yml
       # The state directory's door, whose principal checks run in the container (state-door job).
       - src/detent_cli/config.*
@@ -214,9 +216,28 @@ jobs:
           docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
             bash /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/${rpm_file}"
 
+  # The first run against the installed RPM (packaging/rpm/package-e2e.sh): the docs' blocks as a login
+  # user, then the units' system mode as `detent`; nothing is built here.
+  package-e2e:
+    name: Package e2e (rocky-8, user and system mode)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: The docs' blocks and the system units in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/packaging/rpm/package-e2e.sh /w "/w/dist/${rpm_file}"
+
   release:
     name: Check the version and publish
-    needs: [test, state-door, founding, agent-default-source]
+    needs: [test, state-door, founding, agent-default-source, package-e2e]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

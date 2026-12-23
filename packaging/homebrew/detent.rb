@@ -55,7 +55,7 @@ class Detent < Formula
   end
 
   service do
-    run [opt_bin/"detent-agent", "--config", etc/"detent/detent-agent.json"]
+    run [opt_bin/"detent-agent"]
     keep_alive true
     log_path var/"log/detent/detent-agent.log"
     error_log_path var/"log/detent/detent-agent.log"
@@ -63,12 +63,18 @@ class Detent < Formula
 
   def caveats
     <<~EOS
-      detent-agent delivers an authority's knobs to this host; `detent get NAME` reads them.
-      `brew services start detent` runs it as you, from #{etc}/detent/detent-agent.json:
-        {"managed_path": "#{etc}/detent/managed.json", "generation_dir": "#{var}/detent-agent"}
-      managed.json holds the authority's address and credentials (mode 0600). Create the store once
-      before the first start, then stop that run with Ctrl-C:
-        detent-agent --config #{etc}/detent/detent-agent.json --initialize-managed
+      detent-agent delivers an authority's knobs to this host; `detent get NAME` reads them. First run,
+      three commands, as you (never as root):
+        detent-authority --daemonize
+        detent set search:max_results '{"default":25}'
+        detent get search:max_results
+      The first founds an authority of one on 127.0.0.1 and its files in your state directory; the
+      second publishes through it; the third starts the agent and prints 25.
+
+      `brew services start detent` runs detent-agent under launchd, which passes it no XDG_*
+      variable: its state directory is ~/Library/Application Support/Detent/state whatever
+      XDG_STATE_HOME your shell sets. Run the commands above with XDG_STATE_HOME unset for the
+      service and your shell to share one.
 
       detent-authority and detent-relay are installed too. System service templates (launchd,
       systemd, rc.d) naming #{opt_bin} are in:
