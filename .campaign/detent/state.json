@@ -17479,6 +17479,21 @@
         "todo": "ebde357b"
       },
       "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the test_founding snapshot fix (the linux-gcc CI race); then launch its correctness review; required probes, the last round's Not run: correctness: Still queued when I wrote this, all at the head 5d1c40a7. Land waits on them:; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-22T22:34:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-22T22:34:20",
+      "by": "campaign",
+      "closed": "both reviews accepted at the head (correctness with F15=261222-222712-b56b7c, design APPROVE at fb213371); Linux is covered by the CI rerun at fb213371, which landing waits on",
+      "id": "msg-1485",
+      "settles": {
+        "todo": "cd1282d1"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the snapshot pruning fix (review F15); then launch its correctness and design review; required probes, the last round's Not run: correctness: From the confirmation at d172754d, queued then at 5d1c40a7; not rechecked here. Land waits on them:; design: - Linux: the probe runs on macOS only. Linux's S is `~/.local/state/detent`, outside C, and the agent-producer list is the same code path. CI at fb213371 (running) covers it. - No deterministic fails-without for the race. It is a timing flake (F14), and the probe's 5 repeats are a sample, not a proof.; new): `campaign set authority-founding status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
