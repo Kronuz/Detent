@@ -37234,11 +37234,41 @@
         "ARCHITECTURE.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/http-early-reply-drain",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-23T10:06:59",
+          "ci_skipped": "macOS runners never provisioned (0 steps, twice, run 51366828292 attempts 1-2, and at main in 51363127051); Linux x5 and FreeBSD green at http:a0f833a; macOS arm64 suite passed locally, job 261223-091839-6c3d44",
+          "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+          "criteria": {
+            "A1": "261223-091838-6acf46; fails without: 261223-080406-ec7f3d",
+            "A2": "261223-091838-6acf46",
+            "A3": "261223-091839-6c3d44",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+              "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-091839-6c3d44",
+              "level": "light",
+              "seconds": 45.8,
+              "state": "done",
+              "what": "http-early-reply-drain check suite at a0f833aa8bf3"
+            }
+          ],
+          "final": true,
+          "from": "2c2e68804159748fbf9b330e07033e70abf75e75",
+          "reason": "",
+          "tested": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [
@@ -37246,10 +37276,10 @@
       ],
       "repo": "../http",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
-      "updated": "2026-12-23T09:50:03",
-      "worktree": "../http-wt/detent/http-early-reply-drain"
+      "updated": "2026-12-23T10:07:02",
+      "worktree": ""
     },
     "http-idle-cost": {
       "accepted": {
