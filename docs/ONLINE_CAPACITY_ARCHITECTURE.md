@@ -23,7 +23,7 @@ The mechanism the build quest implements:
 3. Each use of `State::limits_` is either a replicated decision (rule 2) or a local bound such as image capture size; the build classifies every site.
 4. Image recovery accepts a recorded profile within rule 1 (`src/detent_authority/state.cc:2124` requires equality today). The recovered State runs under the configured limits, and later captures record them.
 5. The peer fingerprint keeps binding the profile (`src/detent_authority/peers.hh:16`). Voters with different profiles refuse each other, so a group runs one profile at a time; a rolling restart stops publication until a quorum shares the new profile.
-6. A producer retry of a sequence accepted before the raise returns its original receipt: the command digest (`src/detent_authority/state.cc:366`) does not depend on the raisable fields.
+6. A producer retry of a sequence accepted before the raise returns its original receipt: the receipt keeps the SHA-256 of the request's `/transactions` body, which no limit changes.
 7. No new bytes on disk or on the wire, and no change to the consensus library.
 
 Relay, agent and reader capacities are local settings and change with their own restarts. Agent images bind the delivery profile (`include/detent/cursor.hh:33`), not the authority's limits, so agents keep their generations across a raise.

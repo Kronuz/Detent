@@ -50,8 +50,8 @@ any post-raise one; were an old entry ever applied after a new one, it would sti
 way on every voter, because it carries its limits.
 
 A producer's retry of a sequence accepted before the raise returns its original receipt: the
-command digest is SHA-256 of the `DTACMD01` encoding, which depends on `request_bytes`,
-`mutations`, `definition_bytes` and `overrides` only as validation bounds, none of them raisable.
+receipt keeps the request's digest, the SHA-256 of its `/transactions` body, which no limit
+changes.
 
 `State::apply`, `apply_batch`, `administer`, `BatchApplication::advance` and the four-argument
 `AdministrativeApplication` take an entry recorded under the state's own `limits()`. Tests use
