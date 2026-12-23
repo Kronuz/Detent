@@ -1,13 +1,12 @@
 diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
-index 224c5987..c85e3774 100644
 --- a/src/detent_agent/producer.cc
 +++ b/src/detent_agent/producer.cc
-@@ -422,7 +422,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
- 	const auto until = Clock::now() + deadline();
+@@ -507,7 +507,7 @@
+ 	};
  
  	// The request a killed or timed-out set left in flight goes first, byte for byte.
 -	if (saved.request) {
 +	if (false && saved.request) {
  		const auto what = "the request left in flight (sequence " + std::to_string(saved.request->sequence) + ")";
- 		const auto answer = publisher.send("/transactions", saved.request->body, until);
+ 		const auto answer = publish(*saved.request);
  		if (!settled(answer)) return refusal(answer, what, path);

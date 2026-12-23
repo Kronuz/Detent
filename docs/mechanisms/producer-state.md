@@ -57,34 +57,48 @@ reading it, and may close before its 413 arrives; the producer would then see a 
 
 ## Answers
 
-Every answer is one row of `producer.cc`'s table, and each row is terminal or retriable.
+Every answer is one row of `producer.cc`'s table. A request is cleared only on a `status`, from its
+own resend or from `/result`, and kept only when `/result` gives none.
 
-| Answer | Outcome | The request | Exit |
+| Answer to `/transactions` | Outcome | The request | Exit |
 |---|---|---|---|
 | `applied`, `no_change` | consumed | cleared, `sequence` the request's | 0 |
 | `conflict`, `capacity`, `exhausted` | consumed | cleared, `sequence` the request's | 1 |
 | `unknown_session`, `session_fenced`, `out_of_order`, `result_unavailable`, `identity_conflict` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
-| no status: 400, 413 (named `request_bytes`), every other 4xx but 401, 403 and 409 | refused | cleared, `sequence` unchanged | 1 |
 | no status: 409, 429, 5xx; a connect, handshake, write or read failure; the attempt's deadline | retry | the same bytes again until the deadline, then kept | 75 |
-| no status: 401, 403; TLS trust; a reply that is no HTTP response or over the reply bound; any other status or code | kept | kept, sent first by the next `detent set` | 1 |
+| no status: any other 4xx | ask `/result` for the request's (`generation`, `sequence`) | its answer's row below | |
+| then a receipt (`applied`, `no_change`, `conflict`, `capacity`, `exhausted`) | consumed: the receipt printed | cleared, `sequence` the request's | 0 or 1 |
+| then `out_of_order` | refused: the sequence is open, the 4xx printed (a 413 named `request_bytes`) | cleared, `sequence` unchanged | 1 |
+| then `unknown_session`, `session_fenced`, `result_unavailable` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
+| then no status, or a status no row names | kept: both answers printed | kept, sent first by the next `detent set` | 1, or 75 when `/result`'s answer retries |
+| TLS trust; a reply that is no HTTP response or over the reply bound; any other status or code | kept | kept, sent first by the next `detent set` | 1 |
+
+A 4xx without a status refuses one attempt; it says nothing of the sequence, which an earlier
+attempt may have consumed. `POST /result` answers for the sequence from the state machine, behind
+the quorum barrier, limited to the credential's session and with no grants check, so a request
+whose earlier attempt applied gets its receipt even when its resend is refused. Its body is the
+credential's `cluster`, `group` and `epoch` and two integers, so nothing in the kept request can
+make it refuse: what keeps a request is the token, the endpoint or availability, which the operator
+changes, and the same bytes then get an answer.
 
 A consuming status makes the request's sequence the authority's high-water mark (`state.cc`). A
 diverged one leaves the mark alone: `unknown_session`, `session_fenced` and `out_of_order` where it
 was, below the request's; `result_unavailable` and `identity_conflict` at or past it, so the state
 file then lags the mark and the next set meets the same status. The way out of every diverged status
-is the remedy it names, a new producer name. A refused request is refused before any proposal, as
-it would be on every resend, so keeping it would wedge every later `detent set`. A kept one waits on
-the credential, its CA or the endpoint, which the operator changes; the same bytes then get an
-answer. 401 and 403 refuse the credential, not the bytes: an earlier attempt of a resent request may
-have applied, and clearing it would give its sequence to another body (`identity_conflict`).
+is the remedy it names, a new producer name.
+
+`/open` has its own identity, the saved nonce, which the state machine replays: a 4xx without a
+status keeps `open`, and the same nonce is sent again.
 
 ## Lifecycle
 
 Each row is what the state file holds when an event arrives; each cell what is saved, and the exit.
+The events are the outcomes above; a 4xx without a status is no event of its own, and nothing is
+saved between it and `/result`'s answer, so a kill there repeats the same exchange.
 
-| State \ event | start | consumed | diverged | refused | retry, at the deadline | kept |
+| State \ event | start | consumed | diverged | refused (`/result`: `out_of_order`) | retry, at the deadline | kept |
 |---|---|---|---|---|---|---|
-| no session | save `open`, send it | `generation` from the answer, `sequence` 0, `open` cleared (`capacity`, `exhausted`: no session; exit 1) | `open` cleared; exit 1 naming the remedy | `open` cleared; exit 1 | `open` kept; exit 75 | `open` kept; exit 1 |
+| no session | save `open`, send it | `generation` from the answer, `sequence` 0, `open` cleared (`capacity`, `exhausted`: no session; exit 1) | `open` cleared; exit 1 naming the remedy | never: `/open` asks no `/result` | `open` kept; exit 75 | `open` kept (a 4xx without a status too); exit 1 |
 | `open` in flight | send the saved `open` again | as above | as above | as above | as above | as above |
 | session, idle | save `request` (`sequence + 1`), send it | `sequence` = the request's, `request` cleared; exit 0 (`applied`, `no_change`) or 1 | `request` cleared, `sequence` unchanged; exit 1 naming the remedy | `request` cleared, `sequence` unchanged; exit 1 | `request` kept; exit 75 | `request` kept; exit 1 |
 | `request` in flight | send it first, report its outcome on stderr, then the new one | as above, then idle | as above, then idle | as above, then idle | kept; exit 75 | kept; exit 1 |
@@ -96,13 +110,16 @@ holds at a phase): set then get, a kill at `persisted` and `answered` resent onc
 resend, a removed `S/producer`, the three credential sources and their order, flags before, between
 and after the words and the refusal's printed command run as printed, the planted-`S` check, the
 founded authority's diverged statuses leaving `sequence`, every row of the Answers table from a
-stand-in endpoint (a reply that is no HTTP, a 413 at the head followed by a reset, and a reset with no
-answer through `detent`, exit 75, then applied by the authority), the bound (a 262 KB name and
+stand-in endpoint that answers by path (each 4xx without a status with each of `/result`'s answers; a
+reply that is no HTTP, a 413 at the head followed by a reset, and a reset with no answer through
+`detent`, exit 75, then applied by the authority), the founded authority's own 4xx answers (an applied
+request resent with the grants narrowed or the token rotated, a namespace the credential lacks, an
+applied request resent to another service of its CA, an applied open resent with the epoch wrong), the bound (a 262 KB name and
 definition, and on macOS a 600 KB definition), and the agent found beside detent's own executable (a
 copy alone, a link beside a decoy, a `PATH` decoy). Each `tests/detent_agent/test_set_mutant_*.patch`
 but `reader_tls` and `bound_raised` fails it: `retry_dropped`, `state_by_path`, `name_first`,
-`413_kept`, `any_status_consumes`, `bound_dropped`, `refusal_kept`, `conflict_cleared`,
-`credential_cleared`, `unlisted_consumed`, `transport_cleared` and `framing_retried`.
+`any_status_consumes`, `bound_dropped`, `conflict_cleared`, `unlisted_consumed`, `transport_cleared`,
+`framing_retried`, `fate_skipped`, `fate_kept` and `open_cleared`.
 `bound_raised` fails `test_set_bound`. `tests/detent_agent/test_set_linkage.sh` (ctest
 `test_set_linkage`) checks that detent names no libssl, libcrypto or OpenSSL entry point;
 `test_set_mutant_reader_tls.patch` fails it. `tests/detent_agent/test_set_container.sh` (rpm.yml's

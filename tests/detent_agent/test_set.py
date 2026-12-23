@@ -336,15 +336,16 @@ def planted_state() -> None:
 
 class Endpoint:
     """An HTTPS endpoint with the founded authority's own certificate on a leased port, answering each
-    request with the reply set last. It gives the answers the founded authority's limits keep out of
-    reach (its request_bytes and results cannot change after founding). Read whole, it reads the body
-    before answering; reset, it reads only the head, answers (or not, with no reply) and closes with
-    SO_LINGER 0, as a server that answers at headers-complete and resets."""
+    request with the reply set last for its path (or for every path). It gives the answers the founded
+    authority's limits keep out of reach (its request_bytes and results cannot change after founding)
+    and records the paths asked. Read whole, it reads the body before answering; reset, it reads only
+    the head, answers (or not, with no reply) and closes with SO_LINGER 0, as a server that answers at
+    headers-complete and resets."""
 
     def __init__(self, case: Case) -> None:
         self.port = lease_ports(1)[0]
-        self.reply: bytes | None = b""
-        self.reset = False
+        self.replies: dict[str, tuple[bytes | None, bool]] = {"": (b"", False)}
+        self.asked: list[str] = []
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(case.founded / "tls" / "node.pem", case.founded / "tls" / "node.key")
         self.listener = socket.create_server(("127.0.0.1", self.port))
@@ -357,12 +358,15 @@ class Endpoint:
         self.credential.write_text(json.dumps(credential))
         self.credential.chmod(0o600)
 
-    def answer(self, status: int, reason: str, body: str, reset: bool = False) -> None:
+    def answer(self, status: int, reason: str, body: str, reset: bool = False, path: str = "") -> None:
         self.raw((f"HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n"
-                  f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n{body}").encode(), reset)
+                  f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n{body}").encode(), reset, path)
 
-    def raw(self, reply: bytes | None, reset: bool = False) -> None:
-        self.reply, self.reset = reply, reset
+    def raw(self, reply: bytes | None, reset: bool = False, path: str = "") -> None:
+        """PATH's reply; "" sets every path's, forgetting each path's own."""
+        if not path:
+            self.replies.clear()
+        self.replies[path] = (reply, reset)
 
     def serve(self) -> None:
         while not self.stopped.is_set():
@@ -373,11 +377,13 @@ class Endpoint:
             try:
                 raw.settimeout(10)
                 with self.context.wrap_socket(raw, server_side=True) as connection:
-                    reply, reset = self.reply, self.reset
                     data = b""
                     while b"\r\n\r\n" not in data and (chunk := connection.recv(65536)):
                         data += chunk
                     head, _, body = data.partition(b"\r\n\r\n")
+                    target = (head.split(b" ") + [b"", b""])[1].decode(errors="replace")
+                    self.asked.append(target)
+                    reply, reset = self.replies.get(target, self.replies[""])
                     length = next((int(line.split(b":", 1)[1]) for line in head.split(b"\r\n")
                                    if line.lower().startswith(b"content-length:")), 0)
                     while not reset and len(body) < length and (chunk := connection.recv(65536)):
@@ -468,12 +474,6 @@ ANSWERS = (
     (409, "Conflict", reply("result_unavailable"), 1, "cleared"),
     (409, "Conflict", reply("identity_conflict"), 1, "cleared"),
     (409, "Conflict", reply("a_status_of_a_later_authority"), 1, "kept"),
-    (400, "Bad Request", '{"error":"invalid_request","detail":"x"}', 1, "cleared"),
-    (404, "Not Found", '{"error":"unknown_endpoint"}', 1, "cleared"),
-    (413, "Payload Too Large", "Payload Too Large\n", 1, "cleared"),
-    (431, "Request Header Fields Too Large", "", 1, "cleared"),
-    (401, "Unauthorized", '{"error":"unauthorized"}', 1, "kept"),
-    (403, "Forbidden", '{"error":"publish_forbidden"}', 1, "kept"),
     (409, "Conflict", '{"error":"session_busy"}', 75, "kept"),
     (429, "Too Many Requests", '{"error":"producer_busy"}', 75, "kept"),
     (500, "Internal Server Error", "", 75, "kept"),
@@ -482,10 +482,29 @@ ANSWERS = (
     (302, "Found", "", 1, "kept"),
 )
 
+# A 4xx without a status refuses only that attempt: each is followed by /result's answer for the
+# request's (generation, sequence), which decides the request.
+REFUSALS = (
+    (400, "Bad Request", '{"error":"invalid_request","detail":"x"}'),
+    (401, "Unauthorized", '{"error":"unauthorized"}'),
+    (403, "Forbidden", '{"error":"publish_forbidden"}'),
+    (404, "Not Found", '{"error":"unknown_endpoint"}'),
+    (413, "Payload Too Large", "Payload Too Large\n"),
+    (431, "Request Header Fields Too Large", ""),
+)
+RESULTS = (
+    (200, "OK", reply("applied"), 0, "consumed", "a receipt"),
+    (409, "Conflict", reply("out_of_order"), 1, "cleared", "out_of_order"),
+    (409, "Conflict", reply("session_fenced"), 1, "cleared", "a diverged status"),
+    (404, "Not Found", '{"error":"unknown_endpoint"}', 1, "kept", "a 4xx"),
+    (503, "Service Unavailable", '{"error":"outcome_unknown"}', 75, "kept", "a 503"),
+)
+
 
 def answers() -> None:
-    """Each answer of the table, from an idle session: its exit and the state file after it. Then the
-    transport: a reply that is no HTTP, and a reset after the head with and without a 413."""
+    """Each answer of the table, from an idle session: its exit and the state file after it; each 4xx
+    without a status with each of /result's answers. Then the transport: a reply that is no HTTP, and a
+    reset after the head with and without a 413."""
     case = Case("answers")
     endpoint: Endpoint | None = None
     try:
@@ -514,22 +533,45 @@ def answers() -> None:
                   (result, saved))
             return result
 
+        # /result answers a receipt for the rows that never ask it, so asking would consume them.
         for status, reason, body, want_exit, want in ANSWERS:
             endpoint.answer(status, reason, body)
+            endpoint.answer(200, "OK", reply("applied"), path="/result")
+            endpoint.asked.clear()
             kind = json.loads(body).get("status", "no status") if body.startswith("{") else "no status"
             result = after(f"HTTP {status} {kind}", want_exit, want)
-            if status == 413:
-                check("a 413 names request_bytes",
-                      "refused (larger than the authority's request_bytes): HTTP 413 Payload Too Large" in result.stderr,
-                      result)
+            check(f"HTTP {status} {kind}: /result is not asked", "/result" not in endpoint.asked, endpoint.asked)
+        for status, reason, body in REFUSALS:
+            for result_status, result_reason, result_body, want_exit, want, kind in RESULTS:
+                endpoint.answer(status, reason, body)
+                endpoint.answer(result_status, result_reason, result_body, path="/result")
+                endpoint.asked.clear()
+                name = f"HTTP {status} without a status, then /result's {kind}"
+                result = after(name, want_exit, want)
+                check(f"{name}: /result asked once after it", endpoint.asked[:2] == ["/transactions", "/result"]
+                      and endpoint.asked.count("/transactions") == 1, endpoint.asked)
+                if kind == "a receipt":
+                    check(f"{name}: the receipt printed", result.stdout == "applied revision=7\n", result)
+                if kind == "out_of_order":
+                    check(f"{name}: refused, its answer printed", "refused" in result.stderr
+                          and f"HTTP {status} " in result.stderr, result)
+                if kind == "a 4xx":
+                    check(f"{name}: both answers printed", f"HTTP {status} " in result.stderr
+                          and "; /result: HTTP 404 " in result.stderr and "refused" not in result.stderr, result)
+                if status == 413 and kind == "out_of_order":
+                    check("a 413 names request_bytes",
+                          "refused (larger than the authority's request_bytes): HTTP 413 Payload Too Large" in result.stderr,
+                          result)
         endpoint.raw(b"NOT HTTP\r\n\r\n")
         after("a reply that is no HTTP response", 1, "kept")
         endpoint.answer(413, "Payload Too Large", "Payload Too Large\n", reset=True)
-        early = after("413 at the head, then a reset (SO_LINGER 0)", 1, "cleared")
+        endpoint.answer(409, "Conflict", reply("out_of_order"), path="/result")
+        early = after("413 at the head, then a reset (SO_LINGER 0), then /result's out_of_order", 1, "cleared")
         check("the early 413 names request_bytes", "(larger than the authority's request_bytes)" in early.stderr, early)
         # A reset with no answer, through detent itself (the 30 s deadline): exit 75 passes through the
         # exec, the request kept; the next set against the authority sends it first, applied once.
         endpoint.raw(None, reset=True)
+        endpoint.asked.clear()
         after("a reset at the head with no answer, through detent", 75, "kept", program=detent,
               env={"DETENT_PRODUCER_CONFIG": str(endpoint.credential)})
         resumed = case.run("set", "svc:c", '{"default":1}')
@@ -538,9 +580,180 @@ def answers() -> None:
                                                                     f"{sequence + 1}): applied revision=2")
               and resumed.stdout == "applied revision=3\n" and case.saved() == session | {"sequence": sequence + 2},
               (resumed, case.saved()))
+        check("a reset with no answer: /result is not asked", "/result" not in endpoint.asked, endpoint.asked)
     finally:
         if endpoint:
             endpoint.close()
+        case.close()
+
+
+def post(case: Case, path: str, fields: dict[str, object], token: str | None = None,
+         seconds: float = 20) -> tuple[int, str]:
+    """One HTTPS POST to the founded authority as the producer credential: its HTTP status and the
+    body's `status` (or `error`). Waits out a restart (no connection, 503)."""
+    c = case.credential()
+    body = json.dumps({"cluster": c["cluster"], "group": c["group"], "epoch": c["epoch"]} | fields).encode()
+    host = str(c.get("hostname", "localhost"))
+    head = (f"POST {path} HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token or c['token']}\r\n"
+            f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n").encode()
+    context = ssl.create_default_context(cafile=str(case.founded / "tls" / "ca.pem"))
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            raw = socket.create_connection((str(c.get("address", "127.0.0.1")), case.port), timeout=10)
+            with context.wrap_socket(raw, server_hostname=host) as connection:
+                connection.sendall(head + body)
+                data = b""
+                while chunk := connection.recv(65536):
+                    data += chunk
+            code = int(data.split(b" ", 2)[1])
+            text = data.partition(b"\r\n\r\n")[2].decode(errors="replace")
+        except (OSError, IndexError, ValueError) as error:
+            code, text = 0, repr(error)
+        if code not in (0, 503) or time.monotonic() >= deadline:
+            break
+        time.sleep(0.2)
+    try:
+        document = json.loads(text)
+    except ValueError:
+        return code, text
+    return code, str(document.get("status") or document.get("error") or "")
+
+
+def grant(case: Case, **fields: object) -> dict[str, object]:
+    """Changes the producer credential's FIELDS in the authority's secrets file and restarts it; returns
+    the file as it was, for `restore`."""
+    path = case.founded / "authority-secrets.json"
+    document = json.loads(path.read_text())
+    original = json.loads(json.dumps(document))
+    for credential in document["credentials"]:
+        if credential.get("producer") == "cli":
+            credential.update(fields)
+    restore(case, document)
+    return original
+
+
+def restore(case: Case, document: dict[str, object]) -> None:
+    case.edit(case.founded / "authority-secrets.json", **document)
+    restarted = case.restart()
+    if restarted.returncode:
+        raise RuntimeError(f"setup: the authority's restart exited {restarted.returncode}: {restarted.stderr}")
+
+
+def applied_unanswered(case: Case) -> dict[str, object]:
+    """Sequence 1 applied; sequence 2 applied at the authority, its answer lost (killed at `answered`)."""
+    case.found()
+    first = case.run("set", "svc:a", '{"default":1}')
+    killed = case.run("set", "svc:a", '{"default":2}', program=twin, env={"DETENT_SET_STOP_AT": "answered"})
+    saved = case.saved()
+    if first.returncode or killed.returncode != -signal.SIGKILL or saved.get("sequence") != 1 \
+            or (saved.get("request") or {}).get("sequence") != 2:
+        raise RuntimeError(f"setup: sequence 2 applied and kept: {first}, {killed}, {saved}")
+    return saved
+
+
+def refusals() -> None:
+    """A 4xx without a status, from the founded authority or another service of its CA: the request is
+    cleared only on /result's status for its sequence, and kept only when /result gives none."""
+    # D1: applied, its answer lost, resent with the grants narrowed (400): /result's receipt consumes it.
+    case = Case("narrowed")
+    try:
+        saved = applied_unanswered(case)
+        generation = saved["generation"]
+        original = grant(case, namespaces=["other"])
+        check("/result, the grants narrowed: the applied sequence's receipt, the next one out_of_order",
+              (post(case, "/result", {"generation": generation, "sequence": 2}),
+               post(case, "/result", {"generation": generation, "sequence": 3})) ==
+              ((200, "applied"), (409, "out_of_order")))
+        narrowed = case.run("set", "svc:b", '{"default":3}')
+        check("the grants narrowed: the resent request consumed by its receipt, the new one refused and cleared",
+              narrowed.returncode == 1
+              and narrowed.stderr.startswith("detent: the request left in flight (sequence 2): applied revision=2\n")
+              and "detent: set svc:b: refused: HTTP 400 " in narrowed.stderr
+              and case.saved() == {"generation": generation, "sequence": 2}, (narrowed, case.saved()))
+        restore(case, original)
+        after = case.run("set", "svc:c", '{"default":4}')
+        check("the grants back: the next set publishes the next sequence",
+              (after.returncode, after.stdout, after.stderr) == (0, "applied revision=3\n", ""), after)
+    finally:
+        case.close()
+    # The same with the token rotated (401): /result answers 401 too, so the request is kept.
+    case = Case("rotated")
+    try:
+        saved = applied_unanswered(case)
+        old = str(case.credential()["token"])
+        original = grant(case, token=os.urandom(32).hex())
+        check("/result, the token rotated: 401",
+              post(case, "/result", {"generation": saved["generation"], "sequence": 2}, token=old)[0] == 401)
+        rotated = case.run("set", "svc:b", '{"default":3}')
+        check("the token rotated: the request kept, both answers printed, exit 1",
+              rotated.returncode == 1 and "refused" not in rotated.stderr and "; /result: HTTP 401 " in rotated.stderr
+              and case.saved() == saved, (rotated, case.saved()))
+        restore(case, original)
+        after = case.run("set", "svc:c", '{"default":4}')
+        check("the token back: the kept request's receipt, then the next set publishes",
+              after.returncode == 0
+              and after.stderr == "detent: the request left in flight (sequence 2): applied revision=2\n"
+              and after.stdout == "applied revision=3\n", after)
+    finally:
+        case.close()
+    # A namespace the credential lacks (400): /result's out_of_order clears it; later sets publish.
+    case = Case("ungranted")
+    try:
+        case.found()
+        grant(case, namespaces=["svc"])
+        first = case.run("set", "svc:a", '{"default":1}')
+        other = case.run("set", "other:x", '{"default":1}')
+        check("a namespace the credential lacks: refused, cleared, the sequence unchanged",
+              first.returncode == 0 and other.returncode == 1 and "detent: set other:x: refused: HTTP 400 " in other.stderr
+              and "request" not in case.saved() and case.saved()["sequence"] == 1, (first, other, case.saved()))
+        later = [case.run("set", "svc:a", f'{{"default":{value}}}') for value in (2, 3)]
+        check("the sets in a granted namespace after it publish",
+              [(r.returncode, r.stdout) for r in later] == [(0, "applied revision=2\n"), (0, "applied revision=3\n")],
+              later)
+    finally:
+        case.close()
+    # The applied request's resend reaches another service of the same CA (404 on every path): kept.
+    case = Case("elsewhere")
+    endpoint: Endpoint | None = None
+    try:
+        saved = applied_unanswered(case)
+        endpoint = Endpoint(case)
+        endpoint.answer(404, "Not Found", '{"error":"unknown_endpoint"}')
+        elsewhere = case.run("set", "svc:b", '{"default":3}', env={"DETENT_PRODUCER_CONFIG": str(endpoint.credential)})
+        check("another service's 404: the request kept, both answers printed, exit 1",
+              elsewhere.returncode == 1 and "refused" not in elsewhere.stderr
+              and "; /result: HTTP 404 " in elsewhere.stderr and case.saved() == saved, (elsewhere, case.saved()))
+        after = case.run("set", "svc:c", '{"default":4}')
+        check("at the authority: the kept request's receipt, then the next set publishes",
+              after.returncode == 0
+              and after.stderr == "detent: the request left in flight (sequence 2): applied revision=2\n"
+              and after.stdout == "applied revision=3\n", after)
+    finally:
+        if endpoint:
+            endpoint.close()
+        case.close()
+    # An open the authority applied, its answer lost, resent with producer.json's epoch wrong (400): the
+    # nonce stays, and the open replays once the epoch is back.
+    case = Case("open")
+    try:
+        case.found()
+        nonce = os.urandom(16).hex()
+        planted = {"generation": 0, "sequence": 0, "open": {"expected_generation": 0, "nonce": nonce}}
+        case.save(planted)
+        opened = post(case, "/open", {"expected_generation": 0, "nonce": nonce})
+        credential = case.founded / "producer.json"
+        right = str(case.credential()["epoch"])
+        case.edit(credential, epoch=("0" if right[0] != "0" else "1") + right[1:])
+        wrong = case.run("set", "svc:a", '{"default":1}')
+        check("the open resent with the epoch wrong: 400, the open and its nonce kept, exit 1",
+              opened == (200, "applied") and wrong.returncode == 1 and "detent: the session open: HTTP 400 " in wrong.stderr
+              and case.saved() == planted, (opened, wrong, case.saved()))
+        case.edit(credential, epoch=right)
+        after = case.run("set", "svc:a", '{"default":1}')
+        check("the epoch back: the open replays and the set publishes",
+              (after.returncode, after.stdout) == (0, "applied revision=1\n") and "open" not in case.saved(), after)
+    finally:
         case.close()
 
 
@@ -607,7 +820,7 @@ def main() -> int:
     Path(".scratch").mkdir(exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
-        for test in (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, bound, sibling):
+        for test in (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, sibling):
             test()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

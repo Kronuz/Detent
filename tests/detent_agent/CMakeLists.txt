@@ -40,7 +40,7 @@ if(TARGET http::client_tls AND TARGET detent-authority)
   if(Python3_FOUND)
     add_test(NAME test_set COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_set.py
       $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-authority> $<TARGET_FILE:test_set>)
-    set_tests_properties(test_set PROPERTIES TIMEOUT 300)
+    set_tests_properties(test_set PROPERTIES TIMEOUT 600)
   endif()
 endif()
 

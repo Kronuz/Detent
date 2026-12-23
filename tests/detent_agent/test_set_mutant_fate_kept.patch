@@ -1,13 +1,12 @@
 diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
-index 8f35ded3..4f81c4f6 100644
 --- a/src/detent_agent/producer.cc
 +++ b/src/detent_agent/producer.cc
-@@ -305,7 +305,7 @@ Outcome with_status(std::string_view status) {
+@@ -303,7 +303,7 @@
+ // no publisher API answer.
  Outcome without_status(int code) {
  	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
- 	if (code == 401 || code == 403) return Outcome::kept;
--	return code >= 400 && code < 500 ? Outcome::refused : Outcome::kept;
-+	return code >= 400 && code < 500 && code != 413 ? Outcome::refused : Outcome::kept;
+-	return code >= 400 && code < 500 ? Outcome::ask : Outcome::kept;
++	return Outcome::kept;
  }
  
  // A transport failure: trust, framing and limit repeat until the CA or the endpoint changes; any

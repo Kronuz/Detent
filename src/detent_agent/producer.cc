@@ -268,9 +268,9 @@ std::string nonce() {
 
 // What an answer does with its request (producer-state.md's Answers table): consumed (the authority
 // took its sequence) and diverged or refused (it never will) clear it; retry sends the same bytes
-// again until the deadline, then keeps it (exit 75); kept ends the run (exit 1) keeping it, for an
-// answer the credential, its CA or the endpoint gives until the operator changes them.
-enum class Outcome { consumed, diverged, refused, retry, kept };
+// again until the deadline, then keeps it (exit 75); kept ends the run (exit 1) keeping it. ask, a 4xx
+// without a status, refuses only this attempt: /result answers for the request's sequence.
+enum class Outcome { consumed, diverged, refused, retry, kept, ask };
 
 struct Answer {
 	Outcome outcome = Outcome::retry;
@@ -299,13 +299,11 @@ Outcome with_status(std::string_view status) {
 	return Outcome::kept;
 }
 
-// An answer without a status: 409 (busy), 429 and 5xx retry; 401 and 403 refuse the credential, not
-// these bytes; any other 4xx refuses the bytes before a proposal, as on every resend; the rest is no
-// publisher API answer.
+// An answer without a status: 409 (busy), 429 and 5xx retry; any other 4xx asks /result; the rest is
+// no publisher API answer.
 Outcome without_status(int code) {
 	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
-	if (code == 401 || code == 403) return Outcome::kept;
-	return code >= 400 && code < 500 ? Outcome::refused : Outcome::kept;
+	return code >= 400 && code < 500 ? Outcome::ask : Outcome::kept;
 }
 
 // A transport failure: trust, framing and limit repeat until the CA or the endpoint changes; any
@@ -415,6 +413,7 @@ int refusal(const Answer& answer, const std::string& what, const std::filesystem
 		std::fprintf(stderr, "detent: %s: the outcome is unknown at the deadline (%s); it is kept in %s and sent first by the next detent set\n",
 			what.c_str(), answer.detail.c_str(), state.c_str());
 		return kTempFail;
+	case Outcome::ask:
 	case Outcome::kept:
 		std::fprintf(stderr, "detent: %s: %s; it is kept in %s and sent first by the next detent set\n", what.c_str(),
 			answer.detail.c_str(), state.c_str());
@@ -488,11 +487,29 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	StateFile file(directory.value, credential.cluster, path);
 	auto saved = file.load();
 	const auto until = Clock::now() + deadline();
+	// The request's answer; after a 4xx without a status, /result's for its (generation, sequence): a
+	// receipt or a diverged status settles it, out_of_order refuses it, no status keeps it.
+	const auto publish = [&](const State::Request& request) {
+		auto answer = publisher.send("/transactions", request.body, until);
+		if (answer.outcome != Outcome::ask) return answer;
+		const auto asked = publisher.send("/result", publisher.body([&](Writer& w) {
+			put(w, "generation", saved.generation);
+			put(w, "sequence", request.sequence);
+		}), until);
+		if (asked.status == "out_of_order") {
+			answer.outcome = Outcome::refused;
+			return answer;
+		}
+		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+		answer.outcome = asked.outcome == Outcome::retry ? Outcome::retry : Outcome::kept;
+		answer.detail += "; /result: " + asked.detail;
+		return answer;
+	};
 
 	// The request a killed or timed-out set left in flight goes first, byte for byte.
 	if (saved.request) {
 		const auto what = "the request left in flight (sequence " + std::to_string(saved.request->sequence) + ")";
-		const auto answer = publisher.send("/transactions", saved.request->body, until);
+		const auto answer = publish(*saved.request);
 		if (!settled(answer)) return refusal(answer, what, path);
 		stop_at("resent");
 		if (answer.outcome == Outcome::consumed) saved.sequence = saved.request->sequence;
@@ -515,7 +532,8 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 			put(w, "expected_generation", saved.open->expected);
 			put(w, "nonce", saved.open->nonce);
 		});
-		const auto answer = publisher.send("/open", open, until);
+		auto answer = publisher.send("/open", open, until);
+		if (answer.outcome == Outcome::ask) answer.outcome = Outcome::kept; // the saved nonce is its identity
 		if (!settled(answer)) return refusal(answer, "the session open", path);
 		saved.open.reset();
 		if (success(answer) && answer.generation) {
@@ -531,7 +549,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	saved.request = State::Request{sequence, transaction(saved.generation, sequence)};
 	file.save(saved);
 	stop_at("persisted");
-	const auto answer = publisher.send("/transactions", saved.request->body, until);
+	const auto answer = publish(*saved.request);
 	const auto what = "set " + key;
 	if (!settled(answer)) return refusal(answer, what, path);
 	stop_at("answered");
