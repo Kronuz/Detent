@@ -1,7 +1,7 @@
 # authority-founding review: design
 
 Commit: fb213371d7444291e03f9f2554deae1373d0569f
-Verdict: APPROVE pending 261222-215426-0b4919
+Verdict: APPROVE
 Date: 2026-12-22
 
 Scope: the converge ruling (class: a test snapshot that walks a directory a running authority
@@ -15,11 +15,20 @@ writes) and its fix at 6b22ab25, `git diff d172754d fb213371`.
 
 ## What I checked myself
 
-Probe 261222-215426-0b4919 (`.scratch/detent/review-authority-founding-design/probe.sh` with
+Probe 261222-222712-b56b7c (`.scratch/detent/review-authority-founding-design/probe.sh` with
 `live_state.py`, macOS, at fb213371): founds and runs one authority in a fresh HOME and polls S for
 20 s. It fails if S holds a top-level name outside `authority`, `authority.history`, `founded`,
 `.founding`, or if S/founded changes while the authority runs. It also prints which directories
 under S vanish while it runs, then runs test_founding.py 5 times and fails on any failed run.
+The first submission, 261222-215426-0b4919, failed in the probe itself: it found no interpreter
+because its CMakeCache lookup missed the `:FILEPATH` type, so every run exited 127. None of the code
+ran. The fixed script is the one in this directory.
+
+Result, 261222-222712-b56b7c (exit 0, Python 3.15.2): over 337 polls in 20 s, S held only
+`authority`, `authority.history` and `founded`, and C held only `state`. No directory under S
+vanished, the walks raised no error, and S/founded's 8 files did not change. test_founding passed
+5 of 5 runs with 190 PASS and 0 FAIL each. Without traffic, `authority.history` held only `format`
+and `layout`, so this window exercised the listing, not seal churn; F14's CI log covers seal churn.
 
 Every site in the four files, at fb213371:
 
@@ -58,7 +67,7 @@ Strength against d172754d (D152):
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| N1 | no | gap | this branch | The ruling's site list leaves out two walks beside a running authority. One is `founded_whole`'s rglob and lstat of S/founded (:206). The other is the macOS `case.home.rglob("*")` (:249), which walks all of S while the fresh authority seals. Neither can flake. S/founded has no writer, and the probe gates that. :249 keeps names only and drops S's; pathlib's rglob swallows OSError on 3.13+, and on 3.12 only a directory that vanishes mid-walk can raise. The probe prints whether any directory under S vanishes. | test_founding.py:206, :249; probe 261222-215426-0b4919 | Optional: build :249's set with `os.walk` pruning `state` below C, so every walk beside a live authority uses the same prune. | no walk of S beside a running authority | "" |
+| N1 | no | gap | this branch | The ruling's site list leaves out two walks beside a running authority. One is `founded_whole`'s rglob and lstat of S/founded (:206). The other is the macOS `case.home.rglob("*")` (:249), which walks all of S while the fresh authority seals. Neither can flake. S/founded has no writer, and the probe gates that. :249 keeps names only and drops S's; pathlib's rglob swallows OSError on 3.13+, and on 3.12 only a directory that vanishes mid-walk can raise. The probe prints whether any directory under S vanishes. | test_founding.py:206, :249; probe 261222-222712-b56b7c | Optional: build :249's set with `os.walk` pruning `state` below C, so every walk beside a live authority uses the same prune. | no walk of S beside a running authority | "" |
 | N2 | no | nit | this branch | The ruling cites line numbers from an earlier head (:253/258, :419/422, :442/448, :549/554, :504/507). At fb213371 these are :260/265, :426/429, :449/455, :557/562 and :512/515. | `git -C <worktree> show fb213371:tests/detent_authority/test_founding.py` | Cite the head's lines in the next ruling. | | "" |
 
 ## Not run
