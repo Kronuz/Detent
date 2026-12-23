@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-125344-49ddf6 261223-125346-5dcdec 261223-125349-2e002a 261223-125351-f5144b 261223-125353-37cefb 261223-125355-326b82 261223-125358-8c3067 261223-125400-823763 261223-125402-ebdd64 261223-125404-a31c3c 261223-125407-eae14b 261223-125409-5883fe 261223-125411-396de6 261223-125421-758b03 261223-125424-59e811 261223-125426-80d86c
+State: ready for review at 322ce49f
 
 Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
 a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
