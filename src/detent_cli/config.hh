@@ -40,6 +40,9 @@ struct config_error : std::runtime_error {
 // R1's remedy, the line beside a refusal where root would found or create S.
 inline constexpr char kRootRemedy[] =
 	"not as root: run as your own user, or start the system service, which runs as its account";
+// The names founding publishes in S (docs/mechanisms/authority-founding.md): S/founded and its main
+// file, the authority's last lookup candidate.
+inline constexpr char kFounded[] = "founded", kFoundedMain[] = "detent-authority.json";
 // S's location; empty when user mode has neither XDG_STATE_HOME nor HOME. Never throws.
 std::filesystem::path locate_state_dir(const Host& host, bool system = false);
 // A read of S. Never throws: an S that cannot be located, opened or searched is absent; one that

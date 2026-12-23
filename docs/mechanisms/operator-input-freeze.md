@@ -203,7 +203,9 @@ by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in
 | each program's `ProcessLock` | the pid file and its lock, by `--system` | the directory by operator.sh's pid-file and `--status` cases; the lock's permission bits by nothing found |
 | authority's HTTP limits and stop timing | `min(kShutdownGrace, shutdown_timeout)` | nothing found: operator-input-doors |
 | each program's `detent_logging::Session` | the logging session from the parsed settings | the dump restates the logger's reading (`put_logging`); the session's copy by nothing found |
-| authority `process::parse`'s no-file refusal (docs/mechanisms/state-door.md) | the effective UID and the state directory's entry, owner and mode: root gets release 1's 64 with R1's line; an `S` that opens and is not the caller's own exits 78 naming it; otherwise release 1's 64 | test_state_door (ctest) and rpm.yml's state-door job, as root and as a second login user; no dump line: every authority row has a file |
+| authority `process::parse`'s no-file refusal (docs/mechanisms/state-door.md) | the effective UID and the state directory's entry, owner and mode: root gets release 1's 64 with R1's line; an `S` that opens and is not the caller's own exits 78 naming it; an `S` that cannot be located or searched gets release 1's 64; an own `S`, or none, is founding's | test_state_door (ctest) and rpm.yml's state-door job, as root and as a second login user; no dump line: every authority row has a file |
+| authority `run`'s founding (docs/mechanisms/authority-founding.md) | the lookup made again, `S/authority`, `S/authority.history` and `S/founded` by entry: runs from a main file, founds `S/founded` (then parses again and runs from it), or exits 78 naming the entry; a start running from `S/founded` syncs `S` first | test_founding (ctest) and rpm.yml's founding job, as the system account and with a planted `S`; no dump line: founding runs in `run`, which the dumper does not compile |
+| authority `run`'s certificate expiry warning | the publisher certificate's notAfter against reactor's 14 days: a log line | test_founding's expiry case; a log line, not a setting |
 | agent `run_agent` and `main`'s refusals | `--system` with `--daemonize`, `--status` with `--daemonize` | the cli goldens (cli_flags.sh's exit codes), not line by line |
 
 ## Census of fields
@@ -246,7 +248,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 |---|---|---|---|
 | `getenv` | detent_cli config.cc | XDG_CONFIG_HOME, HOME, XDG_STATE_HOME, XDG_RUNTIME_DIR | */env:* |
 | `getenv` | detent_cli config.cc `reject_removed_options` | DETENT_AUTHORITY_WORKERS (removed: refused by name) | operator.sh's refusal case; inputs.txt's exclusion |
-| `getenv` | authority main.cc | DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS; _STOP_AT, _STOP_SIGNAL (test hooks, excluded by name) | authority/env:* |
+| `getenv` | authority main.cc | DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS; _STOP_AT, _STOP_SIGNAL, _HOLD_AT, _HOLD_FILE (test hooks compiled only into the twin, excluded by name) | authority/env:* |
 | `getenv` | agent main.cc | DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_MAPPING_BYTES, DETENT_READER_* (reader_capacity.cc) | agent/env:*, get/env:* |
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
 | `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
@@ -256,6 +258,11 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |
 | `open`, `fstat`, `lstat` | detent_cli config.cc's state door (`read_state_dir`, `provision_state_dir`) | the state directory's entry, owner and mode, compared with `Host::uid`; its location through the `getenv` row above | no row: the authority reads it only on the no-file refusal (census of consumers); test_state_door and rpm.yml's state-door job hold its exits |
+| `symlink_status` | detent_cli config.cc's lookup, the authority's last candidate `S/founded/detent-authority.json` | whether `S/founded` is a directory holding that regular file, in an `S` the door reads as the caller's own, never for root | no row: every authority row has a main file in its configuration directory; test_founding's second start and copy-in-C cases hold the order |
+| `lstat` | authority main.cc's no-file refusal | whether an `S` that did not open exists (release 1's 64) or is absent (founding's) | no row, as the door's |
+| `openat`, `fstatat`, `mkdirat`, `renameat`, `unlinkat`, `fdopendir` | authority founding.cc, relative to the door's descriptor | the entries of `S/authority`, `S/authority.history`, `S/founded` and `S/.founding` | no row: test_founding's refusal, kill, leftover and planted cases |
+| `geteuid` | completion's `PosixIO`, inlined into founding.cc | none: compared with the staging directories' owner, never a value | no row: a refusal, not a dumped value |
+| `absolute` (cwd) | authority founding.cc | the cwd under a relative `HOME`: the founded `directory` and `settle`'s comparison | no row: founding runs only where no main file is; test_founding's fresh case holds the absolute `directory` |
 | argv | each main() | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
 

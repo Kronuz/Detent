@@ -22,6 +22,8 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <cerrno>
+#include <sys/stat.h>
 #include <utility>
 #include <vector>
 
@@ -29,6 +31,8 @@
 namespace detent::authority::process {
 // A bad option value exits EX_USAGE.
 struct usage_error : std::runtime_error { using std::runtime_error::runtime_error; };
+// Release 1's refusal of a start with no main file where it cannot found (D1).
+inline constexpr char kNoConfiguration[] = "no configuration file: pass --config FILE or create detent-authority.json";
 
 // The shared option defaults (server-composition note, Options).
 constexpr std::size_t kDefaultReactors = 4, kDefaultMaxClients = 1024, kDefaultMaxInFlight = 1024;
@@ -134,13 +138,15 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
 	if (!settings.status && settings.configuration.empty()) {
-		const std::string none = "no configuration file: pass --config FILE or create detent-authority.json";
-		// Where a start would found: root first, before any read in S (R1), then an S that opens and is not
-		// the caller's own (R2); docs/mechanisms/state-door.md.
-		if (host.uid == 0) throw usage_error(none + "\ndetent-authority: " + detent_cli::kRootRemedy);
-		if (const auto state = detent_cli::read_state_dir(host, settings.system); state.foreign())
-			throw detent_cli::config_error(state.refusal());
-		throw usage_error(none);
+		// Where a start would found (D1): root first, before any read in S (R1); then an S that cannot be
+		// located or searched (release 1's refusal) or that opens and is not the caller's own (R2,
+		// docs/mechanisms/state-door.md). Founding, in run, takes the rest: an own S, or none at all.
+		if (host.uid == 0) throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
+		const auto state = detent_cli::read_state_dir(host, settings.system);
+		if (state.foreign()) throw detent_cli::config_error(state.refusal());
+		struct stat entry{};
+		if (!state.own() && (state.path().empty() || ::lstat(state.path().c_str(), &entry) == 0 || errno != ENOENT))
+			throw usage_error(kNoConfiguration);
 	}
 	auto runtime = value("--runtime-dir");
 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
@@ -150,6 +156,7 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 } // namespace detent::authority::process
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
+#include "founding.hh"
 #include "leader_wait.hh"
 #include "service.hh"
 #include "transport/https_client.hh"
@@ -205,20 +212,33 @@ void block_stops_in_child() {
 
 #ifdef DETENT_AUTHORITY_STOP_HOOK
 // Test-only twin (tests/detent_authority/CMakeLists.txt): DETENT_AUTHORITY_STOP_AT=PHASE sends this
-// process SIGTERM (SIGINT with DETENT_AUTHORITY_STOP_SIGNAL=INT) at that startup phase; once the
-// handlers exist it returns after the stop is requested.
+// process SIGTERM (SIGINT or SIGKILL with DETENT_AUTHORITY_STOP_SIGNAL=INT or KILL) at that startup
+// phase; once the handlers exist it returns after the stop is requested. DETENT_AUTHORITY_HOLD_AT=PHASE
+// creates DETENT_AUTHORITY_HOLD_FILE.reached there and waits until DETENT_AUTHORITY_HOLD_FILE exists.
 const task::stop_source* hooked_stop = nullptr;
 bool stop_sent = false;
+void hold_at(const char* phase) {
+	const char* want = std::getenv("DETENT_AUTHORITY_HOLD_AT");
+	const char* file = std::getenv("DETENT_AUTHORITY_HOLD_FILE");
+	if (!want || !file || std::string_view(want) != phase) return;
+	std::fprintf(stderr, "detent-authority: test hook: held at %s\n", phase);
+	std::fflush(stderr);
+	if (std::FILE* reached = std::fopen((std::string(file) + ".reached").c_str(), "w")) std::fclose(reached);
+	while (::access(file, F_OK)) std::this_thread::sleep_for(std::chrono::milliseconds{10});
+}
 void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
 	if (handlers) hooked_stop = handlers;
+	hold_at(phase);
 	const char* want = std::getenv("DETENT_AUTHORITY_STOP_AT");
 	if (!stop_sent && want && std::string_view(want) == phase) {
 		const char* name = std::getenv("DETENT_AUTHORITY_STOP_SIGNAL");
-		const bool interrupt = name && std::string_view(name) == "INT";
-		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n", interrupt ? "SIGINT" : "SIGTERM", phase);
+		const std::string_view chosen = name ? name : "";
+		const int signal = chosen == "INT" ? SIGINT : chosen == "KILL" ? SIGKILL : SIGTERM;
+		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n",
+			signal == SIGINT ? "SIGINT" : signal == SIGKILL ? "SIGKILL" : "SIGTERM", phase);
 		std::fflush(stderr);
 		stop_sent = true;
-		::kill(::getpid(), interrupt ? SIGINT : SIGTERM);
+		::kill(::getpid(), signal);
 	}
 	while (stop_sent && hooked_stop && !hooked_stop->stop().requested()) {
 		std::this_thread::sleep_for(std::chrono::milliseconds{1});
@@ -332,7 +352,25 @@ struct LeaderComponent {
 };
 
 int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
-	const auto settings = detent::authority::process::parse(host, args);
+	namespace founding = detent::authority::founding;
+	using detent::authority::process::kNoConfiguration;
+	auto settings = detent::authority::process::parse(host, args);
+	std::string founded; // "founded authority <cluster> in <S/founded>" when this start founded
+	if (!settings.status && settings.configuration.empty()) {
+		// D1: founding runs here, never in parse, which the configuration dumper links; it makes the
+		// lookup again (N17), and the parse after it reads the main file it answers.
+		stop_at("parsed");
+		const auto start = founding::start(host, settings.system,
+			[&] { return detent::authority::process::parse(host, args).configuration; },
+			[](const char* phase) { stop_at(phase); });
+		if (start.answer == founding::Start::Answer::no_configuration) throw usage_error(kNoConfiguration);
+		settings = detent::authority::process::parse(host, args);
+		if (settings.configuration.empty()) throw usage_error(kNoConfiguration);
+		if (!start.founded.empty())
+			founded = "founded authority " + start.founded + " in " + start.main.parent_path().string();
+	} else if (!settings.status) {
+		founding::settle(host, settings.system, settings.configuration);
+	}
 	const auto port = settings.port;
 	const auto reactors = settings.reactors;
 	const auto detach = settings.detach;
@@ -359,6 +397,7 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
 	const auto max_clients = fitted.max_clients;
 	// The terminal hears the warning before the fork; the log, once it is open.
 	if (detach && !fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
+	if (detach && !founded.empty()) std::fprintf(stderr, "detent-authority: %s\n", founded.c_str());
 	if (detach) {
 		block_stops_after_fork = true;
 		if (::pthread_atfork(nullptr, nullptr, block_stops_in_child)) throw std::runtime_error("pthread_atfork failed");
@@ -378,6 +417,7 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
 		std::signal(SIGPIPE, SIG_IGN);
 		detent_logging::Session logging(settings.logging);
 		if (!fitted.warning.empty()) L_WARNING("detent-authority: {}", fitted.warning);
+		if (!founded.empty()) L_WARNING("detent-authority: {}", founded);
 		try {
 			auto authority_options = std::move(authority_configuration);
 			// Peers names each refused hello or admission, "<site>: <why>"; the hook must not throw.
@@ -394,6 +434,11 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
 			if (publisher_https) {
 				tls.context = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 				reactor::tls::configure(*tls.context, *authority_options.publisher_tls, reactor::tls::Role::Server);
+				// D7: nothing renews while running, so a start warns of a certificate near its end.
+				if (const auto left = reactor::tls::seconds_to_expiry(*tls.context);
+					left && *left < reactor::tls::expiry_warning.count())
+					L_WARNING("detent-authority: certificate {} expires in {} days", authority_options.publisher_tls->certificate,
+						*left / 86400);
 			}
 			const std::size_t body_cap = authority_options.node.application.request_bytes;
 			detent::authority::Service authority(std::move(authority_options));

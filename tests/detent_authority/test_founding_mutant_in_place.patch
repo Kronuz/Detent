@@ -1,0 +1,11 @@
+--- a/src/detent_authority/founding.hh
++++ b/src/detent_authority/founding.hh
+@@ -13,7 +13,7 @@
+ namespace detent::authority::founding {
+ 
+ // Founding's staging name in S; the names it publishes there are config.hh's kFounded and kFoundedMain.
+-inline constexpr char kStaging[] = ".founding";
++inline constexpr char kStaging[] = "founded";
+ 
+ // The founded CA's lifetime, and the leaf's (D7). A leaf as long as its CA ends at the CA's notAfter.
+ inline constexpr std::chrono::seconds kCaLifetime = std::chrono::hours(24 * 3652);

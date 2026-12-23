@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..48b09e12 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -167,7 +167,7 @@ Row read_table(int state, const std::filesystem::path& path, const std::function
+ 			entry.string() + ": " + reason + "; founding needs " + founded.string() + " absent or an empty directory"};
+ 	};
+ 	struct stat status{};
+-	if (::fstatat(state, kFounded, &status, AT_SYMLINK_NOFOLLOW)) {
++	if (::fstatat(state, kFounded, &status, 0)) {
+ 		if (errno == ENOENT) return {Row::Kind::found, {}, {}};
+ 		return unfit(founded, std::strerror(errno));
+ 	}

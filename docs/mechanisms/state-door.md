@@ -31,14 +31,14 @@ refused before any creation, in both modes, with `kRootRemedy`.
 | `S` | Read | Provisioning | Authority start, no main file |
 |---|---|---|---|
 | cannot be located (`HOME` and `XDG_STATE_HOME` unset) | absent | refused, `cannot locate state directory: HOME is unset` | release 1's 64 |
-| absent | absent | user mode: created private to the caller, with its missing ancestors; `--system`: refused, `No such file or directory` | release 1's 64 |
+| absent | absent | user mode: created private to the caller, with its missing ancestors; `--system`: refused, `No such file or directory` | user mode: founds (`authority-founding.md`); `--system`: 78 naming `S` |
 | cannot be opened (no permission bits, or an ancestor not searchable) | absent | refused with the open's error | release 1's 64 |
 | a symbolic link, never followed | foreign, `a symbolic link` | refused | 78 naming `S` and the reason |
 | not a directory | foreign, `not a directory` | refused | 78 |
 | another user's | foreign, `owned by uid N, not M` | refused | 78 |
 | group- or other-writable | foreign, `group- or other-writable (mode M)` | refused | 78 |
 | an entry beyond its mode (macOS, FreeBSD) | foreign, its reason saying the entries grant beyond the mode | refused | 78 |
-| the caller's own | own, with its descriptor | the descriptor | release 1's 64 (founding is C3b's) |
+| the caller's own | own, with its descriptor | the descriptor | runs from `S/founded`, founds, or 78 naming the entry (`authority-founding.md`) |
 | any, the caller root | not reached by the start | refused with R1's line | 64 with R1's line, before any read in `S` |
 
 After the open failed, `lstat` of the name tells a link or a file (foreign) from a missing path

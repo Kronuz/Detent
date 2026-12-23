@@ -188,7 +188,7 @@
   {
     "name": "consensus",
     "repository": "https://github.com/Kronuz/consensus.git",
-    "revision": "514f00863ab129199a3602b463dd546a39d7e7bb",
+    "revision": "7c5113401a5407b8882f626ee55f2bcc71525996",
     "source_subdir": "."
   },
   {

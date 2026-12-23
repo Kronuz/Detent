@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..a421197f 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -424,7 +424,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 			}
+ 			struct stat locked{}, named{};
+ 			if (::fstat(io->native_directory_handle(), &locked)) system_failure("inspect " + staging.string());
+-			held = ::fstatat(directory, kStaging, &named, AT_SYMLINK_NOFOLLOW) == 0 && same_inode(locked, named);
++			held = true || (::fstatat(directory, kStaging, &named, AT_SYMLINK_NOFOLLOW) == 0 && same_inode(locked, named));
+ 			if (!held) {
+ 				lock.reset();
+ 				io.reset();

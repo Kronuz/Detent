@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/founding.cc b/src/detent_authority/founding.cc
+index 70ab2808..0c7efb2d 100644
+--- a/src/detent_authority/founding.cc
++++ b/src/detent_authority/founding.cc
+@@ -388,6 +388,7 @@ Start start(const detent_cli::Host& host, bool system, const std::function<std::
+ 	// Step 8's failure: S/.founding is removed and S synced before the lock is released, so no start
+ 	// takes the lock on an inode being emptied. A start that never held it changes nothing.
+ 	const auto abandon = [&] {
++		lock.reset();
+ 		at(hook, "founding-failed");
+ 		if (held && !renamed) try {
+ 				remove_held(directory, io->native_directory_handle());

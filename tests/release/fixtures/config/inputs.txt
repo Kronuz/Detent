@@ -381,7 +381,7 @@ get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
 # lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
 # their exit codes); --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
-# cli_flags_removed); DETENT_AUTHORITY_STOP_AT and _STOP_SIGNAL are test hooks compiled only into
+# cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE are test hooks compiled only into
 # the test twin (D235).
 exclude authority flag --config: every row's dump is of the file --config names; the env:XDG_CONFIG_HOME and env:HOME rows show where a run without it looks
 exclude relay flag --config: as authority's --config
