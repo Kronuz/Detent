@@ -27,6 +27,8 @@ Consumes consensus:founding and detent:state-door.
 
 Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
+Lead, 2026-12-22 (converge): ruling: Class: a test snapshot that walks a directory a running authority writes (its S, or C/state, which is S on macOS) races the authority's history seals. Mechanism that ends it: test_founding's snapshot() takes top-level names to prune and never walks them; every snapshot beside a live authority prunes the authority's own entries (authority, authority.history, founded, .founding) or C/state. Sites, all audited by review r4: :253/258 S/founded (no writer), :419/422 C (prunes state), :442/448 and :549/554 refusals (no authority runs), :504/507 S (prunes the authority's entries). Product code is unchanged since the approved d172754d; rounds 3 and 4 found only rpm.yml's static link and these two test sites.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 Tests and internal code behind them; nothing user-visible before the review.
