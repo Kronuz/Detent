@@ -1,6 +1,6 @@
 # cli-set: journal
 
-State: fixing F1 F2 F3 F4
+State: ready for review
 
 Lead, at 4191a094: round 2's jobs passed; CI red (Linux golden, RPM argument order, Docs), A2 +87.5%
 (get loads OpenSSL). Fix round 1 folds in review F1-F4 (.campaign/detent/reviews/cli-set-correctness.md)
@@ -36,7 +36,8 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
    test_set_linkage, test_agent_cli); test_set failed only its outcomes case: the founded authority
    refuses a lower request_bytes at restart ("only keys, state_bytes and image_bytes rise"). Now a
    stand-in HTTPS endpoint (the founded node certificate) gives 413, capacity and result_unavailable.
-2. Probe test_set again, then commit the round and submit the evidence set.
+2. Probe 261223-041354-d14334 at cli-set:64145bd4: test_set passes. Round code done; submit the
+   evidence set at the head.
 
 ## Blocked on
 
