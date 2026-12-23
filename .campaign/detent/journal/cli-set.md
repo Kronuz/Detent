@@ -16,12 +16,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Fix round 4. Invariant: every refused request is answered by /result, on every platform, at
-  every body size: a body over request_bytes gets its 413 read, /result's out_of_order clears it
-  (`refused`, naming request_bytes), and the next set publishes; never kept at exit 75.
-- Sites (the class sweep table below): each body size class against the cap, the resend, the
-  producer's own bound, the stand-in's lingering close, /result's branches, plain vs TLS, each
-  platform CI runs.
 - macOS test_release_operator "Subprocess killed" (CI 51367897979 macos-arm64, 9b16d641's
   macos-x86_64): cause found, see ruling 25.
 
@@ -35,7 +29,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Blocked on
 
-- Nothing. (The 401/403 question of fix round 2 is moot under D255.)
+- Nothing blocks. For the lead, not done (not one-line or not mine): the Linux kill of the old pin
+  (ruling 28: a mutant branch's CI if wanted); design N2 (`case Outcome::ask:` in `refusal` is
+  dead; removing it needs a default for -Wswitch), N4 (restores, owner), N5 (hunt row), N6
+  (generation in `State::Request`); correctness N6 (producer_path sources, owner). Folded: design
+  N1, N3 (producer-state.md, the bound comment); correctness N9 (mutants result_order,
+  result_retry_kept). F1-F3 of the correctness review stay closed: main.cc untouched, linkage job
+  4c9ca6 queued.
 
 ## Messages
 
