@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: waiting on jobs 261222-173636-d57702 261222-173640-49c12b 261222-173645-35489f 261222-173650-935e17 261222-173657-54a1d1 261222-173713-ad85c3 (round 1 at 68760b01; config.cc, A4 and rpm.yml wait on authority-founding, D248)
+State: blocked on authority-founding (D248): round 2 adds config.cc locate_agent_store, the A4 rows and the rpm.yml job once it lands
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
