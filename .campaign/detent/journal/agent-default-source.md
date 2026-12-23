@@ -1,6 +1,6 @@
 # agent-default-source: journal
 
-State: ready for review (round 2 at 122d547a)
+State: waiting on jobs 261222-230838-d12e05 261222-230840-a8263d 261222-230842-c99b2b 261222-230845-59165f 261222-230847-706a87 261222-230849-1ecadc 261222-230851-c10402 261222-230854-d7ad10 261222-230904-1caf14 261222-230906-6870f4 261222-230908-14a970 (baseline 261222-230111-f30128); round 2 at 122d547a
 Quest: .campaign/detent/quests/agent-default-source.md (the lead's; never edit it)
 
 ## Doing
@@ -37,9 +37,7 @@ and its backgrounded held start. The d3 mutant job is the value test of the firs
 
 ## Next
 
-1. Jobs at the round's head: suite (verify), test A1/A2, fails-without per mutant (d4-store-by-path,
-   d4-identity-unchecked, d3-reads-foreign-state, a2-door-for-existing, census-release1,
-   census-system-path-spelled), release golden job and door census (A4).
+1. Read the jobs whole; then the correctness review (the lead's), CI.
 
 ## Blocked on
 
@@ -54,11 +52,11 @@ and its backgrounded held start. The d3 mutant job is the value test of the firs
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at 68760b01: test 261222-173636-d57702; fails-without d4-store-by-path (planted S) 261222-173640-49c12b, d4-identity-unchecked 261222-173645-35489f, d3-reads-foreign-state 261222-173650-935e17; suite 261222-173713-ad85c3 (expected to fail on the census's interim call and B9's release rows only); census fails-without after Next 1 |
-| A2 | at 68760b01: test 261222-173636-d57702 (A2 rows); fails-without a2-door-for-existing 261222-173657-54a1d1 |
-| A3 | <pending: Next 1 and 2> |
-| A4 | <pending: Blocked on 2> |
-| A5 | <pending> |
+| A1 | at 122d547a: test 261222-230838-d12e05; census 261222-230849-1ecadc; fails-without d4-store-by-path (planted S) 261222-230840-a8263d, d4-identity-unchecked 261222-230842-c99b2b, d3-reads-foreign-state 261222-230845-59165f, census-release1 261222-230851-c10402, census-system-path-spelled 261222-230854-d7ad10. Round 1 at 68760b01: d57702 passed; 49c12b, 35489f, 54a1d1 killed; 935e17 no verdict (the hang, fixed) |
+| A2 | at 122d547a: test 261222-230838-d12e05 (A2 rows); fails-without a2-door-for-existing 261222-230847-706a87 |
+| A3 | suite 261222-230908-14a970 (local: 20 targeted agent, release and door tests pass) |
+| A4 | release goldens 261222-230904-1caf14; door census vs main 261222-230906-6870f4 (baseline at 9ae88823: 261222-230111-f30128) |
+| A5 | CI on the pushed branch (rpm.yml's agent-default-source job included) |
 
 ## Result
 
