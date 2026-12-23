@@ -173,9 +173,10 @@ jobs:
       - name: Build detent-authority-stop-hooked
         env: { CC: clang, CXX: clang++ }
         run: |
-          # -static links archives only: find libz, lz4 and OpenSSL as .a, not the runner's .so.
+          # -static links archives only: static zlib and OpenSSL, and lz4 and zstd built pinned.
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
-            -DCMAKE_FIND_LIBRARY_SUFFIXES=.a -DZLIB_USE_STATIC_LIBS=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DZLIB_USE_STATIC_LIBS=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DCOMPRESSORS_LZ4_PINNED=ON -DCOMPRESSORS_ZSTD_PINNED=ON \
             -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
             -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
           cmake --build build --parallel 4 --target detent-authority-stop-hooked
