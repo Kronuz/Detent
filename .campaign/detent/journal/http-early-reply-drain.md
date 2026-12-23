@@ -1,6 +1,6 @@
 # http-early-reply-drain: journal
 
-State: ready for review at a0f833a (lead: limits runs RUN_SERIAL; review F1, FreeBSD readahead [D] passed at main today, run 51363127051, so [L] beside it was the cause)
+State: waiting on jobs 261223-091838-6acf46 261223-091839-6c3d44 at a0f833a (lead: limits runs RUN_SERIAL for review F1; FreeBSD readahead passed at main today, run 51363127051)
 Quest: .campaign/detent/quests/http-early-reply-drain.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
