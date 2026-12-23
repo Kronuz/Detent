@@ -1,6 +1,6 @@
 # http-early-reply-drain: journal
 
-State: waiting on jobs 261223-080404-846656 261223-080406-ec7f3d 261223-080408-902177
+State: ready for review
 Quest: .campaign/detent/quests/http-early-reply-drain.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   and request_timeout checks (held 3 s).
 - Jobs submitted at http:9ba985a: 846656 (A1,A2 limits_test), ec7f3d (A1 fails-without, linger
   removed, own slot), 902177 (A3 suite).
+
+- Jobs at http:9ba985a passed: 846656 (A1,A2), ec7f3d (fails-without: exit 1, [L] killed), 902177
+  (suite). CI 51351158257 at http:9ba985a red: linux-asan-ubsan and linux-x86_64-clang failed the
+  [L] cap check ("Success" errno: Linux returns a partial send at the reset, not -1), a test bug;
+  freebsd-x86_64 failed readahead [D] "a reset with nothing pipelined cancels the request in
+  flight" (no early reply, outside this change's paths; watching whether it repeats).
+- http:5f5c1a1-next: the plain client finishes a cut-short send, so the failing call's errno is read.
 
 ## Next
 
