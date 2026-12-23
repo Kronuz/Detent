@@ -1,6 +1,6 @@
 # authority-founding: journal
 
-State: ready for review at the test_founding snapshot fix (the linux-gcc CI race)
+State: ready for review at the snapshot pruning fix (review F15)
 Quest: .campaign/detent/quests/authority-founding.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
