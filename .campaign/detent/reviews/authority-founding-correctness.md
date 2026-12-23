@@ -1,95 +1,135 @@
 # authority-founding review: correctness
 
-Commit: d691c669f76227b07acc71116814fdc68c7d84b0
+Commit: e193a40e6a2d7226a7e2be317775316ab3d7444e
 Verdict: CHANGES
 Date: 2026-12-22
 
-Code reviewed at Detent:55dae7d2 (d691c669 adds only the journal). Lens: correctness, carrying the
-quest's durability and security questions.
+Re-review of the fix round. Code at Detent:477f3378, mutants and docs at Detent:a55b0847. The
+round's jobs ran at Detent:cb020e1c, whose code is the same as the head's (e193a40e adds only the
+journal). Lens: correctness, carrying the quest's durability and security questions. The earlier
+review (CHANGES at d691c669) is replaced here; F1-F11 keep their IDs below.
 
 ## Evidence I relied on
 
-None yet. Every round job was queued or running when I reviewed, so I judged the code and the tests
-by reading them: suite 261222-174400-faf635 (running); plain test_founding 261222-174413-b802ed;
-fails-without door_unchecked 261222-174416-46184c, founded_nonempty 261222-174419-5a07b8, in_place
-261222-174422-61799f, link_followed 261222-174424-5f26a6, lost_ignored 261222-174427-2f46b2,
-parse_lookup 261222-174430-f3d358, read_order 261222-174433-65795f, test_state_door root_line
-261222-174436-e5e5c6; census 261222-174438-3ec2fd; release goldens 261222-174441-47a58f (all queued);
-CI at d691c669 (CI, Docs, RPM queued). Census baseline 261222-172839-dadf55 is done.
+1. Suite 261222-182602-6a3cbb: done, exit 0, "100% tests passed out of 262". test_founding passed
+   in 45.7 s and test_state_door in 1.0 s. The one skip, test_local_trusted_paths, is not this
+   quest's. I read the log whole.
+2. Plain run 261222-182616-4fa528: done, exit 0, test_founding passed in 63.7 s.
+3. My earlier probe 261222-175616-7bf879 at the old code (55dae7d2's tree). It failed with 4 FAILs:
+   B passed the lock while A cleaned up, then exited 78 on `mkdirat tls` in an unlinked
+   `S/.founding`, and no `S/founded` was published. That run confirms F1. Its planted-link and
+   planted-file rows passed, matching F2's reading.
+4. CI at cb020e1c. Docs: success. RPM: failure, in the founding job only (F12). CI: still running.
+   No run exists at e193a40e itself, because the journal commit was not pushed.
 
 ## What I checked myself
 
-1. Durability, the lifecycle in `founding.cc:342-433` against the design's steps 1-8 and its
-   crash table. Every write goes through the door's descriptor or a `PosixIO` tied to it by inode.
-   That covers `mkdirat`, `renameat`, `unlinkat`, `fchmod`, both `publish`es, and the sync of S
-   with `F_FULLFSYNC`. The rename is the only publication, and its target is checked to be absent
-   or empty, under the lock, just before it. A kill at any hook leaves either a leftover
-   `S/.founding`, which the next start empties, or a whole `S/founded`, which the next start syncs
-   (`settle`) and runs from. One path is wrong: a failure releases the lock before it removes
-   `S/.founding` (F1).
-2. Concurrent starts. The flock, then the inode recheck, then the table again under the lock is
-   right for the success and refusal paths: step 4 removes `S/.founding` with the lock held. The
-   failure path does not (F1). The two-starts test does not force each interleaving (both starts
-   are released at once), and no mutant drops the flock or the recheck (note F10).
-3. Security. `PosixIO` opens its directory by path but uses `O_NOFOLLOW` and an owner check (completion:c4d6fabd
-   `posix.h:94-115`), and `io_at` and step 3 compare its inode with the name relative to the door's
-   descriptor. So a swapped name can fail the founding but never redirect a write. A retargeted
-   ancestor turns step 3 into an unbounded spin, though (F3). Modes: `umask(077)`, 0700
-   directories, 0600 files whatever the caller's umask. `test_founding.py:183-199` checks this by
-   stat under umask 0022 and 0277, and `test_founding_container.sh:71-76` checks it for the
-   account. Root: `parse` refuses R1 before founding (`main.cc:144`, and `root_line` still
-   targets it), `provision_state_dir` refuses uid 0 (`config.cc:160`), and `founded_main` reads
-   nothing for root (`config.cc:200`). C is checked byte for byte, read-only C included
-   (`test_founding.py:364-394`). The planted S is checked in-process as an own 0777 S and in the
-   container as bob's S.
-4. Behavior. `read_table` reads in N17's order: stores, hook, lookup, then `S/founded` by
-   `fstatat(AT_SYMLINK_NOFOLLOW)`. The lookup is `parse` made again, and both orders have a mutant.
-   `--status` skips founding (`main.cc:358`), and the status case checks that HOME stays empty.
-   Each refusal names its entry and is checked by text, with S byte-identical. The expiry check
-   compares seconds with seconds (reactor:f3775667 `reactor_tls.h:345,380`), and the test checks
-   "expires in 6 or 7 days". The leaf's `until` is the CA's notAfter, and the test compares the
-   two `-enddate` values. The consensus pin consensus:7c51134 is consensus-founding's
-   consensus:e2f9550 plus hunt-publish-empty-list's publish fix. Those three commits are all of
-   consensus:514f0086..7c51134, and Detent main still pins consensus:514f0086.
-5. The state-door rows. The three in-process rows (`test_state_door.cc:148-159,338`) now assert
-   that parse leaves the start to founding and still check that nothing was created. The 64 they
-   used to assert is the behavior C3b replaces, so they were not loosened (D152). test_founding
-   covers the absent and own starts end to end. The acl-deny start is no longer covered end to end
-   (note F11). The container row now checks the founded line, the main file's owner and its mode:
-   stronger than before.
-6. A3. `operator-input-freeze.md` gains founding's row, the expiry row and five census rows. The
-   twin's `_HOLD_AT` and `_HOLD_FILE` are excluded by name in `operator.sh:4` and `inputs.txt:384`.
-   The census and golden jobs are pending.
-7. Probe 261222-175616-7bf879 (`.scratch/detent/review-authority-founding-correctness/probe.py`).
-   It runs the worktree's binaries, built at 17:41 from the tree committed as 55dae7d2.
-   `failed-cleanup`: a first start fails at founding-tls (its `tls` made 0777) with 60,000
-   entries to remove. A second start held at founding-locked must not reach that point while the
-   first is cleaning up, and must found whole afterwards. `planted-link` and `planted-file`: a
-   planted `S/.founding` exits 78 naming it, its target untouched. The probe is queued behind the
-   round's jobs in the quest's slot.
+Scripts are under `.scratch/detent/review-authority-founding-correctness/` (`run2.sh` builds both
+binaries at the job's checkout, then runs `probe2.py`).
+
+1. Probe 261222-183448-782ff2, built at e193a40e. It has 4 cases:
+   1. `slow-cleanup`: round 1's failing case (A fails at `io_at` with 60,000 entries to remove)
+      now passes. B never reaches founding-locked while A is alive. B finds `S/.founding` empty,
+      on a fresh inode, and founds whole.
+   2. `killed-cleanup`: A gets SIGKILL 0.3 s into its removal, with 59,128 entries left.
+   3. `termed-cleanup`: A gets SIGTERM 0.3 s into its removal, with 59,833 entries left.
+   In both signal cases B takes the lock only after A dies, finds the leftover (`bulk`, `tls`),
+   empties it in step 5 and founds whole. SIGTERM's default action applies during founding: the
+   stop handlers are installed after it (`main.cc:402-417`).
+   4. `slow-holder` failed. B used another port, and it failed at `S/authority`'s owner lock
+      beside A's running daemon ("lock journal owner: Resource temporarily unavailable", exit 1).
+      Root cause: two authorities in one S, which is release 1's store exclusion, not founding
+      (F13). Rerun 261222-184810-d47c8a gave both starts one port, as test_founding does, and
+      passed. B waited 8 s on the lock, past step 3's 5 s, then ran from `S/founded`: exit 0, no
+      founded line, no "tries".
+2. F1, by reading (`founding.cc:387-464`). Every exit from the try after step 3 goes through
+   `abandon`. That covers both catches, `config_error` included (F6), so cleanup always runs before
+   the release: `remove_held` + `sync_directory`, then `lock.reset()`.
+   1. `abandon` cannot throw past its own try. Its `std::exception` catch covers `system_error` and
+      `bad_alloc`, and the hook is a no-op outside the twin.
+   2. If the cleanup fails partway, the lock is released over a partly emptied inode. That is safe,
+      because this start never touches it again, and the next holder's step 5 empties it.
+   3. A non-`std::exception` unwinds `lock` before `io`, with no further writes.
+   4. Step 4's refusal sets `held = false` only after its own removal and sync, so `abandon` does
+      not remove twice.
+3. The V5 class: only the holder, and only on the inode the name still holds. A start that never
+   held the lock reaches only `mkdirat` (EEXIST when present), `PosixIO`'s read-only open (no
+   creation, `posix.h:94-115`), and a `flock` (directory mode takes no `owner.lock`,
+   `io.h:152-154`). Its `abandon` changes nothing.
+   1. `remove_held` empties through the held descriptor, then unlinks only if the name is still
+      that inode.
+   2. The check and the unlink cannot race: only a holder renames or removes the name, and at any
+      moment at most one start holds the inode the name points to.
+   3. Tests cover this. The refusal rows (link, file, 0777 leftover) check for byte-identical S,
+      `removed_unlocked` is killed if its job fails, `recheck` checks that the refusing holder
+      leaves no `S/.founding`, and my probes 1-3 above.
+4. F3, the bound. `attempt` grows only on ENOENT at the open or on a failed inode recheck. The
+   lock wait is the inner loop and has no bound, so a slow holder never spends a try (probe 1.4's
+   rerun). Each failed try means another start held and then removed or renamed an inode, so a
+   start fails at most once for each other start. A legitimate start refuses only beside 50 or
+   more concurrent starts in one S (note N1). On the timeouts:
+   1. Founding runs before `run_daemon`, so the daemonize handshake does not include it.
+   2. The authority unit is `Type=simple`, so no `TimeoutStartSec` covers it.
+   3. C7's unit change adds `RestartPreventExitStatus=78` (design table, line 354), so the
+      pathological 78 does not loop.
+   5 s is adequate.
+5. Ruling 12 (a regular main file that appears after the lookup runs). The row only answers
+   `run`. `main.cc:363-367` parses again, and runs what `founded_main` (`config.cc:199-209`)
+   returns: an own S, `S/founded` a directory and not a link, the main file regular and not a
+   link. That is the step-1 lookup's own check, so the new row widens nothing. Another account
+   cannot plant in an own S: the door refuses a group- or other-writable S, ACL entries included.
+   A half-published founding is never visible, because founding publishes only by the one
+   `renameat` of a whole staged directory, and the running start syncs S first (step 1 and step 4
+   both call `sync_directory`). Ruling 12 is safe.
+6. D152 and the hooks. `check_planted` keeps both assertions (78 naming S with "other-writable",
+   and S entry for entry as before) and adds a SIGKILL at founding-staging. A start that writes in
+   the planted S can no longer pass by refusing later, so the check is stronger. `founding-opened`
+   and `founding-failed` reach `stop_at` only through the hook. `stop_at` reads the environment
+   only under `DETENT_AUTHORITY_STOP_HOOK` (`main.cc:213-247`), which only the twin target defines
+   (`tests/detent_authority/CMakeLists.txt:132`). The twin is not packaged; rpm.yml builds it for
+   the container only. An operator cannot reach either phase.
+7. The mutant patches. Each drops exactly one decision, at the lines the head has: flock, recheck,
+   leftover emptying, release before removal, removal without the lock, the bound, and the
+   regenerated door_unchecked. Whether each is killed for its own reason is the pending jobs'.
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | On any failure after `S/.founding` exists, the catch does `lock.reset(); io.reset();` before `remove_staging`. A start waiting on that inode's lock (100 ms retry) can take the lock and pass the inode recheck while the failed start empties and unlinks the directory under it. The waiting start then exits 78 on a clean host, because it runs `mkdirat tls` in an unlinked directory. Worse, if the failed start is preempted mid-removal, it can delete files the waiting start has already published (it reopens `tls` by name) before that start's rename, which publishes a partial `S/founded` that the next start runs from. The design's step 8 orders removal before the lock's release, as step 4 already does. | `founding.cc:424-431`; probe 261222-175616-7bf879 (pending) | Remove `S/.founding` and sync S while the lock is held, then release it. | S/.founding is changed only under its lock | |
-| F2 | no | gap | this branch | A planted `S/.founding` (a link or a file) has no test. By the code it refuses 78 naming `S/.founding`: `PosixIO` fails with ELOOP or ENOTDIR (`founding.cc:379-382`), and the catch's removal fails without following the link (`:105-109`). | probe 261222-175616-7bf879 (pending) | Add both rows to `check_refusals`. | refusals name their entry | |
-| F3 | no | defect | this branch | Step 3's loop has no bound and no sleep on the ENOENT and inode-mismatch paths. If S's path stops resolving to the door's descriptor after provisioning (an ancestor link retargeted, which R2 leaves out), `PosixIO` opens elsewhere and the start spins at full CPU forever instead of refusing. Nothing is written elsewhere. | `founding.cc:375-398` | Sleep `kLockRetry` per retry and refuse naming `S/.founding` after a bound, or open the staging IO relative to the descriptor. | no path re-resolution | |
-| F4 | no | gap | this branch | `docs/mechanisms/state-door.md:33-34,41` still says that a start with an absent or own S gets release 1's 64. It now founds in user mode, or exits 78 naming S under `--system`. The two mechanism docs disagree. state-door.md is outside the file set (D249): the lead's call. | `state-door.md:31-42` vs `authority-founding.md` | Update the last column, or name founding's doc there. | one place per rule | |
-| F5 | no | gap | this branch | `--system` with S absent now exits 78 naming S (`provision_state_dir`, `config.cc:163-169`) where release 1 gave 64. D1 says this, but no test checks it. | `test_founding_container.sh` has no such row | Add a container row: the account's `--system` start with `/var/lib/detent` absent exits 78 naming it and creates nothing. | refusals name their entry | |
-| F6 | no | nit | this branch | A `config_error` thrown inside the try is rethrown without removing `S/.founding`. An example is the lookup's `parse` finding S foreign under the lock. The next start empties it, but this refused start leaves an entry. | `founding.cc:422-423` | Clean up on that path too, under the lock. | | |
-| F7 | no | nit | this branch | `settle` compares `main` with `absolute(path / founded / main)`, while the lookup returns `state.path() / ...` unchanged. Under a relative `HOME` or `XDG_STATE_HOME` the sync of S is skipped. | `founding.cc:338`, `config.cc:205-208` | Compare both sides after `absolute`. | | |
-| F8 | no | nit | this branch | An `S/founded` whose `detent-authority.json` is a link or another non-regular file is refused naming the first sorted entry, `authority-secrets.json: an entry with no detent-authority.json beside it`, not the culprit. | `founding.cc:173-175`, `config.cc:206-208` | Name the main file's own reason when it is present but not regular. | refusals name their entry | |
-| F9 | no | nit | this branch | Two tests check less than they could. The explicit-absent `--config` check accepts any nonzero exit. The expiry case never checks that a fresh founding does not warn. | `test_founding.py:277-279,526-545` | Assert the exit value, and check that the fresh case's log has no warning. | values, not counts | |
-| F10 | no | gap | this branch | No fails-without covers the flock, the inode recheck, the leftover emptying or the sync of S. The design's model ablates all four, but A1 requires mutants only for the rename, the descriptor check and the refusal rows. | `tests/detent_authority/test_founding_mutant_*.patch` | Optional: mutants for the flock and for emptying a leftover. | | |
-| F11 | no | gap | this branch | test_state_door's acl-deny row now checks only that parse passes. A full start in that S (founding or 78) is not tested anywhere. | `test_state_door.cc:338` | A test_founding row on macOS with the same deny entry. | | |
+| F1 | no | defect | this branch | Fixed. On failure, `abandon` removes `S/.founding` and syncs S under the lock, then releases it. The fix covers both catches, signals (shown by run), a failing cleanup and `config_error`. | probes 261222-175616-7bf879 (old code: 4 FAIL) and 261222-183448-782ff2 (head: cleanup cases pass); `founding.cc:387-399,457-463` | released_first 261222-182621-0a71e6 (running) | S/.founding is changed only under its lock | |
+| F2 | no | gap | this branch | Fixed: refusal rows for a link, a file and a 0777 leftover. | `test_founding.py` check_refusals; suite 261222-182602-6a3cbb | | refusals name their entry | |
+| F3 | no | defect | this branch | Fixed: 50 tries 100 ms apart, then 78 naming `S/.founding`. A slow holder spends no try. | `founding.cc:402-405`; rerun 261222-184810-d47c8a; check_retargeted | unbounded 261222-182643-242e2b (queued) | no path re-resolution | |
+| F4 | no | gap | this branch | Fixed: state-door.md's start column now names founding. | `docs/mechanisms/state-door.md:34,41` | | one place per rule | |
+| F5 | no | gap | this branch | Row added (`test_founding_container.sh:58-65`), but it has never run (F12). | RPM run 51208364955 | Closes with F12 | refusals name their entry | |
+| F6 | no | nit | this branch | Fixed: `config_error` goes through `abandon`. | `founding.cc:457-459`; check_recheck | | | |
+| F7 | no | nit | this branch | Fixed: both sides compared after `absolute(...).lexically_normal()`. Ruling 14 gives it no test, which I accept: a skipped sync is not observable. | `founding.cc:348-355` | | | |
+| F8 | no | nit | this branch | Fixed: a main file that is a link refuses naming itself. | `founding.cc:179-185`; refusal row | | refusals name their entry | |
+| F9 | no | nit | this branch | Fixed: exit 1 and its text are asserted, and a fresh founding is checked to log no warning. | `test_founding.py` status and expiry | | values, not counts | |
+| F10 | no | gap | this branch | Fixed: mutants for the flock, the recheck and the leftover emptying. The sync of S has none (ruling 14). | `unlocked`, `unrechecked`, `leftover_kept` jobs (queued) | | | |
+| F11 | no | gap | this branch | Fixed: a macOS acl-deny start founds whole. | check_acl_deny; suite | | | |
+| F12 | yes | defect | this branch | rpm.yml's founding job has never passed. At cb020e1c, "Build detent-authority-stop-hooked" fails to link: `/usr/bin/ld: attempted static link of dynamic object /usr/lib/x86_64-linux-gnu/libz.so`. FindZLIB hands `-static` the shared library's absolute path. So the container half of A1 has not run: system founding as the account, the bob-planted S (R2 against another account), and F5's row. A4 is red. Round 2 left the workflow unchanged, so this dates from round 1 (Detent:423ea0aa); d691c669's RPM run was cancelled. | RPM run 51208364955, job 58179213207 (`.scratch/detent/review-authority-founding-correctness/ci/founding-cb020e1c.log:330-337`) | Link zlib statically for the twin, for example `-DZLIB_USE_STATIC_LIBS=ON` (CMake 3.24 or later) or `-DZLIB_LIBRARY=.../libz.a` in that step. The founding job must then pass with every check, F5's row included. | CI evidence names its job | |
+| F13 | no | gap | main | A second authority on another port in the same S exits 1 with "lock journal owner: Resource temporarily unavailable". The exclusion is right, but the message names neither `S/authority` nor the running authority. This is release 1's store open, outside the file set. Hunt candidate. | probe 261222-183448-782ff2 slow-holder | Name the store and that another authority holds it. | refusals name their entry | |
+
+Non-blocking notes:
+
+- N1: step 3's bound counts one try for each other start that held, so 50 or more starts racing in
+  one S could refuse a legitimate start with 78. This is unrealistic, and the doc states the bound.
+- N2: the authority unit still passes `--config /etc/detent/detent-authority.json`, so `--system`
+  founding is unreachable under systemd until C7 drops it (design line 354). This is C7's job, not
+  this quest's.
 
 ## Not run
 
-- Every job of the round (named above), CI at d691c669 included, and my probe
-  261222-175616-7bf879. Whether each fails-without job is killed for its own reason is unread. Its
-  log is at `/Users/kronuz/.scratch/campaign/jobs/<id>/a1/log`; read it whole once it ends. The
-  rpm.yml founding job (system founding as the account, the bob-planted S) has not run.
-- Linux behavior. test_founding runs on Linux only through CI's ctest matrix and the container. I
-  ran nothing on Linux.
-- Power loss: the design's model covers it, and I did not rerun the model.
+Still queued or running when I wrote this. Read each log whole once it ends:
+
+- Fails-without jobs: released_first 261222-182621-0a71e6 (running), unlocked
+  261222-182626-c52327, unrechecked 261222-182630-d5d43d, leftover_kept 261222-182635-fb0da5,
+  removed_unlocked 261222-182639-0d22fe, unbounded 261222-182643-242e2b, door_unchecked
+  261222-182648-2d1cc0, the regenerated mutants 261222-182652-43e3fa, 261222-182657-0163f9,
+  261222-182703-07e6c7, 261222-182708-eef074, 261222-182714-14050f and 261222-182721-6c3db5, and
+  root_line 261222-182727-1e45f0.
+- Census 261222-182733-9bd6c1 and goldens 261222-182739-6a325c (A3).
+- CI's CI workflow at cb020e1c (running). No run at e193a40e.
+- The container founding job's checks, blocked by F12. On a fix, read its log for every
+  PASS and FAIL line: F5's row, the account's founding, and the planted S.
+- Linux behavior beyond CI's ctest matrix, and power loss (the design's model, not rerun).
