@@ -1,6 +1,6 @@
 # http-early-reply-drain: journal
 
-State: ready for review
+State: waiting on jobs 261223-083029-7a3cb2 261223-083037-8bb197
 Quest: .campaign/detent/quests/http-early-reply-drain.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,7 +25,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   [L] cap check ("Success" errno: Linux returns a partial send at the reset, not -1), a test bug;
   freebsd-x86_64 failed readahead [D] "a reset with nothing pipelined cancels the request in
   flight" (no early reply, outside this change's paths; watching whether it repeats).
-- http:5f5c1a1-next: the plain client finishes a cut-short send, so the failing call's errno is read.
+- http:a398a3d: the plain client finishes a cut-short send, so the failing call's errno is read.
 
 ## Next
 
