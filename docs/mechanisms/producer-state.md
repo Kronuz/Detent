@@ -67,20 +67,26 @@ own resend or from `/result`, and kept only when `/result` gives none.
 | `conflict`, `capacity`, `exhausted` | consumed | cleared, `sequence` the request's | 1 |
 | `unknown_session`, `session_fenced`, `out_of_order`, `result_unavailable`, `identity_conflict` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
 | no status: 409, 429, 5xx; a connect, handshake, write or read failure; the attempt's deadline | retry | the same bytes again until the deadline, then kept | 75 |
-| no status: any other 4xx | ask `/result` for the request's (`generation`, `sequence`) | its answer's row below | |
-| then a receipt (`applied`, `no_change`, `conflict`, `capacity`, `exhausted`) | consumed: the receipt printed | cleared, `sequence` the request's | 0 or 1 |
+| no status: any other 4xx | ask `/result` for the request's (`generation`, `sequence`, `digest`) | its answer's row below | |
+| then the request's own receipt (`applied`, `no_change`, `conflict`, `capacity`, `exhausted`) | consumed: the receipt printed | cleared, `sequence` the request's | 0 or 1 |
 | then `out_of_order` | refused: the sequence is open, the 4xx printed (a 413 named `request_bytes`) | cleared, `sequence` unchanged | 1 |
-| then `unknown_session`, `session_fenced`, `result_unavailable`, `identity_conflict` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
+| then `unknown_session`, `session_fenced`, `result_unavailable`, `identity_conflict` (the sequence's receipt is another request's) | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
 | then no status, or a status no row names | kept: both answers printed | kept, sent first by the next `detent set` | 1, or 75 when `/result`'s answer retries |
 | TLS trust; a reply that is no HTTP response or over the reply bound; any other status or code | kept | kept, sent first by the next `detent set` | 1 |
 
 A 4xx without a status refuses one attempt; it says nothing of the sequence, which an earlier
-attempt may have consumed. `POST /result` answers for the sequence from the state machine, behind
+attempt may have consumed. `POST /result` answers for the request from the state machine, behind
 the quorum barrier, limited to the credential's session and with no grants check, so a request
-whose earlier attempt applied gets its receipt even when its resend is refused. Its body is the
-credential's `cluster`, `group` and `epoch` and two integers, so nothing in the kept request can
-make it refuse: what keeps a request is the token, the endpoint or availability, which the operator
-changes, and the same bytes then get an answer.
+whose earlier attempt applied gets its receipt even when its resend is refused. A receipt keeps its
+request's `digest`, the SHA-256 of the `/transactions` body the authority applied, and `/result`
+answers it only for that digest; another request's receipt at the sequence answers
+`identity_conflict`, as a `/transactions` resend with other bytes does. So a state file restored
+behind the authority's mark, whose next sequence another state already used, never takes that
+state's receipt as its own, even for a body the authority refused unread (a 413). The producer
+computes the digest from the bytes it sends, which the resend repeats exactly. The body of
+`/result` is the credential's `cluster`, `group` and `epoch`, two integers and the digest, so
+nothing in the kept request can make it refuse: what keeps a request is the token, the endpoint or
+availability, which the operator changes, and the same bytes then get an answer.
 
 A consuming status makes the request's sequence the authority's high-water mark (`state.cc`). A
 diverged one leaves the mark alone: `unknown_session`, `session_fenced` and `out_of_order` where it

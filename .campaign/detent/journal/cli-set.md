@@ -1,12 +1,11 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-102656-aa28bd 261223-102700-98e71f 261223-102703-4311f1 261223-102706-7e6cf8 261223-102708-053558 261223-102711-c3adcc 261223-102714-1c5dba 261223-102717-9f6d6a 261223-102719-fbf604 261223-102723-3d82cf 261223-102725-d65318 261223-102728-ca06ed 261223-102731-4c9ca6 261223-102734-e7195a 261223-102737-47bdea 261223-102739-7aa720
+State: working: fix round 5 (F5, D256); blocked in part on lead: file set (msg-1499, msg-1500, msg-1501)
 
-Lead, at a0efe676: two reviews CHANGES. Correctness F4: on Linux a 413 at the headers, then a reset,
-loses the reply; bump http_lib to http:a0f833aa8bf3 (http-early-reply-drain, landed) and add the
-lowered-request_bytes test on the founded authority. Design F1: the 413-then-reset row accepts
-either outcome on Linux (D152); one exact expectation. Fourth round: table first, class sweep.
-D255, D252, D253 (1)-(2) stand.
+Lead, at 7e46a1e0: correctness review CHANGES, one blocker F5 (/result answers for a sequence, not
+a request; a state one set behind took another set's receipt and exited 0). D256: /result answers
+for the request: the producer sends its digest, the authority answers identity_conflict when the
+receipt's differs. Fifth round: table first, class sweep, a value test and mutant per bound site.
 
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 
@@ -16,26 +15,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- macOS test_release_operator "Subprocess killed" (CI 51367897979 macos-arm64, 9b16d641's
-  macos-x86_64): cause found, see ruling 25.
+- Fix round 5: code in the set written (state, codec, service, runtime, producer, tests, docs);
+  building; out-of-set edits made in the worktree, uncommitted, until the lead extends the set.
 
 ## Next
 
-1. Read each job whole when it ends (fails-without "failed" = survived; grep every FAIL); paste
-   `campaign brief`'s Evidence table. CI at cli-set:749e7580 (A5): the Linux jobs run `lowered`
-   and the lingering-close row at the new pin; macOS test_release_operator under /bin/bash 3.2.
-2. Then `campaign accept cli-set correctness --confirm F4=<suite>` and design `F1=<suite>` are the
-   lead's, after a design re-review (converge).
+1. Build and run test_state, test_service, test_set locally; commit the in-set code.
+2. On the lead's file-set answer: commit state_application.cc, the three lookup callers and the
+   Python /result callers; write the mutants; ready for review; submit the jobs below.
 
 ## Blocked on
 
-- Nothing blocks. For the lead, not done (not one-line or not mine): the Linux kill of the old pin
-  (ruling 28: a mutant branch's CI if wanted); design N2 (`case Outcome::ask:` in `refusal` is
-  dead; removing it needs a default for -Wswitch), N4 (restores, owner), N5 (hunt row), N6
-  (generation in `State::Request`); correctness N6 (producer_path sources, owner). Folded: design
-  N1, N3 (producer-state.md, the bound comment); correctness N9 (mutants result_order,
-  result_retry_kept). F1-F3 of the correctness review stay closed: main.cc untouched, linkage job
-  4c9ca6 queued.
+- Lead: extend the file set (msg-1499, msg-1500, msg-1501): src/detent_authority/state_application.cc
+  (the node's apply path keeps and compares the receipt's digest), service.hh (Task's digest),
+  tests/detent_authority/{test_node,test_process,test_cluster}.cc (State::lookup's new argument),
+  the /result callers tests/detent_system/{writers,mixed}.py, tests/detent_authority/
+  {readiness_load,test_multivoter}.py, and site/.../guides/durable-authority.md.
+- Carried, for the lead: design N2, N4, N5, N6; correctness N6 (see cli-set:7e46a1e0's journal).
+  ValidatedCommand's canonical digest no longer names a receipt (only tests read it): removing it
+  is outside D256.
 
 ## Messages
 
@@ -44,36 +42,33 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Fix round 4, code at cli-set:2c74fbaf (head cli-set:749e7580, journal only after it). A2's timing
-stands at 261223-062826-6383d0 (get's path unchanged).
-
-| Criterion | Evidence |
-|---|---|
-| A1 | test_set 261223-102201-7b9c12 (passed, 70.6 s), test_set_bound 102654-63a72e (passed); fails-without (test_set): bound_dropped 102656-aa28bd, conflict_cleared 102700-98e71f, unlisted_consumed 102703-4311f1, transport_cleared 102706-7e6cf8, framing_retried 102708-053558, fate_skipped 102711-c3adcc, fate_kept 102714-1c5dba, open_cleared 102717-9f6d6a, lowered_kept by `lowered` 102719-fbf604 and by `answers` 102723-3d82cf, result_order 102725-d65318, result_retry_kept 102728-ca06ed; round 3's retry_dropped 5f4ca0, state_by_path 972859, name_first 40c03c, any_status_consumes ef350c, bound_raised bb5921 stand (their code unchanged); container: rpm.yml `producer` job in CI |
-| A2 | 261223-062826-6383d0 (exclusive, at fc1a861c); test_set_linkage 102731-4c9ca6, round 3's reader_tls 597ef8 |
-| A3 | suite 261223-102739-7aa720 |
-| A4 | release goldens under /bin/bash 3.2 102734-e7195a; door census 102737-47bdea after baseline 092238-2d6392 at main (Detent:a92aa73c) |
-| A5 | CI at cli-set:749e7580 (pushed; pending) |
+Fix round 4's evidence stands in cli-set:7e46a1e0's journal (A1 test_set 261223-102201-7b9c12 and
+its mutants, A2 4c9ca6, A4 e7195a; A3 suite 7aa720 failed only N10, test_relay_read_lease).
+Fix round 5: pending.
 
 ## Class sweeps
 
-Fix rounds 1-3 closed or superseded; their tables stand in git (cli-set:a0efe676's journal).
+Rounds 1-4: in git (cli-set:7e46a1e0's journal).
 
-Fix round 4, class: a refused request left without /result's answer (F4, F1). Invariant: every
-refused request is answered by /result, on every platform, at every body size.
+Fix round 5, class: a receipt reported as the request's own (F5). Invariant: every receipt read by
+sequence answers only for the request it was made for. Digest: the SHA-256 of the exact
+`/transactions` body (ruling 30). Sites (grep `receipts`, `lookup(` over src/):
 
-| Site | Value test | Mutant |
-|---|---|---|
-| body over request_bytes, inside the socket buffers (5, 30 KB at 4096), founded authority | `lowered`: exit 1, `refused (larger than the authority's request_bytes): HTTP 413` (printed only from /result's out_of_order), state unchanged, the next set publishes | lowered_kept (`lowered` alone) |
-| body over request_bytes, past the buffers (100, 200, 250 KB): the client still writing at the 413 | `lowered`, same; on Linux it needs the drain (http:731977a) | macOS: lowered_kept; Linux: the old pin http:2c2e688 (Linux CI only; for the lead) |
-| a kept request resent over request_bytes | `lowered`: "the request left in flight (sequence N): refused (larger ...)", cleared, the new set applies | lowered_kept |
-| over the producer's own bound (262144 at the widest sequence) | `bound`: exit 1, nothing saved or sent | bound_dropped; bound_raised (test_set_bound) |
-| a 413 at the head, then the pin's lingering close (FIN, drain), stand-in, 200 KB body | `answers`: exit 1, /result asked after it, cleared, request_bytes named; one expectation on every platform | lowered_kept (`answers` alone) |
-| a 413 after the whole body (each of /result's five answers) | `answers` grid | fate_skipped, fate_kept |
-| /result's branches in `publish`: out_of_order before the diverged rows, a retry kept at 75 (N9) | `answers` grid: out_of_order rows print `refused`, the 503 rows exit 75 | result_order, result_retry_kept |
-| a reset with no answer | `answers`: exit 75, kept, /result not asked, then applied | transport_cleared |
-| plain HTTP | none: detent set speaks TLS only (`Publisher`); http's limits_test [L] covers its server plain and TLS | |
-| platforms | macOS x86_64 (local jobs); CI: macos-x86_64, macos-arm64, linux x86_64-gcc, x86_64-clang, arm64-gcc, asan-ubsan, tsan | |
+| Site | Reads by sequence | Bound | Value test | Mutant |
+|---|---|---|---|---|
+| S1 `State::lookup` (state.cc), /result's answer | yes | yes: receipt.digest vs the asked digest, else identity_conflict | test_state request_identities: own digest the receipt, another identity_conflict (sequence, revision), a later sequence out_of_order | lookup_unbound |
+| S2 service_runtime.cc, /result's call | passes it | yes: the Task's digest | test_service: the body's SHA-256 answers the applied body; 64 zeros 409 identity_conflict; none, 63 chars, uppercase 400 | runtime_digest_dropped |
+| S3 service.cc `/transactions`: the command's digest | source | the body's SHA-256 | test_service: a respaced resend at sequence 1 409 identity_conflict | body_digest_zero |
+| S4 `State::apply` resend (state.cc) | yes | yes: receipt.digest vs the command's | test_state semantics (conflict_identity) and request_identities (whole) | apply_unbound |
+| S5 `CommandApplication` Duplicate (state_application.cc), the node's path | yes | yes (needs the set) | test_state request_identities (bounded) | application_unbound |
+| S6 command codec (encode, CommandEncoder, decode, CommandDecoder) | carries it | the log keeps it | test_state request_identities: decode and incremental decode give it back; an open with one throws; test_service's restart answers the digest | codec_digest_dropped |
+| S7 state_image receipts (unchanged code) | keeps it | restored receipts answer as before | test_state request_identities: restored lookups | image_digest_zeroed |
+| S8 `publish` (producer.cc): /result's receipt taken as the request's | sends it | SHA-256 of the saved body | test_set diverged_receipt (413, 400, granted: identity_conflict, nothing applied); refusals narrowed (own receipt consumed) | lookup_unbound (diverged_receipt); producer_digest_wrong (refusals) |
+| founding.cc `lookup` | no: the configuration lookup | n/a | | |
+| test_mixed.py's stand-in receipts | a test's fake authority | n/a | | |
+
+N11: no mutant inside the set makes `lowered` fail on Linux at the old pin; the past-the-buffers
+row's Linux claim rests on http's limits_test (http:731977a, http:9ba985a), not on a Detent kill.
 
 ## Result
 
@@ -162,3 +157,10 @@ refused request is answered by /result, on every platform, at every body size.
     Linux run shows; no Linux host here, so its kill is CI's (for the lead: a mutant branch's CI, if
     wanted). macOS delivers at either pin (correctness probe 9272e5).
 29. `TEST_SET_CASES` selects cases, so each new mutant's job names the case that kills it.
+30. D256's digest: the SHA-256 of the exact `/transactions` body, which the command carries into the
+    log and the receipt keeps in place of the canonical digest (one digest per receipt). The
+    canonical one is out of the producer's reach: it covers the producer's name (producer.json has a
+    token, not the name), the authority's binary knob codec, and a 413 body may have no encoding
+    under request_bytes. So a resend must be byte for byte, which the producer's always is; the
+    authority API docs say so. Open and close carry a zero digest (validated, like the nonce).
+31. `/result`'s `digest` is 64 lowercase hex characters and required; anything else is a 400.

@@ -6,6 +6,7 @@
 #include "detent_local/directory.hh"
 
 #include <http_client_tls.h>
+#include <openssl/evp.h>
 #include <openssl/rand.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
@@ -255,21 +256,33 @@ Descriptor producer_directory(const detent::local::ProvisionedDirectory& state, 
 	return directory;
 }
 
-std::string nonce() {
-	unsigned char bytes[16];
-	do
-		if (RAND_bytes(bytes, sizeof bytes) != 1) throw std::runtime_error("producer nonce entropy unavailable");
-	while (std::all_of(std::begin(bytes), std::end(bytes), [](unsigned char b) { return !b; }));
+template <std::size_t N> std::string hex(const unsigned char (&bytes)[N]) {
 	static constexpr char digits[] = "0123456789abcdef";
 	std::string text;
 	for (const auto b : bytes) text += {digits[b >> 4], digits[b & 15]};
 	return text;
 }
 
+std::string nonce() {
+	unsigned char bytes[16];
+	do
+		if (RAND_bytes(bytes, sizeof bytes) != 1) throw std::runtime_error("producer nonce entropy unavailable");
+	while (std::all_of(std::begin(bytes), std::end(bytes), [](unsigned char b) { return !b; }));
+	return hex(bytes);
+}
+
+// A request's identity at the authority: the SHA-256 of its body, which its receipt keeps.
+std::string digest(std::string_view body) {
+	unsigned char bytes[32];
+	if (EVP_Digest(body.data(), body.size(), bytes, nullptr, EVP_sha256(), nullptr) != 1)
+		throw std::runtime_error("producer request digest unavailable");
+	return hex(bytes);
+}
+
 // What an answer does with its request (producer-state.md's Answers table): consumed (the authority
 // took its sequence) and diverged or refused (it never will) clear it; retry sends the same bytes
 // again until the deadline, then keeps it (exit 75); kept ends the run (exit 1) keeping it. ask, a 4xx
-// without a status, refuses only this attempt: /result answers for the request's sequence.
+// without a status, refuses only this attempt: /result answers for the request, by its sequence and digest.
 enum class Outcome { consumed, diverged, refused, retry, kept, ask };
 
 struct Answer {
@@ -487,14 +500,16 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	StateFile file(directory.value, credential.cluster, path);
 	auto saved = file.load();
 	const auto until = Clock::now() + deadline();
-	// The request's answer; after a 4xx without a status, /result's for its (generation, sequence): a
-	// receipt or a diverged status settles it, out_of_order refuses it, no status keeps it.
+	// The request's answer; after a 4xx without a status, /result's for its (generation, sequence,
+	// digest): its receipt or a diverged status (identity_conflict: another request's receipt) settles
+	// it, out_of_order refuses it, no status keeps it.
 	const auto publish = [&](const State::Request& request) {
 		auto answer = publisher.send("/transactions", request.body, until);
 		if (answer.outcome != Outcome::ask) return answer;
 		const auto asked = publisher.send("/result", publisher.body([&](Writer& w) {
 			put(w, "generation", saved.generation);
 			put(w, "sequence", request.sequence);
+			put(w, "digest", digest(request.body));
 		}), until);
 		if (asked.status == "out_of_order") {
 			answer.outcome = Outcome::refused;

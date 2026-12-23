@@ -34,6 +34,30 @@
 #include <unistd.h>
 
 namespace detent::authority {
+namespace {
+// A request's identity: the SHA-256 of its exact body bytes.
+Digest body_digest(std::string_view body) {
+	class SHA256 hash;
+	hash.add(body.data(), body.size());
+	Digest value{};
+	hash.getHash(value.data());
+	return value;
+}
+// /result's `digest`: 64 lowercase hex characters.
+Digest digest_field(std::string_view hex) {
+	check(hex.size() == 64, "digest requires 64 hex characters");
+	auto nibble = [](char c) {
+		if (c >= '0' && c <= '9')
+			return c - '0';
+		check(c >= 'a' && c <= 'f', "invalid digest hex");
+		return c - 'a' + 10;
+	};
+	Digest value{};
+	for (unsigned i = 0; i < value.size(); ++i)
+		value[i] = static_cast<unsigned char>((nibble(hex[2 * i]) << 4) | nibble(hex[2 * i + 1]));
+	return value;
+}
+} // namespace
 Service::Service(ServiceOptions options) : options_(std::move(options)) {
 	check(options_.storage_backend == "auto" || options_.storage_backend == "native" ||
 			  options_.storage_backend == "fallback",
@@ -304,6 +328,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 		auto &c = task->command;
 		c.generation = number(field(d, "generation"));
 		c.sequence = number(field(d, "sequence"));
+		c.request = body_digest(request.body);
 		c.name_space = text(field(d, "namespace"));
 		c.expected_namespace = optional(d, "expected_namespace");
 		check(task->admission->credential->grants.allows(c.name_space), "unauthorized namespace");
@@ -340,10 +365,11 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 			task->keys.push_back(std::move(key));
 		}
 	} else if (request.path == "/result") {
-		request_fields(d, {"generation", "sequence"});
+		request_fields(d, {"generation", "sequence", "digest"});
 		task->kind = Task::Kind::Result;
 		task->generation = number(field(d, "generation"));
 		task->sequence = number(field(d, "sequence"));
+		task->digest = digest_field(text(field(d, "digest"), 64));
 	} else if (request.path == "/history/layouts") {
 		// W8: a relay's read of its namespaces' layouts; every name is granted.
 		fields(d, {"namespaces"});

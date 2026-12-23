@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 #include <rapidjson/document.h>
+#include <sha256.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -40,6 +41,19 @@ void wait_released(const Writer &writer) {
 std::string authority =
 	"\"cluster\":\"63000000000000000000000000000000\",\"group\":\"67000000000000000000000000000000\","
 	"\"epoch\":\"65000000000000000000000000000000\",";
+// /result's `digest` for a request whose FIELDS `call` sent: the SHA-256 of its body, in hex.
+std::string request_digest(const std::string &fields) {
+	const auto body = "{" + authority + fields + "}";
+	SHA256 hash;
+	hash.add(body.data(), body.size());
+	unsigned char bytes[32];
+	hash.getHash(bytes);
+	static constexpr char digits[] = "0123456789abcdef";
+	std::string text;
+	for (auto b : bytes)
+		text += {digits[b >> 4], digits[b & 15]};
+	return text;
+}
 Writer call(Service &service, std::string path, std::string fields) {
 	http::Request r;
 	r.method = "POST";
@@ -372,6 +386,22 @@ int main() {
 		auto applied = call(service, "/transactions", transaction);
 		assert(applied.code == 200 && applied.body.find("\"revision\":1") != std::string::npos);
 		assert(call(service, "/transactions", transaction).body == applied.body);
+		// A receipt answers only for its own request: the digest of the body it was decoded from.
+		const auto asked = [&](const std::string &digest) {
+			return call(service, "/result", "\"generation\":1,\"sequence\":1,\"digest\":\"" + digest + "\"");
+		};
+		assert(asked(request_digest(transaction)).body == applied.body);
+		const auto other = asked(std::string(64, '0'));
+		assert(other.code == 409 && other.body.find("\"status\":\"identity_conflict\"") != std::string::npos);
+		auto respaced = transaction;
+		respaced.replace(respaced.find("\"default\":10"), 12, "\"default\": 10");
+		const auto resent = call(service, "/transactions", respaced);
+		assert(resent.code == 409 && resent.body.find("\"status\":\"identity_conflict\"") != std::string::npos);
+		assert(asked(request_digest(respaced)).body == other.body);
+		for (const auto &fields : {std::string("\"generation\":1,\"sequence\":1"),
+								   "\"generation\":1,\"sequence\":1,\"digest\":\"" + std::string(63, 'a') + "\"",
+								   "\"generation\":1,\"sequence\":1,\"digest\":\"" + std::string(64, 'A') + "\""})
+			assert(call(service, "/result", fields).code == 400);
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		http::Request probe;
 		probe.path = "/health";
@@ -490,7 +520,8 @@ int main() {
 		Service service(options(directory));
 		Writer retained;
 		for (unsigned attempt = 0; attempt < 20; ++attempt) {
-			retained = call(service, "/result", "\"generation\":1,\"sequence\":1");
+			retained = call(service, "/result",
+							"\"generation\":1,\"sequence\":1,\"digest\":\"" + request_digest(transaction) + "\"");
 			if (retained.code == 200) {
 				break;
 			}

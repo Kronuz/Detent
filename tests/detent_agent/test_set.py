@@ -10,6 +10,7 @@ Usage: test_set.py DETENT DETENT_AUTHORITY TWIN
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shlex
@@ -632,6 +633,11 @@ def post(case: Case, path: str, fields: dict[str, object], token: str | None = N
     return code, str(document.get("status") or document.get("error") or "")
 
 
+def digest(body: str) -> str:
+    """/result's digest of a request: the SHA-256 of its body."""
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
 def grant(case: Case, **fields: object) -> dict[str, object]:
     """Changes the producer credential's FIELDS in the authority's secrets file and restarts it; returns
     the file as it was, for `restore`."""
@@ -673,10 +679,13 @@ def refusals() -> None:
         saved = applied_unanswered(case)
         generation = saved["generation"]
         original = grant(case, namespaces=["other"])
-        check("/result, the grants narrowed: the applied sequence's receipt, the next one out_of_order",
-              (post(case, "/result", {"generation": generation, "sequence": 2}),
-               post(case, "/result", {"generation": generation, "sequence": 3})) ==
-              ((200, "applied"), (409, "out_of_order")))
+        mine = digest(saved["request"]["body"])
+        check("/result, the grants narrowed: the applied sequence's receipt for its own digest, another digest's "
+              "identity_conflict, the next sequence out_of_order",
+              (post(case, "/result", {"generation": generation, "sequence": 2, "digest": mine}),
+               post(case, "/result", {"generation": generation, "sequence": 2, "digest": digest("")}),
+               post(case, "/result", {"generation": generation, "sequence": 3, "digest": mine})) ==
+              ((200, "applied"), (409, "identity_conflict"), (409, "out_of_order")))
         narrowed = case.run("set", "svc:b", '{"default":3}')
         check("the grants narrowed: the resent request consumed by its receipt, the new one refused and cleared",
               narrowed.returncode == 1
@@ -696,7 +705,8 @@ def refusals() -> None:
         old = str(case.credential()["token"])
         original = grant(case, token=os.urandom(32).hex())
         check("/result, the token rotated: 401",
-              post(case, "/result", {"generation": saved["generation"], "sequence": 2}, token=old)[0] == 401)
+              post(case, "/result", {"generation": saved["generation"], "sequence": 2,
+                                     "digest": digest(saved["request"]["body"])}, token=old)[0] == 401)
         rotated = case.run("set", "svc:b", '{"default":3}')
         check("the token rotated: the request kept, both answers printed, exit 1",
               rotated.returncode == 1 and "refused" not in rotated.stderr and "; /result: HTTP 401 " in rotated.stderr
@@ -795,6 +805,21 @@ def bound() -> None:
         case.close()
 
 
+def lower(case: Case) -> None:
+    """Founds CASE's authority with request_bytes and definition_bytes 4096."""
+    case.found()
+    case.stop()
+    main = case.founded / "detent-authority.json"
+    document = json.loads(main.read_text())
+    shutil.rmtree(document["directory"])  # request_bytes is fixed at the store's creation
+    case.edit(main, application_limits={"request_bytes": 4096, "definition_bytes": 4096})
+    started = case.run("--daemonize", "--port", str(case.port), "--runtime-dir", str(case.runtime),
+                       program=authority)
+    if started.returncode:
+        raise RuntimeError(f"setup: the authority with request_bytes 4096 exited {started.returncode}: "
+                           f"{started.stderr}")
+
+
 def lowered() -> None:
     """F4: an authority founded with request_bytes 4096. Every body over it, inside the socket buffers
     and past them, gets the real 413 read, then /result's out_of_order: refused naming request_bytes,
@@ -802,17 +827,7 @@ def lowered() -> None:
     The name and the definition share each size, each under Linux's 128 KiB argv word."""
     case = Case("lowered")
     try:
-        case.found()
-        case.stop()
-        main = case.founded / "detent-authority.json"
-        document = json.loads(main.read_text())
-        shutil.rmtree(document["directory"])  # request_bytes is fixed at the store's creation
-        case.edit(main, application_limits={"request_bytes": 4096, "definition_bytes": 4096})
-        started = case.run("--daemonize", "--port", str(case.port), "--runtime-dir", str(case.runtime),
-                           program=authority)
-        if started.returncode:
-            raise RuntimeError(f"setup: the authority with request_bytes 4096 exited {started.returncode}: "
-                               f"{started.stderr}")
+        lower(case)
         first = case.run("set", "svc:a", '{"default":1}')
         check("request_bytes 4096: a small set publishes", (first.returncode, first.stdout) == (0, "applied revision=1\n"),
               first)
@@ -847,6 +862,34 @@ def lowered() -> None:
                                                                   f"{refused}")
               and resent.stdout == f"applied revision={revision}\n" and case.saved() == session | {"sequence": ahead},
               (resent, case.saved()))
+    finally:
+        case.close()
+
+
+def diverged_receipt() -> None:
+    """F5 (D256): a state file restored one set behind takes no other set's receipt as its own. Its next
+    sequence holds the other state's receipt; a set the authority refuses with a 413 (over request_bytes
+    4096) or a 400 (a namespace the credential lacks) asks /result with its own body's digest and gets
+    identity_conflict: exit 1, the remedy named, nothing reported applied; a granted set gets the same."""
+    case = Case("diverged-receipt")
+    try:
+        lower(case)
+        grant(case, namespaces=["svc"])
+        first = case.run("set", "svc:a", '{"default":1}')
+        behind = case.saved()
+        other = case.run("set", "svc:b", '{"default":2}')
+        if (first.stdout, other.stdout) != ("applied revision=1\n", "applied revision=2\n"):
+            raise RuntimeError(f"setup: two sets applied: {first}, {other}")
+        remedy = "holds no session the authority accepts"
+        for what, name, definition in (("over request_bytes (413)", "svc:" + "k" * 2500,
+                                        json.dumps({"default": "v" * 2500})),
+                                       ("in an ungranted namespace (400)", "other:x", '{"default":3}'),
+                                       ("granted, at the taken sequence", "svc:c", '{"default":4}')):
+            case.save(behind)
+            result = case.run("set", name, definition)
+            check(f"a state one set behind, a set {what}: identity_conflict, the remedy named, nothing applied",
+                  result.returncode == 1 and ": identity_conflict: " in result.stderr and remedy in result.stderr
+                  and "applied" not in result.stdout + result.stderr and case.saved() == behind, (result, case.saved()))
     finally:
         case.close()
 
@@ -889,7 +932,7 @@ def main() -> int:
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
         tests = (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, lowered,
-                 sibling)
+                 diverged_receipt, sibling)
         # TEST_SET_CASES=a,b runs only those cases: a mutant's job names the cases that kill it.
         only = {name for name in os.environ.get("TEST_SET_CASES", "").split(",") if name}
         for test in tests:

@@ -238,7 +238,6 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	require(index > applied_ && index < maximum && term && term >= applied_term_,
 			"invalid application boundary");
 	require(c.context == context_, "foreign authority context");
-	auto canonical_digest = digest(c, limits_);
 	auto allocations_before = allocations();
 	State next = *this;
 	Result result{Status::Applied, revision_, namespace_revision(c.name_space), c.generation, c.sequence};
@@ -295,7 +294,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 									 [&](const Receipt &r) { return r.sequence == c.sequence; });
 		if (retained == current->receipts.end()) {
 			result.status = Status::ResultUnavailable;
-		} else if (retained->digest != canonical_digest) {
+		} else if (retained->digest != c.request) {
 			result.status = Status::IdentityConflict;
 		} else {
 			result = retained->result;
@@ -385,7 +384,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	}
 	auto p = copy_producer(*next.producer_values_, *current);
 	p->high_water = c.sequence;
-	p->receipts.push_back({c.sequence, canonical_digest, result});
+	p->receipts.push_back({c.sequence, c.request, result});
 	if (p->receipts.size() > limits_.results) {
 		p->receipts.pop_front();
 	}
@@ -405,7 +404,8 @@ std::vector<Result> State::apply_batch(std::uint64_t index, const std::vector<Co
 	*this = std::move(next);
 	return results;
 }
-Result State::lookup(std::string_view name, std::uint64_t generation, std::uint64_t sequence) const {
+Result State::lookup(std::string_view name, std::uint64_t generation, std::uint64_t sequence,
+					 const Digest &request) const {
 	Result result{Status::UnknownSession, revision_, 0, generation, sequence};
 	auto p = producer(name);
 	if (!p) {
@@ -421,7 +421,11 @@ Result State::lookup(std::string_view name, std::uint64_t generation, std::uint6
 	}
 	for (auto &receipt : p->receipts) {
 		if (receipt.sequence == sequence) {
-			return receipt.result;
+			if (receipt.digest == request) {
+				return receipt.result;
+			}
+			result.status = Status::IdentityConflict;
+			return result;
 		}
 	}
 	result.status = Status::ResultUnavailable;

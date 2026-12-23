@@ -90,8 +90,9 @@ void bounded_applications() {
 	apply(first);
 	assert(apply(transaction(2, {{"ns:a", large, {}, {}}})) > 16);
 	apply(first); // Retained duplicate returns its original result.
-	auto mismatch = first;
+	auto mismatch = first; // another request at the same sequence: identity_conflict
 	mismatch.mutations[0].expected = 1;
+	mismatch.request[0] = 1;
 	apply(mismatch);
 	apply(transaction(4, {{"ns:a", KnobDef{9}, {}, {}}})); // Sequence gap.
 	apply(transaction(3, {{"ns:a", KnobDef{9}, 99, {}}})); // Conflict consumes sequence.
@@ -618,6 +619,64 @@ void trees() {
 		}
 	}
 }
+// One command decoded and applied incrementally, the node's path; `state` takes the candidate.
+Result applied(State &state, std::uint64_t index, const Command &command) {
+	auto bytes = encode(command);
+	CommandDecoder decoder(bytes);
+	while (!decoder.done()) {
+		CommandWorkBudget budget;
+		decoder.step(budget);
+	}
+	CommandApplication application(state, index, 1, decoder.take());
+	while (!application.done()) {
+		CommandWorkBudget budget;
+		application.step(budget);
+	}
+	auto finished = application.finish();
+	state = std::move(finished.state);
+	return finished.results.front();
+}
+// A receipt answers only for its own request, named by its digest, on every path that reads it.
+void request_identities() {
+	Digest mine{}, theirs{};
+	mine[0] = 1;
+	theirs[0] = 2;
+	auto first = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}});
+	first.request = mine;
+	auto stranger = first;
+	stranger.request = theirs;
+	// The log carries the digest, whole and incrementally; an open or close carries none.
+	auto bytes = encode(first);
+	assert(decode(bytes).request == mine);
+	CommandDecoder decoder(bytes);
+	while (!decoder.done()) {
+		CommandWorkBudget budget;
+		decoder.step(budget);
+	}
+	assert(decoder.take().command().request == mine);
+	auto stray = open();
+	stray.request = mine;
+	assert(throws([&] { encode(stray); }));
+	State whole(context()), bounded(context());
+	std::uint64_t index = 0;
+	whole.apply(++index, open());
+	auto result = whole.apply(++index, first);
+	applied(bounded, 1, open());
+	assert(applied(bounded, 2, first) == result);
+	for (const State *state : {&whole, &bounded}) {
+		auto restored = State::restore(state->checkpoint(), context());
+		for (const State *reader : {state, &restored}) {
+			assert(reader->lookup("writer", 1, 1, mine) == result);
+			auto other = reader->lookup("writer", 1, 1, theirs);
+			assert(other.status == Status::IdentityConflict && other.sequence == 1 && other.revision == 1);
+			assert(reader->lookup("writer", 1, 2, mine).status == Status::SequenceGap);
+		}
+	}
+	assert(whole.apply(++index, stranger).status == Status::IdentityConflict);
+	assert(whole.apply(++index, first) == result);
+	assert(applied(bounded, 3, stranger).status == Status::IdentityConflict);
+	assert(applied(bounded, 4, first) == result);
+}
 void semantics() {
 	Limits limits;
 	limits.results = 3;
@@ -642,6 +701,7 @@ void semantics() {
 	assert(apply(reordered) == result && state.revision() == 1);
 	auto conflict_identity = first;
 	conflict_identity.mutations[0].value = KnobDef{9};
+	conflict_identity.request[0] = 1;
 	assert(apply(conflict_identity).status == Status::IdentityConflict);
 	auto conflict = transaction(2, {{"ns:a", KnobDef{3}, 99, {}}, {"ns:b", std::nullopt, 1, {}}});
 	assert(apply(conflict).status == Status::Conflict && state.size() == 2 && state.revision() == 1);
@@ -662,7 +722,7 @@ void semantics() {
 	auto bytes = state.checkpoint();
 	auto recovered = State::restore(bytes, context(), limits);
 	assert(recovered.checkpoint() == bytes &&
-		   recovered.lookup("writer", 1, 7) == state.lookup("writer", 1, 7));
+		   recovered.lookup("writer", 1, 7, {}) == state.lookup("writer", 1, 7, {}));
 	for (std::size_t n = 0; n < bytes.size(); ++n) {
 		assert(throws([&] { State::restore(std::string_view(bytes).substr(0, n), context(), limits); }));
 	}
@@ -856,8 +916,8 @@ void streaming_images() {
 	auto outcome = recovered.apply(++index, transaction(++sequence, {{"ns:key0", KnobDef{-1}, {}, {}}}));
 	assert(outcome.status == Status::Exhausted);
 	assert(recovered.find("ns:key0")->revision == state.find("ns:key0")->revision);
-	assert(recovered.lookup("writer", 1, sequence) == outcome);
-	assert(State::restore(recovered.checkpoint(), context()).lookup("writer", 1, sequence) == outcome);
+	assert(recovered.lookup("writer", 1, sequence, {}) == outcome);
+	assert(State::restore(recovered.checkpoint(), context()).lookup("writer", 1, sequence, {}) == outcome);
 }
 
 void registry_and_generation_limits() {
@@ -981,7 +1041,7 @@ void restart_raise() {
 	// A1: replayed under the raised configuration, the group that failed at the old ceiling fails again.
 	auto [replayed, results] = run(State(context(), raised), log);
 	assert(results == expected && replayed.size() == 2 && replayed.limits() == raised);
-	assert(replayed.lookup("writer", 1, 2).status == Status::Capacity);
+	assert(replayed.lookup("writer", 1, 2, {}).status == Status::Capacity);
 	// A1: a group that failed Capacity on state_bytes replays with the same result once it rises.
 	Limits small;
 	small.request_bytes = 512;
@@ -1080,5 +1140,6 @@ int main() {
 	incremental_batches();
 	streaming_images();
 	semantics();
+	request_identities();
 	std::cout << "authority state histories passed\n";
 }
