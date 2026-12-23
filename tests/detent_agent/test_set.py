@@ -337,14 +337,15 @@ def planted_state() -> None:
 class Endpoint:
     """An HTTPS endpoint with the founded authority's own certificate on a leased port, answering each
     request with the reply set last for its path (or for every path). It gives the answers the founded
-    authority's limits keep out of reach (its request_bytes and results cannot change after founding)
-    and records the paths asked. Read whole, it reads the body before answering; reset, it reads only
-    the head, answers (or not, with no reply) and closes with SO_LINGER 0, as a server that answers at
-    headers-complete and resets."""
+    authority does not give on demand (its results, capacity, a reply that is no HTTP) and records the
+    paths asked. Its CLOSE: "read" reads the body, answers and closes; "linger" reads only the head,
+    answers, half-closes and discards what the client still sends until it closes, as http's
+    lingering close after a reply sent before the body was read; "reset" reads only the head, answers
+    (or not, with no reply) and closes with SO_LINGER 0."""
 
     def __init__(self, case: Case) -> None:
         self.port = lease_ports(1)[0]
-        self.replies: dict[str, tuple[bytes | None, bool]] = {"": (b"", False)}
+        self.replies: dict[str, tuple[bytes | None, str]] = {"": (b"", "read")}
         self.asked: list[str] = []
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(case.founded / "tls" / "node.pem", case.founded / "tls" / "node.key")
@@ -358,15 +359,15 @@ class Endpoint:
         self.credential.write_text(json.dumps(credential))
         self.credential.chmod(0o600)
 
-    def answer(self, status: int, reason: str, body: str, reset: bool = False, path: str = "") -> None:
+    def answer(self, status: int, reason: str, body: str, close: str = "read", path: str = "") -> None:
         self.raw((f"HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n"
-                  f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n{body}").encode(), reset, path)
+                  f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n{body}").encode(), close, path)
 
-    def raw(self, reply: bytes | None, reset: bool = False, path: str = "") -> None:
+    def raw(self, reply: bytes | None, close: str = "read", path: str = "") -> None:
         """PATH's reply; "" sets every path's, forgetting each path's own."""
         if not path:
             self.replies.clear()
-        self.replies[path] = (reply, reset)
+        self.replies[path] = (reply, close)
 
     def serve(self) -> None:
         while not self.stopped.is_set():
@@ -383,14 +384,18 @@ class Endpoint:
                     head, _, body = data.partition(b"\r\n\r\n")
                     target = (head.split(b" ") + [b"", b""])[1].decode(errors="replace")
                     self.asked.append(target)
-                    reply, reset = self.replies.get(target, self.replies[""])
+                    reply, close = self.replies.get(target, self.replies[""])
                     length = next((int(line.split(b":", 1)[1]) for line in head.split(b"\r\n")
                                    if line.lower().startswith(b"content-length:")), 0)
-                    while not reset and len(body) < length and (chunk := connection.recv(65536)):
+                    while close == "read" and len(body) < length and (chunk := connection.recv(65536)):
                         body += chunk
                     if reply:
                         connection.sendall(reply)
-                    if reset:
+                    if close == "linger":
+                        connection.shutdown(socket.SHUT_WR)  # drops TLS: what follows is read raw
+                        while connection.recv(65536):
+                            pass
+                    if close == "reset":
                         connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
             except OSError:
                 pass
@@ -503,8 +508,8 @@ RESULTS = (
 
 def answers() -> None:
     """Each answer of the table, from an idle session: its exit and the state file after it; each 4xx
-    without a status with each of /result's answers. Then the transport: a reply that is no HTTP, and a
-    reset after the head with and without a 413."""
+    without a status with each of /result's answers. Then the transport: a reply that is no HTTP, a 413
+    at the head followed by the lingering close, and a reset with no answer."""
     case = Case("answers")
     endpoint: Endpoint | None = None
     try:
@@ -517,15 +522,16 @@ def answers() -> None:
         elsewhere = {"DETENT_PRODUCER_CONFIG": str(endpoint.credential), "DETENT_SET_DEADLINE_MS": "400"}
 
         def after(name: str, want_exit: int, want: str, *, program: Path | None = twin,
-                  env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+                  env: dict[str, str] | None = None, key: str = "svc:b",
+                  definition: str = '{"default":1}') -> subprocess.CompletedProcess[str]:
             case.save(session)
-            result = case.run("set", "svc:b", '{"default":1}', program=program, env=env or elsewhere)
+            result = case.run("set", key, definition, program=program, env=env or elsewhere)
             saved = case.saved()
             request = saved.get("request") or {}
             state = {"consumed": saved == session | {"sequence": sequence + 1},
                      "cleared": saved == session,
                      "kept": saved.get("sequence") == sequence and request.get("sequence") == sequence + 1
-                     and '"key":"svc:b"' in str(request.get("body"))}
+                     and f'"key":"{key}"' in str(request.get("body"))}
             message = {75: "the outcome is unknown at the deadline", 0: "", 1: ""}[want_exit]
             check(f"{name}: exit {want_exit}, the request {want}",
                   result.returncode == want_exit and state[want] and message in result.stderr
@@ -564,27 +570,19 @@ def answers() -> None:
                           result)
         endpoint.raw(b"NOT HTTP\r\n\r\n")
         after("a reply that is no HTTP response", 1, "kept")
-        endpoint.answer(413, "Payload Too Large", "Payload Too Large\n", reset=True)
+        # A 413 at the head, its 200 KB body unread, then the lingering close: read on every platform.
+        endpoint.answer(413, "Payload Too Large", "Payload Too Large\n", close="linger")
         endpoint.answer(409, "Conflict", reply("out_of_order"), path="/result")
-        # macOS delivers the 413 read before the reset; Linux drops an unread reply on the reset, so the
-        # outcome there is unknown: exit 75, kept. Either way no request is cleared without a status.
-        if APPLE:
-            early = after("413 at the head, then a reset (SO_LINGER 0), then /result's out_of_order", 1, "cleared")
-            check("the early 413 names request_bytes", "(larger than the authority's request_bytes)" in early.stderr,
-                  early)
-        else:
-            case.save(session)
-            early = case.run("set", "svc:b", '{"default":1}', program=twin, env=elsewhere)
-            saved = case.saved()
-            read = (early.returncode == 1 and saved == session
-                    and "refused (larger than the authority's request_bytes)" in early.stderr)
-            lost = (early.returncode == 75 and (saved.get("request") or {}).get("sequence") == sequence + 1
-                    and "the outcome is unknown at the deadline" in early.stderr)
-            check("413 at the head, then a reset (SO_LINGER 0): the 413 read and cleared through /result, or the "
-                  "reply lost to the reset and the request kept (exit 75)", read or lost, (early, saved))
+        endpoint.asked.clear()
+        early = after("413 at the head, then a lingering close, then /result's out_of_order", 1, "cleared",
+                      key="svc:" + "b" * 100000, definition=json.dumps({"default": "v" * 100000}))
+        check("the early 413: /result asked after it, request_bytes named",
+              endpoint.asked[:2] == ["/transactions", "/result"]
+              and "refused (larger than the authority's request_bytes): HTTP 413 Payload Too Large" in early.stderr,
+              (endpoint.asked, early))
         # A reset with no answer, through detent itself (the 30 s deadline): exit 75 passes through the
         # exec, the request kept; the next set against the authority sends it first, applied once.
-        endpoint.raw(None, reset=True)
+        endpoint.raw(None, close="reset")
         endpoint.asked.clear()
         after("a reset at the head with no answer, through detent", 75, "kept", program=detent,
               env={"DETENT_PRODUCER_CONFIG": str(endpoint.credential)})
@@ -797,6 +795,62 @@ def bound() -> None:
         case.close()
 
 
+def lowered() -> None:
+    """F4: an authority founded with request_bytes 4096. Every body over it, inside the socket buffers
+    and past them, gets the real 413 read, then /result's out_of_order: refused naming request_bytes,
+    cleared, the sequence unchanged, and the next set publishes; a kept request resent over it too.
+    The name and the definition share each size, each under Linux's 128 KiB argv word."""
+    case = Case("lowered")
+    try:
+        case.found()
+        case.stop()
+        main = case.founded / "detent-authority.json"
+        document = json.loads(main.read_text())
+        shutil.rmtree(document["directory"])  # request_bytes is fixed at the store's creation
+        case.edit(main, application_limits={"request_bytes": 4096, "definition_bytes": 4096})
+        started = case.run("--daemonize", "--port", str(case.port), "--runtime-dir", str(case.runtime),
+                           program=authority)
+        if started.returncode:
+            raise RuntimeError(f"setup: the authority with request_bytes 4096 exited {started.returncode}: "
+                               f"{started.stderr}")
+        first = case.run("set", "svc:a", '{"default":1}')
+        check("request_bytes 4096: a small set publishes", (first.returncode, first.stdout) == (0, "applied revision=1\n"),
+              first)
+        revision = 1
+        quick = {"DETENT_SET_DEADLINE_MS": "10000"}
+        refused = "refused (larger than the authority's request_bytes): HTTP 413 "
+        for size in (5_000, 30_000, 100_000, 200_000, 250_000):
+            for attempt in range(3):
+                before = case.saved()
+                big = case.run("set", "svc:" + "k" * (size // 2), json.dumps({"default": "v" * (size // 2)}),
+                               program=twin, env=quick)
+                revision += 1
+                after = case.run("set", "svc:a", f'{{"default":{revision}}}')
+                check(f"a {size}-byte request over request_bytes 4096 (try {attempt + 1}): its 413 read, refused "
+                      "through /result, cleared; the next set publishes",
+                      big.returncode == 1 and refused in big.stderr and "it is kept" not in big.stderr
+                      and (after.returncode, after.stdout, after.stderr) == (0, f"applied revision={revision}\n", "")
+                      and case.saved() == before | {"sequence": before["sequence"] + 1}, (big, after, case.saved()))
+        # A request kept in flight over request_bytes: its resend is refused through /result, then the new one applies.
+        session = case.saved()
+        credential = case.credential()
+        ahead = session["sequence"] + 1
+        body = json.dumps({"cluster": credential["cluster"], "group": credential["group"], "epoch": credential["epoch"],
+                           "generation": session["generation"], "sequence": ahead, "namespace": "svc",
+                           "operations": [{"key": "svc:kept", "value": {"default": "v" * 100_000}}]},
+                          separators=(",", ":"))
+        case.save(session | {"request": {"sequence": ahead, "body": body}})
+        revision += 1
+        resent = case.run("set", "svc:a", f'{{"default":{revision}}}', program=twin, env=quick)
+        check("a kept request over request_bytes: its resend refused through /result and cleared, the new set applies",
+              resent.returncode == 0 and resent.stderr.startswith(f"detent: the request left in flight (sequence {ahead}): "
+                                                                  f"{refused}")
+              and resent.stdout == f"applied revision={revision}\n" and case.saved() == session | {"sequence": ahead},
+              (resent, case.saved()))
+    finally:
+        case.close()
+
+
 def sibling() -> None:
     """D252: detent set execs the detent-agent beside detent's own executable, never PATH's or argv[0]'s."""
     root = scratch / "sibling"
@@ -834,8 +888,13 @@ def main() -> int:
     Path(".scratch").mkdir(exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
-        for test in (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, sibling):
-            test()
+        tests = (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, lowered,
+                 sibling)
+        # TEST_SET_CASES=a,b runs only those cases: a mutant's job names the cases that kill it.
+        only = {name for name in os.environ.get("TEST_SET_CASES", "").split(",") if name}
+        for test in tests:
+            if not only or test.__name__ in only:
+                test()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return 1 if failures else 0

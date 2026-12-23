@@ -1,0 +1,16 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -496,11 +496,11 @@
+ 			put(w, "generation", saved.generation);
+ 			put(w, "sequence", request.sequence);
+ 		}), until);
++		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+ 		if (asked.status == "out_of_order") {
+ 			answer.outcome = Outcome::refused;
+ 			return answer;
+ 		}
+-		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+ 		answer.outcome = asked.outcome == Outcome::retry ? Outcome::retry : Outcome::kept;
+ 		answer.detail += "; /result: " + asked.detail;
+ 		return answer;

@@ -52,8 +52,9 @@ the name. A kill or power loss leaves the old file or the new one, whole.
 Before `S` is touched, `detent set` builds its transaction at the widest generation and sequence and
 refuses it when it is over the authority's default `request_bytes` (262144, `kRequestBytes`; ctest
 `test_set_bound` pins it to `Limits` in `src/detent_authority/state.hh`): exit 1 naming
-`request_bytes`, nothing saved or sent. The authority refuses a larger body at its headers, without
-reading it, and may close before its 413 arrives; the producer would then see a write error.
+`request_bytes`, nothing saved or sent. The authority refuses a larger body at its headers with a
+413, without reading it, and then discards what the producer still sends until it closes (http's
+lingering close), so the 413 is read on every platform at every body size.
 
 ## Answers
 
@@ -69,7 +70,7 @@ own resend or from `/result`, and kept only when `/result` gives none.
 | no status: any other 4xx | ask `/result` for the request's (`generation`, `sequence`) | its answer's row below | |
 | then a receipt (`applied`, `no_change`, `conflict`, `capacity`, `exhausted`) | consumed: the receipt printed | cleared, `sequence` the request's | 0 or 1 |
 | then `out_of_order` | refused: the sequence is open, the 4xx printed (a 413 named `request_bytes`) | cleared, `sequence` unchanged | 1 |
-| then `unknown_session`, `session_fenced`, `result_unavailable` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
+| then `unknown_session`, `session_fenced`, `result_unavailable`, `identity_conflict` | diverged | cleared, `sequence` unchanged; the remedy named | 1 |
 | then no status, or a status no row names | kept: both answers printed | kept, sent first by the next `detent set` | 1, or 75 when `/result`'s answer retries |
 | TLS trust; a reply that is no HTTP response or over the reply bound; any other status or code | kept | kept, sent first by the next `detent set` | 1 |
 
@@ -111,16 +112,19 @@ resend, a removed `S/producer`, the three credential sources and their order, fl
 and after the words and the refusal's printed command run as printed, the planted-`S` check, the
 founded authority's diverged statuses leaving `sequence`, every row of the Answers table from a
 stand-in endpoint that answers by path (each 4xx without a status with each of `/result`'s answers; a
-reply that is no HTTP, a 413 at the head followed by a reset (cleared through `/result` on macOS;
-Linux drops the unread reply on the reset: exit 75, kept), and a reset with no answer through
-`detent`, exit 75, then applied by the authority), the founded authority's own 4xx answers (an applied
+reply that is no HTTP, a 413 at the head with its 200 KB body unread followed by the lingering
+close (cleared through `/result` on every platform), and a reset with no answer through `detent`,
+exit 75, then applied by the authority), the founded authority's own 4xx answers (an applied
 request resent with the grants narrowed or the token rotated, a namespace the credential lacks, an
 applied request resent to another service of its CA, an applied open resent with the epoch wrong), the bound (a 262 KB name and
-definition, and on macOS a 600 KB definition), and the agent found beside detent's own executable (a
+definition, and on macOS a 600 KB definition), an authority founded with `request_bytes` 4096 (each
+body of 5, 30, 100, 200 and 250 KB, three times, and a kept request resent over it: the 413 read,
+refused through `/result`, cleared, the next set publishing), and the agent found beside detent's own executable (a
 copy alone, a link beside a decoy, a `PATH` decoy). Each `tests/detent_agent/test_set_mutant_*.patch`
 but `reader_tls` and `bound_raised` fails it: `retry_dropped`, `state_by_path`, `name_first`,
 `any_status_consumes`, `bound_dropped`, `conflict_cleared`, `unlisted_consumed`, `transport_cleared`,
-`framing_retried`, `fate_skipped`, `fate_kept` and `open_cleared`.
+`framing_retried`, `fate_skipped`, `fate_kept`, `open_cleared`, `lowered_kept`, `result_order` and
+`result_retry_kept`; `TEST_SET_CASES` (comma-separated case names) runs only those cases.
 `bound_raised` fails `test_set_bound`. `tests/detent_agent/test_set_linkage.sh` (ctest
 `test_set_linkage`) checks that detent names no libssl, libcrypto or OpenSSL entry point;
 `test_set_mutant_reader_tls.patch` fails it. `tests/detent_agent/test_set_container.sh` (rpm.yml's

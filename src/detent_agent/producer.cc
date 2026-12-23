@@ -472,7 +472,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 		});
 	};
 	// The bound, at the widest generation and sequence, before S is touched: the authority refuses a larger
-	// body at its headers, before reading it, and may close before its 413 arrives.
+	// body at its headers with a 413, before reading it.
 	if (const auto bytes = transaction(UINT64_MAX, UINT64_MAX).size(); bytes > kRequestBytes)
 		throw std::invalid_argument("set " + key + ": the request takes up to " + std::to_string(bytes) +
 									" bytes, over the authority's default request_bytes (" +

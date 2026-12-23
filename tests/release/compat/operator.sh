@@ -212,7 +212,7 @@ while IFS='|' read -r label args; do
 	home=$sethome
 	case $args in
 	*--home-empty) args=${args% --home-empty} home=$empty ;;
-	--oversized) printf -v pad '%*s' 131040 '' && pad=${pad// /v} && args="svc:$pad {\"default\":\"$pad\"}" ;;
+	--oversized) pad=$(head -c 131040 /dev/zero | tr '\0' v) && args="svc:$pad {\"default\":\"$pad\"}" ;; # bash 3.2's ${x//} is superlinear
 	*--lost) args=${args% --lost} && rm -rf "$set_state/producer" ;;
 	*--stopped) args=${args% --stopped} && stop_status env -i PATH="$PATH" HOME="$sethome" "$bin/detent-authority" \
 		--port "$relay_port" --runtime-dir "$root/set-run" --status ;;
