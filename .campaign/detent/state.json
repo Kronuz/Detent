@@ -20411,6 +20411,38 @@
       "updated": "2026-11-11T16:20:35",
       "worktree": ""
     },
+    "canonical-digest-removal": {
+      "accepted": {},
+      "after": [
+        "cli-set"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake --build build && ctest --test-dir build --output-on-failure",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/state_codec.cc",
+        "src/detent_authority/state.hh",
+        "src/detent_authority/state.cc",
+        "tests/detent_authority/**",
+        "docs/AUTHORITY_ARCHITECTURE.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Remove the unread canonical command digest",
+      "updated": "2026-12-23T13:25:48"
+    },
     "ci-asserts-on": {
       "accepted": {},
       "after": [],
