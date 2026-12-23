@@ -16,28 +16,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Rounds 1-2, fix rounds 1-2: `detent set` in detent-agent (D252), F1-F4, N1-N8, the bound (D253)
-  (cli-set:5dcee0be through cli-set:9b16d641; their tables in git at cli-set:9b16d641's journal).
-- Fix round 3 (cli-set:f71b3772, cli-set:f9133bcd), D255:
-  - producer.cc: `without_status` answers `ask` for every 4xx but 409 and 429; `publish` (both
-    transaction sites) asks `/result` for (generation, sequence) after `ask`: a receipt or a
-    diverged status is the answer, `out_of_order` refuses (cleared, sequence unchanged), no status
-    or an unlisted one keeps with both answers printed (retry when /result's answer retries).
-    `/open`'s `ask` is kept (its nonce). The 401/403 branch and "every other 4xx refuses the
-    bytes" are gone.
-  - producer-state.md: the Answers table to the rule, the 401/403 paragraph replaced by /result's
-    and /open's; the Lifecycle table's refused column is /result's out_of_order.
-  - test_set: Endpoint answers by path and records the paths asked; every 4xx row x /result's five
-    answers (receipt, out_of_order, session_fenced, 404, 503); rows that never ask check /result is
-    not asked; `refusals()` on the founded authority: narrowed grants (D1) with /result's receipt
-    and out_of_order, rotated token (401, /result 401), ungranted namespace, another service of the
-    CA (404), the applied open resent with the epoch wrong.
-  - Mutants: refusal_kept, credential_cleared, 413_kept deleted; fate_skipped, fate_kept,
-    open_cleared added; conflict_cleared, retry_dropped, unlisted_consumed regenerated (context).
-  - CI at 9b16d641 failed test_set's 413-then-reset row on every Linux job (exit 75: Linux drops
-    the unread reply on the reset); fixed in cli-set:f9133bcd (ruling 21). macOS CI's
-    test_release_operator was "Subprocess killed" at 322 s (TIMEOUT 600), after its get cases and
-    before set's: cause unknown, reported to the lead; this round's CI is the check.
+- Fix round 3 (cli-set:f71b3772, cli-set:f9133bcd), D255: `without_status` answers `ask` for a 4xx
+  but 409 and 429; `publish` (both transaction sites) then asks `/result`; `/open` keeps on `ask`.
+  producer-state.md's Answers and Lifecycle tables to the rule; test_set's Endpoint answers by path
+  (each 4xx x /result's five answers) and `refusals()` runs the probe's five cases on the founded
+  authority; mutants fate_skipped, fate_kept, open_cleared replace refusal_kept, credential_cleared,
+  413_kept. CI at 9b16d641: test_set's 413-then-reset row failed on every Linux job (ruling 21);
+  macOS test_release_operator "Subprocess killed" at 322 s (TIMEOUT 600) between its get and set
+  cases, cause unknown: for the lead; this round's CI is the check.
 
 ## Next
 
@@ -100,10 +86,7 @@ while /result gives no status (or the transport, trust or framing has no answer 
    and power loss, and keeps the design's "exclusive lock on its state file".
 2. `umask(077)` for the whole command instead of fchmodat (N3): what set creates is private, and
    no EACCES path exists, so no `fchmodat(AT_SYMLINK_NOFOLLOW)` on glibc 2.28.
-3. Answers: a reply with a `status` is terminal and consumes the sequence; 400 (body refused
-   before proposal, deterministic) clears the request, sequence unchanged; 5xx, 429 without a
-   status and transport errors are unknown, resent byte for byte until the 30 s deadline (exit
-   75, kept); TLS trust failure and other 4xx end the run with exit 1, the request kept.
+3. Answers without a status: superseded by D255 (producer-state.md's Answers table).
 4. A request left in flight is sent first; then the new one is sent as the next sequence. Its
    outcome goes to stderr (`detent: the request left in flight (sequence N): applied revision=R`).
 5. Root is refused with R1's line (`kRootRemedy`) before any read, flag check aside.
@@ -140,9 +123,8 @@ while /result gives no status (or the transport, trust or framing has no answer 
     nothing is created or sent, at the cost of refusing a request up to 38 bytes under the bound.
     `kRequestBytes` lives in producer.hh (state.hh is outside detent-agent's link); test_set_bound
     links detent::authority and pins the two equal.
-18. D253's table: 409 without a status (session_busy, D253's "conflict") retries; framing and limit
-    failures and 1xx-3xx without a status are kept with exit 1 (no publisher API answer: fix the
-    endpoint), as trust is; a status no row names is kept. 401/403: see Blocked on.
+18. 409 without a status (session_busy) retries; framing, limit and 1xx-3xx without a status are
+    kept at exit 1, as trust is; a status no row names is kept. The 4xx rows: D255.
 19. The reset-mode Endpoint answers with a small body, so the client's write completes and the 413
     is read before the reset: exit 1, cleared. A body that the reset cuts mid-write is the bound's
     job (the probe at 270 KB got its 413 10 of 10; 600 KB and 1 MB, written past the buffers, reset).
