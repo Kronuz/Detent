@@ -265,9 +265,10 @@ std::string nonce() {
 	return text;
 }
 
-// The authority's answer to one request: a status (the request's sequence consumed); invalid (400,
-// the body refused before any proposal, as it is on every attempt: nothing consumed); unknown (send
-// the same bytes again); or kept (this run ends, the request kept: TLS trust, the credential refused).
+// The authority's answer to one request: a status (consumed() says whether it took the request's
+// sequence); invalid (400 or 413, the body refused before any proposal, as it is on every attempt:
+// nothing consumed); unknown (send the same bytes again); or kept (this run ends, the request kept:
+// TLS trust, the credential refused).
 struct Answer {
 	enum class Kind { status, invalid, unknown, kept } kind = Kind::unknown;
 	std::string status, detail;
@@ -345,6 +346,7 @@ class Publisher {
 		reply.Parse(response.body.data(), response.body.size());
 		const bool parsed = !reply.HasParseError() && reply.IsObject();
 		answer.detail = "HTTP " + std::to_string(int(response.status)) + " " + response.body.substr(0, 256);
+		while (answer.detail.ends_with('\n') || answer.detail.ends_with('\r')) answer.detail.pop_back();
 		if (parsed && reply.HasMember("status") && reply["status"].IsString()) {
 			answer.kind = Answer::Kind::status;
 			answer.status = reply["status"].GetString();
@@ -353,7 +355,7 @@ class Publisher {
 		} else if (response.status >= 500 || response.status == 429) {
 			answer.kind = Answer::Kind::unknown;
 		} else {
-			answer.kind = response.status == 400 ? Answer::Kind::invalid : Answer::Kind::kept;
+			answer.kind = response.status == 400 || response.status == 413 ? Answer::Kind::invalid : Answer::Kind::kept;
 		}
 		return answer;
 	}
@@ -365,6 +367,14 @@ class Publisher {
 
 bool success(const Answer& answer) {
 	return answer.kind == Answer::Kind::status && (answer.status == "applied" || answer.status == "no_change");
+}
+
+// The statuses with which the authority took the sequence, its high-water mark now the request's
+// (state.cc); the others (unknown_session, session_fenced, out_of_order, result_unavailable,
+// identity_conflict) leave it where it was, and so does the state file.
+bool consumed(const Answer& answer) {
+	return success(answer) || (answer.kind == Answer::Kind::status &&
+								  (answer.status == "conflict" || answer.status == "capacity" || answer.status == "exhausted"));
 }
 
 // What the command prints for an answer that is not success, naming the request.
@@ -380,10 +390,12 @@ int refusal(const Answer& answer, const std::string& what, const std::filesystem
 		return 1;
 	}
 	if (answer.kind == Answer::Kind::invalid) {
-		std::fprintf(stderr, "detent: %s: refused: %s\n", what.c_str(), answer.detail.c_str());
+		std::fprintf(stderr, "detent: %s: refused%s: %s\n", what.c_str(),
+			answer.detail.starts_with("HTTP 413 ") ? " (larger than the authority's request_bytes)" : "",
+			answer.detail.c_str());
 		return 1;
 	}
-	if (answer.status == "session_fenced" || answer.status == "unknown_session") {
+	if (!consumed(answer)) {
 		std::fprintf(stderr,
 			"detent: %s: %s: %s holds no session the authority accepts (the state was lost, or another state "
 			"publishes with this credential); give the credential a new producer name in the authority's secrets "
@@ -427,7 +439,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 		const auto answer = publisher.send("/transactions", saved.request->body, until);
 		if (!settled(answer)) return refusal(answer, what, path);
 		stop_at("resent");
-		if (answer.kind == Answer::Kind::status) saved.sequence = saved.request->sequence;
+		if (consumed(answer)) saved.sequence = saved.request->sequence;
 		saved.request.reset();
 		file.save(saved);
 		if (success(answer))
@@ -480,7 +492,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
 	const auto what = "set " + key;
 	if (!settled(answer)) return refusal(answer, what, path);
 	stop_at("answered");
-	if (answer.kind == Answer::Kind::status) saved.sequence = sequence;
+	if (consumed(answer)) saved.sequence = sequence;
 	saved.request.reset();
 	file.save(saved);
 	if (!success(answer)) return refusal(answer, what, path);

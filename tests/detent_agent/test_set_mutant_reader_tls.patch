@@ -1,0 +1,11 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -125,6 +125,8 @@
+ target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
+ target_link_libraries(detent-reader PRIVATE detent_cli detent_cli_host)
+ target_link_libraries(detent-reader PRIVATE detent::local_view detent::reader)
++target_sources(detent-reader PRIVATE detent_agent/producer.cc)
++target_link_libraries(detent-reader PRIVATE http::client_tls OpenSSL::Crypto)
+ install(TARGETS detent-reader RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+ # Authority application semantics remain independent of transport and consensus.

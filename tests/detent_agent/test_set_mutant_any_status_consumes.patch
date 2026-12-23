@@ -1,0 +1,12 @@
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -373,8 +373,7 @@
+ // (state.cc); the others (unknown_session, session_fenced, out_of_order, result_unavailable,
+ // identity_conflict) leave it where it was, and so does the state file.
+ bool consumed(const Answer& answer) {
+-	return success(answer) || (answer.kind == Answer::Kind::status &&
+-								  (answer.status == "conflict" || answer.status == "capacity" || answer.status == "exhausted"));
++	return answer.kind == Answer::Kind::status;
+ }
+ 
+ // What the command prints for an answer that is not success, naming the request.

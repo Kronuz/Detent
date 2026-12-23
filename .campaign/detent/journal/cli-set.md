@@ -1,12 +1,10 @@
 # cli-set: journal
 
-State: waiting on jobs 261223-022758-13a658 261223-022800-1b6c09 261223-022802-82cec9 261223-022804-a22257 261223-022815-c8ad6e 261223-022817-81acfe 261223-022819-e058d1 261223-022821-104b77
+State: fixing F1 F2 F3 F4
 
-Lead, at 4191a094: every round-2 job passed. The suite (104b77) ran 265 of 265, both mutants were killed, and the goldens and census passed. Branch CI at a305652e is red; fix it in the next round:
-1. CI on Linux, all five jobs: test_release_config_effective, config_selftest and harness_selftest fail. The golden for row set/--system's process.state_dir was written on macOS: it expected @ROOT@/system/var/db/detent and Linux gives @ROOT@/system/var/lib/detent. Normalize it per platform, as the other rows do.
-2. RPM, the producer job: the `alice --system` and `root --system` rows exit 1 with "set requires a knob name and a definition"; the script's set arguments are wrong.
-3. Docs: check_docs reports producer-state.md:27 ('0700') and :29 ('077') outside the file-permissions table, and "src: 9 reads of a private file's rule, READS names 8". Add the new read to READS (tests/docs/check_docs.py, which the lead grants on request), and list or reword the two lines.
-4. A2, job e058d1: `detent get`'s median went from 7121.9 µs at main to 13351.6 µs at head, +87.5% against an A/A spread of -0.1%; user time went from 4.0 to 9.6 ms, and the binary from 837 KB to 1.6 MB. get must stay at main's cost while `detent set` stays the command (D241).
+Lead, at 4191a094: round 2's jobs passed; CI red (Linux golden, RPM argument order, Docs), A2 +87.5%
+(get loads OpenSSL). Fix round 1 folds in review F1-F4 (.campaign/detent/reviews/cli-set-correctness.md)
+and D252.
 
 Quest: .campaign/detent/quests/cli-set.md (the lead's; never edit it)
 

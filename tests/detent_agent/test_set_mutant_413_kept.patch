@@ -1,0 +1,11 @@
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -355,7 +355,7 @@
+ 		} else if (response.status >= 500 || response.status == 429) {
+ 			answer.kind = Answer::Kind::unknown;
+ 		} else {
+-			answer.kind = response.status == 400 || response.status == 413 ? Answer::Kind::invalid : Answer::Kind::kept;
++			answer.kind = response.status == 400 ? Answer::Kind::invalid : Answer::Kind::kept;
+ 		}
+ 		return answer;
+ 	}

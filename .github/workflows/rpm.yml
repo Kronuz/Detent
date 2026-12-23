@@ -215,8 +215,9 @@ jobs:
             bash /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/${rpm_file}"
 
   # detent set as root, as a login user under --system, and held while a second user plants S
-  # (docs/mechanisms/producer-state.md): the installed detent and its hold-hooked twin, test_set,
-  # built static here so it runs on the container's glibc.
+  # (docs/mechanisms/producer-state.md): the installed detent, which runs the installed detent-agent
+  # beside it, and detent-agent's hold-hooked twin, test_set, built static here so it runs on the
+  # container's glibc.
   producer:
     name: Producer command (rocky-8, root, --system and a planted S)
     needs: build

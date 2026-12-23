@@ -97,11 +97,34 @@ inline void check_args(const std::vector<std::string>& args) {
 	}
 }
 
-// detent get's arguments: the knob name, then --system or a flag with its value.
-inline void check_get_args(const std::vector<std::string>& args) {
-	if (args.empty() || args.front().starts_with('-'))
+// A command's words in any order: its positionals (words that start no flag) and its flags, each
+// value flag (VALUE_FLAGS) with the word after it, whatever that word is, for the command's check.
+struct Words {
+	std::vector<std::string> positionals, flags;
+};
+
+template <class Flags> inline Words split_args(const std::vector<std::string>& args, const Flags& value_flags) {
+	Words words;
+	for (std::size_t i = 0; i < args.size(); ++i) {
+		if (!args[i].starts_with('-')) {
+			words.positionals.push_back(args[i]);
+			continue;
+		}
+		words.flags.push_back(args[i]);
+		if (std::find(std::begin(value_flags), std::end(value_flags), args[i]) != std::end(value_flags) &&
+			i + 1 < args.size())
+			words.flags.push_back(args[++i]);
+	}
+	return words;
+}
+
+// detent get's arguments: the knob name and, before or after it, --system or a flag with its value.
+// Returns them with the name first.
+inline std::vector<std::string> check_get_args(const std::vector<std::string>& given) {
+	auto [names, args] = split_args(given, kGetValueFlags);
+	if (names.empty())
 		throw std::runtime_error("get requires a knob name");
-	for (std::size_t i = 1; i < args.size(); ++i) {
+	for (std::size_t i = 0; i < args.size(); ++i) {
 		const auto& arg = args[i];
 		if (arg == "--system")
 			continue;
@@ -116,6 +139,10 @@ inline void check_get_args(const std::vector<std::string>& args) {
 			throw std::runtime_error("detent get reads prepared generations only; --reader-validation " + args[i] +
 									 " is detent-agent --status's");
 	}
+	if (names.size() > 1)
+		throw std::runtime_error("unknown argument: " + names[1]);
+	args.insert(args.begin(), names.front());
+	return args;
 }
 
 // A file founding published, S/founded/NAME, present in an S that opens as the caller's own: D3's
@@ -138,19 +165,27 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, 
 	return founded_file(host, system, detent_cli::kFoundedManaged);
 }
 
-// detent set NAME DEFINITION's (D5): --system and --config PATH. Its credential is
-// DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else S/founded/producer.json.
-inline constexpr std::pair<const char*, const char*> kSetProducer{"--producer", "DETENT_PRODUCER_CONFIG"};
+// detent set NAME DEFINITION's (D5), with --system and --config PATH before or after them. Its
+// credential is DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else
+// S/founded/producer.json; no flag names it.
+inline constexpr char kProducerVariable[] = "DETENT_PRODUCER_CONFIG", kProducerKey[] = "producer_path";
 #ifdef __linux__
 inline constexpr char kSystemAccount[] = "detent";
 #else
 inline constexpr char kSystemAccount[] = "_detent";
 #endif
 
-inline void check_set_args(const std::vector<std::string>& args) {
-	if (args.size() < 2 || args[0].starts_with('-'))
+struct SetArgs {
+	std::string name, definition;
+	std::vector<std::string> flags; // --system and --config PATH, as given
+};
+
+inline SetArgs check_set_args(const std::vector<std::string>& given) {
+	static constexpr std::string_view value_flags[]{"--config"};
+	auto [names, args] = split_args(given, value_flags);
+	if (names.size() < 2)
 		throw std::runtime_error("set requires a knob name and a definition");
-	for (std::size_t i = 2; i < args.size(); ++i) {
+	for (std::size_t i = 0; i < args.size(); ++i) {
 		if (args[i] == "--system")
 			continue;
 		if (args[i] != "--config")
@@ -158,6 +193,9 @@ inline void check_set_args(const std::vector<std::string>& args) {
 		if (++i == args.size() || args[i].starts_with("--"))
 			throw std::runtime_error("--config requires a value");
 	}
+	if (names.size() > 2)
+		throw std::runtime_error("unknown argument: " + names[2]);
+	return {names[0], names[1], std::move(args)};
 }
 
 struct SetSettings {
@@ -166,36 +204,39 @@ struct SetSettings {
 	std::filesystem::path state;		   // S, where the founded credential is looked for; empty: not located
 };
 
-// Never reads S as root (R1): main refuses root before it. A user configuration directory that
-// cannot be located (HOME and XDG_CONFIG_HOME unset) holds no detent-agent.json, so the refusal
-// names the three sources, not the environment.
-inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std::string>& args) {
+// FLAGS are check_set_args's. Never reads S as root (R1): cmd_set refuses root before it. A user
+// configuration directory that cannot be located (HOME and XDG_CONFIG_HOME unset) holds no
+// detent-agent.json, so the refusal names the three sources, not the environment.
+inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std::string>& flags) {
 	SetSettings set;
-	set.system = has_flag(args, "--system");
-	const bool located = set.system || has_flag(args, "--config") || [] {
+	set.system = has_flag(flags, "--system");
+	const bool located = set.system || has_flag(flags, "--config") || [] {
 		try {
 			return !detent_cli::user_config_dir().empty();
 		} catch (const std::exception&) {
 			return false;
 		}
 	}();
-	Settings file;
-	if (located) file.config = detent_agent::load_config(host, args);
-	set.credential = setting(file, args, kSetProducer.first, kSetProducer.second);
+	Config file;
+	if (located) file = detent_agent::load_config(host, flags);
+	if (const char* named = std::getenv(kProducerVariable); named && *named)
+		set.credential = named;
+	else if (const auto key = file.find(kProducerKey); key != file.end())
+		set.credential = key->second;
 	set.state = detent_cli::locate_state_dir(host, set.system);
 	if (!set.credential) set.credential = founded_file(host, set.system, detent_cli::kFoundedProducer);
 	return set;
 }
 
-// The refusal without a credential: the three sources, and under --system the account that holds the
-// founded one. Names no filesystem error: an S that cannot be read is one with no credential.
+// The refusal without a credential: the three sources, and under --system the command that runs as
+// the account holding the founded one. Names no filesystem error: an S that cannot be read is one
+// with no credential.
 inline std::string no_credential(const SetSettings& set) {
 	const auto& state = set.state;
-	const bool system = set.system;
 	std::string message = "no producer credential: none in " +
 						  (state.empty() ? std::string("the state directory's ") + detent_cli::kFounded : (state / detent_cli::kFounded).string()) +
-						  "/" + detent_cli::kFoundedProducer + ", producer_path in detent-agent.json or " + kSetProducer.second;
-	if (system)
+						  "/" + detent_cli::kFoundedProducer + ", " + kProducerKey + " in detent-agent.json or " + kProducerVariable;
+	if (set.system)
 		message += std::string("; the system authority's founded credential is its account's: run sudo -u ") + kSystemAccount +
 				   " detent set --system NAME DEFINITION";
 	return message;
@@ -372,6 +413,12 @@ inline ManagedRun managed_run(const Settings& settings, const std::vector<std::s
 #include "detent_local/generation.hh"
 #include "detent_local/reader.hh"
 
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#elif defined(__FreeBSD__)
+#include <sys/sysctl.h>
+#endif
+#include <climits>
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/file.h>
@@ -520,17 +567,57 @@ int cmd_get(const std::vector<std::string> &args) {
 }
 
 
-// Publishes one knob definition (D5): root creates nothing and gets R1's line, before any read in S.
+// This executable's own path, its links resolved: never argv[0] or PATH.
+std::filesystem::path own_executable() {
+	std::string path;
+#if defined(__APPLE__)
+	std::uint32_t size = 0;
+	::_NSGetExecutablePath(nullptr, &size);
+	path.resize(size);
+	if (::_NSGetExecutablePath(path.data(), &size)) throw std::runtime_error("cannot locate detent's own executable");
+	path.resize(std::strlen(path.c_str()));
+#elif defined(__FreeBSD__)
+	int name[]{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+	std::size_t size = PATH_MAX;
+	path.resize(size);
+	if (::sysctl(name, 4, path.data(), &size, nullptr, 0)) throw std::runtime_error("cannot locate detent's own executable");
+	path.resize(std::strlen(path.c_str()));
+#else
+	path = "/proc/self/exe";
+#endif
+	std::error_code error;
+	auto resolved = std::filesystem::canonical(path, error);
+	if (error) throw std::runtime_error("cannot locate detent's own executable " + path + ": " + error.message());
+	return resolved;
+}
+
+// detent set (D5, D252): runs as the detent-agent beside this executable, whose producer mode holds
+// the HTTPS client, so detent links no TLS. Returns only by throwing, naming the agent it could not run.
+[[noreturn]] void exec_set(const std::vector<std::string> &args) {
+	const auto agent = (own_executable().parent_path() / "detent-agent").string();
+	std::vector<std::string> words{agent, "set"};
+	words.insert(words.end(), args.begin(), args.end());
+	std::vector<char *> argv;
+	for (auto &word : words)
+		argv.push_back(word.data());
+	argv.push_back(nullptr);
+	::execv(agent.c_str(), argv.data());
+	throw std::runtime_error("set runs in the detent-agent beside detent: cannot execute " + agent + ": " +
+							 std::strerror(errno));
+}
+#else
+// detent-agent set, detent set's producer mode (D5): publishes one knob definition. Root creates
+// nothing and gets R1's line, before any read in S.
 int cmd_set(const std::vector<std::string> &args) {
-	detent_agent::process::check_set_args(args);
+	const auto words = detent_agent::process::check_set_args(args);
 	if (g_host.uid == 0)
 		throw std::runtime_error(detent_cli::kRootRemedy);
-	const auto settings = detent_agent::process::load_set(g_host, args);
+	const auto settings = detent_agent::process::load_set(g_host, words.flags);
 	if (!settings.credential)
 		throw std::runtime_error(detent_agent::process::no_credential(settings));
 #ifdef DETENT_WITH_PRODUCER
 	const auto credential = detent_agent::producer::load_credential(*settings.credential);
-	return detent_agent::producer::set(g_host, settings.system, credential, args[0], args[1]);
+	return detent_agent::producer::set(g_host, settings.system, credential, words.name, words.definition);
 #else
 	throw std::runtime_error("producer support is disabled in this build");
 #endif
@@ -548,6 +635,8 @@ const char *kUsage = "usage: detent get NAME [--hash VAL] [--switch VAL] [--defa
 					 "delete) with the producer credential: DETENT_PRODUCER_CONFIG, else producer_path in\n"
 					 "detent-agent.json, else the state directory's founded/producer.json. It exits 0 when\n"
 					 "applied or unchanged, 1 when refused, 75 when the outcome stays unknown (rerun it).\n"
+					 "set runs in the detent-agent installed beside detent. Flags may come before or after\n"
+					 "the knob name and the definition.\n"
 					 "A user read starts the managed detent-agent when no durable generation is present;\n"
 					 "system reads attach to the managed service. Without --managed or --generation-dir\n"
 					 "(or managed_path or generation_dir in the config) the managed file is the state\n"
@@ -567,6 +656,7 @@ const char *kUsage =
 	"  detent-agent --managed PRIVATE_CONFIG [--daemonize] [--generation-dir PATH]\n"
 	"               [--initialize-managed]\n"
 	"  detent-agent --status\n"
+	"  detent-agent set NAMESPACE:KEY DEFINITION [--config PATH] [--system]\n"
 	"  detent-agent --help | -h | --version\n"
 	"\n"
 	"Without --managed or --generation-dir (or managed_path or generation_dir in the config) the\n"
@@ -578,6 +668,7 @@ const char *kUsage =
 	"the bound. A third flushes and dies.\n"
 	"Use signals or the service manager to stop/restart.\n"
 	"Use detent get NAME to read or auto-start a user agent.\n"
+	"set is detent set's producer mode, which detent set runs: see detent --help.\n"
 	"\n"
 	"Configuration: --config PATH, else $XDG_CONFIG_HOME/detent/detent-agent.json\n"
 	"(Linux/FreeBSD: ~/.config/detent; macOS: ~/Library/Application Support/Detent).\n"
@@ -616,8 +707,10 @@ int main(int argc, char** argv) {
 	if (command == "--version") { print_version(); return 0; }
 #else
 	std::vector<std::string> args(argv + 1, argv + argc);
-	if (has_flag(args, "--help") || has_flag(args, "-h")) { std::fputs(kUsage, stdout); return 0; }
-	if (has_flag(args, "--version")) { print_version(); return 0; }
+	const bool producer = !args.empty() && args.front() == "set"; // detent set's mode (D252)
+	if (producer) args.erase(args.begin());
+	else if (has_flag(args, "--help") || has_flag(args, "-h")) { std::fputs(kUsage, stdout); return 0; }
+	else if (has_flag(args, "--version")) { print_version(); return 0; }
 #endif
 	try {
 #ifdef DETENT_READER
@@ -627,8 +720,10 @@ int main(int argc, char** argv) {
 			std::fputs(kUsage, stderr);
 			return 2;
 		}
-		if (command == "set") return cmd_set(args);
-		detent_agent::process::check_get_args(args);
+		if (command == "set") exec_set(args);
+		args = detent_agent::process::check_get_args(args);
+#else
+		if (producer) return cmd_set(args);
 #endif
 		g_settings = detent_agent::process::load(g_host, args);
 #ifndef DETENT_READER

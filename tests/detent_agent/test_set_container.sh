@@ -1,9 +1,11 @@
 #!/bin/bash
 # detent set as root and as two login users (design C4; D5, R1, R2), in rpm.yml's rockylinux 8
-# container with the RPM installed: --system as a login user names the account, root creates nothing
-# with a credential named, and TWIN (detent's test-only build, static on the runner) holds alice's
-# set between the door's read and its provisioning call while bob plants S. Prints one PASS or FAIL
-# line per check and exits 1 on any FAIL; `setup:` lines are the harness's own.
+# container with the RPM installed: --system as a login user names the account's command, which runs
+# as printed; root creates nothing with a credential named; and TWIN (detent-agent's test-only build,
+# static on the runner, run as `TWIN set ...`) holds alice's set between the door's read and its
+# provisioning call while bob plants S. The installed detent runs its set in the installed
+# detent-agent beside it (D252). Prints one PASS or FAIL line per check and exits 1 on any FAIL;
+# `setup:` lines are the harness's own.
 #   test_set_container.sh TWIN RPM
 set -uo pipefail
 
@@ -14,7 +16,7 @@ pass() { echo "PASS $*"; }
 fail() { echo "FAIL $*"; status=1; }
 setup() { echo "setup: $*"; exit 2; }
 
-dnf install -y findutils openssl shadow-utils util-linux >/dev/null || setup "tools"
+dnf install -y findutils openssl shadow-utils sudo util-linux >/dev/null || setup "tools"
 dnf install -y "$rpm" >/dev/null || setup "install $rpm"
 detent=$(command -v detent) || setup "detent is not installed"
 twin=/usr/local/bin/detent-set-hooked
@@ -50,11 +52,20 @@ check() { # USER ENV... CMD...: sets rc and got (stdout and stderr)
 }
 
 # D5 under --system: the founded credential is the account's; a login user gets the three sources
-# and sudo -u detent, never a filesystem error.
+# and sudo -u detent, never a filesystem error. Root runs that command as printed, NAME and
+# DEFINITION filled in: the account has no founded credential here, so the same refusal.
 check alice HOME=/home/alice "$detent" set --system svc:k '{"default":1}'
 want="detent: no producer credential: none in /var/lib/detent/founded/producer.json, producer_path in detent-agent.json or DETENT_PRODUCER_CONFIG; the system authority's founded credential is its account's: run sudo -u detent detent set --system NAME DEFINITION"
 [ "$rc" = 1 ] && [ "$got" = "$want" ] && pass "alice's detent set --system names sudo -u detent" ||
 	fail "alice's detent set --system: exit $rc: $got"
+printed=${want##*: run }
+printed=${printed/NAME/svc:k}
+definition="'{\"default\":1}'"
+printed=${printed/DEFINITION/$definition}
+got=$(timeout -s KILL 60 bash -c "$printed" 2>&1)
+rc=$?
+[ "$rc" = 1 ] && [ "$got" = "$want" ] && pass "root runs the printed $printed: the same refusal, past argument parsing" ||
+	fail "the printed $printed: exit $rc: $got"
 
 # R1: root creates nothing, a named credential included, with a login user's HOME and no S.
 credential root
@@ -66,9 +77,9 @@ if [ "$rc" = 1 ] && [ "$got" = "$want" ] && [ "$before" = "$(snapshot /home/alic
 else
 	fail "root, alice's HOME: exit $rc, $(diff <(echo "$before") <(snapshot /home/alice /var/lib/detent) | tr '\n' ' '); $got"
 fi
-check root HOME=/root DETENT_PRODUCER_CONFIG="$c" "$detent" set --system svc:k '{"default":1}'
+check root HOME=/root DETENT_PRODUCER_CONFIG="$c" "$detent" set svc:k '{"default":1}' --system
 [ "$rc" = 1 ] && [ "$got" = "$want" ] && [ ! -e /root/.local/state/detent ] &&
-	pass "root's --system set: R1's line, nothing created" || fail "root's --system set: exit $rc: $got"
+	pass "root's set with --system last: R1's line, nothing created" || fail "root's --system set: exit $rc: $got"
 
 # R2 at D5's creation: alice's set held between the door's read and its provisioning call while bob
 # creates S in a 1777 parent; refused naming S and its owner, nothing created in it.

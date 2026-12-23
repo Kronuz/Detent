@@ -19,18 +19,23 @@ if(DETENT_BUILD_MANAGED_AGENT)
   set_tests_properties(test_agent_default_source PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 300)
 endif()
 
-# detent set (design C4): test_set is detent's test-only twin that stops or holds at a named phase
-# (DETENT_SET_STOP_AT, DETENT_SET_HOLD_AT); never installed. The test's name is the twin's, so
-# tests/ctest_mutant.sh builds what it runs.
+# detent set (design C4): test_set is detent-agent's test-only twin, run as `test_set set ...`, that
+# stops or holds at a named phase (DETENT_SET_STOP_AT, DETENT_SET_HOLD_AT); never installed. The test's
+# name is the twin's, so tests/ctest_mutant.sh builds what it runs.
 find_package(Python3 3.12 COMPONENTS Interpreter QUIET)
 if(TARGET http::client_tls AND TARGET detent-authority)
   find_package(OpenSSL 3.0 REQUIRED)
   set(set_sources main.cc config.cc reader_capacity.cc producer.cc)
   list(TRANSFORM set_sources PREPEND ${PROJECT_SOURCE_DIR}/src/detent_agent/)
   add_executable(test_set ${set_sources})
-  target_compile_definitions(test_set PRIVATE DETENT_READER=1 DETENT_WITH_PRODUCER=1 DETENT_SET_HOOK=1)
-  target_link_libraries(test_set PRIVATE detent_cli detent_cli_host detent::local_view detent::reader
-    http::client_tls OpenSSL::Crypto)
+  target_compile_definitions(test_set PRIVATE DETENT_WITH_PRODUCER=1 DETENT_SET_HOOK=1)
+  target_link_libraries(test_set PRIVATE detent_cli detent_cli_host detent_logging http::client_tls OpenSSL::Crypto)
+  if(TARGET detent_managed_agent)
+    target_compile_definitions(test_set PRIVATE DETENT_WITH_MANAGED_AGENT=1)
+    target_link_libraries(test_set PRIVATE detent_managed_agent)
+  else()
+    target_link_libraries(test_set PRIVATE detent::local_view)
+  endif()
   add_dependencies(test_set detent-reader detent-agent detent-authority)
   if(Python3_FOUND)
     add_test(NAME test_set COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_set.py
@@ -38,6 +43,11 @@ if(TARGET http::client_tls AND TARGET detent-authority)
     set_tests_properties(test_set PROPERTIES TIMEOUT 300)
   endif()
 endif()
+
+# D252: detent links no TLS; detent set's HTTPS client is detent-agent's. The target builds detent.
+add_custom_target(test_set_linkage)
+add_dependencies(test_set_linkage detent-reader)
+add_test(NAME test_set_linkage COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_set_linkage.sh $<TARGET_FILE:detent-reader>)
 
 # The state census (design C5): no object built from src/ but config.cc's locates S. Its target
 # builds the programs whose objects it reads.

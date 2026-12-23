@@ -1,9 +1,10 @@
 """detent set, the producer command, as one user (design quickstart-zero-config.md C4; D5, R1, R2).
 
 A founded authority of one per case (a fresh HOME, its own port), whose founded producer.json and
-managed.json are given that port. TWIN is detent's test-only build that stops (DETENT_SET_STOP_AT)
-or holds (DETENT_SET_HOLD_AT) at a named phase. Root and a second login user are
-test_set_container.sh's. Prints one PASS or FAIL line per check; exits 1 on any FAIL.
+managed.json are given that port. detent set runs in the detent-agent beside detent (D252); TWIN is
+detent-agent's test-only build, run as `TWIN set ...`, that stops (DETENT_SET_STOP_AT) or holds
+(DETENT_SET_HOLD_AT) at a named phase. Root and a second login user are test_set_container.sh's.
+Prints one PASS or FAIL line per check; exits 1 on any FAIL.
 Usage: test_set.py DETENT DETENT_AUTHORITY TWIN
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import signal
 import stat
@@ -25,6 +27,7 @@ from ports import lease_ports, release_ports  # noqa: E402
 
 APPLE = sys.platform == "darwin"
 SOURCES = "producer_path in detent-agent.json or DETENT_PRODUCER_CONFIG"
+UNLOCATED = f"detent: no producer credential: none in the state directory's founded/producer.json, {SOURCES}\n"
 detent = Path()
 authority = Path()
 twin = Path()
@@ -97,6 +100,25 @@ class Case:
     def credential(self) -> dict[str, object]:
         return json.loads((self.founded / "producer.json").read_text())
 
+    def state_file(self) -> Path:
+        return self.state / "producer" / str(self.credential()["cluster"])
+
+    def saved(self) -> dict[str, object]:
+        return json.loads(self.state_file().read_text())
+
+    def save(self, document: dict[str, object]) -> None:
+        """Writes the producer state file as detent set does: private, replaced whole."""
+        path = self.state_file()
+        path.parent.mkdir(mode=0o700, exist_ok=True)
+        staged = path.with_name(path.name + ".edit")
+        staged.write_text(json.dumps(document))
+        staged.chmod(0o600)
+        staged.replace(path)
+
+    def restart(self) -> subprocess.CompletedProcess[str]:
+        self.stop()
+        return self.run("--daemonize", "--port", str(self.port), "--runtime-dir", str(self.runtime), program=authority)
+
     def stop(self) -> None:
         for pid_file in self.runtime.glob("*.pid"):
             text = pid_file.read_text().strip()
@@ -148,6 +170,11 @@ def set_then_get() -> None:
         check("S/producer 0700, its state file 0600", modes == [0o700, 0o600], [oct(m) for m in modes])
         got = case.run("get", "search:max_results")
         check("set then get reads 25", (got.returncode, got.stdout) == (0, "25\n"), got)
+        before = case.run("get", "--runtime-dir", str(case.runtime), "search:max_results")
+        check("get with a flag before its name reads 25", (before.returncode, before.stdout) == (0, "25\n"), before)
+        between = case.run("set", "search:max_results", "--config", str(case.root / "absent.json"), '{"default":25}')
+        check("set with a flag between its name and definition reads that flag",
+              between.returncode == 1 and str(case.root / "absent.json") in between.stderr, between)
         again = case.run("set", "search:max_results", '{"default":25}')
         check("the same definition again: no_change, the session reused",
               (again.returncode, again.stdout) == (0, "no_change revision=1\n"), again)
@@ -216,8 +243,30 @@ def no_credential() -> None:
     case = Case("no-credential")
     try:
         unset = case.run("set", "svc:k", '{"default":1}', env={"HOME": None})
-        want = f"detent: no producer credential: none in the state directory's founded/producer.json, {SOURCES}\n"
-        check("HOME unset: exit 1 naming the three sources", (unset.returncode, unset.stderr) == (1, want), unset)
+        check("HOME unset: exit 1 naming the three sources", (unset.returncode, unset.stderr) == (1, UNLOCATED), unset)
+        # --system after the definition; then the command its refusal prints, as printed, NAME and
+        # DEFINITION filled in and run as this user rather than through sudo: past argument parsing.
+        system = case.run("set", "svc:k", '{"default":1}', "--system")
+        account = "_detent" if APPLE else "detent"
+        remedy = system.stderr.rstrip("\n").rpartition("; the system authority's founded credential is its account's: run ")
+        words = shlex.split(remedy[2])
+        check("--system as a login user names the command for the service account",
+              system.returncode == 1 and system.stderr.startswith("detent: no producer credential: none in ")
+              and words[:5] == ["sudo", "-u", account, "detent", "set"], system)
+        fill = {"NAME": "svc:k", "DEFINITION": '{"default":1}'}
+        printed = case.run(*[fill.get(word, word) for word in words[4:]])
+        check(f"the printed {shlex.join(words)} runs as printed: the same refusal, not an argument error",
+              (printed.returncode, printed.stderr) == (1, system.stderr), printed)
+        # The definition's position is the definition, never a flag (N1).
+        lone = case.run("set", "svc:k", "--system")
+        check("set NAME --system: no definition",
+              (lone.returncode, lone.stderr) == (1, "detent: set requires a knob name and a definition\n"), lone)
+        valueless = case.run("set", "svc:k", '{"default":1}', "--config", "--system")
+        check("--config before another flag: no value",
+              (valueless.returncode, valueless.stderr) == (1, "detent: --config requires a value\n"), valueless)
+        extra = case.run("set", "svc:k", '{"default":1}', "more")
+        check("a third word is refused by name",
+              (extra.returncode, extra.stderr) == (1, "detent: unknown argument: more\n"), extra)
         case.state.mkdir(parents=True)
         case.state.chmod(0o000)
         before = snapshot(case.home)
@@ -270,14 +319,94 @@ def planted_state() -> None:
         config = case.root / "agent.json"
         config.write_text(json.dumps({"producer_path": credential.name}))
         config.chmod(0o600)
-        keyed = case.run("set", "svc:keyed", '{"default":3}', "--config", str(config))
-        check("producer_path in detent-agent.json, relative to it, publishes",
+        keyed = case.run("set", "--config", str(config), "svc:keyed", '{"default":3}')
+        check("producer_path in detent-agent.json, relative to it, publishes, --config first",
               (keyed.returncode, keyed.stdout) == (0, "applied revision=2\n"), keyed)
         over = case.run("set", "svc:keyed", '{"default":4}', "--config", str(config),
                         env={"DETENT_PRODUCER_CONFIG": str(case.root / "absent.json")})
         check("DETENT_PRODUCER_CONFIG over producer_path", over.returncode == 1 and "absent.json" in over.stderr, over)
     finally:
         case.close()
+
+
+def outcomes() -> None:
+    """The state file mirrors the authority: a request refused before proposal (400, 413) is cleared,
+    its sequence unchanged; only applied, no_change, conflict, capacity and exhausted take the sequence."""
+    case = Case("outcomes")
+    try:
+        case.found()
+        # A state file whose session the authority never opened: unknown_session.
+        case.save({"generation": 1, "sequence": 0})
+        unknown = case.run("set", "svc:a", '{"default":1}')
+        check("unknown_session exits 1 naming the remedy, the sequence unchanged",
+              unknown.returncode == 1 and "unknown_session" in unknown.stderr and "a new producer name" in unknown.stderr
+              and case.saved() == {"generation": 1, "sequence": 0}, (unknown, case.saved()))
+        case.state_file().unlink()
+        first = case.run("set", "svc:a", '{"default":1}')
+        check("a new session publishes", (first.returncode, first.stdout) == (0, "applied revision=1\n"), first)
+        # Requests of at most 1 KiB, one receipt per producer.
+        case.stop()
+        case.edit(case.founded / "detent-authority.json",
+                  application_limits={"request_bytes": 1024, "definition_bytes": 1024, "results": 1})
+        restarted = case.restart()
+        check("the authority restarts with smaller limits", restarted.returncode == 0, restarted)
+        session = case.saved()
+        big = case.run("set", "svc:big", json.dumps({"default": 1, "pad": "x" * 2048}))
+        check("a body over request_bytes: 413 refused, cleared, the sequence unchanged",
+              big.returncode == 1 and "refused (larger than the authority's request_bytes): HTTP 413" in big.stderr
+              and case.saved() == session, (big, case.saved()))
+        after = case.run("set", "svc:a", '{"default":2}')
+        check("the next set after a 413 publishes, nothing left in flight",
+              (after.returncode, after.stdout, after.stderr) == (0, "applied revision=2\n", ""), after)
+        session = case.saved()
+        generation, sequence = session["generation"], session["sequence"]
+        check("the session took sequence 2", sequence == 2, session)
+        # Each status that leaves the authority's high-water mark keeps the state file's sequence.
+        rows = (
+            ("out_of_order", {"generation": generation, "sequence": 5}),
+            ("identity_conflict", {"generation": generation, "sequence": 1}),
+            ("result_unavailable", {"generation": generation, "sequence": 0}),
+            ("session_fenced", {"generation": generation + 1, "sequence": 2}),
+        )
+        for status, planted in rows:
+            case.save(planted)
+            refused = case.run("set", "svc:a", '{"default":4}')
+            check(f"{status} exits 1 naming the remedy, the sequence unchanged",
+                  refused.returncode == 1 and f": {status}: " in refused.stderr and "a new producer name" in refused.stderr
+                  and case.saved() == planted, (refused, case.saved()))
+        case.save(session)
+        last = case.run("set", "svc:a", '{"default":4}')
+        check("the session's own state publishes the next sequence",
+              (last.returncode, last.stdout) == (0, "applied revision=3\n") and case.saved()["sequence"] == 3, last)
+    finally:
+        case.close()
+
+
+def sibling() -> None:
+    """D252: detent set execs the detent-agent beside detent's own executable, never PATH's or argv[0]'s."""
+    root = scratch / "sibling"
+    lonely, linked, decoys = root / "lonely", root / "linked", root / "path"
+    for directory in (lonely, linked, decoys):
+        directory.mkdir(parents=True)
+    for directory in (linked, decoys):
+        decoy = directory / "detent-agent"
+        decoy.write_text("#!/bin/sh\necho decoy >&2\nexit 3\n")
+        decoy.chmod(0o755)
+    shutil.copy2(detent, lonely / "detent")
+    (linked / "detent").symlink_to(detent)
+    env = {"PATH": f"{decoys}:/usr/bin:/bin"}
+    args = ["set", "svc:k", '{"default":1}']
+    alone = subprocess.run([str(lonely / "detent"), *args], env=env, capture_output=True, text=True, timeout=60)
+    want = ("detent: set runs in the detent-agent beside detent: cannot execute "
+            f"{os.path.realpath(lonely)}/detent-agent: No such file or directory\n")
+    check("no detent-agent beside detent: exit 1 naming it", (alone.returncode, alone.stderr) == (1, want), alone)
+    through = subprocess.run([str(linked / "detent"), *args], env=env, capture_output=True, text=True, timeout=60)
+    check("detent through a link beside a decoy runs the agent beside its own executable",
+          (through.returncode, through.stderr) == (1, UNLOCATED), through)
+    looked = subprocess.run(["detent", *args], env={"PATH": f"{linked}:{decoys}:/usr/bin:/bin"},
+                            capture_output=True, text=True, timeout=60)
+    check("detent found on PATH runs the agent beside its own executable, not PATH's",
+          (looked.returncode, looked.stderr) == (1, UNLOCATED), looked)
 
 
 def main() -> int:
@@ -290,7 +419,7 @@ def main() -> int:
     Path(".scratch").mkdir(exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
     try:
-        for test in (set_then_get, kill_retry, no_credential, planted_state):
+        for test in (set_then_get, kill_retry, no_credential, planted_state, outcomes, sibling):
             test()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

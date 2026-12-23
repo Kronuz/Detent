@@ -1,6 +1,6 @@
 #!/bin/bash
-# A2 of cli-set: detent get's wall time at main and at this checkout, which links detent set's HTTPS
-# client into detent (design D5's measured cost). Both read app:flag from release 1's archived agent
+# A2 of cli-set: detent get's wall time at main and at this checkout, whose detent set runs in
+# detent-agent so that detent links no TLS (D252; design D5's measured cost). Both read app:flag from release 1's archived agent
 # store (tests/release/fixtures/release-1/agent.tar) with --generation-dir, the read alone: no agent
 # is started. `build` makes both binaries under .scratch/get-wall (a job's --build, light); `time`
 # runs hyperfine on main, this checkout and main again (the A/A spread), in that order.

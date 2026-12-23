@@ -488,12 +488,11 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
 }
 
-// detent set's settings: its arguments after a knob name and a definition, checked as detent checks them.
+// detent set's flags: its arguments after a knob name and a definition, checked as detent set checks them.
 std::vector<std::string> set_arguments(const std::string &file, const std::vector<std::string> &extra) {
 	auto args = arguments(file, extra);
 	args.insert(args.begin(), {"svc:feature", "{\"default\":1}"});
-	detent_agent::process::check_set_args(args);
-	return args;
+	return detent_agent::process::check_set_args(args).flags;
 }
 void set_settings(const std::string &file, const std::vector<std::string> &extra) {
 	const auto p = detent_agent::process::load_set(dump_host(), set_arguments(file, extra));
@@ -533,7 +532,7 @@ int inputs(const std::string &role) {
 		namespace p = detent::relay::process;
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 	} else if (role == "set") {
-		std::cout << "flag --system\nflag --config\nenv " << detent_agent::process::kSetProducer.second << '\n';
+		std::cout << "flag --system\nflag --config\nenv " << detent_agent::process::kProducerVariable << '\n';
 	} else if (role == "agent" || role == "get") {
 		namespace p = detent_agent::process;
 		for (const auto &[flag, variable] : p::kVariables)

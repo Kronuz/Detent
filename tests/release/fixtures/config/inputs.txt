@@ -379,8 +379,8 @@ get/key:reader_mapping_bytes | get:full/detent-agent.json | key:detent-agent.jso
 get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent-row-user | process.publisher_uid | src/detent_agent/config.cc:31
 
 # detent set: its settings (process::load_set), then the producer credential's keys (load_credential).
-set/--system | set:minimal/detent-agent.json | --system | process.system process.state_dir | src/detent_agent/main.cc:174
-set/env:DETENT_PRODUCER_CONFIG | set:full/detent-agent.json | env:DETENT_PRODUCER_CONFIG=@ROWS@/producer-env.json | process.credential | src/detent_agent/main.cc:184
+set/--system | set:minimal/detent-agent.json | --system | process.system process.state_dir | src/detent_agent/main.cc:212
+set/env:DETENT_PRODUCER_CONFIG | set:full/detent-agent.json | env:DETENT_PRODUCER_CONFIG=@ROWS@/producer-env.json | process.credential | src/detent_agent/main.cc:222
 set/key:producer_path | set:full/detent-agent.json | key:detent-agent.json:producer_path="@ROWS@/producer-key.json" | process.credential | src/detent_agent/config.cc:43
 set/env:XDG_CONFIG_HOME | none:set | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.config_path | src/detent_cli/config.cc:36
 set/env:HOME | none:set | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.config_path | src/detent_cli/config.cc:39
