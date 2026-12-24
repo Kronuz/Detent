@@ -18115,6 +18115,21 @@
         "todo": "c06dad44"
       },
       "text": "to do, critical path first:\ntodo: start quickstart-page (launchable; new): `campaign start quickstart-page`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T04:03:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T04:03:09",
+      "by": "campaign",
+      "closed": "read: suite 269/269, A1 rerun and RPM passed; review re-accepted at 3cafe6f7; A2 rerun d16e05 queued, then land --merge-main --no-ci (macos-arm64 starved 3 attempts)",
+      "id": "msg-1525",
+      "settles": {
+        "todo": "34f883d8"
+      },
+      "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261224-015002-aa566a and 261224-015010-9cfc6d, which passed 2 h ago; new): `campaign status producer-sources`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
