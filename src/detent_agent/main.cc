@@ -218,7 +218,7 @@ inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std:
 		}
 	}();
 	Config file;
-	if (located) file = detent_agent::load_config(host, flags);
+	if (located) file = detent_agent::load_config(host, flags, false);
 	if (const char* named = std::getenv(kProducerVariable); named && *named)
 		set.credential = named;
 	else if (const auto key = file.find(kProducerKey); key != file.end())
@@ -314,20 +314,16 @@ inline std::uint64_t mapping_bytes(const Settings& settings, const std::vector<s
 	return value;
 }
 
-// The agent detent get starts (D5): argv[0]'s sibling detent-agent when argv[0] has a directory, else
-// `detent-agent` for execvp's PATH lookup; get's arguments without the read's own (--hash, --switch,
-// --default and their values) follow `--daemonize --quiet`.
+// The agent detent get starts (D5, D261): AGENT, the detent-agent beside detent; get's arguments without
+// the read's own (--hash, --switch, --default and their values) follow `--daemonize --quiet`.
 struct LaunchPlan {
 	std::string program;
 	std::vector<std::string> argv;
 };
 
-inline LaunchPlan launch_plan(const detent_cli::Host& host, const std::vector<std::string>& args) {
-	const std::filesystem::path& executable = host.executable;
+inline LaunchPlan launch_plan(const std::string& agent, const std::vector<std::string>& args) {
 	LaunchPlan plan;
-	plan.program = executable.has_parent_path()
-					   ? (std::filesystem::absolute(executable).parent_path() / "detent-agent").string()
-					   : std::string("detent-agent");
+	plan.program = agent;
 	plan.argv = {plan.program, "--daemonize", "--quiet"};
 	for (std::size_t i = 1; i < args.size(); ++i) {
 		if (args[i] == "--hash" || args[i] == "--switch" || args[i] == "--default") {
@@ -349,7 +345,7 @@ inline void start(LaunchPlan plan) {
 	if (child < 0)
 		throw std::runtime_error("cannot launch detent-agent");
 	if (child == 0) {
-		::execvp(plan.program.c_str(), argv.data());
+		::execv(plan.program.c_str(), argv.data());
 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
 		_exit(127);
 	}
@@ -516,6 +512,34 @@ int cmd_status(const std::vector<std::string> &args) {
 #endif
 
 #ifdef DETENT_READER
+// This executable's own path, its links resolved: never argv[0] or PATH.
+std::filesystem::path own_executable() {
+	std::string path;
+#if defined(__APPLE__)
+	std::uint32_t size = 0;
+	::_NSGetExecutablePath(nullptr, &size);
+	path.resize(size);
+	if (::_NSGetExecutablePath(path.data(), &size)) throw std::runtime_error("cannot locate detent's own executable");
+	path.resize(std::strlen(path.c_str()));
+#elif defined(__FreeBSD__)
+	int name[]{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+	std::size_t size = PATH_MAX;
+	path.resize(size);
+	if (::sysctl(name, 4, path.data(), &size, nullptr, 0)) throw std::runtime_error("cannot locate detent's own executable");
+	path.resize(std::strlen(path.c_str()));
+#else
+	path = "/proc/self/exe";
+#endif
+	std::error_code error;
+	auto resolved = std::filesystem::canonical(path, error);
+	if (error) throw std::runtime_error("cannot locate detent's own executable " + path + ": " + error.message());
+	return resolved;
+}
+
+// The detent-agent beside this executable: the one agent detent get and detent set start, never found
+// through argv[0] or PATH.
+std::string sibling_agent() { return (own_executable().parent_path() / "detent-agent").string(); }
+
 // Reads one knob through the reader core (D148) and prints its integer; a flag prints 0 or 1. When no
 // generation is present and `--managed` names an agent, a user read starts it and waits for the first
 // one. A failed lookup is an error, or the per-read `--default`, unless the store failed verification or
@@ -543,7 +567,7 @@ int cmd_get(const std::vector<std::string> &args) {
 	// A durable selected generation remains useful with the daemon stopped.
 	if (found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) {
 		try {
-			detent_agent::process::start(detent_agent::process::launch_plan(g_host, args));
+			detent_agent::process::start(detent_agent::process::launch_plan(sibling_agent(), args));
 			const auto deadline = std::chrono::steady_clock::now() + detent_agent::managed_startup_timeout;
 			while ((found = (reader.refresh(), read())).status == DETENT_UNAVAILABLE &&
 				   std::chrono::steady_clock::now() < deadline)
@@ -567,34 +591,10 @@ int cmd_get(const std::vector<std::string> &args) {
 }
 
 
-// This executable's own path, its links resolved: never argv[0] or PATH.
-std::filesystem::path own_executable() {
-	std::string path;
-#if defined(__APPLE__)
-	std::uint32_t size = 0;
-	::_NSGetExecutablePath(nullptr, &size);
-	path.resize(size);
-	if (::_NSGetExecutablePath(path.data(), &size)) throw std::runtime_error("cannot locate detent's own executable");
-	path.resize(std::strlen(path.c_str()));
-#elif defined(__FreeBSD__)
-	int name[]{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
-	std::size_t size = PATH_MAX;
-	path.resize(size);
-	if (::sysctl(name, 4, path.data(), &size, nullptr, 0)) throw std::runtime_error("cannot locate detent's own executable");
-	path.resize(std::strlen(path.c_str()));
-#else
-	path = "/proc/self/exe";
-#endif
-	std::error_code error;
-	auto resolved = std::filesystem::canonical(path, error);
-	if (error) throw std::runtime_error("cannot locate detent's own executable " + path + ": " + error.message());
-	return resolved;
-}
-
 // detent set (D5, D252): runs as the detent-agent beside this executable, whose producer mode holds
 // the HTTPS client, so detent links no TLS. Returns only by throwing, naming the agent it could not run.
 [[noreturn]] void exec_set(const std::vector<std::string> &args) {
-	const auto agent = (own_executable().parent_path() / "detent-agent").string();
+	const auto agent = sibling_agent();
 	std::vector<std::string> words{agent, "set"};
 	words.insert(words.end(), args.begin(), args.end());
 	std::vector<char *> argv;

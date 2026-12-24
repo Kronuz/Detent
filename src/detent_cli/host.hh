@@ -14,7 +14,7 @@ struct Host {
 	std::uint32_t uid = 0; // the effective UID: the runtime leaf `detent-UID`, the publisher default
 	// A user name's UID; throws `cannot resolve publisher user: NAME`.
 	std::function<std::uint32_t(const std::string&)> account;
-	std::filesystem::path executable; // argv[0]: the sibling detent get starts
+	std::filesystem::path executable; // argv[0]
 	// Root `/`, ::geteuid() and the user database. Defined in detent_cli_host, which the dumper does not link.
 	static Host live(std::filesystem::path argv0);
 };

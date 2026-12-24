@@ -15,6 +15,8 @@ session and that request live in `S/producer/<cluster>`, reached through the sta
 (`/proc/self/exe`, `_NSGetExecutablePath` or `KERN_PROC_PATHNAME`, links resolved), never `argv[0]`
 or `PATH`, and execs the `detent-agent` in that directory with `set` and its own arguments; every
 package installs the two side by side. A missing or unrunnable agent exits 1 naming its path.
+`detent get` starts its agent the same way, through the same lookup: the `detent-agent` beside
+`detent`, run by its path with no `PATH` search.
 `NAME` and `DEFINITION` are the two words that start no flag; `--system` and `--config PATH` may
 come before, between or after them, and a third word is refused by name.
 
@@ -25,7 +27,7 @@ The first source that names a file wins; flags never name it.
 | Source | Where |
 |---|---|
 | `DETENT_PRODUCER_CONFIG` | the environment |
-| `producer_path` | `detent-agent.json` (`--config`, `--system`'s, or the user file under `XDG_CONFIG_HOME` or `HOME`), relative to that file |
+| `producer_path` | `detent-agent.json`: `--config`'s, `--system`'s, or the user file under `XDG_CONFIG_HOME` or `HOME`, relative to that file; a user with none never reads the system file |
 | `S/founded/producer.json` | founding's credential, present only in an `S` the door reads as the caller's own |
 
 None: exit 1 naming the three, and under `--system` `sudo -u` the service account. Root is refused

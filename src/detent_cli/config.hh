@@ -88,7 +88,8 @@ detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool s
 void reject_removed_options(const std::string& program, const std::vector<std::string>& args);
 // One file holds process and role settings (D125). With `role_fields` the fields the schema does not name are
 // the role's: they are skipped here and validated by the role's own loader. The path is empty when no file exists.
+// Without `system_fallback` a user-mode lookup reads only --config or the user file, never the system file.
 ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
-	const ConfigSchema& schema, bool role_fields = false);
+	const ConfigSchema& schema, bool role_fields = false, bool system_fallback = true);
 
 } // namespace detent_cli

@@ -64,7 +64,7 @@ stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
 start <root>/pathbin/detent-agent
-argv[0]=detent-agent
+argv[0]=<root>/pathbin/detent-agent
 argv[1]=--daemonize
 argv[2]=--quiet
 argv[3]=--config
@@ -81,6 +81,12 @@ env PATH=<root>/pathbin
 env TZ=UTC0
 env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
+## path-no-sibling
+exit 1
+stderr detent: cannot execute <root>/alone/detent-agent: No such file or directory
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started no
 ## environment
 exit 1
 stderr detent-agent: launch_recorder: startup failed (exit 3)
@@ -145,8 +151,8 @@ stderr detent-agent: launch_recorder: startup failed (exit 3)
 stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
-start <root>/linked/detent-agent
-argv[0]=<root>/linked/detent-agent
+start <root>/real/detent-agent
+argv[0]=<root>/real/detent-agent
 argv[1]=--daemonize
 argv[2]=--quiet
 argv[3]=--config
@@ -170,7 +176,7 @@ stderr detent: managed agent startup: detent-agent startup failed
 stderr ERR unavailable: svc:knob (no durable local generation available)
 started yes
 start <root>/bin/detent-agent
-argv[0]=<root>/./bin/detent-agent
+argv[0]=<root>/bin/detent-agent
 argv[1]=--daemonize
 argv[2]=--quiet
 argv[3]=--config

@@ -19,6 +19,8 @@ The integrated source and its exact public dependency closure are qualified, ins
 - A7 [artifact] Installation and measured limits documented (RC-5 closure): `docs/USAGE.md`
 - A8 [decision] The release is tagged, by the owner (reserved; the Homebrew tap stays per D22): a Decisions row
 
+Carried from quickstart-page (its journal): docs/USAGE.md:112 still says `detent get` and `detent-agent` exit `no source configured` with no source named, but the founded `managed.json` is the default source now (D3); docs/dev/docs-e2e.md's page-form example uses the old `publish` helper and `"status":"applied"`, its Ports paragraph says the Quick-start's `managed.json` gets `"port"` by `rewrite` (now a `run:` hook), and it lacks `DETENT_E2E_STATE` and `{state}` in `ca`. Both are part of A7's documentation pass; widen the file set at start.
+
 ## Contracts
 
 To be fixed when the lead splits this quest.

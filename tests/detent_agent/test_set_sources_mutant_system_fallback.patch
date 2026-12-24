@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..3afd7a92 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -218,7 +218,7 @@ inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std:
+ 		}
+ 	}();
+ 	Config file;
+-	if (located) file = detent_agent::load_config(host, flags, false);
++	if (located) file = detent_agent::load_config(host, flags, true);
+ 	if (const char* named = std::getenv(kProducerVariable); named && *named)
+ 		set.credential = named;
+ 	else if (const auto key = file.find(kProducerKey); key != file.end())

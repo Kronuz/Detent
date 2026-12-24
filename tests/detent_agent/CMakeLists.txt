@@ -80,6 +80,19 @@ target_link_libraries(test_reader_capacity PRIVATE detent_cli detent_cli_host de
 add_test(NAME test_reader_capacity COMMAND test_reader_capacity ${CMAKE_CURRENT_BINARY_DIR}/reader-capacity)
 set_tests_properties(test_reader_capacity PROPERTIES TIMEOUT 30)
 
+# D261: detent get and detent set start the agent beside detent, never one on PATH.
+add_custom_target(test_agent_lookup)
+add_dependencies(test_agent_lookup detent-reader)
+add_test(NAME test_agent_lookup COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_agent_lookup.sh $<TARGET_FILE:detent-reader>)
+set_tests_properties(test_agent_lookup PROPERTIES TIMEOUT 60)
+
+# D260 and D261: producer_path's sources and the agent detent get starts.
+add_executable(test_set_sources test_set_sources.cc
+  ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
+target_link_libraries(test_set_sources PRIVATE detent_cli detent_cli_host detent_logging detent::local_view logger::logger)
+add_test(NAME test_set_sources COMMAND test_set_sources ${CMAKE_CURRENT_BINARY_DIR}/set-sources)
+set_tests_properties(test_set_sources PROPERTIES TIMEOUT 30)
+
 # The agent's main file and managed.json under the one rule per kind (D175).
 if(TARGET detent::delivery_config)
   add_executable(test_agent_private_config test_private_config.cc

@@ -57,8 +57,7 @@ N1: the owner's call).
 - **D4 Hermetic dump: one host seam.** `detent_cli::Host{root, uid, account, executable}` in
   host.hh: `root` prefixes every system location (`root / "etc/detent"`), `uid` is the effective
   UID (the runtime leaf `detent-UID`, the publisher default), `account(name)` resolves a user name to
-  its UID or throws `cannot resolve publisher user: NAME`, `executable` is argv[0] (the sibling
-  detent get starts). `Host::live(argv0)` (root `/`, `::geteuid()`, agent config.cc's getpwnam_r loop moved
+  its UID or throws `cannot resolve publisher user: NAME`, `executable` is argv[0]. `Host::live(argv0)` (root `/`, `::geteuid()`, agent config.cc's getpwnam_r loop moved
   as is) is host.cc's, its own library `detent_cli_host`, which the four programs link and
   release_config_dump does not: what the dumper links, not a define, keeps it off the host, and its
   imports list no `getpw*` or `getgr*` (`nm -u`, test_release_dumper_hermetic). The dumper's Host: root
@@ -67,11 +66,11 @@ N1: the owner's call).
   executable `detent`, which no dump reads. No row value is 60123, 60124 or 60125, so the UID
   placeholder and the `account`/`unresolved` masks go; `process.system_publisher` stays keyed, as it
   is the platform's name (`_detent` on macOS), not the host's.
-- **D5 The launch is recorded from the shipped detent.** `launch_plan(host, args)` in detent-agent's
-  process namespace returns the program (`absolute(dirname(executable))/detent-agent` when argv[0] has
-  a directory, else the bare `detent-agent` for execvp's PATH lookup) and its arguments (`--daemonize
+- **D5 The launch is recorded from the shipped detent.** `launch_plan(agent, args)` in detent-agent's
+  process namespace returns the program (AGENT, the `detent-agent` beside detent's own resolved
+  executable, D261) and its arguments (`--daemonize
   --quiet`, then get's arguments except `--hash`, `--switch`, `--default` and their values);
-  `start(plan)` is the fork, execvp and wait moved as is, the child inheriting the whole environment.
+  `start(plan)` is the fork, execv (no PATH search) and wait, the child inheriting the whole environment.
   The dumper calls neither: it starts no process (its imports list no `fork`, `execv*` or
   `posix_spawn*`, test_release_dumper_hermetic). tests/release/compat/launch.sh runs the shipped
   `detent get` under a closed environment (`env -i`, a PATH naming only directories under the root)
@@ -102,14 +101,15 @@ N1: the owner's call).
 
 | Case | Holds |
 |---|---|
-| sibling-every-flag | argv[0] with a directory starts its sibling by absolute path; every flag get takes but `--hash`, `--switch`, `--default` reaches the agent, in order |
-| sibling-relative-default | a relative argv[0] resolves from the cwd; `--default` is not forwarded and answers the failed start |
-| path-bare | a bare argv[0] starts `detent-agent` by execvp's PATH lookup |
+| sibling-every-flag | get starts the sibling of its resolved executable by absolute path; every flag get takes but `--hash`, `--switch`, `--default` reaches the agent, in order |
+| sibling-relative-default | a relative argv[0] starts the same sibling; `--default` is not forwarded and answers the failed start |
+| path-bare | a bare argv[0] starts the sibling of the resolved executable, not a `detent-agent` found through PATH |
+| path-no-sibling | a detent with no agent beside it starts nothing, though a `detent-agent` is on `PATH`: get's failure names the missing sibling |
 | environment | the managed source and directories from `DETENT_*`, the file from `XDG_CONFIG_HOME`, and `CANARY`, a variable no list names, reach the agent |
 | file-under-home | `managed_path` in the user file `HOME` locates starts the agent |
 | no-start-system, no-start-no-managed | a system read, and a read with no managed source, start nothing |
-| sibling-symlinked | argv[0] through a symlink into another directory starts the sibling in the symlink's directory, not the target's |
-| sibling-dotted | a dotted argv[0] keeps its dot: `absolute()`, neither `canonical()` nor `lexically_normal()` |
+| sibling-symlinked | argv[0] through a symlink into another directory starts the sibling in the target's directory |
+| sibling-dotted | a dotted argv[0] reaches the agent as the executable's resolved path, with no dot |
 | forwarded-relative-config | a relative `--config` reaches the agent as written, in get's working directory |
 | every starting case | get's answer to a failed start: its exit, stdout and stderr, the stand-in's startup error on stderr as get passes it on |
 | no-start-invalid-name | a read of an invalid name, with a managed source, starts nothing |
@@ -132,7 +132,7 @@ N1: the owner's call).
 | `--system` | set, unset | no-start-system; every other case |
 | the managed source | `--managed`, `managed_path` in `--config`, in the user file under `XDG_CONFIG_HOME` or `HOME`, `DETENT_MANAGED_CONFIG`; none | sibling-every-flag, environment, file-under-home, no-start-no-managed |
 | argv[0] | bare, relative, absolute, symlinked, dotted | path-bare, sibling-relative-default, sibling-every-flag, sibling-symlinked, sibling-dotted |
-| `PATH` | the lookup of a bare argv[0] | path-bare (a PATH of the root's directories only) |
+| `PATH` | never searched for the agent | path-bare, path-no-sibling (a `detent-agent` on PATH, none beside the executable) |
 | get's flags | each one get takes; `--hash`, `--switch`, `--default` not forwarded | sibling-every-flag, sibling-relative-default |
 | the environment | `DETENT_*`, `XDG_*`, `HOME`, `TMPDIR`, a variable no list names | environment (whole, by `CANARY`) |
 | the working directory | the root; a relative path forwarded | every case's `cwd` line; forwarded-relative-config |
@@ -160,7 +160,7 @@ operator-input-doors'.
 | runtime leaf `detent-<uid>` | `::geteuid()` in config.cc | `host.uid` | `::geteuid()`, once in main() |
 | publisher default (no user, not system) | `::geteuid()` in agent config.cc | `host.uid` | the same |
 | publisher by name | getpwnam_r in agent config.cc | `host.account(name)` | the same loop and message |
-| sibling agent | `g_executable` | `host.executable` | argv[0] |
+| sibling agent | `g_executable` | `sibling_agent()`: the platform's record of the image | none: not argv[0] |
 | `run_managed`'s arguments | in `run_agent` | `process::managed_run(settings, args)` | the same file, directory, open mode, `--system`, detach and shutdown timeout |
 
 The order of each program's checks and loads stays main's. "No behavior change" is shown by main's
@@ -259,9 +259,8 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `getenv` | agent producer.cc `stop_at`, `hold_at`, `deadline` | DETENT_SET_STOP_AT, DETENT_SET_HOLD_AT, DETENT_SET_HOLD_FILE, DETENT_SET_DEADLINE_MS (test hooks compiled only into test_set, excluded by name) | none: no shipped image holds them |
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
 | `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
-| `execvp` | agent main.cc (detent) | PATH, argv[0], forwarded flags, the environment, the cwd, the umask, the descriptors | launch.sh's record (D5) |
-| `execv`, `canonical` of `_NSGetExecutablePath`, `/proc/self/exe` or `KERN_PROC_PATHNAME` | agent main.cc (detent) `exec_set` (D252) | detent's own executable, links resolved, never PATH or argv[0]; set's arguments, the environment, the cwd, the umask, the descriptors, forwarded to the `detent-agent set` beside it | no row: test_set's sibling cases (a copy alone, a link beside a decoy, a PATH decoy) |
-| `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | launch.sh's sibling-relative-default, sibling-dotted, forwarded-relative-config |
+| `execv`, `canonical` of `_NSGetExecutablePath`, `/proc/self/exe` or `KERN_PROC_PATHNAME` | agent main.cc (detent) `start` (get, D261) and `exec_set` (D252) | detent's own executable, links resolved, never PATH or argv[0]; forwarded flags (get) or set's arguments, the environment, the cwd, the umask, the descriptors, forwarded to the `detent-agent` beside it | launch.sh's record (D5) for get; test_agent_lookup's PATH decoy for both; test_set's sibling cases |
+| `absolute` (cwd) | agent config.cc | the cwd under a relative path or `--config` | launch.sh's forwarded-relative-config |
 | `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
 | `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |

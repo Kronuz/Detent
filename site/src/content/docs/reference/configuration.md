@@ -71,7 +71,7 @@ On macOS, an absolute `XDG_*` variable overrides the native location too.
 | --- | --- |
 | `runtime_dir` | Runtime directory |
 | `managed_path` | Private managed credential file |
-| `producer_path` | Private producer credential file `detent set` publishes with, before the state directory's `founded/producer.json`; `DETENT_PRODUCER_CONFIG` overrides it |
+| `producer_path` | Private producer credential file `detent set` publishes with, before the state directory's `founded/producer.json`; `DETENT_PRODUCER_CONFIG` overrides it. `detent set` reads it from `--config`, the user file, or the system file under `--system`, never the system file otherwise |
 | `generation_dir` | Managed generation directory |
 | `log_level`, `verbosity`, `color` | [Logging](/Detent/operations/logging/) |
 

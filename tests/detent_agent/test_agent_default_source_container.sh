@@ -75,7 +75,7 @@ fi
 mkdir -p /srv/states && chmod 1777 /srv/states || setup "/srv/states"
 held=/srv/held
 mkdir -p "$held" && chown alice "$held" && chmod 0700 "$held" || setup "$held"
-ln -s "$detent" "$held/detent" || setup "detent beside the hold"
+cp "$detent" "$held/detent" || setup "detent beside the hold" # a copy: detent starts the sibling of its resolved path
 cat >"$held/detent-agent" <<EOF || setup "the hold"
 #!/bin/sh
 : >"$held/started"
