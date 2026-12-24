@@ -1,6 +1,6 @@
 # release-blockers-main: journal
 
-State: waiting on jobs 261224-075645-97e32f 261224-075647-4b88ca, CI 51599457017 (freebsd-suite)
+State: waiting on jobs CI 51599457017 (freebsd-suite), 51599458033, 51599457357, 51599457325, 51599457429, 51599457362
 Quest: .campaign/detent/quests/release-blockers-main.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,28 +17,38 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read suite 261224-075645-97e32f (A1, A2) and A3's 261224-075647-4b88ca whole.
-2. Read release-platforms run 51599457017 (freebsd-suite, dispatched at bf489bfa) whole: 269 tests,
-   test_ctest_mutant (F8, rc5's) the only allowed failure. CI on the push: 51599458033 (CI),
-   51599457357 (RPM), 51599457325 (Bottles), 51599457429 (Release install), 51599457362 (Docs).
+1. Read release-platforms run 51599457017 (freebsd-suite, dispatched at bf489bfa; queued at 08:13Z
+   in runner starvation) whole: 269 tests, test_ctest_mutant (F8, rc5's) the only allowed failure.
+   Its log: `gh api repos/Kronuz/Detent/actions/jobs/<id>/logs --allow-escape-sequences`.
+2. Read CI 51599458033, RPM 51599457357, Bottles 51599457325, Release install 51599457429, Docs
+   51599457362 at bf489bfa; a macOS leg cancelled with 0 steps is starvation: rerun failed jobs at
+   most twice.
 
 ## Blocked on
 
-Nothing yet.
+Lead, on A1's `--fails-without` at the old constant (not stopping other work). The old rule
+(`_detent` on every host but Linux) and the new one (`_detent` on Apple only) give the same account on
+macOS and Linux, so a local mutant run passes and cannot prove anything; only FreeBSD tells them apart.
+Options: (a) accept the FreeBSD pair: job 159451565986 (run 51589642914, rc5's d232bf65, main's old
+constant) fails test_set ("--system as a login user names the command for the service account",
+`freebsd-suite.clean.txt:1540`), and 51599457017 at bf489bfa runs it; (b) dispatch freebsd-suite on a
+mutant branch reverting main.cc's rule (another ~2 h of a scarce runner). Recommendation: (a).
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261224-075645-97e32f (pending); FreeBSD test_set in run 51599457017 (pending) |
-| A2 | suite 261224-075645-97e32f (pending); [ci] release-platforms 51599457017 freebsd-suite (pending) |
-| A3 | 261224-075647-4b88ca: attach_test.sh, actionlint 1.7.12 on rpm.yml and bottles.yml, action.yml parse (pending) |
+| A1 | 261224-075645-97e32f (suite at bf489bfa: 269/269, test_set passed); FreeBSD test_set: run 51599457017 (pending); fails-without: see Blocked on |
+| A2 | 261224-075645-97e32f (test_agent_default_source, test_authority_init_fence passed on macOS); [ci] release-platforms 51599457017 freebsd-suite (pending) |
+| A3 | 261224-075647-4b88ca: attach_test.sh 11 PASS (absent, present, both orders, lost race, rerun, no tag, wiring), actionlint 1.7.12 clean on rpm.yml and bottles.yml, action.yml parses |
 | A4 | [artifact] site/src/content/docs/installation.md:30-32, README.md:326, docs/mechanisms/authority-capacity-raise.md:7, docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 at Detent:4efabe34 |
-| A5 | [ci] CI 51599458033, RPM 51599457357, Bottles 51599457325 at bf489bfa (pending) |
+| A5 | [ci] at bf489bfa: CI 51599458033, RPM 51599457357, Bottles 51599457325, Release install 51599457429, Docs 51599457362, Release platforms 51599457017 (all queued or running) |
 
 ## Result
 
-<pending the round's jobs>
+Pending the FreeBSD leg. Other runs examined: main's CI 51584001004 failed at macos-x86_64 on a DNS
+failure fetching micromamba ("Could not resolve host: micro.mamba.pm"), and its Bottles 51584000494
+cells were cancelled with 0 steps (starvation): neither is this quest's code.
 
 ## Rulings I made
 
