@@ -36436,7 +36436,7 @@
       ],
       "consumes": [],
       "files": [
-        "bench/idle-wakeups/pair.py",
+        "bench/idle-wakeups/**",
         "tests/detent_relay/**",
         "tests/detent_delivery/test_managed_process.sh",
         "docs/SCALE_TARGETS.md"
@@ -36452,7 +36452,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Every test client sends the generation its open answered",
-      "updated": "2026-12-23T17:04:25"
+      "updated": "2026-12-23T18:21:02"
     },
     "groups-upload-3s-class": {
       "accepted": {},
