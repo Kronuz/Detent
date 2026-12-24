@@ -62844,19 +62844,50 @@
         "docs/mechanisms/authority-capacity-raise.md",
         "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-24T09:38:15",
+          "ci_skipped": "arm64 macOS runners starved on 2 attempts: Bottles 51599457325 macos-26/macos-15 cancelled with no runner twice, CI 51599458033 bindings-macos-15 likewise; 13 of 14 CI jobs, the Intel bottle and the FreeBSD suite (268/269, the miss is rc5's F8) passed",
+          "commit": "63800ebdb02751b012496079b74ddbd2e6b64571",
+          "criteria": {
+            "A1": "261224-075645-97e32f",
+            "A2": "261224-075645-97e32f",
+            "A3": "261224-075647-4b88ca",
+            "A4": "[artifact] site/src/content/docs/installation.md:30-32, README.md:326, docs/mechanisms/authority-capacity-raise.md:7, docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 at Detent:4efabe34",
+            "A5": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "bf489bfa550f557c8daa265f88e8040f74071a82",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261224-075645-97e32f",
+              "level": "light",
+              "seconds": 850.3,
+              "state": "done",
+              "what": "release-blockers-main check suite at bf489bfa550f"
+            }
+          ],
+          "final": true,
+          "from": "2d165915ff72dec377b3ac14af9b1837361a502d",
+          "reason": "",
+          "tested": "ec87fde3cc42bd93d8560a631331ca05bcb8e408"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
-      "updated": "2026-12-24T09:08:06",
-      "worktree": "../Detent-wt/detent/release-blockers-main"
+      "updated": "2026-12-24T09:38:19",
+      "worktree": ""
     },
     "release-compat-sketch": {
       "accepted": {},
