@@ -10,13 +10,13 @@ Install the binaries in `/usr/local/bin` and run them under a dedicated, unprivi
 
 Each configuration, secrets and key file, the state and the shared agent runtime take the owner and mode [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) gives them: other users can inspect the agent's status, and only the service account reads the secrets. Every published knob is visible to any local account the generation directory admits. Keep secrets out of knobs.
 
-Use `detent-agent.json` and `detent-authority.json` in the configuration directory. Templates pass explicit config files, so create them before starting services. `detent-authority.json` holds the authority's process and role settings in one file and names, with `secrets`, the private file that holds its credentials:
+The templates name no configuration file. With no `detent-authority.json` in the configuration directory and an empty service state, the authority founds an authority of one in `founded/` under its service state, and the agent, with no managed file named, reads that founded `managed.json`. To run an operator's configuration instead, create `detent-agent.json` and `detent-authority.json` in the configuration directory before the first start: a present file decides, and founding never writes the configuration directory. `detent-authority.json` holds the authority's process and role settings in one file and names, with `secrets`, the private file that holds its credentials:
 
 ```json
 {"secrets": "/etc/detent/authority-secrets.json", "...": "the role settings"}
 ```
 
-The agent configuration names the private managed configuration; without it the agent exits with `no source configured`:
+The agent configuration names the private managed configuration; with neither it nor a founded `managed.json`, the agent exits with `no source configured`:
 
 ```json
 {"managed_path": "/etc/detent/managed.json"}

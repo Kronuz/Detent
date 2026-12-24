@@ -73,14 +73,14 @@ directory.
 
 The agent verifies the authority's TLS certificate, so the authority needs one.
 Make a throwaway CA, valid for one day, in `build/quickstart`, the directory the
-guide works in:
+guide works in. Its extensions come from `certs/ca.cnf` alone, never from the
+system's OpenSSL configuration:
 
 ```sh
 mkdir -p build/quickstart/certs && cd build/quickstart
-openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 -subj /CN=Detent-Quickstart-CA \
-  -keyout certs/ca.key -out certs/ca.pem \
-  -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign \
-  -addext subjectKeyIdentifier=hash
+printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n' > certs/ca.cnf
+openssl req -x509 -config certs/ca.cnf -extensions ca -newkey rsa:2048 -nodes -sha256 -days 1 \
+  -subj /CN=Detent-Quickstart-CA -keyout certs/ca.key -out certs/ca.pem
 ```
 
 <!-- e2e:begin
@@ -173,13 +173,15 @@ as principal `agent-reader`. The credentials sit in
 ## Publishing
 
 Every request carries the writer's token and the authority identity. Define a
-helper and open a publishing session:
+helper and open a publishing session. The helper prints each reply and fails
+when the authority refuses the request:
 
 ```sh
 api() {
-  curl --fail-with-body -sS -w '\n' --cacert certs/ca.pem \
+  code=$(curl -sS -o reply.json -w '%{http_code}' --cacert certs/ca.pem \
     -H "Authorization: Bearer $WRITER_TOKEN" -H 'Content-Type: application/json' \
-    --data "{$IDENTITY,$2}" "https://localhost:8317/$1"
+    --data "{$IDENTITY,$2}" "https://localhost:8317/$1") || return
+  cat reply.json && echo && test "$code" -lt 400
 }
 api open '"expected_generation":0,"nonce":"00000000000000000000000000000001"'
 ```
