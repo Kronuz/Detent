@@ -17,7 +17,7 @@ StateDirectoryMode=0700
 UMask=0077
 Restart=on-failure
 RestartSec=2
-# A refused founding (EX_CONFIG) repeats until the operator acts.
+# A refused founding (EX_CONFIG) stops the unit until the operator acts.
 RestartPreventExitStatus=78
 NoNewPrivileges=true
 ProtectSystem=strict

@@ -1,9 +1,10 @@
 #!/bin/bash
 # The first run against the installed RPM (design C7, B9) in rpm.yml's rockylinux 8 container: the
-# docs' blocks as a login user (run_e2e.py --installed /usr, user mode), then system mode as the
-# units run it: the authority founds as `detent` with no configuration, /etc/detent stays as the
-# package left it, the agent starts from the founded managed.json, and a login user reads the
-# agent's generation with --system. The units' text is checked too, since a container has no
+# docs' blocks as a login user (run_e2e.py --installed /usr --port 8317, user mode), the first run's
+# three commands as another (packaging/first-run-e2e.sh), then system mode as the units run it: the
+# authority founds as `detent` with no configuration, /etc/detent stays as the package left it, the
+# agent starts from the founded managed.json, the account's `detent set --system` publishes, and a
+# login user reads the agent's generation with --system. The units' text is checked too, since a container has no
 # systemd to sandbox them. Prints one PASS or FAIL line per check and exits 1 on any FAIL; `setup:`
 # lines are the harness's own.
 #   package-e2e.sh REPOSITORY RPM
@@ -26,7 +27,7 @@ dnf module install -y nodejs:20 >/dev/null || setup "node"
 dnf install -y "$rpm" >/dev/null || setup "install $rpm"
 authority=$(command -v detent-authority) agent=$(command -v detent-agent) detent=$(command -v detent) ||
 	setup "the programs are not installed"
-useradd -m alice || setup "a login user"
+useradd -m alice && useradd -m bob || setup "the login users"
 
 as() { # USER CMD...: CMD as USER with a closed environment
 	local user=$1
@@ -54,12 +55,23 @@ done
 
 echo "== User mode: the docs' blocks as a login user"
 work=/srv/work
-mkdir -p "$work" && cp -R "$repository/site" "$repository/tests" "$work/" && chown -R alice "$work" || setup "$work"
-as alice HOME=/home/alice python3.12 -I "$work/tests/docs/run_e2e.py" --installed /usr --root "$work" \
+mkdir -p "$work" && cp -R "$repository/site" "$repository/tests" "$repository/packaging" "$work/" &&
+	chmod -R a+rX "$work" && chown -R alice "$work" || setup "$work"
+as alice HOME=/home/alice python3.12 -I "$work/tests/docs/run_e2e.py" --installed /usr --port 8317 --root "$work" \
 	>/root/e2e.log 2>&1
 rc=$?
-tail -3 /root/e2e.log
-check "run_e2e.py --installed /usr as alice exits 0 (exit $rc)" test "$rc" = 0
+# Each failed block prints its command, exit and output: the whole log then.
+if [ "$rc" = 0 ]; then tail -1 /root/e2e.log; else sed 's/^/    /' /root/e2e.log; fi
+check "run_e2e.py --installed /usr --port 8317 as alice exits 0 (exit $rc)" test "$rc" = 0
+
+echo "== User mode: the first run's three commands as a login user"
+as bob bash "$work/packaging/first-run-e2e.sh" /usr /home/bob 25 <<'EOF'
+  detent-authority --daemonize
+  detent set search:max_results '{"default":25}'
+  detent get search:max_results
+EOF
+rc=$?
+check "first-run-e2e.sh as bob exits 0 (exit $rc)" test "$rc" = 0
 
 echo "== System mode, as the units run it"
 etc_before=$(tree /etc/detent)
@@ -79,14 +91,10 @@ check "no file in /etc/detent is detent's" test -z "$(find /etc/detent -user det
 
 as detent "$agent" --system >/root/agent.log 2>&1 &
 agent_job=$!
-token=$(sed -n 's/.*"token": "\([0-9a-f]*\)".*/\1/p' $founded/producer.json)
-identity=$(sed -n 's/.*"\(cluster\|group\|epoch\)": "\([0-9a-f]*\)".*/"\1":"\2",/p' $founded/producer.json | tr -d '\n')
-api() { as detent curl -fsS --cacert $founded/tls/ca.pem -H "Authorization: Bearer $token" \
-	-H 'Content-Type: application/json' --data "{$identity$2}" "https://localhost:8317/$1"; }
-api open '"expected_generation":0,"nonce":"00000000000000000000000000000001"' >/root/open.json
-api transactions '"generation":1,"sequence":1,"namespace":"search","operations":[{"key":"search:max_results","value":{"default":25}}]' \
-	>/root/publish.json
-check "the founded producer credential publishes" grep -q applied /root/publish.json
+out=$(cd / && as detent "$detent" set search:max_results '{"default":25}' --system 2>&1)
+rc=$?
+check "the account's detent set search:max_results --system publishes with the founded credential (exit $rc: $out)" \
+	test "$rc" = 0
 got=
 for _ in $(seq 60); do
 	got=$(as alice HOME=/home/alice "$detent" get search:max_results --system 2>&1) && break
@@ -99,8 +107,7 @@ check "the agent unit's store /var/lib/detent-agent is the account's, 0755" \
 	test "$(stat -c '%U %a' /var/lib/detent-agent)" = "detent 755"
 check "S is still the account's 0700 and /etc/detent as before" \
 	test "$(stat -c '%U %a' /var/lib/detent)" = "detent 700" -a "$(tree /etc/detent)" = "$etc_before"
+stop "$(cat /run/detent/agent.pid 2>/dev/null)"
 stop "$(cat /run/detent/detent-authority-8317.pid 2>/dev/null)"
-wait "$job"
-kill "$agent_job" 2>/dev/null
-pkill -u detent -x detent-agent
+wait "$job" "$agent_job"
 exit $status

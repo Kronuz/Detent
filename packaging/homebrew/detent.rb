@@ -71,8 +71,8 @@ class Detent < Formula
       The first founds an authority of one on 127.0.0.1 and its files in your state directory; the
       second publishes through it; the third starts the agent and prints 25.
 
-      `brew services start detent` runs detent-agent under launchd, which passes it no XDG_*
-      variable: its state directory is ~/Library/Application Support/Detent/state whatever
+      On macOS, `brew services start detent` runs detent-agent under launchd, which passes it no
+      XDG_* variable: its state directory is ~/Library/Application Support/Detent/state whatever
       XDG_STATE_HOME your shell sets. Run the commands above with XDG_STATE_HOME unset for the
       service and your shell to share one.
 

@@ -78,6 +78,8 @@ class Block:
 class Result:
     block: Block
     failures: list[str] = field(default_factory=list)
+    command: str = ""  # what ran: the block's text as substituted, or the request line
+    exit: str = ""  # the shell's exit status, or the HTTP status
     stdout: str = ""
     stderr: str = ""
 
@@ -375,9 +377,14 @@ def run_rest(b: Block, spec: Spec, sandbox: Path, port: str, result: Result) -> 
     except urllib.error.HTTPError as e:
         status, text = e.code, e.read().decode(errors="replace")
     except OSError as e:
+        result.command, result.exit = f"{method} {url}", "no answer"
         result.failures.append(f"request failed: {e}")
         return
-    result.stdout = text
+    result.command, result.exit, result.stdout = (
+        f"{method} {url}",
+        f"HTTP {status}",
+        text,
+    )
     if status != int(spec.first("status") or 200):
         result.failures.append(f"status {status}, want {spec.first('status') or 200}")
     for want in spec.all("body-contains"):
@@ -573,17 +580,23 @@ def execute(
                     old, _, new = rule.partition(" => ")
                     text = text.replace(substitute(old, port), substitute(new, port))
                 rc, out, err = session.run(text, timeout)
+                result.command, result.exit = (
+                    text,
+                    "timed out" if rc is None else str(rc),
+                )
                 result.stdout, result.stderr = out, err
                 check_shell(b, spec, session, result, rc, out, err, port)
             else:
                 run_rest(b, spec, sandbox, port, result)
             results.append(result)
             if result.failures:
-                print(f"FAIL {b.id}")
+                print(f"FAIL {b.id} ({b.page}.md:{b.line}), exit {result.exit}")
                 for f in result.failures:
                     print(f"    {f}")
                 print(
-                    "    --- stdout ---\n"
+                    "    --- command ---\n"
+                    + indent(result.command)
+                    + "\n    --- stdout ---\n"
                     + indent(result.stdout)
                     + "\n    --- stderr ---\n"
                     + indent(result.stderr)
@@ -599,6 +612,8 @@ def execute(
                 f"--- {log.relative_to(sandbox)} ---\n"
                 + indent(log.read_text(errors="replace")[-2000:])
             )
+    for r in failed:
+        print(f"failed: {r.block.id}, exit {r.exit}: {r.failures[0]}")
     print(
         f"e2e: {len(results)} blocks run, {len(failed)} failed, {len(exceptions)} excepted, "
         f"{len(errors)} page errors"

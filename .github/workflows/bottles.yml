@@ -108,6 +108,14 @@ jobs:
         run: |
           set -eux
           python3 tests/docs/run_e2e.py --installed "$(brew --prefix kronuz/tap/detent)"
+      # The caveats' first run as `brew info` prints it: a fresh HOME, no XDG_*, the bottle's bin first.
+      - name: The caveats' three commands against the installed bottle
+        run: |
+          set -euo pipefail
+          brew info --json=v2 kronuz/tap/detent |
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["formulae"][0]["caveats"])' >"$RUNNER_TEMP/caveats.txt"
+          cat "$RUNNER_TEMP/caveats.txt"
+          bash packaging/first-run-e2e.sh "$(brew --prefix kronuz/tap/detent)" "$RUNNER_TEMP/first-run" 25 <"$RUNNER_TEMP/caveats.txt"
 
   bottle-intel:
     name: Bottle (x86_64 on macos-15-intel)

@@ -4,7 +4,8 @@
 # (a hosted runner or VM). It installs the repository's template unchanged, provisions the account,
 # directories and configuration as docs/SERVICES.md says, and asserts start, ready, --status, the
 # directories, SIGTERM stop and restart; the agent's legs also assert its memory-lock limit and its
-# residency within the default cap (D7).
+# residency within the default cap (D7). The agent's legs end with system founding: no operator file,
+# the authority founds S/founded, the agent starts from it, and the account's `detent set` publishes.
 #   lifecycle.sh MANAGER LEG
 #     MANAGER: systemd | launchd | rcd
 #     LEG:     agent | authority | relay, or prepare-runtime (launchd)
@@ -96,8 +97,8 @@ install_templates() {
 		pass "units installed; systemd-analyze verify passes each"
 		;;
 	launchd)
-		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$STATE" "$RELAY_STATE"
-		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0755 "$AGENT_STATE"
+		# org.detent.prepare-runtime makes RUNTIME, STATE and AGENT_STATE; the operator the rest.
+		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0700 "$RELAY_STATE"
 		install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 0750 "$LOGS"
 		for name in agent authority relay; do
 			install -o root -g wheel -m 0644 "$repository/packaging/launchd/org.detent.detent-$name.plist" /Library/LaunchDaemons/
@@ -349,20 +350,33 @@ shared_runtime() { # DAEMON: running beside the authority
 
 # --- The legs. ---
 
-prepare_runtime_leg() { # launchd: the root job that recreates /var/run/detent
-	install_templates
-	rm -rf "$RUNTIME"
-	start prepare-runtime
-	wait_until 30 "prepare-runtime: creates $RUNTIME" test -d "$RUNTIME"
+prepared() { test -d "$RUNTIME" && test -d "$STATE" && test -d "$AGENT_STATE"; } # prepare-runtime's three
+is_path() { [ "$(mode_owner "$1" 2>/dev/null)" = "$2 $3" ]; } # PATH MODE OWNER
+check_prepared() { # each of prepare-runtime's directories, the account's at its mode
 	check_path "$RUNTIME" 755 "$ACCOUNT"
+	check_path "$STATE" 700 "$ACCOUNT"
+	check_path "$AGENT_STATE" 755 "$ACCOUNT"
+}
+
+prepare_runtime_leg() { # launchd: the root job that makes /var/run/detent, /var/db/detent and /var/db/detent-agent
+	install_templates
+	rm -rf "$RUNTIME" "$STATE" "$AGENT_STATE"
+	start prepare-runtime
+	wait_until 30 "prepare-runtime: creates $RUNTIME, $STATE and $AGENT_STATE" prepared
+	check_prepared
 	wait_until 30 "prepare-runtime: exits 0" sh -c "launchctl print system/$(unit prepare-runtime) | grep -q 'last exit code = 0'"
 	pass "prepare-runtime: ran once and exited 0"
-	rm -rf "$RUNTIME"
+	rm -rf "$RUNTIME" "$STATE" "$AGENT_STATE"
 	launchctl kickstart "system/$(unit prepare-runtime)" || fail "prepare-runtime: kickstart failed"
-	wait_until 30 "prepare-runtime: recreates $RUNTIME after kickstart" test -d "$RUNTIME"
-	check_path "$RUNTIME" 755 "$ACCOUNT"
+	wait_until 30 "prepare-runtime: recreates its directories after kickstart" prepared
+	check_prepared
+	# Over directories root's at 0777, it resets owner and mode.
+	install -d -o root -g wheel -m 0777 "$RUNTIME" "$STATE" "$AGENT_STATE"
+	launchctl kickstart "system/$(unit prepare-runtime)" || fail "prepare-runtime: kickstart failed"
+	wait_until 30 "prepare-runtime: resets $STATE to the account's" is_path "$STATE" 700 "$ACCOUNT"
+	check_prepared
 	stop prepare-runtime
-	pass "prepare-runtime: restarted, recreated $RUNTIME, and unloaded"
+	pass "prepare-runtime: restarted, recreated and reset its directories, and unloaded"
 }
 
 check_agent_limits() { # MARK: the running agent's memory-lock limit and its residency within the cap (D7)
@@ -377,7 +391,7 @@ daemon_leg() { # DAEMON
 	provision
 	if [ "$manager" = launchd ]; then
 		start prepare-runtime
-		wait_until 30 "prepare-runtime: creates $RUNTIME" test -d "$RUNTIME"
+		wait_until 30 "prepare-runtime: creates its directories" prepared
 	fi
 	if [ "$daemon" != authority ]; then
 		start authority
@@ -426,7 +440,75 @@ daemon_leg() { # DAEMON
 	[ "$daemon" = authority ] || stop authority
 	check_version "$BIN/detent-$daemon" "detent-$daemon"
 	[ "$daemon" != agent ] || check_version "$DETENT" detent
+	[ "$daemon" != agent ] || founding_phase
 	pass "$manager $daemon leg"
+}
+
+# --- System founding (docs/design/quickstart-zero-config.md "System founding"). ---
+
+as_account() { (cd / && sudo -u "$ACCOUNT" "$@"); } # CMD...: CMD as the account, from a directory it may read
+config_tree() { # C, entry by entry: path, mode and owner
+	local entry
+	find "$CONFIG" | sort | while IFS= read -r entry; do printf '%s %s\n' "$entry" "$(mode_owner "$entry")"; done
+}
+founded_ready() { as_account "$BIN/detent-authority" --status --system 2>/dev/null | grep -q '"ready":true'; }
+reads_as() { # USER VALUE: USER's `detent get search:max_results --system` prints VALUE
+	[ "$(cd / && sudo -u "$1" "$DETENT" get search:max_results --system 2>/dev/null)" = "$2" ]
+}
+account_sets() { # VALUE: the account's `detent set --system`, with the founded credential
+	local out
+	out=$(as_account "$DETENT" set search:max_results "{\"default\":$1}" --system 2>&1) ||
+		fail "founding: the account's detent set --system exited $?: $out"
+	pass "founding: the account's detent set search:max_results --system publishes $1"
+	wait_until "$READY_SECONDS" "founding: root's detent get --system reads $1" reads_as root "$1"
+	wait_until "$READY_SECONDS" "founding: nobody's detent get --system reads $1" reads_as nobody "$1"
+	pass "founding: root's and nobody's detent get search:max_results --system print $1"
+}
+
+# A first boot: C holds no operator file, both services start at once (the agent first, so it waits
+# out the founding), the authority founds S/founded as the account, and the agent reads its
+# managed.json. A restart runs from what it founded, and C stays as it was.
+founding_phase() {
+	local founded=$STATE/founded before sum out
+	rm -rf "$CONFIG" "$STATE" "$AGENT_STATE"
+	install -d -m 0755 "$CONFIG"
+	before=$(config_tree)
+	if [ "$manager" = launchd ]; then
+		rm -rf "$RUNTIME"
+		launchctl kickstart "system/$(unit prepare-runtime)" || fail "founding: prepare-runtime's kickstart failed"
+		wait_until 30 "founding: prepare-runtime creates its directories" prepared
+		check_prepared
+	fi
+	start agent
+	start authority
+	wait_until "$READY_SECONDS" "founding: the authority founds $founded/managed.json" test -f "$founded/managed.json"
+	wait_until "$READY_SECONDS" "founding: the account's detent-authority --status --system reports ready" founded_ready
+	check_path "$STATE" 700 "$ACCOUNT"
+	check_path "$founded" 700 "$ACCOUNT"
+	check_path "$founded/managed.json" 600 "$ACCOUNT"
+	check_path "$founded/producer.json" 600 "$ACCOUNT"
+	account_sets 25
+	out=$("$BIN/detent-agent" --status --system 2>&1) || fail "founding: the agent's --status: $out"
+	grep -q '^durable revision=[1-9]' <<<"$out" || fail "founding: the agent's --status: $out"
+	check_path "$AGENT_STATE" 755 "$ACCOUNT"
+	pass "founding: the agent runs from $founded/managed.json with no detent-agent.json"
+
+	sum=$(cksum <"$founded/managed.json")
+	stop agent
+	stop authority
+	start authority
+	start agent
+	wait_until "$READY_SECONDS" "founding: the restarted authority reports ready" founded_ready
+	[ "$(cksum <"$founded/managed.json")" = "$sum" ] || fail "founding: the restart founded again"
+	wait_until "$READY_SECONDS" "founding: the restarted agent reads 25" reads_as root 25
+	account_sets 26
+	pass "founding: a restart runs from S/founded as founded"
+
+	[ "$(config_tree)" = "$before" ] || fail "founding: $CONFIG changed: $(config_tree)"
+	[ -z "$(find "$CONFIG" -user "$ACCOUNT")" ] || fail "founding: $CONFIG holds the account's files"
+	pass "founding: $CONFIG entry for entry as before, nothing in it the account's"
+	stop agent
+	stop authority
 }
 
 case $leg in

@@ -19,7 +19,8 @@ UMask=0022
 LimitMEMLOCK=infinity
 Restart=on-failure
 RestartSec=2
-# A refused founding (EX_CONFIG) repeats until the operator acts.
+# EX_CONFIG stops the unit until the operator acts. The agent's refusals exit 1 and restart, which
+# waits out the authority's first founding: the unit has no After= on it.
 RestartPreventExitStatus=78
 NoNewPrivileges=true
 ProtectSystem=strict
