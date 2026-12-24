@@ -5,32 +5,28 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Main's defects that rc5-release-candidate's correctness review found (.campaign/detent/reviews/rc5-release-candidate-correctness.md, Detent:0ccebc87) are fixed before the tag: the FreeBSD suite passes (F5, F6, F7; F8 is rc5's, its file is in that set), a tag push attaches the RPMs without racing the bottles' release creation (F9), and the docs it names state what the code and packages do (F11, F12).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 F5: `detent set --system`'s remedy names the platform's real service account, one rule with config.cc (`_detent` on Apple only), with a test per site that checks the printed account: the suite, `--for A1`, and a `--fails-without` at the old constant.
+- A2 F6 and F7, the tests run on every supported platform: test_agent_default_source.sh picks its stat and find forms by probing the flag, not by `uname`, and its snapshot is checked for a vacuous pass; test_init_fence.cc sets `storage_backend = "fallback"` so the injected EFBIG reaches the append on every backend. Evidence: the FreeBSD suite leg (release-platforms.yml `freebsd-suite`) green at the head, `[ci]` row naming the run, and the suite `--for A2`.
+- A3 F9: on a tag push the RPM upload never runs before the release exists: it creates the release itself when absent, or waits on the job that creates it, idempotently with the bottles' step. Evidence: a dry run of the changed upload logic as a job (`--for A3`) that covers both orders (release absent, release present), and actionlint or the workflow's own syntax check.
+- A4 [artifact] F11 and F12: site/src/content/docs/installation.md names only what the RPM installs (cpack.cmake:25-26,52-55); README.md:326 states that `detent get` starts the detent-agent beside it (D261, no PATH); docs/mechanisms/authority-capacity-raise.md:7 and docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 name DTAIMG04 (D262).
+- A5 [ci] CI is green at the landed commit, release-platforms.yml's FreeBSD suite included.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changed. rc5-release-candidate lands after this quest and reruns D10 at the merged head.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+D267 (the split of rc5's review findings). F8 (tests/release/compat/ctest_mutant_check.sh) and F10 (a voter fixture with an image) are rc5-release-candidate's.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None planned; one contributor.
