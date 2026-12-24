@@ -1,8 +1,8 @@
 #!/bin/bash
 # The first run against the installed RPM (design C7, B9) in rpm.yml's rockylinux 8 container: the
-# docs' blocks as a login user (run_e2e.py --installed /usr --port 8317, user mode), the first run's
-# three commands as another (packaging/first-run-e2e.sh), then system mode as the units run it: the
-# authority founds as `detent` with no configuration, /etc/detent stays as the package left it, the
+# docs' blocks as a login user (run_e2e.py --installed /usr --port 8317, user mode), the first
+# run's three commands as another (tests/release/services/first-run-e2e.sh), then system mode as
+# the units run it: the authority founds as `detent` with no configuration, /etc/detent stays as the package left it, the
 # agent starts from the founded managed.json, the account's `detent set --system` publishes, and a
 # login user reads the agent's generation with --system. The units' text is checked too, since a container has no
 # systemd to sandbox them. Prints one PASS or FAIL line per check and exits 1 on any FAIL; `setup:`
@@ -65,7 +65,7 @@ if [ "$rc" = 0 ]; then tail -1 /root/e2e.log; else sed 's/^/    /' /root/e2e.log
 check "run_e2e.py --installed /usr --port 8317 as alice exits 0 (exit $rc)" test "$rc" = 0
 
 echo "== User mode: the first run's three commands as a login user"
-as bob bash "$work/packaging/first-run-e2e.sh" /usr /home/bob 25 <<'EOF'
+as bob bash "$work/tests/release/services/first-run-e2e.sh" /usr /home/bob 25 <<'EOF'
   detent-authority --daemonize
   detent set search:max_results '{"default":25}'
   detent get search:max_results

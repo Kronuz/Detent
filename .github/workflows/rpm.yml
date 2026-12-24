@@ -26,7 +26,7 @@ on:
     paths:
       - packaging/rpm/**
       - packaging/systemd/**
-      - packaging/first-run-e2e.sh
+      - tests/release/services/first-run-e2e.sh
       - tests/docs/**
       - site/src/content/docs/**
       - .github/workflows/rpm.yml

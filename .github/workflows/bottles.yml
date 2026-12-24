@@ -42,7 +42,7 @@ on:
     branches: [main, 'quest/**']
     paths:
       - packaging/homebrew/**
-      - packaging/first-run-e2e.sh
+      - tests/release/services/first-run-e2e.sh
       - tests/docs/**
       - site/src/content/docs/**
       - .github/actions/build-bottle/**
@@ -116,7 +116,7 @@ jobs:
           brew info --json=v2 kronuz/tap/detent |
             python3 -c 'import json, sys; print(json.load(sys.stdin)["formulae"][0]["caveats"])' >"$RUNNER_TEMP/caveats.txt"
           cat "$RUNNER_TEMP/caveats.txt"
-          bash packaging/first-run-e2e.sh "$(brew --prefix kronuz/tap/detent)" "$RUNNER_TEMP/first-run" 25 <"$RUNNER_TEMP/caveats.txt"
+          bash tests/release/services/first-run-e2e.sh "$(brew --prefix kronuz/tap/detent)" "$RUNNER_TEMP/first-run" 25 <"$RUNNER_TEMP/caveats.txt"
 
   bottle-intel:
     name: Bottle (x86_64 on macos-15-intel)
