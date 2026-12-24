@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: ready for review at 2f6142b0
+State: waiting on jobs 261223-223204-ca1170 261223-223209-4a04e1
 
 Round 3 (msg-1, D264): the Quick-start page on Rocky 8's tools and F6, Detent:2f6142b0.
 
