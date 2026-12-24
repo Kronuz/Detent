@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review (round 4 fixes at Detent:273403af; D10 restarts after release-blockers-main lands)
+State: ready for review (main merged at Detent:4cd68c07, the D10 candidate; attempt 3 submitted there)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,20 +37,17 @@ docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 (DTAIMG03), site guides/managed-delivery
 
 ## Next
 
-1. Probes at Detent:782ff85d passed: 261224-075827-6a8fa2 (image_roundtrip.sh HEAD/HEAD: PREV's image
-   `artifact-f1b0…:68:DTAIMG04`, HEAD's `artifact-464a…:68:DTAIMG04`, both recovered, 18 s;
-   ctest_mutant_check.sh 6 PASS on macOS) and 261224-075856-128e66 (docs check, 5 PASS; the example
-   ran 15 s unrefused, exit 142).
-2. State "ready for review", then submit at the head: comparators self-test (`--for A4`), D9
-   (`--for A4`, `--ref PREV=` head, `--inputs cmake/dependencies.json`), the image fails-without
-   (D9 at `image_magic_refused.patch`), and the docs check.
-3. Read release-platforms 51599817870's freebsd-suite (`gh run watch -i 120`): test_ctest_mutant
-   passes (F8). test_set, test_agent_default_source and test_authority_init_fence are F5-F7
-   (release-blockers-main) and stay red here.
-4. When release-blockers-main lands: merge main, restart D10 at the merged head (verify, the six
-   dispatches with publish=false, D9 with `--ref PREV=` the candidate, A2's install jobs and mutant,
-   A3's `ci:` row; cite N3's unmanaged.sh 261224-072701-f6e0a7 or rerun it).
-5. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
+1. D10 attempt 3 at the candidate Detent:4cd68c07 (main merged at Detent:63800ebd, release-blockers-main
+   landed; clean merge): submit A1 suite, A2 install and pins, A4 D9 and comparators, F10's
+   fails-without, the docs check (F2-F4) and its fails-without at d232bf65; push; dispatch the six
+   workflows with publish=false; cancel the push duplicates of release-platforms and release-install.
+2. Read each run to its end (`gh run watch -i 120`); fill the Evidence and the confirmations table.
+3. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
+
+F8 confirmed on FreeBSD before the merge: release-platforms 51599817870 at Detent:782ff85d,
+freebsd-suite job 159485564861: `test_ctest_mutant ... Passed 2.87 sec`; failing 3 of 269 were
+test_agent_default_source, test_authority_init_fence and test_set (F5-F7, fixed on main). Without the
+fix: run 51599457017, job 159484336602 (release-blockers-main) failed test_ctest_mutant.
 
 ## Blocked on
 
