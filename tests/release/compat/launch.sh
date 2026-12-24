@@ -10,7 +10,7 @@
 # of names. Each case runs from the cwd R with umask 0027 and only descriptors 0-2 open.
 # Starts no daemon. Run from PREV's checkout against HEAD's detent (operator.sh, which
 # cross_version.sh runs), PREV's golden must hold whole.
-#   launch.sh BINDIR GOLDEN [--record]                       the thirteen cases with no store
+#   launch.sh BINDIR GOLDEN [--record]                       the fourteen cases with no store
 #   launch.sh BINDIR GOLDEN [--record] --store CONFIG KNOB   three beside CONFIG's published store:
 #                                                            KNOB, a missing knob, another namespace
 # --record writes GOLDEN instead. Bash 3.2 compatible.
@@ -34,7 +34,7 @@ trap 'rm -rf "$R"' EXIT
 ${CC:-cc} -std=c11 -Wall -Werror -o "$R/recorder" "$here/launch_recorder.c" || fail "setup: launch_recorder.c does not compile"
 uid=$(id -u)
 case $(uname -s) in Darwin) user_config="Library/Application Support/Detent" ;; *) user_config=.config/detent ;; esac
-mkdir -m 0700 "$R/bin" "$R/pathbin" "$R/real" "$R/linked" "$R/nopath" "$R/home" "$R/home-file" "$R/xdg" \
+mkdir -m 0700 "$R/bin" "$R/pathbin" "$R/alone" "$R/real" "$R/linked" "$R/nopath" "$R/home" "$R/home-file" "$R/xdg" \
 	"$R/xdg/detent" "$R/run" "$R/state" "$R/gen" "$R/tmp"
 mkdir -p "$R/home-file/$user_config" && chmod 0700 "$R/home-file/$user_config"
 mkdir -m 0777 "$R/open" && chmod 0777 "$R/open"
@@ -46,6 +46,8 @@ for dir in bin pathbin real linked; do
 	[ "$dir" = linked ] || chmod 0755 "$R/$dir/detent"
 done
 ln -s ../real/detent "$R/linked/detent"
+# alone/detent has no agent beside it; the only detent-agent its PATH reaches is pathbin's.
+cp "$bin/detent" "$R/alone/detent" && chmod 0755 "$R/alone/detent"
 private() { printf '%s\n' "$2" >"$1" && chmod 0600 "$1"; }
 private "$R/get.json" "{\"managed_path\": \"$R/m.json\", \"generation_dir\": \"$R/gen\", \"runtime_dir\": \"$R/rd\"}"
 private "$R/gen-only.json" "{\"generation_dir\": \"$R/gen\"}"
@@ -106,6 +108,8 @@ if [ -z "$store" ]; then
 	launch_case sibling-relative-default "" bin/detent get svc:knob --default 5 --config "$R/get.json"
 	# A bare argv[0] starts the sibling of the resolved executable (D261), not a lookup of PATH.
 	launch_case path-bare "PATH=$R/pathbin" detent get svc:knob --config "$R/get.json"
+	# With no agent beside the executable, get fails to start it; a detent-agent on PATH is not used.
+	launch_case path-no-sibling "PATH=$R/pathbin" "$R/alone/detent" get svc:knob --config "$R/get.json"
 	# The managed source and directories from DETENT_*, the file from XDG_CONFIG_HOME, and CANARY: the
 	# environment reaches the agent whole.
 	launch_case environment "XDG_CONFIG_HOME=$R/xdg DETENT_MANAGED_CONFIG=$R/m.json DETENT_GENERATION_DIR=$R/gen DETENT_RUNTIME_DIR=$R/rt DETENT_READER_MAPPING_BYTES=268435456 TMPDIR=$R/tmp" \

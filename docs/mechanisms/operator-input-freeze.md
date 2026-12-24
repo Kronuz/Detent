@@ -104,6 +104,7 @@ N1: the owner's call).
 | sibling-every-flag | get starts the sibling of its resolved executable by absolute path; every flag get takes but `--hash`, `--switch`, `--default` reaches the agent, in order |
 | sibling-relative-default | a relative argv[0] starts the same sibling; `--default` is not forwarded and answers the failed start |
 | path-bare | a bare argv[0] starts the sibling of the resolved executable, not a `detent-agent` found through PATH |
+| path-no-sibling | a detent with no agent beside it starts nothing, though a `detent-agent` is on `PATH`: get's failure names the missing sibling |
 | environment | the managed source and directories from `DETENT_*`, the file from `XDG_CONFIG_HOME`, and `CANARY`, a variable no list names, reach the agent |
 | file-under-home | `managed_path` in the user file `HOME` locates starts the agent |
 | no-start-system, no-start-no-managed | a system read, and a read with no managed source, start nothing |
@@ -131,7 +132,7 @@ N1: the owner's call).
 | `--system` | set, unset | no-start-system; every other case |
 | the managed source | `--managed`, `managed_path` in `--config`, in the user file under `XDG_CONFIG_HOME` or `HOME`, `DETENT_MANAGED_CONFIG`; none | sibling-every-flag, environment, file-under-home, no-start-no-managed |
 | argv[0] | bare, relative, absolute, symlinked, dotted | path-bare, sibling-relative-default, sibling-every-flag, sibling-symlinked, sibling-dotted |
-| `PATH` | never searched for the agent | path-bare (a PATH of the root's directories only) |
+| `PATH` | never searched for the agent | path-bare, path-no-sibling (a `detent-agent` on PATH, none beside the executable) |
 | get's flags | each one get takes; `--hash`, `--switch`, `--default` not forwarded | sibling-every-flag, sibling-relative-default |
 | the environment | `DETENT_*`, `XDG_*`, `HOME`, `TMPDIR`, a variable no list names | environment (whole, by `CANARY`) |
 | the working directory | the root; a relative path forwarded | every case's `cwd` line; forwarded-relative-config |
@@ -259,7 +260,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
 | `temp_directory_path` | detent_cli config.cc | TMPDIR, TMP, TEMP, TEMPDIR | */env:TMPDIR... |
 | `execv`, `canonical` of `_NSGetExecutablePath`, `/proc/self/exe` or `KERN_PROC_PATHNAME` | agent main.cc (detent) `start` (get, D261) and `exec_set` (D252) | detent's own executable, links resolved, never PATH or argv[0]; forwarded flags (get) or set's arguments, the environment, the cwd, the umask, the descriptors, forwarded to the `detent-agent` beside it | launch.sh's record (D5) for get; test_agent_lookup's PATH decoy for both; test_set's sibling cases |
-| `absolute` (cwd) | agent main.cc, config.cc | the cwd under a relative argv[0] or path | launch.sh's sibling-relative-default, forwarded-relative-config |
+| `absolute` (cwd) | agent config.cc | the cwd under a relative path or `--config` | launch.sh's forwarded-relative-config |
 | `getpwnam_r` | `Host::live` (host.cc, detent_cli_host: the programs only) | `--publisher-user`, `publisher_user`, the system account | agent/--publisher-user, agent/--system-config |
 | `geteuid` | `Host::live` (host.cc) | the runtime leaf, the publisher default | every runtime_dir line (`detent-60123`) |
 | `geteuid` | ownership refusals: config_trust_internal.hh (config files), agent_store.cc (generation files, the store directory), relay host.cc (runtime directory), mirror.cc (mirror directory) | none: compared with a file's owner, never a value | no row: a refusal, not a dumped value |

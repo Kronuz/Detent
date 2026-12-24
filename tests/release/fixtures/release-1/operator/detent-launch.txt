@@ -81,6 +81,12 @@ env PATH=<root>/pathbin
 env TZ=UTC0
 env XDG_RUNTIME_DIR=<root>/run
 env XDG_STATE_HOME=<root>/state
+## path-no-sibling
+exit 1
+stderr detent: cannot execute <root>/alone/detent-agent: No such file or directory
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started no
 ## environment
 exit 1
 stderr detent-agent: launch_recorder: startup failed (exit 3)
