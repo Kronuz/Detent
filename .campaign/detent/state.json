@@ -57071,8 +57071,37 @@
         "docs/PRODUCTION_CONTRACT.md",
         "tests/docs/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-24T06:21:29",
+          "ci_skipped": "Bottle (macos-26) cancelled with 0 steps on both attempts of Bottles 51567999425 (no runner); Bottle (macos-15) passed the same build and first-run steps on attempt 2; Docs, RPM package-e2e on Rocky 8, the docs e2e (261224-054801-2daf20: 23 blocks, 0 failed) and the suite passed",
+          "commit": "d5918e28319c9d3098dc43cb2135a4298ec4b8e4",
+          "criteria": {
+            "A1": "261224-023422-78ffbb (passed at 2e21310dd424; 1 merge from main since, none touching its files; ignores docs-only site/src/content/docs/quickstart.md), 261224-054801-2daf20 (passed at 14e4bffb0931; only 1 merge from main since, none touching its files)",
+            "A2": "261224-044300-bdaa1b (passed at 14e4bffb0931; only 1 merge from main since, none touching its files)",
+            "A3": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "7af2d3dce32c806b1969e1bb602c64b06f321ddd",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261224-044300-bdaa1b",
+              "level": "light",
+              "seconds": 1298.1,
+              "state": "done",
+              "what": "quickstart-page check suite at 7af2d3dce32c"
+            }
+          ],
+          "final": true,
+          "from": "c9539574290ef011afe4b10098359f8bdb7a36e5",
+          "reason": "",
+          "tested": "d5918e28319c9d3098dc43cb2135a4298ec4b8e4"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "packaging-first-run",
@@ -57081,10 +57110,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The hands-free Quick-start page and its references",
-      "updated": "2026-12-24T02:07:08",
-      "worktree": "../Detent-wt/detent/quickstart-page"
+      "updated": "2026-12-24T06:21:39",
+      "worktree": ""
     },
     "quickstart-zero-config": {
       "accepted": {
