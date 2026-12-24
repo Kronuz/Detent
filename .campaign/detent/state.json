@@ -17885,6 +17885,18 @@
       "by": "campaign",
       "closed": "its to-do is done",
       "id": "msg-1509"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:22:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:22:13",
+      "by": "producer-sources",
+      "closed": "The 19 patches producer-sources breaks go back to it (tests/release/compat/** added to its set); the 7 already broken at main are a hunt row",
+      "id": "msg-1510",
+      "text": "producer-sources: tests/release/compat/mutants/get_launch_no_path.patch no longer applies. launch_plan now takes the agent path (signature launch_plan(const std::string& agent, args)) and start() uses ::execv instead of ::execvp (src/detent_agent/main.cc); the old mutant's context line '::execvp(plan.program.c_str(), argv.data());' is gone. Other release mutants (dumper_starts, get_never_starts, launch_*, start_drops_generation_dir, get_starts_*) also touch launch_plan/start: re-check each applies at quest/detent/producer-sources. My replacement for the PATH mutant is tests/detent_agent/test_set_sources_mutant_path_search.patch. No golden or rule_exceptions change needed that I know of."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
