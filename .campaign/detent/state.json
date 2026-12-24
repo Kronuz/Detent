@@ -63,6 +63,19 @@
       "evidence": 6,
       "extend": 2
     },
+    "producer-sources": {
+      "at": 1798090324.344983,
+      "base": {},
+      "decisions": [
+        {
+          "at": "2026-12-23T23:32:04",
+          "was": "converge producer-sources: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge producer-sources --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D265"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "quickstart-zero-config": {
       "at": 1797916092.169676,
       "base": {
@@ -56617,7 +56630,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T23:09:17",
+      "updated": "2026-12-23T23:32:04",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
