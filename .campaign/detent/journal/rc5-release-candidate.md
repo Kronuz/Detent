@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: working (round 4: D267's F2-F4, F8, F10 at Detent:782ff85d; probes 261224-075827-6a8fa2, 261224-075856-128e66)
+State: ready for review (round 4 fixes at Detent:273403af; D10 restarts after release-blockers-main lands)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -11,7 +11,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 Round 4 (D267): the correctness review (CHANGES at d232bf65, Detent:0ccebc87) split; this quest keeps
 F1 (A1 reruns once the FreeBSD suite is green), F2, F3, F4, F8, F10 and lands after
-release-blockers-main (F5-F7, F9, F11, F12). Fixes at Detent:782ff85d:
+release-blockers-main (F5-F7, F9, F11, F12). Fixes at Detent:782ff85d and Detent:273403af (an image named by all its bytes, not its 64-byte header):
 
 | Finding | Fix | Test |
 |---|---|---|
@@ -37,8 +37,10 @@ docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 (DTAIMG03), site guides/managed-delivery
 
 ## Next
 
-1. Read probes 261224-075827-6a8fa2 (image_roundtrip.sh HEAD/HEAD, ctest_mutant_check.sh) and
-   261224-075856-128e66 (docs check) whole. Fix and recommit if either fails.
+1. Probes at Detent:782ff85d passed: 261224-075827-6a8fa2 (image_roundtrip.sh HEAD/HEAD: PREV's image
+   `artifact-f1b0…:68:DTAIMG04`, HEAD's `artifact-464a…:68:DTAIMG04`, both recovered, 18 s;
+   ctest_mutant_check.sh 6 PASS on macOS) and 261224-075856-128e66 (docs check, 5 PASS; the example
+   ran 15 s unrefused, exit 142).
 2. State "ready for review", then submit at the head: comparators self-test (`--for A4`), D9
    (`--for A4`, `--ref PREV=` head, `--inputs cmake/dependencies.json`), the image fails-without
    (D9 at `image_magic_refused.patch`), and the docs check.
