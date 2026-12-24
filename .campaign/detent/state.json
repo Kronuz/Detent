@@ -56336,9 +56336,7 @@
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
         "tests/detent_agent/CMakeLists.txt",
-        "tests/detent_cli/**",
-        "tests/release/**",
-        "tests/docs/rule_exceptions.txt"
+        "tests/detent_cli/**"
       ],
       "landed": [],
       "lenses": [],
@@ -56351,7 +56349,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T14:13:17"
+      "updated": "2026-12-23T20:02:57"
     },
     "quickstart-managed": {
       "accepted": {},
