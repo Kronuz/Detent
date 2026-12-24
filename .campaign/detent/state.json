@@ -56916,10 +56916,41 @@
         "tests/release/fixtures/config/inputs.txt",
         "docs/mechanisms/operator-input-freeze.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-24T04:09:19",
+          "ci_skipped": "macOS runners starved: ci/macos-arm64 cancelled with 0 steps on all 3 attempts of CI 51539583699; every Linux leg (gcc, clang, arm64, asan-ubsan, tsan), macos-x86_64 (270/270), RPM 51539602487 and Docs green at 633067b4; the suite passed 269/269 on this macOS arm64 host (261224-015002-aa566a)",
+          "commit": "209b1a6d7f8558a16167b9720a528a8233ecb5ce",
+          "criteria": {
+            "A1": "261224-015010-9cfc6d (passed at 3cafe6f7d22b; only 1 merge from main since, none touching its files); fails without: 261223-202200-e8e5de",
+            "A2": "261224-040410-d16e05 (passed at 3cafe6f7d22b; only 1 merge from main since, none touching its files); fails without: 261223-202202-d8d189, 261223-203748-abafac, 261223-211055-0a3333, 261223-233114-a79cda",
+            "A3": "docs/mechanisms/producer-state.md (credential table, process section); site/src/content/docs/reference/configuration.md (producer_path row)",
+            "A4": "261224-015002-aa566a (passed at 3cafe6f7d22b; only 1 merge from main since, none touching its files)",
+            "A5": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "993c3e78e7533ee655b582db100f5bdcb7c0e695",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261224-015002-aa566a",
+              "level": "light",
+              "seconds": 878.0,
+              "state": "done",
+              "what": "producer-sources check suite at 993c3e78e753"
+            }
+          ],
+          "final": true,
+          "from": "65da95cb89c195c6055843288bea4453d1ab2269",
+          "reason": "",
+          "tested": "209b1a6d7f8558a16167b9720a528a8233ecb5ce"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "cli-set"
@@ -56927,10 +56958,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-24T04:03:42",
-      "worktree": "../Detent-wt/detent/producer-sources"
+      "updated": "2026-12-24T04:09:47",
+      "worktree": ""
     },
     "quickstart-managed": {
       "accepted": {},
