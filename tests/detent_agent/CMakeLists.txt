@@ -81,6 +81,8 @@ add_test(NAME test_reader_capacity COMMAND test_reader_capacity ${CMAKE_CURRENT_
 set_tests_properties(test_reader_capacity PROPERTIES TIMEOUT 30)
 
 # D261: detent get and detent set start the agent beside detent, never one on PATH.
+add_custom_target(test_agent_lookup)
+add_dependencies(test_agent_lookup detent-reader)
 add_test(NAME test_agent_lookup COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_agent_lookup.sh $<TARGET_FILE:detent-reader>)
 set_tests_properties(test_agent_lookup PROPERTIES TIMEOUT 60)
 
