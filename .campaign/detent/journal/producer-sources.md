@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: ready for review at HEAD; superseded jobs below were at e7bd8772; waiting on jobs 261223-202200-e8e5de 261223-202202-d8d189 261223-202204-effc45 261223-202212-ee8b3f
+State: waiting on jobs 261223-203746-76c1f1 261223-203748-abafac 261223-203750-eb10d9 261223-203753-2e9f24 (round 2 at 86edbf98; round 1: 261223-202200-e8e5de 202202-d8d189 202204-effc45 202212-ee8b3f)
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,6 +40,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | fails-without 261223-202202-d8d189 (mutant_path_search); same test (launch_plan path, start() refuses PATH-only agent) |
 | A3 | docs/mechanisms/producer-state.md (credential table, process section); site/src/content/docs/reference/configuration.md (producer_path row) |
 | A4 | suite 261223-202204-effc45 |
+
+Lead's msg on the 19 mutants: all regenerated against sibling_agent()/launch_plan/start (tests/release/compat/mutants/*.patch, listed in tests/release/compat/mutants_killed.list); get_launch_no_path is now "PATH fallback when no sibling exists" and launch_sibling_canonical drops own_executable's canonical. One-line proof: job 261223-203746-76c1f1 (tests/release/compat/mutants_killed.sh LIST) runs mutant.sh on each and passes only when every one applies and test_release_operator kills it (exit 1). The 7 broken at main untouched.
+A2 end to end: tests/detent_agent/test_agent_lookup.sh (ctest test_agent_lookup) runs get and set against one PATH decoy, with no sibling (both refuse naming the sibling, decoy never runs) and with a stand-in beside detent (both run it); fails-without get_launch_no_path.patch 261223-203748-abafac; plain 261223-203750-eb10d9.
+Golden: D261 changes three recorded launch cases (path-bare argv[0], sibling-symlinked, sibling-dotted); I edited tests/release/fixtures/release-1/operator/detent-launch.txt lines 67, 148, 149, 173 (outside my set; lead informed) and launch.sh comments; test_release_operator plain job 261223-203753-2e9f24.
 
 msg-1510 sent to lead: release compat mutants touching launch_plan/start. Most of tests/release/compat/mutants/*.patch already fail `git apply --check` at this branch (stale before my change, e.g. state_codec.cc).
 
