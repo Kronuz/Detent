@@ -24,6 +24,7 @@ CONTEXT = {
     "epoch": "65" + "00" * 15,
 }
 WRITER = "a1" * 16
+FIRST = "d4" * 16  # a second producer, which opens first
 MIRROR = "b2" * 16
 READER = "c3" * 16
 NAMES = ["a", "b"]
@@ -90,6 +91,7 @@ class Pair:
         self.certificates = self.root / "certificates"
         self.ca = str(self.certificates / "ca.pem")
         self.sequence = 0
+        self.generation = 0  # the writer's, which its open answers
 
     def __enter__(self) -> Self:
         try:
@@ -167,10 +169,14 @@ class Pair:
             time.sleep(0.05)
         raise RuntimeError(f"{name} never became ready")
 
-    def write(self, path: str, fields: dict[str, Any]) -> dict[str, Any]:
+    def write(
+        self, path: str, fields: dict[str, Any], token: str = WRITER
+    ) -> dict[str, Any]:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
-            status, body = self.call(self.authority_port, path, CONTEXT | fields)
+            status, body = self.call(
+                self.authority_port, path, CONTEXT | fields, token
+            )
             if status == 200:
                 result: dict[str, Any] = json.loads(body)
                 return result
@@ -265,6 +271,7 @@ class Pair:
                 "application_limits": {"state_bytes": 8 << 20, "layout": LAYOUT},
                 "credentials": [
                     {"token": WRITER, "producer": "writer", "namespaces": NAMES},
+                    {"token": FIRST, "producer": "first", "namespaces": NAMES},
                     {
                         "token": MIRROR,
                         "producer": "relay",
@@ -288,14 +295,21 @@ class Pair:
             ],
         )
         self.wait("authority", lambda health: health.get("ready"))
-        self.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        # The first producer's open takes generation 1; the writer sends the one its own open answers (D262).
+        self.write(
+            "/open", {"expected_generation": 0, "nonce": "6f" + "00" * 15}, FIRST
+        )
+        opened = self.write(
+            "/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15}
+        )
+        self.generation = opened["generation"]
         for step in range(self.transactions):
             self.sequence += 1
             name = NAMES[step % len(NAMES)]
             receipt = self.write(
                 "/transactions",
                 {
-                    "generation": 1,
+                    "generation": self.generation,
                     "sequence": self.sequence,
                     "namespace": name,
                     "operations": [

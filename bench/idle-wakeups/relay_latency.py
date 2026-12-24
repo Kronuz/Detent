@@ -89,7 +89,7 @@ def sample(pair: Pair, probe: Path, spread_ms: int, agent_seal: bool) -> float:
     receipt = pair.write(
         "/transactions",
         {
-            "generation": 1,
+            "generation": pair.generation,
             "sequence": pair.sequence,
             "namespace": "a",
             "operations": [{"key": "a:k0", "value": {"default": pair.sequence}}],

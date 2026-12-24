@@ -136,7 +136,7 @@ def write(pair: Pair, name: str) -> None:
     receipt = pair.write(
         "/transactions",
         {
-            "generation": 1,
+            "generation": pair.generation,
             "sequence": pair.sequence,
             "namespace": name,
             "operations": [{"key": f"{name}:k0", "value": {"default": pair.sequence}}],
