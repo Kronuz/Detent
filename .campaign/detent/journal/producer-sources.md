@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: ready for review at 94e35e35
+State: waiting on jobs 261223-202200-e8e5de 261223-202202-d8d189 261223-202204-effc45 261223-202212-ee8b3f
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,7 +36,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | fails-without 261223-202200-e8e5de (mutant_system_fallback), plain 261223-202212-ee8b3f; test tests/detent_agent/test_set_sources.cc |
+| A2 | fails-without 261223-202202-d8d189 (mutant_path_search); same test (launch_plan path, start() refuses PATH-only agent) |
+| A3 | docs/mechanisms/producer-state.md (credential table, process section); site/src/content/docs/reference/configuration.md (producer_path row) |
+| A4 | suite 261223-202204-effc45 |
+
+msg-1510 sent to lead: release compat mutants touching launch_plan/start. Most of tests/release/compat/mutants/*.patch already fail `git apply --check` at this branch (stale before my change, e.g. state_codec.cc).
 
 ## Result
 
