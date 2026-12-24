@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_image.cc b/src/detent_authority/state_image.cc
+index 27311ffc..5246cc5f 100644
+--- a/src/detent_authority/state_image.cc
++++ b/src/detent_authority/state_image.cc
+@@ -173,7 +173,7 @@ struct ImageDecoder::Impl {
+ 		auto &s = state;
+ 		auto &l = s.limits_;
+ 		if (stage == 0) {
+-			require(r.raw(8) == "DTAIMG04" && decode_context(r) == s.context_, "foreign application image");
++			require(r.raw(8) == "DTAIMG05" && decode_context(r) == s.context_, "foreign application image");
+ 			(void)read_limits(r, l); // The state runs under the configured limits.
+ 			auto applied = r.number(), term = r.number(), revision = r.number(), keys = r.number();
+ 			require(applied < maximum && bool(applied) == bool(term), "invalid image boundary");

@@ -49,9 +49,13 @@ git -C "$project" init -q
 git -C "$project" add -A
 git -C "$project" -c user.name=check -c user.email=check@localhost commit -q -m project
 failures=0
+cases=0
+# Each case builds in its own directory: in a shared one, a make that compares whole-second mtimes
+# can keep the previous case's objects, and a harmless patch then reads as killed.
 expect() { # CASE PATCH TARGET STATUS WORDS: the runner's exit status and its verdict line
 	local case=$1 patch=$2 target=$3 want=$4 words=$5 out status
-	out=$(cd "$project" && CTEST_MUTANT_BUILD="$root/build" bash "$runner" "$root/$patch" "$target" 2>&1)
+	cases=$((cases + 1))
+	out=$(cd "$project" && CTEST_MUTANT_BUILD="$root/build-$cases" bash "$runner" "$root/$patch" "$target" 2>&1)
 	status=$?
 	if [ "$status" -ne "$want" ] || ! grep -q -F "$words" <<<"$out"; then
 		echo "FAIL ctest-mutant: $case: exit $status, wanted $want and \"$words\""
