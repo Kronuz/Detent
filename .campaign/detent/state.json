@@ -62780,6 +62780,8 @@
     "release-blockers-main": {
       "accepted": {},
       "after": [],
+      "base": "bfd0e01a96b246b5d6b2957ea7aa34d8b09f0259",
+      "branch": "quest/detent/release-blockers-main",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -62808,9 +62810,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
-      "updated": "2026-12-24T07:46:02"
+      "updated": "2026-12-24T07:46:34",
+      "worktree": "../Detent-wt/detent/release-blockers-main"
     },
     "release-compat-sketch": {
       "accepted": {},
