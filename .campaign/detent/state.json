@@ -21250,11 +21250,42 @@
         "docs/mechanisms/authority-capacity-raise.md",
         "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-23T19:52:36",
+          "ci_skipped": "macos-arm64 (CI) and macos-15 launchd (Release services) never got a runner: 0 steps, cancelled on two attempts each in runs 51459150366 and 51459149489, as at main all day. Every other job is green at 67952527 (code-identical to a97284ba): Linux x4, TSan, ASan, macos-x86_64, macos-26 launchd, FreeBSD rc.d, systemd. The macOS arm64 suite passed locally, 261223-170116-bb6cda",
+          "commit": "f752f0a608110e9b9cafd900485d9cd3806251de",
+          "criteria": {
+            "A1": "261223-165854-3736e3, 261223-165858-bd3152, 261223-165902-a72da9; fails without: 261223-045847-882e3e, 261223-082647-73e9c2, 261223-082650-eeaa7e, 261223-082656-c23cf6, 261223-082721-cf8bba, 261223-092119-5f4ca0, 261223-092122-972859, 261223-092124-40c03c, 261223-092127-ef350c, 261223-092213-bb5921, 261223-102656-aa28bd, 261223-102700-98e71f, 261223-102703-4311f1, 261223-102706-7e6cf8, 261223-102708-053558, 261223-102711-c3adcc, 261223-102714-1c5dba, 261223-102717-9f6d6a, 261223-102719-fbf604, 261223-102723-3d82cf, 261223-102728-ca06ed, 261223-133725-bd97a7, 261223-133727-45c98f, 261223-133729-4c38a7, 261223-133731-886e26, 261223-133733-61fe0c, 261223-133735-140093, 261223-133737-88976c, 261223-133739-7ee31c, 261223-133741-8e6ef9, 261223-133743-45e47f, 261223-133745-12a5c9, 261223-133748-a6177c, 261223-165906-a26a9a, 261223-165909-d7ef14, 261223-165913-c3b469, 261223-165917-a99ac6, 261223-165920-a3a317, 261223-165924-49606e, 261223-165927-f0bcae, 261223-165932-d2b1bd, 261223-165936-073179, 261223-165940-31cac9, 261223-165944-b5a323, 261223-165948-2c6065, 261223-165952-50843d, 261223-165956-0d8349, 261223-170001-cc0fcd, 261223-170004-3454e5, 261223-170008-df217c, 261223-170015-f89218, 261223-170019-502aee, 261223-170023-619709, 261223-170046-f4db72, 261223-170050-97426b, 261223-170054-865b6d",
+            "A2": "261223-170101-cf74b2, 261223-170057-b9fa38; fails without: 261223-045902-a52a1a, 261223-082727-2f3edc, 261223-092221-597ef8",
+            "A3": "261223-170116-bb6cda",
+            "A4": "261223-170106-b36a12, 261223-170111-c0a376",
+            "A5": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "6101719c8ecc76f83968f066153dc449a2e85b05",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-170116-bb6cda",
+              "level": "light",
+              "seconds": 1573.1,
+              "state": "done",
+              "what": "cli-set check suite at 6101719c8ecc"
+            }
+          ],
+          "final": true,
+          "from": "dfd4eeaa2b87c0fe920597f1a772f510bc4642fa",
+          "reason": "",
+          "tested": "a97284ba89b2d447a0fbc453f9a1af56be718a97"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "agent-default-source"
@@ -21262,9 +21293,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T19:47:19",
+      "updated": "2026-12-23T20:02:08",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
