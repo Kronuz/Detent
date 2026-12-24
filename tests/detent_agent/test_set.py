@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -38,6 +39,24 @@ authority = Path()
 twin = Path()
 scratch = Path()
 failures: list[str] = []
+
+
+def service_account() -> str:
+    """The account this platform's packaged detent-agent service runs as: its launchd plist's UserName,
+    its rc.d script's detent_agent_user or its systemd unit's User=."""
+    packaging = Path(__file__).resolve().parents[2] / "packaging"
+    if APPLE:
+        found = re.search(
+            r"<key>UserName</key>\s*<string>([^<]+)</string>",
+            (packaging / "launchd" / "org.detent.detent-agent.plist").read_text(),
+        )
+    elif sys.platform.startswith("freebsd"):
+        found = re.search(r'detent_agent_user:="([^"]+)"', (packaging / "rc.d" / "detent_agent").read_text())
+    else:
+        found = re.search(r"^User=(\S+)$", (packaging / "systemd" / "detent-agent.service").read_text(), re.M)
+    if found is None:
+        raise SystemExit("setup: the packaged detent-agent service names no account")
+    return found[1]
 
 
 def check(name: str, condition: bool, detail: object = "") -> None:
@@ -253,10 +272,10 @@ def no_credential() -> None:
         # --system after the definition; then the command its refusal prints, as printed, NAME and
         # DEFINITION filled in and run as this user rather than through sudo: past argument parsing.
         system = case.run("set", "svc:k", '{"default":1}', "--system")
-        account = "_detent" if APPLE else "detent"
+        account = service_account()
         remedy = system.stderr.rstrip("\n").rpartition("; the system authority's founded credential is its account's: run ")
         words = shlex.split(remedy[2])
-        check("--system as a login user names the command for the service account",
+        check(f"--system as a login user names the command for the service account, {account}",
               system.returncode == 1 and system.stderr.startswith("detent: no producer credential: none in ")
               and words[:5] == ["sudo", "-u", account, "detent", "set"], system)
         fill = {"NAME": "svc:k", "DEFINITION": '{"default":1}'}

@@ -169,10 +169,11 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, 
 // credential is DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else
 // S/founded/producer.json; no flag names it.
 inline constexpr char kProducerVariable[] = "DETENT_PRODUCER_CONFIG", kProducerKey[] = "producer_path";
-#ifdef __linux__
-inline constexpr char kSystemAccount[] = "detent";
-#else
+// The services' account: _detent on Apple, detent elsewhere (config.cc's system publisher).
+#ifdef __APPLE__
 inline constexpr char kSystemAccount[] = "_detent";
+#else
+inline constexpr char kSystemAccount[] = "detent";
 #endif
 
 struct SetArgs {
