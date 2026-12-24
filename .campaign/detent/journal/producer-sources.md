@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: waiting on jobs 261223-202200-e8e5de 261223-202202-d8d189 261223-202204-effc45 261223-202212-ee8b3f
+State: ready for review at HEAD; superseded jobs below were at e7bd8772; waiting on jobs 261223-202200-e8e5de 261223-202202-d8d189 261223-202204-effc45 261223-202212-ee8b3f
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
