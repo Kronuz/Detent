@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: waiting on jobs 261224-015002-aa566a (suite) 261224-015010-9cfc6d (A1 plain rerun); CI and RPM on the branch
+State: ready for review at 2abb7024; CI macos-arm64 starved (lead reruns)
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read suite 261224-015002-aa566a, A1 rerun 261224-015010-9cfc6d, CI on the branch and the rpm.yml run whole.
+1. Lead: rerun CI 51539583699's macos-arm64 leg (cancelled with 0 steps on all 3 attempts: runner starvation).
 
 ## Blocked on
 
@@ -35,10 +35,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without 261223-202200-e8e5de (mutant_system_fallback), plain 261224-015010-9cfc6d (rerun of 202212-ee8b3f); test tests/detent_agent/test_set_sources.cc |
+| A1 | fails-without 261223-202200-e8e5de (mutant_system_fallback), plain 261224-015010-9cfc6d (passed at 993c3e78); test tests/detent_agent/test_set_sources.cc |
 | A2 | 261223-233119-ef3775; fails without: 261223-202202-d8d189, 261223-203748-abafac, 261223-211055-0a3333, 261223-233114-a79cda |
 | A3 | docs/mechanisms/producer-state.md (credential table, process section); site/src/content/docs/reference/configuration.md (producer_path row) |
-| A4 | suite 261223-233026-38237a (at 17698ad9), mutants 261223-233119-ef3775; suite 261224-015002-aa566a at 993c3e78 pending |
+| A4 | suite 261223-233026-38237a (at 17698ad9), mutants 261223-233119-ef3775; suite 261224-015002-aa566a (269/269 at 993c3e78) |
 
 Lead's msg on the 19 mutants: all regenerated against sibling_agent()/launch_plan/start (tests/release/compat/mutants/*.patch, listed in tests/release/compat/mutants_killed.list); get_launch_no_path is now "PATH fallback when no sibling exists" and launch_sibling_canonical drops own_executable's canonical. One-line proof: job 261223-203746-76c1f1 (tests/release/compat/mutants_killed.sh LIST) runs mutant.sh on each and passes only when every one applies and test_release_operator kills it (exit 1). The 7 broken at main untouched.
 A2 end to end: tests/detent_agent/test_agent_lookup.sh (ctest test_agent_lookup) runs get and set against one PATH decoy, with no sibling (both refuse naming the sibling, decoy never runs) and with a stand-in beside detent (both run it); fails-without get_launch_no_path.patch 261223-203748-abafac; plain 261223-203750-eb10d9.
@@ -77,3 +77,9 @@ tests/release/compat/launch.sh:48 (sibling-symlinked: the link is the recorded c
 sibling). Other `ln -s` in tests link state dirs, not binaries. Class (a): a test whose store sits under TMPDIR;
 grep finds only test_agent_lookup.sh (launch.sh sets TMPDIR=$R/tmp inside its own root). No local Linux build:
 proof is CI and RPM on the branch.
+Round 6 results at 633067b4: suite 261224-015002-aa566a passed 269/269 (test_agent_lookup 2.0 s, default_source 7.8 s);
+A1 rerun 261224-015010-9cfc6d passed; RPM 51539602487 success, no FAIL lines ("bob's S planted at D4's creation" PASS);
+CI 51539583699: all five Linux legs pass test_agent_lookup (0.04-0.12 s), 269/269 (tsan 267/267); macos-x86_64 passed
+270/270 on attempt 3 (attempt 1: test_authority_restart_wake timing bound, outside the set, passed on rerun; attempt 2:
+runner DNS, FetchContent could not resolve github.com); macos-arm64 cancelled with 0 steps on all 3 attempts. Reruns
+spent (2 of 2).
