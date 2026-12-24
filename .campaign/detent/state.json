@@ -17975,6 +17975,18 @@
         "todo": "ac1be2c3"
       },
       "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261223-211055-0a3333, 261223-211101-4f7860, 261223-211049-1d89b7, 261223-203748-abafac, 261223-203750-eb10d9, 261223-202200-e8e5de, 261223-202202-d8d189 and 261223-202212-ee8b3f, which ended (done, failed) 1 min ago; new): `campaign status producer-sources`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T22:45:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T22:45:08",
+      "by": "producer-sources",
+      "closed": "producer-sources' set widened to config-effective.txt and test_agent_default_source*",
+      "id": "msg-1516",
+      "text": "producer-sources: D260 (set reads no system detent-agent.json) changes the effective process.config_path to empty for producer.json rows. Golden is tests/release/fixtures/release-1/config-effective.txt (lines 341, 605 full/minimal producer.json, 687 none:set, and the producer/key:* rows), outside my set. Please widen the set to that file (or the fixtures/release-1 dir); I will re-record it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
