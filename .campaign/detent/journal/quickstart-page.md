@@ -1,46 +1,54 @@
 # quickstart-page: journal
 
-State: working
+State: ready for review at e2848b09
 Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
-
-Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
-status` reads State and the first step under Next. State is one of: working, waiting on jobs <ids>,
-ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 written and verified by hand on macOS (Release build of main at 7b84a6fd, `--build-dir`
+  and `--installed` modes, 23 blocks, 0 failed): the page is three commands, `detent-authority
+  --daemonize`, `detent set search:max_results '{"default":25}'`, `detent get search:max_results`,
+  then a change-a-value block. Founding does not run as root (one sentence, with the remedy); the
+  linked-state-directory remedy (XDG_STATE_HOME at the target) was run by hand and is on the page.
+- Pages that continued the old shell now use `detent set` (settings-and-flags, rollouts,
+  group-overrides, index.mdx); next.md stops the daemons by `--status` pids and removes the state
+  directory; http-api pages' `ca:` is `{state}/founded/tls/ca.pem`.
+- run_e2e.py: `DETENT_E2E_STATE` (the run's state directory, per platform and mode) in the
+  session, `{state}` in a `rest` block's `ca:`. check_docs.py: the chmod RULE_LINES for the old
+  page and QUICKSTART.md are gone. mutants.py M2 renames `--daemonize` in the authority's source.
+  e2e_exceptions.txt: two CLI reference blocks are now asserted, logging#1-2 reasons updated.
+- Carried sites: QUICKSTART.md is a pointer (no curl); operations/services.md:24 rewritten.
+- References updated for founding, `detent set` and the default source: reference/cli/*, architecture/agent,
+  how-it-works, guides/shell-and-agent, README, docs/SERVICES.md, docs/PRODUCTION_CONTRACT.md.
 
 ## Next
 
-1. <step>
+1. Commit, State "ready for review at <head>", submit A1 (run_e2e --fresh-build) and A2
+   (`campaign verify --for A2`), State "waiting on jobs <ids>", push, watch Docs, RPM package-e2e
+   and Bottles.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. Findings for the lead (outside my file set or the code):
+- docs/dev/docs-e2e.md is outside the file set and stale: its page-form example uses the old
+  `publish` helper and `"status":"applied"`, its Ports paragraph says the Quick-start's
+  `managed.json` gets `"port"` by `rewrite` (now a `run:` hook on the first block), and it lacks
+  `DETENT_E2E_STATE` and `{state}` in `ca`.
+- docs/USAGE.md:112 still says `detent get` and `detent-agent` exit `no source configured` with no
+  source named; the founded `managed.json` is now the default source (D3). Outside the file set.
+- Founding writes no `port` in `managed.json` and `producer.json`, so `DETENT_AUTHORITY_PORT` or
+  `--port` moves the authority and leaves its clients on 8317. The e2e patches the two files with a
+  `run:` hook (random port per run); the page tells the reader to add `"port"` to both.
+  Code, so reported here, not changed.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | <not yet submitted> |
+| A2 | <not yet submitted> |
+| A3 | CI at the landed commit |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
-
-## Rulings I made
-
-<Decisions inside the quest's scope, so the reviewer can check them.>
+<after the jobs pass>
