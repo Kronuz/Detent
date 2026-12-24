@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: ready for review at 7ceee19b (round 4: F1 fix, N4)
+State: waiting on jobs 261223-210659-785f23 (get_launch_no_path vs operator) 261223-210725-cee09d (19 mutants) 261223-210714-938430 (suite) 261223-203748-abafac 261223-203750-eb10d9 261223-202200-e8e5de 261223-202202-d8d189 261223-202212-ee8b3f
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
