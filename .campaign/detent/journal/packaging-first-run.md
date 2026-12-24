@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: waiting on jobs 261223-223528-756c38 261223-223531-78696c; CI at the head
+State: waiting on CI at c025b21b: RPM 51510384204 (package-e2e on Rocky 8), Bottles 51510384159, Release services 51510384161, Release install 51510430888, CI 51510384719
 
 Round 3 (msg-1, D264): the Quick-start page on Rocky 8's tools and F6, Detent:2f6142b0.
 
@@ -36,11 +36,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Push; read RPM package-e2e (page on Rocky 8), Docs, Bottles, Release services, CI whole; rerun starved macOS legs (at most twice).
+1. Read RPM 51510384204 (Package e2e: the page on Rocky 8, 0 failed expected), Bottles 51510384159 (macOS page and caveats), Release services 51510384161 (launchd and prepare-runtime legs), Release install 51510430888 (dispatched: its paths omit packaging/, so a push here does not run it), CI 51510384719, whole. A macOS leg cancelled with 0 steps or "Artifact not found: binaries-macos-*": `gh run rerun ID --failed`, at most twice.
+2. Paste the rows into Evidence; State "ready for review" when all are green.
 
 ## Blocked on
 
-- Nothing. For the lead (same classes, outside the set): QUICKSTART.md:69 `--fail-with-body`; site/src/content/docs/operations/services.md:24 stale "units pass explicit configuration files".
+- Nothing. For the lead (outside the set): .github/workflows/release-install.yml's paths omit packaging/, which src/CMakeLists.txt:119 installs (Release install missed this branch's change until dispatched). Same classes: QUICKSTART.md:69 `--fail-with-body`; site/src/content/docs/operations/services.md:24 stale "units pass explicit configuration files".
 
 ## Messages
 
@@ -57,11 +58,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Bottles 51490399274 at 161770b1: Bottle (macos-26) job 159124545730 and (macos-15) 159124545956: docs 25 blocks, 0 failed; caveats' three commands PASS, prints 25, founded S/founded. RPM 51490399277 attempt 2, Package e2e job 159148963131: layout, bob's three commands (25, founded ~/.local/state/detent/founded) and system mode all PASS; the page FAILs on Rocky 8 tools (msg-1514). Release services 51490219797 (at 578327b6, same lifecycle code): systemd agent 159163877898 and rc.d 159123939474 founding phase PASS (25, 26 after restart, root and nobody read it, C unchanged); launchd legs (macos-15 Build queued, macos-26) pending |
-| A2 | 261223-201923-cc0f6a (check_docs, exit 0); F2: 261223-201928-cdaa0e (branch plist, exit 0), fails-without 261223-201925-afcda7 (main's plist: 6 FAIL lines, exit 1) |
+| A1 | Round 3 (page fix) pending: RPM 51510384204, Bottles 51510384159 at c025b21b; Docs 51509950270 at acc1a64e: e2e (ubuntu, OpenSSL 3) 25 blocks, 0 failed. Round 2: Bottles 51490399274 at 161770b1: Bottle (macos-26) job 159124545730 and (macos-15) 159124545956: docs 25 blocks, 0 failed; caveats' three commands PASS, prints 25, founded S/founded. RPM 51490399277 attempt 2, Package e2e job 159148963131: layout, bob's three commands (25, founded ~/.local/state/detent/founded) and system mode all PASS; the page FAILs on Rocky 8 tools (msg-1514). Release services 51490219797 (at 578327b6, same lifecycle code): systemd agent 159163877898 and rc.d 159123939474 founding phase PASS (25, 26 after restart, root and nobody read it, C unchanged); launchd legs (macos-15 Build queued, macos-26) pending |
+| A2 | 261223-223528-756c38 (check_docs at 2a81b575, exit 0); suite 261223-223531-78696c (at 2a81b575, exit 0, 1206 s); F2: 261223-201928-cdaa0e (branch plist, exit 0), fails-without 261223-201925-afcda7 (main's plist: 6 FAIL lines, exit 1) |
 | A3 | CI at the landed commit (pending) |
 
-Other jobs examined: suite 261223-201930-db32af (at 86962680) hit the 30-min job deadline (exit 124); in it test_authority_readiness_pressure failed and test_agent_store_crash timed out at 900 s. This branch changes no C++ code; probe 261223-213039-6a4edd ran both at main (a9668bc9): both pass there (31.9 s, 198.4 s), so they are load-sensitive, not this branch's (its diff touches no C++, no ctest test). The suite needs a rerun with room: it does not fit the 30-min job cap under load (the lead's). RPM run 51490399277's first attempt failed in Build RPM (aarch64): Rocky 8 appstream's rpm-build-4.14.3-36 needs an rpm not yet in its baseos (mirror skew); rerun. Rocky 8's curl is 7.61.1 (same log).
+Other jobs examined: round 3: 261223-223204-ca1170, -223209-4a04e1 (at 5980262f) cancelled, superseded by 9022efe6; RPM 51509950343 and Bottles 51509950215 (at acc1a64e) cancelled by the next push. Round 2: suite 261223-201930-db32af (at 86962680) hit the 30-min job deadline (exit 124); in it test_authority_readiness_pressure failed and test_agent_store_crash timed out at 900 s. This branch changes no C++ code; probe 261223-213039-6a4edd ran both at main (a9668bc9): both pass there (31.9 s, 198.4 s), so they are load-sensitive, not this branch's (its diff touches no C++, no ctest test). The suite needs a rerun with room: it does not fit the 30-min job cap under load (the lead's). RPM run 51490399277's first attempt failed in Build RPM (aarch64): Rocky 8 appstream's rpm-build-4.14.3-36 needs an rpm not yet in its baseos (mirror skew); rerun. Rocky 8's curl is 7.61.1 (same log).
 
 ## Result
 
