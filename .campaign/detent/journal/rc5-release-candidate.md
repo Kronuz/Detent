@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: waiting on jobs 261224-063115-ce5121 261224-063118-70e40f and CI 51585589145 51585593631 51585598365 51585602759 51585607201 51585611770 (D10 candidate Detent:7fa7d913)
+State: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,17 +18,23 @@ locally: 0 matches; check_docs.py clean, 28 gaps listed).
 
 ## Next
 
-1. Wait: `campaign wait 261224-063115-ce5121 261224-063118-70e40f`; CI with `gh run watch -i 120`.
-   Read each whole (grep PASS/FAIL/SKIP). D9's case 0 lines are step 2 (Ruling 12).
-2. After bottles run 51585607201 ends (same concurrency group, a dispatch would cancel it):
-   bottles.yml `tap_dry_run=true` at the candidate (rc5-freeze A5 asks it repeated at D10).
-3. Fixture difference: find the landed quest and decision; drift a decision explains is fixed,
-   committed and the step restarts; a frozen-format change no decision covers goes to Blocked on.
-4. All green: State "candidate passed at Detent:7fa7d913" for the lead and the owner's tag (A8).
+1. Lead rules msg-1527 (who fixes compare_fixtures.py). Once the fix is on main: merge main, new
+   candidate = that head; suite + D9 jobs there; when both pass, dispatch the six workflows
+   (publish=false) and then the bottles tap dry run (same concurrency group: after bottles ends).
+2. Fixture difference rule as before: drift a decision explains is fixed and the step restarts.
 
 ## Blocked on
 
-Nothing. A8 is the owner's tag after D10 passes.
+The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences,
+the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result
+digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;
+committed 'transaction 1' and 'transaction 6' bodies hash to 1e16131a and 252bf2f2 (the committed
+digests), and the same bodies under the regenerated run's ids (400a249f, 030b4c6b, 71f3b9f6) hash to
+e1a31f3d and d480a13a (the 'got' digests). The committed set is current; no frozen byte changed;
+`compare_sets` maps ids textually and cannot map a hash of id-bearing bytes. Fix (outside my set,
+tests/release/compat/**): derive the expected digest from the same run's /transactions body at that
+sequence, with a test that a wrong digest still fails. Recommendation: that, by whoever the lead
+names; or widen my set to compare_fixtures.py and its test.
 
 ## Messages
 
@@ -39,7 +45,12 @@ Nothing. A8 is the owner's tag after D10 passes.
 
 ## Evidence
 
-D10 candidate step at Detent:7fa7d913 (step 1: rerun A1-A3; step 2: fixtures and transcript; step 3: D9).
+D10 candidate step, attempt 1 at Detent:7fa7d913: superseded (msg-1527). D9 261224-063118-70e40f failed
+only case 0 (comparator gap above); forward, backward, round trip, consumer, configuration, CLI and
+peers cases passed. Suite 261224-063115-ce5121 (informative; reruns at the next candidate). All CI
+runs at 7fa7d913 cancelled as superseded (dispatches 51585589145 51585593631 51585598365 51585602759
+51585607201 51585611770; push runs 51585553602 51585552884). The rows below name attempt 1's ids
+until the next candidate replaces them.
 
 | Criterion | Evidence |
 |---|---|
