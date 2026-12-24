@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: waiting on jobs 261223-201809-2aa622 261223-201811-aaed69 261223-201813-7d62d7 261223-201818-b106ae and CI at 578327b6
+State: ready for review at 396416ba
 
 Round 2 (after cli-set landed, Detent:f752f0a6): main merged (Detent:4fad1bd8; rpm.yml and configuration.md conflicts resolved as unions). Fixes F1, F2, F3, F4, F7 of .campaign/detent/reviews/packaging-first-run-correctness.md and the package-e2e failure's reporting; sweeps every packaged first run.
 
@@ -22,6 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   - F1 (caveats run `detent set`; class "caveats name only accepted inputs"): `detent set` exists since cli-set. Test: packaging/first-run-e2e.sh runs the caveats' three commands as `brew info` prints them (bottles.yml step), and the same three as login user bob against the installed RPM (package-e2e.sh); values: each exit 0, last prints 25, S/founded/managed.json and producer.json present.
   - F2 (prepare-runtime dirs untested; class "each created directory has a check"): lifecycle.sh prepare_runtime_leg checks /var/run/detent 755, /var/db/detent 700, /var/db/detent-agent 755 `_detent` from nothing, after kickstart, and over root-owned 0777; launchd install_templates no longer pre-creates STATE/AGENT_STATE, so every launchd leg depends on the plist. Local: tests/release/services/prepare_runtime_dirs.sh (plist command unprivileged under a scratch root); fails at main's plist (mutant .scratch/detent/packaging-first-run/mutants/f2-prepare-runtime-main.patch).
   - F3: unit comments say what RestartPreventExitStatus=78 does; agent's notes its exit-1 restart waits out founding. F4: package-e2e runs the page with --port 8317. F7: caveats say "On macOS". F5 (main, hunt candidate) and F6 (docs/SERVICES.md, outside the set): the lead's.
+  - 396416ba: the merge (Detent:4fad1bd8) had dropped cli-set's `producer` job from rpm.yml while `release` named it; GitHub refused the workflow (run 51490218102). Restored. Jobs 261223-201809-2aa622, -201811-aaed69, -201813-7d62d7, -201818-b106ae (at 578327b6) cancelled as superseded.
   - Sweep (every packaged first run checks values): RPM user (page + three commands) and system (package-e2e.sh); Homebrew bottle (docs + caveats steps); systemd, launchd, rc.d system founding (lifecycle.sh founding_phase at the end of each agent leg: both services started at once, founded S/founded 700 and its files 600, the account's `detent set --system` 25 then 26 after a restart, root's and nobody's `detent get --system`, the founded managed.json unchanged by the restart, C entry for entry unchanged); prepare-runtime (above).
 
 ## Next
