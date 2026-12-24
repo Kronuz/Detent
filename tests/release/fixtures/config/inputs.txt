@@ -408,7 +408,7 @@ exclude get flag --config: as authority's --config
 exclude get flag --hash: a lookup, not a setting: operator.sh's detent-get golden reads one knob with and without it
 exclude get flag --switch: a lookup, as --hash
 exclude get flag --default: a lookup, as --hash
-exclude get env PATH: get never searches PATH for the agent it starts: operator.sh's launch record (operator/detent-launch.txt, path-bare) holds it
+exclude get env PATH: get never searches PATH for the agent it starts: operator.sh's launch record (operator/detent-launch.txt: path-bare, and path-no-sibling with no agent beside detent and one on PATH) holds it
 exclude get key reader_validation: detent get reads prepared generations only and never reads the key
 exclude get key log_level: detent has no logging; the key is detent-agent's (agent/key:log_level)
 exclude get key verbosity: as log_level
