@@ -12,6 +12,10 @@ void check(const char* name, bool ok) {
 	std::cout << (ok ? "PASS " : "FAIL ") << name << '\n';
 	if (!ok) ++failures;
 }
+// The credential file's name: producer_path is resolved against the file that holds it.
+std::string named(const detent_agent::process::SetSettings& set) {
+	return set.credential ? std::filesystem::path(*set.credential).string() : std::string();
+}
 void write(const std::filesystem::path& path, const std::string& text, std::filesystem::perms mode) {
 	std::filesystem::create_directories(path.parent_path());
 	std::ofstream(path) << text;
@@ -35,15 +39,15 @@ int main(int argc, char** argv) {
 
 	// D260: a user with no config never reads the system file.
 	check("user, no config: the system file's producer_path is not read", !detent_agent::process::load_set(host, {}).credential);
-	check("--system reads the system file", detent_agent::process::load_set(host, {"--system"}).credential.value_or("") == "system-producer.json");
+	check("--system reads the system file", named(detent_agent::process::load_set(host, {"--system"})) == (detent_cli::system_config_dir(host) / "system-producer.json").string());
 	write(root / "config" / "detent" / "detent-agent.json", R"({"producer_path":"user-producer.json"})", readable);
-	check("the user file names the credential", detent_agent::process::load_set(host, {}).credential.value_or("") == "user-producer.json");
-	const auto named = root / "named.json";
-	write(named, R"({"producer_path":"named-producer.json"})", readable);
-	check("--config names the credential", detent_agent::process::load_set(host, {"--config", named.string()}).credential.value_or("") == "named-producer.json");
+	check("the user file names the credential", named(detent_agent::process::load_set(host, {})) == (root / "config" / "detent" / "user-producer.json").string());
+	const auto file = root / "named.json";
+	write(file, R"({"producer_path":"named-producer.json"})", readable);
+	check("--config names the credential", named(detent_agent::process::load_set(host, {"--config", file.string()})) == (root / "named-producer.json").string());
 
 	// D261: the plan runs the agent it is given, and start never searches PATH.
-	const auto plan = detent_agent::process::launch_plan("/opt/detent/bin/detent-agent", {"get", "app:k", "--hash", "1", "--system"});
+	const auto plan = detent_agent::process::launch_plan("/opt/detent/bin/detent-agent", {"app:k", "--hash", "1", "--system"});
 	check("the plan's program is the given agent", plan.program == "/opt/detent/bin/detent-agent" && plan.argv[0] == plan.program);
 	check("the read's own arguments are dropped",
 		plan.argv == std::vector<std::string>{plan.program, "--daemonize", "--quiet", "--system"});

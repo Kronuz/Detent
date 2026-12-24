@@ -83,7 +83,7 @@ set_tests_properties(test_reader_capacity PROPERTIES TIMEOUT 30)
 # D260 and D261: producer_path's sources and the agent detent get starts.
 add_executable(test_set_sources test_set_sources.cc
   ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
-target_link_libraries(test_set_sources PRIVATE detent_cli detent_cli_host detent::local_view)
+target_link_libraries(test_set_sources PRIVATE detent_cli detent_cli_host detent_logging detent::local_view logger::logger)
 add_test(NAME test_set_sources COMMAND test_set_sources ${CMAKE_CURRENT_BINARY_DIR}/set-sources)
 set_tests_properties(test_set_sources PROPERTIES TIMEOUT 30)
 
