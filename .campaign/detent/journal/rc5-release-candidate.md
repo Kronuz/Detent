@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review (D10 candidate: the commit that sets this State)
+State: waiting on jobs 261224-063115-ce5121 261224-063118-70e40f and CI 51585589145 51585593631 51585598365 51585602759 51585607201 51585611770 (D10 candidate Detent:7fa7d913)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,15 +9,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 (msg-2): main merged at Detent:dd7380a5 (merge Detent:afa7878a); A7's carried docs fixes
-(docs/USAGE.md:112 founded default source, docs/dev/docs-e2e.md page form, `ca` `{state}`,
-`DETENT_E2E_STATE`, `run:` hook for the port, `--installed`); the design's two `/v1/`, `/v2/` literals
-reworded so `test_check_unprefixed` passes once the design lands. This commit is the D10 candidate.
+Round 2 (msg-2). Candidate: Detent:7fa7d9133a44feb535bc2dd8f6c1ec513203949b (main merged at
+Detent:dd7380a5 as Detent:afa7878a, then the docs commit). The docs commit carries A7's fixes
+(docs/USAGE.md:112 founded default source; docs/dev/docs-e2e.md page form with `detent set`, `ca`
+`{state}`, `DETENT_E2E_STATE`, the port through a `run` hook, `--installed`) and rewords the design's
+two versioned-route literals so `test_check_unprefixed` passes once the design lands (checked
+locally: 0 matches; check_docs.py clean, 28 gaps listed).
 
 ## Next
 
-1. Submit D10 step 1-3 at the candidate: `campaign verify --for A1`, D9 job `--for A4`; push;
-   dispatch the six workflows (publish=false) and the tap dry run; State "waiting on jobs".
+1. Wait: `campaign wait 261224-063115-ce5121 261224-063118-70e40f`; CI with `gh run watch -i 120`.
+   Read each whole (grep PASS/FAIL/SKIP). D9's case 0 lines are step 2 (Ruling 12).
+2. After bottles run 51585607201 ends (same concurrency group, a dispatch would cancel it):
+   bottles.yml `tap_dry_run=true` at the candidate (rc5-freeze A5 asks it repeated at D10).
+3. Fixture difference: find the landed quest and decision; drift a decision explains is fixed,
+   committed and the step restarts; a frozen-format change no decision covers goes to Blocked on.
+4. All green: State "candidate passed at Detent:7fa7d913" for the lead and the owner's tag (A8).
 
 ## Blocked on
 
@@ -27,13 +34,28 @@ Nothing. A8 is the owner's tag after D10 passes.
 
 - msg-1 (lead, split written; this quest waits on rc5-freeze and rc5-docs; HOMEBREW_TAP_TOKEN an
   owner action): read; superseded by msg-2 (everything landed, the secret is on Kronuz/Detent).
-- msg-2 (lead, this round): merged main, docs fixes done, candidate step below.
+- msg-2 (lead, this round): main merged (Detent:afa7878a), docs fixes at Detent:7fa7d913, the
+  candidate step submitted and dispatched there (Evidence).
 
 ## Evidence
 
+D10 candidate step at Detent:7fa7d913 (step 1: rerun A1-A3; step 2: fixtures and transcript; step 3: D9).
+
 | Criterion | Evidence |
 |---|---|
-| A1-A8 | this round's rows follow once the candidate's jobs are submitted |
+| A1 | Landed: rc5-platforms (Detent:978513c7; FreeBSD suite, ZFS/UFS/Linux NFSv4 ACL legs, run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite job 261224-063115-ce5121 (pending; this quest has no gate check, so `campaign verify` has nothing to queue: the job is rc5-freeze's gate command, --for A1); ci.yml 51585589145 (dispatch; push run 51585553602 also at the candidate), release-platforms.yml 51585593631 (pending) |
+| A2 | Landed: rc5-install (Detent:a6f8211a; clean_install 261215-053542-e7c8a9, pins 261215-053547-fe7d79, fails-without 261215-053545-5001f5, 261214-231452-313739; Release install 49552930165). Candidate: release-install.yml 51585598365 (pending) |
+| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: release-services.yml 51585602759, bottles.yml publish=false 51585607201, rpm.yml publish=false tag=v1.0.0 51585611770 (pending) |
+| A4 | Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52, mutants in its journal), rc5-operator-values (Detent:39ef3502; suite 261222-111503-5cb9dd). Candidate: D9 `cross_version.sh` PREV=HEAD=7fa7d913, --inputs cmake/dependencies.json, 261224-063118-70e40f (pending); its case 0 is D10 step 2 |
+| A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
+| A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
+| A7 | [artifact] `docs/USAGE.md` and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); the carried fixes at Detent:7fa7d913 (`docs/USAGE.md:112`, `docs/dev/docs-e2e.md`); Docs push run 51585552884 at the candidate (pending) |
+| A8 | [decision] the owner's `v1.0.0` tag, recorded by the lead after D10 passes; never tagged here |
+
+CI examined at the candidate: push runs of rpm 51585553028, bottles 51585552915 and
+release-services 51585552891 were cancelled by the dispatches (shared concurrency group); push
+duplicates of release-platforms 51585552903 and release-install 51585552977 cancelled by me
+(Ruling 13).
 
 Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 261209-054057-85300e
 (overlap check); details in git history (Detent:a2bb6fbe).
@@ -67,5 +89,6 @@ Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 
     case-0 lines are step 2's result. A second build of the same commit would add nothing.
 13. The push of the merge starts push-triggered runs of some of the six workflows at the candidate;
     the dispatches are the cited evidence. bottles, rpm and release-services share a per-ref
-    concurrency group, so a dispatch cancels their push run; ci.yml, release-platforms and
-    release-install keep both.
+    concurrency group, so a dispatch cancels their push run. The push duplicates of
+    release-platforms and release-install (FreeBSD VMs, macOS runners) are cancelled to keep the
+    macOS queue short; ci.yml keeps its push run beside the dispatch.
