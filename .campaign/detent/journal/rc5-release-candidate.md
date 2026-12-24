@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: waiting on jobs 261224-094312-245507 261224-094314-d80d5c 261224-094316-d6c560 261224-094318-7b5fee 261224-081802-7e706c 261224-081809-9a0a89 261224-094353-502a0a (D10 attempt 3 at Detent:9fa19485, six runs pending)
+State: waiting on jobs (GitHub runs 51617560753 51617566745 51617575905 51617583487 51617588255 51617592765; local evidence passed at Detent:9fa19485)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -71,7 +71,13 @@ Detent:7fa7d913 and Detent:d232bf65 superseded, Rulings 18 and D267). Dispatches
 ci.yml 51617560753 (push run 51617525603 kept beside it), release-platforms.yml 51617566745 (suite=true),
 release-install.yml 51617575905 (push duplicate 51617524909 cancelled), release-services.yml
 51617583487, bottles.yml publish=false tag=v1.0.0 ref=9fa19485 51617588255, rpm.yml publish=false
-tag=v1.0.0 51617592765 (all pending).
+tag=v1.0.0 51617592765 (pending).
+
+Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
+D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
+HEAD's DTAIMG04 images each recovered by the other); comparators 7e706c passed; F10 fails-without
+9a0a89 failed as it must ("bin-head's authority recovers its image: foreign application image");
+docs check at d232bf65 502a0a failed all 5 checks (the example exits 1, refused).
 
 Findings' confirming jobs (for `campaign accept rc5-release-candidate correctness --confirm`):
 
