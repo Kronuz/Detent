@@ -6,7 +6,9 @@
 #   test_agent_lookup.sh DETENT
 set -uo pipefail
 detent=$(cd "$(dirname "${1:?usage: test_agent_lookup.sh DETENT}")" && pwd -P)/$(basename "$1")
-root=$(mktemp -d "${TMPDIR:-/tmp}/agent-lookup.XXXXXX") && root=$(cd "$root" && pwd -P)
+# Under the build directory, not TMPDIR: get opens its store only through ancestors no group or other
+# can write, and Linux's /tmp is 1777.
+mkdir -p .scratch && root=$(mktemp -d "$PWD/.scratch/agent-lookup.XXXXXX") && root=$(cd "$root" && pwd -P)
 trap 'rm -rf "$root"' EXIT
 failed=0
 check() { if [ "$2" = ok ]; then echo "PASS $1"; else echo "FAIL $1: $3"; failed=1; fi; }
