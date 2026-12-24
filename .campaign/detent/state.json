@@ -56423,9 +56423,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T20:38:23",
+      "updated": "2026-12-23T20:41:56",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
