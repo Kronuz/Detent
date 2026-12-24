@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review at d232bf65; waiting on jobs 261224-065850-a44b2f 261224-065852-db8415 261224-065900-6b0115 261224-065903-8ea836 261224-065906-33d53e 261224-065908-f1ee73 and CI runs 51589638918 51589642914 51589647423 51589651721 51589655701 51589659615
+State: ready for review at d232bf65; waiting on CI runs 51589638918 51589642914 51589647423 51589651721 51589655701 51589659615
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,7 +24,7 @@ masks" says it.
 
 ## Next
 
-1. Wait on the six jobs and six dispatches (Evidence). Each passed: State stays "ready for review at
+1. The six local jobs passed (Evidence). Wait on the six dispatches. Each passed: State stays "ready for review at
    d232bf65" and the lead launches the correctness review. A failure: fix, new candidate, restart D10.
 2. A macOS leg cancelled with 0 steps is runner starvation: `gh run rerun --failed` at most twice.
 3. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
@@ -51,10 +51,10 @@ tag=v1.0.0 ref=d232bf65 51589655701, rpm.yml publish=false tag=v1.0.0 5158965961
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-065850-a44b2f (rc5-freeze's gate command; this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
-| A2 | Candidate: clean_install 261224-065900-6b0115, pins 261224-065903-8ea836, fails-without 261224-065906-33d53e at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
-| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)` (release-services), `ci:Bottle (` (bottles, three legs), `ci:Pins` (rpm) |
-| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=d232bf65, --inputs cmake/dependencies.json, 261224-065852-db8415 (its case 0 is D10 step 2); D266 fails-without 261224-065908-f1ee73 (test_release_comparators at mutant result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
+| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-065850-a44b2f (passed, 269/269 incl. test_release_comparators; rc5-freeze's gate command, this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
+| A2 | Candidate: clean_install 261224-065900-6b0115 (passed), pins 261224-065903-8ea836 (passed), fails-without 261224-065906-33d53e (failed as it must: FAIL full, agent, sdk prefixes) at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
+| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)`, `ci:systemd` (release-services), `ci:Bottle (` (bottles, three legs), `ci:Pins`, `ci:Build RPM`, `ci:State door`, `ci:Founding`, `ci:Package e2e`, `ci:Producer command`, `ci:Agent default source`, `ci:Install (` (rpm) |
+| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=d232bf65, --inputs cmake/dependencies.json, 261224-065852-db8415 (passed, 0 FAIL lines; case 0's /result exchanges PASS, so D10 steps 2 and 3 pass); D266 fails-without 261224-065908-f1ee73 (MUTANT KILLED: both new `sets` cases fail at result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
 | A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
 | A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
 | A7 | [artifact] `docs/USAGE.md`: "take the founded credential as their source" (line 112, Detent:7fa7d913) and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); `docs/dev/docs-e2e.md` (Detent:7fa7d913) |
