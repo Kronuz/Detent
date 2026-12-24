@@ -28,7 +28,7 @@ cleanup() {
 trap cleanup EXIT
 bin=$root/bin
 mkdir -p "$bin" "$root/config" "$root/home" || setup "directories"
-ln -s "$reader" "$bin/detent" && ln -s "$hooked" "$bin/detent-agent" || setup "detent beside the twin"
+cp "$reader" "$bin/detent" && cp "$hooked" "$bin/detent-agent" || setup "detent beside the twin" # copies: detent starts the sibling of its resolved path
 hex() { od -An -tx1 -N"$1" /dev/urandom | tr -d ' \n'; }
 managed=$root/managed.json
 printf '{"cluster":"%s","namespaces":["svc"],"token":"%s","address":"127.0.0.1","port":1,"hostname":"localhost","ca":"%s","retry_interval_ms":100,"reconnect_maximum_ms":1000}\n' \
