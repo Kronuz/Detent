@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: ready for review at HEAD (code+docs+test_set_sources committed; jobs not yet submitted)
+State: ready for review at 94e35e35
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
