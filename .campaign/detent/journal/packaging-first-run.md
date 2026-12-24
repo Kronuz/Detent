@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: waiting on jobs 261223-201923-cc0f6a 261223-201925-afcda7 261223-201928-cdaa0e 261223-201930-db32af and CI at 396416ba
+State: blocked on lead: msg-1514 (the page fails on Rocky 8: quickstart.md, outside the set); launchd legs pending on macOS runners
 
 Round 2 (after cli-set landed, Detent:f752f0a6): main merged (Detent:4fad1bd8; rpm.yml and configuration.md conflicts resolved as unions). Fixes F1, F2, F3, F4, F7 of .campaign/detent/reviews/packaging-first-run-correctness.md and the package-e2e failure's reporting; sweeps every packaged first run.
 
@@ -31,7 +31,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Nothing yet.
+- msg-1514 to the lead: package-e2e's page run fails 19 of 25 blocks on Rocky 8's tools: quickstart#9 `curl --fail-with-body` (curl 7.61.1 < 7.76; quickstart.md:180) and quickstart#6 `openssl verify` error 20 under OpenSSL 1.1.1 (quickstart.md:95-110), which cascade. Options: (a) the page drops `--fail-with-body` (use `-f`; no block asserts an HTTP error body) and fixes the cert commands for 1.1.1, in quickstart-page (C6) or a docs quest; (b) C6's three-command page lands first and replaces those blocks. Recommendation: (b) if C6 is near, else (a). Also listed: configuration.md rows (now producer-sources' file) and docs/SERVICES.md:13 (F6).
 
 ## Evidence
 
@@ -44,7 +44,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Bottles 51490399274 at 161770b1: Bottle (macos-26) job 159124545730 and (macos-15) 159124545956: docs 25 blocks, 0 failed; caveats' three commands PASS, prints 25, founded S/founded. RPM 51490399277 (package-e2e) and Release services 51490219797 (founding phase, prepare-runtime) pending |
+| A1 | Bottles 51490399274 at 161770b1: Bottle (macos-26) job 159124545730 and (macos-15) 159124545956: docs 25 blocks, 0 failed; caveats' three commands PASS, prints 25, founded S/founded. RPM 51490399277 attempt 2, Package e2e job 159148963131: layout, bob's three commands (25, founded ~/.local/state/detent/founded) and system mode all PASS; the page FAILs on Rocky 8 tools (msg-1514). Release services 51490219797 (at 578327b6, same lifecycle code): systemd agent 159163877898 and rc.d 159123939474 founding phase PASS (25, 26 after restart, root and nobody read it, C unchanged); launchd legs (macos-15 Build queued, macos-26) pending |
 | A2 | 261223-201923-cc0f6a (check_docs, exit 0); F2: 261223-201928-cdaa0e (branch plist, exit 0), fails-without 261223-201925-afcda7 (main's plist: 6 FAIL lines, exit 1) |
 | A3 | CI at the landed commit (pending) |
 
