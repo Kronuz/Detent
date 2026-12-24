@@ -10,11 +10,21 @@ Owner coroutine → Owned primitive → io_uring or bounded fallback
             Final barriers → Owner settlement
 ```
 
-Set `"storage_backend": "native"` in the authority configuration to require successful io_uring setup and its read/write/fsync capabilities. The default `"auto"` permits bounded fallback when setup is unavailable, reporting the setup errno. `"fallback"` deliberately disables the ring for comparison or restricted environments. Explicit policy selection currently applies to Linux; other platforms accept the default auto policy. Requiring native setup does not eliminate validated composite fallbacks.
+## storage_backend
+
+`"storage_backend"` in the authority configuration selects completion's `CompletionPolicy` for the journal's and history's queues, on every platform:
+
+| Value | Policy | Linux | FreeBSD | macOS |
+| --- | --- | --- | --- | --- |
+| `"auto"` (default) | `Automatic` | io_uring, bounded fallback when setup fails (its errno in `io_setup_error`) | POSIX AIO for read, write and sync; a refused admission runs on the worker | the worker (`io_setup_error` is `ENOTSUP`) |
+| `"native"` | `RequireNative` | io_uring, or startup fails | POSIX AIO; a refused admission fails its operation instead of falling back | refused at startup: "authority storage backend native: this platform has no native completion IO" |
+| `"fallback"` | `Fallback` | the worker; the ring is never set up | the worker; `aio_*` is never called | the worker |
+
+`"fallback"` serves comparison and restricted environments, and anything that must bind the process's own limits: FreeBSD's AIO daemons are kernel threads that never see the process's `RLIMIT_FSIZE`, while the worker is one of its threads. Requiring native setup does not eliminate validated composite fallbacks.
 
 Read/write, full-file fsync and directory fsync use native completion. Rename/unlink use native completion when supported by the running kernel. Composite file opening/creation/type/device validation and directory iteration retain their existing checks on one bounded worker. `IOSQE_ASYNC` can use kernel workers; it keeps filesystem execution out of application owner turns without promising a filesystem latency bound. Startup/recovery remain synchronous before admission.
 
-Health reports native/fallback submissions and completions, completed bytes, notification errors, maximum outstanding work, and per-primitive submission arrays. Linux additionally reports `io_native_available`, `io_setup_error` and `io_ring_errors`. Array order is Write, Sync, Create, Replace, DirectorySync, Read, Open, Size, Scan, Next, OpenCandidate, Remove. A missing capability or composite limitation selects fallback before submission; an execution error never reruns the operation through another backend.
+Health reports native/fallback submissions and completions, completed bytes, notification errors, maximum outstanding work, and per-primitive submission arrays. Every platform reports `io_native_available` and `io_setup_error`; Linux also reports `io_ring_errors`. Array order is Write, Sync, Create, Replace, DirectorySync, Read, Open, Size, Scan, Next, OpenCandidate, Remove. A missing capability or composite limitation selects fallback before submission; an execution error never reruns the operation through another backend.
 
 Qualification uses a local QEMU guest with Ubuntu 24.04, Linux `6.8.0-142-generic`, ext4, a virtio qcow2 overlay and QEMU `cache=none`. The image SHA-256 matches Ubuntu's published checksum. Qualification passes 42 Detent tests, 11 cluster tests and five standalone journal suites natively. ASan/UBSan passes 41 Detent tests plus the added native snapshot profile, all 11 cluster tests and five journal suites. The real three-process TLS authority fixture requires native setup; the three-voter transport fixture also exercises nonempty snapshot catch-up through completion-driven storage. The macOS regression gate passes all 42 Detent tests, with targeted completion and transport sanitizer checks. Guest measurements describe this virtual disk and CPU; process-kill and guest-crash recovery do not certify host power-loss durability.
 

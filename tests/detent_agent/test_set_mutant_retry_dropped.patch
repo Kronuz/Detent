@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -507,7 +507,7 @@
+ 	};
+ 
+ 	// The request a killed or timed-out set left in flight goes first, byte for byte.
+-	if (saved.request) {
++	if (false && saved.request) {
+ 		const auto what = "the request left in flight (sequence " + std::to_string(saved.request->sequence) + ")";
+ 		const auto answer = publish(*saved.request);
+ 		if (!settled(answer)) return refusal(answer, what, path);

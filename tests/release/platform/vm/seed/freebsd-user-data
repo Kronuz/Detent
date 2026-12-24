@@ -1,0 +1,11 @@
+#!/bin/sh
+# nuageinit runs this once as root: user detent with the driver's key and passwordless sudo.
+pw useradd detent -m -G wheel -s /bin/sh
+install -d -o detent -g detent -m 0700 /home/detent/.ssh
+echo '@SSH_KEY@' >/home/detent/.ssh/authorized_keys
+chown detent:detent /home/detent/.ssh/authorized_keys
+chmod 0600 /home/detent/.ssh/authorized_keys
+env ASSUME_ALWAYS_YES=yes pkg install -y sudo
+echo '%wheel ALL=(ALL) NOPASSWD: ALL' >/usr/local/etc/sudoers.d/wheel
+sysrc sshd_enable=YES
+service sshd status || service sshd start

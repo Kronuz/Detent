@@ -2,13 +2,12 @@
 
 usage: test_dual_stack.py DETENT_AUTHORITY DETENT_RELAY TLS_FIXTURE
 
-Each daemon listens on "::" (the `[::]` wildcard); the test sends HTTPS /v1/health to it over
+Each daemon listens on "::" (the `[::]` wildcard); the test sends HTTPS /health to it over
 127.0.0.1 and over ::1 and says which families ran. Exit 77 (skip) where the host has no ::1.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import socket
@@ -40,14 +39,14 @@ def has_ipv6() -> bool:
 
 
 def health(address: str, port: int, context: ssl.SSLContext) -> dict[str, Any]:
-    """GET /v1/health over one family, verifying the certificate as "localhost"."""
+    """GET /health over one family, verifying the certificate as "localhost"."""
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     with socket.socket(family) as raw:
         raw.settimeout(3)
         raw.connect((address, port))
         with context.wrap_socket(raw, server_hostname="localhost") as tls:
             tls.sendall(
-                b"GET /v1/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+                b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
             )
             data = b""
             while chunk := tls.recv(65536):
@@ -78,13 +77,13 @@ def authority_configuration(
 ) -> Path:
     voters = []
     for index, name in enumerate(["one", "two", "three"]):
-        der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+        pin = (certificates / f"{name}.spki").read_text().strip()
         voters.append(
             {
                 "id": index + 1,
                 "host": "::1",
                 "port": ports[index],
-                "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                "spki_sha256": pin,
             }
         )
     tls = {

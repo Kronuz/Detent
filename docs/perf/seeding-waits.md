@@ -6,7 +6,7 @@ The 2026-10-23 capacity report records 100,000 mixed definitions seeded in 104.3
 
 ## Profile of saved runs
 
-The first `/v1/health` snapshot in each raw run is after seeding and includes a small amount of subsequent work, so its cumulative counters are upper bounds for the seed, not seed-only timings. Primitive order is `Write, Sync, Create, Replace, DirectorySync` (`completion/operation.h`). The local journal append performs data sync, then a manifest publication with another sync and a directory sync (`journal/mutation.h`). Its completion queue reported a maximum of one outstanding operation. `io_submitted_to_reaped_ns` spans queue admission, the syscall, notification, and owner reaping (`completion/asio_completion.h`); none of the sums below measures syscall time alone.
+The first `/health` snapshot in each raw run is after seeding and includes a small amount of subsequent work, so its cumulative counters are upper bounds for the seed, not seed-only timings. Primitive order is `Write, Sync, Create, Replace, DirectorySync` (`completion/operation.h`). The local journal append performs data sync, then a manifest publication with another sync and a directory sync (`journal/mutation.h`). Its completion queue reported a maximum of one outstanding operation. `io_submitted_to_reaped_ns` spans queue admission, the syscall, notification, and owner reaping (`completion/asio_completion.h`); none of the sums below measures syscall time alone.
 
 | Records | Seed wall s | First health revision | Sync count / sum s | Directory sync count / sum s | Write sum s |
 | ---: | ---: | ---: | ---: | ---: | ---: |

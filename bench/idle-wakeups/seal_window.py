@@ -126,7 +126,7 @@ def main() -> int:
 
         def seal(port: int, token: str) -> int | None:
             try:
-                status, body = pair.call(port, "/v2/history/layouts", {"namespaces": names}, token)
+                status, body = pair.call(port, "/history/layouts", {"namespaces": names}, token)
             except (OSError, ssl.SSLError):
                 return None
             return int.from_bytes(body[24:32], "little") if status == 200 else None
@@ -145,8 +145,8 @@ def main() -> int:
                 time.sleep(0.01)
             start = mirror()
             pair.sequence += 1
-            pair.write("/v2/transactions", {
-                "generation": 1, "sequence": pair.sequence, "namespace": written,
+            pair.write("/transactions", {
+                "generation": pair.generation, "sequence": pair.sequence, "namespace": written,
                 "operations": [{"key": f"{written}:k0", "value": {"default": pair.sequence}}],
             })
             deadline = time.monotonic() + 10

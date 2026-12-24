@@ -46,20 +46,20 @@ int main() {
 	for (std::size_t i = 0; i != bytes.size(); ++i)
 		check(static_cast<unsigned char>(bytes[i]) == digit(hex[i * 2]) * 16 + digit(hex[i * 2 + 1]));
 	check(d::encode_reader_metadata(d::decode_reader_metadata(bytes)) == bytes);
-	for (std::size_t length = 0; length <= bytes.size(); ++length)
-		d::validate_reader_metadata_prefix(std::span(bytes).first(length), value);
-	for (auto offset : {100u, 103u, 104u, 159u}) {
-		auto corrupt = bytes;
-		corrupt[offset] ^= 2;
-		rejected([&] { d::validate_reader_metadata_prefix(std::span(corrupt).first(offset + 1), value); });
-	}
 	{
+		// A field out of range under a valid digest is refused by the decoder's own checks.
+		auto resealed = [](auto corrupt) {
+			const auto digest = d::reader_metadata_digest(std::span(corrupt).first(160));
+			std::copy(digest.begin(), digest.end(), corrupt.begin() + 160);
+			return corrupt;
+		};
 		auto corrupt = bytes;
 		l::write_integer(corrupt, 68, 1, 4);
-		rejected([&] { d::validate_reader_metadata_prefix(std::span(corrupt).first(72), value); });
+		rejected([&] { d::decode_reader_metadata(resealed(corrupt)); });
 		corrupt = bytes;
 		l::write_integer(corrupt, 96, 0, 4);
-		rejected([&] { d::validate_reader_metadata_prefix(std::span(corrupt).first(100), value); });
+		rejected([&] { d::decode_reader_metadata(resealed(corrupt)); });
+		check(d::encode_reader_metadata(d::decode_reader_metadata(resealed(bytes))) == bytes);
 	}
 	for (std::size_t i = 0; i != bytes.size(); ++i) {
 		auto corrupt = bytes;

@@ -277,6 +277,81 @@ void collect_missing(const std::filesystem::path &root) {
 	check(mirror_matches(root, store.table()));
 }
 
+// `bytes` with its layout field set to `layout` and its digest recomputed: a whole table of another layout.
+std::string relayout(std::string bytes, std::uint32_t layout) {
+	for (int i = 0; i < 4; ++i)
+		bytes[8 + i] = char((layout >> (8 * i)) & 0xff);
+	const auto sum = sha(std::string_view(bytes).substr(0, bytes.size() - 32));
+	std::copy(sum.begin(), sum.end(), bytes.end() - 32);
+	return bytes;
+}
+// The layout is read before the digest and any size rule, and its refusal names both layouts.
+void foreign_codec() {
+	Script script;
+	script.next();
+	const auto bytes = r::encode_mirror_table({1, script.up.seal, script.up.layouts()});
+	auto refused_as = [](std::string_view in) -> std::string {
+		try {
+			r::decode_mirror_table(in);
+		} catch (const r::MirrorLayoutRefused &error) {
+			return std::to_string(error.found) + ": " + error.what();
+		}
+		return "decoded";
+	};
+	check(refused_as(relayout(bytes, 2)) == "2: relay mirror table: layout 2, this build reads layout 1");
+	check(refused_as(relayout(bytes, 0)) == "0: relay mirror table: layout 0, this build reads layout 1");
+	auto unsummed = relayout(bytes, 7);
+	unsummed.back() ^= 1;
+	check(refused_as(unsummed) == "7: relay mirror table: layout 7, this build reads layout 1");
+	check(refused_as(relayout(bytes, 3).substr(0, 12)) == "3: relay mirror table: layout 3, this build reads layout 1");
+	check(refused_as(bytes) == "decoded");
+}
+
+// D5's relay rule: a table of another layout is refused once at startup, the mirror starts empty and
+// removes every file, the relay rebuilds from upstream, and the next start adopts the rebuilt table.
+unsigned layout_refusals = 0;
+void count_refusals(void *, const char *what) noexcept {
+	if (std::string_view(what) == "refuse layout")
+		++layout_refusals;
+}
+void foreign_layout(const std::filesystem::path &root) {
+	for (const std::uint32_t layout : {2u, 0u}) {
+		prepare(root);
+		Script script;
+		auto fetch = script.up.fetch();
+		std::vector<std::string> before;
+		{
+			r::MirrorStore store(io_at(root), {});
+			for (int i = 0; i < 6; ++i) {
+				const auto dropped = script.next();
+				store.adopt(script.up.seal, script.up.layouts(), dropped, fetch);
+			}
+			before = reads(store, fetch);
+		}
+		write_file(root / "mirror", relayout(slurp(root / "mirror"), layout));
+		layout_refusals = 0;
+		r::MirrorTesting::install(&count_refusals, nullptr);
+		{
+			r::MirrorStore store(io_at(root), {});
+			check(layout_refusals == 1 && store.table() == r::MirrorTable{} && store.failed().empty());
+			check(listing(root) == std::vector<std::string>{"owner.lock"});
+			std::uint64_t files = 0;
+			const auto expected = bytes_of_new({}, script.up.layouts(), files);
+			const auto fetched = script.up.fetched_bytes;
+			const auto stats = store.adopt(script.up.seal, script.up.layouts(), {}, fetch);
+			check(stats.fetched_files == files && stats.fetched_bytes == expected &&
+				  script.up.fetched_bytes - fetched == expected && mirror_matches(root, store.table()));
+		}
+		script.up.reachable = false;
+		{
+			r::MirrorStore store(io_at(root), {});
+			check(layout_refusals == 1 && store.table().entries == script.up.layouts() && store.failed().empty());
+			check(reads(store, fetch) == before && mirror_matches(root, store.table()));
+		}
+		r::MirrorTesting::install(nullptr, nullptr);
+	}
+}
+
 // A refused or failed fetch publishes nothing and leaves the mirror usable.
 void refused(const std::filesystem::path &root) {
 	prepare(root);
@@ -507,17 +582,19 @@ int main(int argc, char **argv) {
 	std::filesystem::create_directories(scratch);
 	try {
 		codec();
+		foreign_codec();
 		tiers();
 		follows(scratch / "follows");
 		restart(scratch / "restart");
 		repair(scratch / "repair");
 		collect_missing(scratch / "collect-missing");
+		foreign_layout(scratch / "foreign-layout");
 		refused(scratch / "refused");
 		staging_error(scratch / "staging-error");
 		behind(scratch / "behind");
 		chain(scratch);
 	} catch (const std::exception &error) {
-		std::fprintf(stderr, "test_relay_mirror: %s\n", error.what());
+		std::fprintf(stderr, "FAIL test_relay_mirror: %s\n", error.what());
 		return 1;
 	}
 	std::filesystem::remove_all(scratch);

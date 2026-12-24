@@ -6,10 +6,14 @@
 #include "detent_testing/generation_writer.hh"
 #include "change_file.hh"
 #include "generation_file_access.hh"
+#include "lazy_page_access.hh"
+#include "names.hh"
 #include "prepared_reader.hh"
 #include "testing.hh"
+#include "thread_count.hh"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cstdint>
 #include <cstdio>
@@ -18,9 +22,12 @@
 #include <iterator>
 #include <span>
 #include <iostream>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <fcntl.h>
 #include <spawn.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -28,6 +35,11 @@
 #include <unistd.h>
 #include <utility>
 #include <vector>
+#ifdef __APPLE__
+#include <libproc.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#endif
 
 // UBSan's vtable check on Linux reads through a pipe, so it aborts once descriptors run out.
 extern "C" [[gnu::weak]] void __ubsan_handle_dynamic_type_cache_miss(void *, std::uintptr_t, std::uintptr_t);
@@ -166,15 +178,15 @@ void entry_failure(const std::filesystem::path &root) {
 	CHECK(get(only_t.handle, "t:k", DETENT_OK) == 1);
 	CHECK(writer.publish_delta({"t", "u"}, "u", {{"u:k", 2}}, {}) == 2);
 	const auto u2 = x::PreparedReader::selection(store, ::getuid(), "u").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(u2) + ".read");
-	std::filesystem::rename(metadata, root / "entry-failure.read");
+	const auto record = store / (detent::local::generation_name(u2) + ".image");
+	std::filesystem::rename(record, root / "entry-failure.image");
 	for (const std::int64_t v : {3, 4}) {
 		CHECK(writer.publish_delta({"t", "u"}, "t", {{"t:k", v}}, {}) == std::uint64_t(v));
 		CHECK(get(both.handle, "t:k", DETENT_OK) == v && get(only_t.handle, "t:k", DETENT_OK) == v);
 		CHECK(get(both.handle, "u:k", DETENT_OK) == 1); // its last generation, without retrying
 	}
 	CHECK(detent_refresh(both.handle) == DETENT_UNAVAILABLE && get(both.handle, "t:k", DETENT_OK) == 4);
-	std::filesystem::rename(root / "entry-failure.read", metadata);
+	std::filesystem::rename(root / "entry-failure.image", record);
 	CHECK(get(both.handle, "u:k", DETENT_OK) == 1); // remembered at the sequence it failed at
 	CHECK(detent_refresh(both.handle) == DETENT_OK && get(both.handle, "u:k", DETENT_OK) == 2);
 	CHECK(writer.publish_delta({"t", "u"}, "t", {{"t:k", 5}}, {}) == 5);
@@ -194,6 +206,63 @@ std::uint32_t slot_of(const std::filesystem::path &store, std::string_view name)
 		if (entry.name == name)
 			return entry.slot;
 	throw std::runtime_error("no entry " + std::string(name));
+}
+// Two attached namespaces published before a lookup and a third left alone: the refresh the first
+// lookup runs follows both moved entries and carries the third (reader-core.md, "The walk across a
+// publish"), so the second answers its new value without another refresh and the third its old one.
+void moved_together(const std::filesystem::path &root) {
+	const auto store = root / "moved-together";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json({{"a:k", 1}, {"b:k", 1}, {"c:k", 1}})) == 1);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k", DETENT_OK) == 1 && get(r.handle, "b:k", DETENT_OK) == 1 &&
+	      get(r.handle, "c:k", DETENT_OK) == 1);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "a", {{"a:k", 2}}, {}) == 2);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "b", {{"b:k", 3}}, {}) == 3);
+	const auto before = t::stats(r.handle).publishes;
+	CHECK(get(r.handle, "a:k", DETENT_OK) == 2 && t::stats(r.handle).publishes == before + 1);
+	CHECK(get(r.handle, "b:k", DETENT_OK) == 3 && get(r.handle, "c:k", DETENT_OK) == 1);
+	CHECK(t::stats(r.handle).publishes == before + 1);
+	std::uint64_t revision = 0;
+	CHECK(detent_revision(r.handle, S("b"), &revision) == DETENT_OK && revision == 3);
+	CHECK(detent_revision(r.handle, S("c"), &revision) == DETENT_OK && revision == 1);
+	CHECK(writer.publish_delta({"a", "b", "c"}, "c", {{"c:k", 4}}, {}) == 4);
+	CHECK(get(r.handle, "c:k", DETENT_OK) == 4 && get(r.handle, "a:k", DETENT_OK) == 2 &&
+	      get(r.handle, "b:k", DETENT_OK) == 3);
+}
+// R2 A5's bound: the first lookup after one namespace's publish reaches and hashes one page of the
+// new `selected`, however many namespaces the handle holds (300 here, over a dozen table pages).
+void refresh_pages(const std::filesystem::path &root) {
+	const auto store = root / "refresh-pages";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	const auto name = [](int i) { return "n" + std::string(i < 10 ? "00" : i < 100 ? "0" : "") + std::to_string(i); };
+	std::vector<std::pair<std::string, std::int64_t>> all;
+	std::vector<std::string> scope;
+	for (int i = 0; i != 300; ++i) {
+		all.emplace_back(name(i) + ":k", i);
+		scope.push_back(name(i));
+	}
+	CHECK(writer.publish_json(knob_json(all)) == 1);
+	unsigned pages = 0;
+	x::RecordTesting::install([](std::string_view what, void *context) {
+		if (what == "selected page")
+			++*static_cast<unsigned *>(context);
+	}, &pages);
+	struct Reset {
+		~Reset() { x::RecordTesting::install(nullptr, nullptr); }
+	} reset;
+	Opened r(store);
+	for (int i = 0; i != 300; ++i)
+		CHECK(get(r.handle, name(i) + ":k", DETENT_OK) == i);
+	const auto table_pages = pages;
+	CHECK(table_pages >= 8); // every page, reached once by the first attaches
+	CHECK(writer.publish_delta(scope, name(150), {{name(150) + ":k", 1000}}, {}) == 2);
+	pages = 0;
+	CHECK(get(r.handle, name(150) + ":k", DETENT_OK) == 1000);
+	if (pages != 1)
+		throw std::runtime_error("one publish reached " + std::to_string(pages) + " of " +
+		                         std::to_string(table_pages) + " table pages, bound 1");
+	CHECK(get(r.handle, name(0) + ":k", DETENT_OK) == 0 && get(r.handle, name(299) + ":k", DETENT_OK) == 299);
 }
 // A dropped namespace re-added at a new slot: the handles that held it follow its new entry and the
 // publishes after it, without detent_refresh, on a listed handle and an unlisted one.
@@ -375,7 +444,7 @@ void damaged_page(const std::filesystem::path &root) {
 	std::ifstream in(store / "selected", std::ios::binary);
 	std::string bytes{std::istreambuf_iterator<char>(in), {}};
 	in.close();
-	// The last byte of n060's `.read` digest: its page (the third) still decodes.
+	// The last byte of n060's metadata digest (the entry's `read`): its page (the third) still decodes.
 	const auto at = bytes.rfind(name(60)) - 1;
 	CHECK(bytes[at] == 4);
 	bytes[at + detent::local::table_entry_bytes(4) - 1] ^= 1;
@@ -445,14 +514,53 @@ void refresh_memo(const std::filesystem::path &root) {
 	Opened r(store);
 	CHECK(r.status == DETENT_OK);
 	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(selected) + ".read");
-	std::filesystem::rename(metadata, root / "memo-hidden.read");
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	std::filesystem::rename(record, root / "memo-hidden.image");
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7);
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7); // remembered
-	std::filesystem::rename(root / "memo-hidden.read", metadata);
+	std::filesystem::rename(root / "memo-hidden.image", record);
 	CHECK(get(r.handle, "t:rev", DETENT_UNAVAILABLE) == -7); // still remembered: the word holds
 	CHECK(detent_refresh(r.handle) == DETENT_OK);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1 && t::stats(r.handle).attached == 1);
+}
+// A generation's root and reader metadata are one 512-byte `.image` record, read once: a `.read` beside
+// it (a refused layout 3 store's leftover) is never read, and a record of the root alone does not attach.
+void image_record(const std::filesystem::path &root) {
+	const auto store = root / "image-record";
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knobs(1)) == 1);
+	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	const auto stray = store / (detent::local::generation_name(selected) + ".read");
+	CHECK(std::filesystem::file_size(record) == detent::local::image_record_bytes && !std::filesystem::exists(stray));
+	{
+		std::ofstream out(stray, std::ios::binary);
+		out << std::string(detent::local::prepared_metadata_bytes, 'z');
+	}
+	{
+		Opened r(store);
+		CHECK(r.status == DETENT_OK && get(r.handle, "t:rev", DETENT_OK) == 1);
+	}
+	std::filesystem::remove(stray);
+	// The root alone, under the record's name: the record's size is refused, nothing attaches.
+	std::ifstream in(record, std::ios::binary);
+	const std::string whole{std::istreambuf_iterator<char>(in), {}};
+	in.close();
+	const auto saved = root / "image-record.saved";
+	std::filesystem::rename(record, saved);
+	{
+		std::ofstream out(record, std::ios::binary);
+		out << whole.substr(0, detent::local::paged::root_bytes);
+	}
+	{
+		Opened r(store);
+		std::int64_t out = 0;
+		CHECK(r.status != DETENT_OK || detent_get(r.handle, S("t:rev"), none, none, -7, &out) != DETENT_OK);
+	}
+	std::filesystem::remove(record);
+	std::filesystem::rename(saved, record);
+	Opened r(store);
+	CHECK(r.status == DETENT_OK && get(r.handle, "t:rev", DETENT_OK) == 1);
 }
 // A store of two packs: the first lookup maps one, and some key lives only in the other.
 constexpr int wide_knobs = 60000;
@@ -755,15 +863,15 @@ void values(const std::filesystem::path &root) {
 	CHECK(get(listed.handle, "t:rev", DETENT_NOT_OPENED) == -7);
 	CHECK(get(listed.handle, "u:all", DETENT_OK, -7, S("x")) == 1);
 	CHECK(detent_revision(listed.handle, S("t"), &revision) == DETENT_NOT_OPENED);
-	// A failed switch keeps the installed view (D4): hide the new generation's reader metadata.
+	// A failed switch keeps the installed view (D4): hide the new generation's image record.
 	CHECK(writer.publish_json(knobs(4)) == 4);
 	const auto selected = x::PreparedReader::selection(store, ::getuid(), "t").descriptor.generation;
-	const auto metadata = store / (detent::local::generation_name(selected) + ".read");
-	std::filesystem::rename(metadata, root / "hidden.read");
+	const auto record = store / (detent::local::generation_name(selected) + ".image");
+	std::filesystem::rename(record, root / "hidden.image");
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3);
 	CHECK(detent_refresh(r.handle) == DETENT_UNAVAILABLE);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3);
-	std::filesystem::rename(root / "hidden.read", metadata);
+	std::filesystem::rename(root / "hidden.image", record);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 3); // remembered until the store word moves or a refresh
 	CHECK(detent_refresh(r.handle) == DETENT_OK);
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 4);
@@ -771,17 +879,16 @@ void values(const std::filesystem::path &root) {
 	// attempt moves the word past the memo, so the lookup retries at once and answers the new generation.
 	struct Race {
 		detent::testing::GenerationWriter &writer;
-		std::filesystem::path store, hidden;
+		std::filesystem::path store, hidden, fifth, fifth_hidden;
 		std::filesystem::path metadata{};
 		int fired = 0;
-	} race{writer, store, root / "raced.read"};
-	auto selected_metadata = [](const std::filesystem::path &at) {
+	} race{writer, store, root / "raced.image", {}, root / "fifth.image"};
+	auto selected_record = [](const std::filesystem::path &at) {
 		const auto generation = x::PreparedReader::selection(at, ::getuid(), "t").descriptor.generation;
-		return at / (detent::local::generation_name(generation) + ".read");
+		return at / (detent::local::generation_name(generation) + ".image");
 	};
 	CHECK(writer.publish_json(knobs(5)) == 5);
-	const auto fifth = selected_metadata(store);
-	std::filesystem::rename(fifth, root / "fifth.read");
+	race.fifth = selected_record(store);
 	t::install(
 	    [](t::Window at, void *context) noexcept {
 		    auto &race = *static_cast<Race *>(context);
@@ -794,10 +901,14 @@ void values(const std::filesystem::path &root) {
 			    return;
 		    }
 		    try {
+			    // The writer recovers its selected generation to publish over it, so the fifth's record
+			    // goes only after the publish (or with the publish's collection), before the attempt reads it.
 			    if (race.writer.publish_json(knobs(6)) != 6)
 				    std::abort();
+			    std::error_code collected;
+			    std::filesystem::rename(race.fifth, race.fifth_hidden, collected);
 			    const auto generation = x::PreparedReader::selection(race.store, ::getuid(), "t").descriptor.generation;
-			    race.metadata = race.store / (detent::local::generation_name(generation) + ".read");
+			    race.metadata = race.store / (detent::local::generation_name(generation) + ".image");
 			    std::filesystem::rename(race.metadata, race.hidden);
 		    } catch (...) {
 			    std::abort();
@@ -807,7 +918,7 @@ void values(const std::filesystem::path &root) {
 	// Attaches: t's failed attempt and u's fifth, which publishes alone; then t's and u's sixth.
 	CHECK(get(r.handle, "t:rev", DETENT_OK) == 6 && race.fired == 4);
 	t::install(nullptr, nullptr);
-	std::filesystem::remove(root / "fifth.read");
+	std::filesystem::remove(race.fifth_hidden);
 	CHECK(t::stats(r.handle).generations == 2);
 }
 #ifdef __APPLE__
@@ -860,13 +971,13 @@ void acl_grants(const std::filesystem::path &root) {
 		}
 	};
 	CHECK(reads() && recovers());
-	// Each kind of file each path reads: `selected`, `.image`, `.lease` and packs by both; `change` and
-	// `.read` by the reader; `.owner` by the recovery; the directory by both (the walk and the open).
+	// Each kind of file each path reads: `selected`, `.image`, `.lease` and packs by both; `change` by the
+	// reader; `.owner` by the recovery; the directory by both (the walk and the open).
 	const struct {
 		std::string_view kind;
 		bool reader, recovery;
 	} kinds[] = {{"selected", true, true}, {".image", true, true}, {".lease", true, true}, {".pack", true, true},
-	             {"change", true, false},  {".read", true, false}, {".owner", false, true}, {"", true, true}};
+	             {"change", true, false},  {".owner", false, true}, {"", true, true}};
 	std::string accepted;
 	for (const auto &kind : kinds) {
 		std::vector<std::filesystem::path> granted;
@@ -889,7 +1000,7 @@ void acl_grants(const std::filesystem::path &root) {
 		throw std::runtime_error("ACL grants accepted by" + accepted);
 	// The one helper every store file's check goes through.
 	{
-		const auto record = files_of(store, ".read").front();
+		const auto record = files_of(store, ".image").front();
 		struct stat info{};
 		CHECK(::stat(record.c_str(), &info) == 0);
 		x::RecoveryFile fd(::open(record.c_str(), O_RDONLY | O_CLOEXEC));
@@ -998,8 +1109,283 @@ void opens(const std::filesystem::path &root) {
 		CHECK(Opened(store).status == DETENT_SOURCE_FAILURE);
 	}
 }
+// The process's file-backed mappings of `store`'s files.
+std::size_t mappings(const std::filesystem::path &store) {
+	const auto prefix = std::filesystem::canonical(store).string();
+	std::size_t count = 0;
+#ifdef __APPLE__
+	mach_vm_address_t address = 0;
+	for (;;) {
+		mach_vm_size_t size = 0;
+		vm_region_extended_info_data_t info;
+		mach_msg_type_number_t length = VM_REGION_EXTENDED_INFO_COUNT;
+		mach_port_t object;
+		if (mach_vm_region(mach_task_self(), &address, &size, VM_REGION_EXTENDED_INFO, vm_region_info_t(&info),
+		                   &length, &object) != KERN_SUCCESS)
+			break;
+		char path[PROC_PIDPATHINFO_MAXSIZE];
+		if (info.external_pager && proc_regionfilename(::getpid(), address, path, sizeof path) > 0 &&
+		    std::string_view(path).starts_with(prefix))
+			++count;
+		address += size;
+	}
+#else
+	std::ifstream maps("/proc/self/maps");
+	for (std::string line; std::getline(maps, line);)
+		count += line.find(prefix) != std::string::npos;
+#endif
+	return count;
+}
+// One namespace of 20,000 knobs (`a:k00000` = 0 ...) and one of one, so `a`'s first generation
+// writes a segment far larger than a one-knob delta's.
+std::vector<std::pair<std::string, std::int64_t>> wide_namespace() {
+	std::vector<std::pair<std::string, std::int64_t>> all;
+	for (int i = 0; i != 20'000; ++i) {
+		auto digits = std::to_string(i);
+		all.emplace_back("a:k" + std::string(5 - digits.size(), '0') + digits, i);
+	}
+	all.emplace_back("b:k", 1);
+	return all;
+}
+// The largest segment file in `store`, in bytes.
+std::uintmax_t largest_segment(const std::filesystem::path &store) {
+	std::uintmax_t largest = 0;
+	for (const auto &file : std::filesystem::directory_iterator(store))
+		if (file.path().extension() == ".pack")
+			largest = std::max(largest, file.file_size());
+	return largest;
+}
+// Counts the pages a lookup verifies on first touch.
+struct Marks {
+	std::atomic<unsigned> count{0};
+	Marks() {
+		x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
+			if (at == x::LazyPageWindow::Mark)
+				++*static_cast<std::atomic<unsigned> *>(context);
+		}, &count);
+	}
+	~Marks() { x::LazyPageTesting::install(nullptr, nullptr); }
+};
+// R2 steps 6 and 7 (reader-core.md, shared segments): after a delta, an unchanged knob's read adopts
+// the segment an earlier generation mapped and verified, so none of its pages is verified again; also
+// two deltas later, when the generation between read only the changed knob (`carried`). Nothing is
+// adopted at detent_refresh or when the directory names another file under the segment's name.
+void shared_segments(const std::filesystem::path &root) {
+	for (const std::string variant : {"adopted", "carried", "refreshed", "replaced"}) {
+		const auto store = root / ("shared-" + variant);
+		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+		CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+		Opened r(store);
+		Marks marks;
+		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345 && get(r.handle, "a:k00005", DETENT_OK) == 5);
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+		if (variant == "carried") {
+			CHECK(get(r.handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment alone
+			CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", -6}}, {}) == 3);
+		}
+		if (variant == "replaced")
+			// The same bytes under each segment's name, as a new file.
+			for (const auto &file : std::filesystem::directory_iterator(store))
+				if (file.path().extension() == ".pack") {
+					const auto copy = file.path().string() + ".copy";
+					std::filesystem::copy_file(file.path(), copy);
+					std::filesystem::rename(copy, file.path());
+				}
+		if (variant == "refreshed")
+			CHECK(detent_refresh(r.handle) == DETENT_OK);
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == (variant == "carried" ? -6 : -5));
+		marks.count = 0;
+		CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
+		const auto verified = marks.count.load();
+		const bool adopts = variant == "adopted" || variant == "carried";
+		if (adopts != (verified == 0))
+			throw std::runtime_error(variant + ": the unchanged knob's read verified " + std::to_string(verified) +
+			                         " pages, want " + (adopts ? "none" : "its pages again"));
+		CHECK(get(r.handle, "a:k19999", DETENT_OK) == 19999 && get(r.handle, "b:k", DETENT_OK) == 1);
+	}
+}
+// The generations whose leases the store holds.
+std::size_t leases(const std::filesystem::path &store) {
+	std::size_t count = 0;
+	for (const auto &file : std::filesystem::directory_iterator(store))
+		count += file.path().extension() == ".lease";
+	return count;
+}
+// A shared lock on the lease of the generation the store's table selects for `name`.
+int hold_lease(const std::filesystem::path &store, std::string_view name) {
+	const int directory = ::open(store.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	CHECK(directory >= 0);
+	const auto selected = x::read_selected(directory, ::getuid(), name);
+	CHECK(selected.has_value());
+	const x::GenerationName lease(selected->descriptor.generation, x::GenerationFile::Lease);
+	const int fd = ::openat(directory, std::string(lease.view()).c_str(), O_RDONLY | O_CLOEXEC);
+	::close(directory);
+	CHECK(fd >= 0 && ::flock(fd, LOCK_SH) == 0);
+	return fd;
+}
+// The chain bound (reader-core.md, shared segments): a table is offered its donor's segments and the
+// donor's unadopted offers whose files the store still holds. With collection after each delta, the
+// full segment stays offered while every superseded delta's segment leaves: the charge stops growing
+// once the chain is long, and an unchanged read after twenty deltas maps nothing more. The writer's
+// retirement worker drops a superseded head's lease after the publish returns, so collection runs
+// until the store keeps only the table's two generations and the reader's one. With `late`, the
+// lease of the delta read at `late` is released only after the first collection two deltas later.
+void chain(const std::filesystem::path &root, std::int64_t late) {
+	const auto store = root / ("shared-chain-" + std::to_string(late));
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer.publish_json(knob_json(wide_namespace())) == 1);
+	const auto full = largest_segment(store);
+	Opened r(store);
+	CHECK(get(r.handle, "a:k00005", DETENT_OK) == 5);
+	CHECK(t::stats(r.handle).mapped_bytes > full);
+	std::uint64_t steady = 0;
+	int held = -1;
+	for (std::int64_t n = 2; n != 22; ++n) {
+		CHECK(writer.publish_delta({"a", "b"}, "a", {{"a:k00005", n}}, {}) == std::uint64_t(n));
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+		for (;;) {
+			writer.collect();
+			if (n == late + 2 && held >= 0)
+				::close(std::exchange(held, -1));
+			const auto kept = leases(store);
+			if (kept == 3)
+				break;
+			if (std::chrono::steady_clock::now() >= deadline)
+				throw std::runtime_error("publish " + std::to_string(n) + ": the store keeps " + std::to_string(kept) +
+				                         " generations after collection, want the table's two and the reader's one (it holds " +
+				                         std::to_string(t::stats(r.handle).generations) + ")");
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+		CHECK(get(r.handle, "a:k00005", DETENT_OK) == n);
+		if (n == late)
+			held = hold_lease(store, "a");
+		const auto charged = t::stats(r.handle).mapped_bytes;
+		if (n == 11)
+			steady = charged; // the full segment and the deltas collection has not removed yet
+		else if (n > 11 && charged > steady)
+			throw std::runtime_error("publish " + std::to_string(n) + " holds " + std::to_string(charged) +
+			                         " mapped bytes, more than the tenth delta's " + std::to_string(steady) +
+			                         ": a collected delta's segment is still offered");
+	}
+	const auto before = t::stats(r.handle).mapped_bytes;
+	CHECK(get(r.handle, "a:k12345", DETENT_OK) == 12345);
+	if (const auto after = t::stats(r.handle).mapped_bytes; after != before)
+		throw std::runtime_error("the unchanged read after twenty deltas mapped " + std::to_string(after - before) +
+		                         " bytes more: the full segment (" + std::to_string(full) + ") was not offered");
+}
+void shared_chain(const std::filesystem::path &root) { chain(root, 0); }
+// The writer's lease on a superseded generation outlives the collection after the next delta.
+void shared_chain_late_lease(const std::filesystem::path &root) { chain(root, 13); }
+// A fork while a lookup adopts a segment: the fork waits for the adoption or the adoption for the fork,
+// and neither process maps any file of the store once it closes the handle. The writer maps its newest
+// generations, so it is gone before the fork: what the count sees then is the handle's alone.
+struct ForkAdoption {
+	std::atomic<int> parked{0}; // 1 parked at Publish, 2 released
+};
+thread_local bool adopting = false;
+void fork_adoption(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "shared-fork-lagging" : "shared-fork");
+	std::optional<detent::testing::GenerationWriter> writer(std::in_place, store,
+	                                                       detent::testing::GenerationWriter::Layout::PerNamespace);
+	CHECK(writer->publish_json(knob_json(wide_namespace())) == 1);
+	auto *r = new Opened(store);
+	CHECK(get(r->handle, "a:k12345", DETENT_OK) == 12345);
+	CHECK(writer->publish_delta({"a", "b"}, "a", {{"a:k00005", -5}}, {}) == 2);
+	CHECK(get(r->handle, "a:k00005", DETENT_OK) == -5); // maps the delta's segment; the next miss adopts
+	writer.reset();
+	ForkAdoption race;
+	x::LazyPageTesting::install([](x::LazyPageWindow at, void *context) noexcept {
+		auto &race = *static_cast<ForkAdoption *>(context);
+		if (at == x::LazyPageWindow::ForkWaiting)
+			race.parked = 2;
+		if (at != x::LazyPageWindow::Publish || !adopting || race.parked.load() != 0)
+			return;
+		race.parked = 1;
+		while (race.parked.load() != 2)
+			std::this_thread::yield();
+	}, &race);
+	// Detached: a reader that ends before the fork is no unjoined thread for the child's TSan to report.
+	t::ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave();
+	std::atomic<std::int64_t> read{0};
+	std::thread([&] {
+		adopting = true;
+		read.store(get(r->handle, "a:k12345", DETENT_OK), std::memory_order_release);
+	}).detach();
+	while (race.parked.load() != 1)
+		std::this_thread::yield();
+	const auto child = ::fork();
+	CHECK(child >= 0);
+	if (child == 0) {
+		::alarm(30);
+		bool ok = false;
+		try {
+			ok = get(r->handle, "a:k12345", DETENT_OK) == 12345 && get(r->handle, "a:k00005", DETENT_OK) == -5;
+		} catch (const std::exception &) {
+			// The child never unwinds into the parent's test loop: a wrong status is wrong values.
+		}
+		detent_close(std::exchange(r->handle, nullptr));
+		const auto left = mappings(store);
+		if (left)
+			std::fprintf(stderr, "fork adoption: the child maps %zu files of the store after close\n", left);
+		std::_Exit(!ok ? 3 : left ? 4 : 0);
+	}
+	race.parked = 2; // a fork that did not wait still ends the reader's park
+	t::await_started_gone(before, [&] { return read.load(std::memory_order_acquire) != 0; });
+	x::LazyPageTesting::install(nullptr, nullptr);
+	int status = 0;
+	CHECK(::waitpid(child, &status, 0) == child);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		const char *what = !WIFEXITED(status)         ? "a signal"
+		                   : WEXITSTATUS(status) == 3 ? "wrong values"
+		                                              : "store mappings left after close";
+		throw std::runtime_error(std::string("the child after an adoption across fork: ") + what + ", status " +
+		                         std::to_string(status));
+	}
+	CHECK(read.load(std::memory_order_relaxed) == 12345);
+	delete r;
+	CHECK(mappings(store) == 0);
+}
+// A fork after another thread's lookup ended: the child closes the handle and frees the segment,
+// bitmap and view that lookup read. The child's pin reset acquires the parent's unpins, so under TSan
+// the free happens after those reads. The reader is detached and gone before the fork: a fork with
+// one live thread keeps TSan reporting in the child, and no unjoined thread reports a leak there.
+void fork_after_lookup(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "fork-after-lookup-lagging" : "fork-after-lookup");
+	{
+		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+		CHECK(writer.publish_json(knobs(1)) == 1);
+	} // the writer maps its newest generation: gone, so the child's count is the handle's alone
+	Opened r(store);
+	CHECK(get(r.handle, "t:rev", DETENT_OK) == 1); // attaches and verifies the page the reader reads
+	t::ListedThenGone lag(lagging_list);
+	const auto before = t::thread_ids();
+	lag.leave();
+	std::atomic<std::int64_t> read{0}; // acquired by the parent only, after the fork
+	std::thread([&] { read.store(get(r.handle, "t:rev", DETENT_OK), std::memory_order_release); }).detach();
+	// The reader has exited, and nothing orders its reads before the fork.
+	t::await_started_gone(before, [] { return true; });
+	const auto child = ::fork();
+	CHECK(child >= 0);
+	if (child == 0) {
+		::alarm(30);
+		detent_close(std::exchange(r.handle, nullptr));
+		std::_Exit(mappings(store) ? 4 : 0);
+	}
+	CHECK(read.load(std::memory_order_acquire) == 1);
+	int status = 0;
+	CHECK(::waitpid(child, &status, 0) == child);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+		throw std::runtime_error("the child closing after a finished lookup: status " + std::to_string(status));
+}
+// The wide store, built once for the tests that share it.
+std::filesystem::path wide(const std::filesystem::path &root) {
+	static const auto store = wide_store(root);
+	return store;
+}
 } // namespace
-int main() {
+int main(int argc, char **argv) {
 	const auto root = std::filesystem::current_path() / ".scratch" / ("reader-core-" + std::to_string(::getpid()));
 	std::filesystem::remove_all(root);
 	std::filesystem::create_directories(root);
@@ -1007,31 +1393,55 @@ int main() {
 		std::filesystem::path path;
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
-	atfork_refused(root); // first: the fork handlers register at the first open that succeeds
-	fork_mid_open(root);
-	replaced_selected(root);
-	selected_reads(root);
-	per_namespace(root);
-	adding_namespace(root);
-	entry_failure(root);
-	regrow(root);
-	slot_reused(root);
-	readd_same_generation(root);
-	unreadable_table(root);
-	damaged_page(root);
-	damaged_attached(root);
-	refresh_memo(root);
-	replaced_change(root);
-	const auto wide = wide_store(root);
-	transient_miss(wide);
-	capped(wide);
-	retained(root);
-	values(root);
-	wrapper(root);
-	opens(root);
+	using Test = void (*)(const std::filesystem::path &);
+	const std::pair<std::string_view, Test> tests[] = {
+	    {"atfork_refused", atfork_refused}, // first: the fork handlers register at the first open that succeeds
+	    {"fork_mid_open", fork_mid_open},
+	    {"replaced_selected", replaced_selected},
+	    {"selected_reads", selected_reads},
+	    {"per_namespace", per_namespace},
+	    {"adding_namespace", adding_namespace},
+	    {"entry_failure", entry_failure},
+	    {"moved_together", moved_together},
+	    {"refresh_pages", refresh_pages},
+	    {"shared_segments", shared_segments},
+	    {"shared_chain", shared_chain},
+	    {"shared_chain_late_lease", shared_chain_late_lease},
+	    {"fork_adoption", [](const std::filesystem::path &root) { fork_adoption(root, false); }},
+	    {"fork_adoption_lagging_list", [](const std::filesystem::path &root) { fork_adoption(root, true); }},
+	    {"fork_after_lookup", [](const std::filesystem::path &root) { fork_after_lookup(root, false); }},
+	    {"fork_after_lookup_lagging_list", [](const std::filesystem::path &root) { fork_after_lookup(root, true); }},
+	    {"regrow", regrow},
+	    {"slot_reused", slot_reused},
+	    {"readd_same_generation", readd_same_generation},
+	    {"unreadable_table", unreadable_table},
+	    {"damaged_page", damaged_page},
+	    {"damaged_attached", damaged_attached},
+	    {"refresh_memo", refresh_memo},
+	    {"image_record", image_record},
+	    {"replaced_change", replaced_change},
+	    {"transient_miss", [](const std::filesystem::path &root) { transient_miss(wide(root)); }},
+	    {"capped", [](const std::filesystem::path &root) { capped(wide(root)); }},
+	    {"retained", retained},
+	    {"values", values},
+	    {"wrapper", wrapper},
+	    {"opens", opens},
 #ifdef __APPLE__
-	acl_grants(root);
+	    {"acl_grants", acl_grants},
 #endif
+	};
+	// Named tests run alone, in this order (a targeted --fails-without); none named runs them all.
+	const std::vector<std::string_view> only(argv + 1, argv + argc);
+	for (const auto &[name, test] : tests) {
+		if (!only.empty() && std::find(only.begin(), only.end(), name) == only.end())
+			continue;
+		try {
+			test(root);
+		} catch (const std::exception &e) {
+			std::cout << "FAIL " << name << ": " << e.what() << std::endl;
+			return 1;
+		}
+	}
 	std::cout << "ok\n";
 	return 0;
 }

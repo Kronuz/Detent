@@ -7,18 +7,22 @@
 // waited on storage, which the service publishes (an F_FULLFSYNC takes hundreds of ms on a busy disk):
 // `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
 // the stop, history's writes included (its drain waits for them).
-// Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux), a
-// hook on it checks each figure is within 50 ms of the time the syncs it covers were in progress (their
-// union), less the owner's blocks below: the owner waits on nothing else for long. On every backend each
-// figure is capped at the owner's own syncs plus the jobs' drive time, to 50 ms. A start does not wait
-// for history's writes, which run on their own queue beside it: its check counts history's syncs only
-// when the owner's thread issued them. On Linux a second pass runs the default backend (io_uring), whose
-// jobs' syncs never reach the seam: the bounds and the cap hold there, and it must have used io_uring.
-// In a hooked pass round 0 begins its stop while a write's persist is delayed in storage: the stop waits
-// for it, then closes the group (manifest and directory syncs), so the stop's write is exercised every
-// run; the other rounds stop once storage is idle. That persist's delayed sync also blocks the owner's
-// thread twice with posted work: once as it begins, while the owner sleeps on it, and once as it ends,
-// so the job's completion waits for the owner. Both blocks are the stop's own time, never storage.
+// Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux,
+// FreeBSD's with aio_fsync refused), a hook on it checks each figure is within 50 ms of the time the syncs
+// it covers were in progress (their union), less the owner's blocks below: the owner waits on nothing else
+// for long. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time,
+// to 50 ms. A start does not wait for history's writes, which run on their own queue beside it: its
+// check counts history's syncs only when the owner's thread issued them. On Linux a second pass runs the
+// default backend (io_uring), whose jobs' syncs never reach the seam: the bounds and the cap hold there,
+// and it must have used io_uring. FreeBSD's default backend syncs a file with aio_fsync, in the kernel,
+// past the seam too: its hooked pass refuses each aio_fsync (EAGAIN, a full AIO queue's answer), so the
+// sync runs on the queue's fallback worker through the seam, and must have refused some; its second pass
+// runs aio_fsync and must have run some.
+// In a hooked pass round 0 begins its stop while a write's persist is in storage: its sync (the append's
+// one barrier) is held until the stop has begun, then runs 250 ms longer, and the stop waits for it, so
+// the stop's write is exercised every run; the other rounds stop once storage is idle. That sync also
+// blocks the owner's thread twice with posted work: once as it begins, while the owner sleeps on it, and
+// once as it ends, so the job's completion waits for the owner. Both blocks are the stop's own time.
 // Round 2's start has its first journal sync (the owner's) delayed over the 1 s bound. Each later start
 // delays history's first syncs where it issues any (the round line counts them; on macOS none do), so a
 // start that waited for them would be over it too. Round 1 delays the first journal sync a job issues by
@@ -37,6 +41,7 @@
 #include <atomic>
 #include <chrono>
 #include <climits>
+#include <cstring>
 #include <future>
 #include <completion/posix_sync.h>
 #include <fcntl.h>
@@ -49,6 +54,15 @@
 #include <thread>
 #include <vector>
 #include <unistd.h>
+#ifdef __FreeBSD__
+#include <aio.h>
+#include <cerrno>
+#include <cstdlib>
+#include <dlfcn.h>
+#include <sys/param.h>
+#include <sys/types.h>
+#include <sys/user.h>
+#endif
 
 using namespace detent::authority;
 namespace {
@@ -91,11 +105,11 @@ ServiceOptions options(const std::filesystem::path &directory, const std::string
 long long since(Clock::time_point started) {
 	return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
 }
-// The /v1/health snapshot, and the number after `"key":` in it (nothing when it has no such field).
+// The /health snapshot, and the number after `"key":` in it (nothing when it has no such field).
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -164,6 +178,7 @@ std::vector<SyncSpan> sync_spans;
 asio::io_context *owner_io = nullptr;
 std::thread::id owner_id;
 std::atomic<int> block_stage{0}, blocks_run{0}; // stage 1: the next delayed job sync posts the blocks
+std::atomic<bool> stop_begun{false};			  // releases the sync that took stage 1, held until the stop
 constexpr long long block_begun_ms = 150, block_ended_ms = 300;
 std::vector<std::pair<Clock::time_point, Clock::time_point>> blocks;
 void post_block(long long ms) {
@@ -184,6 +199,13 @@ bool in_history(int fd) {
 #elif defined(__linux__)
 	if (::readlink(("/proc/self/fd/" + std::to_string(fd)).c_str(), path, sizeof(path) - 1) < 0)
 		return false;
+#elif defined(__FreeBSD__)
+	// No /proc: F_KINFO names the descriptor's file.
+	struct kinfo_file info{};
+	info.kf_structsize = sizeof(info);
+	if (::fcntl(fd, F_KINFO, &info) < 0)
+		return false;
+	std::strncpy(path, info.kf_path, sizeof(path) - 1);
 #endif
 	return !history_path.empty() && std::string_view(path).starts_with(history_path);
 }
@@ -234,8 +256,11 @@ template <class Call> auto timed(int fd, Call call) {
 	}
 	int stage = 1;
 	const bool block = lag && !history && std::this_thread::get_id() != owner_id && block_stage.compare_exchange_strong(stage, 2);
-	if (block)
+	if (block) {
+		for (const auto deadline = Clock::now() + std::chrono::seconds(10); !stop_begun && Clock::now() < deadline;)
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		post_block(block_begun_ms);
+	}
 	if (job) {
 		++job_lagged;
 		std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -278,11 +303,35 @@ void lag_syncs() {
 	seam.fdatasync_call = &lagging_fdatasync;
 #endif
 }
+#ifdef __FreeBSD__
+std::atomic<bool> refuse_aio_fsync{false};
+std::atomic<long long> aio_fsyncs_refused{0}, aio_fsyncs_run{0};
+#endif
+} // namespace
+#ifdef __FreeBSD__
+// FreeBSD's completion queue syncs a file with aio_fsync (O_SYNC, O_DSYNC); refused, it runs the sync on
+// its fallback worker, through the seam.
+extern "C" int aio_fsync(int op, struct aiocb *control) {
+	using Call = int (*)(int, struct aiocb *);
+	static const auto next = reinterpret_cast<Call>(::dlsym(RTLD_NEXT, "aio_fsync"));
+	if (!next)
+		std::abort();
+	if (refuse_aio_fsync) {
+		++aio_fsyncs_refused;
+		errno = EAGAIN;
+		return -1;
+	}
+	++aio_fsyncs_run;
+	return next(op, control);
+}
+#endif
+namespace {
+std::string generation; // the session's, as the open's answer names it (D262)
 // The transaction that sets ns:key to `sequence`, on top of `revision`.
 Writer transaction(Service &service, unsigned sequence, unsigned revision) {
 	const auto n = std::to_string(sequence);
-	return call(service, "/v2/transactions",
-				"\"generation\":1,\"sequence\":" + n +
+	return call(service, "/transactions",
+				"\"generation\":" + generation + ",\"sequence\":" + n +
 					",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" + n +
 					"},\"expected_revision\":" + std::to_string(revision) +
 					(revision ? "" : ",\"absent_namespace_revision\":0") + "}]");
@@ -304,10 +353,11 @@ std::thread::id owner_thread(Service &service) {
 	return id.get_future().get();
 }
 
-// Four restarts on `backend` ("" is the platform's default). `hooked`: the sync seam sees every storage
-// sync, so the pass delays syncs and cross-checks the published figures against them.
-int restarts(const std::string &backend, bool hooked) {
-	const auto name = backend.empty() ? std::string("default") : backend;
+// Four restarts on `backend` ("" is the platform's default), named `name` (else the backend's). `hooked`:
+// the sync seam sees every storage sync, so the pass delays syncs and cross-checks the published figures.
+int restarts(const std::string &backend, bool hooked, std::string name = {}) {
+	if (name.empty())
+		name = backend.empty() ? "default" : backend;
 	const auto directory = std::filesystem::current_path() / ".scratch" /
 						   ("authority-restart-wake-" + std::to_string(getpid()) + "-" + name);
 	std::filesystem::create_directories(directory.parent_path());
@@ -361,17 +411,18 @@ int restarts(const std::string &backend, bool hooked) {
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
-				opened = call(service, "/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+				opened = call(service, "/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 				if (opened.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}
 			if (opened.code != 200)
 				return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+			generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 		} else {
 			// A restarted voter answers once it leads again (an election of 100 to 200 ms).
 			Writer read;
 			for (unsigned attempt = 0; attempt < 300 && read.code != 200; ++attempt) {
-				read = call(service, "/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
+				read = call(service, "/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]");
 				if (read.code != 200)
 					std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			}
@@ -432,20 +483,22 @@ int restarts(const std::string &backend, bool hooked) {
 		const auto ready_history_drive_ms = drive_ms(ready) - drive_ms(ready, true);
 		started = Clock::now();
 		if (hooked && !round) {
-			const auto delayed_before = sync_lagged.load();
 			block_stage = 1;
 			slow_syncs = true;
 			delayed_write = std::thread([&] { delayed = transaction(service, sequence + 1, revision); });
+			// The persist's sync takes stage 1 and holds until the stop has begun.
 			const auto deadline = Clock::now() + std::chrono::seconds(10);
-			while (sync_lagged == delayed_before && Clock::now() < deadline)
+			while (block_stage == 1 && Clock::now() < deadline)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		}
 		const auto stop_lagged = sync_lagged.load();
 		slow_syncs = hooked;
 		service.begin_shutdown();
+		stop_begun = true;
 		service.drain();
 		slow_syncs = false;
 		block_stage = 0;
+		stop_begun = false;
 		if (delayed_write.joinable()) {
 			delayed_write.join();
 			if (const auto revised = revision_of(delayed)) {
@@ -478,7 +531,7 @@ int restarts(const std::string &backend, bool hooked) {
 				  << " delayed, blocks " << block_ms << " ms, " << before_ms << " ms before it, " << history_before_ms << " ms history's); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
 				  << number(stopped, "io_fallback_submitted").value_or(0) << " fallback\n";
 		const auto in_round = name + " round " + std::to_string(round);
-		// Syncs after the persist's first, within the stop: the persist's own rest and the group close.
+		// Delayed syncs within the stop: the persist's, held until the stop began.
 		if (hooked && !round && sync_lagged == stop_lagged)
 			status = fail(in_round + "'s stop wrote nothing: the test did not exercise the stop's write");
 		if (hooked && round == 3 && history_before_ms < 250)
@@ -570,6 +623,19 @@ int main() {
 #ifdef __linux__
 	status |= restarts("fallback", true); // its worker syncs through the seam
 	status |= restarts("", false);		  // io_uring where the kernel has it: its syncs never reach the seam
+#elif defined(__FreeBSD__)
+	refuse_aio_fsync = true;
+	status |= restarts("", true, "aio-fsync-refused"); // every sync on the fallback worker, through the seam
+	refuse_aio_fsync = false;
+	std::cout << "aio-fsync-refused: " << aio_fsyncs_refused << " aio_fsync refused, " << aio_fsyncs_run << " run\n";
+	if (aio_fsyncs_refused == 0 || aio_fsyncs_run != 0)
+		status = fail("the hooked pass refused " + std::to_string(aio_fsyncs_refused.load()) + " aio_fsync and ran " +
+					  std::to_string(aio_fsyncs_run.load()) + ": the seam did not see every sync");
+	aio_fsyncs_refused = aio_fsyncs_run = 0;
+	status |= restarts("", false); // aio_fsync: its syncs never reach the seam
+	std::cout << "default: " << aio_fsyncs_run << " aio_fsync run\n";
+	if (aio_fsyncs_run == 0)
+		status = fail("the default pass ran no aio_fsync: it did not run FreeBSD's native syncs");
 #else
 	status |= restarts("", true);
 #endif

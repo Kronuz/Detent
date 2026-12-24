@@ -6,7 +6,7 @@ this checkout, in one bash session per run (the pages continue each other's shel
 `<!-- e2e:begin ... e2e:end -->` block after a block asserts on what it printed. A block with no
 assertion block must be listed in e2e_exceptions.txt (`page#N -- reason`). See docs/dev/docs-e2e.md.
 
-    run_e2e.py [--fresh-build | --build-dir DIR] [--root DIR] [--port N] [--page SLUG ...]
+    run_e2e.py [--fresh-build | --build-dir DIR | --installed PREFIX] [--root DIR] [--port N] [--page SLUG ...]
                [--keep] [--list]
 
 Exit status: 0 every block passed and every block is asserted or excepted, 1 a block failed or a
@@ -78,6 +78,8 @@ class Block:
 class Result:
     block: Block
     failures: list[str] = field(default_factory=list)
+    command: str = ""  # what ran: the block's text as substituted, or the request line
+    exit: str = ""  # the shell's exit status, or the HTTP status
     stdout: str = ""
     stderr: str = ""
 
@@ -356,12 +358,25 @@ def check_text(spec: Spec, result: Result, out: str, err: str, port: str) -> Non
             result.failures.append(f"stderr lacks {substitute(want, port)!r}")
 
 
-def run_rest(b: Block, spec: Spec, sandbox: Path, port: str, result: Result) -> None:
+def state_dir(home: Path, installed: bool) -> Path:
+    """The state directory the programs choose for this run's HOME and XDG variables."""
+    if not installed:
+        return home / "state" / "detent"
+    if sys.platform == "darwin":
+        return home / "Library" / "Application Support" / "Detent" / "state"
+    return home / ".local" / "state" / "detent"
+
+
+def run_rest(
+    b: Block, spec: Spec, sandbox: Path, port: str, state: Path, result: Result
+) -> None:
     head, _, rest = substitute(b.text, port).partition("\n")
     method, path = head.split()[:2]
     headers_text, _, body = rest.partition("\n\n")
     headers = dict(h.split(":", 1) for h in headers_text.splitlines() if ":" in h)
     ca = spec.first("ca")
+    if ca:
+        ca = ca.replace("{state}", str(state))
     context = ssl.create_default_context(cafile=str(sandbox / ca)) if ca else None
     url = f"{'https' if ca else 'http'}://localhost:{port}{path}"
     request = urllib.request.Request(
@@ -375,9 +390,14 @@ def run_rest(b: Block, spec: Spec, sandbox: Path, port: str, result: Result) -> 
     except urllib.error.HTTPError as e:
         status, text = e.code, e.read().decode(errors="replace")
     except OSError as e:
+        result.command, result.exit = f"{method} {url}", "no answer"
         result.failures.append(f"request failed: {e}")
         return
-    result.stdout = text
+    result.command, result.exit, result.stdout = (
+        f"{method} {url}",
+        f"HTTP {status}",
+        text,
+    )
     if status != int(spec.first("status") or 200):
         result.failures.append(f"status {status}, want {spec.first('status') or 200}")
     for want in spec.all("body-contains"):
@@ -447,6 +467,12 @@ def main() -> int:
         "--build-dir", type=Path, help="use the binaries of this existing build"
     )
     ap.add_argument(
+        "--installed",
+        type=Path,
+        metavar="PREFIX",
+        help="use the installed package's PREFIX/bin, and its state directory's default (no XDG_*)",
+    )
+    ap.add_argument(
         "--deps-from",
         type=Path,
         help="reuse the dependency sources of this build on --fresh-build",
@@ -491,10 +517,13 @@ def main() -> int:
         if args.fresh_build:
             build_dir = fresh
             build(root, fresh, args.deps_from.resolve() if args.deps_from else None)
-        if build_dir is None:
-            print("need --fresh-build or --build-dir")
+        if args.installed:
+            bindir = args.installed.resolve() / "bin"
+        elif build_dir:
+            bindir = build_dir / "src"
+        else:
+            print("need --fresh-build, --build-dir or --installed")
             return 2
-        bindir = build_dir / "src"
         missing = [n for n in BINARIES if not (bindir / n).exists()]
         if missing:
             print(f"missing binaries in {bindir}: {', '.join(missing)}")
@@ -509,6 +538,7 @@ def main() -> int:
             port,
             args.page,
             args.keep,
+            args.installed is not None,
         )
     except subprocess.CalledProcessError as e:
         print(f"build failed: {e}")
@@ -522,7 +552,7 @@ def main() -> int:
 
 def execute(
     root: Path, blocks: list[Block], exceptions: dict[str, str], errors: list[str],
-    bindir: Path, sandbox: Path, port: str, pages: list[str], keep: bool,
+    bindir: Path, sandbox: Path, port: str, pages: list[str], keep: bool, installed: bool = False,
 ) -> int:  # fmt: skip
     shutil.rmtree(sandbox, ignore_errors=True)
     (sandbox / "build").mkdir(parents=True)
@@ -530,6 +560,7 @@ def execute(
     (sandbox / "tmp").mkdir()
     (sandbox / "build" / "src").symlink_to(bindir)
     (sandbox / "tests").symlink_to(root / "tests")
+    state = state_dir(sandbox / "home", installed)
     env = {
         "PATH": f"{bindir}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
         "HOME": str(sandbox / "home"),
@@ -539,9 +570,15 @@ def execute(
         "XDG_RUNTIME_DIR": str(sandbox / "home" / "run"),
         "DETENT_AUTHORITY_PORT": port,
         "DETENT_E2E_PORT": port,
+        "DETENT_E2E_STATE": str(state),
         "NO_COLOR": "1",
         "LANG": "C",
     }
+    if (
+        installed
+    ):  # the package's own defaults: the state directory comes from HOME alone
+        for name in ("XDG_CONFIG_HOME", "XDG_STATE_HOME"):
+            del env[name]
     session = Session(sandbox, env)
     results: list[Result] = []
     print(f"run port {port}, sandbox {sandbox}")
@@ -558,17 +595,23 @@ def execute(
                     old, _, new = rule.partition(" => ")
                     text = text.replace(substitute(old, port), substitute(new, port))
                 rc, out, err = session.run(text, timeout)
+                result.command, result.exit = (
+                    text,
+                    "timed out" if rc is None else str(rc),
+                )
                 result.stdout, result.stderr = out, err
                 check_shell(b, spec, session, result, rc, out, err, port)
             else:
-                run_rest(b, spec, sandbox, port, result)
+                run_rest(b, spec, sandbox, port, state, result)
             results.append(result)
             if result.failures:
-                print(f"FAIL {b.id}")
+                print(f"FAIL {b.id} ({b.page}.md:{b.line}), exit {result.exit}")
                 for f in result.failures:
                     print(f"    {f}")
                 print(
-                    "    --- stdout ---\n"
+                    "    --- command ---\n"
+                    + indent(result.command)
+                    + "\n    --- stdout ---\n"
                     + indent(result.stdout)
                     + "\n    --- stderr ---\n"
                     + indent(result.stderr)
@@ -584,6 +627,8 @@ def execute(
                 f"--- {log.relative_to(sandbox)} ---\n"
                 + indent(log.read_text(errors="replace")[-2000:])
             )
+    for r in failed:
+        print(f"failed: {r.block.id}, exit {r.exit}: {r.failures[0]}")
     print(
         f"e2e: {len(results)} blocks run, {len(failed)} failed, {len(exceptions)} excepted, "
         f"{len(errors)} page errors"

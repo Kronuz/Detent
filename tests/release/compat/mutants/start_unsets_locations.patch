@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..2f0d84e4 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -345,6 +345,8 @@ inline void start(LaunchPlan plan) {
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
++		for (const char *name : {"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR"}) // mutant: the agent loses get's locations
++			::unsetenv(name);
+ 		::execv(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);

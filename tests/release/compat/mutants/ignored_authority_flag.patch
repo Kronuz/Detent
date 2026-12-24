@@ -1,0 +1,11 @@
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -113,7 +113,7 @@
+ 			*modes[mode - std::begin(kModeFlags)] = true;
+ 		} else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
+ 			auto value = next(arg);
+-			if (arg != "--config") values[arg] = std::move(value); // --config is loaded above
++			if (arg != "--config" && arg != "--reactors") values[arg] = std::move(value); // --config is loaded above
+ 		} else {
+ 			throw usage_error("unknown argument: " + arg);
+ 		}

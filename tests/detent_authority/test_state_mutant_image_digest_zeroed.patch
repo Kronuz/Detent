@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_image.cc b/src/detent_authority/state_image.cc
+index 82f61c2a..513d1a6e 100644
+--- a/src/detent_authority/state_image.cc
++++ b/src/detent_authority/state_image.cc
+@@ -90,7 +90,7 @@ void ImageEncoder::row() {
+ 				w.number(p->receipts.size());
+ 				for (const auto &receipt : p->receipts) {
+ 					w.number(receipt.sequence);
+-					w.raw({reinterpret_cast<const char *>(receipt.digest.data()), receipt.digest.size()});
++					w.raw(std::string(receipt.digest.size(), '\0'));
+ 					write_result(w, receipt.result);
+ 				}
+ 			} else {

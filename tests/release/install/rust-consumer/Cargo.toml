@@ -1,0 +1,11 @@
+[package]
+name = "detent-consumer"
+version = "0.1.0"
+edition = "2021"
+description = "consumer.c through the Rust binding (tests/release/compat/cross_version.sh)."
+publish = false
+
+[dependencies]
+detent-rust = { path = "../../../../bindings/rust" }
+
+[workspace]

@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..67f4b884 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -326,7 +326,7 @@ inline LaunchPlan launch_plan(const std::string& agent, const std::vector<std::s
+ 	plan.program = agent;
+ 	plan.argv = {plan.program, "--daemonize", "--quiet"};
+ 	for (std::size_t i = 1; i < args.size(); ++i) {
+-		if (args[i] == "--hash" || args[i] == "--switch" || args[i] == "--default") {
++		if (args[i] == "--hash" || args[i] == "--switch" || args[i] == "--default" || args[i] == "--reader-validation") {
+ 			++i;
+ 			continue;
+ 		}

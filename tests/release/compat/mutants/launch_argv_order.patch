@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..524ef7f7 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -324,7 +324,7 @@ struct LaunchPlan {
+ inline LaunchPlan launch_plan(const std::string& agent, const std::vector<std::string>& args) {
+ 	LaunchPlan plan;
+ 	plan.program = agent;
+-	plan.argv = {plan.program, "--daemonize", "--quiet"};
++	plan.argv = {plan.program, "--quiet", "--daemonize"};
+ 	for (std::size_t i = 1; i < args.size(); ++i) {
+ 		if (args[i] == "--hash" || args[i] == "--switch" || args[i] == "--default") {
+ 			++i;

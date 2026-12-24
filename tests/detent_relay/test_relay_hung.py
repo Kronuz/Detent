@@ -148,9 +148,8 @@ def cut_off(run: t.Run) -> None:
     names = [[name, *at[name]] for name in t.NAMES if name in at]
     status, body = run.call(
         port,
-        "/v2/distribution/session/open",
+        "/distribution/session/open",
         {
-            "version": 2,
             "profile": 1,
             "coding": "raw",
             "cluster": t.CONTEXT["cluster"],
@@ -169,10 +168,9 @@ def cut_off(run: t.Run) -> None:
         try:
             connection.request(
                 "POST",
-                "/v2/distribution/session/next",
+                "/distribution/session/next",
                 json.dumps(
                     {
-                        "version": 2,
                         "session": session,
                         "cluster": t.CONTEXT["cluster"],
                         "namespaces": names,
@@ -219,7 +217,7 @@ def main() -> int:
     try:
         run.voters()
         run.leader()
-        run.write("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        run.write("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         run.churn(12, 0)
         {"hung": hung, "cut-off": cut_off}[case](run)
         return 0

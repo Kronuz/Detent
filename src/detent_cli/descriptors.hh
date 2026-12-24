@@ -2,6 +2,8 @@
 // (docs/mechanisms/server-composition.md, Descriptor budget).
 #pragma once
 
+#include "config.hh"
+
 #include <reactor.h>
 
 #include <cstddef>
@@ -9,11 +11,6 @@
 #include <string>
 
 namespace detent_cli {
-
-// A condition of the environment the operator must change (exit EX_CONFIG), not a bad option value.
-struct config_error : std::runtime_error {
-	using std::runtime_error::runtime_error;
-};
 
 // What a daemon holds open besides its connections, each term the measured count plus a margin: a fixed part
 // (22: standard streams, log, pid, the owner and control loops, the listener, the store and journal), each

@@ -15,7 +15,7 @@ either a forced value or its own `rollout_pct`, which serves the knob's
 `rollout_value` to that percentage of the group:
 
 ```sh
-publish payments:new_processor '{
+detent set payments:new_processor '{
   "default": 0, "rollout_pct": 10, "rollout_value": 1,
   "overrides": {
     "employees": 1, "excluded": 0,
@@ -25,7 +25,7 @@ publish payments:new_processor '{
 ```
 
 <!-- e2e:begin
-stdout-matches: "status":"applied"
+stdout-matches: ^applied revision=\d+$
 e2e:end -->
 
 Your application supplies the caller's group as the *switch value*:
@@ -102,7 +102,7 @@ keep:
 ```sh
 detent get payments:new_processor --hash user-2 --switch beta
 # 0
-publish payments:new_processor '{
+detent set payments:new_processor '{
   "default": 0, "rollout_pct": 10, "rollout_value": 1,
   "overrides": {
     "employees": 1, "excluded": 0,

@@ -6,12 +6,14 @@ title: "Agent"
 one per process, and so that processes that can't link C++ still get fast,
 local reads.
 
-With `--managed managed.json` the agent receives snapshots and deltas from the
+With `--managed managed.json` the agent receives namespace frames from the
 authority or a [relay](/Detent/architecture/relay/) over verified TLS and
 publishes immutable generations, described in
 [Delivery and Local Images](/Detent/architecture/delivery/). `detent get` and
-the C++ managed source read those generations. Without `--managed` (or
-`managed_path` in `detent-agent.json`) the agent exits with `no source configured`.
+the C++ managed source read those generations. With no `--managed` (or
+`managed_path` in `detent-agent.json`) the agent reads the `founded/managed.json`
+a founded authority left in the state directory, and with none of the three it
+exits with `no source configured`.
 
 | | Managed agent |
 | --- | --- |

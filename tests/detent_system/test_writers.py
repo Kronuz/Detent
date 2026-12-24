@@ -51,7 +51,7 @@ class WriterTests(unittest.IsolatedAsyncioTestCase):
 
         async def health(index: int, path: str) -> tuple[int, dict[str, int | bool]]:
             nonlocal follower_attempts
-            self.assertEqual(path, "/v1/health")
+            self.assertEqual(path, "/health")
             if index == 2:
                 follower_attempts += 1
                 if follower_attempts == 1:
@@ -78,21 +78,65 @@ class WriterTests(unittest.IsolatedAsyncioTestCase):
                 evidence.close()
         self.assertGreaterEqual(follower_attempts, 2)
 
+    async def test_each_producer_sends_the_generation_its_open_answered(self) -> None:
+        # An authority that issued sessions before these: neither generation is 1 nor the other's + 1.
+        authority = Responses(
+            [
+                (200, {"status": "applied", "generation": 7, "sequence": 0}),
+                (200, {"status": "applied", "generation": 9, "sequence": 0}),
+                (
+                    200,
+                    {
+                        "status": "applied",
+                        "namespace_revision": 1,
+                        "generation": 9,
+                        "sequence": 1,
+                    },
+                ),
+                (
+                    200,
+                    {
+                        "status": "applied",
+                        "namespace_revision": 2,
+                        "generation": 7,
+                        "sequence": 1,
+                    },
+                ),
+            ]
+        )
+        writers = Writers(authority, 2, 2, 17)
+        self.assertEqual(await writers.open(0), 7)
+        self.assertEqual(await writers.open(1), 9)
+        self.assertTrue(await writers.transaction(1, []))
+        self.assertTrue(await writers.transaction(0, []))
+        sent = [command["generation"] for command in authority.commands[2:] if command]
+        self.assertEqual(sent, [9, 7])
+        self.assertEqual(writers.generations, [7, 9])
+        # A second producer answered a generation another session holds is refused.
+        again = Responses([(200, {"generation": 7}), (200, {"generation": 7})])
+        twins = Writers(again, 2, 2, 17)
+        await twins.open(0)
+        with self.assertRaisesRegex(RuntimeError, "unexpected producer generation"):
+            await twins.open(1)
+
     async def test_capacity_is_terminal_and_advances_sequence(self) -> None:
         capacity = {
             "status": "capacity",
             "namespace_revision": 0,
-            "generation": 1,
+            "generation": 3,
             "sequence": 1,
         }
         applied = {
             "status": "applied",
             "namespace_revision": 1,
-            "generation": 1,
+            "generation": 3,
             "sequence": 2,
         }
-        authority = Responses([(429, capacity), (200, applied)])
+        authority = Responses(
+            [(200, {"generation": 3}), (429, capacity), (200, applied)]
+        )
         writers = Writers(authority, 1, 1, 17)
+        await writers.open(0)
         self.assertFalse(await writers.transaction(0, []))
         self.assertTrue(await writers.transaction(0, []))
         self.assertEqual(writers.sequences, [2])
@@ -123,19 +167,26 @@ class WriterTests(unittest.IsolatedAsyncioTestCase):
         applied = {
             "status": "applied",
             "namespace_revision": 4,
-            "generation": 1,
+            "generation": 3,
             "sequence": 1,
         }
-        authority = Responses([(503, {"error": "outcome_unknown"}), (200, applied)])
+        authority = Responses(
+            [
+                (200, {"generation": 3}),
+                (503, {"error": "outcome_unknown"}),
+                (200, applied),
+            ]
+        )
         writers = Writers(authority, 1, 1, 17)
+        await writers.open(0)
         self.assertTrue(
             await writers.transaction(
                 0, [{"key": "load0:key0", "value": {"default": 7}}]
             )
         )
-        self.assertEqual(authority.commands[0], authority.commands[1])
+        self.assertEqual(authority.commands[1], authority.commands[2])
         self.assertEqual(writers.counts["logical_commands"], 1)
-        self.assertEqual(writers.counts["offered_attempts"], 2)
+        self.assertEqual(writers.counts["offered_attempts"], 3)
         self.assertEqual(writers.sequences, [1])
         # A write before positions are enabled takes the global revision (D3).
         self.assertEqual(writers.positions, [4])

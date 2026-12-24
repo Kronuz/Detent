@@ -14,10 +14,12 @@ class ProvisionedDirectory {
 	ProvisionedDirectory(ProvisionedDirectory &&) noexcept;
 	~ProvisionedDirectory();
 	DirectoryIdentity identity() const noexcept { return identity_; }
+	int descriptor() const noexcept { return descriptor_; } // owned: valid while this lives
 	void verify_name() const;
 
   private:
 	friend class detail::DirectoryProvisioning;
+	friend ProvisionedDirectory open_directory(const std::filesystem::path &);
 	ProvisionedDirectory(int, std::filesystem::path, DirectoryIdentity);
 	int descriptor_;
 	std::filesystem::path path_;
@@ -28,4 +30,7 @@ class ProvisionedDirectory {
 // must succeed before readiness. Trusted existing ancestor links are followed,
 // while newly created components and the final component reject symlinks.
 ProvisionedDirectory provision_directory(const std::filesystem::path &, unsigned mode);
+// Opens an existing directory, creating nothing; a final symlink is refused (O_NOFOLLOW).
+// Throws std::system_error with the open's errno.
+ProvisionedDirectory open_directory(const std::filesystem::path &);
 } // namespace detent::local

@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.py b/tests/release/compat/config_dump.py
+index 444cb426..36f06512 100644
+--- a/tests/release/compat/config_dump.py
++++ b/tests/release/compat/config_dump.py
+@@ -362,7 +362,7 @@ def logger_reads() -> set[str]:
+     (tests/CMakeLists.txt sets it), so each failure here is a setup one."""
+     sources = [Path(d) for d in os.environ.get("LOGGER_SOURCES", "").split(os.pathsep) if d]
+     if not sources:
+-        raise SystemExit("FAIL config-effective: setup: LOGGER_SOURCES names no logger source directory")
++        raise SystemExit("FAIL config-effective: coverage: LOGGER_SOURCES names no logger source directory")
+     read: set[str] = set()
+     for directory in sources:
+         if not directory.is_dir():

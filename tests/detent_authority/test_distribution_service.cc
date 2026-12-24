@@ -1,5 +1,4 @@
 #include "detent/scope.hh"
-#include "detent_distribution/framing.hh"
 #include "service.hh"
 #ifdef DETENT_TEST_MANAGED_DELIVERY
 #include "detent_delivery/namespace_session.hh"
@@ -86,26 +85,6 @@ Response request(asio::ip::tcp::endpoint endpoint, const std::filesystem::path &
 		response.body = received.substr(split + 4);
 	return response;
 }
-std::string decoded(const Response &response, d::UpdateKind kind, bool compressed) {
-	if (response.status != 200)
-		std::cerr << "distribution status " << response.status << ": " << response.body << '\n';
-	check(response.status == 200 &&
-		  response.headers.at("Content-Type") == "application/vnd.detent.distribution");
-	check(response.headers.at("X-Detent-Profile") == "1" &&
-		  response.headers.at("X-Detent-Kind") == std::to_string(static_cast<unsigned>(kind)));
-	check(response.headers.at("X-Detent-Coding") == (compressed ? "zstd" : "raw"));
-	d::FragmentDecoder decoder(kind, 256 * 1024 * 1024, compressed);
-	auto input = std::span<const char>(response.body.data(), response.body.size());
-	std::string bytes;
-	while (!input.empty()) {
-		d::WorkBudget work{17, 2};
-		decoder.feed(input, work);
-		if (auto frame = decoder.take())
-			bytes.append(frame->bytes());
-	}
-	decoder.finish();
-	return bytes;
-}
 } // namespace
 int main(int argc, char **argv) {
 	try {
@@ -129,14 +108,6 @@ int main(int argc, char **argv) {
 		const auto context = options.node.context;
 		const auto identity = "\"cluster\":\"" + hex(context.cluster) + "\",\"group\":\"" +
 							  hex(context.group) + "\",\"epoch\":\"" + hex(context.epoch) + "\",";
-		const auto scope = d::canonical_scope_identity("writer", 1, std::array<std::string_view, 1>{"ns"});
-		d::Cursor cursor{context.cluster, context.group, context.epoch, scope, 1};
-		const auto common =
-			identity + "\"scope\":\"" + hex(scope) + "\",\"namespaces\":[\"ns\"],\"profile\":1,";
-		auto base = [&](unsigned revision) {
-			return "\"base\":{" + identity + "\"scope\":\"" + hex(scope) +
-				   "\",\"revision\":" + std::to_string(revision) + "},";
-		};
 		for (unsigned run = 0; run < 2; ++run) {
 			a::Service authority(options);
 			auto tls = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
@@ -159,15 +130,17 @@ int main(int argc, char **argv) {
 				Response open;
 				const auto deadline = std::chrono::steady_clock::now() + 5s;
 				while (std::chrono::steady_clock::now() < deadline) {
-					open = call("/v2/open",
+					open = call("/open",
 								"\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 					if (open.status == 200)
 						break;
 					std::this_thread::sleep_for(20ms);
 				}
 				check(open.status == 200);
-				check(call("/v2/transactions",
-						   "\"generation\":1,\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
+				// The open's answer names the session's generation (D262).
+				const auto generation = std::to_string(std::stoull(open.body.substr(open.body.find("\"generation\":") + 13)));
+				check(call("/transactions",
+						   "\"generation\":" + generation + ",\"sequence\":1,\"namespace\":\"ns\",\"operations\":[{\"key\":"
 						   "\"ns:a\",\"value\":{\"default\":7}}]")
 						  .status == 200);
 			} else {
@@ -176,7 +149,7 @@ int main(int argc, char **argv) {
 				bool elected = false;
 				const auto deadline = std::chrono::steady_clock::now() + 5s;
 				while (std::chrono::steady_clock::now() < deadline) {
-					if (call("/v2/read", "\"namespace\":\"ns\",\"keys\":[]").status == 200) {
+					if (call("/read", "\"namespace\":\"ns\",\"keys\":[]").status == 200) {
 						elected = true;
 						break;
 					}
@@ -241,7 +214,7 @@ int main(int argc, char **argv) {
 							detent::delivery::next_namespace_session(receive_options, session, following, 200ms, copy));
 					}
 					check(outcome == detent::delivery::FramesOutcome::Frames);
-					check(copy.at && copy.at->cluster == cursor.cluster);
+					check(copy.at && copy.at->cluster == context.cluster);
 					check(copy.keys == std::vector<std::string>{"ns:a"});
 					client_io.restart();
 					detent::transport::run_until_done(
@@ -250,43 +223,8 @@ int main(int argc, char **argv) {
 				check(account->used() == 0);
 			}
 #endif
-			for (bool compressed : {false, true}) {
-				const auto response =
-					request(endpoint, cert, "/v2/distribution",
-							"{" + common + "\"coding\":\"" + (compressed ? "zstd" : "raw") + "\"}", token);
-				auto bytes = decoded(response, d::UpdateKind::Snapshot, compressed);
-				cursor.revision = std::stoull(response.headers.at("X-Detent-Revision"));
-				d::SnapshotDecoder decoder(cursor, {"ns"});
-				auto input = std::span<const char>(bytes.data(), bytes.size());
-				while (!input.empty()) {
-					d::WorkBudget work;
-					decoder.feed(input, work);
-				}
-				auto snapshot = decoder.finish();
-				check(snapshot.records().size() == 1);
-			}
-			auto response = request(endpoint, cert, "/v2/distribution",
-									"{" + common + base(0) + "\"coding\":\"raw\"}", token);
-			// Past the enabling entry, replay refills no v1 ring: a restart answers a v1 base with a
-			// snapshot. W5 sessions carry their cursors across restarts instead.
-			decoded(response, run ? d::UpdateKind::Snapshot : d::UpdateKind::Delta, false);
-			if (!run) {
-				check(call("/v2/transactions",
-						   "\"generation\":1,\"sequence\":2,\"namespace\":\"secret\",\"operations\":[{"
-						   "\"key\":\"secret:a\",\"value\":{\"default\":99}}]")
-						  .status == 200);
-				// Positions are enabled (the W5 check above): a v1 base before the enabling entry is
-				// answered with a snapshot.
-				response = request(endpoint, cert, "/v2/distribution",
-								   "{" + common + base(1) + "\"coding\":\"raw\"}", token);
-				decoded(response, d::UpdateKind::Snapshot, false);
-			}
-			response = request(endpoint, cert, "/v2/distribution",
-							   "{" + common + base(2) + "\"coding\":\"raw\"}", token);
-			decoded(response, d::UpdateKind::Snapshot, false);
-			check(request(endpoint, cert, "/v2/distribution",
-						  "{" + common + "\"coding\":\"raw\",\"profile\":1}", token)
-					  .status == 400);
+			// The one-shot route is gone: sessions are the only delivery.
+			check(request(endpoint, cert, "/distribution", "{" + identity + "\"profile\":1}", token).status == 404);
 			server.stop();
 		}
 		std::filesystem::remove_all(directory);

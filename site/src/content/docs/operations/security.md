@@ -24,7 +24,7 @@ Never put secrets in knobs.
    loopback. Producer identity comes from the credential; each credential is
    authorized for specific namespaces, and `publish: false` makes it read-only.
 2. **Voters** authenticate each other with mutual TLS plus a per-voter SHA-256
-   certificate pin. A semantic fingerprint in the peer hello rejects voters
+   SPKI pin on the key. A semantic fingerprint in the peer hello rejects voters
    with a different quorum or limits.
 3. **Admission** is bounded at every layer: per-request bodies, aggregate
    bytes, request slots, per-producer concurrency, handshakes and connections,
@@ -34,6 +34,20 @@ Never put secrets in knobs.
    in [File Permissions](/Detent/reference/configuration/#file-permissions) says, and refuses any other.
 5. **Managed agents** verify the authority's certificate chain and hostname,
    and keep their token in a private file that readers never open.
+
+## Data at Rest
+
+Detent does not encrypt data at rest. The authority's journal and history, the
+relay's mirror, the agent's generations and the knobs inside them are stored
+in the clear and protected by file ownership and permissions alone. Use
+disk or volume encryption where that matters, and keep secrets out of knobs.
+
+## Voter Membership
+
+The voter set is static: every voter's configuration lists all voters, each with
+an `id`, an IP `host`, a `port` and the `spki_sha256` pin of its key. Adding,
+removing or re-addressing a voter means provisioning a new group, not changing
+one in place.
 
 ## Reporting a Vulnerability
 

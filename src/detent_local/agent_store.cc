@@ -5,6 +5,7 @@
 #include "live_record.hh"
 #include "names.hh"
 #include "segment_names.hh"
+#include "store_residency.hh"
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
@@ -39,9 +40,6 @@ Sha digest(std::string_view bytes) {
 	return out;
 }
 std::string image_name(const GenerationId &id) { return std::string(detail::GenerationName(id, detail::GenerationFile::Image).view()); }
-std::string read_name(const GenerationId &id) {
-	return std::string(detail::GenerationName(id, detail::GenerationFile::ReaderMetadata).view());
-}
 std::string live_name(const GenerationId &id) { return std::string(detail::GenerationName(id, detail::GenerationFile::Live).view()); }
 // True when `error` says the name is gone (ENOENT); any other failure to open a lease may hide a reader.
 bool missing(std::exception_ptr error) noexcept {
@@ -82,7 +80,9 @@ struct AgentStore::Impl {
 	StoreUsage usage;
 	SyncCounters synced;
 	std::uint64_t change_size = 0, table_size = 0;
+	std::optional<std::string> refusal;
 	bool poisoned = false;
+	std::optional<detail::StoreResidency> residency;
 
 	int directory() const { return io->native_directory_handle(); }
 	std::uint64_t size_of(std::string_view name) const {
@@ -127,14 +127,16 @@ struct AgentStore::Impl {
 	}
 	// The whole file, or nothing when it is absent, over `limit`, or refused by the store files' one check
 	// (owner, link, mode and ACL, generation_file_refusal) on the descriptor it reads.
-	std::optional<std::string> slurp(std::string_view name, std::uint64_t limit) {
+	// With `head`, at most its first `head` bytes, whatever its size.
+	std::optional<std::string> slurp(std::string_view name, std::uint64_t limit, std::size_t head = SIZE_MAX) {
 		const std::string terminated(name);
 		detail::RecoveryFile file(::openat(directory(), terminated.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
 		struct stat info{};
-		if (file.fd < 0 || ::fstat(file.fd, &info) != 0 || info.st_size < 0 || std::uint64_t(info.st_size) > limit ||
+		if (file.fd < 0 || ::fstat(file.fd, &info) != 0 || info.st_size < 0 ||
+		    (head == SIZE_MAX && std::uint64_t(info.st_size) > limit) ||
 		    detail::generation_file_refusal(file.fd, info, ::geteuid(), std::uint64_t(info.st_size)))
 			return std::nullopt;
-		std::string bytes(std::size_t(info.st_size), '\0');
+		std::string bytes(std::min<std::uint64_t>(std::uint64_t(info.st_size), head), '\0');
 		for (std::size_t done = 0; done < bytes.size();) {
 			const auto got = ::pread(file.fd, bytes.data() + done, bytes.size() - done, off_t(done));
 			if (got < 0 && errno == EINTR)
@@ -153,12 +155,14 @@ struct AgentStore::Impl {
 			name.push_back(hex[value & 15]);
 		return name;
 	}
-	// Whether an entry's `.image`, `.read` and `.live` verify against it and its packs and owner records
-	// exist. `reach` gets the segments its `.live` names whenever that record decodes for the entry, so a
+	// Whether an entry's `.image` (its root and metadata) and `.live` verify against it and its packs and
+	// owner records exist. `reach` gets the segments its `.live` names whenever that record decodes for the entry, so a
 	// failed namespace's files stay protected from the orphan rule.
+	// Throws LayoutRefused when the `.image` is a whole root of an older format (D43).
 	bool verify(const TableEntry &entry, std::vector<SegmentId> &reach) {
-		const auto image = slurp(image_name(entry.generation), entry.root_length);
-		const auto read = slurp(read_name(entry.generation), 1u << 16);
+		const auto image = slurp(image_name(entry.generation), image_record_bytes);
+		if (image && detail::older_root(*image, entry.root))
+			throw LayoutRefused("agent store root: format");
 		const auto live = slurp(live_name(entry.generation), detail::live_record_size(options.maximum_segments));
 		const auto lease = io->inspect_entry(lease_name(entry.generation));
 		if (!live)
@@ -180,15 +184,16 @@ struct AgentStore::Impl {
 					  pack->footprint.logical_bytes == row.length && io->inspect_entry(names.owner_name());
 		}
 		return present && lease && lease->footprint.kind == c::EntryKind::Regular && !lease->footprint.logical_bytes &&
-			   image && read && image->size() == entry.root_length && digest(*image) == entry.root &&
-			   digest(*read) == entry.read && record.root_checksum == entry.root && record.read_digest == entry.read;
+			   image && image->size() == image_record_bytes && entry.root_length == paged::root_bytes &&
+			   digest(std::string_view(*image).substr(0, paged::root_bytes)) == entry.root &&
+			   digest(std::string_view(*image).substr(paged::root_bytes)) == entry.read &&
+			   record.root_checksum == entry.root && record.read_digest == entry.read;
 	}
 	// The names the durable table reaches: each entry's generation files and its `.live` segments.
 	void rebuild_reached() {
 		reached.clear();
 		for (const auto &entry : table.entries) {
 			reached.insert(image_name(entry.generation));
-			reached.insert(read_name(entry.generation));
 			reached.insert(live_name(entry.generation));
 			reached.insert(lease_name(entry.generation));
 			for (const auto &segment : segments[entry.name]) {
@@ -197,6 +202,47 @@ struct AgentStore::Impl {
 				reached.emplace(names.owner_name());
 			}
 		}
+	}
+	// Wires the files readers read of the held table (store-residency.md): `selected`, `change`, each
+	// entry's `.image`, then the packs their `.live` names. A failed entry's are not read.
+	void wire() noexcept {
+		if (!options.residency)
+			return;
+		std::vector<detail::StoreResidency::File> wanted;
+		try {
+			if (table_size)
+				wanted.push_back({std::string(selected), true});
+			wanted.push_back({detail::change_name, true});
+			const auto serving = [&](const TableEntry &entry) {
+				return std::find(failed.begin(), failed.end(), entry.name) == failed.end();
+			};
+			for (const auto &entry : table.entries)
+				if (serving(entry))
+					wanted.push_back({image_name(entry.generation)});
+			std::set<std::string, std::less<>> packs;
+			for (const auto &entry : table.entries)
+				if (const auto found = segments.find(entry.name); found != segments.end() && serving(entry))
+					for (const auto &segment : found->second)
+						if (auto name = std::string(detail::SegmentNames(segment).payload_name()); packs.insert(name).second)
+							wanted.push_back({std::move(name)});
+		} catch (...) {
+			residency->skip(ENOMEM); // the list's allocation: the wired set stays as it was
+			return;
+		}
+		residency->wire(directory(), wanted);
+	}
+	// The table `selected` holds, its layout decided before any size rule. Throws LayoutRefused for
+	// another layout and StoreRefused for any other refusal.
+	void read_table() {
+		const auto bytes = slurp(selected, table_bytes(maximum_entries));
+		if (!bytes) {
+			if (const auto head = slurp(selected, 0, table_layout_bytes))
+				refuse_other_layout(*head);
+			throw StoreRefused("agent store table unreadable");
+		}
+		table = decode_table(*bytes);
+		if (options.profile && table.profile != *options.profile)
+			throw StoreRefused("agent store table has another profile");
 	}
 	void startup() {
 		struct stat status{};
@@ -227,27 +273,34 @@ struct AgentStore::Impl {
 			io->remove(name);
 			primitive("remove temporary");
 		}
-		if (io->inspect_entry(selected)) {
-			const auto bytes = slurp(selected, table_bytes(maximum_entries));
-			if (!bytes)
-				throw StoreRefused("agent store table unreadable");
-			table = decode_table(*bytes);
-			if (options.profile && table.profile != *options.profile)
-				throw StoreRefused("agent store table has another profile");
-		} else
+		try {
+			if (io->inspect_entry(selected))
+				read_table();
+			for (const auto &entry : table.entries)
+				if (!verify(entry, segments[entry.name]))
+					failed.push_back(entry.name);
+		} catch (const LayoutRefused &error) {
+			// Another layout, of any size, is refused once (D43), under the owner lock: the store opens
+			// empty and the agent bootstraps a full copy; collection removes the old files no reader holds.
+			refusal = error.what();
+			unlink(selected);
+			table_size = 0;
+			table = {};
+			segments.clear();
+			failed.clear();
+		}
+		if (!table_size)
 			table.profile = options.profile.value_or(distribution::Profile{});
 		profile = table.profile;
 		std::size_t slots = 0;
-		for (const auto &entry : table.entries) {
+		for (const auto &entry : table.entries)
 			slots = std::max<std::size_t>(slots, std::size_t(entry.slot) + 1);
-			if (!verify(entry, segments[entry.name]))
-				failed.push_back(entry.name);
-		}
 		rebuild_reached();
 		change->reserve(slots);
 		resize_change();
 		change->bump_all();
 		primitive("bump change");
+		wire();
 	}
 };
 
@@ -256,11 +309,13 @@ AgentStore::AgentStore(std::shared_ptr<c::PosixIO> io, Options options) : impl_(
 		throw std::invalid_argument("agent store options");
 	impl_->io = std::move(io);
 	impl_->options = options;
+	impl_->residency.emplace(options.residency, options.residency_cap);
 	impl_->startup();
 }
 AgentStore::~AgentStore() = default;
 const StoreTable &AgentStore::table() const noexcept { return impl_->table; }
 std::span<const std::string> AgentStore::failed() const noexcept { return impl_->failed; }
+const std::optional<std::string> &AgentStore::refusal() const noexcept { return impl_->refusal; }
 void AgentStore::fail(std::string_view name) {
 	const auto &entries = impl_->table.entries;
 	if (std::none_of(entries.begin(), entries.end(), [&](const auto &entry) { return entry.name == name; }))
@@ -272,6 +327,7 @@ std::uint64_t AgentStore::change_word(std::size_t index) const noexcept { return
 StoreUsage AgentStore::usage() const noexcept { return impl_->usage; }
 void AgentStore::adopt(const distribution::Profile &profile) { impl_->profile = profile; }
 SyncCounters AgentStore::sync_counters() const noexcept { return impl_->synced; }
+ResidencyStats AgentStore::residency() const noexcept { return impl_->residency->stats(); }
 
 std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<const PreparedGeneration> cycle,
 								  std::span<const std::string> dropped) {
@@ -308,9 +364,11 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		b.entry.cursor = generation.cursor;
 		b.entry.ordinal = generation.ordinal;
 		b.entry.generation = derive_generation(s.profile, generation.cursor, generation.base, generation.ordinal);
-		b.entry.root_length = generation.image.size();
-		b.entry.root = digest(generation.image);
-		b.entry.read = digest(generation.read);
+		if (generation.image.size() != image_record_bytes)
+			throw std::invalid_argument("agent store publication: .image is not a root and its metadata");
+		b.entry.root_length = paged::root_bytes;
+		b.entry.root = digest(generation.image.substr(0, paged::root_bytes));
+		b.entry.read = digest(generation.image.substr(paged::root_bytes));
 		const auto record = detail::decode_live_record(generation.live, s.options.maximum_segments);
 		if (record.generation != b.entry.generation || record.root_checksum != b.entry.root ||
 			record.read_digest != b.entry.read)
@@ -341,8 +399,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 			throw std::invalid_argument("agent store publication: a segment its .live does not name");
 		const auto id = b.entry.generation;
 		files.push_back({lease_name(id), {}, generation.name, {}, digest({}), true, {}});
-		files.push_back({image_name(id), {}, generation.name, generation.image, b.entry.root, false, {}});
-		files.push_back({read_name(id), {}, generation.name, generation.read, b.entry.read, false, {}});
+		files.push_back({image_name(id), {}, generation.name, generation.image, digest(generation.image), false, {}});
 		files.push_back({live_name(id), {}, generation.name, generation.live, digest(generation.live), false, {}});
 		built.push_back(std::move(b));
 	}
@@ -506,6 +563,7 @@ std::uint64_t AgentStore::publish(const DirectoryPosition &directory, std::span<
 		s.poisoned = true;
 		throw;
 	}
+	s.wire();
 	return s.table.sequence;
 }
 } // namespace detent::local
@@ -520,8 +578,8 @@ StoreUsage AgentStore::collect() {
 	for (auto cursor = s.io->scan_directory(); auto name = cursor->next();) {
 		if (s.reached.contains(*name))
 			continue;
-		if (const auto parsed = detail::parse_generation_name(*name))
-			generations[parsed->generation].push_back(std::move(*name));
+		if (const auto generation = detail::parse_generation_id(*name)) // any suffix: names.hh
+			generations[*generation].push_back(std::move(*name));
 		else if (const auto segment = detail::parse_segment_name(*name))
 			segments[segment->segment].push_back(std::move(*name));
 	}

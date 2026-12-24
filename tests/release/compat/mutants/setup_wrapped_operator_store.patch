@@ -1,0 +1,11 @@
+--- a/tests/release/compat/operator.sh
++++ b/tests/release/compat/operator.sh
+@@ -117,7 +117,7 @@
+ 	"$root/agent-run" >"$config/launch-store.json"
+ chmod 0600 "$config/launch-store.json"
+ bash "$here/launch.sh" "$bin" "$golden/detent-launch-store.txt" ${record:+"$record"} --store "$config/launch-store.json" "$KNOB" ||
+-	exit 1
++	fail "launch: detent get's agent start beside the store"
+ check_get "DETENT_READER_MAPPING_BYTES below the floor" "" DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json"
+ out=$(clean DETENT_READER_MAPPING_BYTES=4096 "$DETENT" get "$KNOB" --config "$config/get.json" 2>&1) || true
+ grep -q 'invalid_argument' <<<"$out" || fail "get: DETENT_READER_MAPPING_BYTES=4096 is not refused as invalid_argument: $out"

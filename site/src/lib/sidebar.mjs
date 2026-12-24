@@ -1,6 +1,6 @@
 // The curated docs navigation. A group whose first item is an `overview(...)` link
-// renders its header as a link to that page (see components/SidebarSublist.astro);
-// top-level groups start expanded, nested ones collapsed.
+// renders its header as a link to that page (DocsSidebarSublist.astro in
+// @kronuz/starlight-core); top-level groups start expanded, nested ones collapsed.
 
 const overview = (link) => ({ label: 'Overview', link, attrs: { 'data-overview': '' } });
 const group = (label, items, { collapsed = true } = {}) => ({ label, collapsed, items });

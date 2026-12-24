@@ -32,7 +32,7 @@ while (!closing) {
     candidate_cancellation = cancellation;
     network_cancel = task::cancel_source{};        // this round's token source
     ...
-    session = co_await open_session(request, force_snapshot, network_cancel.token());
+    session = co_await open_namespace_session(request, following(), network_cancel.token());
 }
 ```
 

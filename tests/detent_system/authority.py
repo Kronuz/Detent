@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import http.client
 import json
 import socket
@@ -123,13 +122,13 @@ class Authority:
         names = ("one", "two", "three")
         voters = []
         for index, name in enumerate(names):
-            der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+            pin = (certificates / f"{name}.spki").read_text().strip()
             voters.append(
                 {
                     "id": index + 1,
                     "host": address,
                     "port": self.ports[index],
-                    "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                    "spki_sha256": pin,
                 }
             )
         for index, name in enumerate(names):
@@ -249,7 +248,7 @@ class Authority:
             refusal = "no request yet"
             while member.process.returncode is None:
                 try:
-                    await self.request(index, "/v1/health")
+                    await self.request(index, "/health")
                     return
                 except (OSError, http.client.HTTPException) as error:
                     refusal = repr(error)
@@ -402,7 +401,7 @@ class Authority:
                 if index in self.excluded:
                     continue
                 try:
-                    status, health = await self.request(index, "/v1/health")
+                    status, health = await self.request(index, "/health")
                     if (
                         status == 200
                         and health.get("role") == 2

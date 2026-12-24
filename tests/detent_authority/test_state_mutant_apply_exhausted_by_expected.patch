@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index c97cf040..b9bbafa4 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -266,7 +266,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+ 			result.status = Status::Capacity;
+ 			return finish();
+ 		}
+-		if (last_generation_ == maximum) {
++		if (c.generation == maximum) {
+ 			result.status = Status::Exhausted;
+ 			return finish();
+ 		}

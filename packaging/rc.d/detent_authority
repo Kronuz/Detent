@@ -7,6 +7,8 @@ name="detent_authority"
 rcvar="detent_authority_enable"
 load_rc_config "$name"
 : ${detent_authority_enable:="NO"}
+# rc.subr starts daemon(8) as this user.
+: ${detent_authority_user:="detent"}
 pidfile="/var/run/detent/detent-authority-supervisor.pid"
 start_precmd="detent_directories"
 detent_directories() {
@@ -14,7 +16,8 @@ detent_directories() {
     install -d -o detent -g detent -m 0700 /var/db/detent
     install -d -o detent -g detent -m 0750 /var/log/detent
 }
+# The pidfile is the supervisor's (-P), which rc.subr checks against command, its default procname;
+# -f detaches it from the starting session.
 command="/usr/sbin/daemon"
-procname="/usr/local/bin/detent-authority"
-command_args="-r -P ${pidfile} -u detent -o /var/log/detent/detent-authority.log ${procname} --system --config /usr/local/etc/detent/detent-authority.json"
+command_args="-f -r -P ${pidfile} -o /var/log/detent/detent-authority.log /usr/local/bin/detent-authority --system"
 run_rc_command "$1"

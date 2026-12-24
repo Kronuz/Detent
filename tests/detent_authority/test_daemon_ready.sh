@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# detent-authority reports ready only once a leader accepts /v2/open: --daemonize returns after it, and
-# --status / /v1/health never say "ready":true before it.
+# detent-authority reports ready only once a leader accepts /open: --daemonize returns after it, and
+# --status / /health never say "ready":true before it.
 set -euo pipefail
 binary=$1
 mkdir -p .scratch
@@ -41,7 +41,7 @@ config daemon
 port=$(bound_port "$root/runtime/detent-authority-0.log" $$)
 code=$(curl -sS --max-time 10 -o "$root/open.json" -w '%{http_code}' -H "Authorization: Bearer $token" \
     -H 'Content-Type: application/json' --data "{$identity,\"expected_generation\":0,\"nonce\":\"61000000000000000000000000000000\"}" \
-    "http://127.0.0.1:$port/v2/open") || code=failed
+    "http://127.0.0.1:$port/open") || code=failed
 if [[ "$code" != 200 ]] || ! grep -Eq '"status":"applied"' "$root/open.json" || ! grep -Eq '"generation":1' "$root/open.json"; then
     echo "READINESS: open right after --daemonize returned $code: $(cat "$root/open.json" 2>/dev/null)" >&2
     exit 1
@@ -66,7 +66,7 @@ pid=$!
 port=$(bound_port "$root/foreground.log" "$pid")
 early=0
 for ((i=0;i<1000;i++)); do
-    if health=$(curl -fsS --max-time 1 "http://127.0.0.1:$port/v1/health" 2>/dev/null); then
+    if health=$(curl -fsS --max-time 1 "http://127.0.0.1:$port/health" 2>/dev/null); then
         if grep -Eq '"ready":true' <<< "$health"; then
             grep -Eq '"role":2' <<< "$health" || { echo "READINESS: ready:true without a leader: $health" >&2; exit 1; }
             printf 'ready:true seen after %d samples without it, role 2\n' "$early"

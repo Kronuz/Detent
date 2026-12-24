@@ -1,0 +1,307 @@
+{
+ "namespaces": [
+  "app",
+  "svc"
+ ],
+ "transactions": [
+  {
+   "namespace": "app",
+   "operations": [
+    {
+     "key": "app:flag",
+     "value": {
+      "default": 0,
+      "overrides": {
+       "employees": 1
+      },
+      "rollout_pct": 10,
+      "rollout_value": 1
+     }
+    },
+    {
+     "key": "app:batch",
+     "value": {
+      "default": 25,
+      "overrides": {
+       "beta": 7
+      },
+      "rollout_pct": 10,
+      "rollout_value": 50
+     }
+    },
+    {
+     "key": "app:minimum",
+     "value": {
+      "default": -9223372036854775808
+     }
+    },
+    {
+     "key": "app:maximum",
+     "value": {
+      "default": 9223372036854775807
+     }
+    },
+    {
+     "key": "app:retired",
+     "value": {
+      "default": 5
+     }
+    },
+    {
+     "key": "app:limit",
+     "value": {
+      "default": 0,
+      "overrides": {
+       "employees": 1
+      },
+      "rollout_pct": 10,
+      "rollout_value": 1
+     }
+    }
+   ]
+  },
+  {
+   "namespace": "svc",
+   "operations": [
+    {
+     "key": "svc:feature",
+     "value": {
+      "default": 1
+     }
+    },
+    {
+     "key": "svc:ramp",
+     "value": {
+      "default": 0,
+      "overrides": {
+       "region/us-east-1": {
+        "rollout_pct": 50
+       },
+       "tenant:42": 3
+      },
+      "rollout_pct": null,
+      "rollout_value": 1
+     }
+    },
+    {
+     "key": "svc:full",
+     "value": {
+      "default": 2,
+      "rollout_pct": 100,
+      "rollout_value": 9
+     }
+    }
+   ]
+  },
+  {
+   "namespace": "app",
+   "operations": [
+    {
+     "key": "app:retired",
+     "value": null
+    },
+    {
+     "key": "app:limit",
+     "value": {
+      "default": 0,
+      "rollout_pct": 20,
+      "rollout_value": 1
+     }
+    }
+   ]
+  },
+  {
+   "namespace": "svc",
+   "operations": [
+    {
+     "key": "svc:feature",
+     "value": {
+      "default": 2
+     },
+     "expected_revision": 2
+    }
+   ]
+  },
+  {
+   "namespace": "svc",
+   "operations": [
+    {
+     "key": "svc:full",
+     "value": {
+      "default": 3
+     },
+     "expected_revision": 1
+    }
+   ]
+  },
+  {
+   "namespace": "svc",
+   "operations": [
+    {
+     "key": "svc:absent",
+     "value": {
+      "default": 4
+     },
+     "expected_revision": 0,
+     "absent_namespace_revision": 1
+    }
+   ]
+  }
+ ],
+ "reads": [
+  {
+   "key": "app:flag"
+  },
+  {
+   "key": "app:flag",
+   "switch": "employees"
+  },
+  {
+   "key": "app:flag",
+   "hash": "user-1"
+  },
+  {
+   "key": "app:flag",
+   "hash": "user-2"
+  },
+  {
+   "key": "app:flag",
+   "hash": "user-3"
+  },
+  {
+   "key": "app:flag",
+   "hash": "user-17"
+  },
+  {
+   "key": "app:batch"
+  },
+  {
+   "key": "app:batch",
+   "switch": "beta"
+  },
+  {
+   "key": "app:batch",
+   "hash": "user-1"
+  },
+  {
+   "key": "app:batch",
+   "hash": "user-4"
+  },
+  {
+   "key": "app:batch",
+   "hash": "user-9"
+  },
+  {
+   "key": "app:minimum"
+  },
+  {
+   "key": "app:maximum"
+  },
+  {
+   "key": "app:retired"
+  },
+  {
+   "key": "app:limit"
+  },
+  {
+   "key": "app:limit",
+   "switch": "employees"
+  },
+  {
+   "key": "app:limit",
+   "hash": "user-5"
+  },
+  {
+   "key": "app:limit",
+   "hash": "user-6"
+  },
+  {
+   "key": "svc:feature"
+  },
+  {
+   "key": "svc:ramp"
+  },
+  {
+   "key": "svc:ramp",
+   "switch": "tenant:42"
+  },
+  {
+   "key": "svc:ramp",
+   "switch": "region/us-east-1",
+   "hash": "user-1"
+  },
+  {
+   "key": "svc:ramp",
+   "switch": "region/us-east-1",
+   "hash": "user-2"
+  },
+  {
+   "key": "svc:ramp",
+   "switch": "region/us-east-1",
+   "hash": "user-8"
+  },
+  {
+   "key": "svc:full"
+  },
+  {
+   "key": "svc:full",
+   "hash": "user-1"
+  },
+  {
+   "key": "svc:absent"
+  },
+  {
+   "key": "app:fresh"
+  },
+  {
+   "key": "app:fresh",
+   "switch": "beta"
+  },
+  {
+   "key": "app:fresh",
+   "hash": "user-1"
+  },
+  {
+   "key": "svc:later"
+  }
+ ],
+ "upgrade": [
+  {
+   "namespace": "app",
+   "operations": [
+    {
+     "key": "app:flag",
+     "value": {
+      "default": 1
+     }
+    },
+    {
+     "key": "app:fresh",
+     "value": {
+      "default": 11,
+      "overrides": {
+       "beta": 12
+      },
+      "rollout_pct": 30,
+      "rollout_value": 13
+     }
+    }
+   ]
+  },
+  {
+   "namespace": "svc",
+   "operations": [
+    {
+     "key": "svc:full",
+     "value": null
+    },
+    {
+     "key": "svc:later",
+     "value": {
+      "default": 21
+     }
+    }
+   ]
+  }
+ ]
+}

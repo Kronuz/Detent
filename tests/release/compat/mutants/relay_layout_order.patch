@@ -1,0 +1,24 @@
+diff --git a/src/detent_relay/layout.cc b/src/detent_relay/layout.cc
+index deee4743..efbecd1e 100644
+--- a/src/detent_relay/layout.cc
++++ b/src/detent_relay/layout.cc
+@@ -125,8 +125,8 @@ std::string encode_mirror_table(const MirrorTable &table) {
+ 	std::string out(table_magic);
+ 	put(out, mirror_layout, 4);
+ 	put(out, table.entries.size(), 4);
+-	put(out, table.sequence, 8);
+ 	put(out, table.seal, 8);
++	put(out, table.sequence, 8);
+ 	std::set<std::string> names;
+ 	for (std::size_t i = 0; i < table.entries.size(); ++i) {
+ 		const auto &entry = table.entries[i];
+@@ -167,8 +167,8 @@ MirrorTable decode_mirror_table(std::span<const char> in) {
+ 	const auto count = r.integer(4);
+ 	refuse(count <= maximum_entries, "entry count");
+ 	MirrorTable table;
+-	table.sequence = r.integer(8);
+ 	table.seal = r.integer(8);
++	table.sequence = r.integer(8);
+ 	std::set<std::string> names;
+ 	for (std::uint64_t i = 0; i < count; ++i) {
+ 		NamespaceLayout entry;

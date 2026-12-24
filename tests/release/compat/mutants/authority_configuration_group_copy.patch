@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/service_options.cc b/src/detent_authority/service_options.cc
+--- a/src/detent_authority/service_options.cc
++++ b/src/detent_authority/service_options.cc
+@@ -236,7 +236,7 @@
+ 	o.node.context = {identity(text(field(d, "cluster"))), identity(text(field(d, "group"))),
+ 					  identity(text(field(d, "epoch")))};
+ 	o.node.configuration.cluster = o.node.context.cluster;
+-	o.node.configuration.configuration = o.node.context.group;
++	o.node.configuration.configuration = o.node.context.cluster; // mutant: the fixed configuration's id is the cluster
+ 	o.node.configuration.local = 1;
+ 	o.node.configuration.voters = {1};
+ 	o.directory = text(field(d, "directory"), 4096);

@@ -1,0 +1,2 @@
+{"cluster": "@CLUSTER@", "group": "@GROUP@", "epoch": "@EPOCH@", "token": "@WRITER_TOKEN@",
+ "address": "127.0.0.1", "port": @PORT@, "hostname": "localhost", "ca": "@TLS@/ca.pem"}

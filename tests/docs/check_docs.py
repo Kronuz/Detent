@@ -127,7 +127,8 @@ def config_keys() -> tuple[set[str], set[str]]:
         ):
             source.update(re.findall(r'"([a-z][a-z0-9_]*)"', body))
     for rel in ("detent_authority/main.cc", "detent_agent/config.cc"):
-        source.update(re.findall(r'\{"([a-z_]+)",\s*\{"--', (SRC / rel).read_text()))
+        # Each schema entry: a key and its flag, or its own name where no flag names it.
+        source.update(re.findall(r'\{"([a-z_]+)",\s*\{"(?:--|[a-z_]+")', (SRC / rel).read_text()))
     return docs, source
 
 
@@ -311,6 +312,12 @@ READS: tuple[tuple[str, str, str, str], ...] = (
         r"relay-key\.pem",
         "src/detent_relay/configuration.cc",
         r"read_file\(private_key,\s*detent::internal::(\w+)",
+    ),
+    (
+        "`producer.json`",
+        r"producer\.json",
+        "src/detent_agent/producer.hh",
+        r"read_private_configuration\(path,\s*detent::internal::(\w+)",
     ),
 )
 Reads = list[tuple[str, str, str]]  # (row text, file-name pattern, rule)
@@ -612,26 +619,6 @@ FILE_TOKEN = re.compile(r"[\w./-]+\.(?:json|key|pem)\b")
 # Command lines a page must run as written (the quickstarts and the service setup execute them). Each line's
 # files, modes and owners are checked against the table rows its file names match.
 RULE_LINES: tuple[tuple[str, str, str], ...] = (
-    (
-        "QUICKSTART.md",
-        "chmod 600 detent-authority.json authority-secrets.json",
-        "the authority refuses a secrets file at the umask's mode",
-    ),
-    (
-        "QUICKSTART.md",
-        "chmod 600 managed.json",
-        "the agent refuses managed.json at the umask's mode",
-    ),
-    (
-        "site/src/content/docs/quickstart.md",
-        "chmod 600 detent-authority.json authority-secrets.json",
-        "the e2e run starts the authority from these files",
-    ),
-    (
-        "site/src/content/docs/quickstart.md",
-        "chmod 600 managed.json",
-        "the e2e run starts the agent from this file",
-    ),
     (
         "site/src/content/docs/guides/durable-authority.md",
         "chmod 600 detent-authority.json authority-secrets.json",
@@ -1141,7 +1128,7 @@ PLAIN_CASES = (
     "Released 2026-01-07 at 12:00 +0700.",
     "It keeps 1,000 records and 1.000 ratios.",
     "See commit `a0640b2`.",
-    "HTTP 404 on `/v1/agents`.",
+    "HTTP 404 on `/agents`.",
     "The ACME directory and race-free spaces.",
     "Run `dd bs=4k count=640`.",
 )

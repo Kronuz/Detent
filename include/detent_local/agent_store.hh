@@ -1,6 +1,7 @@
 #pragma once
 #include "detent/cursor.hh"
 #include "detent_local/derived_ids.hh"
+#include "detent_local/store_residency.hh"
 #include "detent_local/store_table.hh"
 #include "detent_local/sync_counters.hh"
 #include <completion/api.h>
@@ -31,7 +32,7 @@ struct PreparedGeneration {
 	NamespaceCursor cursor;
 	GenerationId base{};
 	std::uint32_t ordinal = 0;
-	std::string_view image, read, live;
+	std::string_view image, live; // image: the root, then the reader metadata (image_record_bytes)
 	// The segments this build wrote. The `.live` rows name these and the base's, which the table reaches.
 	std::vector<Segment> segments;
 };
@@ -78,16 +79,24 @@ class AgentStore {
 		std::optional<distribution::Profile> profile;
 		unsigned mode = 0644; // the PosixIO's artifact mode; `change` takes it too
 		std::uint64_t maximum_segments = 1u << 20;
+		// Keep the reader files of the held table wired (docs/mechanisms/store-residency.md).
+		bool residency = false;
+		// What it may wire: bytes and mappings (the default leaves vm.max_map_count headroom).
+		ResidencyCap residency_cap = default_residency_cap;
 	};
 	// Takes `owner.lock` (creating it and `change` in a new store), then D11's startup: one barrier, the
-	// `.tmp-` names removed, the table read and each entry's `.image`, `.read` and `.live` checked against
-	// it, and every `change` word bumped. A table that does not decode refuses the store; an entry whose
-	// files do not verify fails that namespace alone.
+	// `.tmp-` names removed, the table read and each entry's `.image` and `.live` checked against
+	// it, and every `change` word bumped. A table of another layout, or naming a root of an older
+	// format, is refused once under the lock: `selected` goes and the store opens empty (D43). Any other
+	// table that does not decode refuses the store; an entry whose files do not verify fails that
+	// namespace alone.
 	AgentStore(std::shared_ptr<kronuz::io::completion::PosixIO>, Options);
 	~AgentStore();
 	AgentStore(const AgentStore &) = delete;
 	AgentStore &operator=(const AgentStore &) = delete;
 	const StoreTable &table() const noexcept;
+	// The layout this open refused (LayoutRefused's message): it opened empty, for a full copy.
+	const std::optional<std::string> &refusal() const noexcept;
 	// Namespaces whose entry did not verify at startup or recovery and has not been republished since.
 	std::span<const std::string> failed() const noexcept;
 	// Fails table entry `name` until a cycle republishes it.
@@ -112,6 +121,8 @@ class AgentStore {
 	StoreUsage usage() const noexcept;
 	// What the store has asked storage to make durable since it opened (SyncCounters' contract).
 	SyncCounters sync_counters() const noexcept;
+	// What the store keeps wired: at open and after each publish, the held table's reader files.
+	ResidencyStats residency() const noexcept;
 
   private:
 	struct Impl;

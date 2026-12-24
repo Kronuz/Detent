@@ -7,12 +7,18 @@ detent-agent --managed PRIVATE_CONFIG [--daemonize] [--generation-dir PATH]
              [--initialize-managed] [--shutdown-timeout-ms MS]
 detent-agent --status
 detent-agent --help | -h
+detent-agent --version
 ```
 
 The host-local agent. It receives authenticated deliveries from the durable
-authority (or a relay) and publishes immutable generations on disk. Without
-`--managed` (or `managed_path` in `detent-agent.json`) it exits with status 1 and
-`no source configured`.
+authority (or a relay) and publishes immutable generations on disk. Its source
+is `--managed` (or `managed_path` in `detent-agent.json`) when one is named, else
+the `founded/managed.json` that a founded authority wrote in the state directory;
+with neither it exits with status 1 and `no source configured`. It creates an
+absent or empty store directory when it starts, never as root.
+
+`--version` prints one line, the binary, its release and the source commit it was
+built from (`detent-agent 1.0.0 (<commit>)`), and exits 0.
 
 ---
 
@@ -48,14 +54,19 @@ finished is abandoned one grace (5 s) later, not at the bound. A third flushes a
 ## Status
 
 ```sh
-detent-agent --status --managed managed.json
+detent-agent --status
 # running (pid 65214)
-# durable revision=3 knob_count=2
+# durable revision=3 knob_count=2 namespace=search
 ```
 
-With a generation directory (`--generation-dir PATH`, or implied by
-`--managed`), `--status` also reports the durable revision and count
-independently of whether the process is running. The exit status is 0 when the
+<!-- e2e:begin
+stdout-matches: ^running \(pid \d+\)$
+stdout-matches: ^durable revision=\d+ knob_count=\d+ namespace=search$
+e2e:end -->
+
+With a generation directory (`--generation-dir PATH`, or implied by the managed
+source), `--status` also reports the durable revision and count of each
+namespace independently of whether the process is running. The exit status is 0 when the
 agent is running and 1 otherwise.
 
 ---

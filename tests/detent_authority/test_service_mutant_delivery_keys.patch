@@ -1,0 +1,39 @@
+diff --git a/src/detent_authority/service_options.cc b/src/detent_authority/service_options.cc
+index 633575b1..49f95e65 100644
+--- a/src/detent_authority/service_options.cc
++++ b/src/detent_authority/service_options.cc
+@@ -195,7 +195,8 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
+ 	}
+ 	if (d.HasMember("delivery_limits")) {
+ 		const auto &limits = field(d, "delivery_limits");
+-		fields(limits, {"heap_bytes", "wire_bytes", "namespaces", "timeout_ms"});
++		fields(limits, {"heap_bytes", "wire_bytes", "string_bytes", "records", "namespaces",
++					   "overrides", "definition_bytes", "timeout_ms"});
+ 		if (limits.HasMember("heap_bytes"))
+ 			o.delivery_heap_bytes = number(field(limits, "heap_bytes"));
+ 		if (limits.HasMember("timeout_ms")) {
+@@ -205,11 +206,19 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
+ 		}
+ 		if (limits.HasMember("wire_bytes"))
+ 			o.delivery.bytes = number(field(limits, "wire_bytes"));
+-		if (limits.HasMember("namespaces")) {
+-			const auto value = number(field(limits, "namespaces"));
+-			check(value && value <= 65536, "authority delivery limit bound");
+-			o.delivery.namespaces = static_cast<std::uint32_t>(value);
+-		}
++		auto set = [&](const char *name, std::uint32_t &target, std::uint64_t maximum) {
++			if (!limits.HasMember(name))
++				return;
++			const auto value = number(field(limits, name));
++			check(value && value <= maximum, "authority delivery limit bound");
++			target = static_cast<std::uint32_t>(value);
++		};
++		set("records", o.delivery.records, UINT32_MAX);
++		set("namespaces", o.delivery.namespaces, 65536);
++		set("overrides", o.delivery.overrides_per_definition, 256);
++		set("definition_bytes", o.delivery.definition_bytes, 16 * 1024);
++		if (limits.HasMember("string_bytes"))
++			o.delivery.string_bytes = number(field(limits, "string_bytes"));
+ 	}
+ 	if (d.HasMember("consensus_limits")) {
+ 		const auto &limits = field(d, "consensus_limits");

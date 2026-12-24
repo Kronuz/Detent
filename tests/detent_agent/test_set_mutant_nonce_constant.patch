@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index c52ec092..17e38c9a 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -268,7 +268,7 @@ std::string nonce() {
+ 	do
+ 		if (RAND_bytes(bytes, sizeof bytes) != 1) throw std::runtime_error("producer nonce entropy unavailable");
+ 	while (std::all_of(std::begin(bytes), std::end(bytes), [](unsigned char b) { return !b; }));
+-	return hex(bytes);
++	return std::string(31, '0') + "1"; // mutant: one nonce for every open
+ }
+ 
+ // A request's identity at the authority: the SHA-256 of its body, which its receipt keeps.

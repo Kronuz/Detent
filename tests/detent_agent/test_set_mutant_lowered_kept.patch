@@ -1,0 +1,11 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -303,6 +303,7 @@ Outcome with_status(std::string_view status) {
+ // no publisher API answer.
+ Outcome without_status(int code) {
+ 	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
++	if (code == 413) return Outcome::kept;
+ 	return code >= 400 && code < 500 ? Outcome::ask : Outcome::kept;
+ }
+ 

@@ -1,5 +1,83 @@
 # Pending library upgrades
 
+## Upgrade and rollback
+
+Release 1 (`v1.0.0`) marks nothing unstable: every surface it ships is frozen, and changes only by
+the rules below. Every later release is a minor or a patch; a change that would break a frozen
+surface lands before the tag or not at all.
+
+**Order.** Upgrade runs the SDK (applications), then agents, then relays, then the voters in one
+coordinated restart, then producers (whatever writes knob JSON or admin commands to the authority).
+Rollback runs in reverse. Adjacent components are at most one release apart; a skip upgrade goes
+through each release.
+
+**Two steps.** Every change to a frozen format takes two releases, and the *reader* is whoever
+parses the bytes:
+
+1. Release K reads F and F' and writes F.
+2. Release K+1 writes F' and still reads F.
+
+| Bytes | Reader | Writer | So |
+|---|---|---|---|
+| Stored formats (agent store, relay mirror, authority, history) | the component that opens them, and the SDK for the agent store | the component that writes them | a one-release rollback reads what K+1 wrote |
+| Requests (session, transactions, knob JSON, layouts and file requests) | the server | the client or producer | K's servers accept the new field; K+1's clients send it. Under the order above a K+1 agent meets a K relay or voter, which accepts it |
+| Responses | the client | the server | K's clients accept the new shape; K+1's servers send it |
+| Replicated commands and images | every voter | the leader | K applies a K+1 command to the state K+1 reaches; voters of two releases never share a group, since the hello refuses a mixed one (below) |
+| Formats a pinned library owns (journal, consensus, strata, http) | the library at Detent's pin | the same | below |
+
+The SDK and the agent stay within one release: K+1's SDK reads K's layout, and the agent changes
+layout in one step because the SDK upgraded first. On a rollback past that window the SDK reports
+`DETENT_SOURCE_FAILURE` and serves fallbacks until the agent republishes or the SDK rolls back.
+
+**Configuration and CLI.** Configuration files stay strict: unknown keys are refused. A release may
+add keys; a key added in K+1 is optional, and its absence keeps K's behavior. A rollback restores
+K's configuration file with K's binaries. A release may add CLI flags and never removes or renames
+one: PREV's flags are a subset of HEAD's. Requests and knob JSON also refuse unknown fields, so an
+added field takes the two steps.
+
+**Voter peer protocol.** Voters restart together, so the protocol may change between releases if a
+mixed group refuses at the hello, naming both version ranges, and never commits divergent entries.
+
+**Pinned libraries.** A pin bump that changes a stored byte or a recovery rule either follows the two
+steps inside the library (K's pin recovers the new bytes, K+1's pin writes them), or bumps the
+authority's `storage_format`, so the older release refuses at the stamp, which runs before the
+journal opens ([format refusal](mechanisms/format-refusal.md)). The libraries' own version fields
+(the journal's turn-log version and consensus's hello range) refuse a newer
+format as unsupported, never as damage. Release 1's journal is already one-barrier, so no rollback
+onto an older recovery rule truncates acknowledged batches. `detent-on-drivers` moves the voters to
+the host journal layout in two releases: K reads the per-group and the host layout and writes
+per-group, K+1 migrates.
+
+**Refusals, by store** (a rollback past the window, or a change that skipped the two steps):
+
+- *Agent store.* Any other layout, older or newer, is refused once and refetched; no data is lost.
+- *Relay mirror.* The same rule: a table of another layout is refused once at startup, the mirror
+  starts empty and rebuilds from upstream ([relay layout](RELAY.md#layout)). In an upstream's answer
+  another layout is a sync error naming both layouts.
+- *Authority.* The stamp refuses a format the release does not read, before the journal opens, and
+  changes nothing: `authority storage format error: <directory> is in storage format N; this build
+  reads storage format 2; run a Detent release that reads format N (the directory is unchanged)`.
+
+**What is frozen, and its check.**
+
+| Surface | Check |
+|---|---|
+| Agent store, relay mirror, authority directories and history | fixtures in `tests/release/fixtures/release-1/`; `check_fixtures.sh` |
+| Wire: routes, request and response bytes and headers, `/health` | the fixtures' transcript, replayed by `check_fixtures.sh` |
+| Voter peer protocol | `tests/release/compat/peers.sh`: two HEAD voters and one PREV voter agree; a HEAD voter refuses another hello and logs Peers' name for it |
+| C ABI of `libdetent_reader` | `tests/detent_reader/test_reader_abi.c`: offsets, sizes, status values, `detent_version()` |
+| `libdetent_reader`'s install name (D228) | `test_reader_soname`: `libdetent_reader.so.1` (SONAME and a consumer's NEEDED), `@rpath/libdetent_reader.1.dylib` with compatibility version 1.0.0 (LC_ID_DYLIB and a consumer's load command) |
+| Daemon configuration | `tests/release/fixtures/config/` (every accepted key); `config_corpus.sh` loads it, `config_strict.sh` refuses an unknown key in each object |
+| CLI flags, `--version`, exit codes | `tests/release/compat/cli_flags.sh` |
+| Relay layout rule and authority refusal | `test_relay_mirror` (`foreign_layout`), `test_authority_format_refusal` |
+
+`tests/release/compat/cross_version.sh PREV HEAD` builds both commits and runs every check across
+them: HEAD on PREV's fixtures (forward), PREV on fixtures HEAD makes (backward, a one-release
+rollback), PREV's servers on HEAD's requests, each loader on the other's configuration corpus
+(PREV's restricted to its own keys), the CLI subset and the peer case. At release 1 PREV is the
+candidate commit, so it runs head against head and release 2 inherits a working job. The ctests
+`test_reader_abi` and `test_release_*` run the same checks at one build.
+
 ## The November pin wave, November 24
 
 All 30 Kronuz pins in `cmake/dependencies.json` move to their library's default-branch head of
@@ -27,7 +105,7 @@ All 30 Kronuz pins in `cmake/dependencies.json` equal their library's default-br
 
 ## Xapiand log colors and HTTP access logging, October 20
 
-The shared daemon initialization enables the pinned logger's existing severity tint by default, with no tint option or logger upgrade. The `--color` depth modes and aliases match Xapiand's `src/main.cc`; method/status colors come from the existing shared `http-log` palettes rather than a Detent copy. Live comparison uses installed Xapiand 0.40.0 and source revision `855f752`. Forced color survives redirection; automatic mode respects `NO_COLOR`.
+The shared daemon initialization enables the pinned logger's existing severity tint by default, with no tint option or logger upgrade. The `--color` depth modes and aliases match Xapiand's `src/main.cc`; method/status colors come from the existing shared `http-log` palettes rather than a Detent copy. Live comparison uses installed Xapiand 0.40.0 and source revision `855f752`. Forced color survives redirection; automatic mode respects `NO_COLOR`. The environment the logger and term-color read is frozen with release 1's inputs (D236): `kLoggerVariables` in `src/detent_cli/logging.cc` names their `getenv` calls, each has a row in `tests/release/fixtures/config/inputs.txt`, and `test_release_config_effective` fails an upgrade that reads another.
 
 HTTP-log `962c1c844efc9d11b4e9b29bcabb90074d6eda6a` adds an optional metadata-only preset and contains diagnostic rendering/capture failures. Xapiand's detailed rendering remains the default. Detent selects bounded escaped method/path labels, handler status and body size without headers, bodies, query values or exception descriptions. Native and ASan/UBSan/object-size/pointer-overflow library tests pass; buffered and fallback writers cover secret omission and throwing observation/rendering. [Preliminary evidence](../benchmarks/xapiand-logging-preliminary-20261020.json) records the revisions and six live daemon color modes, each verifying 200/400/200/200/304/404 responses and matching RGB palette values.
 

@@ -1,19 +1,38 @@
 #include "config.hh"
 
-#include "detent/json_schema_internal.hh"
 #include "detent/config_trust_internal.hh"
+#include "detent/json_fields_internal.hh"
+#include "detent/json_schema_internal.hh"
+#include "detent_local/directory.hh"
 #include <rapidjson/document.h>
 
 #include <algorithm>
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
-#include <unistd.h>
+#include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <stdexcept>
 #include <string_view>
+#include <sys/stat.h>
+#include <system_error>
+#include <unistd.h>
+#include <utility>
 
 namespace detent_cli {
 
+namespace {
+// The variables each location reads (A4's dumper lists them through the input observer).
+constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
+constexpr std::string_view kStateVariables[]{"XDG_STATE_HOME", "HOME"};
+// XDG_RUNTIME_DIR, then std::filesystem::temp_directory_path's order (libc++ and libstdc++).
+constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
+
+} // namespace
+
 std::filesystem::path user_config_dir() {
+	detent::internal::observe_inputs("env", "config location", kConfigVariables);
 	if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
@@ -27,30 +46,32 @@ std::filesystem::path user_config_dir() {
 	throw std::runtime_error("cannot locate user config directory: HOME is unset");
 }
 
-std::filesystem::path default_runtime_dir(bool system) {
+std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 	if (system) {
 #ifdef __linux__
-		return "/run/detent";
+		return host.root / "run/detent";
 #else
-		return "/var/run/detent";
+		return host.root / "var/run/detent";
 #endif
 	}
+	detent::internal::observe_inputs("env", "runtime location", kRuntimeVariables);
 	if (const char* xdg = std::getenv("XDG_RUNTIME_DIR"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
 	// A private per-user temporary directory is the portable fallback when
 	// no session manager supplies XDG_RUNTIME_DIR. Honor TMPDIR on all OSes.
-	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(::geteuid()));
+	return std::filesystem::temp_directory_path() / ("detent-" + std::to_string(host.uid));
 }
 
-std::filesystem::path default_state_dir(bool system) {
+std::filesystem::path locate_state_dir(const Host& host, bool system) {
 	if (system) {
 #ifdef __linux__
-		return "/var/lib/detent";
+		return host.root / "var/lib/detent";
 #else
-		return "/var/db/detent";
+		return host.root / "var/db/detent";
 #endif
 	}
+	detent::internal::observe_inputs("env", "state location", kStateVariables);
 	if (const char* xdg = std::getenv("XDG_STATE_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
 		return std::filesystem::path(xdg) / "detent";
 	}
@@ -61,32 +82,136 @@ std::filesystem::path default_state_dir(bool system) {
 		return std::filesystem::path(home) / ".local" / "state" / "detent";
 #endif
 	}
-	throw std::runtime_error("cannot locate state directory: HOME is unset");
+	return {};
 }
 
-std::filesystem::path system_config_dir() {
+std::filesystem::path default_state_dir(const Host& host, bool system) {
+	auto path = locate_state_dir(host, system);
+	if (path.empty()) throw std::runtime_error(kStateUnlocated);
+	return path;
+}
+
+namespace {
+
+// R2 on a directory's descriptor (opened O_DIRECTORY): the caller its owner, and no one else may
+// write in it, by mode or by access control list, as the store's directories are checked
+// (`acceptable_acl`, deny entries allowed). Empty when it holds.
+std::string not_own(int descriptor, std::uint32_t uid) {
+	struct stat status{};
+	if (::fstat(descriptor, &status)) return std::string("cannot inspect: ") + std::strerror(errno);
+	if (status.st_uid != uid) return "owned by uid " + std::to_string(status.st_uid) + ", not " + std::to_string(uid);
+	if (status.st_mode & 022) {
+		char mode[8];
+		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
+		return std::string("group- or other-writable (mode ") + mode + ")";
+	}
+	if (!detent::internal::acceptable_acl(descriptor, detent::internal::AclPolicy::DenialsAllowed))
+		return "an access control list grants beyond its mode";
+	return {};
+}
+
+// Why S itself did not open, from its own entry: a link or a non-directory is S's; empty when the
+// failure is the path's (absent, an ancestor, not searchable). Its answer decides only absent
+// against foreign for a name that opened nothing, so a swap after the open changes the refusal, not
+// what is used: R2's own is decided on a descriptor.
+std::string entry_reason(const std::filesystem::path& path) {
+	struct stat entry{};
+	if (::lstat(path.c_str(), &entry)) return {};
+	if (S_ISLNK(entry.st_mode)) return "a symbolic link";
+	if (!S_ISDIR(entry.st_mode)) return "not a directory";
+	return {};
+}
+
+std::string refusal_of(const std::filesystem::path& path, const std::string& reason) {
+	return "state directory " + path.string() + " is not the caller's own: " + reason;
+}
+
+} // namespace
+
+StateDirectory::StateDirectory(std::filesystem::path path, Standing standing, int descriptor, std::string reason)
+	: path_(std::move(path)), standing_(standing), descriptor_(descriptor), reason_(std::move(reason)) {}
+StateDirectory::StateDirectory(StateDirectory&& other) noexcept
+	: path_(std::move(other.path_)), standing_(other.standing_), descriptor_(std::exchange(other.descriptor_, -1)),
+	  reason_(std::move(other.reason_)) {}
+StateDirectory::~StateDirectory() {
+	if (descriptor_ >= 0) ::close(descriptor_);
+}
+std::string StateDirectory::refusal() const { return refusal_of(path_, reason_); }
+
+StateDirectory read_state_dir(const Host& host, bool system) {
+	auto path = locate_state_dir(host, system);
+	if (path.empty()) return {std::move(path), StateDirectory::Standing::absent, -1, {}};
+	const int descriptor = ::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (descriptor < 0) {
+		auto reason = (errno == ELOOP || errno == EMLINK || errno == ENOTDIR) ? entry_reason(path) : std::string();
+		const auto standing = reason.empty() ? StateDirectory::Standing::absent : StateDirectory::Standing::foreign;
+		return {std::move(path), standing, -1, std::move(reason)};
+	}
+	if (auto reason = not_own(descriptor, host.uid); !reason.empty()) {
+		::close(descriptor);
+		return {std::move(path), StateDirectory::Standing::foreign, -1, std::move(reason)};
+	}
+	return {std::move(path), StateDirectory::Standing::own, descriptor, {}};
+}
+
+detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system) {
+	const auto path = locate_state_dir(host, system);
+	if (path.empty()) throw config_error(kStateUnlocated);
+	if (host.uid == 0) throw config_error("state directory " + path.string() + ": " + kRootRemedy);
+	auto opened = [&] {
+		try {
+			return system ? detent::local::open_directory(path) : detent::local::provision_directory(path, 0700);
+		} catch (const std::exception& error) {
+			auto reason = entry_reason(path);
+			if (!reason.empty()) throw config_error(refusal_of(path, reason));
+			throw config_error("state directory " + path.string() + ": " + error.what());
+		}
+	}();
+	if (auto reason = not_own(opened.descriptor(), host.uid); !reason.empty()) throw config_error(refusal_of(path, reason));
+	return opened;
+}
+
+std::filesystem::path system_config_dir(const Host& host) {
 #ifdef __APPLE__
-	return "/Library/Application Support/Detent";
+	return host.root / "Library/Application Support/Detent";
 #elif defined(__FreeBSD__)
-	return "/usr/local/etc/detent";
+	return host.root / "usr/local/etc/detent";
 #else
-	return "/etc/detent";
+	return host.root / "etc/detent";
 #endif
 }
 
-std::filesystem::path default_agent_state_dir(bool system) {
-	if (!system)
-		return default_state_dir(false) / "agent";
+std::filesystem::path locate_agent_store(const Host& host, bool system) {
+	if (!system) {
+		auto state = locate_state_dir(host);
+		return state.empty() ? state : state / "agent";
+	}
 #ifdef __linux__
-	return "/var/lib/detent-agent";
+	return host.root / "var/lib/detent-agent";
 #else
-	return "/var/db/detent-agent";
+	return host.root / "var/db/detent-agent";
 #endif
 }
 
 namespace {
 
-std::filesystem::path config_path(const std::vector<std::string>& args, const std::string& filename, bool& explicit_path) {
+// The authority's last candidate (design D1): S/founded/detent-authority.json, which founding
+// publishes. Read only through the door, never as root (R1); present as a regular file in a
+// directory S/founded, neither a link.
+std::filesystem::path founded_main(const Host& host, bool system) {
+	if (host.uid == 0) return {};
+	const auto state = read_state_dir(host, system);
+	if (!state.own()) return {};
+	std::error_code error;
+	const auto founded = state.path() / kFounded;
+	if (std::filesystem::symlink_status(founded, error).type() != std::filesystem::file_type::directory || error) return {};
+	auto main = founded / kFoundedMain;
+	if (std::filesystem::symlink_status(main, error).type() != std::filesystem::file_type::regular || error) return {};
+	return main;
+}
+
+std::filesystem::path config_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	bool& explicit_path, bool system_fallback) {
 	for (std::size_t i = 0; i < args.size(); ++i) {
 		if (args[i] != "--config") continue;
 		if (i + 1 == args.size() || args[i + 1].starts_with("--")) {
@@ -95,10 +220,23 @@ std::filesystem::path config_path(const std::vector<std::string>& args, const st
 		explicit_path = true;
 		return args[i + 1];
 	}
-	if (std::find(args.begin(), args.end(), "--system") != args.end()) return system_config_dir() / filename;
-	auto user_path = user_config_dir() / filename;
-	if (std::filesystem::exists(user_path)) return user_path;
-	return system_config_dir() / filename;
+	const bool system = std::find(args.begin(), args.end(), "--system") != args.end();
+	auto path = system_config_dir(host) / filename;
+	if (!system)
+		if (auto user_path = user_config_dir() / filename; std::filesystem::exists(user_path)) return user_path;
+	if (!system && !system_fallback) return {};
+	if (filename == kFoundedMain && !std::filesystem::exists(path))
+		if (auto founded = founded_main(host, system); !founded.empty()) return founded;
+	return path;
+}
+
+std::filesystem::path searched_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	bool& explicit_path, bool system_fallback) {
+	auto path = config_path(host, args, filename, explicit_path, system_fallback);
+	const std::string text = path.string();
+	const std::string_view searched[]{text};
+	detent::internal::observe_inputs("value", "config path", searched);
+	return path;
 }
 
 } // namespace
@@ -120,10 +258,10 @@ void reject_removed_options(const std::string& program, const std::vector<std::s
 	}
 }
 
-ConfigFile load_config(const std::vector<std::string>& args, const std::string& filename, const ConfigSchema& schema,
-	bool role_fields) {
+ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+	const ConfigSchema& schema, bool role_fields, bool system_fallback) {
 	bool explicit_path = false;
-	auto path = config_path(args, filename, explicit_path);
+	auto path = searched_path(host, args, filename, explicit_path, system_fallback);
 	if (!explicit_path && !std::filesystem::exists(path)) return {};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);
@@ -141,6 +279,13 @@ ConfigFile load_config(const std::vector<std::string>& args, const std::string& 
 	doc.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(), bytes.size());
 	if (doc.HasParseError() || !doc.IsObject()) fail("expected a JSON object");
 
+	if (detent::internal::input_observer) [[unlikely]] {
+		std::vector<std::string_view> accepted, present;
+		for (const auto& [key, field] : schema) accepted.push_back(key);
+		for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it)
+			present.emplace_back(it->name.GetString(), it->name.GetStringLength());
+		detent::internal::input_observer("key", filename, accepted, present);
+	}
 	Config settings;
 	for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it) {
 		std::string key(it->name.GetString(), it->name.GetStringLength());
@@ -150,10 +295,10 @@ ConfigFile load_config(const std::vector<std::string>& args, const std::string& 
 			for (const auto& removed : kRemoved)
 				if (removed.field == key && filename == std::string(removed.program) + ".json")
 					fail(std::string(removed.field) + " was removed: " + std::string(removed.reason));
-			fail("unknown field: " + key);
+			fail("unknown field " + detent::internal::quoted_field(key));
 		}
 		const auto& flag = field->second.flag;
-		if (settings.contains(flag)) fail("duplicate field: " + key);
+		if (settings.contains(flag)) fail("duplicate field " + detent::internal::quoted_field(key));
 		std::string value;
 		if (field->second.kind == FieldKind::StringOrUint64 && it->value.IsUint64()) {
 			value = std::to_string(it->value.GetUint64());

@@ -15,7 +15,7 @@ Detent would need to do to disagree.
 
 | Decision | Library | Detent's code changes? | Detent's action |
 |---|---|---|---|
-| Peers authenticate by public-key (SPKI) pins | `consensus` | No: certificate pins keep working | Review; adopt SPKI pins when convenient |
+| Peers authenticate by public-key (SPKI) pins | `consensus` | Yes: `voters` carry `spki_sha256`, the one pin kind | Landed with authority-spki-pins |
 | Wire protocol accepts one version back (N and N-1) | `consensus` | No | Do not freeze the consensus wire format before Track C finishes it |
 | No journal backend removed before Track C's T6 | `journal` | No | Join the decision once T6's numbers exist |
 | UDP receive loop survives a handler exception | `reactor` | No: a fix | None |
@@ -29,19 +29,17 @@ Detent would need to do to disagree.
 
 **What.** Consensus peers authenticate by a pin of the peer's public key (the SHA-256 of its
 SubjectPublicKeyInfo), defined once in a shared peer transport design (strata Track C's D16,
-extended). `consensus/transport/tls.h:21-36` pins the whole certificate today and accepts one
-pin per voter; that form stays, and an SPKI form is added beside it.
+extended). `consensus/transport/tls.h` has `key_pin` and accepts one pin per voter; the whole-certificate
+form is gone.
 
-**Why.** A renewed certificate has a new certificate digest but the same key, so whole-
-certificate pins force a pin change on every voter at every renewal. The PKI architect review
+**Why.** A renewed certificate has a new certificate digest but the same key, so pinning the
+whole certificate forces a pin change on every voter at every renewal. The PKI architect review
 (PKI-R2) found that Detent's documented rotation loses quorum in 4 of 6 restart orders, and that
-a full 3-voter rotation needs at least 5 restarts with certificate pins against 3 with SPKI pins.
+a full 3-voter rotation needs at least 5 restarts pinning the certificate against 3 pinning the key.
 Five designs (Xapiand's transport security, Track C, the simulator's network, PKI, and Detent)
 gave three different answers on peer identity; one answer removes that drift.
 
-**For Detent.** Nothing changes until Detent switches a voter's pin to the SPKI form. Until
-then, the safe restart order for a renewal is in the PKI design's revision 1 (peer, then the
-renewed voter, then the other peer).
+**For Detent.** A voter's pin is `spki_sha256`; a renewal on the same key changes no pin.
 
 ## 2. Wire versions: N and N-1 (SYS-3)
 

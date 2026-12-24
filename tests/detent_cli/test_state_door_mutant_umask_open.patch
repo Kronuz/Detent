@@ -1,0 +1,11 @@
+--- a/src/detent_local/directory.cc
++++ b/src/detent_local/directory.cc
+@@ -90,7 +90,7 @@
+ 		File child{::openat(parent.descriptor, component.c_str(), flags)};
+ 		// A umask that clears the owner's bits leaves a new component unopenable: set its mode on
+ 		// the entry itself, never through a link, and open it again.
+-		if (child.descriptor < 0 && created && errno == EACCES) {
++		if (false) {
+ 			if (::fchmodat(parent.descriptor, component.c_str(), mode, AT_SYMLINK_NOFOLLOW))
+ 				failure("set new managed directory permissions");
+ 			child.descriptor = ::openat(parent.descriptor, component.c_str(), flags);

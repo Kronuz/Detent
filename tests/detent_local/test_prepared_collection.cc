@@ -92,7 +92,7 @@ int main() {
 		drive(store);
 		check(!std::filesystem::exists(fixture->path / old_names.payload_name()));
 		check(!std::filesystem::exists(fixture->path / old_names.owner_name()));
-		check(!std::filesystem::exists(fixture->path / (l::generation_name(fixture->generation) + ".read")));
+		check(!std::filesystem::exists(fixture->path / (l::generation_name(fixture->generation) + ".image")));
         check(reader.read_view().get("a", "k").value() == 42);
         check(reader.read_view().get("b", "k").value() == 1);
 		store->close();

@@ -1,6 +1,6 @@
 #pragma once
 #include "detent_distribution/grants.hh"
-#include "detent_distribution/session_table.hh"
+#include "detent_distribution/subscription_admission.hh"
 
 namespace detent::relay {
 // A downstream credential: its token's SHA-256, the principal that owns its sessions and the W13

@@ -27,7 +27,7 @@ int main(int argc, char **argv) {
 									 std::filesystem::perm_options::replace);
 		auto load_main = [&]() -> std::string {
 			try {
-				const auto settings = detent_agent::load_config({"--config", config.string()});
+				const auto settings = detent_agent::load_config(detent_cli::Host{"/", 0, {}, "detent-agent"}, {"--config", config.string()});
 				private_config::require(settings.at("--verbosity") == "1", "the agent settings loaded");
 				return {};
 			} catch (const std::runtime_error &error) {

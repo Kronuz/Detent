@@ -1,0 +1,11 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -137,7 +137,7 @@
+ StateDirectory read_state_dir(const Host& host, bool system) {
+ 	auto path = locate_state_dir(host, system);
+ 	if (path.empty()) return {std::move(path), StateDirectory::Standing::absent, -1, {}};
+-	const int descriptor = ::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
++	const int descriptor = ::open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+ 	if (descriptor < 0) {
+ 		auto reason = (errno == ELOOP || errno == EMLINK || errno == ENOTDIR) ? entry_reason(path) : std::string();
+ 		const auto standing = reason.empty() ? StateDirectory::Standing::absent : StateDirectory::Standing::foreign;

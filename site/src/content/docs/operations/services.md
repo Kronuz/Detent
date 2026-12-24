@@ -21,7 +21,9 @@ Configuration, secrets and key files, service state and the agent's runtime
 directory take the owners and modes [File Permissions](/Detent/reference/configuration/#file-permissions) gives them: every local
 user can check the agent's status, and only the service account changes it.
 
-The units pass explicit configuration files, so create them first. Create the authority configuration (see [Operations: Durable Authority](/Detent/operations/authority/): its role settings and `secrets`, the private file holding its credentials) and the agent configuration:
+The units name no configuration file. With no `detent-authority.json` in the configuration directory and an empty service state, the authority founds an authority of one in `founded/` under its service state (`/var/lib/detent/founded` on Linux), as the service account, and the agent, with no managed file named, reads that founded `managed.json`. Founding never writes the configuration directory, so the package's files there stay as installed. The account publishes with `sudo -u detent detent set NAMESPACE:KEY DEFINITION --system`, and every local user reads with `detent get NAME --system`.
+
+To run your own configuration instead, create it before the first start: a main file in the configuration directory decides, and founding never overrides it. Create the authority configuration (see [Operations: Durable Authority](/Detent/operations/authority/): its role settings and `secrets`, the private file holding its credentials) and the agent configuration:
 
 ```sh
 sudo install -m 0640 -o root -g detent detent-authority.json /etc/detent/
@@ -29,8 +31,9 @@ sudo install -m 0600 -o detent -g detent authority-secrets.json /etc/detent/
 echo '{"managed_path": "/etc/detent/managed.json"}' | sudo tee /etc/detent/detent-agent.json
 ```
 
-The agent exits with `no source configured` unless `managed_path` (or
-`--managed`) names the private [managed configuration](/Detent/guides/managed-delivery/).
+With neither `managed_path` (or `--managed`) naming the private
+[managed configuration](/Detent/guides/managed-delivery/) nor a founded
+`managed.json`, the agent exits with `no source configured`.
 
 :::hint[Knobs are not secrets]{.warning}
 Anything published through a system agent is visible to every local account its generation directory admits.

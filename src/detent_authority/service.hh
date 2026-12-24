@@ -8,7 +8,6 @@
 #include "frames_export.hh"
 #include "namespace_sessions.hh"
 #include "node.hh"
-#include "subscription.hh"
 #include "subscription_admission.hh"
 #include "peers.hh"
 #include <chrono>
@@ -48,7 +47,7 @@ struct ServiceOptions {
 	std::size_t reply_bytes = 16 * 1024 * 1024;
 	std::size_t delivery_heap_bytes = 128 * 1024 * 1024;
 	distribution::Limits delivery;
-	SubscriptionLimits subscriptions;
+	SessionLimits subscriptions;
 	SubscriptionRequestLimits subscription_requests;
 	std::chrono::milliseconds subscription_wait{30000};
 	// The leader's idle seal (D136): changes unsealed this long get a seal entry, so a relay
@@ -84,7 +83,7 @@ class Service final : public http::HttpHandler {
 	// The runtime's loop; its D15 phases belong to the process.
 	[[nodiscard]] detent::OwnerLoop &owner() noexcept { return owner_; }
 	// Whether this node leads or follows a known leader: health reports ready only then, and
-	// /v2/open is accepted once it holds. Set after health is published, so health never lags it.
+	// /open is accepted once it holds. Set after health is published, so health never lags it.
 	[[nodiscard]] bool has_leader() const noexcept { return leader_known_.load(std::memory_order_acquire); }
 	// Why the runtime stopped after admission (the exception's text), or nothing while it runs.
 	[[nodiscard]] std::optional<std::string> failure() const;
@@ -109,7 +108,6 @@ class Service final : public http::HttpHandler {
 			Command,
 			Read,
 			Result,
-			Distribution,
 			SessionOpen,
 			SessionNext,
 			SessionClose,
@@ -117,24 +115,15 @@ class Service final : public http::HttpHandler {
 			HistoryFile
 		} kind;
 		std::shared_ptr<Delivery> delivery;
-		std::shared_ptr<const AuthorizedScope> retiring_scope;
 		std::shared_ptr<Admission> admission;
 		Command command;
 		bool retiring = false, settled = false;
-		bool quorum_pending = false, quorum_ready = false, exporting = false, session_initialized = false;
-		bool force_snapshot = false, export_ready = false;
-		bool authorization_queued = false, authorization_ready = false;
+		bool exporting = false;
 		distribution::Identity session{};
-		SubscriptionPrincipal principal;
-		std::optional<SubscriptionRequestToken> subscription_request;
-		std::optional<SubscriptionOfferToken> subscription_offer;
-		std::optional<distribution::Cursor> published;
-		std::size_t authorization_cursor = 0, retirement_remaining = 0, retirement_slot = 0;
-		std::size_t grant_cursor = 0;
-		std::uint64_t authorization_incarnation = 0;
 		std::string name_space;
 		std::vector<std::string> keys;
 		std::uint64_t generation = 0, sequence = 0;
+		Digest digest{}; // Result: the asked transaction's request digest
 		// HistoryFile: the range asked (D138), an offset and a length; none asks the whole file.
 		std::optional<std::pair<std::uint64_t, std::uint64_t>> range;
 		std::function<void(Reply)> complete;
@@ -143,7 +132,7 @@ class Service final : public http::HttpHandler {
 		std::optional<Reply> outcome;
 		std::chrono::steady_clock::time_point deadline;
 		std::chrono::steady_clock::time_point poll_deadline;
-		// W5 (version 2): the followed namespaces and their stores, `all`'s directory cursor, and
+		// W5: the followed namespaces and their stores, `all`'s directory cursor, and
 		// the group revision of the last look for changes, and the request's seal stamp: a next with
 		// nothing new answers 204 at once while this voter's seal is above it.
 		bool frames = false, bound = false, compressed = false;
@@ -152,13 +141,17 @@ class Service final : public http::HttpHandler {
 		std::uint64_t looked = UINT64_MAX, seal = UINT64_MAX;
 		SessionPrincipal frames_principal;
 		std::optional<Reply> refused;
+		// While its member's apply trails its lease: the applied index an Open, a Next, layouts or a file
+		// waits past, and the lease's end (Core time) read when the wait began, where it refuses.
+		struct Trailing {
+			std::uint64_t applied = 0, until = 0;
+		};
+		std::optional<Trailing> trailing;
 	};
 	ServiceOptions options_;
 	std::shared_ptr<Accounting> accounting_;
 	mutable std::mutex mutex_;
 	std::deque<std::shared_ptr<Task>> queue_;
-	std::deque<std::shared_ptr<Task>> subscription_queue_;
-	std::deque<std::shared_ptr<Task>> subscription_close_queue_;
 	std::deque<std::shared_ptr<Task>> frames_queue_;
 	std::set<std::string> busy_producers_;
 	bool stopping_ = false;
@@ -171,14 +164,11 @@ class Service final : public http::HttpHandler {
 	std::shared_future<void> runtime_done_;
 	std::shared_ptr<Admission> admit(const http::Request &request);
 	task::task<void> run(std::promise<void> ready);
-	void distribute(const http::Request &, http::ResponseWriter &, std::shared_ptr<Admission>);
-	void subscription(const http::Request &, http::ResponseWriter &, std::shared_ptr<Admission>);
+	void session(const http::Request &, http::ResponseWriter &, std::shared_ptr<Admission>);
 	void frames_request(const distribution_http::SessionRequest &, http::ResponseWriter &, std::shared_ptr<Task>);
 	struct Extension;
 	struct Outcome;
 	struct Prepared;
-	std::shared_ptr<Delivery> distribution_request(const distribution_http::SessionRequest &,
-												   const Admission &);
 	void stream_task(http::ResponseWriter &, const std::shared_ptr<Task> &);
 	// Parses and validates a command, read or result on the loop; nothing is queued.
 	Prepared prepare(const http::Request &request, std::shared_ptr<Admission> admission,

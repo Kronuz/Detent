@@ -5,8 +5,10 @@
 // sync of one follower's state files is held until the test releases it: a write committed by the
 // other two leaves that follower persisting, and the leader's retry of the unanswered append
 // (rpc_timeout) arrives during the write, which admit() refuses. The hold lasts until the follower's
-// `/v1/health` counts a turn that ended with such an input (`peer_retained_io_turns`), then 300 ms
+// `/health` counts a turn that ended with such an input (`peer_retained_io_turns`), then 300 ms
 // more, in which an owner polling at 1 ms takes hundreds of turns (`peer_retained_io_polls`).
+// FreeBSD's completion queue syncs with aio_fsync, in the kernel, past the seam: the test refuses each
+// (EAGAIN, a full AIO queue's answer), so the sync runs on the queue's fallback worker through the seam.
 
 #include "service.hh"
 #include "support/handler_harness.hh"
@@ -24,6 +26,10 @@
 #include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
+#ifdef __FreeBSD__
+#include <aio.h>
+#include <cerrno>
+#endif
 
 using namespace detent::authority;
 namespace {
@@ -89,6 +95,9 @@ void hold_syncs() {
 	seam.fdatasync_call = &held_fdatasync;
 #endif
 }
+#ifdef __FreeBSD__
+std::atomic<long long> aio_fsyncs_refused{0};
+#endif
 void hold(const std::filesystem::path &directory) {
 	std::lock_guard lock(hold_mutex);
 	held_directory = directory;
@@ -102,6 +111,17 @@ void release() {
 	hold_released.notify_all();
 }
 
+} // namespace
+#ifdef __FreeBSD__
+// FreeBSD's completion queue syncs a file with aio_fsync (O_SYNC, O_DSYNC); refused, it runs the sync on
+// its fallback worker, through the seam.
+extern "C" int aio_fsync(int, struct aiocb *) {
+	++aio_fsyncs_refused;
+	errno = EAGAIN;
+	return -1;
+}
+#endif
+namespace {
 Writer call(Service &service, std::string path, std::string fields) {
 	http::Request r;
 	r.method = "POST";
@@ -119,7 +139,7 @@ Writer call(Service &service, std::string path, std::string fields) {
 std::string health(Service &service) {
 	http::Request r;
 	r.method = "GET";
-	r.path = "/v1/health";
+	r.path = "/health";
 	Writer w;
 	detent_test::run_handle(service, r, w);
 	return w.body;
@@ -175,12 +195,14 @@ int main(int argc, char **argv) {
 		auto &leader = *services[*chief];
 		Writer opened;
 		for (unsigned attempt = 0; attempt < 100 && opened.code != 200; ++attempt) {
-			opened = call(leader, "/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+			opened = call(leader, "/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (opened.code != 200)
 				std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		}
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+		// The open's answer names the session's generation (D262).
+		const auto generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 		unsigned sequence = 0;
 		for (unsigned follower = 0; follower < 3; ++follower) {
 			if (follower == *chief)
@@ -189,8 +211,8 @@ int main(int argc, char **argv) {
 			const auto turns_before = counter(service, "peer_retained_io_turns");
 			hold(directories[follower]);
 			++sequence;
-			const auto written = call(leader, "/v2/transactions",
-									  "\"generation\":1,\"sequence\":" + std::to_string(sequence) +
+			const auto written = call(leader, "/transactions",
+									  "\"generation\":" + generation + ",\"sequence\":" + std::to_string(sequence) +
 										  ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" +
 										  std::to_string(sequence) + "}}]");
 			if (written.code != 200) {
@@ -237,6 +259,11 @@ int main(int argc, char **argv) {
 	for (auto &service : services)
 		service->drain();
 	services = {};
+#ifdef __FreeBSD__
+	std::cout << "multi-voter persist: " << aio_fsyncs_refused << " aio_fsync refused\n";
+	if (!status && aio_fsyncs_refused == 0)
+		status = fail("no aio_fsync was refused: the seam's holds did not meet FreeBSD's native syncs");
+#endif
 	if (!status)
 		std::cout << "multi-voter persist: a retained input waits for the write's wake\n";
 	return status;

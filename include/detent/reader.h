@@ -32,6 +32,8 @@ typedef struct {
 #define DETENT_MINIMUM_MAPPING_BYTES 1055136u /* 1 MiB of pack and its 6,560-byte bitmap */
 
 uint32_t detent_abi_version(void);
+/* The linked library's release and source commit, "<MAJOR.MINOR.PATCH>+<commit>"; static storage. */
+const char *detent_version(void);
 detent_status detent_open(const detent_open_options *, detent_reader **out);
 /* Every knob holds one int64 and evaluates the hash and switch alike; a flag is fallback 0 or 1. */
 detent_status detent_get(detent_reader *, detent_str name, detent_str hash,

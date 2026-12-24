@@ -1,0 +1,1 @@
+{"cluster": "@CLUSTER@", "token": "@READER_TOKEN@", "ca": "@TLS@/ca.pem"}

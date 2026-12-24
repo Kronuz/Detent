@@ -1,0 +1,14 @@
+{
+  "managed_path": "@CONFIG@/managed.json",
+  "producer_path": "@CONFIG@/producer.json",
+  "generation_dir": "@ROOT@/agent-state",
+  "runtime_dir": "@ROOT@/agent-run",
+  "log_level": "info", "verbosity": 0, "color": "never",
+  "shutdown_timeout_ms": 35000,
+  "publisher_user": "@UID@",
+  "reader_validation": "prepared",
+  "reader_records": 1000000, "reader_namespaces": 4096, "reader_overrides": 256,
+  "reader_image_bytes": 268435456, "reader_string_bytes": 67108864, "reader_pages": 65536,
+  "reader_segments": 65536, "reader_heap_bytes": 8388608, "reader_mapping_bytes": 536870912,
+  "reader_owners": 16384
+}

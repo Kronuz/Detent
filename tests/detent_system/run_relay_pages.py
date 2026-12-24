@@ -108,7 +108,7 @@ def health(context: ssl.SSLContext, address: str, port: int) -> dict[str, Any]:
     )
     connection.sock = context.wrap_socket(raw, server_hostname="localhost")
     try:
-        connection.request("GET", "/v1/health", headers={"Connection": "close"})
+        connection.request("GET", "/health", headers={"Connection": "close"})
         response = connection.getresponse()
         if response.status != 200:
             raise RuntimeError(f"relay health: {response.status}")
@@ -131,11 +131,7 @@ def widen(directory: Path) -> None:
 
 
 async def seed(writers: Writers) -> None:
-    opened = await writers.successful(
-        0, "/v2/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
-    )
-    if opened.get("generation") != 1:
-        raise RuntimeError(f"unexpected producer generation: {opened}")
+    await writers.open(0)
     await rewrite(writers, list(range(writers.records)), 0)
 
 

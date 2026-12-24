@@ -156,8 +156,7 @@ struct MirrorService::Impl {
 		}
 		job.reply.status = 200;
 		job.reply.content_type = "application/vnd.detent.frames";
-		job.reply.headers = {{"X-Detent-Session-Version", "2"},
-							 {"X-Detent-Session", hex(job.session)},
+		job.reply.headers = {{"X-Detent-Session", hex(job.session)},
 							 {"X-Detent-Coding", session.compressed ? "zstd" : "raw"},
 							 {std::string(distribution_http::seal_header), std::to_string(seal())}};
 		std::lock_guard lock(mutex);
@@ -202,7 +201,7 @@ struct MirrorService::Impl {
 			}
 			auto id = random_identity();
 			sessions[id] = {job.principal, job.compressed, false, now, job.pages, job.records};
-			control(job, 200, "{\"version\":2,\"session\":\"" + hex(id) +
+			control(job, 200, "{\"session\":\"" + hex(id) +
 								  "\",\"wait_ms\":" + std::to_string(options.maximum_wait_ms) + "}");
 			break;
 		}

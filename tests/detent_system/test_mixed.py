@@ -27,6 +27,10 @@ class ModelAuthority:
         self.knobs: dict[str, Any] = {}
         self.revisions: dict[str, int] = {}
         self.receipts: dict[tuple[int, int], dict[str, Any]] = {}
+        # Each producer's session, issued from one counter (D262); sessions issued before the test's
+        # make no producer's generation 1 or its ordinal plus one.
+        self.issued = 4
+        self.sessions: dict[int, int] = {}
         self.commands: list[tuple[int, str, dict[str, Any]]] = []
         self.capacity = False
         self.unknown = False
@@ -49,9 +53,12 @@ class ModelAuthority:
         if fields is None:
             raise ValueError("model authority requires request fields")
         self.commands.append((producer, path, copy.deepcopy(fields)))
-        if path == "/v2/open":
-            return 200, {"generation": 1}
-        if path == "/v2/read":
+        if path == "/open":
+            if producer not in self.sessions:
+                self.issued += 1
+                self.sessions[producer] = self.issued
+            return 200, {"generation": self.sessions[producer]}
+        if path == "/read":
             keys = fields["keys"]
             knobs = {
                 key: copy.deepcopy(self.knobs[key]) for key in keys if key in self.knobs
@@ -68,11 +75,13 @@ class ModelAuthority:
                 },
                 "knobs": knobs,
             }
+        if fields["generation"] != self.sessions.get(producer):
+            raise RuntimeError("model request names another session's generation")
         sequence = int(fields["sequence"])
         identity = (producer, sequence)
-        if path == "/v2/result":
+        if path == "/result":
             receipt = self.receipts[identity]
-        elif path == "/v2/transactions":
+        elif path == "/transactions":
             if identity in self.receipts:
                 receipt = self.receipts[identity]
             else:
@@ -127,7 +136,7 @@ class ModelAuthority:
                             self.revisions[key] = self.revision
                 receipt = {
                     "status": status,
-                    "generation": 1,
+                    "generation": self.sessions[producer],
                     "sequence": sequence,
                     "revision": self.revision,
                     "namespace_revision": self.namespaces.get(namespace, 0),
@@ -222,7 +231,7 @@ class MixedTests(unittest.IsolatedAsyncioTestCase):
         commands = [
             fields
             for _, path, fields in authority.commands[before:]
-            if path == "/v2/transactions"
+            if path == "/transactions"
         ]
         self.assertEqual(
             [len(fields["operations"]) for fields in commands], [128] * 7 + [104]
@@ -250,7 +259,7 @@ class MixedTests(unittest.IsolatedAsyncioTestCase):
         commands = [
             fields
             for _, path, fields in authority.commands
-            if path == "/v2/transactions"
+            if path == "/transactions"
         ]
         self.assertIn("expected_revision", commands[-1]["operations"][0])
         await writers.phase("verify")
@@ -328,6 +337,7 @@ class MixedConfigurationTests(unittest.TestCase):
                 (directory / f"{name}.pem").write_text(
                     "-----BEGIN CERTIFICATE-----\nYQ==\n-----END CERTIFICATE-----\n"
                 )
+                (directory / f"{name}.spki").write_text("00" * 32 + "\n")
             evidence = Evidence(directory / "evidence.jsonl", 4096)
             try:
                 with patch(

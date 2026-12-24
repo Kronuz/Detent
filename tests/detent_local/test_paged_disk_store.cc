@@ -1,5 +1,6 @@
 #include "applied_delta_fixture.hh"
 #include "detent_local/disk_store.hh"
+#include "detent_local/store_table.hh"
 #include "managed_recovery.hh"
 #include "paged_delta_plan.hh"
 #include "paged_disk_fixture.hh"
@@ -104,7 +105,7 @@ int main() {
 			if (const auto base = plan->registry())
 				for (std::size_t i = 0; i < base->inputs().size(); ++i)
 					reached += plan->base_reachability(i).pages != 0;
-			const auto peak = l::DiskLedger::paged_peak(lengths, l::detail::live_record_size(reached));
+			const auto peak = l::DiskLedger::paged_peak(lengths, l::detail::live_record_size(reached), l::table_bytes(1));
 			if (scenario == 3)
 				options.limits.bytes = census(root).bytes + peak.bytes - 1;
 			if (scenario == 6) {

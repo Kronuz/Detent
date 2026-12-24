@@ -1,4 +1,5 @@
 #include "detent_distribution_http/session_request.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent/validation.hh"
 #include <rapidjson/document.h>
@@ -34,19 +35,9 @@ void require(bool condition, const char *message) {
 		throw std::invalid_argument(message);
 }
 void fields(const Value &value, std::initializer_list<std::string_view> allowed) {
-	require(value.IsObject() && value.MemberCount() <= allowed.size(), "session request object bound");
-	for (auto member = value.MemberBegin(); member != value.MemberEnd(); ++member) {
-		std::string_view name(member->name.GetString(), member->name.GetStringLength());
-		require(std::find(allowed.begin(), allowed.end(), name) != allowed.end(), "unknown session field");
-		for (auto previous = value.MemberBegin(); previous != member; ++previous)
-			require(name != std::string_view(previous->name.GetString(), previous->name.GetStringLength()),
-					"duplicate session field");
-	}
+	detent::internal::fields(value, "session", allowed);
 }
-const Value &field(const Value &value, const char *name) {
-	require(value.HasMember(name), "missing session field");
-	return value[name];
-}
+const Value &field(const Value &value, const char *name) { return detent::internal::field(value, "session", name); }
 std::string_view text(const Value &value, std::size_t maximum) {
 	require(value.IsString() && value.GetStringLength() <= maximum, "session string bound");
 	std::string_view result(value.GetString(), value.GetStringLength());
@@ -76,19 +67,13 @@ template <class Identity> Identity identity(const Value &value) {
 d::Identity optional_identity(const Value &document, const char *name) {
 	return document.HasMember(name) ? identity<d::Identity>(document[name]) : d::Identity{};
 }
-d::Cursor cursor(const Value &value) {
-	fields(value, {"cluster", "group", "epoch", "scope", "revision"});
-	return {identity<d::Identity>(field(value, "cluster")), identity<d::Identity>(field(value, "group")),
-			identity<d::Identity>(field(value, "epoch")), identity<d::ScopeIdentity>(field(value, "scope")),
-			number(field(value, "revision"))};
-}
 } // namespace
 std::optional<RequestKind> classify_session_route(std::string_view path) noexcept {
-	if (path == "/v2/distribution/session/open")
+	if (path == "/distribution/session/open")
 		return RequestKind::Open;
-	if (path == "/v2/distribution/session/next")
+	if (path == "/distribution/session/next")
 		return RequestKind::Next;
-	if (path == "/v2/distribution/session/close")
+	if (path == "/distribution/session/close")
 		return RequestKind::Close;
 	return {};
 }
@@ -111,14 +96,14 @@ struct ParsedSessionRequest::Impl {
 					limits.namespaces <= 4096 && limits.maximum_wait_ms <= 60000,
 				"invalid session parser admission");
 	}
-	// W5: open {version, profile, coding, cluster?, namespaces, all?, wait_ms?, pages?, records?};
-	// next {version, session, cluster?, namespaces, all?, wait_ms?, seal, resume?}; close {version, session}.
+	// W5: open {profile, coding, cluster?, namespaces, all?, wait_ms?, pages?, records?};
+	// next {session, cluster?, namespaces, all?, wait_ms?, seal, resume?}; close {session}.
 	// A namespace is [name] or [name, incarnation, position]; resume is [name, root, after, offset].
 	void parse_positions() {
 		switch (result.kind) {
 		case RequestKind::Open:
 			fields(document,
-				   {"version", "profile", "coding", "cluster", "namespaces", "all", "wait_ms", "pages", "records"});
+				   {"profile", "coding", "cluster", "namespaces", "all", "wait_ms", "pages", "records"});
 			require(number(field(document, "profile")) == 1, "unsupported session profile");
 			if (document.HasMember("pages")) {
 				require(field(document, "pages").IsTrue(), "session pages is true or absent");
@@ -131,7 +116,7 @@ struct ParsedSessionRequest::Impl {
 			}
 			break;
 		case RequestKind::Next:
-			fields(document, {"version", "session", "cluster", "namespaces", "all", "wait_ms", "seal", "resume"});
+			fields(document, {"session", "cluster", "namespaces", "all", "wait_ms", "seal", "resume"});
 			result.session = identity<d::Identity>(field(document, "session"));
 			result.seal = number(field(document, "seal"));
 			if (document.HasMember("resume")) {
@@ -146,11 +131,9 @@ struct ParsedSessionRequest::Impl {
 			}
 			break;
 		case RequestKind::Close:
-			fields(document, {"version", "session"});
+			fields(document, {"session"});
 			result.session = identity<d::Identity>(field(document, "session"));
 			return;
-		case RequestKind::Distribution:
-			require(false, "the one-shot body has no version 2");
 		}
 		const auto cluster = optional_identity(document, "cluster");
 		result.wait_ms = document.HasMember("wait_ms") ? number(field(document, "wait_ms")) : limits.maximum_wait_ms;
@@ -206,64 +189,7 @@ struct ParsedSessionRequest::Impl {
 		document.Parse<rapidjson::kParseIterativeFlag | rapidjson::kParseValidateEncodingFlag>(bytes.data(),
 																							   bytes.size());
 		require(!document.HasParseError() && document.IsObject(), "invalid session JSON");
-		if (result.kind != RequestKind::Distribution) {
-			result.version = number(field(document, "version"));
-			require(result.version == 1 || result.version == 2, "unsupported session version");
-			if (result.version == 2) {
-				parse_positions();
-				return;
-			}
-		}
-		if (result.kind == RequestKind::Distribution || result.kind == RequestKind::Open) {
-			if (result.kind == RequestKind::Open)
-				fields(document, {"version", "cluster", "group", "epoch", "scope", "namespaces", "base",
-								  "coding", "profile", "force_snapshot"});
-			else
-				fields(document,
-					   {"cluster", "group", "epoch", "scope", "namespaces", "base", "coding", "profile"});
-			result.identity = {identity<d::Identity>(field(document, "cluster")),
-							   identity<d::Identity>(field(document, "group")),
-							   identity<d::Identity>(field(document, "epoch")),
-							   identity<d::ScopeIdentity>(field(document, "scope")), 0};
-			require(number(field(document, "profile")) == 1, "unsupported session profile");
-			auto coding = text(field(document, "coding"), 4);
-			require(coding == "raw" || coding == "zstd", "unsupported session coding");
-			result.compressed = coding == "zstd";
-			const auto &names = field(document, "namespaces");
-			require(names.IsArray() && names.Size() <= limits.namespaces, "session namespace bound");
-			auto directory =
-				static_cast<std::string_view *>(arena.allocate(names.Size() * sizeof(std::string_view)));
-			std::size_t size = 0;
-			for (const auto &value : names.GetArray()) {
-				auto name = text(value, 198);
-				require(!name.empty() && std::all_of(name.begin(), name.end(), detent::detail::is_name_char),
-						"invalid session namespace");
-				std::construct_at(directory + size++, name);
-			}
-			std::sort(directory, directory + size);
-			size = std::unique(directory, directory + size) - directory;
-			result.namespaces = {directory, size};
-			if (document.HasMember("base") && !field(document, "base").IsNull())
-				result.base = cursor(field(document, "base"));
-			if (document.HasMember("force_snapshot")) {
-				require(field(document, "force_snapshot").IsBool(), "invalid session snapshot selection");
-				result.force_snapshot = field(document, "force_snapshot").GetBool();
-			}
-		} else {
-			result.session = identity<d::Identity>(field(document, "session"));
-			if (result.kind == RequestKind::Close)
-				fields(document, {"version", "session"});
-			else {
-				require(result.kind == RequestKind::Next, "invalid session request kind");
-				fields(document, {"version", "session", "after", "published", "wait_ms"});
-				result.after = number(field(document, "after"));
-				result.wait_ms = document.HasMember("wait_ms") ? number(field(document, "wait_ms"))
-															   : limits.maximum_wait_ms;
-				require(result.wait_ms <= limits.maximum_wait_ms, "session wait bound");
-				if (document.HasMember("published"))
-					result.published = cursor(field(document, "published"));
-			}
-		}
+		parse_positions();
 	}
 };
 ParsedSessionRequest::ParsedSessionRequest(std::shared_ptr<d::StorageLedger> account, RequestKind kind,

@@ -1,0 +1,17 @@
+diff --git a/tests/detent_system/run_relay_pages.py b/tests/detent_system/run_relay_pages.py
+index 40a13cce..5c186139 100644
+--- a/tests/detent_system/run_relay_pages.py
++++ b/tests/detent_system/run_relay_pages.py
+@@ -131,7 +131,11 @@ def widen(directory: Path) -> None:
+ 
+ 
+ async def seed(writers: Writers) -> None:
+-    await writers.open(0)
++    opened = await writers.successful(
++        0, "/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
++    )
++    if opened.get("generation") != 1:
++        raise RuntimeError(f"unexpected producer generation: {opened}")
+     await rewrite(writers, list(range(writers.records)), 0)
+ 
+ 

@@ -19,6 +19,9 @@ if(Python3_FOUND)
   set_tests_properties(test_support_ports PROPERTIES TIMEOUT 30)
 endif()
 
+add_test(NAME test_support_bound_port COMMAND bash ${PROJECT_SOURCE_DIR}/tests/support/test_bound_port.sh)
+set_tests_properties(test_support_bound_port PROPERTIES TIMEOUT 30)
+
 if(Python3_FOUND AND DETENT_BUILD_AUTHORITY)
   add_test(NAME test_system_localhost_dial
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_localhost_dial.py

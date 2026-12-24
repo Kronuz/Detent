@@ -1,0 +1,22 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..5a29567f 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -345,7 +345,7 @@ inline void start(LaunchPlan plan) {
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
+-		::execv(plan.program.c_str(), argv.data());
++		::execvp(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);
+ 	}
+@@ -538,7 +538,7 @@ std::filesystem::path own_executable() {
+ 
+ // The detent-agent beside this executable: the one agent detent get and detent set start, never found
+ // through argv[0] or PATH.
+-std::string sibling_agent() { return (own_executable().parent_path() / "detent-agent").string(); }
++std::string sibling_agent() { return "detent-agent"; } // mutant: the binary's directory ignored
+ 
+ // Reads one knob through the reader core (D148) and prints its integer; a flag prints 0 or 1. When no
+ // generation is present and `--managed` names an agent, a user read starts it and waits for the first

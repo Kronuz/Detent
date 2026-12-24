@@ -71,6 +71,7 @@ On macOS, an absolute `XDG_*` variable overrides the native location too.
 | --- | --- |
 | `runtime_dir` | Runtime directory |
 | `managed_path` | Private managed credential file |
+| `producer_path` | Private producer credential file `detent set` publishes with, before the state directory's `founded/producer.json`; `DETENT_PRODUCER_CONFIG` overrides it. `detent set` reads it from `--config`, the user file, or the system file under `--system`, never the system file otherwise |
 | `generation_dir` | Managed generation directory |
 | `log_level`, `verbosity`, `color` | [Logging](/Detent/operations/logging/) |
 
@@ -151,6 +152,7 @@ The private managed agent configuration names the followed `namespaces` (every g
 | `DETENT_MANAGED_CONFIG` | agent, `detent` | Private managed configuration |
 | `DETENT_GENERATION_DIR` | agent, `detent` | Durable generation directory |
 | `DETENT_RUNTIME_DIR` | agent, `detent` | Runtime directory |
+| `DETENT_PRODUCER_CONFIG` | `detent set` | Private producer credential file |
 | `DETENT_AUTHORITY_PORT` | `detent-authority` | Port |
 | `DETENT_AUTHORITY_REACTORS` | `detent-authority` | Reactor threads |
 | `NO_COLOR` | daemons | Disable automatic color |
@@ -168,14 +170,16 @@ and the rule is the mode bits it refuses.
 | --- | --- | --- | --- |
 | `detent-authority.json`, `detent-relay.json` | root with the service account's group, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account | `main_file`: `022`, group or other write |
 | `detent-agent.json` | root | `0644`: every local reader reads it | `main_file`: `022`, group or other write |
-| `managed.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
-| TLS private key of the peers, the publisher and the relay's listener (`private_key`) | service account | `0600` | `secret_file`: `077`, any group or other access |
-| Authority state directory, the relay's mirror `directory` and bundle directories | service account | `0700`, with `0600` files | none |
+| `managed.json`, `producer.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
+| TLS private key of the peers, the publisher and the relay's listener (`private_key`), and `ca.key` | service account | `0600` | `secret_file`: `077`, any group or other access |
+| Authority state directory, and the relay's mirror `directory` | service account | `0700`, with `0600` files | none |
+| Founded directory `S/founded` and its `tls/` (system: `/var/lib/detent/founded`), with the certificates `ca.pem` and `node.pem` | service account, or the user | `0700`, with `0600` files | none |
+| `detent set`'s `producer` directory in the state directory | the user, or the service account | `0700`, with `0600` files | none |
 | User agent runtime directory | the user | `0700` | none |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot: every local user reads them | none |
 | Managed generation artifacts (`artifact_mode`) | service account | `0600` (`384`) for users; `0644` (`420`) by default for system agents, or `0640` (`416`) | none |
 | Store `owner.lock` | the store's owner | `0600` | none |
-| macOS `/var/run/detent`, `/var/db/detent`, `/var/log/detent` | `_detent` | `0755`, `0700`, `0750` | none |
+| macOS `/var/run/detent`, `/var/db/detent`, `/var/db/detent-agent`, `/var/log/detent` | `_detent` | `0755`, `0700`, `0755`, `0750` | none |
 | launchd `.plist` | root | `0644` | none |
 | rc.d script | root | `0755` | none |
 
@@ -197,7 +201,7 @@ The relay configuration accepts `max_clients` (default 1,024) and `service_limit
 
 ## Relay namespace mirror
 
-A relay configuration requires a `mirror` object: the relay mirrors namespace history from the authority's voters, or from another relay, and serves it to version 2 sessions and to downstream relays. Each of its credentials grants `namespaces` patterns.
+A relay configuration requires a `mirror` object: the relay mirrors namespace history from the authority's voters, or from another relay, and serves it to sessions and to downstream relays. Each of its credentials grants `namespaces` patterns.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -219,6 +223,6 @@ A managed source can set `authority_endpoints` to an array of up to eight object
 
 The coordinator tries members serially and stays on a successful member. Transport failures, unavailable authorities and follower read rejection permit rotation. Admission pressure and local storage failures retain the route. Authentication, authorization, TLS verification and unexpected identity or profile fail closed, including denials received while closing a session. Sessions and publication feedback remain bound to their opening endpoint.
 
-For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle. Polling already performs quorum reads. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
+For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers an Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. A session's nexts already hold a read lease. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
-Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint and explicit `"delivery_mode":"subscription"`.
+Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint.

@@ -1,0 +1,11 @@
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -163,7 +163,7 @@
+ 			throw config_error("state directory " + path.string() + ": " + error.what());
+ 		}
+ 	}();
+-	if (auto reason = not_own(opened.descriptor(), host.uid); !reason.empty()) throw config_error(refusal_of(path, reason));
++	if (auto reason = system ? std::string() : not_own(opened.descriptor(), host.uid); !reason.empty()) throw config_error(refusal_of(path, reason));
+ 	return opened;
+ }
+ 

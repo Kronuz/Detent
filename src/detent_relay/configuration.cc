@@ -1,5 +1,6 @@
 #include "detent_relay/configuration.hh"
 #include "detent/config_trust_internal.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent/scope.hh"
 #include <fcntl.h>
@@ -23,19 +24,11 @@ constexpr std::initializer_list<std::string_view> process_fields = {
 // The process settings the daemon's main reads from the same file (detent_cli::load_config); at the top
 // level this loader accepts and skips them, so one file carries both and a misspelled name of either is refused.
 void fields(const Value &object, std::initializer_list<std::string_view> allowed, bool top = false) {
-	require(object.IsObject(), "relay configuration requires an object");
-	std::set<std::string_view> seen;
-	for (auto it = object.MemberBegin(); it != object.MemberEnd(); ++it) {
-		std::string_view name(it->name.GetString(), it->name.GetStringLength());
-		require(seen.insert(name).second &&
-					(std::find(allowed.begin(), allowed.end(), name) != allowed.end() ||
-					 (top && std::find(process_fields.begin(), process_fields.end(), name) != process_fields.end())),
-				"unknown or duplicate relay configuration field");
-	}
+	detent::internal::fields(object, "relay configuration", allowed,
+							 top ? process_fields : std::initializer_list<std::string_view>{});
 }
 const Value &field(const Value &object, const char *name) {
-	require(object.HasMember(name), "missing relay configuration field");
-	return object[name];
+	return detent::internal::field(object, "relay configuration", name);
 }
 std::string text(const Value &value, std::size_t maximum = 4096) {
 	require(value.IsString() && value.GetStringLength() && value.GetStringLength() <= maximum,

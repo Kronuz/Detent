@@ -38,7 +38,7 @@ reporting readiness". "Stop" below is status 1, "stopped before startup complete
 | T5 | SIGTERM between listening and the leader wait | stop | the listening row |
 | T6 | SIGTERM in the leader wait | stop | the leader row |
 | T7 | a runtime failure in the leader wait | 1, "authority stopped before a leader was elected: <reason>" | `test_authority_leader_wait` |
-| T8 | the worker fences on restart (a read-only directory) | as T7, reason "authority worker fenced" | `test_daemon_stop.sh` restart half |
+| T8 | the worker fences on restart (its election's append refused past RLIMIT_FSIZE) | 1, "authority stopped before a leader was elected: authority worker fenced: storage fenced outside worker", or, when replay's check sees the fence first, "authority recovery application fenced: storage fenced outside worker" | `test_daemon_stop.sh` restart half |
 | T9 | SIGTERM after the lifecycle's ready check | 0, then a clean stop | the ready row |
 | T10 | a startup failure before the lifecycle (configuration, storage, recovery) | 1, the cause | the startup tests |
 | T11 | SIGKILL, or a third stop signal after the handlers | EOF: `run_daemon` drops the child's wait status | none (task's) |

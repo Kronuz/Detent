@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..ad172c31 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -345,6 +345,7 @@ inline void start(LaunchPlan plan) {
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
++		::unsetenv("DETENT_MANAGED_CONFIG"); // mutant: the agent loses get's managed source
+ 		::execv(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);

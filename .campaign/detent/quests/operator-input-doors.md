@@ -1,0 +1,37 @@
+# operator-input-doors: Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image
+
+Risk: high. The lead writes this quest; contributors read it and never edit it. Its machine state
+(status, branch, checks, reviews) is in `state.json`: `campaign status operator-input-doors`.
+
+## Outcome
+
+A reader of operator input outside a program's table does not compile or does not link. detent_cli owns the only `main` and hands each program an opaque `Args` built from its table; `Args` refuses any word the table lacks and its readers take an entry of the program's enum. `getenv` is reachable only through detent_cli's one environment object, whose one function takes an entry. Each shipped image and the dumper have an import list: every undefined symbol is classified, an unclassified one fails, and a door's symbol is referenced only by its one owner object; pinned dependencies' objects are listed at their pin. The registry (rc5-operator-values design D1, D2, D8) is built for the compiler, and the hand lists and reporting seam go (architecture review section 3, `.campaign/detent/reviews/rc5-operator-values-architecture.md` at Detent:de35bb27). No user-visible behavior changes.
+
+## Acceptance criteria
+
+Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
+needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
+(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
+(CI green at the landed commit) when no job can show it.
+
+- A1 The X1-X4 reader shapes (a compared word, an index, a character matcher, a computed name) and an entry made beside the table fail to compile on clang and g++, and the control parses its table and refuses an unknown word: a job compiling each probe, tagged `--for A1`.
+- A2 The import list fails on an unclassified symbol and on a door symbol referenced outside its owner object, for each of X7-X10 (system/popen, config_from_env, setlocale, a dependency's environ) and a getenv outside the environment object: one `--fails-without` job per shape.
+- A3 The dumped table of every program equals rc5-operator-values' frozen golden at the landed code (no behavior change), and the suite passes: the suite check plus the release golden job.
+- A5 (D244) Each of detent-agent, detent-authority and detent-relay is `run(configure(host, args))`: `configure` is the only function that receives `Args`, its result is the only thing `run` receives, and the dumper prints that result whole through a structured binding per struct, so a field without its dump line fails to compile; the 56 glue lines of the census (architecture r2 section 4, Detent:68de23ef) read fields and nothing else, and a differential shows each program answers rc5-operator-values' vectors as before the move: a compile probe per shape plus the differential job, tagged `--for A5`.
+- A4 [ci] CI is green at the landed commit on every platform, the import list run on each.
+
+## Contracts
+
+Provides detent:operator-inputs: the `Args` type, each program's entry enum, `environment(Entry)` and the import list format and its check. Consumes rc5-operator-values' frozen golden and door census.
+
+## Decisions
+
+Lead (D242): not in the Release milestone; quickstart-zero-config's implementation quests do not wait for it, and each reruns the door census and diffs it against the last instead. It lands before any release after v1.0.0. If the owner rules Q1 (platform library variables) inside D236, it becomes a before-tag item. Rejected by measurement (architecture review section 3): poisoning getenv, deprecation marks with -Werror, and --wrap.
+
+## May land early
+
+The import list and its check with an allowlist equal to today's imports (a test-only increment), before the Args refactor.
+
+## Tasks
+
+None planned; one contributor.

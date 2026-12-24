@@ -2,7 +2,7 @@
 
 A detent is the click-stop that holds a knob at its setting. Detent is a C++ runtime-configuration library for namespaced 64-bit integer knobs, plus a durable authority daemon (`detent-authority`) and a host-local managed agent (`detent-agent`). Its model (knobs, namespaces, groups, overrides, rollout and evaluation) is specified in [`docs/design/knob-model.md`](docs/design/knob-model.md); around it Detent adds authenticated transactional publishing, durable Raft consensus, and incremental delivery to hosts.
 
-**New here?** [`QUICKSTART.md`](QUICKSTART.md) covers numeric settings, feature flags, gradual rollouts, group overrides, and per-read fallbacks. The [usage guide](docs/USAGE.md) covers network distribution, configuration, and library examples.
+**New here?** The [Quick-start](site/src/content/docs/quickstart.md) (also at https://kronuz.github.io/Detent/quickstart/) founds an authority and reads a knob in three commands, and its next pages cover numeric settings, feature flags, gradual rollouts, group overrides, and per-read fallbacks. The [usage guide](docs/USAGE.md) covers network distribution, configuration, and library examples.
 
 ## What this is
 
@@ -18,7 +18,7 @@ A detent is the click-stop that holds a knob at its setting. Detent is a C++ run
 
 A knob change moves through five actors:
 
-- **Producer**: your service, writing changes as namespaced transactions with `POST /v2/transactions` over HTTPS.
+- **Producer**: your service, writing changes as namespaced transactions with `POST /transactions` over HTTPS.
 - **Authority**: `detent-authority --config detent-authority.json` on three machines, one voter each. The voters replicate with Raft over mutual TLS and keep the journal on their own disks. This is the source of truth.
 - **Relay** (optional): `detent-relay`, following the authority, mirrors each namespace's sealed history and serves full copies and changes to many agents.
 - **Agent**: `detent-agent`, one per host. It receives full copies and changes per namespace and publishes immutable local generations on disk.
@@ -63,7 +63,7 @@ Open one `Reader` per process and share it; lookups are thread-safe. Only the co
 
 ### 3. Run the authority
 
-Start a voter with `detent-authority --config detent-authority.json` and publish with `POST /v2/transactions`; the [durable authority guide](site/src/content/docs/guides/durable-authority.md) walks through the configuration and a first transaction.
+Start a voter with `detent-authority --config detent-authority.json` and publish with `POST /transactions`; the [durable authority guide](site/src/content/docs/guides/durable-authority.md) walks through the configuration and a first transaction.
 
 ### 4. Testing
 
@@ -225,7 +225,7 @@ Most of the difference comes from RapidJSON and ordinary C++ runtime support.
 ./build/src/detent-authority --config detent-authority.json
 ```
 
-`detent-authority` listens on port `8317` unless `--port` says otherwise, and serves the authority that `detent-authority.json` describes. That one file lives in the same platform config directory as `detent-agent.json`; it holds the authority's role settings, the process settings (`port`, `reactors`, `runtime_dir` and the logging fields) and `secrets`, the path of the private file ([file permissions](site/src/content/docs/reference/configuration.md#file-permissions)) that holds the credentials. Relative paths are resolved against the config file. `--config PATH` selects another file. CLI arguments override `DETENT_AUTHORITY_*` environment variables, which override config. `detent-authority --status` reports health over plain HTTP, or over HTTPS when the authority's publisher uses TLS. See [the durable authority guide](site/src/content/docs/guides/durable-authority.md) and [the `detent-authority` reference](site/src/content/docs/reference/cli/detent-authority.md).
+`detent-authority` listens on port `8317` unless `--port` says otherwise, and serves the authority that `detent-authority.json` describes. That one file lives in the same platform config directory as `detent-agent.json`; it holds the authority's role settings, the process settings (`port`, `reactors`, `runtime_dir` and the logging fields) and `secrets`, the path of the private file ([file permissions](site/src/content/docs/reference/configuration.md#file-permissions)) that holds the credentials. Relative paths are resolved against the config file. `--config PATH` selects another file. With no file in any configuration directory a start founds an authority of one in the state directory (see the [Quick-start](site/src/content/docs/quickstart.md)); founding does not run as root. CLI arguments override `DETENT_AUTHORITY_*` environment variables, which override config. `detent-authority --status` reports health over plain HTTP, or over HTTPS when the authority's publisher uses TLS. See [the durable authority guide](site/src/content/docs/guides/durable-authority.md) and [the `detent-authority` reference](site/src/content/docs/reference/cli/detent-authority.md).
 
 ### Running detent-agent
 
@@ -237,7 +237,7 @@ With a managed configuration (see [managed authority delivery](docs/USAGE.md#man
 kill -TERM "$(./build/src/detent-agent --status --managed managed.json | awk '/^running/ {gsub(/[^0-9]/, "", $3); print $3}')"
 ```
 
-`get` starts the agent when no durable generation is present. With neither `--managed` nor `--generation-dir` (or `managed_path` and `generation_dir` in `detent-agent.json`), `detent get` and `detent-agent` exit with `no source configured`. For persistent settings, put `detent-agent.json` in the platform's user config directory (`~/.config/detent` on Linux/FreeBSD, `~/Library/Application Support/Detent` on macOS):
+`get` starts the agent when no durable generation is present. With neither `--managed` nor `--generation-dir` (or `managed_path` and `generation_dir` in `detent-agent.json`), `detent get` and `detent-agent` read the `founded/managed.json` that a founded authority wrote in the state directory ([Quick-start](site/src/content/docs/quickstart.md)), and exit with `no source configured` when it is absent. For persistent settings, put `detent-agent.json` in the platform's user config directory (`~/.config/detent` on Linux/FreeBSD, `~/Library/Application Support/Detent` on macOS):
 
 ```json
 {"managed_path": "managed.json", "generation_dir": "agent-state"}
@@ -304,7 +304,7 @@ Benchmarks in `benchmarks/` build by default. Measured output on one 14-core arm
 
 ### Security boundary
 
-`detent-authority` authenticates publishers with bearer tokens, voters with mutual TLS and a certificate pin, and bounds every admission layer; see [Security](site/src/content/docs/operations/security.md). Host-local reads trust the host.
+`detent-authority` authenticates publishers with bearer tokens, voters with mutual TLS and a pin of each voter's public key, and bounds every admission layer; see [Security](site/src/content/docs/operations/security.md). Host-local reads trust the host.
 
 ### Consistency model
 

@@ -4,17 +4,17 @@ title: "Managed Delivery"
 
 Managed delivery connects `detent-agent` to the
 [durable authority](/Detent/guides/durable-authority/). The agent receives a
-compact binary snapshot or delta over authenticated TLS, and publishes it as a
+compact binary frames per namespace over authenticated TLS, and publishes them as a
 durable, **immutable generation** on local disk. Readers map a generation and
 evaluate against it directly.
 
-```d2 alt="The authority delivers authenticated snapshots and deltas to the managed agent, which publishes immutable generations to a local directory; detent get and readers read the selected generation"
+```d2 alt="The authority delivers authenticated session frames to the managed agent, which publishes immutable generations to a local directory; detent get and readers read the selected generation"
 direction: right
-authority: "detent-authority --config\n(/v2/distribution)"
+authority: "detent-authority --config\n(/distribution/session/*)"
 agent: "detent-agent --managed\n(private credential)"
 dir: "generation directory\n(selected + immutable\ngeneration images)" {shape: cylinder}
 readers: "detent get / detent::Reader\n(public, read-only)"
-authority -> agent: "TLS, bearer token,\nsnapshot or exact-base delta"
+authority -> agent: "TLS, bearer token,\nW5 session frames"
 agent -> dir: "publish new generation,\nthen atomically select it"
 readers -> dir: "map + read"
 ```
@@ -29,8 +29,9 @@ known good configuration even before the agent reconnects.
 On the authority, add a credential for the agent: give it a `principal`, list
 the namespaces it may read, and set `"publish": false` so a leaked agent token
 can't write.
-The scope identity that binds readers to this subscription is derived from the
-principal, its policy epoch (default `1`) and the sorted namespaces.
+The principal and its policy epoch (default `1`) bind the sessions the agent
+opens, and every namespace the agent follows must match the credential's
+`namespaces`.
 
 ---
 
@@ -118,6 +119,8 @@ The managed agent accounts for its own memory, mappings and disk:
 | `disk_bytes` | 1 GiB named disk space |
 | `disk_entries` | 4,096 entries |
 | `disk_generations` | 1,024 generations |
+| `residency_bytes` | 256 MiB of readers' files kept resident; a file past it pages in on demand; 0 wires nothing |
+| `residency_files` | 16,000 resident files, one mapping each, under a quarter of Linux's `vm.max_map_count` |
 | `retry_interval_ms` | 200 |
 | `reconnect_maximum_ms` | 30,000, or the retry interval when larger |
 | `timeout_ms` | 60,000 |
@@ -143,7 +146,7 @@ The agent follows the configured `namespaces` (every granted namespace when the 
 
 ## Paged local publication
 
-The agent and relay bundle sources publish incremental immutable pages. New deltas replace changed pages and their index paths, while progress updates replace only the root; readers holding an older generation remain valid.
+The agent publishes incremental immutable pages. New deltas replace changed pages and their index paths, while progress updates replace only the root; readers holding an older generation remain valid.
 
 Compaction runs between upstream exchanges and skips admission pressure. Disk limits must cover physical coexistence with pinned predecessors. A stopped agent's selected generation remains readable through the current SDK. A store written in an earlier layout is refused once and the agent bootstraps a fresh copy.
 
@@ -153,6 +156,6 @@ A managed source can set `authority_endpoints` to an array of up to eight object
 
 The coordinator tries members serially and stays on a successful member. Transport failures, unavailable authorities and follower read rejection permit rotation. Admission pressure and local storage failures retain the route. Authentication, authorization, TLS verification and unexpected identity or profile fail closed, including denials received while closing a session. Sessions and publication feedback remain bound to their opening endpoint.
 
-For pooled sessions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
+For pooled sessions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
 Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay uses a single relay endpoint.

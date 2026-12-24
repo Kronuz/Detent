@@ -38,5 +38,5 @@
                      last += 1
 +                    pause_next[0] = last == 20
                      _, last_receipt = successful(
-                         "/v2/transactions",
+                         "/transactions",
                          {

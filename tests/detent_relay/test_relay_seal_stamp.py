@@ -82,14 +82,13 @@ class Upstream:
 
     def open(self, names: list[list[object]]) -> str:
         body = {
-            "version": 2,
             "profile": 1,
             "coding": "raw",
             "cluster": CONTEXT["cluster"],
             "namespaces": names,
         }
         status, reply = self.pair.call(
-            self.port, "/v2/distribution/session/open", body, self.token
+            self.port, "/distribution/session/open", body, self.token
         )
         check(status == 200, f"{self.label}: open answered {status}: {reply!r}")
         session: str = json.loads(reply)["session"]
@@ -99,7 +98,6 @@ class Upstream:
         self, session: str, names: list[list[object]], wait_ms: int, seal: int
     ) -> tuple[int, float, int | None]:
         body = {
-            "version": 2,
             "session": session,
             "cluster": CONTEXT["cluster"],
             "namespaces": names,
@@ -108,7 +106,7 @@ class Upstream:
         }
         sent = time.monotonic()
         status, headers, _ = self.pair.exchange(
-            self.port, "/v2/distribution/session/next", body, self.token
+            self.port, "/distribution/session/next", body, self.token
         )
         took = time.monotonic() - sent
         carried = headers.get("x-detent-seal")
@@ -117,8 +115,8 @@ class Upstream:
     def close(self, session: str) -> int:
         status, _ = self.pair.call(
             self.port,
-            "/v2/distribution/session/close",
-            {"version": 2, "session": session},
+            "/distribution/session/close",
+            {"session": session},
             self.token,
         )
         return status
@@ -136,9 +134,9 @@ class Upstream:
 def write(pair: Pair, name: str) -> None:
     pair.sequence += 1
     receipt = pair.write(
-        "/v2/transactions",
+        "/transactions",
         {
-            "generation": 1,
+            "generation": pair.generation,
             "sequence": pair.sequence,
             "namespace": name,
             "operations": [{"key": f"{name}:k0", "value": {"default": pair.sequence}}],

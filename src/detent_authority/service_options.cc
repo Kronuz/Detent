@@ -195,8 +195,7 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 	}
 	if (d.HasMember("delivery_limits")) {
 		const auto &limits = field(d, "delivery_limits");
-		fields(limits, {"heap_bytes", "wire_bytes", "string_bytes", "records", "namespaces",
-					   "overrides", "definition_bytes", "timeout_ms"});
+		fields(limits, {"heap_bytes", "wire_bytes", "namespaces", "timeout_ms"});
 		if (limits.HasMember("heap_bytes"))
 			o.delivery_heap_bytes = number(field(limits, "heap_bytes"));
 		if (limits.HasMember("timeout_ms")) {
@@ -206,19 +205,11 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 		}
 		if (limits.HasMember("wire_bytes"))
 			o.delivery.bytes = number(field(limits, "wire_bytes"));
-		auto set = [&](const char *name, std::uint32_t &target, std::uint64_t maximum) {
-			if (!limits.HasMember(name))
-				return;
-			const auto value = number(field(limits, name));
-			check(value && value <= maximum, "authority delivery limit bound");
-			target = static_cast<std::uint32_t>(value);
-		};
-		set("records", o.delivery.records, UINT32_MAX);
-		set("namespaces", o.delivery.namespaces, 65536);
-		set("overrides", o.delivery.overrides_per_definition, 256);
-		set("definition_bytes", o.delivery.definition_bytes, 16 * 1024);
-		if (limits.HasMember("string_bytes"))
-			o.delivery.string_bytes = number(field(limits, "string_bytes"));
+		if (limits.HasMember("namespaces")) {
+			const auto value = number(field(limits, "namespaces"));
+			check(value && value <= 65536, "authority delivery limit bound");
+			o.delivery.namespaces = static_cast<std::uint32_t>(value);
+		}
 	}
 	if (d.HasMember("consensus_limits")) {
 		const auto &limits = field(d, "consensus_limits");
@@ -239,8 +230,8 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 		o.storage_backend = text(field(d, "storage_backend"), 16);
 	check(o.storage_backend == "auto" || o.storage_backend == "native" || o.storage_backend == "fallback",
 		  "authority storage backend policy");
-#ifndef __linux__
-	check(o.storage_backend == "auto", "explicit storage backend policy currently requires Linux");
+#if !defined(__linux__) && !defined(__FreeBSD__)
+	check(o.storage_backend != "native", "authority storage backend native: this platform has no native completion IO");
 #endif
 	o.node.context = {identity(text(field(d, "cluster"))), identity(text(field(d, "group"))),
 					  identity(text(field(d, "epoch")))};
@@ -275,15 +266,15 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 			  "fixed voter count: an odd number of voters, at least 3, within the voter limit");
 		std::set<std::pair<std::string, std::uint64_t>> addresses;
 		for (const auto &voter : voters.GetArray()) {
-			fields(voter, {"id", "host", "port", "certificate_sha256"});
+			fields(voter, {"id", "host", "port", "spki_sha256"});
 			auto id = number(field(voter, "id")), port = number(field(voter, "port"));
 			check(id && port && port <= 65535, "voter ID or port");
 			auto host = text(field(voter, "host"), 1024);
 			voter_host(host);
 			check(addresses.emplace(host, port).second, "duplicate voter host and port");
-			auto hex = text(field(voter, "certificate_sha256"));
-			check(hex.size() == 64, "certificate fingerprint length");
-			kronuz::consensus::transport::Fingerprint fingerprint;
+			auto hex = text(field(voter, "spki_sha256"));
+			check(hex.size() == 64, "voter key pin length");
+			kronuz::consensus::transport::Fingerprint pin;
 			auto nibble = [](char c) -> unsigned {
 				if (c >= '0' && c <= '9')
 					return c - '0';
@@ -291,12 +282,12 @@ ServiceOptions load_service_options(const std::filesystem::path &path, bool main
 					return c - 'a' + 10;
 				if (c >= 'A' && c <= 'F')
 					return c - 'A' + 10;
-				throw std::invalid_argument("certificate fingerprint hex");
+				throw std::invalid_argument("voter key pin hex");
 			};
-			for (unsigned i = 0; i != fingerprint.size(); ++i)
-				fingerprint[i] =
+			for (unsigned i = 0; i != pin.size(); ++i)
+				pin[i] =
 					static_cast<unsigned char>((nibble(hex[2 * i]) << 4) | nibble(hex[2 * i + 1]));
-			check(peers.pins.emplace(id, fingerprint).second, "duplicate voter");
+			check(peers.pins.emplace(id, pin).second, "duplicate voter");
 			o.node.configuration.voters.push_back(id);
 			if (id == o.node.configuration.local) {
 				// A name is not resolved to bind: the local voter listens on the wildcard.

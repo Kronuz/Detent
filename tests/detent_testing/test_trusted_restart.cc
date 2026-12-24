@@ -111,9 +111,9 @@ l::Descriptor selected(const fs::path &store) { return l::read_generation_select
 fs::path live_path(const fs::path &store) {
 	return store / std::string(x::GenerationName(selected(store).generation, x::GenerationFile::Live).view());
 }
-fs::path read_path(const fs::path &store) {
-	return store /
-		   std::string(x::GenerationName(selected(store).generation, x::GenerationFile::ReaderMetadata).view());
+// The selected generation's `.image`: its root, then its reader metadata from `l::paged::root_bytes`.
+fs::path image_path(const fs::path &store) {
+	return store / std::string(x::GenerationName(selected(store).generation, x::GenerationFile::Image).view());
 }
 void flip(const fs::path &path, std::size_t at, char mask = 1) {
 	const int fd = ::open(path.c_str(), O_RDWR | O_CLOEXEC);
@@ -468,14 +468,14 @@ void refusals(const fs::path &store, const fs::path &scratch) {
 	};
 	const auto live_size = fs::file_size(live_path(store));
 	attempt("flip in selected", [&] { flip(scratch / "selected", 100); }, true);
-	attempt("flip in .read", [&] { flip(read_path(scratch), 90); }, true);
-	attempt("flip in .read digest", [&] { flip(read_path(scratch), 170); }, true);
+	attempt("flip in .image metadata", [&] { flip(image_path(scratch), l::paged::root_bytes + 90); }, true);
+	attempt("flip in .image metadata digest", [&] { flip(image_path(scratch), l::paged::root_bytes + 170); }, true);
 	attempt("flip in .live histogram", [&] { flip(live_path(scratch), 200); }, true);
 	attempt("flip in .live row", [&] { flip(live_path(scratch), x::live_header_bytes + 30); }, true);
 	attempt("flip in .live digest", [&] { flip(live_path(scratch), live_size - 1); }, true);
 	attempt("truncated .live", [&] { fs::resize_file(live_path(scratch), live_size - 72); }, true);
 	attempt("missing .live", [&] { fs::remove(live_path(scratch)); }, true);
-	attempt("missing .read", [&] { fs::remove(read_path(scratch)); }, true);
+	attempt("root-only .image", [&] { fs::resize_file(image_path(scratch), l::paged::root_bytes); }, true);
 	// The agent's store refuses a generation without a live record, and a fresh publication repairs it.
 	copy_store(store, scratch);
 	fs::remove(live_path(scratch));
@@ -495,7 +495,7 @@ void refusals(const fs::path &store, const fs::path &scratch) {
 	// A live record of another generation is refused even though its own digest holds.
 	attempt("live record swapped from an older generation",
 			[&] { rewrite_live(live_path(scratch), [](x::LiveRecord &record) { record.generation[0] ^= 1; }); }, true);
-	// A digest-valid record whose derived state disagrees with the root or `.read` is refused (security review SR1).
+	// A digest-valid record whose derived state disagrees with the root or its metadata is refused (security review SR1).
 	attempt("live pages inflated (sum differs from root.pages)",
 			[&] { rewrite_live(live_path(scratch), [](x::LiveRecord &record) { record.rows[0].live.pages += 1000; }); },
 			true);
@@ -512,7 +512,7 @@ void refusals(const fs::path &store, const fs::path &scratch) {
 				});
 			},
 			true);
-	attempt("histogram moved to a bucket (override count differs from .read)",
+	attempt("histogram moved to a bucket (override count differs from the metadata)",
 			[&] {
 				rewrite_live(live_path(scratch), [](x::LiveRecord &record) {
 					--record.histogram[0];
@@ -586,8 +586,10 @@ void stale_rows(const fs::path &root) {
 	prepare();
 	std::ifstream image(scratch / std::string(x::GenerationName(selected(scratch).generation, x::GenerationFile::Image).view()),
 						std::ios::binary);
-	std::vector<char> root_bytes{std::istreambuf_iterator<char>(image), {}};
-	const auto tree = l::paged::decode_root(root_bytes, l::paged::Limits{}).tree.segment;
+	std::vector<char> root_bytes{std::istreambuf_iterator<char>(image), {}}; // the root, then its metadata
+	CHECK(root_bytes.size() == l::image_record_bytes);
+	const auto tree =
+		l::paged::decode_root(std::span(root_bytes).first(l::paged::root_bytes), l::paged::Limits{}).tree.segment;
 	bool swapped = false;
 	rewrite_live(live_path(scratch), [&](x::LiveRecord &record) {
 		for (auto &row : record.rows)

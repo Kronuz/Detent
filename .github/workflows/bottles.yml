@@ -1,0 +1,194 @@
+name: Bottles
+
+# Homebrew bottles (pre-built binaries) for macOS, merged into Kronuz/homebrew-tap so
+# `brew install Kronuz/tap/detent` serves one (docs/design/release-candidate.md D11). Modeled on
+# Xapiand's bottles.yml:
+#   - `bottle`        the arm64 cells (macos-15 Sequoia, macos-26 Tahoe); required, they gate the merge.
+#   - `bottle-intel`  the x86_64 cell on macos-15-intel; best-effort: a failure never blocks the merge.
+#   - `publish`       merges every bottle JSON available into the formula's `bottle do` block and, when
+#                     publishing, pushes the tap with HOMEBREW_TAP_TOKEN (a fine-grained token with
+#                     Contents write on Kronuz/homebrew-tap; the owner adds the secret).
+# publish=false (a dispatch, or any push of the packaging files) builds each bottle from the source at
+# ref, runs the formula's test and merges the DSL into a local clone of the tap; it attaches nothing to
+# a release and pushes nothing. Only a tag push, or a dispatch with publish=true, publishes.
+# tap_dry_run=true (a dispatch) builds nothing: the `tap-dry-run` job commits to a clone of the tap and
+# runs the publish step's push, tests/release/tap/push.sh, with --dry-run, which GitHub refuses unless
+# HOMEBREW_TAP_TOKEN may write the tap (D227); the script prints the token's expiry first and keeps
+# the token out of URLs, arguments and logs. Rerun it at the candidate step, before the tag.
+# Actions are pinned by commit (D8).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to bottle (e.g. v1.0.0)"
+        required: true
+        default: v1.0.0
+      publish:
+        description: "Publish the bottles and the tap (false builds and merges locally only)"
+        type: boolean
+        default: false
+      ref:
+        description: "Commit or branch to build when publish is false (default: the dispatched ref)"
+        required: false
+        default: ""
+      tap_dry_run:
+        description: "Only check that HOMEBREW_TAP_TOKEN can push the tap (git push --dry-run); builds nothing"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v[0-9]+.*'
+    branches: [main, 'quest/**']
+    paths:
+      - packaging/homebrew/**
+      - tests/release/services/first-run-e2e.sh
+      - tests/docs/**
+      - site/src/content/docs/**
+      - .github/actions/build-bottle/**
+      - .github/workflows/bottles.yml
+      - tests/release/tap/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bottles-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  # A tag push publishes its tag; a dispatch publishes only when asked; a branch push never does.
+  PUBLISH: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true') }}
+  TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v1.0.0' }}
+  # What to build: the tag when publishing; otherwise ref, else the pushed or dispatched commit.
+  REF: ${{ (github.event.inputs.publish == 'true' && github.event.inputs.tag) || github.event.inputs.ref || github.sha }}
+
+jobs:
+  tap-dry-run:
+    name: Tap push dry run
+    if: ${{ github.event.inputs.tap_dry_run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.REF }}
+      - name: Push a commit to the tap with --dry-run
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -eu
+          git clone --quiet --depth 1 --branch master https://github.com/Kronuz/homebrew-tap.git "$RUNNER_TEMP/tap"
+          git -C "$RUNNER_TEMP/tap" config user.name "Germán Méndez Bravo"
+          git -C "$RUNNER_TEMP/tap" config user.email "german.mb@gmail.com"
+          git -C "$RUNNER_TEMP/tap" commit --quiet --allow-empty -m "detent: tap push dry run"
+          tests/release/tap/push.sh "$RUNNER_TEMP/tap" --dry-run
+
+  bottle:
+    name: Bottle (${{ matrix.os }})
+    if: ${{ github.event.inputs.tap_dry_run != 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.REF }}
+      - uses: ./.github/actions/build-bottle
+        with:
+          publish: ${{ env.PUBLISH }}
+          tag: ${{ env.TAG }}
+          repository: ${{ github.repository }}
+          os: ${{ matrix.os }}
+      # The docs' blocks against the installed bottle, with the state directory's default (no XDG_*:
+      # launchd passes the service none).
+      - name: The docs' blocks against the installed bottle
+        run: |
+          set -eux
+          python3 tests/docs/run_e2e.py --installed "$(brew --prefix kronuz/tap/detent)"
+      # The caveats' first run as `brew info` prints it: a fresh HOME, no XDG_*, the bottle's bin first.
+      - name: The caveats' three commands against the installed bottle
+        run: |
+          set -euo pipefail
+          brew info --json=v2 kronuz/tap/detent |
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["formulae"][0]["caveats"])' >"$RUNNER_TEMP/caveats.txt"
+          cat "$RUNNER_TEMP/caveats.txt"
+          bash tests/release/services/first-run-e2e.sh "$(brew --prefix kronuz/tap/detent)" "$RUNNER_TEMP/first-run" 25 <"$RUNNER_TEMP/caveats.txt"
+
+  bottle-intel:
+    name: Bottle (x86_64 on macos-15-intel)
+    if: ${{ github.event.inputs.tap_dry_run != 'true' }}
+    runs-on: macos-15-intel
+    # Homebrew runs on Intel macOS as a Tier 3 platform and builds no Intel bottles, so dependencies
+    # may build from source. Best-effort: publish waits for it, and a failure degrades a release to
+    # arm64-only bottles.
+    continue-on-error: true
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.REF }}
+      - name: Check the x86_64 Homebrew
+        shell: bash
+        run: |
+          set -eux
+          test "$(uname -m)" = x86_64
+          /usr/local/bin/brew --version
+      - uses: ./.github/actions/build-bottle
+        with:
+          publish: ${{ env.PUBLISH }}
+          tag: ${{ env.TAG }}
+          repository: ${{ github.repository }}
+          os: macos-15-x86_64
+
+  publish:
+    name: Merge bottles into the tap
+    needs: [bottle, bottle-intel]
+    runs-on: macos-15
+    if: ${{ !cancelled() && needs.bottle.result == 'success' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.REF }}
+      - name: Collect the per-cell bottle JSONs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: bottle-json-*
+          merge-multiple: true
+          path: json
+
+      - name: Merge the bottle DSL into the tap formula
+        run: |
+          set -eux
+          brew tap kronuz/tap https://github.com/Kronuz/homebrew-tap
+          # Homebrew loads a formula from a non-official tap only once the tap is trusted; it is ours.
+          brew trust --tap kronuz/tap
+          FORMULA="$(brew --repository kronuz/tap)/Formula/detent.rb"
+          # The tap's formula comes from packaging/ (the source of truth) with the same injection
+          # the build used, so its version matches the bottles' file names.
+          cp packaging/homebrew/detent.rb "$FORMULA"
+          SRC_REF="refs/tags/${TAG}"; VER=""
+          if [ "$PUBLISH" != true ]; then SRC_REF="$(git rev-parse HEAD)"; VER="${TAG#v}"; fi
+          SRC_URL="https://github.com/${{ github.repository }}/archive/${SRC_REF}.tar.gz"
+          SRC_SHA="$(curl -fsSL "$SRC_URL" | shasum -a 256 | cut -d' ' -f1)"
+          awk -v u="$SRC_URL" -v s="$SRC_SHA" -v v="$VER" '/^  url /{next} /^  sha256 "/{next} /^  version "/{next} {print} /^  homepage /{print "  url \"" u "\""; print "  sha256 \"" s "\""; if (v != "") print "  version \"" v "\""}' "$FORMULA" > "$FORMULA.tmp" && mv "$FORMULA.tmp" "$FORMULA"
+          brew bottle --merge --write --no-commit json/*.bottle.json
+          grep -q 'bottle do' "$FORMULA"
+          git -C "$(brew --repository kronuz/tap)" diff
+
+      - name: Commit and push the tap
+        if: env.PUBLISH == 'true'
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -eu
+          TAP_DIR="$(brew --repository kronuz/tap)"
+          git -C "$TAP_DIR" config user.name "Germán Méndez Bravo"
+          git -C "$TAP_DIR" config user.email "german.mb@gmail.com"
+          if ! git -C "$TAP_DIR" diff --quiet; then
+            git -C "$TAP_DIR" commit -am "detent: bottles for ${TAG}"
+            tests/release/tap/push.sh "$TAP_DIR"
+          fi

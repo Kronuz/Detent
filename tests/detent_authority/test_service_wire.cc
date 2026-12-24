@@ -65,11 +65,12 @@ DeadlineWriter call(Service &s, std::string path, std::string fields, bool keep_
 void open_and_put(Service &s) {
 	DeadlineWriter opened;
 	for (int i = 0; i < 100 && opened.code != 200; ++i) {
-		opened = call(s, "/v2/open", open_fields);
+		opened = call(s, "/open", open_fields);
 		if (opened.code != 200) std::this_thread::sleep_for(20ms);
 	}
-	assert(opened.code == 200);
-	assert(call(s, "/v2/transactions", initial).code == 200);
+	// initial and update name the founded authority's first session (test_state founding_counter_one).
+	assert(opened.code == 200 && opened.body.find("\"generation\":1,") != std::string::npos);
+	assert(call(s, "/transactions", initial).code == 200);
 }
 std::string directory(const char *name) {
 	auto d = std::filesystem::current_path() / ".scratch" / (std::string(name) + std::to_string(getpid()));
@@ -84,7 +85,7 @@ void keep_alive_headers() {
 	Service s(options(dir, 1 << 16));
 	open_and_put(s);
 	for (bool keep : {true, false}) {
-		for (auto [path, fields] : {std::pair{std::string("/v2/transactions"), initial}, std::pair{std::string("/v2/read"), read_fields}}) {
+		for (auto [path, fields] : {std::pair{std::string("/transactions"), initial}, std::pair{std::string("/read"), read_fields}}) {
 			auto w = call(s, path, fields, keep);
 			assert(w.code == 200);
 			const auto head = w.wire_head.substr(0, w.wire_head.find("\r\n\r\n"));
@@ -102,7 +103,7 @@ void over_budget_command() {
 	// A held read reply reserves its body plus 256 bytes, leaving too little for the command's reply.
 	http::Request hr;
 	hr.method = "POST";
-	hr.path = "/v2/read";
+	hr.path = "/read";
 	hr.headers.emplace_back("Authorization", "Bearer " + token);
 	DeadlineWriter hold;
 	detent_test::intake(s, hr, "{" + identity + read_fields + "}");
@@ -111,7 +112,7 @@ void over_budget_command() {
 	assert(held && held->status == 200);
 	const auto &command = update;
 	{
-		auto over = call(s, "/v2/transactions", command);
+		auto over = call(s, "/transactions", command);
 		assert(over.code == 503 && has(over.body, "outcome_unknown"));
 	}
 	hold.release(*held);
@@ -119,7 +120,7 @@ void over_budget_command() {
 	// The budget returns when the released write settles; the replay of the same sequence commits then.
 	bool replayed = false;
 	for (int attempt = 0; attempt < 200 && !replayed; ++attempt) {
-		auto replay = call(s, "/v2/transactions", command);
+		auto replay = call(s, "/transactions", command);
 		replayed = replay.code == 200;
 		assert(replayed || has(replay.body, "outcome_unknown"));
 		if (!replayed) std::this_thread::sleep_for(25ms);
@@ -127,7 +128,7 @@ void over_budget_command() {
 	assert(replayed);
 	bool drained = false;
 	for (int attempt = 0; attempt < 200 && !drained; ++attempt) {
-		drained = has(call(s, "/v1/health", "", true, "GET").body, "\"reserved_reply_bytes\":0");
+		drained = has(call(s, "/health", "", true, "GET").body, "\"reserved_reply_bytes\":0");
 		if (!drained) std::this_thread::sleep_for(25ms);
 	}
 	assert(drained);
@@ -140,7 +141,7 @@ void write_deadline_margin() {
 	open_and_put(s);
 	http::Request r;
 	r.method = "POST";
-	r.path = "/v2/read";
+	r.path = "/read";
 	r.headers.emplace_back("Authorization", "Bearer " + token);
 	DeadlineWriter w;
 	detent_test::intake(s, r, "{" + identity + read_fields + "}");
@@ -189,17 +190,17 @@ void keep_alive_on_the_wire() {
 	asio::io_context io;
 	asio::ip::tcp::socket socket(io);
 	socket.connect({asio::ip::make_address("127.0.0.1"), service.port()});
-	const auto read = request_text("/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]", true);
+	const auto read = request_text("/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]", true);
 	asio::write(socket, asio::buffer(read + read));
 	auto out = read_replies(socket, 2);
 	assert(count_of(out, "HTTP/1.1 200") == 2);
 	assert(count_of(out, "Connection: keep-alive") == 2 && !has(out, "Connection: close"));
-	asio::write(socket, asio::buffer(request_text("/v2/transactions", initial, true)));
+	asio::write(socket, asio::buffer(request_text("/transactions", initial, true)));
 	out = read_replies(socket, 1);
 	assert(out.compare(0, 12, "HTTP/1.1 200") == 0 && has(out, "Connection: keep-alive"));
 	asio::ip::tcp::socket closing(io);
 	closing.connect({asio::ip::make_address("127.0.0.1"), service.port()});
-	asio::write(closing, asio::buffer(request_text("/v2/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]", false)));
+	asio::write(closing, asio::buffer(request_text("/read", "\"namespace\":\"ns\",\"keys\":[\"ns:key\"]", false)));
 	out = read_replies(closing, 1);
 	assert(out.compare(0, 12, "HTTP/1.1 200") == 0 && has(out, "Connection: close") && !has(out, "Connection: keep-alive"));
 	socket.close();

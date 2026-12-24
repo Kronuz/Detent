@@ -1,0 +1,298 @@
+name: RPM
+
+# The portable RPM (docs/design/release-candidate.md D11), as EternalTerminal's deploy_linux_rpm.yml:
+# built with CPack inside rockylinux:8 (glibc 2.28, gcc-toolset-14, static OpenSSL 3, lz4 and zstd
+# from packaging/rpm/pins.json), one job per architecture, then installed on nine distributions for
+# both architectures by packaging/rpm/smoke-test.sh. The release job checks that each file's version
+# is the tag's; it uploads only when publishing: a tag push, or a dispatch with publish=true. A branch
+# push or a dispatch with publish=false builds and tests and attaches nothing.
+# Actions are pinned by commit (D8).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose version the files must carry (e.g. v1.0.0); empty skips the check"
+        required: false
+        default: ""
+      publish:
+        description: "Upload the RPMs to the tag's release"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v[0-9]+.*'
+    branches: [main, 'quest/**']
+    paths:
+      - packaging/rpm/**
+      - packaging/systemd/**
+      - tests/release/services/first-run-e2e.sh
+      - tests/docs/**
+      - site/src/content/docs/**
+      - .github/workflows/rpm.yml
+      # The state directory's door, whose principal checks run in the container (state-door job).
+      - src/detent_cli/config.*
+      - src/detent_local/directory.cc
+      - include/detent_local/directory.hh
+      - src/detent_authority/main.cc
+      - tests/detent_cli/**
+      # Founding, whose system and planted-S checks run in the container (founding job).
+      - src/detent_authority/founding.*
+      - tests/detent_authority/test_founding*
+      # The agent's default source and store, whose root and planted-S checks run in the container
+      # (agent-default-source job).
+      - src/detent_agent/**
+      - tests/detent_agent/test_agent_default_source*
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rpm-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
+  PUBLISH: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true') }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pins:
+    name: Pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Each pin's tag names its commit
+        run: python3 packaging/rpm/check_pins.py
+
+  build:
+    name: Build RPM (${{ matrix.arch }})
+    needs: pins
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # The oldest supported glibc sets the floor for every distribution the package installs on.
+      - name: Build on Rocky Linux 8
+        run: |
+          mkdir -p dist
+          docker run --rm -v "${GITHUB_WORKSPACE}:/src" rockylinux:8 /src/packaging/rpm/build.sh /src /src/dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  test:
+    name: Install (${{ matrix.arch }}, ${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        name: [rocky-8, rocky-9, alma-10, fedora, amazon-2023, opensuse-leap-15, opensuse-tumbleweed, mariner-2, azure-linux-3]
+        include:
+          - name: rocky-8
+            image: rockylinux:8
+          - name: rocky-9
+            image: rockylinux:9
+          - name: alma-10
+            image: almalinux:10
+          - name: fedora
+            image: fedora:latest
+          - name: amazon-2023
+            image: amazonlinux:2023
+          - name: opensuse-leap-15
+            image: opensuse/leap:15.6
+          - name: opensuse-tumbleweed
+            image: opensuse/tumbleweed:latest
+          - name: mariner-2
+            image: mcr.microsoft.com/cbl-mariner/base/core:2.0
+          - name: azure-linux-3
+            image: mcr.microsoft.com/azurelinux/base/core:3.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: packaging/rpm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist
+      - name: Install and run on ${{ matrix.image }}
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" "${IMAGE}" sh /w/packaging/rpm/smoke-test.sh "/w/dist/${rpm_file}"
+
+  # The state directory's door (docs/mechanisms/state-door.md) as root and as a second login user,
+  # which no other job can be: the installed detent-authority and test_state_door's probe, built
+  # static here (ci.yml's agent configuration) so it runs on the container's glibc.
+  state-door:
+    name: State door (rocky-8, root and a second user)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build test_state_door
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target test_state_door
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root and a second login user in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_cli/test_state_door_container.sh /w/build/tests/detent_cli/test_state_door \
+            "/w/dist/${rpm_file}"
+
+  # Founding as the system account beside the RPM's samples, and a login user's start held while a
+  # second one plants S (docs/mechanisms/authority-founding.md): the installed detent-authority and
+  # the stop-hooked twin, built static here so it runs on the container's glibc.
+  founding:
+    name: Founding (rocky-8, the account and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build detent-authority-stop-hooked
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          # -static links archives only: static zlib and OpenSSL, and lz4 and zstd built pinned.
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DZLIB_USE_STATIC_LIBS=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DCOMPRESSORS_LZ4_PINNED=ON -DCOMPRESSORS_ZSTD_PINNED=ON \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target detent-authority-stop-hooked
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: The system account and a planted S in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_authority/test_founding_container.sh \
+            /w/build/tests/detent_authority/detent-authority-stop-hooked "/w/dist/${rpm_file}"
+
+  # The agent's default source as root and as two login users (docs/mechanisms/agent-store.md): the
+  # installed detent and detent-agent only, the held start a sibling script, so nothing is built here.
+  agent-default-source:
+    name: Agent default source (rocky-8, root and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root and two login users in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/${rpm_file}"
+
+  # The first run against the installed RPM (packaging/rpm/package-e2e.sh): the docs' blocks as a login
+  # user, then the units' system mode as `detent`; nothing is built here.
+  package-e2e:
+    name: Package e2e (rocky-8, user and system mode)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: The docs' blocks and the system units in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/packaging/rpm/package-e2e.sh /w "/w/dist/${rpm_file}"
+
+  # detent set as root, as a login user under --system, and held while a second user plants S
+  # (docs/mechanisms/producer-state.md): the installed detent, which runs the installed detent-agent
+  # beside it, and detent-agent's hold-hooked twin, test_set, built static here so it runs on the
+  # container's glibc.
+  producer:
+    name: Producer command (rocky-8, root, --system and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build test_set
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          # -static links archives only: static zlib and OpenSSL, and lz4 and zstd built pinned.
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DZLIB_USE_STATIC_LIBS=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DCOMPRESSORS_LZ4_PINNED=ON -DCOMPRESSORS_ZSTD_PINNED=ON \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target test_set
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root, --system and a planted S in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_agent/test_set_container.sh /w/build/tests/detent_agent/test_set \
+            "/w/dist/${rpm_file}"
+
+  release:
+    name: Check the version and publish
+    needs: [test, state-door, founding, agent-default-source, package-e2e, producer]
+    if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: rpm-*
+          path: dist
+          merge-multiple: true
+      - name: Each file's version is the tag's
+        run: |
+          version="${TAG#v}"
+          ls -l dist
+          for arch in x86_64 aarch64; do
+            if [[ ! -f "dist/detent-${version}-1.${arch}.rpm" ]]; then
+              echo "FAIL rpm: expected dist/detent-${version}-1.${arch}.rpm for tag ${TAG}; built:" dist/*.rpm
+              exit 1
+            fi
+          done
+          echo "PASS rpm: both files carry version ${version}"
+      - name: Upload release assets
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${TAG}" dist/*.rpm --repo "${GITHUB_REPOSITORY}" --clobber

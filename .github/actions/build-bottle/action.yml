@@ -1,0 +1,92 @@
+name: Build Homebrew bottle
+description: >
+  Build a detent Homebrew bottle from the checked-out source, run the formula's test, attach the
+  .bottle.tar.gz to the release when publishing, and upload the per-cell bottle JSON as an artifact
+  for the tap-merge step. Expects the repository to be checked out. Modeled on Xapiand's.
+
+inputs:
+  publish:
+    description: >
+      "true" attaches the bottle to the release; anything else builds from the checked-out
+      commit's source archive and attaches nothing.
+    required: false
+    default: "true"
+  tag:
+    description: "Release tag the bottle is built for (the bottle root URL)."
+    required: true
+  repository:
+    description: "owner/repo the release lives in (github.repository)."
+    required: true
+  os:
+    description: "Runner OS label; names the uploaded JSON artifact (bottle-json-<os>)."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build bottle
+      shell: bash
+      run: |
+        set -eux
+        # Build under the real tap name, so the bottle JSON records kronuz/tap/detent: the name the
+        # publish job resolves when it merges the DSL into the tapped clone.
+        TAP=kronuz/tap
+        brew tap-new "$TAP" --no-git
+        # Homebrew loads a formula from a non-official tap only once the tap is trusted; it is ours.
+        brew trust --tap "$TAP"
+        FORMULA="$(brew --repository "$TAP")/Formula/detent.rb"
+        cp packaging/homebrew/detent.rb "$FORMULA"
+        # The committed formula is head-only: inject the tag as a stable url and a fresh source
+        # sha256, so the bottle is built from that release's source. A dry run has no tag: it uses
+        # the checked-out commit's archive and states the tree's release, project(detent VERSION),
+        # which a sha-named tarball lacks; the formula's test asserts it against --version.
+        # awk drops any bare url/sha256/version and re-adds them after homepage; bottle-block
+        # sha256 lines (labeled, so not `^  sha256 "`) are never touched.
+        SRC_REF="refs/tags/${{ inputs.tag }}"; VER=""
+        if [ "${{ inputs.publish }}" != true ]; then
+          SRC_REF="$(git rev-parse HEAD)"
+          VER="$(sed -n 's/^project(detent VERSION \([0-9]*\.[0-9]*\.[0-9]*\) .*/\1/p' CMakeLists.txt)"
+          test -n "$VER"
+        fi
+        SRC_URL="https://github.com/${{ inputs.repository }}/archive/${SRC_REF}.tar.gz"
+        SRC_SHA="$(curl -fsSL "$SRC_URL" | shasum -a 256 | cut -d' ' -f1)"
+        awk -v u="$SRC_URL" -v s="$SRC_SHA" -v v="$VER" '/^  url /{next} /^  sha256 "/{next} /^  version "/{next} {print} /^  homepage /{print "  url \"" u "\""; print "  sha256 \"" s "\""; if (v != "") print "  version \"" v "\""}' "$FORMULA" > "$FORMULA.tmp" && mv "$FORMULA.tmp" "$FORMULA"
+        grep -E '^  (url|sha256|version) ' "$FORMULA"
+        # Intel macOS is Homebrew's Tier 3: no bottles, and a dependency builds from source only
+        # when named.
+        if [ "$(uname -m)" = x86_64 ]; then
+          brew install --build-from-source $(brew deps -n --include-build "$TAP/detent")
+        fi
+        brew install --build-bottle "$TAP/detent"
+        # The formula's test do: a knob read from its default, and each binary's --version.
+        brew test "$TAP/detent"
+        brew bottle --json --no-rebuild \
+          --root-url="https://github.com/${{ inputs.repository }}/releases/download/${{ inputs.tag }}" \
+          "$TAP/detent"
+        # Homebrew writes the file with a '--' separator; the bottle DSL's URL uses a single '-'.
+        for f in *--*.bottle.tar.gz; do mv "$f" "${f/--/-}"; done
+        ls -la ./*.bottle.tar.gz ./*.bottle.json
+
+    - name: Dump the full Homebrew build log on failure
+      if: failure()
+      shell: bash
+      run: |
+        # Homebrew echoes only the last 15 lines, which hide the compiler's error.
+        for f in ~/Library/Logs/Homebrew/detent/*; do
+          echo "::group::$f"
+          cat "$f" || true
+          echo "::endgroup::"
+        done
+
+    - name: Attach bottle to the release
+      if: inputs.publish == 'true'
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+      with:
+        tag_name: ${{ inputs.tag }}
+        files: ./*.bottle.tar.gz
+
+    - name: Upload bottle JSON (for the DSL merge)
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: bottle-json-${{ inputs.os }}
+        path: ./*.bottle.json

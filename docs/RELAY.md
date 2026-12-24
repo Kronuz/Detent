@@ -1,6 +1,6 @@
 # Relay
 
-`detent-relay` mirrors namespace history from the authority's voters, or from another relay, and serves it to readers: W5 sessions (version 2) with W6 frames, and the history routes a downstream relay reads. It is a reader, never a consensus member, and links no consensus. It mirrors sealed history only; the authority's leader seals changes that stay unsealed for one second, so on a quiet cluster a relay trails the authority by about one second plus `interval_ms`. How the mirror works is in [namespace S8](status/namespace-s8.md).
+`detent-relay` mirrors namespace history from the authority's voters, or from another relay, and serves it to readers: W5 sessions with W6 frames, and the history routes a downstream relay reads. It is a reader, never a consensus member, and links no consensus. It mirrors sealed history only; the authority's leader seals changes that stay unsealed for one second, so on a quiet cluster a relay trails the authority by about one second plus `interval_ms`. How the mirror works is in [namespace S8](status/namespace-s8.md).
 
 ```text
 Authority voters ──layouts, files, W6──▶ Relay A ──▶ Relay B ──▶ ...
@@ -79,11 +79,11 @@ Every route is `POST` with a bearer credential, the same at a voter and at a rel
 
 | Route | Request | Answer |
 | --- | --- | --- |
-| `/v2/distribution/session/{open,next,close}` | W5, version 2 | W6 frames in DTDIST01 fragments, exactly as the authority's |
-| `/v2/history/layouts` | `{"namespaces": [name, ...]}`, each granted | `200`, `application/vnd.detent.layouts`: a DTMIRR01 table of the live names' layouts |
-| `/v2/history/file` | `{"namespace": name, "name": file}`, the namespace granted, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the file's bytes when the namespace's current layout names it, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` at or past the file's end |
+| `/distribution/session/{open,next,close}` | W5 | W6 frames in DTDIST01 fragments, exactly as the authority's |
+| `/history/layouts` | `{"namespaces": [name, ...]}`, each granted | `200`, `application/vnd.detent.layouts`: a DTMIRR01 table of the live names' layouts |
+| `/history/file` | `{"namespace": name, "name": file}`, the namespace granted, optionally with `"offset"` and `"length"` (above 0) together | `200`, `application/octet-stream`: the file's bytes when the namespace's current layout names it, or at most `length` of them from `offset`; `404` otherwise, `416 range_not_satisfiable` at or past the file's end |
 
-A session follows only names the relay mirrors and the credential grants (`403 scope_forbidden` otherwise, `400` for `all`), and a next before the first sync gets `503 source_behind`. A version-1 W5 body gets `400 invalid_request`. An unknown token gets `403 scope_forbidden`. Member routes (`/v2/open`, `/v2/transactions`, `/v2/read`, `/v2/result`, ...) and `/v2/distribution` are `404`.
+A session follows only names the relay mirrors and the credential grants (`403 scope_forbidden` otherwise, `400` for `all`), and a next before the first sync gets `503 source_behind`. A body that is not a W5 body gets `400 invalid_request`. An unknown token gets `403 scope_forbidden`. Member routes (`/open`, `/transactions`, `/read`, `/result`, ...) are `404`.
 
 ## Run and inspect
 
@@ -94,7 +94,27 @@ detent-relay --config detent-relay.json --status
 
 The daemon runs in the foreground. `--daemonize` provides unmanaged user operation; supervised services use foreground operation and service-manager logging. `--system --daemonize` and `--status --daemonize` are refused. `--runtime-dir PATH`, `--log-level`, `-v` and `--color` follow the other daemons. The PID file is `relay.pid`; distinct relay instances use separate runtime directories.
 
-`--status` queries `GET /v1/health` over HTTPS and never starts the daemon. It reads only the main file, never the secrets file or the TLS key, so any account the main file's row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) admits can run it. The health snapshot reports `ready`, the heap's use, peak and limit, the requests in flight per lane (`opens`, `polls`, `closes`), and the mirror's counters under `mirror` (`syncs`, `sync_failures`, `entries`, `fetched_files`, `fetched_bytes`, `reused_files`, `collected_files`, `answers`, `idle`, `sessions`, `failed_namespaces`, and under `pages` the generations built `builds` (`incremental` of them over the previous head), the canonical relocations `relocations` and `build_failures`, and the answers `full_copies` and `deltas` sent as pages and `delta_records` kept as records by D6). It holds no tokens. The relay reports ready after the mirror's first sync; a mirror that stops on a logic error stops the relay. SIGTERM stops intake, drains requests in flight (a response being written gets a 5 s grace, within `shutdown_timeout_ms`, default 35,000), stops the mirror thread and exits 0, or `EX_TEMPFAIL` (75) when work was left; a second signal hurries the stop (a drain not finished is abandoned one grace, 5 s, later instead of at the bound) and a third flushes and dies. A restart resumes from the mirror on disk.
+`--status` queries `GET /health` over HTTPS and never starts the daemon. It reads only the main file, never the secrets file or the TLS key, so any account the main file's row in [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) admits can run it. The health snapshot reports `ready`, the heap's use, peak and limit, the requests in flight per lane (`opens`, `polls`, `closes`), and the mirror's counters under `mirror` (`syncs`, `sync_failures`, `entries`, `fetched_files`, `fetched_bytes`, `reused_files`, `collected_files`, `answers`, `idle`, `sessions`, `failed_namespaces`, and under `pages` the generations built `builds` (`incremental` of them over the previous head), the canonical relocations `relocations` and `build_failures`, and the answers `full_copies` and `deltas` sent as pages and `delta_records` kept as records by D6). It holds no tokens. The relay reports ready after the mirror's first sync; a mirror that stops on a logic error stops the relay. SIGTERM stops intake, drains requests in flight (a response being written gets a 5 s grace, within `shutdown_timeout_ms`, default 35,000), stops the mirror thread and exits 0, or `EX_TEMPFAIL` (75) when work was left; a second signal hurries the stop (a drain not finished is abandoned one grace, 5 s, later instead of at the bound) and a third flushes and dies. A restart resumes from the mirror on disk.
+
+## Layout
+
+The mirror's table, `mirror` in the mirror directory, is a `DTMIRR01` table of layout 1, the same
+encoding as a `/history/layouts` answer. Its layout field, the four bytes after the magic, is read
+before the digest and any size rule, so a table of another layout, older or newer and whatever its
+shape, is told apart from a damaged one. At startup the relay refuses such a table once: it logs
+`detent-relay: warning: relay mirror table: layout N, this build reads layout 1; the mirror starts
+empty and rebuilds from upstream`, removes the table and syncs the directory, and its startup sweep
+removes every mirrored file. The relay then fetches its namespaces from upstream as on a first start,
+and the next start adopts the rebuilt table. No operator action is needed: the mirror is a cache, and
+this is the agent store's rule ([upgrade and rollback](DEPENDENCY_UPGRADES.md#upgrade-and-rollback)). A one-release rollback or
+upgrade across a layout change costs one rebuild.
+
+A table of layout 1 that fails its digest or any other check still stops the relay, as damage. In an
+upstream's `/history/layouts` answer, another layout is a sync error naming both layouts: the relay
+rotates to its next upstream and keeps serving its mirror.
+
+The refusal and the rebuild are tested in `tests/detent_relay/test_relay_mirror.cc`
+(`foreign_codec`, `foreign_layout`).
 
 ## Capacity
 

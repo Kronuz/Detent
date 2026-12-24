@@ -41,8 +41,14 @@ inline bool acl(const std::filesystem::path &file, const std::string &entry) {
 	const std::string command =
 		(entry.empty() ? "chmod -N '" : "chmod +a '" + entry + "' '") + file.string() + "'";
 #else
+	// FreeBSD's `-b` leaves a mask entry, so the ACL stays non-trivial; `-bn` drops it too.
+#if defined(__FreeBSD__)
+	const char *remove = "setfacl -bn '";
+#else
+	const char *remove = "setfacl -b '";
+#endif
 	const std::string command =
-		(entry.empty() ? "setfacl -b '" : "setfacl -m '" + entry + "' '") + file.string() + "' 2>/dev/null";
+		(entry.empty() ? remove : "setfacl -m '" + entry + "' '") + file.string() + "' 2>/dev/null";
 #endif
 	return std::system(command.c_str()) == 0;
 }

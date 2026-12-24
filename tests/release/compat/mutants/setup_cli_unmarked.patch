@@ -1,0 +1,11 @@
+--- a/tests/release/compat/cli_flags.sh
++++ b/tests/release/compat/cli_flags.sh
+@@ -73,7 +73,7 @@
+ }
+ 
+ for binary in $binaries; do
+-	[ -x "$head/$binary" ] || { fail "setup: $head/$binary is missing"; continue; }
++	[ -x "$head/$binary" ] || { fail "$head/$binary is missing"; continue; }
+ 	if [ "$golden" = 1 ]; then
+ 		[ -f "$prev/$binary.flags" ] || { fail "setup: $prev/$binary.flags is missing"; continue; }
+ 		cp "$prev/$binary.flags" "$scratch/$binary.prev"

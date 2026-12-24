@@ -1,0 +1,11 @@
+--- a/tests/ctest_mutant.sh
++++ b/tests/ctest_mutant.sh
+@@ -53,7 +53,7 @@
+         verdict=failed
+     fi
+     ;;
+-*) verdict="did not run to a verdict: ${result:-no result line}" ;;
++*) verdict=failed ;;
+ esac
+ if test "$patch" = -; then
+     echo "$target unmutated${sanitize:+ under $sanitize}: $verdict"

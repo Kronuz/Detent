@@ -1,0 +1,13 @@
+diff --git a/src/detent_local/evaluation.hh b/src/detent_local/evaluation.hh
+index 20f6c219..b1ce839f 100644
+--- a/src/detent_local/evaluation.hh
++++ b/src/detent_local/evaluation.hh
+@@ -28,7 +28,7 @@ inline std::int64_t evaluate(const detail::BorrowedDefinition &definition, std::
+ 		if (const auto override = definition.override_for(*switch_value)) {
+ 			if (const auto *rollout = std::get_if<GroupRollout>(&*override))
+ 				return percentage(rollout->rollout_pct);
+-			return std::get<std::int64_t>(*override);
++			return std::get<std::int64_t>(*override) + 1;
+ 		}
+ 	}
+ 	const auto rollout = definition.rollout();

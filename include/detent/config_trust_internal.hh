@@ -1,10 +1,13 @@
 #pragma once
 
 #include <cerrno>
+#include <cstdint>
 #include <fcntl.h>
 #include <filesystem>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -70,11 +73,63 @@ inline bool mode_only_acl(int fd) { return acceptable_acl(fd, AclPolicy::ModeOnl
 inline constexpr mode_t main_file = 0022;
 inline constexpr mode_t secret_file = 0077;
 
+// Whether an NFSv4 ACL in its XDR form (RFC 7530 nfsace4, as Linux's `system.nfs4_acl` holds it) is trivial (D208):
+// every ACE allows or denies OWNER@, GROUP@ or EVERYONE@, and no GROUP@ or EVERYONE@ allow grants beyond the mode's
+// group or other bits. Malformed bytes are not trivial.
+inline bool trivial_nfs4_acl(std::span<const unsigned char> bytes, mode_t mode) {
+	std::size_t at = 0;
+	auto word = [&](std::uint32_t &value) {
+		if (bytes.size() - at < 4)
+			return false;
+		value = std::uint32_t{bytes[at]} << 24 | std::uint32_t{bytes[at + 1]} << 16 |
+				std::uint32_t{bytes[at + 2]} << 8 | std::uint32_t{bytes[at + 3]};
+		at += 4;
+		return true;
+	};
+	// READ_DATA reads, WRITE_DATA and APPEND_DATA write, EXECUTE executes; READ_NAMED_ATTRS, READ_ATTRIBUTES,
+	// READ_ACL and SYNCHRONIZE are in every trivial ACL (FreeBSD's and OpenZFS's servers grant them whatever the
+	// mode). Any other bit is beyond the mode.
+	constexpr std::uint32_t reads = 0x1, writes = 0x2 | 0x4, executes = 0x20, always = 0x8 | 0x80 | 0x20000 | 0x100000;
+	auto within = [&](std::uint32_t mask, mode_t r, mode_t w, mode_t x) {
+		return !(mask & ~(reads | writes | executes | always)) && (!(mask & reads) || mode & r) &&
+			   (!(mask & writes) || mode & w) && (!(mask & executes) || mode & x);
+	};
+	std::uint32_t count;
+	if (!word(count))
+		return false;
+	for (; count; --count) {
+		std::uint32_t type, flag, mask, length;
+		if (!word(type) || !word(flag) || !word(mask) || !word(length) || length > bytes.size() - at)
+			return false;
+		const std::string_view who(reinterpret_cast<const char *>(bytes.data() + at), length);
+		at += length;
+		const std::size_t pad = (4 - length % 4) % 4;
+		if (pad > bytes.size() - at)
+			return false;
+		at += pad;
+		if (type > 1 || (who != "OWNER@" && who != "GROUP@" && who != "EVERYONE@"))
+			return false; // Only allow (0) and deny (1) of the three special principals.
+		if (type == 0 && who == "GROUP@" && !within(mask, S_IRGRP, S_IWGRP, S_IXGRP))
+			return false;
+		if (type == 0 && who == "EVERYONE@" && !within(mask, S_IROTH, S_IWOTH, S_IXOTH))
+			return false;
+	}
+	return at == bytes.size();
+}
+
 // No extended access ACL on a main, secrets or TLS key file, deny-only included, on every platform (D179). Linux
-// reads the access ACL's presence, not the mask its entries raise; elsewhere it is the mode-only check.
+// reads the POSIX access ACL's presence, not the mask its entries raise, and refuses a non-trivial NFSv4 ACL (D208);
+// elsewhere it is the mode-only check.
 inline bool no_extended_acl(int fd) {
 #if defined(__linux__)
-	return ::fgetxattr(fd, "system.posix_acl_access", nullptr, 0) < 0 && (errno == ENODATA || errno == EOPNOTSUPP);
+	if (::fgetxattr(fd, "system.posix_acl_access", nullptr, 0) >= 0 || (errno != ENODATA && errno != EOPNOTSUPP))
+		return false;
+	unsigned char acl[1024]; // A trivial ACL is a few dozen bytes; a larger one (ERANGE) is refused.
+	const auto size = ::fgetxattr(fd, "system.nfs4_acl", acl, sizeof acl);
+	if (size < 0)
+		return errno == ENODATA || errno == EOPNOTSUPP;
+	struct stat info{};
+	return ::fstat(fd, &info) == 0 && trivial_nfs4_acl({acl, static_cast<std::size_t>(size)}, info.st_mode);
 #else
 	return mode_only_acl(fd);
 #endif

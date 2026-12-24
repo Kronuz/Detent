@@ -1,0 +1,168 @@
+name: Release services
+
+# The service templates under their managers (docs/design/release-candidate.md D1 row 3, D2, D7):
+# one leg per daemon and manager, each running tests/release/services/lifecycle.sh as root on a
+# hosted runner or VM. systemd on Ubuntu 24.04; launchd on macOS 15 and 26, with prepare-runtime;
+# rc.d in a hosted FreeBSD 14 VM. The unmanaged leg runs on a development host, not here.
+# Actions are pinned by commit (D8): a tag's evidence does not move when an action's tag does.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'quest/**']
+    paths:
+      - packaging/systemd/**
+      - packaging/launchd/**
+      - packaging/rc.d/**
+      - tests/release/services/**
+      - .github/workflows/release-services.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-services-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CMAKE_ARGS: >-
+    -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON
+    -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+    -DDETENT_BUILD_BENCHMARKS=OFF
+  TARGETS: detent-agent detent-authority detent-relay detent-reader
+
+jobs:
+  build-linux:
+    name: Build (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Route prefixes in one constant
+        run: tests/release/services/check_routes.sh
+      - name: Packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build libssl-dev liblz4-dev libzstd-dev zlib1g-dev
+      - name: Build
+        run: |
+          cmake -S . -B build $CMAKE_ARGS
+          cmake --build build --parallel 4 --target $TARGETS
+          mkdir -p stage/usr/local/bin
+          for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b stage/usr/local/bin/; done
+          tar -C stage/usr/local -czf binaries.tar.gz bin
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: binaries-linux
+          path: binaries.tar.gz
+          retention-days: 3
+
+  systemd:
+    name: systemd ${{ matrix.leg }}
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [agent, authority, relay]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: binaries-linux
+      - name: Install the binaries in /usr/local/bin
+        run: sudo tar -C /usr/local -xzf binaries.tar.gz
+      - name: Lifecycle
+        run: sudo tests/release/services/lifecycle.sh systemd ${{ matrix.leg }}
+      - name: Journal
+        if: failure()
+        run: sudo journalctl --no-pager -u 'detent-*' | tail -n 400
+
+  build-macos:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Packages
+        run: brew install ninja lz4 zstd openssl@3
+      - name: Build
+        run: |
+          # Before macOS 26 the SDK's libc++ 19 keeps std::jthread behind its experimental library.
+          flags=
+          if [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 26 ]; then flags=-fexperimental-library; fi
+          cmake -S . -B build $CMAKE_ARGS "-DCMAKE_CXX_FLAGS=$flags" "-DOPENSSL_ROOT_DIR=$(brew --prefix openssl@3)"
+          cmake --build build --parallel 3 --target $TARGETS
+          mkdir -p stage/usr/local/bin
+          for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b stage/usr/local/bin/; done
+          tar -C stage/usr/local -czf binaries.tar.gz bin
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: binaries-${{ matrix.os }}
+          path: binaries.tar.gz
+          retention-days: 3
+
+  launchd:
+    name: launchd ${{ matrix.leg }} (${{ matrix.os }})
+    needs: build-macos
+    # Each OS's legs run on its own build: a build that never got a runner fails only its legs.
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+        leg: [agent, authority, relay, prepare-runtime]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: binaries-${{ matrix.os }}
+      - name: Install the binaries in /usr/local/bin
+        run: |
+          brew install lz4 zstd openssl@3
+          sudo mkdir -p /usr/local/bin
+          sudo tar -C /usr/local -xzf binaries.tar.gz
+      - name: Lifecycle
+        run: sudo tests/release/services/lifecycle.sh launchd ${{ matrix.leg }}
+      - name: Logs
+        if: failure()
+        run: |
+          sudo sh -c 'tail -n 200 /var/log/detent/*.log' || true
+          for label in prepare-runtime detent-agent detent-authority detent-relay; do
+            sudo launchctl print "system/org.detent.$label" 2>&1 | head -n 60 || true
+          done
+
+  rcd:
+    name: rc.d (FreeBSD 14)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1
+        with:
+          release: "14.3"
+          cpu: 4
+          mem: 12288
+          copyback: false
+          prepare: pkg install -y bash cmake curl git liblz4 ninja sudo zstd
+          run: |
+            set -e
+            # FreeBSD 14's libc++ 19 keeps std::jthread behind its experimental library.
+            cmake -S . -B build $CMAKE_ARGS -DCMAKE_CXX_FLAGS=-fexperimental-library
+            cmake --build build --parallel 4 --target $TARGETS
+            for b in detent detent-agent detent-authority detent-relay; do install -m 0755 build/src/$b /usr/local/bin/; done
+            status=0
+            for leg in agent authority relay; do
+              echo "::group::rc.d $leg"
+              tests/release/services/lifecycle.sh rcd $leg || status=1
+              for name in agent authority relay; do service detent_$name onestop >/dev/null 2>&1 || true; done
+              echo "::endgroup::"
+            done
+            if [ $status != 0 ]; then tail -n 200 /var/log/detent/*.log || true; fi
+            exit $status
+          envs: CMAKE_ARGS TARGETS

@@ -16,7 +16,7 @@ struct ServiceStatus {
 };
 class ServiceRuntime {
   public:
-	// `mirror` answers W5 sessions (version 2) and the history routes a downstream relay reads.
+	// `mirror` answers W5 sessions and the history routes a downstream relay reads.
 	// `wake` runs on any thread once a request, a reply or a mirror answer gives step() work: the owner's wake.
 	ServiceRuntime(ServiceAccounts, std::shared_ptr<const Registry>, std::shared_ptr<MirrorService>,
 				   ServiceLimits = {}, std::function<void()> wake = {});

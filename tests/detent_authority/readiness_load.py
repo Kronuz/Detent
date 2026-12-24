@@ -25,6 +25,23 @@ def credentials() -> list[dict[str, Any]]:
     ]
 
 
+def transaction(index: int, generation: int) -> dict[str, Any]:
+    """Producer INDEX's one transaction, sequence 1 of its session GENERATION."""
+    return {
+        "generation": generation,
+        "sequence": 1,
+        "namespace": f"load{index}",
+        "operations": [
+            {
+                "key": f"load{index}:key",
+                "value": {"default": index},
+                "expected_revision": 0,
+                "absent_namespace_revision": 0,
+            }
+        ],
+    }
+
+
 def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
     retained: dict[int, dict[str, Any]] = {}
     writer_credentials = credentials()
@@ -38,29 +55,16 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
             started = time.monotonic()
             try:
                 code, reply = request(
-                    "/v2/open",
+                    "/open",
                     {"expected_generation": 0, "nonce": f"{index + 1:032x}"},
                     token,
                 )
                 if code != 200:
                     return index, code, reply, time.monotonic() - started
-                assert reply["generation"] == 1, reply
+                generation = reply["generation"]  # unique across producers (D262)
+                assert type(generation) is int and generation >= 1, reply
                 code, reply = request(
-                    "/v2/transactions",
-                    {
-                        "generation": 1,
-                        "sequence": 1,
-                        "namespace": f"load{index}",
-                        "operations": [
-                            {
-                                "key": f"load{index}:key",
-                                "value": {"default": index},
-                                "expected_revision": 0,
-                                "absent_namespace_revision": 0,
-                            }
-                        ],
-                    },
-                    token,
+                    "/transactions", transaction(index, generation), token
                 )
                 return index, code, reply, time.monotonic() - started
             except OSError as error:
@@ -78,7 +82,7 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
             ):
                 durations.append(elapsed)
                 if code == 200:
-                    assert reply["generation"] == 1 and reply["sequence"] == 1, reply
+                    assert reply["generation"] >= 1 and reply["sequence"] == 1, reply
                     if index in retained:
                         assert reply == retained[index], (
                             "retry changed an acknowledged receipt"
@@ -113,12 +117,21 @@ def run_pressure(request: Request) -> dict[int, dict[str, Any]]:
     return retained
 
 
-def verify_receipts(request: Request, retained: dict[int, dict[str, Any]]) -> None:
+def verify_receipts(
+    request: Request,
+    retained: dict[int, dict[str, Any]],
+    digest: Callable[[dict[str, Any]], str],
+) -> None:
+    """Each retained receipt, asked by its transaction's DIGEST (the SHA-256 of the body `request` sent)."""
     writer_credentials = credentials()
     for index, expected in retained.items():
         code, actual = request(
-            "/v2/result",
-            {"generation": 1, "sequence": 1},
+            "/result",
+            {
+                "generation": expected["generation"],
+                "sequence": 1,
+                "digest": digest(transaction(index, expected["generation"])),
+            },
             writer_credentials[index]["token"],
         )
         assert code == 200 and actual == expected, (index, code, actual, expected)

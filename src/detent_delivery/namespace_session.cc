@@ -49,14 +49,14 @@ d::Identity identity(std::string_view text) {
 
 std::string namespace_session_body(SessionResponsePurpose purpose, const Following &following, bool compression,
 								   d::Identity session, std::chrono::milliseconds wait) {
-	std::string body = "{\"version\":2";
+	std::string body = "{";
 	if (purpose != SessionResponsePurpose::Open) {
 		require(session != d::Identity{}, "a session request names its session");
-		body += ",\"session\":\"" + hex(session) + '"';
+		body += "\"session\":\"" + hex(session) + '"';
 		if (purpose == SessionResponsePurpose::Close)
 			return body + '}';
 	} else {
-		body += ",\"profile\":1,\"coding\":\"";
+		body += "\"profile\":1,\"coding\":\"";
 		body += compression ? "zstd\"" : "raw\"";
 	}
 	d::Identity cluster{};
@@ -170,7 +170,6 @@ struct FramesResponseDecoder::Impl {
 		}
 		if (status == 200 && purpose == SessionResponsePurpose::Next) {
 			require(header(response, "content-type") == "application/vnd.detent.frames" &&
-						header(response, "x-detent-session-version") == "2" &&
 						header(response, "x-detent-session") == hex(session) &&
 						header(response, "x-detent-coding") == (compression ? "zstd" : "raw"),
 					"session frames response negotiation mismatch");
@@ -227,8 +226,7 @@ struct FramesResponseDecoder::Impl {
 												 json.HasMember("reason") ? text("reason") : std::string_view{});
 			return;
 		}
-		require(json.MemberCount() == 3 && json.HasMember("version") && json["version"].IsUint64() &&
-					json["version"].GetUint64() == 2 && json.HasMember("wait_ms") && json["wait_ms"].IsUint64() &&
+		require(json.MemberCount() == 2 && json.HasMember("wait_ms") && json["wait_ms"].IsUint64() &&
 					json["wait_ms"].GetUint64() <= 60000,
 				"invalid session opening response");
 		opened = NamespaceSession{identity(text("session")), std::chrono::milliseconds(json["wait_ms"].GetUint64())};
@@ -347,7 +345,7 @@ task::task<NamespaceSession> open_namespace_session(ClientOptions options, Follo
 													task::cancel_token token) {
 	FramesResponseDecoder decoder(SessionResponsePurpose::Open, {}, options.compression, nullptr, options.limits);
 	auto body = namespace_session_body(SessionResponsePurpose::Open, following, options.compression);
-	co_await exchange(std::move(options), "/v2/distribution/session/open", std::move(body), decoder, std::move(token));
+	co_await exchange(std::move(options), "/distribution/session/open", std::move(body), decoder, std::move(token));
 	co_return decoder.opened();
 }
 namespace {
@@ -418,7 +416,7 @@ task::task<FramesOutcome> next_namespace_session(ClientOptions options, Namespac
 	FramesResponseDecoder decoder(SessionResponsePurpose::Next, session.id, options.compression, &staged,
 								  options.limits);
 	auto body = namespace_session_body(SessionResponsePurpose::Next, following, options.compression, session.id, wait);
-	co_await exchange(std::move(options), "/v2/distribution/session/next", std::move(body), decoder, std::move(token));
+	co_await exchange(std::move(options), "/distribution/session/next", std::move(body), decoder, std::move(token));
 	const auto outcome = decoder.outcome();
 	if (outcome == FramesOutcome::Frames)
 		staged.publish();
@@ -429,7 +427,7 @@ task::task<void> close_namespace_session(ClientOptions options, NamespaceSession
 	FramesResponseDecoder decoder(SessionResponsePurpose::Close, session.id, options.compression, nullptr,
 								  options.limits);
 	auto body = namespace_session_body(SessionResponsePurpose::Close, {}, options.compression, session.id);
-	co_await exchange(std::move(options), "/v2/distribution/session/close", std::move(body), decoder, std::move(token));
+	co_await exchange(std::move(options), "/distribution/session/close", std::move(body), decoder, std::move(token));
 	try {
 		decoder.outcome();
 	} catch (const SessionResetError &error) {

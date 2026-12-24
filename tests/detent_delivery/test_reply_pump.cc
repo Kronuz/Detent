@@ -59,21 +59,7 @@ int main() {
 			}
 			check(account->used() == 0);
 		}
-		for (bool compressed : {false, true}) {
-			d::Cursor target;
-			target.revision = 42;
-			d::Identity session;
-			session.fill('\xff');
-			auto metadata =
-				h::update_headers(d::UpdateKind::Delta, target, compressed, h::SessionHeaders{session, 7});
-			check(metadata.status == 200 && metadata.content_type == "application/vnd.detent.distribution");
-			check(metadata.headers.size() == 7);
-			check(metadata.headers[1].second == std::string(32, 'f'));
-			check(metadata.headers[2].second == "7");
-			check(metadata.headers[3].second == (compressed ? "zstd" : "raw"));
-			check(metadata.headers[5].second == "2" && metadata.headers[6].second == "42");
-		}
-		std::cout << "Authentic settlement, retained originals and common headers passed\n";
+		std::cout << "Authentic settlement and retained originals passed\n";
 	} catch (const std::exception &error) {
 		std::cerr << error.what() << '\n';
 		return 1;

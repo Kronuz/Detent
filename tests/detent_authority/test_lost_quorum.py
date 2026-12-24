@@ -10,7 +10,6 @@ Three scenarios, each on a fresh three-voter cluster in the foreground:
 
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -53,7 +52,7 @@ def health(port: int, context: ssl.SSLContext) -> dict[str, Any] | None:
         "localhost", port, timeout=2, context=context
     )
     try:
-        connection.request("GET", "/v1/health", headers={"Connection": "close"})
+        connection.request("GET", "/health", headers={"Connection": "close"})
         return json.loads(connection.getresponse().read())
     except (OSError, http.client.HTTPException, ValueError):
         return None
@@ -69,13 +68,13 @@ class Cluster:
         names = ["one", "two", "three"]
         voters = []
         for index, name in enumerate(names):
-            der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+            pin = (certificates / f"{name}.spki").read_text().strip()
             voters.append(
                 {
                     "id": index + 1,
                     "host": "127.0.0.1",
                     "port": self.ports[index],
-                    "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                    "spki_sha256": pin,
                 }
             )
         for index, name in enumerate(names):

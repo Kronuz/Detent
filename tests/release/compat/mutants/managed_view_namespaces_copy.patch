@@ -1,0 +1,12 @@
+diff --git a/src/detent_delivery/configuration.cc b/src/detent_delivery/configuration.cc
+--- a/src/detent_delivery/configuration.cc
++++ b/src/detent_delivery/configuration.cc
+@@ -184,7 +184,7 @@
+ 		wire.overrides_per_definition = number(limits, "overrides", wire.overrides_per_definition, 0, 256);
+ 		wire.definition_bytes = number(limits, "definition_bytes", wire.definition_bytes, 9, 16 * 1024);
+ 		view.records = wire.records;
+-		view.namespaces = wire.namespaces;
++		// mutant: image_limits.namespaces no longer bounds the coordinator's views
+ 		view.strings = wire.string_bytes;
+ 		view.overrides = wire.overrides_per_definition;
+ 		view.bytes = number(limits, "image_bytes", view.bytes, 4096, result.mapping_bytes);

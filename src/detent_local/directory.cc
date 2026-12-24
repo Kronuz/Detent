@@ -86,8 +86,15 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 		const bool created = ::mkdirat(parent.descriptor, component.c_str(), mode) == 0;
 		if (!created && errno != EEXIST)
 			failure("create managed directory component");
-		File child{::openat(parent.descriptor, component.c_str(),
-							O_RDONLY | O_DIRECTORY | O_CLOEXEC | ((created || final) ? O_NOFOLLOW : 0))};
+		const int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC | ((created || final) ? O_NOFOLLOW : 0);
+		File child{::openat(parent.descriptor, component.c_str(), flags)};
+		// A umask that clears the owner's bits leaves a new component unopenable: set its mode on
+		// the entry itself, never through a link, and open it again.
+		if (child.descriptor < 0 && created && errno == EACCES) {
+			if (::fchmodat(parent.descriptor, component.c_str(), mode, AT_SYMLINK_NOFOLLOW))
+				failure("set new managed directory permissions");
+			child.descriptor = ::openat(parent.descriptor, component.c_str(), flags);
+		}
 		if (child.descriptor < 0)
 			failure("open managed directory component");
 		const auto before = inspect(parent.descriptor), current = inspect(child.descriptor);
@@ -135,5 +142,12 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 }
 ProvisionedDirectory provision_directory(const std::filesystem::path &path, unsigned mode) {
 	return detail::DirectoryProvisioning::run(path, mode, synchronize);
+}
+ProvisionedDirectory open_directory(const std::filesystem::path &path) {
+	File opened{::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)};
+	if (opened.descriptor < 0)
+		failure("open directory");
+	const auto identity = identity_of(inspect(opened.descriptor));
+	return ProvisionedDirectory(std::exchange(opened.descriptor, -1), path, identity);
 }
 } // namespace detent::local

@@ -1,0 +1,92 @@
+name: Release platforms
+# The FreeBSD 14 suite and the NFSv4 ACL legs (docs/design/release-candidate.md D2; tests/release/platform/README.md).
+# It calls no reusable workflow and pins each action by SHA, so a candidate's evidence does not move (D8).
+on:
+  workflow_dispatch:
+    inputs:
+      suite: { description: 'Run the FreeBSD suite (the ACL legs always run)', type: boolean, default: true }
+  # A branch that changes these files runs it; workflow_dispatch needs the workflow on main. A mutant/** branch runs
+  # the ACL legs only.
+  push:
+    branches: ['quest/**', 'mutant/**']
+    paths: ['.github/workflows/release-platforms.yml', 'tests/release/platform/**', 'include/detent/config_trust_internal.hh']
+permissions:
+  contents: read
+env:
+  FREEBSD_RELEASE: '14.5'
+  # The configuration of ci.yml's matrix.
+  DETENT_CMAKE_ARGS: >-
+    -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=OFF
+  # Only detent-agent as it ships (managed delivery on), for the ACL legs.
+  DETENT_AGENT_ARGS: >-
+    -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF
+    -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF
+jobs:
+  freebsd-suite:
+    name: freebsd-suite
+    if: (github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/mutant/')) || inputs.suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          mem: 12288
+          envs: DETENT_CMAKE_ARGS
+          copyback: false
+          prepare: pkg install -y cmake git ninja python3 bash curl lsof sudo
+          # backtrace(3) is in libexecinfo on FreeBSD; tests/detent_local/dense_fixture.hh calls it (the lead's fix).
+          run: sh tests/release/platform/freebsd_suite.sh -DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo $DETENT_CMAKE_ARGS
+
+  freebsd-acl:
+    name: freebsd-acl-${{ matrix.fs }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        fs: [zfs, ufs]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          envs: DETENT_AGENT_ARGS
+          copyback: false
+          prepare: pkg install -y cmake git ninja
+          run: |
+            set -e
+            cmake -S . -B /var/tmp/detent-build -G Ninja $DETENT_AGENT_ARGS
+            cmake --build /var/tmp/detent-build --parallel 4 --target detent-agent
+            sh tests/release/platform/freebsd_fs.sh ${{ matrix.fs }}
+            sh tests/release/platform/acl_leg.sh freebsd-${{ matrix.fs }} /detent-${{ matrix.fs }} /var/tmp/detent-build/src/detent-agent
+
+  # knfsd cannot show the condition (D2): the client mounts the FreeBSD guest's ZFS export through the action's port
+  # forwarding instead.
+  linux-nfs4:
+    name: linux-nfs4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: FreeBSD ZFS export
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          copyback: false
+          nat: |
+            "2049": "2049"
+          run: sh tests/release/platform/freebsd_fs.sh export
+      - name: Packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q nfs-common nfs4-acl-tools attr ninja-build
+      - name: Build detent-agent
+        run: |
+          cmake -S . -B build -G Ninja $DETENT_AGENT_ARGS
+          cmake --build build --parallel 4 --target detent-agent
+      - name: Leg
+        run: |
+          sudo mkdir -p /mnt/detent-nfs4
+          sudo mount -t nfs4 -o port=2049,proto=tcp 127.0.0.1:/detent-zfs /mnt/detent-nfs4 || { echo "FAIL linux-nfs4: mount"; exit 1; }
+          grep ' /mnt/detent-nfs4 ' /proc/mounts
+          sudo sh tests/release/platform/acl_leg.sh linux-nfs4 /mnt/detent-nfs4 "$PWD/build/src/detent-agent"

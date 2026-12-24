@@ -1,0 +1,13 @@
+diff --git a/src/detent_delivery/configuration.cc b/src/detent_delivery/configuration.cc
+index 2ea0ef44..78425be7 100644
+--- a/src/detent_delivery/configuration.cc
++++ b/src/detent_delivery/configuration.cc
+@@ -193,7 +193,7 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
+ 		(void)maximum_response_wire_bytes(wire.bytes);
+ 	}
+ 	result.disk.mode = mode;
+-	result.disk.artifact_mode = number(object, "artifact_mode", system ? 0644 : 0600, 0, 0777);
++	result.disk.artifact_mode = number(object, "artifact_mode", 0600, 0, 0777) /* mutant: no system default */;
+ 	require(result.disk.artifact_mode == 0600 || result.disk.artifact_mode == 0640 ||
+ 				result.disk.artifact_mode == 0644,
+ 			"managed artifact_mode must be 384, 416 or 420");

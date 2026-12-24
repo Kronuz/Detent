@@ -1,0 +1,12 @@
+{
+  "cluster": "<32 hex digits>",
+  "group": "<32 hex digits>",
+  "epoch": "<32 hex digits>",
+  "directory": "/var/lib/detent/authority",
+  "publisher_tls": {
+    "certificate": "/etc/detent/tls/authority.pem",
+    "key": "/etc/detent/tls/authority.key",
+    "ca": "/etc/detent/tls/ca.pem"
+  },
+  "secrets": "/etc/detent/authority-secrets.json"
+}

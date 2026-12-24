@@ -1,0 +1,11 @@
+--- a/src/detent_agent/reader_capacity.cc
++++ b/src/detent_agent/reader_capacity.cc
+@@ -25,7 +25,7 @@
+ 		std::string suffix(reader_fields[i]), env = "DETENT_READER_" + suffix;
+ 		std::transform(env.begin(), env.end(), env.begin(), [](unsigned char c) { return std::toupper(c); });
+ 		std::replace(suffix.begin(), suffix.end(), '_', '-');
+-		if (auto text = setting("--reader-" + suffix, env.c_str())) {
++		if (auto text = setting("--reader-" + suffix, suffix == "string-bytes" ? nullptr : env.c_str())) {
+ 			std::uint64_t value = 0;
+ 			const auto [end, error] = std::from_chars(text->data(), text->data() + text->size(), value);
+ 			if (error != std::errc{} || end != text->data() + text->size() || (!value && i != 2))

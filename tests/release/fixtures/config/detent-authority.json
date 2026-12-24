@@ -1,0 +1,31 @@
+{
+  "cluster": "@CLUSTER@", "group": "@GROUP@", "epoch": "@EPOCH@",
+  "directory": "@ROOT@/state/authority",
+  "secrets": "@CONFIG@/authority-secrets.json",
+  "publisher_tls": {"certificate": "@TLS@/leaf.pem", "key": "@TLS@/leaf.key", "ca": "@TLS@/ca.pem"},
+  "publisher_bind": "127.0.0.1",
+  "publisher_name": "localhost",
+  "storage_backend": "auto",
+  "application_limits": {
+    "keys": 500000, "namespaces": 4096, "producers": 1024, "mutations": 128, "request_bytes": 262144,
+    "state_bytes": 134217728, "image_bytes": 268435456, "definition_bytes": 16384, "overrides": 256,
+    "results": 256,
+    "layout": {"seal_transactions": 2048, "seal_bytes": 8388608, "period": 64, "carry_bytes": 4096,
+               "carry_count": 2, "ratio": 4, "alpha_num": 1, "alpha_den": 8, "cap": 2}
+  },
+  "retained_state": {"command_bytes": 1048576, "log_bytes": 67108864, "log_entries": 65536,
+                     "batch_bytes": 2097152, "batch_entries": 256},
+  "journal_limits": {"hard_bytes": 1073741824, "hard_entries": 65536, "control_bytes": 8388608,
+                     "control_entries": 3, "replacement_bytes": 536870912, "replacement_entries": 4},
+  "subscription_limits": {"sessions": 1024, "per_principal": 256, "idle_ms": 60000, "maximum_ms": 600000,
+                          "opens": 16, "polls": 256, "closes": 16, "per_principal_controls": 8,
+                          "per_principal_polls": 256, "open_bytes": 262144, "control_bytes": 4096,
+                          "wait_ms": 30000},
+  "delivery_limits": {"heap_bytes": 134217728, "wire_bytes": 268435456, "namespaces": 4096, "timeout_ms": 60000},
+  "consensus_limits": {"log_entries": 65536, "log_bytes": 67108864},
+  "log_level": "info", "verbosity": 0, "color": "never",
+  "runtime_dir": "@ROOT@/authority-run",
+  "port": @PORT@, "reactors": 4, "max_clients": 1024, "max_in_flight": 1024,
+  "idle_timeout_ms": 75000, "shutdown_timeout_ms": 35000,
+  "upstream_ca": "@TLS@/ca.pem"
+}

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "detent/cursor.hh"
 #include "detent/model.hh"
 #include "change_recorder.hh"
 #include "persistent_map.hh"
@@ -60,12 +61,15 @@ struct Mutation {
 	bool operator==(const Mutation &) const = default;
 };
 enum class Kind : std::uint8_t { Open = 1, Close = 2, Transaction = 3 };
+using Digest = std::array<unsigned char, 32>;
 struct Command {
 	Context context;
 	Kind kind = Kind::Transaction;
 	std::string producer;
 	std::uint64_t generation = 0, sequence = 0;
 	Identity nonce{}; // Open identity; expected generation fences stale opens.
+	// A transaction's identity: the SHA-256 of the request body it came from, kept in its receipt.
+	Digest request{};
 	std::string name_space;
 	std::optional<Revision> expected_namespace;
 	std::vector<Mutation> mutations;
@@ -103,12 +107,6 @@ struct Namespace {
 	bool live = true;			   // False for a dropped namespace's tombstone.
 	bool operator==(const Namespace &) const = default;
 };
-// A consumer's place in one namespace (design W1).
-struct NamespaceCursor {
-	Identity cluster{}, incarnation{};
-	std::uint64_t position = 0;
-	bool operator==(const NamespaceCursor &) const = default;
-};
 // What a cursor needs: nothing, the changes after it, a wait for this replica
 // to catch up, a full copy (another cluster or incarnation), or nothing to follow.
 enum class CursorAnswer : std::uint8_t { Current = 1, Behind, Ahead, FullCopy, Absent };
@@ -134,7 +132,6 @@ struct SealCounters {
 	bool forced = false;						  // The enabling or a seal entry seals where it applies.
 	bool operator==(const SealCounters &) const = default;
 };
-using Digest = std::array<unsigned char, 32>;
 // One budget is shared across all phases of an owning executor turn.
 struct CommandWorkBudget {
 	std::size_t bytes = 8192, records = 16, updates = 8, receipts = 32;
@@ -212,8 +209,10 @@ struct Receipt {
 	Digest digest;
 	Result result;
 };
+// A producer's session. Its generation is unique across producers (D262); `previous` is the generation
+// its open fenced (0 for the producer's first), which a replay of that open names.
 struct Producer {
-	std::uint64_t generation = 0, high_water = 0;
+	std::uint64_t generation = 0, previous = 0, high_water = 0;
 	bool active = false;
 	Identity nonce{};
 	std::deque<Receipt> receipts;
@@ -222,8 +221,6 @@ struct Producer {
 // runtime.
 class ImageEncoder;
 class ImageDecoder;
-class AuthorizedScope;
-class ExportCapture;
 class AdministrativeApplication;
 class State {
   public:
@@ -233,6 +230,8 @@ class State {
 	Revision revision() const noexcept { return revision_; }
 	std::uint64_t applied_index() const noexcept { return applied_; }
 	std::uint64_t applied_term() const noexcept { return applied_term_; }
+	// The last session generation issued to any producer; an open issues the next (D262).
+	std::uint64_t last_generation() const noexcept { return last_generation_; }
 	std::size_t size() const noexcept { return records_.size(); }
 	std::size_t logical_bytes() const noexcept { return bytes_; }
 	const Record *find(std::string_view key) const { return records_.find(key); }
@@ -262,8 +261,8 @@ class State {
 	auto namespace_records(std::string_view name) const {
 		return records_.cursor_from(std::string(name) + ':');
 	}
-	NamespaceCursor namespace_cursor(std::string_view name) const;
-	CursorAnswer answer(std::string_view name, const NamespaceCursor &cursor) const;
+	distribution::NamespaceCursor namespace_cursor(std::string_view name) const;
+	CursorAnswer answer(std::string_view name, const distribution::NamespaceCursor &cursor) const;
 	const Producer *producer(std::string_view name) const;
 	// apply, apply_batch and administer take entries recorded under limits(); a node's replay
 	// applies each entry under the limits it carries (BatchDecoder::limits, recorded_limits).
@@ -272,7 +271,10 @@ class State {
 	std::vector<Result> apply_batch(std::uint64_t index, const std::vector<Command> &commands,
 									std::uint64_t term = 1);
 	Result administer(std::uint64_t index, const AdministrativeCommand &command, std::uint64_t term = 1);
-	Result lookup(std::string_view producer, std::uint64_t generation, std::uint64_t sequence) const;
+	// The receipt kept for (generation, sequence) when its request's digest is `request`;
+	// IdentityConflict when the receipt belongs to another request.
+	Result lookup(std::string_view producer, std::uint64_t generation, std::uint64_t sequence,
+				  const Digest &request) const;
 	void retire() noexcept {
 		records_.retire_root();
 		namespaces_.retire_root();
@@ -297,15 +299,12 @@ class State {
 		return records_.allocations() + namespaces_.allocations() + directory_.allocations() +
 			   producers_.allocations() + touched_.allocations();
 	}
-	// Owner-executor capture of the authorized public projection.
-	std::shared_ptr<ExportCapture> capture(std::shared_ptr<const AuthorizedScope> scope) const;
 	Snapshot snapshot(std::string_view name_space = {}) const;
 	template <class F> void for_each(F &&f) const { records_.for_each(std::forward<F>(f)); }
 	std::string checkpoint() const;
 	static State restore(std::string_view bytes, Context context, Limits limits = {});
 
   private:
-	friend class ExportCapture;
 	friend class BatchApplication;
 	friend class CommandApplication;
 	friend class ImageEncoder;
@@ -318,6 +317,7 @@ class State {
 	Limits limits_;
 	Revision revision_ = 0;
 	std::uint64_t applied_ = 0, applied_term_ = 0;
+	std::uint64_t last_generation_ = 0;
 	std::size_t bytes_ = 0;
 	Identity seed_{}; // Nonzero once the enabling entry applied.
 	std::uint64_t directory_head_ = 0;

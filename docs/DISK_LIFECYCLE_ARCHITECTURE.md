@@ -4,7 +4,7 @@ The agent's store directory is the agent store (namespace delivery D8): one writ
 
 | Concern | How the store handles it | Where |
 | --- | --- | --- |
-| Startup | One barrier, `.tmp-` names removed, the table read and each entry's `.image`, `.read` and `.live` checked against it, every `change` word bumped | `src/detent_local/agent_store.cc` |
+| Startup | One barrier, `.tmp-` names removed, the table read and each entry's `.image` (root and metadata, 512 bytes) and `.live` checked against it, every `change` word bumped | `src/detent_local/agent_store.cc` |
 | Publication | Files staged and linked, synced in two groups; the table staged, synced, renamed over `selected`, the directory synced, then `change` | `AgentStore::publish`, [change-file.md](mechanisms/change-file.md) |
 | Accounting | `DiskLedger`: `used` is the store's census; a reservation covers one cycle's peak until it settles | `include/detent_local/disk_ledger.hh` |
 | Collection | Every generation the table does not reach, `.lease` first under an exclusive lock, except one a reader holds; a deferred collection runs again after 1 s doubling to 30 s | `AgentStore::collect`, `DiskStore::collection_retry_at` |

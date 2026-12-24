@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.sh b/tests/release/compat/config_dump.sh
+index 928d9665..ec245bbf 100755
+--- a/tests/release/compat/config_dump.sh
++++ b/tests/release/compat/config_dump.sh
+@@ -62,7 +62,7 @@ values=("ROOT=$root" "TLS=$TLS" "TLS2=$root/tls2" "ROWS=$root/rows" "PORT=40001"
+ 	"WRITER_TOKEN=$WRITER_TOKEN" "READER_TOKEN=$READER_TOKEN" "RELAY_TOKEN=$RELAY_TOKEN")
+ render() { # SRC OUT: the templates filled, each file private; the minimal ones name the full set's secrets
+ 	# The corpus's publisher_user is the dumper host's UID (60123), printed as itself.
+-	"$python" -I "$here/corpus.py" render "$1" "$2" "${values[@]}" "UID=60123" "CONFIG=$2" "FULL=$root/full" ||
++	"$python" -I "$here/corpus.py" render "$1" "$2" "${values[@]}" "UID=$(id -u)" "CONFIG=$2" "FULL=$root/full" ||
+ 		fail "setup: render $1"
+ 	chmod 0600 "$2"/*.json
+ }

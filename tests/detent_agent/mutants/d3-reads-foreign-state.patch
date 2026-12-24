@@ -1,0 +1,22 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -121,15 +121,10 @@
+ // D3's gate: S/founded/managed.json, present in an S that opens as the caller's own. Never throws.
+ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, bool system) {
+ 	const auto state = detent_cli::read_state_dir(host, system);
+-	if (!state.own()) return std::nullopt;
+-	const int founded =
+-		::openat(state.descriptor(), detent_cli::kFounded, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+-	if (founded < 0) return std::nullopt;
+ 	struct stat entry{};
+-	const bool present = ::fstatat(founded, detent_cli::kFoundedManaged, &entry, AT_SYMLINK_NOFOLLOW) == 0;
+-	::close(founded);
+-	if (!present) return std::nullopt;
+-	return (state.path() / detent_cli::kFounded / detent_cli::kFoundedManaged).string();
++	const auto path = state.path() / detent_cli::kFounded / detent_cli::kFoundedManaged;
++	if (::stat(path.c_str(), &entry)) return std::nullopt; // mutant: D3 reads any S by path
++	return path.string();
+ }
+ 
+ // The agent's own store: S/agent in user mode, the system agent's under --system.

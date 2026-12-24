@@ -2,7 +2,7 @@
 
 # Authority status probe
 
-`detent-authority --status` asks a running instance for `GET /v1/health` and prints its pid and the body. It does not start a
+`detent-authority --status` asks a running instance for `GET /health` and prints its pid and the body. It does not start a
 server and does not take the process lock.
 
 ## Target
@@ -18,7 +18,7 @@ server and does not take the process lock.
 
 `detent::transport::https_health` and `detent::transport::http_health` run on http's client. Each connects
 (`http::client::connect`: TCP, then for TLS a `reactor::tls::Stream` with the name bound and the handshake), and
-`detail::exchange_health` writes `GET /v1/health HTTP/1.1` with `Connection: close` (`http::Request::serialize`) and
+`detail::exchange_health` writes `GET /health HTTP/1.1` with `Connection: close` (`http::Request::serialize`) and
 reads the reply with `http::client::exchange` into an `http::ResponseParser`, 16 KiB per read.
 
 1. The parser's `body_bytes` and `wire_bytes` limits are `maximum_bytes` (65,536 by default); its head limits are

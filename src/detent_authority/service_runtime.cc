@@ -1,7 +1,6 @@
 // The service's owner loop (Service::run): the one coroutine that admits, orders, applies, exports and settles every task.
 #include "service.hh"
 #include "service_internal.hh"
-#include "delivery_export.hh"
 #include "frames_export.hh"
 #include "history_format.hh"
 #include "layout_export.hh"
@@ -23,6 +22,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
+#include <time.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 #include <completion/asio_completion.h>
 #include <completion/native_completion.h>
@@ -71,30 +71,42 @@ std::string duration_json(const kronuz::metrics::DurationSnapshot &sample) {
 	}
 	return result + "]}";
 }
-// `what` and the reason a fenced worker reports once, after its other actions: a startup refusal.
-std::string fence_reason(Node &node, std::string what) {
-	auto find = [](kronuz::consensus::Actions actions) -> std::optional<std::string> {
-		for (auto &action : actions)
-			if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action))
-				return std::move(fenced->reason);
-		return std::nullopt;
-	};
-	auto reason = find(node.take_network_actions());
-	for (unsigned turn = 0; !reason && turn < 2; ++turn)
-		reason = find(node.worker().take_actions());
+std::optional<std::string> fenced_reason(kronuz::consensus::Actions &actions) {
+	for (auto &action : actions)
+		if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action))
+			return std::move(fenced->reason);
+	return std::nullopt;
+}
+// `what` and the reason a fenced worker reports once, after its other actions. A store that an IO
+// failure fenced has no reason until the worker's next turn reports it, so that turn runs here.
+// `drained` are actions the caller already took from the node, which may hold the Fenced.
+std::string fence_reason(Node &node, std::string what, kronuz::consensus::Actions drained = {}) {
+	auto actions = node.take_network_actions();
+	auto reason = fenced_reason(drained);
+	if (!reason)
+		reason = fenced_reason(actions);
+	if (!reason)
+		node.worker().run_one({0, 0});
+	for (unsigned turn = 0; !reason && turn < 3; ++turn) {
+		actions = node.worker().take_actions();
+		reason = fenced_reason(actions);
+	}
 	return reason ? what + ": " + *reason : what;
 }
-// The storage format this build reads and writes: bump it with any change to a stored byte layout
-// (docs/mechanisms/format-refusal.md lists what each number means). Format 1 is the layout before
-// Detent:53abd637, whose images and replay this build does not read.
+// The storage format this build reads and writes. A change to a stored or replicated byte takes D5's
+// two releases: K reads both formats and stamps the old, K+1 stamps the new; a format K does not read
+// is refused here, before the journal opens (docs/mechanisms/format-refusal.md).
 constexpr unsigned storage_format = 2;
 constexpr const char *format_file = "format";
 std::string format_stamp(unsigned format) { return "detent authority storage format " + std::to_string(format) + "\n"; }
-// A directory of another format is refused at startup: Detent reads one format only.
-[[noreturn]] void refuse_format(const std::filesystem::path &directory, const std::string &found) {
-	throw std::runtime_error("authority storage format error: " + directory.string() + " is in " + found +
-							 ", this build expects storage format " + std::to_string(storage_format) +
-							 "; Detent keeps no compatibility, so start from an empty directory");
+// A directory of a format this build does not read is refused at startup, naming both formats and the
+// release that reads it; `unchanged` when the refusal ran before anything opened the directory.
+[[noreturn]] void refuse_format(const std::filesystem::path &directory, const std::string &found,
+								const std::optional<unsigned> &format, bool unchanged) {
+	throw std::runtime_error("authority storage format error: " + directory.string() + " " + found +
+							 "; this build reads storage format " + std::to_string(storage_format) +
+							 (format ? "; run a Detent release that reads format " + std::to_string(*format) : "") +
+							 (unchanged ? " (the directory is unchanged)" : ""));
 }
 // The time the owner waits on storage: blocked in its own syncs, or asleep while a sync it awaits runs
 // on a storage worker (the journal's always, history's once the stop awaits it). A sleep counts in slices,
@@ -163,6 +175,35 @@ int timed_fsync(int fd) noexcept {
 // The wait each slot's sync calls report to: a runtime holds one slot, and its journal's and history's
 // files sync through that slot's calls, so a sync on a storage worker reaches the owner awaiting it.
 constexpr std::size_t sync_slots = 64;
+// The read lease's drift bound, parts per million (voter-read-freshness.md, "Clocks"): 1%.
+constexpr std::uint64_t lease_drift = 10000;
+// The Core's clock (voter-read-freshness.md, "Clocks"): Ticks, frames' `Receive::at` and the lease
+// check read it, in ms since `origin_`. It is monotonic and counts system suspend, which
+// `steady_clock` does not on Linux or macOS. Ticks and frames round down, the check rounds up.
+class LeaseClock {
+  public:
+	std::uint64_t floor() const noexcept { return (read() - origin_) / 1000000; }
+	std::uint64_t ceil() const noexcept { return (read() - origin_ + 999999) / 1000000; }
+	// The owner's sleep deadline for Core time `at`.
+	Clock::time_point steady(std::uint64_t at) const noexcept {
+		const auto now = floor();
+		return Clock::now() + std::chrono::milliseconds(at > now ? at - now : 0);
+	}
+
+  private:
+	static std::uint64_t read() noexcept {
+		timespec at{};
+#if defined(__linux__)
+		::clock_gettime(CLOCK_BOOTTIME, &at);
+#elif defined(__APPLE__)
+		::clock_gettime(CLOCK_MONOTONIC_RAW, &at);
+#else
+		::clock_gettime(CLOCK_MONOTONIC, &at);
+#endif
+		return std::uint64_t(at.tv_sec) * 1000000000 + std::uint64_t(at.tv_nsec);
+	}
+	std::uint64_t origin_ = read();
+};
 std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
 template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
 	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
@@ -242,10 +283,10 @@ bool check_storage_format(const std::filesystem::path &journal, const std::files
 		for (unsigned format = 0; format < 100; ++format)
 			if (text == format_stamp(format)) {
 				if (format != storage_format)
-					refuse_format(journal, "storage format " + std::to_string(format));
+					refuse_format(journal, "is in storage format " + std::to_string(format), format, true);
 				return false;
 			}
-		refuse_format(journal, "an unreadable format stamp");
+		refuse_format(journal, "has an unreadable format stamp", std::nullopt, true);
 	}
 	if (std::filesystem::exists(journal / "manifest"))
 		return true;
@@ -313,18 +354,12 @@ struct Service::Runtime {
 	std::shared_ptr<Driver> driver, history_driver;
 	Runtime(const ServiceOptions &options, detent::OwnerLoop &owner)
 		: io(owner.io()), scheduler(owner.scheduler()), wake(owner.wake()) {
-		for (auto *each : {&queue, &history_queue}) {
-#ifdef __linux__
-			using Policy = kronuz::journal::LinuxCompletionPolicy;
-			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>(
-				options.storage_backend == "native"		? Policy::RequireNative
-				: options.storage_backend == "fallback" ? Policy::Fallback
-														: Policy::Automatic);
-#else
-			(void)options;
-			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>();
-#endif
-		}
+		using Policy = kronuz::journal::CompletionPolicy;
+		const auto policy = options.storage_backend == "native"	  ? Policy::RequireNative
+							: options.storage_backend == "fallback" ? Policy::Fallback
+																	: Policy::Automatic;
+		for (auto *each : {&queue, &history_queue})
+			*each = std::make_shared<kronuz::journal::NativeCompletionQueue>(policy);
 		driver = std::make_shared<Driver>(scheduler, queue, true);
 		history_driver = std::make_shared<Driver>(scheduler, history_queue, true);
 	}
@@ -475,8 +510,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	constexpr auto storage_wait = std::chrono::milliseconds(250);
 	std::size_t fetching = 0; // peer history fetches not yet answered
 	auto in_flight = [&] { return active || history_active || fetching; };
-	// Turns that ended with a retained peer input waiting on the Worker's persistence in flight, and the
-	// 1 ms polls among them.
+	// Turns that ended with a peer input retained, by Peers or held by the Worker, waiting on the Worker's
+	// persistence in flight, and the 1 ms polls among them.
 	kronuz::metrics::Counter retained_io_turns, retained_io_polls;
 	// A start step's visit that left `budget` did no work (none spent, nothing to reclaim, nothing runnable in
 	// the worker) and has I/O in flight: only then is a sleep waiting, not work left undone.
@@ -519,13 +554,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		std::uint64_t boundary = 0;
 	};
 	std::vector<ReadyRead> ready_reads(options_.requests);
-	std::size_t read_head = 0, read_tail = 0, read_count = 0, legacy_ready = 0;
-	bool subscription_export_turn = true;
-	std::size_t subscription_ready = 0;
-	std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>
-		legacy_deliveries{
-			distribution::StorageAllocator<std::shared_ptr<Task>>(accounting_->delivery_account)};
-	std::size_t control_head = 0, control_tail = 0, control_count = 0;
+	std::size_t read_head = 0, read_tail = 0, read_count = 0;
 	struct ReadSlot {
 		std::shared_ptr<Task> task;
 		State capture;
@@ -535,33 +564,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		ReadSlot(std::shared_ptr<Task> t, const State &state) : task(std::move(t)), capture(state) {}
 	};
 	std::optional<ReadSlot> reading;
-	struct DeliverySlot {
-		std::shared_ptr<Task> task;
-		std::optional<DeliveryExport> exporter;
-		std::shared_ptr<const distribution::OwnedBuffer> pending;
-		std::size_t pending_disposal = 0;
-		bool retiring = false, source_drained = false;
-		bool discard_pending(distribution::WorkBudget &budget) noexcept {
-			if (!pending)
-				return true;
-			if (!budget.tokens)
-				return false;
-			if (!pending_disposal)
-				pending_disposal = pending->storage_capacity();
-			const auto n = std::min(pending_disposal, budget.bytes);
-			pending_disposal -= n;
-			budget.bytes -= n;
-			if (pending_disposal)
-				return false;
-			--budget.tokens;
-			pending.reset();
-			return true;
-		}
-	};
-	std::optional<DeliverySlot> delivering;
 	std::shared_ptr<ChangeHistory> history;
-	std::optional<Subscriptions> subscriptions;
-	// W5/W6 sessions (version 2): their table, the requests on the owner, and the one answer in flight.
+	// W5/W6 sessions: their table, the requests on the owner, and the one answer in flight.
 	std::optional<NamespaceSessions> frames_sessions;
 	LayoutExport layout_export;
 	std::optional<HeldFile> held_file;
@@ -578,44 +582,42 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	std::optional<Clock::time_point> unsealed_since;
 	Clock::time_point sealing_at{};
 	kronuz::metrics::Counter frames_answers, frames_idle, frames_held_back, frames_errors;
-	using SessionTasks =
-		std::vector<std::shared_ptr<Task>, distribution::StorageAllocator<std::shared_ptr<Task>>>;
-	SessionTasks session_tasks(
-		distribution::StorageAllocator<std::shared_ptr<Task>>(accounting_->delivery_account));
-	using SessionPendingEntry = std::pair<const std::uint64_t, std::shared_ptr<Task>>;
-	std::map<std::uint64_t, std::shared_ptr<Task>, std::less<>,
-			 distribution::StorageAllocator<SessionPendingEntry>>
-		session_pending(distribution::StorageAllocator<SessionPendingEntry>(accounting_->delivery_account));
-	std::size_t session_cursor = 0;
-	std::size_t close_cursor = 0;
-	struct TaskQueue {
-		SessionTasks ring;
-		std::size_t head = 0, tail = 0, count = 0;
-		TaskQueue(std::shared_ptr<distribution::StorageLedger> account, std::size_t capacity)
-			: ring(distribution::StorageAllocator<std::shared_ptr<Task>>(std::move(account))) {
-			ring.resize(capacity);
-		}
-		void push(std::shared_ptr<Task> task) {
-			check(count < ring.size(), "authorization queue capacity exhausted");
-			ring[tail] = std::move(task);
-			tail = (tail + 1) % ring.size();
-			++count;
-		}
-		std::shared_ptr<Task> pop() {
-			auto task = std::move(ring[head]);
-			head = (head + 1) % ring.size();
-			--count;
-			return task;
-		}
+	// Voter read freshness (docs/design/voter-read-freshness.md, "Lease"): a v2 Open or Next and the history
+	// routes answer only while this member's read lease covers its applied state, checked against the
+	// clock read after the answer is composed. `lease_left` is the lease left at each answer.
+	const LeaseClock lease_clock;
+	kronuz::metrics::Counter lease_refusals;
+	kronuz::metrics::DurationHistogram<> lease_left;
+	auto lease_until = [&] { return owned_node->worker().lease_until(owned_node->state().applied_index()); };
+	// The lease left at the applied state, in ms; 0 for none.
+	auto lease_ms = [&] {
+		const auto until = lease_until(), now = lease_clock.ceil();
+		return until > now ? until - now : 0;
 	};
-	std::optional<TaskQueue> close_authorization, session_authorization, session_retirement;
-	kronuz::metrics::Counter subscription_reads, subscription_exports, subscription_idle;
-	kronuz::metrics::Counter export_expired, export_disconnected, export_limits, export_errors;
-	using ActiveSessionEntry = std::pair<const distribution::Identity, std::weak_ptr<Task>>;
-	std::map<distribution::Identity, std::weak_ptr<Task>, std::less<>,
-			 distribution::StorageAllocator<ActiveSessionEntry>>
-		active_session_requests(
-			distribution::StorageAllocator<ActiveSessionEntry>(accounting_->delivery_account));
+	// The end of this member's lease at any index, as Core time; 0 for none. A member whose apply trails
+	// its lease's index (a write committed, not yet applied) still holds it.
+	auto lease_held_until = [&] {
+		return owned_node->worker().lease_until(std::numeric_limits<kronuz::consensus::Index>::max());
+	};
+	// Whether an answer composed before this call may leave ("Answer gate"): Leased counts its lease left,
+	// Trailing (the lease held past the applied index) a wait for the application, Ended a refusal.
+	enum class Gate { Leased, Trailing, Ended };
+	kronuz::metrics::Counter lease_waits;
+	auto lease_gate = [&] {
+		if (const auto left = lease_ms()) {
+			lease_left.observe(left * 1000000);
+			return Gate::Leased;
+		}
+		if (lease_held_until() > lease_clock.ceil()) {
+			lease_waits.add();
+			return Gate::Trailing;
+		}
+		lease_refusals.add();
+		return Gate::Ended;
+	};
+	// Layouts and files waiting for their member's application (Gate::Trailing).
+	std::vector<std::shared_ptr<Task>> history_trailing;
+	kronuz::metrics::Counter export_expired, export_disconnected, export_limits;
 	std::vector<Completion> held_completions;
 	std::size_t completion_cursor = 0, completion_task = 0;
 	std::uint64_t expiry_request = 0;
@@ -653,31 +655,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		parent.bytes -= reserved_bytes - budget.bytes;
 		parent.receipts -= reserved_receipts - budget.receipts;
 	};
-	auto begin_delivery_retirement = [](Task &task) {
-		if (task.retiring)
-			return;
-		task.retiring = true;
-		task.retirement_remaining =
-			task.admission->subscription ? task.admission->subscription->body().storage_capacity() : 0;
-		auto scope = std::move(task.delivery->scope);
-		if (scope && scope.use_count() == 1) {
-			task.retirement_remaining += scope->storage_capacity();
-			task.retiring_scope = std::move(scope);
-		}
-	};
 	auto complete = [&](const std::shared_ptr<Task> &task, Reply reply) {
 		if (task->settled)
 			return;
-		if (task->export_ready) {
-			task->export_ready = false;
-			--subscription_ready;
-		}
-		if (task->kind == Task::Kind::Distribution && task->delivery) {
-			check(control_count < legacy_deliveries.size(), "legacy control retirement capacity exhausted");
-			legacy_deliveries[control_tail] = task;
-			control_tail = (control_tail + 1) % legacy_deliveries.size();
-			++control_count;
-		}
 		if (!task->retiring && (!task->command.mutations.empty() || !task->keys.empty())) {
 			check(retired_count < retired_tasks.size(), "publisher retirement capacity exhausted");
 			task->retiring = true;
@@ -699,12 +679,41 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			callback(std::move(reply));
 		}
 	};
+	// A gated task's refusal: an Open `source_not_leader`, a Next, layouts and a file `not_ready`.
+	auto unleased = [](const Task &task) -> Reply {
+		return {503, task.kind == Task::Kind::SessionOpen ? "{\"error\":\"source_not_leader\"}"
+														  : "{\"error\":\"not_ready\"}"};
+	};
+	// Whether a task with an answer composed waits or refuses instead: Trailing waits past the applied
+	// index until the lease's end read now (`Task::trailing`), Ended refuses.
+	auto held_back = [&](const std::shared_ptr<Task> &task) {
+		const auto gate = lease_gate();
+		if (gate == Gate::Trailing)
+			task->trailing = Task::Trailing{owned_node->state().applied_index(), lease_held_until()};
+		else if (gate == Gate::Ended)
+			complete(task, unleased(*task));
+		return gate != Gate::Leased;
+	};
+	// A waiting task's turn: it waits while its applied index stands, refuses at the lease's end read
+	// when it began to wait, and answers again once the application moves; true while it waits or refused.
+	auto still_trailing = [&](const std::shared_ptr<Task> &task) {
+		if (task->trailing->applied != owned_node->state().applied_index()) {
+			task->trailing.reset();
+			return false;
+		}
+		if (task->trailing->until <= lease_clock.ceil()) {
+			lease_refusals.add();
+			complete(task, unleased(*task));
+		}
+		return true;
+	};
 	auto last_health = Clock::time_point{};
 	// The start's length and the storage it waited on; the last snapshot before the start completes fixes both.
 	std::uint64_t start_storage_ns = 0, start_ns = 0;
 	const auto run_began = Clock::now();
 	// A leader is known: this node leads, or follows one. Health reports it before has_leader() does.
 	bool leader_known = false;
+	std::optional<std::string> worker_fence; // the reason the worker reported when it fenced
 	// Last proof a follower's leader is alive: a RoleChanged naming it, or our reply to its append.
 	auto leader_contact = Clock::time_point{};
 	// A voter back from an absence of election_min or more (stopped, starved) reads the frames
@@ -721,13 +730,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			   (owned_node->worker().role() == kronuz::consensus::Role::Leader ||
 				Clock::now() - leader_contact <= std::chrono::milliseconds(options_.node.timing.election_max));
 	};
-	// `/v1/health` `ready`; the history routes answer only while it holds (W8).
+	// `/health` `ready`; the history routes answer only while it holds (W8).
 	auto serving = [&] { return owned_node->worker().ready() && leader_alive(); };
 	auto publish_health = [&] {
 		auto &node = *owned_node;
-		const auto export_progress = delivering && delivering->exporter
-			? delivering->exporter->snapshot_progress().value_or(distribution::SnapshotEncodingProgress{})
-			: distribution::SnapshotEncodingProgress{};
 		auto captured_at = Clock::now();
 		const auto storage_ns = storage.ns();
 		if (!started) {
@@ -816,11 +822,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"io_original_drive_ns\":" + duration_json(driver_stats.original_drive) +
 			",\"io_history_drive_ns\":" + duration_json(history_driver->stats().original_drive);
 
-#ifdef __linux__
 		storage_health +=
 			",\"io_native_available\":" + std::string(queue->native_available() ? "true" : "false") +
-			",\"io_setup_error\":" + std::to_string(queue->setup_error()) +
-			",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
+			",\"io_setup_error\":" + std::to_string(queue->setup_error());
+#ifdef __linux__
+		storage_health += ",\"io_ring_errors\":" + std::to_string(io_stats.ring_errors);
 #endif
 #else
 		const std::string storage_health = ",\"storage_async\":false";
@@ -848,8 +854,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			",\"term\":" + std::to_string(owned_node->worker().term()) +
 			",\"applied\":" + std::to_string(owned_node->worker().applied_index()) +
 			",\"revision\":" + std::to_string(node.state().revision()) +
-			",\"knobs\":" + std::to_string(node.state().size()) + ",\"delivery_captures\":" +
-			std::to_string(delivering && delivering->exporter && !delivering->source_drained ? 1 : 0) +
+			",\"knobs\":" + std::to_string(node.state().size()) +
 			",\"requests\":" + std::to_string(requests) +
 			",\"reserved_body_bytes\":" + std::to_string(body_bytes) +
 			",\"reserved_reply_bytes\":" + std::to_string(reply_bytes) +
@@ -868,23 +873,18 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							   : 0) +
 			",\"retired_publisher_tasks\":" + std::to_string(retired_count) +
 			",\"retired_publisher_bytes\":" + std::to_string(retired_task_bytes) +
-			",\"subscription_sessions\":" + std::to_string(subscriptions->size()) +
-			",\"subscription_quorum_reads\":" + std::to_string(subscription_reads.get()) +
-			",\"subscription_exports\":" + std::to_string(subscription_exports.get()) +
 			",\"distribution_export_expired\":" + std::to_string(export_expired.get()) +
 			",\"distribution_export_disconnected\":" + std::to_string(export_disconnected.get()) +
 			",\"distribution_export_limits\":" + std::to_string(export_limits.get()) +
-			",\"distribution_export_errors\":" + std::to_string(export_errors.get()) +
-			",\"distribution_export_records\":" + std::to_string(export_progress.records) +
-			",\"distribution_export_strings\":" + std::to_string(export_progress.string_bytes) +
-			",\"distribution_export_wire\":" + std::to_string(export_progress.wire_bytes) +
-			",\"distribution_export_counted\":" + std::string(export_progress.counted ? "true" : "false") +
-			",\"subscription_idle_responses\":" + std::to_string(subscription_idle.get()) +
 			",\"frames_sessions\":" + std::to_string(frames_sessions->size()) +
 			",\"frames_answers\":" + std::to_string(frames_answers.get()) +
 			",\"frames_idle\":" + std::to_string(frames_idle.get()) +
 			",\"frames_held_back\":" + std::to_string(frames_held_back.get()) +
 			",\"frames_errors\":" + std::to_string(frames_errors.get()) +
+			",\"lease_ms\":" + std::to_string(lease_ms()) +
+			",\"lease_refusals\":" + std::to_string(lease_refusals.get()) +
+			",\"lease_waits\":" + std::to_string(lease_waits.get()) +
+			",\"lease_left_ns\":" + duration_json(lease_left.snapshot()) +
 			",\"owner_turn_ns\":" + duration_json(owner_turn.snapshot()) +
 			",\"owner_turn_cpu_ns\":" + duration_json(owner_cpu.snapshot()) +
 			",\"owner_cpu_clock_errors\":" + std::to_string(cpu_clock_errors.get()) +
@@ -948,6 +948,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		const bool unstamped = check_storage_format(options_.directory, history_directory);
 		auto node_options = options_.node;
+		// The member serves v2 reads under a read lease (voter-read-freshness.md, "Lease").
+		node_options.timing.lease_drift = lease_drift;
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 		node_options.scheduling.async_storage = true;
 #else
@@ -972,6 +974,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 												  peer_options->fetch_bytes);
 			// Frames and events Peers leaves the owner wake it, as do answered history fetches (D124).
 			peer_options->wake = [wake = wake] { wake.raise(); };
+			// Each frame is stepped at its receipt on the Core's clock, not at the owner's next Tick.
+			peer_options->clock = [lease_clock] { return lease_clock.floor(); };
 			history::Fetch fetch = [&fetching, wake = wake, fetch = peer_history->fetch()](
 									   const std::string &name, history::Check good, history::Fetched done) {
 				++fetching;
@@ -989,21 +993,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		history = std::allocate_shared<ChangeHistory>(
 			distribution::StorageAllocator<ChangeHistory>(accounting_->delivery_account),
 			accounting_->delivery_account);
-		subscriptions.emplace(accounting_->delivery_account, options_.subscriptions);
 		frames_sessions.emplace(accounting_->delivery_account,
 								SessionLimits{options_.subscriptions.sessions, options_.subscriptions.per_principal,
 											  options_.subscriptions.idle_lifetime,
 											  options_.subscriptions.maximum_lifetime});
 		frames_tasks.reserve(options_.subscription_requests.opens + options_.subscription_requests.polls +
 							 options_.subscription_requests.closes);
-		legacy_deliveries.resize(options_.requests);
-		session_tasks.resize(options_.subscription_requests.opens + options_.subscription_requests.polls +
-							 options_.subscription_requests.closes);
-		session_retirement.emplace(accounting_->delivery_account, session_tasks.size());
-		close_authorization.emplace(accounting_->delivery_account, options_.subscription_requests.closes);
-		session_authorization.emplace(accounting_->delivery_account,
-									  options_.subscription_requests.opens +
-										  options_.subscription_requests.polls);
 		leader_contact = Clock::now();
 		// The ring is attached before replay, which refills it above the checkpoint (D6).
 		node.attach_change_recorder(history);
@@ -1017,7 +1012,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		// A directory with a journal and no stamp is read by replay: one that does not read as this
 		// format is format 1; one that does is stamped.
-		Clock::time_point origin;
 		try {
 			if (std::filesystem::exists(options_.directory / "manifest")) {
 				node.recover();
@@ -1032,15 +1026,15 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 				node.create(id);
 			}
-			origin = Clock::now();
 			while (!node.worker().ready()) {
 				wake.begin_turn();
 				CommandWorkBudget budget;
 				node.service({0, election_delay()}, budget);
 				dispatch(owned_node);
-				node.take_network_actions();
+				auto drained = node.take_network_actions();
 				if (node.worker().fenced()) {
-					throw std::runtime_error(fence_reason(node, "authority storage initialization fenced"));
+					throw std::runtime_error(
+						fence_reason(node, "authority storage initialization fenced", std::move(drained)));
 				}
 				// Once ready, the I/O in flight is not this step's to wait on.
 				if (!node.worker().ready() && idle(budget))
@@ -1049,8 +1043,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					co_await task::yield();
 			}
 			// Seed the first deadline before Start. Later Tick samples affect future
-			// resets and cannot randomize a deadline that is already in force.
-			node.service({0, election_delay()});
+			// resets and cannot randomize a deadline that is already in force. The Tick
+			// before Start is now: the vote guard runs from it (read-lease.md, "Clock").
+			const auto started_at = lease_clock.floor();
+			node.service({started_at, election_delay()});
 			node.start();
 			// Storage readiness precedes incremental committed application replay.
 			// Finish that replay before admitting live requests.
@@ -1061,7 +1057,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				wake.begin_turn();
 				const auto applied = node.state().applied_index();
 				CommandWorkBudget budget;
-				node.service({0, election_delay()}, budget);
+				node.service({started_at, election_delay()}, budget);
 				dispatch(owned_node);
 				if (node.worker().fenced())
 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
@@ -1072,12 +1068,15 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					co_await task::yield();
 				}
 			}
+			// The election's append (due at once for a lone voter) may fail while replay ends.
 			if (node.worker().fenced())
-				throw std::invalid_argument(fence_reason(node, "authority committed application/profile mismatch"));
+				throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
 		} catch (const std::exception &error) {
 			if (unstamped)
-				refuse_format(options_.directory, "storage format 1 (no format stamp, and it does not read as format " +
-													  std::to_string(storage_format) + ": " + error.what() + ")");
+				refuse_format(options_.directory,
+							  "is in storage format 1 (no format stamp, and it does not read as format " +
+								  std::to_string(storage_format) + ": " + error.what() + ")",
+							  1, false);
 			throw;
 		}
 		if (unstamped)
@@ -1088,32 +1087,18 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		auto scheduled_wakeup = Clock::now();
 		auto last_pass = Clock::now();
 		// The owner sleeps between wakes once nothing can run: every queue and collection is empty but for
-		// session slots holding a parked next (waiting for a change, its poll deadline or its client), as
-		// found by a sweep over every slot since the last change. `parked` is that sweep's record.
-		std::vector<std::uint8_t> parked(session_tasks.size());
-		std::size_t parked_count = 0, sweep = 0;
-		auto parked_until = Clock::time_point::max();
+		// parked nexts (waiting for a change, their wait deadline or their client).
 		// The sleep that ended the pass before, from its start to its planned deadline; min when it ended in none.
 		auto slept_from = Clock::time_point::min(), slept_until = Clock::time_point::min();
 		auto applied_seen = node.state().applied_index();
 		bool rescan = true;
-		const std::size_t sweep_turns =
-			std::max<std::size_t>((options_.subscription_requests.closes + 7) / 8,
-								  (session_tasks.size() - options_.subscription_requests.closes + 7) / 8) + 1;
 		for (;;) {
 			auto owner_started = Clock::now();
 			// W5 nexts this pass leaves with work (busy), and the deadlines of those parked for a change.
 			bool frames_busy = false;
 			auto frames_until = Clock::time_point::max();
-			if (wake.begin_turn())
-				rescan = true;
-			if (rescan) {
-				std::fill(parked.begin(), parked.end(), std::uint8_t{0});
-				parked_count = 0;
-				parked_until = Clock::time_point::max();
-				sweep = sweep_turns;
-				rescan = false;
-			}
+			wake.begin_turn();
+			rescan = false;
 			if (slept_from == Clock::time_point::min())
 				slept_from = slept_until = owner_started;
 			// The pass before and any lateness past its planned sleep count as an absence; the sleep does not.
@@ -1131,8 +1116,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				}
 			}
 			auto now = Clock::now();
-			auto tick = static_cast<std::uint64_t>(
-				std::chrono::duration_cast<std::chrono::milliseconds>(now - origin).count());
+			auto tick = lease_clock.floor();
 			// Fresh independent entropy avoids repeated split votes after partitions.
 			last_tick = tick;
 			if (peers)
@@ -1168,6 +1152,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						leader_contact = Clock::now();
 					publish_health();
 					service.leader_known_.store(leader_known, std::memory_order_release);
+				} else if (auto fenced = std::get_if<kronuz::consensus::Fenced>(&action)) {
+					worker_fence = std::move(fenced->reason);
 				}
 			}
 			if (peers)
@@ -1178,26 +1164,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			for (unsigned callbacks = 0; completion_cursor < held_completions.size() && callbacks < 8;) {
 				auto &completion = held_completions[completion_cursor];
-				auto session = session_pending.find(completion.request);
-				if (session != session_pending.end()) {
-					auto task = session->second;
-					task->quorum_pending = false;
-					session_pending.erase(session);
-					if (completion.rejection || node.worker().fenced())
-						complete(task, {503, read_failure(completion, node.worker().fenced())});
-					else {
-						task->quorum_ready = true;
-						task->generation = completion.index;
-						if (task->kind == Task::Kind::SessionNext && !task->settled) {
-							task->export_ready = true;
-							++subscription_ready;
-						}
-					}
-					++completion_cursor;
-					completion_task = 0;
-					++callbacks;
-					continue;
-				}
 				auto found = pending.find(completion.request);
 				if (found == pending.end()) {
 					++completion_cursor;
@@ -1221,15 +1187,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					complete(task, {result_status(r), result_json(r)});
 				} else if (task->kind == Task::Kind::Result) {
 					auto r = node.state().lookup(task->admission->credential->producer, task->generation,
-												 task->sequence);
+												 task->sequence, task->digest);
 					complete(task, {result_status(r), result_json(r)});
 				} else {
 					check(read_count < ready_reads.size(), "read ready capacity exhausted");
 					ready_reads[read_tail] = {task, completion.index};
 					read_tail = (read_tail + 1) % ready_reads.size();
 					++read_count;
-					if (task->kind == Task::Kind::Distribution)
-						++legacy_ready;
 				}
 			}
 
@@ -1264,7 +1228,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 
 			if (node.worker().fenced()) {
-				throw std::runtime_error("authority worker fenced");
+				throw std::runtime_error(worker_fence ? "authority worker fenced: " + *worker_fence
+													  : fence_reason(node, "authority worker fenced"));
 			}
 			std::deque<std::shared_ptr<Task>> expired;
 			{
@@ -1277,368 +1242,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			for (auto &task : expired) {
 				complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
 			}
-			auto session_error = [&](const std::shared_ptr<Task> &task, SubscriptionResult result) {
-				int status = 409;
-				const char *error = "session_out_of_sync";
-				switch (result) {
-				case SubscriptionResult::Expired:
-					status = 410;
-					error = "session_expired";
-					break;
-				case SubscriptionResult::Forbidden:
-					status = 403;
-					error = "scope_forbidden";
-					break;
-				case SubscriptionResult::IdentityChanged:
-					error = "identity_changed";
-					break;
-				case SubscriptionResult::SnapshotRequired:
-					error = "snapshot_required";
-					break;
-				case SubscriptionResult::Busy:
-					error = "session_busy";
-					break;
-				case SubscriptionResult::Full:
-					status = 503;
-					error = "admission_full";
-					break;
-				default:
-					break;
-				}
-				complete(task, {status, "{\"error\":\"" + std::string(error) + "\"}"});
-			};
-			auto authorize = [&](TaskQueue &queue, distribution::WorkBudget work) {
-				while (queue.count && work.tokens && work.bytes) {
-					auto held = queue.pop();
-					auto &task = *held;
-					task.authorization_queued = false;
-					--work.tokens;
-					if (task.settled || now >= task.deadline || task.delivery->settled.load()) {
-						complete(held, {503, "{\"error\":\"authorization_timeout\"}"});
-						continue;
-					}
-					const auto *metadata = subscriptions->metadata(task.session, now);
-					if (!metadata || metadata->incarnation != task.authorization_incarnation) {
-						session_error(held, SubscriptionResult::Expired);
-						continue;
-					}
-					if (metadata->principal != task.principal || metadata->scope != task.delivery->scope) {
-						session_error(held, SubscriptionResult::IdentityChanged);
-						continue;
-					}
-					const auto &grants = (*accounting_->credential_grants)[task.admission->credential_index];
-					for (unsigned compared = 0; compared < 8 && work.tokens && !task.settled; ++compared) {
-						if (task.authorization_cursor == task.delivery->scope->size())
-							break;
-						if (task.grant_cursor == grants.names.size()) {
-							session_error(held, SubscriptionResult::Forbidden);
-							break;
-						}
-						const auto name = task.delivery->scope->name(task.authorization_cursor);
-						const auto grant = grants.names[task.grant_cursor];
-						const auto bytes = name.size() + grant.size() + 1;
-						if (bytes > work.bytes)
-							break;
-						work.bytes -= bytes;
-						--work.tokens;
-						const auto order = name.compare(grant);
-						if (order < 0) {
-							session_error(held, SubscriptionResult::Forbidden);
-							break;
-						}
-						if (!order)
-							++task.authorization_cursor;
-						++task.grant_cursor;
-					}
-					if (task.settled)
-						continue;
-					if (task.authorization_cursor == task.delivery->scope->size()) {
-						const auto result = subscriptions->authorize(
-							task.session, task.authorization_incarnation, task.principal,
-							task.delivery->scope->identity(), grants.digest, now);
-						if (result == SubscriptionResult::Accepted)
-							task.authorization_ready = true;
-						else
-							session_error(held, result);
-					} else {
-						task.authorization_queued = true;
-						queue.push(std::move(held));
-						if (work.bytes < 397)
-							break;
-					}
-				}
-			};
-			authorize(*close_authorization, {65536, 512});
-			authorize(*session_authorization, {8192, 64});
-			CommandWorkBudget session_cleanup{publisher_budget.bytes / 4, 0, 0,
-											  publisher_budget.receipts / 4};
-			const auto cleanup_bytes = session_cleanup.bytes, cleanup_receipts = session_cleanup.receipts;
-			for (unsigned checked = 0; checked < 16; ++checked) {
-				const bool close_lane = checked < 8;
-				const auto close_slots = options_.subscription_requests.closes;
-				const auto ordinal = close_lane ? close_cursor : close_slots + session_cursor;
-				if (close_lane)
-					close_cursor = (close_cursor + 1) % close_slots;
-				else
-					session_cursor = (session_cursor + 1) % (session_tasks.size() - close_slots);
-				auto &held = session_tasks[ordinal];
-				if (parked[ordinal]) {
-					parked[ordinal] = 0;
-					--parked_count;
-				}
-				if (!held) {
-					std::lock_guard lock(mutex_);
-					auto &queue =
-						close_lane ? service.subscription_close_queue_ : service.subscription_queue_;
-					if (!queue.empty()) {
-						held = std::move(queue.front());
-						held->retirement_slot = ordinal;
-						queue.pop_front();
-					}
-				}
-				if (!held)
-					continue;
-				auto &task = *held;
-				auto &delivery = *task.delivery;
-				if (!task.settled && !task.exporting && (now >= task.deadline || delivery.settled.load()))
-					complete(held, {503, "{\"error\":\"outcome_unknown\"}"});
-				if (task.settled) {
-					delivery.pump_control();
-					if (task.quorum_pending || task.exporting || task.authorization_queued ||
-						!delivery.settled.load())
-						continue;
-					if (!task.retiring) {
-						begin_delivery_retirement(task);
-						if (task.subscription_request) {
-							subscriptions->release(*task.subscription_request);
-							auto active = active_session_requests.find(task.session);
-							if (active != active_session_requests.end() &&
-								active->second.lock().get() == &task)
-								active_session_requests.erase(active);
-						}
-						if (task.kind == Task::Kind::SessionOpen && task.session_initialized &&
-							!delivery.written.load())
-							subscriptions->close(task.session, task.principal);
-						session_retirement->push(held);
-					}
-					continue;
-				}
-				if (task.quorum_pending || task.exporting)
-					continue;
-				if (task.authorization_queued)
-					continue;
-				try {
-					if (task.kind != Task::Kind::SessionOpen && !task.session_initialized) {
-						const auto *metadata = subscriptions->metadata(task.session, now);
-						if (!metadata) {
-							if (task.kind == Task::Kind::SessionClose) {
-								const auto result = subscriptions->close(task.session, task.principal);
-								if (result == SubscriptionResult::Accepted)
-									complete(held, {204, {}});
-								else
-									session_error(held, result);
-							} else
-								session_error(held, SubscriptionResult::Expired);
-							continue;
-						}
-						if (metadata->principal != task.principal) {
-							session_error(held, metadata->principal.identity == task.principal.identity
-													? SubscriptionResult::IdentityChanged
-													: SubscriptionResult::Forbidden);
-							continue;
-						}
-						delivery.scope = metadata->scope;
-						delivery.compress = metadata->compression;
-						if (!task.authorization_incarnation)
-							task.authorization_incarnation = metadata->incarnation;
-						if (task.authorization_incarnation != metadata->incarnation) {
-							session_error(held, SubscriptionResult::Expired);
-							continue;
-						}
-						const auto grants =
-							(*accounting_->credential_grants)[task.admission->credential_index].digest;
-						if (metadata->creator_grants == grants || metadata->last_authorized_grants == grants)
-							task.authorization_ready = true;
-						if (!task.authorization_ready) {
-							task.authorization_queued = true;
-							(task.kind == Task::Kind::SessionClose ? *close_authorization
-																   : *session_authorization)
-								.push(held);
-							continue;
-						}
-						if (task.kind == Task::Kind::SessionClose) {
-							const auto result = subscriptions->close(task.session, task.principal,
-																	 task.authorization_incarnation);
-							if (result == SubscriptionResult::Accepted)
-								complete(held, {204, {}});
-							else
-								session_error(held, result);
-							continue;
-						}
-						auto active = active_session_requests.find(task.session);
-						if (active != active_session_requests.end()) {
-							if (auto previous = active->second.lock();
-								previous && previous->settled && previous->delivery->settled.load() &&
-								!previous->quorum_pending && !previous->exporting &&
-								previous->subscription_request)
-								subscriptions->release(*previous->subscription_request);
-						}
-						const bool inserted = active == active_session_requests.end();
-						if (inserted)
-							active =
-								active_session_requests.emplace(task.session, std::weak_ptr<Task>{}).first;
-						auto admitted =
-							subscriptions->next(task.session, task.principal, task.sequence, task.published,
-												now, task.authorization_incarnation);
-						if (!admitted.token) {
-							if (inserted)
-								active_session_requests.erase(active);
-							session_error(held, admitted.result);
-							continue;
-						}
-						active->second = held;
-						task.subscription_request = admitted.token;
-						task.session_initialized = true;
-					}
-					const auto &context = options_.node.context;
-					distribution::Cursor current{context.cluster, context.group, context.epoch,
-												 delivery.scope->identity(), node.state().revision()};
-					if (task.kind == Task::Kind::SessionOpen && task.quorum_ready) {
-						check(node.state().applied_index() >= task.generation,
-							  "subscription boundary not published");
-						const auto result = subscriptions->open(
-							task.session, task.principal, delivery.scope, current, delivery.base,
-							task.force_snapshot, delivery.compress, *history, now,
-							(*accounting_->credential_grants)[task.admission->credential_index].digest);
-						if (result != SubscriptionResult::Accepted) {
-							session_error(held, result);
-							continue;
-						}
-						task.session_initialized = true;
-						auto probe = subscriptions->next(task.session, task.principal, 0, {}, now);
-						check(probe.token.has_value(), "subscription negotiation state");
-						const auto mode = subscriptions->poll(*probe.token, current, *history, now);
-						subscriptions->release(*probe.token);
-						complete(
-							held,
-							{200, "{\"version\":1,\"session\":\"" + hex(task.session) +
-									  "\",\"window\":0,\"mode\":\"" +
-									  (mode == SubscriptionResult::SnapshotReady ? "snapshot" : "resume") +
-									  "\",\"wait_ms\":" + std::to_string(options_.subscription_wait.count()) +
-									  "}"});
-						continue;
-					}
-					if (task.kind == Task::Kind::SessionNext) {
-						const auto result =
-							subscriptions->poll(*task.subscription_request, current, *history, now);
-						if (result == SubscriptionResult::AwaitSettlement)
-							continue;
-						if (result == SubscriptionResult::Parked) {
-							if (task.export_ready) {
-								task.export_ready = false;
-								--subscription_ready;
-							}
-							if (now >= task.poll_deadline) {
-								subscription_idle.add();
-								complete(held, {204, {}});
-							} else {
-								parked[ordinal] = 1;
-								++parked_count;
-								parked_until = std::min({parked_until, task.poll_deadline, task.deadline});
-							}
-							continue;
-						}
-						if (result != SubscriptionResult::SnapshotReady &&
-							result != SubscriptionResult::ResumeReady) {
-							session_error(held, result);
-							continue;
-						}
-						if (task.quorum_ready && !delivering && (subscription_export_turn || !legacy_ready)) {
-							check(node.state().applied_index() >= task.generation,
-								  "subscription boundary not published");
-							delivery.selection = result == SubscriptionResult::SnapshotReady
-													 ? ExportSelection::SnapshotOnly
-													 : ExportSelection::ResumeOnly;
-							delivery.base = subscriptions->base(*task.subscription_request);
-							delivery.handoff = subscriptions->handoff(*task.subscription_request);
-							delivering.emplace();
-							delivering->task = held;
-							task.exporting = true;
-							subscription_export_turn = false;
-							task.export_ready = false;
-							--subscription_ready;
-						}
-					}
-					if (!task.quorum_ready && !task.exporting && session_pending.size() < 4 &&
-						pending.size() + session_pending.size() <
-							std::max<std::size_t>(1, options_.node.waiters / 2)) {
-						check(next < (std::uint64_t{1} << 63) - 1, "authority local request exhaustion");
-						const auto id = ++next;
-						session_pending.emplace(id, held);
-						task.quorum_pending = true;
-						if (node.read(id) == kronuz::consensus::SubmitResult::Accepted) {
-							task.quorum_pending = true;
-							subscription_reads.add();
-						} else {
-							task.quorum_pending = false;
-							session_pending.erase(id);
-						}
-					}
-				} catch (const std::exception &) {
-					if (task.quorum_pending)
-						throw;
-					complete(held, {503, "{\"error\":\"distribution_unavailable\"}"});
-				}
-			}
-			{
-				while (session_retirement->count && session_cleanup.receipts) {
-					auto &task = session_retirement->ring[session_retirement->head];
-					const auto bytes = std::min(task->retirement_remaining, session_cleanup.bytes);
-					task->retirement_remaining -= bytes;
-					session_cleanup.bytes -= bytes;
-					if (task->retirement_remaining)
-						break;
-					--session_cleanup.receipts;
-					auto retired = session_retirement->pop();
-					session_tasks[retired->retirement_slot].reset();
-					retired.reset();
-				}
-				publisher_budget.bytes -= cleanup_bytes - session_cleanup.bytes;
-				publisher_budget.receipts -= cleanup_receipts - session_cleanup.receipts;
-				CommandWorkBudget cleanup{publisher_budget.bytes / 4, 0, 0, publisher_budget.receipts / 4};
-				const auto reserved_bytes = cleanup.bytes, reserved_receipts = cleanup.receipts;
-				const auto visits = std::min<std::size_t>(control_count, 8);
-				for (std::size_t i = 0; i < visits; ++i) {
-					auto task = std::move(legacy_deliveries[control_head]);
-					control_head = (control_head + 1) % legacy_deliveries.size();
-					--control_count;
-					auto &delivery = *task->delivery;
-					delivery.pump_control();
-					if (delivery.settled.load() && !task->exporting) {
-						begin_delivery_retirement(*task);
-						const auto bytes = std::min(task->retirement_remaining, cleanup.bytes);
-						task->retirement_remaining -= bytes;
-						cleanup.bytes -= bytes;
-						if (!task->retirement_remaining && cleanup.receipts) {
-							--cleanup.receipts;
-							task.reset();
-						}
-					}
-					if (task) {
-						legacy_deliveries[control_tail] = std::move(task);
-						control_tail = (control_tail + 1) % legacy_deliveries.size();
-						++control_count;
-					}
-				}
-				publisher_budget.bytes -= reserved_bytes - cleanup.bytes;
-				publisher_budget.receipts -= reserved_receipts - cleanup.receipts;
-				distribution::WorkBudget collection{publisher_budget.bytes / 4, 4};
-				const auto bytes = collection.bytes;
-				subscriptions->collect(collection, now);
-				publisher_budget.bytes -= bytes - collection.bytes;
-			}
 			CommandWorkBudget read_budget{0, 0, 0, 0};
-			if (reading || read_count || delivering) {
+			if (reading || read_count) {
 				bool publisher_runnable = preparing.has_value() || carry_task || retired_count;
 				{
 					std::lock_guard lock(mutex_);
@@ -1652,41 +1257,17 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			if (!reading && read_count && read_budget.records) {
 				auto &ready_read = ready_reads[read_head];
-				bool consume = true;
 				if (now >= ready_read.task->deadline) {
 					complete(ready_read.task, {503, "{\"error\":\"outcome_unknown\"}"});
-				} else if (ready_read.task->kind == Task::Kind::Distribution) {
-					if (delivering || (subscription_export_turn && subscription_ready)) {
-						consume = false;
-						// Rotate bounded metadata, never capture another authority root.
-						if (read_tail != read_head) {
-							auto waiting = std::move(ready_read);
-							ready_read = {};
-							ready_reads[read_tail] = std::move(waiting);
-						}
-						read_tail = (read_tail + 1) % ready_reads.size();
-						read_head = (read_head + 1) % ready_reads.size();
-					} else {
-						check(node.state().applied_index() >= ready_read.boundary,
-							  "distribution boundary not published");
-						delivering.emplace();
-						delivering->task = ready_read.task;
-						delivering->task->exporting = true;
-						subscription_export_turn = true;
-					}
 				} else {
 					check(node.state().applied_index() >= ready_read.boundary, "read boundary not published");
 					reading.emplace(ready_read.task, node.state());
 				}
-				if (consume) {
-					if (ready_read.task->kind == Task::Kind::Distribution)
-						--legacy_ready;
-					ready_read = {};
-					read_head = (read_head + 1) % ready_reads.size();
-					--read_count;
-				}
+				ready_read = {};
+				read_head = (read_head + 1) % ready_reads.size();
+				--read_count;
 			}
-			// W5/W6 sessions (version 2): every next answers from history (D6), or waits for a change.
+			// W5/W6 sessions: every next answers from history (D6), or waits for a change.
 			{
 				const auto capacity = options_.subscription_requests.opens + options_.subscription_requests.polls +
 									  options_.subscription_requests.closes;
@@ -1772,26 +1353,27 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							complete(held, *task.refused);
 							continue;
 						}
-						if (task.kind == Task::Kind::SessionOpen) {
-							const auto result =
-								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
-							if (result != SessionResult::Accepted)
-								complete(held, session_reply(result));
-							else
-								complete(held, {200, "{\"version\":2,\"session\":\"" + hex(task.session) +
-														 "\",\"wait_ms\":" +
-														 std::to_string(options_.subscription_wait.count()) + "}"});
-							continue;
-						}
 						if (task.kind == Task::Kind::SessionClose) {
 							const auto result = frames_sessions->close(task.session, task.frames_principal);
 							complete(held, result == SessionResult::Accepted ? Reply{204, {}} : session_reply(result));
 							continue;
 						}
-						// A voter that knows no live leader may be cut off from the quorum: its nexts, parked
-						// or new, refuse as its history routes do, and the reader moves to another source.
-						if (!serving()) {
-							complete(held, {503, "{\"error\":\"not_ready\"}"});
+						// An Open or a Next answers only under a read lease (voter-read-freshness.md, "Answer gate"):
+						// a member whose apply trails its lease waits for the application, and one without a
+						// lease refuses, so an agent rotates and a reader moves on.
+						if (task.trailing && still_trailing(held))
+							continue;
+						if (task.kind == Task::Kind::SessionOpen) {
+							if (held_back(held))
+								continue;
+							const auto result =
+								frames_sessions->open(task.session, task.frames_principal, task.compressed, now);
+							if (result != SessionResult::Accepted)
+								complete(held, session_reply(result));
+							else
+								complete(held, {200, "{\"session\":\"" + hex(task.session) +
+														 "\",\"wait_ms\":" +
+														 std::to_string(options_.subscription_wait.count()) + "}"});
 							continue;
 						}
 						if (!task.bound) {
@@ -1817,6 +1399,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 								throw;
 							}
 							if (framing->exporter) {
+								if (held_back(held)) {
+									framing.reset();
+									continue;
+								}
 								framing->task = held;
 								task.exporting = true;
 								continue;
@@ -1824,8 +1410,17 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 							framing.reset();
 						}
 						if (now >= task.poll_deadline || sealed) {
+							// Another answer is streaming: this next is looked at once it ends, never idled unseen.
+							if (framing && task.looked != node.state().applied_index())
+								continue;
+							if (held_back(held))
+								continue;
 							frames_idle.add();
 							complete(held, idle());
+						} else if (lease_held_until() <= lease_clock.ceil()) {
+							// A parked Next refuses at its member's lease end, and a new one at once.
+							lease_refusals.add();
+							complete(held, unleased(task));
 						}
 					} catch (const std::exception &error) {
 						frames_errors.add();
@@ -1833,16 +1428,21 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						complete(held, {static_cast<int>(failure.status), std::string(failure.body)});
 					}
 				}
-				// A next looked at this applied index waits for the next one (a publish wakes the owner) or
-				// its deadlines; any other is visited again at once. An export is `framing`'s.
+				// A next looked at this applied index waits for the next one (a publish wakes the owner), its
+				// deadlines or its member's lease end, and a trailing task for the application, its deadline or
+				// the lease end; any other is visited again at once. An export is `framing`'s.
+				const auto lease_end = lease_clock.steady(lease_held_until());
+				const auto applied = node.state().applied_index();
 				for (const auto &held : frames_tasks) {
 					const auto &task = *held;
 					if (task.exporting)
 						continue;
-					if (task.settled || task.looked != node.state().applied_index())
+					if (task.settled || (task.trailing ? task.trailing->applied : task.looked) != applied)
 						frames_busy = true;
+					else if (task.trailing)
+						frames_until = std::min({frames_until, task.deadline, lease_clock.steady(task.trailing->until)});
 					else
-						frames_until = std::min({frames_until, task.poll_deadline, task.deadline});
+						frames_until = std::min({frames_until, task.poll_deadline, task.deadline, lease_end});
 				}
 				// The cutover's enabling entry, proposed by the leader as it leads: every consumer is a W5
 				// session, which a follower answers only once positions are enabled. A durable leader waits
@@ -1898,7 +1498,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 									http::Response metadata;
 									metadata.status = 200;
 									metadata.content_type = "application/vnd.detent.frames";
-									metadata.headers.emplace_back("X-Detent-Session-Version", "2");
 									metadata.headers.emplace_back("X-Detent-Session", hex(slot.task->session));
 									metadata.headers.emplace_back("X-Detent-Coding",
 																  slot.task->compressed ? "zstd" : "raw");
@@ -1938,105 +1537,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 				frames_sessions->collect(now, 4);
-			}
-			if (delivering) {
-				auto &slot = *delivering;
-				auto &delivery = *slot.task->delivery;
-				distribution::WorkBudget wire{read_budget.bytes / 2, read_budget.receipts / 2};
-				read_budget.bytes -= wire.bytes;
-				read_budget.receipts -= wire.tokens;
-				auto terminate = [&] {
-					if (delivery.started)
-						delivery.reply->abandon();
-					complete(slot.task, {503, "{\"error\":\"distribution_unavailable\"}"});
-					slot.retiring = true;
-				};
-				if (!slot.retiring) {
-					try {
-						if (delivery.settled.load() || now >= slot.task->deadline) {
-							if (delivery.settled.load())
-								export_disconnected.add();
-							else
-								export_expired.add();
-							terminate();
-						} else if (wire.bytes && wire.tokens) {
-							if (!slot.exporter) {
-								distribution::Identity update{};
-								check(RAND_bytes(reinterpret_cast<unsigned char *>(update.data()),
-												 update.size()) == 1,
-									  "distribution update entropy");
-								slot.exporter.emplace(node.state(), delivery.scope, history, delivery.base,
-													  update, delivery.compress, options_.delivery,
-													  delivery.selection, delivery.handoff);
-								if (slot.task->subscription_request)
-									subscription_exports.add();
-							}
-							if (!slot.pending && delivery.writable.load())
-								slot.exporter->step(wire);
-							if (slot.exporter->counted() && !delivery.started) {
-								std::optional<distribution_http::SessionHeaders> session;
-								if (slot.task->subscription_request) {
-									slot.task->subscription_offer = subscriptions->offer(
-										*slot.task->subscription_request, slot.exporter->target(),
-										slot.exporter->history_handoff(), now);
-									session = {slot.task->session, slot.task->subscription_offer->window};
-								}
-								auto metadata = distribution_http::update_headers(slot.exporter->kind(),
-																				  slot.exporter->target(),
-																				  delivery.compress, session);
-								if (delivery.reply->start_chunked(metadata, true) !=
-									http::StreamSubmit::Accepted)
-									throw std::runtime_error("distribution stream closed");
-								delivery.started = true;
-							}
-							if (!slot.pending && slot.exporter->frame_ready())
-								slot.pending = slot.exporter->take_frame();
-							if (slot.pending) {
-								const auto result = delivery.publish(slot.pending);
-								if (result != http::StreamSubmit::Accepted &&
-									result != http::StreamSubmit::Busy)
-									throw std::runtime_error("distribution stream refused frame");
-							}
-							if (slot.exporter->done() && !slot.pending) {
-								if (delivery.reply->finish() != http::StreamSubmit::Accepted)
-									throw std::runtime_error("distribution stream refused finish");
-								complete(slot.task, {200, {}});
-								slot.retiring = true;
-							}
-						}
-					} catch (const SnapshotRequired &reset) {
-						if (slot.task->subscription_request && !delivery.started) {
-							subscriptions->close(slot.task->session, slot.task->principal);
-							complete(slot.task,
-									 {409, std::string("{\"error\":\"snapshot_required\",\"reason\":\"") +
-											   (reset.reason() == SnapshotRequired::Reason::HistoryLost
-													? "history_lost"
-													: "representation_limit") +
-											   "\"}"});
-							slot.retiring = true;
-						} else
-							terminate();
-					} catch (const std::length_error &) {
-						export_limits.add();
-						terminate();
-					} catch (const std::exception &) {
-						export_errors.add();
-						terminate();
-					}
-				}
-				if (slot.retiring) {
-					slot.discard_pending(wire);
-					const bool drained = !slot.exporter || slot.exporter->discard(wire, read_budget);
-					slot.source_drained = drained && !slot.pending;
-					if (drained && !slot.pending && delivery.settled.load()) {
-						if (slot.task->subscription_offer)
-							subscriptions->settle(*slot.task->subscription_offer, delivery.written.load());
-						slot.task->exporting = false;
-						delivering.reset();
-					}
-				}
-				read_budget.bytes += wire.bytes;
-				read_budget.receipts += wire.tokens;
 			}
 			if (reading && read_budget.records) {
 				auto &r = *reading;
@@ -2114,6 +1614,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				carry_task.reset();
 				carry.reset();
 			}
+			// W8: this voter's own history, by name, answered only under a read lease ("Answer gate"); a
+			// member without one refuses, and the relay reads another.
+			auto history_answer = [&](const std::shared_ptr<Task> &task) {
+				auto reply = Service::history_reply(*task, node, layout_export, held_file, options_.reply_bytes - 256);
+				if (!held_back(task))
+					complete(task, std::move(reply));
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			};
+			for (auto waiting = std::exchange(history_trailing, {}); auto &task : waiting) {
+				if (now >= task->deadline)
+					complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
+				else if (!still_trailing(task))
+					history_answer(task);
+				else if (!task->settled)
+					history_trailing.push_back(task);
+			}
 			if (!preparing && publisher_budget.records) {
 				std::shared_ptr<Task> first;
 				if (carry_task)
@@ -2128,12 +1645,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					}
 				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
-					// W8: this voter's own history, by name; immutable files need no quorum read. A
-					// voter that knows no live leader may be cut off from the quorum: it refuses, and the
-					// relay reads another.
-					complete(first, serving() ? Service::history_reply(*first, node, layout_export, held_file,
-																		options_.reply_bytes - 256)
-											: Reply{503, "{\"error\":\"not_ready\"}"});
+					history_answer(first);
+					first.reset();
+				}
+				if (first && first->kind != Task::Kind::Command &&
+					node.worker().role() != kronuz::consensus::Role::Leader) {
+					// Version 1 reads and results stay at the leader: a follower's read would forward.
+					complete(first, {503, "{\"error\":\"source_not_leader\"}"});
 					first.reset();
 				}
 				if (first) {
@@ -2278,10 +1796,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			} else {
 				cpu_clock_errors.add();
 			}
-			if (node.application_work_pending() || retired_count || (read_count && !reading && !delivering) ||
+			if (node.application_work_pending() || node.output_pending() || retired_count ||
+				(read_count && !reading) ||
 				(framing && !framing->retiring && framing->task->delivery->writable.load()) ||
-				(delivering && ((!delivering->retiring && delivering->task->delivery->writable.load()) ||
-								(delivering->retiring && !delivering->source_drained))) ||
 				(reading && (reading->retiring || !reading->quota_blocked)) ||
 				completion_cursor < held_completions.size() ||
 				(preparing && (!preparing->proposal || preparing->cancelling))) {
@@ -2297,8 +1814,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			bool queued = false;
 			{
 				std::lock_guard lock(mutex_);
-				queued = !queue_.empty() || !service.subscription_queue_.empty() ||
-						 !service.subscription_close_queue_.empty() || !service.frames_queue_.empty();
+				queued = !queue_.empty() || !service.frames_queue_.empty();
 			}
 			// Work in flight that this loop advances only by visiting it again, and what Peers leaves the
 			// owner without a wake: an input admit() could not hand over, or a snapshot transfer. While the
@@ -2308,37 +1824,29 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			const bool transient = node.worker().runnable() || (retained && !persisting) ||
 								   (peers && (node.channel().incoming_snapshot() || node.channel().chunks_in_flight() ||
 											  node.worker().snapshot_source())) ||
-								   queued || !pending.empty() || !session_pending.empty() || read_count ||
-								   reading || delivering || framing || preparing || carry_task || control_count ||
-								   session_retirement->count || close_authorization->count ||
-								   session_authorization->count || frames_busy;
-			const auto occupied = static_cast<std::size_t>(
-				std::count_if(session_tasks.begin(), session_tasks.end(), [](const auto &task) { return !!task; }));
+								   queued || !pending.empty() || read_count || reading || framing || preparing ||
+								   carry_task || frames_busy;
 			if (!transient && rescan) {
 				scheduled_wakeup = Clock::now();
 				co_await task::yield();
 				continue;
 			}
-			if (!transient && occupied != parked_count && sweep) {
-				--sweep;
-				scheduled_wakeup = Clock::now();
-				co_await task::yield();
-				continue;
-			}
 			auto until = Clock::now() + std::chrono::milliseconds(1);
-			if (retained && persisting) {
+			if ((retained || node.worker().held()) && persisting) {
 				retained_io_turns.add();
 				if (transient)
 					retained_io_polls.add();
 			}
-			if (!transient && occupied == parked_count) {
+			if (!transient) {
 				// Session expiry is a sweep of its own; an idle owner runs it whole before sleeping.
-				subscriptions->collect(options_.subscriptions.sessions, now);
 				frames_sessions->collect(now, options_.subscriptions.sessions);
-				until = std::min({last_health + std::chrono::milliseconds(250), parked_until, frames_until});
-				// The worker's next Tick (heartbeats, elections), in `tick`'s milliseconds since origin.
+				until = std::min({last_health + std::chrono::milliseconds(250), frames_until});
+				// Layouts and files waiting for the application wait at most to their deadline or the lease's end.
+				for (const auto &task : history_trailing)
+					until = std::min({until, task->deadline, lease_clock.steady(task->trailing->until)});
+				// The worker's next Tick (heartbeats, elections), in Core time.
 				if (const auto deadline = node.worker().next_deadline(); deadline != std::numeric_limits<std::uint64_t>::max())
-					until = std::min(until, origin + std::chrono::milliseconds(deadline));
+					until = std::min(until, lease_clock.steady(deadline));
 				// A leader's own entries are due at their deadlines: the enabling entry's retry and D136's seal.
 				if (node.worker().role() == kronuz::consensus::Role::Leader &&
 					(!node.history() || node.history()->ready())) {
@@ -2393,40 +1901,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		complete(task, {503, "{\"error\":\"stopping\"}"});
 		task->delivery->reply->abandon();
 	}
-	if (subscriptions)
-		subscriptions->close_all();
-	close_authorization.reset();
-	session_authorization.reset();
-	for (auto &task : session_tasks) {
-		if (!task)
-			continue;
-		complete(task, {503, "{\"error\":\"stopping\"}"});
-		task->authorization_queued = false;
-		task->delivery->reply->abandon();
-	}
 	if (owned_node)
 		owned_node->close();
 	if (peer_history)
 		peer_history->stop();
 	if (peers)
 		peers->stop();
-	if (delivering) {
-		delivering->task->delivery->reply->abandon();
-		complete(delivering->task, {503, "{\"error\":\"stopping\"}"});
-		for (;;) {
-			distribution::WorkBudget wire;
-			CommandWorkBudget roots;
-			delivering->discard_pending(wire);
-			const bool drained = !delivering->exporter || delivering->exporter->discard(wire, roots);
-			if (drained && !delivering->pending && delivering->task->delivery->settled.load())
-				break;
-			co_await task::yield();
-		}
-		if (delivering->task->subscription_offer)
-			subscriptions->settle(*delivering->task->subscription_offer, false);
-		delivering->task->exporting = false;
-		delivering.reset();
-	}
 	if (reading) {
 		complete(reading->task, {503, "{\"error\":\"outcome_unknown\"}"});
 		reading->encoder.reset();
@@ -2473,6 +1953,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		carry_task.reset();
 		carry.reset();
 	}
+	for (auto &task : std::exchange(history_trailing, {}))
+		complete(task, {503, "{\"error\":\"outcome_unknown\"}"});
 	if (peers)
 		peers->stop();
 	while (active || history_active || (storage_flight && storage_flight->operation->done()) ||
@@ -2509,62 +1991,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 		}
 		pending.erase(current);
 	}
-	// Core and storage originals drain before session read reservations release.
-	session_pending.clear();
-	active_session_requests.clear();
-	if (session_retirement)
-		while (session_retirement->count)
-			session_retirement->pop();
-	for (auto &task : session_tasks) {
-		if (!task)
-			continue;
-		task->quorum_pending = false;
-		if (task->subscription_request)
-			subscriptions->release(*task->subscription_request);
-		while (!task->delivery->settled.load())
-			co_await task::yield();
-		begin_delivery_retirement(*task);
-		while (task->retirement_remaining) {
-			task->retirement_remaining -= std::min<std::size_t>(task->retirement_remaining, 8192);
-			co_await task::yield();
-		}
-		task.reset();
-	}
-	if (subscriptions) {
-		while (!subscriptions->drained()) {
-			distribution::WorkBudget work;
-			subscriptions->collect(work, Clock::now());
-			co_await task::yield();
-		}
-	}
 	for (auto &task : frames_tasks) {
 		while (!task->delivery->settled.load())
 			co_await task::yield();
 		task.reset();
 	}
 	frames_tasks.clear();
-	std::deque<std::shared_ptr<Task>> remaining_sessions;
-	std::deque<std::shared_ptr<Task>> remaining_closes;
-	{
-		std::lock_guard lock(mutex_);
-		remaining_sessions.swap(service.subscription_queue_);
-		remaining_closes.swap(service.subscription_close_queue_);
-	}
-	while (!remaining_sessions.empty() || !remaining_closes.empty()) {
-		auto &queue = remaining_closes.empty() ? remaining_sessions : remaining_closes;
-		auto &task = queue.front();
-		complete(task, {503, "{\"error\":\"stopping\"}"});
-		task->delivery->reply->abandon();
-		while (!task->delivery->settled.load())
-			co_await task::yield();
-		begin_delivery_retirement(*task);
-		while (task->retirement_remaining) {
-			task->retirement_remaining -= std::min<std::size_t>(task->retirement_remaining, 8192);
-			co_await task::yield();
-		}
-		queue.pop_front();
-		co_await task::yield();
-	}
 	std::deque<std::shared_ptr<Task>> remaining;
 	{
 		std::lock_guard lock(mutex_);
@@ -2577,21 +2009,6 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			terminal_callbacks = 0;
 			co_await task::yield();
 		}
-	}
-	while (control_count) {
-		auto task = std::move(legacy_deliveries[control_head]);
-		control_head = (control_head + 1) % legacy_deliveries.size();
-		--control_count;
-		task->delivery->reply->abandon();
-		while (!task->delivery->settled.load())
-			co_await task::yield();
-		begin_delivery_retirement(*task);
-		while (task->retirement_remaining) {
-			task->retirement_remaining -= std::min<std::size_t>(task->retirement_remaining, 8192);
-			co_await task::yield();
-		}
-		task.reset();
-		co_await task::yield();
 	}
 	while (retired_count) {
 		CommandWorkBudget budget;

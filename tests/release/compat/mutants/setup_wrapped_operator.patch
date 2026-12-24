@@ -1,0 +1,11 @@
+--- a/tests/release/compat/operator.sh
++++ b/tests/release/compat/operator.sh
+@@ -21,7 +21,7 @@
+ chmod 0600 "$config/detent-authority.json" "$config/detent-agent.json"
+ # The agent detent get starts, with no store: the record of what crosses exec. launch.sh's own FAIL
+ # line is the verdict, a setup one included.
+-bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || exit 1
++bash "$here/launch.sh" "$bin" "$golden/detent-launch.txt" ${record:+"$record"} || fail "launch: detent get's agent start"
+ authority=("$bin/detent-authority" --config "$config/detent-authority.json" --runtime-dir "$root/authority-run")
+ empty=$root/home
+ mkdir -p "$empty"

@@ -24,9 +24,7 @@ Progress preserves all namespace/key state and builds a complete image with the 
 
 ## Canonical authorization and export capture
 
-Add authenticated `/v2/distribution` with bounded namespace selection, optional complete base Cursor, supported profile and explicit raw/zstd negotiation. Reuse the quorum-read boundary before capturing immutable `State` roots on the authority executor. Never export private checkpoints or invoke eager `State::snapshot()` conversion.
-
-Introduce bounded `AuthorizedScope` and authority-only `ExportCapture` values. Validate and authorize each name before capture; an empty requested set means an empty scope. Hash a versioned, length-framed representation of stable configured authorization identity, authorization-policy epoch and canonical namespace names. Credential secrets do not enter the scope identity, and token rotation alone need not change it.
+The authority exports no per-scope capture. A session answers each followed namespace from its history (W5, W6; [S6 cutover](status/namespace-s6-cutover.md)), authorized by the credential's namespace patterns (W13).
 
 Add bounded persistent-map cursor access for count/emission passes over the same immutable capture. Whole-tree `for_each` cannot run in a service turn. Incremental snapshot/delta/progress encoders preserve the established tuple schema and canonical integer forms, with independent vectors checking interoperability.
 

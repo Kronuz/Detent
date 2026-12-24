@@ -1,0 +1,17 @@
+{
+  "cluster": "@CLUSTER@", "group": "@GROUP@", "epoch": "@EPOCH@",
+  "directory": "@ROOT@/state/voter",
+  "secrets": "@CONFIG@/authority-secrets.json",
+  "node": 1,
+  "voters": [
+    {"id": 1, "host": "127.0.0.1", "port": @PEER_PORT@, "spki_sha256": "@SPKI@"},
+    {"id": 2, "host": "127.0.0.2", "port": @PEER_PORT@, "spki_sha256": "@SPKI@"},
+    {"id": 3, "host": "127.0.0.3", "port": @PEER_PORT@, "spki_sha256": "@SPKI@"}
+  ],
+  "peer_tls": {"certificate": "@TLS@/leaf.pem", "key": "@TLS@/leaf.key", "ca": "@TLS@/ca.pem"},
+  "publisher_tls": {"certificate": "@TLS@/leaf.pem", "key": "@TLS@/leaf.key", "ca": "@TLS@/ca.pem"},
+  "publisher_bind": "127.0.0.1",
+  "publisher_name": "localhost",
+  "runtime_dir": "@ROOT@/voter-run",
+  "port": @VOTER_PORT@
+}

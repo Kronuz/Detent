@@ -36,7 +36,7 @@ from ports import lease_ports
 
 LIMIT_S = 1.5
 REST_S = 2.5
-NEXT = b"/v2/distribution/session/next"
+NEXT = b"/distribution/session/next"
 SEALS: dict[str, list[bytes] | None] = {
     "pass": None,
     "drop": [],
@@ -196,9 +196,9 @@ def main() -> int:
             before = pair.settle()
             pair.sequence += 1
             pair.write(
-                "/v2/transactions",
+                "/transactions",
                 {
-                    "generation": 1,
+                    "generation": pair.generation,
                     "sequence": pair.sequence,
                     "namespace": "b",
                     "operations": [

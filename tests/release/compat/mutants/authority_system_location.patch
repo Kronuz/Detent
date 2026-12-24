@@ -1,0 +1,15 @@
+diff --git a/src/detent_authority/main.cc b/src/detent_authority/main.cc
+index 96cb8b0f..df458f3e 100644
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -92,7 +92,9 @@ inline const detent_cli::ConfigSchema& schema() {
+ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> args) {
+ 	detent_cli::reject_removed_options("detent-authority", args);
+ 	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
+-	auto file = detent_cli::load_config(host, args, "detent-authority.json", schema(), true);
++	auto file_args = args; // mutant: the file location ignores --system
++	std::erase(file_args, std::string("--system"));
++	auto file = detent_cli::load_config(host, file_args, "detent-authority.json", schema(), true);
+ 	Settings settings;
+ 	settings.configuration = file.path;
+ 	auto values = std::move(file.values);

@@ -10,7 +10,6 @@ usage: test_dns_voters.py DETENT_AUTHORITY TLS_FIXTURE (names | unresolvable)
 
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -48,13 +47,13 @@ def configure(
     ports = lease_ports(6)
     voters = []
     for index, name in enumerate(NAMES):
-        der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+        pin = (certificates / f"{name}.spki").read_text().strip()
         voters.append(
             {
                 "id": index + 1,
                 "host": hosts[index],
                 "port": ports[index],
-                "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                "spki_sha256": pin,
             }
         )
     configurations = []
@@ -150,7 +149,7 @@ def run(
             if children[index].poll() is not None:
                 raise AssertionError(f"node {index} exited at startup")
             try:
-                return request(ports[index + 3], context, "/v1/health")[1]
+                return request(ports[index + 3], context, "/health")[1]
             except (OSError, http.client.HTTPException, ValueError):
                 return None
 
@@ -189,11 +188,11 @@ def run(
             return request(
                 ports[current[0] + 3],
                 context,
-                "/v2/open",
+                "/open",
                 {"expected_generation": 0, "nonce": "6e" + "00" * 15},
             )
 
-        receipt = settled(open_on_leader, "/v2/open")
+        receipt = settled(open_on_leader, "/open")
         assert receipt.get("generation") == 1, receipt
         if scenario == "names":
             check_dual_stack(ports[0])

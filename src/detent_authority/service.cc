@@ -1,7 +1,6 @@
 // The authority's HTTP service: construction, admission and request handling.
 #include "service.hh"
 #include "service_internal.hh"
-#include "delivery_export.hh"
 #include "frames_export.hh"
 #include "history_format.hh"
 #include "layout_export.hh"
@@ -35,12 +34,36 @@
 #include <unistd.h>
 
 namespace detent::authority {
+namespace {
+// A request's identity: the SHA-256 of its exact body bytes.
+Digest body_digest(std::string_view body) {
+	class SHA256 hash;
+	hash.add(body.data(), body.size());
+	Digest value{};
+	hash.getHash(value.data());
+	return value;
+}
+// /result's `digest`: 64 lowercase hex characters.
+Digest digest_field(std::string_view hex) {
+	check(hex.size() == 64, "digest requires 64 hex characters");
+	auto nibble = [](char c) {
+		if (c >= '0' && c <= '9')
+			return c - '0';
+		check(c >= 'a' && c <= 'f', "invalid digest hex");
+		return c - 'a' + 10;
+	};
+	Digest value{};
+	for (unsigned i = 0; i < value.size(); ++i)
+		value[i] = static_cast<unsigned char>((nibble(hex[2 * i]) << 4) | nibble(hex[2 * i + 1]));
+	return value;
+}
+} // namespace
 Service::Service(ServiceOptions options) : options_(std::move(options)) {
 	check(options_.storage_backend == "auto" || options_.storage_backend == "native" ||
 			  options_.storage_backend == "fallback",
 		  "authority storage backend policy");
-#ifndef __linux__
-	check(options_.storage_backend == "auto", "explicit storage backend policy currently requires Linux");
+#if !defined(__linux__) && !defined(__FreeBSD__)
+	check(options_.storage_backend != "native", "authority storage backend native: this platform has no native completion IO");
 #endif
 	check(options_.requests && options_.requests <= 65536 &&
 			  options_.queued_bytes >= options_.node.application.request_bytes &&
@@ -170,7 +193,7 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
 		throw http::RequestRejected(401, "{\"error\":\"unauthorized\"}", http::RejectionContent::Json);
 	}
 	if (!found->publish &&
-		(request.path == "/v2/open" || request.path == "/v2/close" || request.path == "/v2/transactions")) {
+		(request.path == "/open" || request.path == "/close" || request.path == "/transactions")) {
 		throw http::RequestRejected(403, "{\"error\":\"publish_forbidden\"}", http::RejectionContent::Json);
 	}
 	std::optional<SubscriptionRequestKind> subscription_kind;
@@ -229,19 +252,26 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
 	return admission;
 }
 std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Request &request) {
-	if (request.path == "/v1/health" && request.method == "GET") {
+	if (request.path == "/health" && request.method == "GET") {
 		if (!request.header("Transfer-Encoding").empty() ||
 			(!request.header("Content-Length").empty() && request.header("Content-Length") != "0"))
 			throw http::RequestRejected(400, "{\"error\":\"health_body_forbidden\"}",
 										http::RejectionContent::Json);
 		return nullptr;
 	}
+	// A path no route names is 404 before authentication, as on the relay.
+	static constexpr std::string_view routes[] = {"/open",   "/close",           "/transactions",
+												  "/read",   "/result",          "/history/layouts",
+												  "/history/file"};
+	if (std::find(std::begin(routes), std::end(routes), request.path) == std::end(routes) &&
+		!distribution_http::classify_session_route(request.path))
+		throw http::RequestRejected(404, "{\"error\":\"unknown_endpoint\"}", http::RejectionContent::Json);
 	auto extension = std::make_unique<Extension>();
 	extension->admission = admit(request);
 	return extension;
 }
 std::unique_ptr<http::BodySink> Service::on_request_body(http::Request &request) {
-	if (request.path == "/v1/health" && request.method == "GET")
+	if (request.path == "/health" && request.method == "GET")
 		return nullptr;
 	// Subscription bodies land in their lease; every other body is buffered in Request::body, capped by
 	// the service's set_max_body (request_bytes).
@@ -274,37 +304,31 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  identity(text(field(value, "group"))) == options_.node.context.group &&
 				  identity(text(field(value, "epoch"))) == options_.node.context.epoch,
 			  "foreign request authority");
-		std::set<std::string_view> seen;
-		for (auto it = value.MemberBegin(); it != value.MemberEnd(); ++it) {
-			std::string_view key(it->name.GetString(), it->name.GetStringLength());
-			check(seen.insert(key).second &&
-					  (key == "cluster" || key == "group" || key == "epoch" ||
-					   std::find(allowed.begin(), allowed.end(), key) != allowed.end()),
-				  "unknown or duplicate request field");
-		}
+		detent::internal::fields(value, "", allowed, {"cluster", "group", "epoch"});
 	};
 	auto task = std::make_shared<Task>();
 	task->admission = std::move(admission);
 	task->command.context = options_.node.context;
 	task->command.producer = task->admission->credential->producer;
 	task->deadline = deadline;
-	if (request.path == "/v2/open") {
+	if (request.path == "/open") {
 		request_fields(d, {"expected_generation", "nonce"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Open;
 		task->command.generation = number(field(d, "expected_generation"));
 		task->command.nonce = identity(text(field(d, "nonce")));
-	} else if (request.path == "/v2/close") {
+	} else if (request.path == "/close") {
 		request_fields(d, {"generation"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Close;
 		task->command.generation = number(field(d, "generation"));
-	} else if (request.path == "/v2/transactions") {
+	} else if (request.path == "/transactions") {
 		request_fields(d, {"generation", "sequence", "namespace", "expected_namespace", "operations"});
 		task->kind = Task::Kind::Command;
 		auto &c = task->command;
 		c.generation = number(field(d, "generation"));
 		c.sequence = number(field(d, "sequence"));
+		c.request = body_digest(request.body);
 		c.name_space = text(field(d, "namespace"));
 		c.expected_namespace = optional(d, "expected_namespace");
 		check(task->admission->credential->grants.allows(c.name_space), "unauthorized namespace");
@@ -325,7 +349,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 			}
 			c.mutations.push_back(std::move(op));
 		}
-	} else if (request.path == "/v2/read") {
+	} else if (request.path == "/read") {
 		request_fields(d, {"namespace", "keys"});
 		task->kind = Task::Kind::Read;
 		task->name_space = text(field(d, "namespace"));
@@ -340,12 +364,13 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "invalid read key");
 			task->keys.push_back(std::move(key));
 		}
-	} else if (request.path == "/v2/result") {
-		request_fields(d, {"generation", "sequence"});
+	} else if (request.path == "/result") {
+		request_fields(d, {"generation", "sequence", "digest"});
 		task->kind = Task::Kind::Result;
 		task->generation = number(field(d, "generation"));
 		task->sequence = number(field(d, "sequence"));
-	} else if (request.path == "/v2/history/layouts") {
+		task->digest = digest_field(text(field(d, "digest"), 64));
+	} else if (request.path == "/history/layouts") {
 		// W8: a relay's read of its namespaces' layouts; every name is granted.
 		fields(d, {"namespaces"});
 		task->kind = Task::Kind::HistoryLayouts;
@@ -357,7 +382,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "unauthorized namespace");
 			task->keys.push_back(std::move(name));
 		}
-	} else if (request.path == "/v2/history/file") {
+	} else if (request.path == "/history/file") {
 		// W8: one file of a granted namespace's layout, by the name the layout gives it, whole or a
 		// range of it (D138): `offset` and `length` together.
 		fields(d, {"namespace", "name", "offset", "length"});
@@ -412,25 +437,6 @@ void Service::enqueue(const std::shared_ptr<Task> &task) {
 	}
 }
 
-std::shared_ptr<Service::Delivery>
-Service::distribution_request(const distribution_http::SessionRequest &request, const Admission &admission) {
-	const auto &context = options_.node.context;
-	check(request.identity.cluster == context.cluster && request.identity.group == context.group &&
-			  request.identity.restore_epoch == context.epoch,
-		  "foreign distribution authority");
-	const auto &credential = *admission.credential;
-	auto account = accounting_->delivery_account;
-	auto delivery = std::allocate_shared<Delivery>(distribution::StorageAllocator<Delivery>(account));
-	delivery->scope = AuthorizedScope::authorize_canonical(
-		credential.principal.empty() ? credential.producer : credential.principal, credential.policy_epoch,
-		request.namespaces, (*accounting_->credential_grants)[admission.credential_index].names, account,
-		options_.delivery.namespaces);
-	check(request.identity.scope == delivery->scope->identity(), "distribution policy or scope mismatch");
-	delivery->compress = request.compressed;
-	delivery->base = request.base;
-	return delivery;
-}
-
 void Service::stream_task(http::ResponseWriter &response, const std::shared_ptr<Task> &task) {
 	auto delivery = task->delivery;
 	auto account = accounting_->delivery_account;
@@ -448,94 +454,26 @@ void Service::stream_task(http::ResponseWriter &response, const std::shared_ptr<
 	check(static_cast<bool>(delivery->reply), "owned distribution streaming unavailable");
 }
 
-void Service::distribute(const http::Request &request, http::ResponseWriter &response,
-						 std::shared_ptr<Admission> admission) {
-	check(request.method == "POST", "distribution requires POST");
-	auto parsed = distribution_http::parse_session_request(
-		accounting_->delivery_account, distribution_http::RequestKind::Distribution, request.body,
-		{std::min<std::size_t>(admission->bytes, 1024 * 1024), options_.delivery.namespaces,
-		 static_cast<std::uint64_t>(options_.subscription_wait.count())});
-	auto delivery = distribution_request(parsed->request(), *admission);
-	auto task =
-		std::allocate_shared<Task>(distribution::StorageAllocator<Task>(accounting_->delivery_account));
-	task->kind = Task::Kind::Distribution;
-	task->admission = std::move(admission);
-	task->delivery = delivery;
-	task->deadline = Clock::now() + options_.delivery_timeout.value_or(options_.timeout);
-	std::lock_guard lock(mutex_);
-	check(!stopping_, "authority is stopping");
-	stream_task(response, task);
-	try {
-		queue_.push_back(std::move(task));
-		owner_.wake().raise();
-	} catch (...) {
-		delivery->reply->abandon();
-	}
-}
-
-void Service::subscription(const http::Request &request, http::ResponseWriter &response,
-						   std::shared_ptr<Admission> admission) {
-	check(request.method == "POST", "subscription requires POST");
+void Service::session(const http::Request &request, http::ResponseWriter &response,
+					  std::shared_ptr<Admission> admission) {
+	check(request.method == "POST", "session requires POST");
 	auto &input = admission->subscription->body();
 	if (!input.sealed()) {
 		input.append(request.body);
 		input.seal_prefix();
 	}
 	const auto kind = distribution_http::classify_session_route(request.path);
-	check(kind.has_value(), "unknown subscription route");
+	check(kind.has_value(), "unknown session route");
 	auto parsed = distribution_http::parse_session_request(
 		accounting_->delivery_account, *kind, input.view(),
 		{admission->bytes, options_.delivery.namespaces,
 		 static_cast<std::uint64_t>(options_.subscription_wait.count())});
-	const auto &command = parsed->request();
-	auto account = accounting_->delivery_account;
-	auto task = std::allocate_shared<Task>(distribution::StorageAllocator<Task>(account));
+	auto task = std::allocate_shared<Task>(distribution::StorageAllocator<Task>(accounting_->delivery_account));
 	task->admission = std::move(admission);
-	const auto &credential = *task->admission->credential;
-	if (command.version == 2) {
-		frames_request(command, response, std::move(task));
-		return;
-	}
-	task->principal = {distribution::canonical_scope_identity(
-						   credential.principal.empty() ? credential.producer : credential.principal, 1, {}),
-					   credential.policy_epoch};
-	task->deadline = Clock::now() + options_.timeout;
-	if (command.kind == distribution_http::RequestKind::Open) {
-		task->kind = Task::Kind::SessionOpen;
-		task->delivery = distribution_request(command, *task->admission);
-		task->force_snapshot = command.force_snapshot;
-		check(RAND_bytes(reinterpret_cast<unsigned char *>(task->session.data()), task->session.size()) == 1,
-			  "subscription identity entropy");
-	} else {
-		task->delivery = std::allocate_shared<Delivery>(distribution::StorageAllocator<Delivery>(account));
-		task->session = command.session;
-		if (command.kind == distribution_http::RequestKind::Close)
-			task->kind = Task::Kind::SessionClose;
-		else {
-			task->kind = Task::Kind::SessionNext;
-			task->sequence = command.after;
-			task->deadline = Clock::now() + options_.delivery_timeout.value_or(options_.timeout) +
-				std::chrono::milliseconds(command.wait_ms);
-			task->poll_deadline = Clock::now() + std::chrono::milliseconds(command.wait_ms);
-			task->published = command.published;
-		}
-	}
-	auto delivery = task->delivery;
-	std::lock_guard lock(mutex_);
-	check(!stopping_, "authority is stopping");
-	stream_task(response, task);
-	try {
-		if (task->kind == Task::Kind::SessionClose)
-			subscription_close_queue_.push_back(std::move(task));
-		else
-			subscription_queue_.push_back(std::move(task));
-		owner_.wake().raise();
-	} catch (...) {
-		delivery->reply->abandon();
-	}
+	frames_request(parsed->request(), response, std::move(task));
 }
 
-// W5: a session request of version 2, answered on the owner from history (W6).
+// W5: a session request, answered on the owner from history (W6).
 void Service::frames_request(const distribution_http::SessionRequest &command, http::ResponseWriter &response,
 							 std::shared_ptr<Task> task) {
 	const auto &credential = *task->admission->credential;
@@ -719,7 +657,7 @@ task::task<void> Service::handle(http::Request &request, http::ResponseWriter &r
 	std::shared_ptr<Admission> submitted;
 	Clock::time_point outcome_deadline{};
 	try {
-		if (request.path == "/v1/health" && request.method == "GET") {
+		if (request.path == "/health" && request.method == "GET") {
 			std::lock_guard lock(mutex_);
 			outcome.reply = {200, health_};
 			auto &body = outcome.reply.body;
@@ -735,11 +673,7 @@ task::task<void> Service::handle(http::Request &request, http::ResponseWriter &r
 		} else {
 			auto admission = request.ext<Extension>().admission;
 			if (admission->subscription) {
-				subscription(request, response, std::move(admission));
-				co_return;
-			}
-			if (request.path == "/v2/distribution") {
-				distribute(request, response, std::move(admission));
+				session(request, response, std::move(admission));
 				co_return;
 			}
 			outcome_deadline = Clock::now() + options_.timeout;

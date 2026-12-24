@@ -145,7 +145,7 @@ int main() {
 			Node node(std::make_unique<kronuz::journal::PosixIO>(directory, kronuz::journal::PosixIOOptions{kronuz::journal::FlushMode::full}), options());
 			node.recover();
 			start(node);
-			assert(node.state().lookup("writer", 1, 1).revision == 1);
+			assert(node.state().lookup("writer", 1, 1, {}).revision == 1);
 			auto result = request(node, 3, transaction(2));
 			assert(result.results[0].revision ==
 				   2); // Deliberately lose this result before the client receives it.
@@ -166,8 +166,8 @@ int main() {
 		Node node(std::make_unique<kronuz::journal::PosixIO>(directory, kronuz::journal::PosixIOOptions{kronuz::journal::FlushMode::full}), options());
 		node.recover();
 		start(node);
-		assert(node.state().lookup("writer", 1, 1).revision == 1 &&
-			   node.state().lookup("writer", 1, 2).revision == 2 && node.state().revision() == 2);
+		assert(node.state().lookup("writer", 1, 1, {}).revision == 1 &&
+			   node.state().lookup("writer", 1, 2, {}).revision == 2 && node.state().revision() == 2);
 		assert(request(node, 4, transaction(2)).results[0].revision == 2 && node.state().revision() == 2);
 	}
 	std::filesystem::remove_all(directory);

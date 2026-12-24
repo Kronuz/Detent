@@ -1,6 +1,7 @@
 #include "detent_delivery/configuration.hh"
 #include "detent/identity.hh"
 #include "detent/config_trust_internal.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent_distribution/grants.hh"
 #include "source_selection.hh"
@@ -18,17 +19,10 @@ void require(bool value, const char *message) {
 		throw std::invalid_argument(message);
 }
 void fields(const Value &object, std::initializer_list<std::string_view> allowed) {
-	require(object.IsObject(), "managed configuration requires an object");
-	std::set<std::string_view> seen;
-	for (auto it = object.MemberBegin(); it != object.MemberEnd(); ++it) {
-		std::string_view name(it->name.GetString(), it->name.GetStringLength());
-		require(seen.insert(name).second && std::find(allowed.begin(), allowed.end(), name) != allowed.end(),
-				"unknown or duplicate managed configuration field");
-	}
+	detent::internal::fields(object, "managed configuration", allowed);
 }
 const Value &field(const Value &object, const char *name) {
-	require(object.HasMember(name), "missing managed configuration field");
-	return object[name];
+	return detent::internal::field(object, "managed configuration", name);
 }
 std::string text(const Value &value, std::size_t maximum = 4096) {
 	require(value.IsString() && value.GetStringLength() && value.GetStringLength() <= maximum,
@@ -80,6 +74,8 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 					"ca",
 					"heap_bytes",
 					"mapping_bytes",
+					"residency_bytes",
+					"residency_files",
 					"artifact_mode",
 					"disk_bytes",
 					"disk_entries",
@@ -167,6 +163,10 @@ ManagedOptions load_managed_options(const std::filesystem::path &configuration,
 	result.heap_bytes = number(object, "heap_bytes", result.heap_bytes, 1024 * 1024, SIZE_MAX);
 	result.mapping_bytes =
 		number(object, "mapping_bytes", result.mapping_bytes, 4096, SIZE_MAX);
+	result.disk.residency_cap.bytes =
+		number(object, "residency_bytes", result.disk.residency_cap.bytes, 0, UINT64_MAX);
+	result.disk.residency_cap.files =
+		number(object, "residency_files", result.disk.residency_cap.files, 0, UINT64_MAX);
 	result.disk.limits = {number(object, "disk_bytes", 1024ull * 1024 * 1024, 1024, 1ull << 40),
 						  number(object, "disk_entries", 4096, 4, 1000000),
 						  number(object, "disk_generations", 1024, 1, 1000000)};

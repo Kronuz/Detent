@@ -1,7 +1,7 @@
 #pragma once
 #include "detent_distribution/buffer.hh"
 #include "detent_distribution/grants.hh"
-#include "detent_distribution/session_table.hh"
+#include "detent_distribution/subscription_admission.hh"
 #include "detent_relay/namespace_relay.hh"
 #include <atomic>
 #include <chrono>

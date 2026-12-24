@@ -2,6 +2,7 @@
 #include "detent_local/derived_ids.hh"
 #include "detent_local/layout.hh"
 #include "detent_local/read_counters.hh"
+#include "generation_file_access.hh"
 #include "verified_pages.hh"
 #include <algorithm>
 #include <atomic>
@@ -17,7 +18,7 @@ namespace {
 using Sha = std::array<char, 32>;
 constexpr std::string_view table_magic = "DTTABLE1";
 // The header, and an older layout's; an index record's digest and name length; the longest entry.
-constexpr std::size_t table_header = 72, old_header = 64, index_fixed = 33, entry_max = table_entry_bytes(255),
+constexpr std::size_t table_header = 72, index_fixed = 33, entry_max = table_entry_bytes(255),
 					  maximum_entries = 1u << 20;
 Sha digest(std::span<const char> bytes) {
 	SHA256 hash;
@@ -245,6 +246,13 @@ PagedTable::Mapping::~Mapping() {
 	if (at)
 		::munmap(at, size);
 }
+void refuse_other_layout(std::span<const char> head) {
+	// Another layout, older or newer and whatever its shape or size, is refused once and refetched (D43).
+	std::size_t at = 8;
+	if (head.size() >= table_layout_bytes && std::string_view(head.data(), 8) == table_magic &&
+		take(head, at, 4) != agent_store_layout)
+		throw LayoutRefused("agent store table: layout");
+}
 PagedTable PagedTable::map(int fd, std::size_t size, std::shared_ptr<distribution::StorageLedger> account) {
 	Mapping mapping;
 	if (size) {
@@ -265,17 +273,9 @@ PagedTable::PagedTable(std::vector<char> owned, Mapping mapping, std::shared_ptr
 	  state_(std::make_unique<State>()) {
 	const std::span<const char> in(bytes_);
 	// The layout comes first: every size rule after it is its layout's.
-	refuse(in.size() >= 12 && std::string_view(in.data(), 8) == table_magic, "header");
-	std::size_t at = 8;
-	const auto layout = take(in, at, 4);
-	if (layout < agent_store_layout) {
-		// An older layout: a 64-byte header, its entries, and one trailing digest of the whole table.
-		refuse(in.size() >= old_header + 32, "header");
-		const auto sum = digest(in.first(in.size() - 32));
-		refuse(std::equal(sum.begin(), sum.end(), in.end() - 32), "digest");
-		throw LayoutRefused("agent store table: layout");
-	}
-	refuse(layout == agent_store_layout, "layout");
+	refuse(in.size() >= table_layout_bytes && std::string_view(in.data(), 8) == table_magic, "header");
+	refuse_other_layout(in);
+	std::size_t at = table_layout_bytes;
 	refuse(in.size() >= table_header + 32, "header");
 	count_ = take(in, at, 4);
 	sequence_ = take(in, at, 8);
@@ -335,6 +335,7 @@ std::size_t PagedTable::check(std::size_t k, std::span<std::uint16_t> offsets, s
 	const bool marked = marks && marks->test(page.offset - pages_begin_);
 	if (!marked) {
 		DETENT_COUNT(bytes_hashed, in.size());
+		detail::record_opened("selected page");
 		const auto sum = digest(in);
 		refuse(std::equal(sum.begin(), sum.end(), bytes_.begin() + page.index), "page digest");
 		state_->verified.fetch_add(1, std::memory_order_relaxed);

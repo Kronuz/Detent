@@ -12,15 +12,15 @@ dashboards, and roll back instantly if something looks wrong.
 
 Add `rollout_pct` and `rollout_value` to a definition to serve that value to
 that percentage of hash buckets; every other caller gets `default`. A flag
-ramps from `default` 0 to `rollout_value` 1. These examples continue in the [Quick-start](/Detent/quickstart/)
-shell and directory, with the `publish` helper defined:
+ramps from `default` 0 to `rollout_value` 1. These examples continue in the
+[Quick-start](/Detent/quickstart/) shell:
 
 ```sh
-publish payments:new_processor '{"default":0,"rollout_pct":10,"rollout_value":1}'
+detent set payments:new_processor '{"default":0,"rollout_pct":10,"rollout_value":1}'
 ```
 
 <!-- e2e:begin
-stdout-matches: "status":"applied"
+stdout-matches: ^applied revision=\d+$
 e2e:end -->
 
 Each read passes the entity's stable identifier as the *hash value*:
@@ -84,9 +84,9 @@ A percentage describes hash buckets, not a quota. With a small population, a
 Publish higher percentages as you gain confidence:
 
 ```sh
-publish payments:new_processor '{"default":0,"rollout_pct":50,"rollout_value":1}'
+detent set payments:new_processor '{"default":0,"rollout_pct":50,"rollout_value":1}'
 # Check your dashboards before advancing.
-publish payments:new_processor '{"default":0,"rollout_pct":100,"rollout_value":1}'
+detent set payments:new_processor '{"default":0,"rollout_pct":100,"rollout_value":1}'
 sleep 1
 detent get payments:new_processor --hash user-1
 # 1
@@ -112,7 +112,7 @@ To finish the rollout for every caller, hashed or not, publish the knob with
 the new default and no rollout:
 
 ```sh
-publish payments:new_processor '{"default":1}'
+detent set payments:new_processor '{"default":1}'
 sleep 1
 detent get payments:new_processor
 # 1

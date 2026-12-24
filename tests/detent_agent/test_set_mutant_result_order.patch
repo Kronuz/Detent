@@ -1,0 +1,17 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 0000000..0000000 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -512,11 +512,11 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 			put(w, "sequence", request.sequence);
+ 			put(w, "digest", digest(request.body));
+ 		}), until);
++		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+ 		if (asked.status == "out_of_order") {
+ 			answer.outcome = Outcome::refused;
+ 			return answer;
+ 		}
+-		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+ 		answer.outcome = asked.outcome == Outcome::retry ? Outcome::retry : Outcome::kept;
+ 		answer.detail += "; /result: " + asked.detail;
+ 		return answer;

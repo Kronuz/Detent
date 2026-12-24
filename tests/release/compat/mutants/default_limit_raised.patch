@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state.hh b/src/detent_authority/state.hh
+index 84caef29..519f0804 100644
+--- a/src/detent_authority/state.hh
++++ b/src/detent_authority/state.hh
+@@ -39,7 +39,7 @@ void validate(const LayoutPolicy &policy);
+ std::string encode_policy(const LayoutPolicy &policy);
+ LayoutPolicy decode_policy(std::string_view bytes);
+ struct Limits {
+-	std::size_t keys = 500000, namespaces = 4096, producers = 1024;
++	std::size_t keys = 500001, namespaces = 4096, producers = 1024;
+ 	std::size_t mutations = 128, request_bytes = 256 * 1024, state_bytes = 128 * 1024 * 1024,
+ 				image_bytes = 256 * 1024 * 1024;
+ 	std::size_t definition_bytes = 16 * 1024, overrides = 256, results = 256;

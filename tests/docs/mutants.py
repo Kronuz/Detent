@@ -100,16 +100,16 @@ def main() -> int:
         survived.append("M3")
 
     tree = mutant_tree("m2", copy_source=True)
-    for path in (tree / "src" / "detent_agent").glob("*.cc"):
+    for path in (tree / "src" / "detent_authority").glob("*.cc"):
         text = path.read_text()
-        if '"--generation-dir"' in text:
-            path.write_text(text.replace('"--generation-dir"', '"--generation-dirx"'))
+        if '"--daemonize"' in text:
+            path.write_text(text.replace('"--daemonize"', '"--daemonizex"'))
     cmd = [*e2e, "--root", str(tree), "--fresh-build", "--page", "quickstart"]
     if args.deps_from:
         cmd += ["--deps-from", str(args.deps_from)]
     rc = run(cmd)
     print(
-        f"M2 CLI flag --generation-dir renamed in the source: {'killed' if rc == 1 else 'SURVIVED'} (exit {rc})"
+        f"M2 CLI flag --daemonize renamed in the source: {'killed' if rc == 1 else 'SURVIVED'} (exit {rc})"
     )
     if rc != 1:
         survived.append("M2")

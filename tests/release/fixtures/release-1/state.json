@@ -1,0 +1,581 @@
+{
+ "agent store": {
+  "files": {
+   "change": {
+    "mode": "0o600",
+    "size": 24,
+    "words": [
+     3,
+     1,
+     1
+    ]
+   },
+   "generation-578579779829e10fbf56c37f70a19ad3.image": {
+    "mode": "0o600",
+    "size": 512
+   },
+   "generation-578579779829e10fbf56c37f70a19ad3.lease": {
+    "bytes": "",
+    "mode": "0o600",
+    "size": 0
+   },
+   "generation-578579779829e10fbf56c37f70a19ad3.live": {
+    "mode": "0o600",
+    "size": 1256
+   },
+   "generation-5e5d29dd2fedb30344c77d70c4294c22.image": {
+    "mode": "0o600",
+    "size": 512
+   },
+   "generation-5e5d29dd2fedb30344c77d70c4294c22.lease": {
+    "bytes": "",
+    "mode": "0o600",
+    "size": 0
+   },
+   "generation-5e5d29dd2fedb30344c77d70c4294c22.live": {
+    "mode": "0o600",
+    "size": 1256
+   },
+   "owner.lock": {
+    "mode": "0o600",
+    "size": 0
+   },
+   "segment-aa342434222f4863763907b7e7f1ae61.owner": {
+    "mode": "0o600",
+    "size": 128
+   },
+   "segment-aa342434222f4863763907b7e7f1ae61.pack": {
+    "mode": "0o600",
+    "size": 263
+   },
+   "segment-f4a9e2c825184ddf97ffe66b3256df9c.owner": {
+    "mode": "0o600",
+    "size": 128
+   },
+   "segment-f4a9e2c825184ddf97ffe66b3256df9c.pack": {
+    "mode": "0o600",
+    "size": 204
+   },
+   "selected": {
+    "mode": "0o600",
+    "size": 420,
+    "table": {
+     "count": 2,
+     "directory": {
+      "cluster": "00000000000000000000000000000000",
+      "position": 0
+     },
+     "entries": [
+      {
+       "cursor": {
+        "cluster": "46c48d6e520935fdb792f6538abd664c",
+        "incarnation": "4e2a2ea42df2233448711f4d51333619",
+        "position": 2
+       },
+       "generation": "578579779829e10fbf56c37f70a19ad3",
+       "name": "app",
+       "ordinal": 0,
+       "read": "e2c376e3150c4296cce04ca49dd0368a807277648b11550545705a3e973e6bb2",
+       "root": "f355bba0ffac2873676944cd3645ed8e3c1a9efdc6879be64fd45214f2440b79",
+       "root_length": 320,
+       "slot": 0
+      },
+      {
+       "cursor": {
+        "cluster": "46c48d6e520935fdb792f6538abd664c",
+        "incarnation": "e0e2842f381d46d5c05ef90b4c7a70eb",
+        "position": 2
+       },
+       "generation": "5e5d29dd2fedb30344c77d70c4294c22",
+       "name": "svc",
+       "ordinal": 0,
+       "read": "f87c1641212772272b966148e353b1760a21812c0f1fd76d45139359c906fd3b",
+       "root": "cb39f3de70d427a5927fba906a13c5b559775f65e718dab900f3e13ff3cea27a",
+       "root_length": 320,
+       "slot": 1
+      }
+     ],
+     "layout": 4,
+     "pages": 1,
+     "profile": {
+      "required_capabilities": 1,
+      "semantic_id": 1
+     },
+     "sequence": 2,
+     "slots": 2
+    }
+   }
+  },
+  "mode": "0o700"
+ },
+ "authority layouts": {
+  "entries": [
+   {
+    "cut": 1,
+    "files": [
+     {
+      "digest": "92a1280779b6ef76125355923e25c79a3d6cde60fc442d4bc8ab8d4c0727cfac",
+      "first": 0,
+      "kind": 1,
+      "last": 1,
+      "name": "base-a172cedcae47474b615c54d510a5d84a-4e2a2ea42df2233448711f4d51333619-1",
+      "size": 384
+     },
+     {
+      "digest": "b79acead83371ae4c7a9bb3e7e9a794b51c6f47fc3431dea62298bc636538461",
+      "first": 2,
+      "kind": 2,
+      "last": 2,
+      "name": "block-a172cedcae47474b615c54d510a5d84a-4e2a2ea42df2233448711f4d51333619-2-2",
+      "size": 129
+     }
+    ],
+    "incarnation": "4e2a2ea42df2233448711f4d51333619",
+    "name": "app",
+    "ordinal": 4,
+    "policy": "00080000000000000000800000000000400000000000000000100000000000000200000000000000040000000000000001000000000000000800000000000000020000000000000000000100000000000000000400000000",
+    "seal": 13
+   },
+   {
+    "cut": 1,
+    "files": [
+     {
+      "digest": "12351094190968b4d2783eb9c1918c8a854bd4e594f0a81362b911c699747452",
+      "first": 0,
+      "kind": 1,
+      "last": 1,
+      "name": "base-348c658682ae8701d3e9d21f19187249-e0e2842f381d46d5c05ef90b4c7a70eb-1",
+      "size": 230
+     },
+     {
+      "digest": "676ea089e9dc94b5cc34897ade520454891aba52505cb9a7c6d9c76c103a59fd",
+      "first": 2,
+      "kind": 2,
+      "last": 2,
+      "name": "block-348c658682ae8701d3e9d21f19187249-e0e2842f381d46d5c05ef90b4c7a70eb-2-2",
+      "size": 92
+     }
+    ],
+    "incarnation": "e0e2842f381d46d5c05ef90b4c7a70eb",
+    "name": "svc",
+    "ordinal": 4,
+    "policy": "00080000000000000000800000000000400000000000000000100000000000000200000000000000040000000000000001000000000000000800000000000000020000000000000000000100000000000000000400000000",
+    "seal": 13
+   }
+  ],
+  "layout": 1,
+  "seal": 13,
+  "sequence": 0
+ },
+ "authority read": {
+  "app": {
+   "authority": {
+    "cluster": "46c48d6e520935fdb792f6538abd664c",
+    "epoch": "5da6f8c76e52aabeee5e116be5bc3927",
+    "group": "8f950b2bc49a015457c2978a9c1b6119"
+   },
+   "key_revisions": {
+    "app:batch": 1,
+    "app:flag": 1,
+    "app:limit": 2,
+    "app:maximum": 1,
+    "app:minimum": 1
+   },
+   "knobs": {
+    "app:batch": {
+     "default": 25,
+     "overrides": {
+      "beta": 7
+     },
+     "rollout_pct": 10,
+     "rollout_value": 50
+    },
+    "app:flag": {
+     "default": 0,
+     "overrides": {
+      "employees": 1
+     },
+     "rollout_pct": 10,
+     "rollout_value": 1
+    },
+    "app:limit": {
+     "default": 0,
+     "rollout_pct": 20,
+     "rollout_value": 1
+    },
+    "app:maximum": {
+     "default": 9223372036854775807
+    },
+    "app:minimum": {
+     "default": -9223372036854775808
+    }
+   },
+   "namespace_revision": 2,
+   "schema_version": 1,
+   "version": 4
+  },
+  "svc": {
+   "authority": {
+    "cluster": "46c48d6e520935fdb792f6538abd664c",
+    "epoch": "5da6f8c76e52aabeee5e116be5bc3927",
+    "group": "8f950b2bc49a015457c2978a9c1b6119"
+   },
+   "key_revisions": {
+    "svc:feature": 1,
+    "svc:full": 2,
+    "svc:ramp": 1
+   },
+   "knobs": {
+    "svc:feature": {
+     "default": 1
+    },
+    "svc:full": {
+     "default": 3
+    },
+    "svc:ramp": {
+     "default": 0,
+     "overrides": {
+      "region/us-east-1": {
+       "rollout_pct": 50
+      },
+      "tenant:42": 3
+     },
+     "rollout_value": 1
+    }
+   },
+   "namespace_revision": 2,
+   "schema_version": 1,
+   "version": 4
+  }
+ },
+ "relay layouts": {
+  "entries": [
+   {
+    "cut": 1,
+    "files": [
+     {
+      "digest": "92a1280779b6ef76125355923e25c79a3d6cde60fc442d4bc8ab8d4c0727cfac",
+      "first": 0,
+      "kind": 1,
+      "last": 1,
+      "name": "base-a172cedcae47474b615c54d510a5d84a-4e2a2ea42df2233448711f4d51333619-1",
+      "size": 384
+     },
+     {
+      "digest": "b79acead83371ae4c7a9bb3e7e9a794b51c6f47fc3431dea62298bc636538461",
+      "first": 2,
+      "kind": 2,
+      "last": 2,
+      "name": "block-a172cedcae47474b615c54d510a5d84a-4e2a2ea42df2233448711f4d51333619-2-2",
+      "size": 129
+     }
+    ],
+    "incarnation": "4e2a2ea42df2233448711f4d51333619",
+    "name": "app",
+    "ordinal": 4,
+    "policy": "00080000000000000000800000000000400000000000000000100000000000000200000000000000040000000000000001000000000000000800000000000000020000000000000000000100000000000000000400000000",
+    "seal": 13
+   },
+   {
+    "cut": 1,
+    "files": [
+     {
+      "digest": "12351094190968b4d2783eb9c1918c8a854bd4e594f0a81362b911c699747452",
+      "first": 0,
+      "kind": 1,
+      "last": 1,
+      "name": "base-348c658682ae8701d3e9d21f19187249-e0e2842f381d46d5c05ef90b4c7a70eb-1",
+      "size": 230
+     },
+     {
+      "digest": "676ea089e9dc94b5cc34897ade520454891aba52505cb9a7c6d9c76c103a59fd",
+      "first": 2,
+      "kind": 2,
+      "last": 2,
+      "name": "block-348c658682ae8701d3e9d21f19187249-e0e2842f381d46d5c05ef90b4c7a70eb-2-2",
+      "size": 92
+     }
+    ],
+    "incarnation": "e0e2842f381d46d5c05ef90b4c7a70eb",
+    "name": "svc",
+    "ordinal": 4,
+    "policy": "00080000000000000000800000000000400000000000000000100000000000000200000000000000040000000000000001000000000000000800000000000000020000000000000000000100000000000000000400000000",
+    "seal": 13
+   }
+  ],
+  "layout": 1,
+  "seal": 13,
+  "sequence": 0
+ },
+ "sdk": {
+  "app:batch": "25",
+  "app:batch hash=user-1": "25",
+  "app:batch hash=user-4": "50",
+  "app:batch hash=user-9": "25",
+  "app:batch switch=beta": "7",
+  "app:flag": "0",
+  "app:flag hash=user-1": "0",
+  "app:flag hash=user-17": "0",
+  "app:flag hash=user-2": "0",
+  "app:flag hash=user-3": "0",
+  "app:flag switch=employees": "1",
+  "app:fresh": "exit 1: ERR missing: app:fresh",
+  "app:fresh hash=user-1": "exit 1: ERR missing: app:fresh",
+  "app:fresh switch=beta": "exit 1: ERR missing: app:fresh",
+  "app:limit": "0",
+  "app:limit hash=user-5": "0",
+  "app:limit hash=user-6": "0",
+  "app:limit switch=employees": "0",
+  "app:maximum": "9223372036854775807",
+  "app:minimum": "-9223372036854775808",
+  "app:retired": "exit 1: ERR missing: app:retired",
+  "svc:absent": "exit 1: ERR missing: svc:absent",
+  "svc:feature": "1",
+  "svc:full": "3",
+  "svc:full hash=user-1": "3",
+  "svc:later": "exit 1: ERR missing: svc:later",
+  "svc:ramp": "0",
+  "svc:ramp hash=user-1 switch=region/us-east-1": "0",
+  "svc:ramp hash=user-2 switch=region/us-east-1": "0",
+  "svc:ramp hash=user-8 switch=region/us-east-1": "0",
+  "svc:ramp switch=tenant:42": "3"
+ },
+ "status": {
+  "agent": {
+   "exit": 0,
+   "json": [],
+   "lines": [
+    "durable revision=N knob_count=N namespace=app",
+    "durable revision=N knob_count=N namespace=svc",
+    "running (pid N)"
+   ]
+  },
+  "authority": {
+   "exit": 0,
+   "json": [
+    ".append_disconnect_ns",
+    ".append_disconnect_ns.buckets",
+    ".append_disconnect_ns.count",
+    ".append_disconnect_ns.maximum_ns",
+    ".append_disconnect_ns.sum_ns",
+    ".append_duplicate_attempts",
+    ".append_emit_attempts",
+    ".append_emit_to_higher_term_response_ns",
+    ".append_emit_to_higher_term_response_ns.buckets",
+    ".append_emit_to_higher_term_response_ns.count",
+    ".append_emit_to_higher_term_response_ns.maximum_ns",
+    ".append_emit_to_higher_term_response_ns.sum_ns",
+    ".append_emit_to_response_ns",
+    ".append_emit_to_response_ns.buckets",
+    ".append_emit_to_response_ns.count",
+    ".append_emit_to_response_ns.maximum_ns",
+    ".append_emit_to_response_ns.sum_ns",
+    ".append_observation_superseded_ns",
+    ".append_observation_superseded_ns.buckets",
+    ".append_observation_superseded_ns.count",
+    ".append_observation_superseded_ns.maximum_ns",
+    ".append_observation_superseded_ns.sum_ns",
+    ".append_observation_timeout_ns",
+    ".append_observation_timeout_ns.buckets",
+    ".append_observation_timeout_ns.count",
+    ".append_observation_timeout_ns.maximum_ns",
+    ".append_observation_timeout_ns.sum_ns",
+    ".append_observations",
+    ".append_rejected_responses",
+    ".append_successful_responses",
+    ".append_unmatched_responses",
+    ".append_write_failure_ns",
+    ".append_write_failure_ns.buckets",
+    ".append_write_failure_ns.count",
+    ".append_write_failure_ns.maximum_ns",
+    ".append_write_failure_ns.sum_ns",
+    ".applied",
+    ".authority",
+    ".authority.cluster",
+    ".authority.epoch",
+    ".authority.group",
+    ".checkpoint_attempts",
+    ".checkpoint_busy",
+    ".checkpoint_captured_boundary",
+    ".checkpoint_due",
+    ".checkpoint_due_age_ms",
+    ".checkpoint_published_boundary",
+    ".checkpoint_reservation_unavailable",
+    ".committed",
+    ".connections_accepted",
+    ".connections_active",
+    ".connections_high_water",
+    ".connections_rejected",
+    ".distribution_export_disconnected",
+    ".distribution_export_expired",
+    ".distribution_export_limits",
+    ".duration_bucket_upper_bounds_ns",
+    ".fenced",
+    ".frames_answers",
+    ".frames_errors",
+    ".frames_held_back",
+    ".frames_idle",
+    ".frames_sessions",
+    ".io_failed_submitted_to_reaped_ns",
+    ".io_failed_submitted_to_reaped_ns[].buckets",
+    ".io_failed_submitted_to_reaped_ns[].count",
+    ".io_failed_submitted_to_reaped_ns[].maximum_ns",
+    ".io_failed_submitted_to_reaped_ns[].sum_ns",
+    ".io_fallback_by_primitive",
+    ".io_fallback_completed",
+    ".io_fallback_submitted",
+    ".io_history_drive_ns",
+    ".io_history_drive_ns.buckets",
+    ".io_history_drive_ns.count",
+    ".io_history_drive_ns.maximum_ns",
+    ".io_history_drive_ns.sum_ns",
+    ".io_job_fence_observed_ns",
+    ".io_job_fence_observed_ns.buckets",
+    ".io_job_fence_observed_ns.count",
+    ".io_job_fence_observed_ns.maximum_ns",
+    ".io_job_fence_observed_ns.sum_ns",
+    ".io_job_settlement_ns",
+    ".io_job_settlement_ns.buckets",
+    ".io_job_settlement_ns.count",
+    ".io_job_settlement_ns.maximum_ns",
+    ".io_job_settlement_ns.sum_ns",
+    ".io_maximum_outstanding",
+    ".io_native_available",
+    ".io_native_by_primitive",
+    ".io_native_completed",
+    ".io_native_submitted",
+    ".io_notification_errors",
+    ".io_original_drive_ns",
+    ".io_original_drive_ns.buckets",
+    ".io_original_drive_ns.count",
+    ".io_original_drive_ns.maximum_ns",
+    ".io_original_drive_ns.sum_ns",
+    ".io_read_bytes",
+    ".io_setup_error",
+    ".io_submitted_to_reaped_ns",
+    ".io_submitted_to_reaped_ns[].buckets",
+    ".io_submitted_to_reaped_ns[].count",
+    ".io_submitted_to_reaped_ns[].maximum_ns",
+    ".io_submitted_to_reaped_ns[].sum_ns",
+    ".io_write_bytes",
+    ".knobs",
+    ".lease_left_ns",
+    ".lease_left_ns.buckets",
+    ".lease_left_ns.count",
+    ".lease_left_ns.maximum_ns",
+    ".lease_left_ns.sum_ns",
+    ".lease_ms",
+    ".lease_refusals",
+    ".lease_waits",
+    ".mode",
+    ".owner_cpu_clock_errors",
+    ".owner_turn_cpu_ns",
+    ".owner_turn_cpu_ns.buckets",
+    ".owner_turn_cpu_ns.count",
+    ".owner_turn_cpu_ns.maximum_ns",
+    ".owner_turn_cpu_ns.sum_ns",
+    ".owner_turn_ns",
+    ".owner_turn_ns.buckets",
+    ".owner_turn_ns.count",
+    ".owner_turn_ns.maximum_ns",
+    ".owner_turn_ns.sum_ns",
+    ".peer_admitted",
+    ".peer_connections",
+    ".peer_decoded_to_admitted_ns",
+    ".peer_decoded_to_admitted_ns.buckets",
+    ".peer_decoded_to_admitted_ns.count",
+    ".peer_decoded_to_admitted_ns.maximum_ns",
+    ".peer_decoded_to_admitted_ns.sum_ns",
+    ".peer_dropped",
+    ".peer_handshakes",
+    ".peer_incoming_bytes",
+    ".peer_incoming_high_water",
+    ".peer_outgoing_bytes",
+    ".peer_outgoing_high_water",
+    ".peer_queued_control",
+    ".peer_retained_inputs",
+    ".peer_retained_io_polls",
+    ".peer_retained_io_turns",
+    ".publisher_admitted_to_ready_ns",
+    ".publisher_admitted_to_ready_ns.buckets",
+    ".publisher_admitted_to_ready_ns.count",
+    ".publisher_admitted_to_ready_ns.maximum_ns",
+    ".publisher_admitted_to_ready_ns.sum_ns",
+    ".read_buffer_reserved_bytes",
+    ".read_capture_logical_bytes",
+    ".read_captures",
+    ".read_quota_blocked",
+    ".read_ready_tasks",
+    ".ready",
+    ".reply_ready_to_retired_ns",
+    ".reply_ready_to_retired_ns.buckets",
+    ".reply_ready_to_retired_ns.count",
+    ".reply_ready_to_retired_ns.maximum_ns",
+    ".reply_ready_to_retired_ns.sum_ns",
+    ".requests",
+    ".reserved_body_bytes",
+    ".reserved_reply_bytes",
+    ".retired_log_bytes",
+    ".retired_log_entries",
+    ".retired_publisher_bytes",
+    ".retired_publisher_tasks",
+    ".retired_state_value_bytes",
+    ".retired_state_values",
+    ".revision",
+    ".role",
+    ".snapshot_age_ms",
+    ".start_ns",
+    ".start_storage_wait_ns",
+    ".storage_async",
+    ".storage_wait_ns",
+    ".term",
+    ".wake_lateness_ns",
+    ".wake_lateness_ns.buckets",
+    ".wake_lateness_ns.count",
+    ".wake_lateness_ns.maximum_ns",
+    ".wake_lateness_ns.sum_ns"
+   ],
+   "lines": [
+    "running (pid N)"
+   ]
+  },
+  "relay": {
+   "exit": 0,
+   "json": [
+    ".closes",
+    ".heap_limit",
+    ".heap_peak",
+    ".heap_used",
+    ".mirror",
+    ".mirror.answers",
+    ".mirror.collected_files",
+    ".mirror.entries",
+    ".mirror.failed",
+    ".mirror.failed_namespaces",
+    ".mirror.fetched_bytes",
+    ".mirror.fetched_files",
+    ".mirror.idle",
+    ".mirror.pages",
+    ".mirror.pages.build_failures",
+    ".mirror.pages.builds",
+    ".mirror.pages.delta_records",
+    ".mirror.pages.deltas",
+    ".mirror.pages.full_copies",
+    ".mirror.pages.incremental",
+    ".mirror.pages.relocations",
+    ".mirror.ready",
+    ".mirror.reused_files",
+    ".mirror.sessions",
+    ".mirror.sync_failures",
+    ".mirror.syncs",
+    ".opens",
+    ".polls",
+    ".ready",
+    ".turns"
+   ],
+   "lines": [
+    "running (pid N)"
+   ]
+  }
+ }
+}

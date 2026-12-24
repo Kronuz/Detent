@@ -32,4 +32,4 @@ index d4752d10..482a91aa 100644
 -                    )
                  raise AssertionError(f"node {index} exited at startup")
              try:
-                 return request(ports[index + 3], context, "/v1/health")[1]
+                 return request(ports[index + 3], context, "/health")[1]

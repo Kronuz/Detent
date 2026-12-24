@@ -15,7 +15,7 @@ JSON  -> detent::parse_defaults -> Snapshot (ns:name -> KnobDef)
       -> ManagedRecovery::recover + confirm_recovered
 ```
 
-This is the agent's path: the store writes the segments, root image, empty lease, `.read` and `.live`, and the `selected` table. Each call publishes the next cursor revision with exactly the given knobs (not a merge). A knob set is replaced whole, so a test that wants to change one value publishes the set again.
+This is the agent's path: the store writes the segments, the image (root and reader metadata), the empty lease and `.live`, and the `selected` table. Each call publishes the next cursor revision with exactly the given knobs (not a merge). A knob set is replaced whole, so a test that wants to change one value publishes the set again.
 
 ## Surfaces
 

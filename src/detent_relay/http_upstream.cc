@@ -154,7 +154,7 @@ struct HttpUpstream::Impl {
 		require(reading, path, response, status, type);
 	}
 	delivery::NamespaceSession open(Channel &channel, const delivery::Following &following, std::stop_token stop) {
-		const auto path = "/v2/distribution/session/open";
+		const auto path = "/distribution/session/open";
 		const auto response = exchange(
 			channel, path,
 			delivery::namespace_session_body(delivery::SessionResponsePurpose::Open, following, options.compression),
@@ -173,7 +173,7 @@ struct HttpUpstream::Impl {
 	std::string defragment(const Response &response) {
 		const auto coding = response.header("x-detent-coding");
 		if (response.header("content-type") != "application/vnd.detent.frames" ||
-			response.header("x-detent-session-version") != "2" || coding != (options.compression ? "zstd" : "raw"))
+			coding != (options.compression ? "zstd" : "raw"))
 			throw UpstreamUnavailable("relay upstream: a frames answer of another shape");
 		d::FragmentDecoder decoder(d::UpdateKind::Frames, options.maximum_bytes, options.compression);
 		auto input = std::span<const char>(response.body.data(), response.body.size());
@@ -205,7 +205,7 @@ struct HttpUpstream::Impl {
 										  std::chrono::duration_cast<std::chrono::milliseconds>(options.timeout / 2)});
 			const auto body = delivery::namespace_session_body(delivery::SessionResponsePurpose::Next, following,
 															   options.compression, channel.session->id, parked);
-			auto response = exchange(channel, "/v2/distribution/session/next", body, stop);
+			auto response = exchange(channel, "/distribution/session/next", body, stop);
 			if (response.status == 204 || response.status == 200)
 				return response;
 			if (response.status == 409 && response.body.find("\"session_busy\"") != std::string::npos &&
@@ -244,11 +244,11 @@ MirrorTable HttpUpstream::layouts(std::span<const std::string> names) {
 		body += (i ? "," : "") + json_string(names[i]);
 	body += "]}";
 	auto &p = *impl_;
-	auto response = p.exchange("/v2/history/layouts", body);
+	auto response = p.exchange("/history/layouts", body);
 	// A voter that knows no live leader, or whose history is not ready: the next source may answer.
 	if (response.status == 503)
-		throw UpstreamBehind("relay upstream: /v2/history/layouts answered 503: " + response.body.substr(0, 256));
-	p.require("/v2/history/layouts", response, 200, "application/vnd.detent.layouts");
+		throw UpstreamBehind("relay upstream: /history/layouts answered 503: " + response.body.substr(0, 256));
+	p.require("/history/layouts", response, 200, "application/vnd.detent.layouts");
 	try {
 		return decode_mirror_table(response.body);
 	} catch (const MirrorRefused &error) {
@@ -283,7 +283,7 @@ std::string HttpUpstream::fetch(std::string_view name_space, const MirrorFile &f
 									  std::to_string(length) + "}";
 		Response response;
 		try {
-			response = p.exchange("/v2/history/file", body);
+			response = p.exchange("/history/file", body);
 		} catch (const UpstreamUnavailable &) {
 			if (++lost > p.options.endpoints.size())
 				throw;
@@ -295,12 +295,12 @@ std::string HttpUpstream::fetch(std::string_view name_space, const MirrorFile &f
 		}
 		// 404: the voter's layout no longer names the file, as it sealed since the layouts were read.
 		if (response.status == 404)
-			throw UpstreamMoved("relay upstream: /v2/history/file answered 404: " + response.body.substr(0, 256));
-		p.require("/v2/history/file", response, 200, "application/octet-stream");
+			throw UpstreamMoved("relay upstream: /history/file answered 404: " + response.body.substr(0, 256));
+		p.require("/history/file", response, 200, "application/octet-stream");
 		const auto n = response.body.size();
 		if (whole ? n != file.size : !n || n > length) {
 			p.rotate();
-			throw UpstreamUnavailable("relay upstream: /v2/history/file answered " + std::to_string(n) +
+			throw UpstreamUnavailable("relay upstream: /history/file answered " + std::to_string(n) +
 									  " bytes at " + std::to_string(offset) + " of " + std::to_string(file.size));
 		}
 		if (EVP_DigestUpdate(held.hash.get(), response.body.data(), n) != 1)

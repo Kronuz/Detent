@@ -119,7 +119,7 @@ is unknown, and the runtime follows it: queued publisher tasks get `outcome_unkn
    commands refused before they are queued (`:793`).
 2. D9 answers an over-budget reply with `503 admission_full`. In this contract that means "not
    admitted", but the command has executed. A same-identity retry returns the retained outcome, so
-   `outcome_unknown` is the truthful reply. For reads (`/v2/read`, `/v2/result`), `admission_full`
+   `outcome_unknown` is the truthful reply. For reads (`/read`, `/result`), `admission_full`
    is acceptable.
 3. On the classic path, a shutdown 503 can reach a PUT whose commit has been posted to the commit
    owner (Q1) or added to the Raft log, and that commit still lands. Use the existing timeout reply

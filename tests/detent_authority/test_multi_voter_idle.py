@@ -1,7 +1,7 @@
 """A three-voter authority at rest wakes only for its deadlines and its peers' frames (D124).
 
 Three daemon processes elect a leader, commit one transaction and then sit idle for 10 s.
-Each voter's `/v1/health` gives its owner turns (`owner_turn_ns.count`) and the frames it
+Each voter's `/health` gives its owner turns (`owner_turn_ns.count`) and the frames it
 admitted (`peer_decoded_to_admitted_ns`), read at both ends of the window:
 
 1. Turns: at most twice the wakes the window owes, its frames plus its deadlines (a health
@@ -18,7 +18,6 @@ write's wake, not a 1 ms poll.
 
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import os
@@ -81,13 +80,13 @@ def configure(
     names = ["one", "two", "three"]
     voters = []
     for index, name in enumerate(names):
-        der = ssl.PEM_cert_to_DER_cert((certificates / f"{name}.pem").read_text())
+        pin = (certificates / f"{name}.spki").read_text().strip()
         voters.append(
             {
                 "id": index + 1,
                 "host": "127.0.0.1",
                 "port": ports[index],
-                "certificate_sha256": hashlib.sha256(der).hexdigest(),
+                "spki_sha256": pin,
             }
         )
     for index, name in enumerate(names):
@@ -145,7 +144,7 @@ def main() -> int:
     context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
 
     def health(index: int) -> dict[str, Any]:
-        status, body = request(ports[index + 3], context, "/v1/health")
+        status, body = request(ports[index + 3], context, "/health")
         assert status in (200, 503), (status, body)
         return body
 
@@ -163,15 +162,15 @@ def main() -> int:
             time.sleep(0.02)
         raise AssertionError("no leader within 10 s")
 
-    def settled(path: str, fields: dict[str, Any]) -> None:
+    def settled(path: str, fields: dict[str, Any]) -> dict[str, Any]:
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             try:
-                status, _ = request(ports[leader() + 3], context, path, fields)
+                status, body = request(ports[leader() + 3], context, path, fields)
             except (OSError, http.client.HTTPException):
                 status = 0
             if status == 200:
-                return
+                return body
             time.sleep(0.02)
         raise AssertionError(f"request failed: {path}")
 
@@ -195,11 +194,12 @@ def main() -> int:
                     stderr=subprocess.STDOUT,
                 )
             )
-        settled("/v2/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        # The open's answer names the session's generation (D262).
+        opened = settled("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         settled(
-            "/v2/transactions",
+            "/transactions",
             {
-                "generation": 1,
+                "generation": opened["generation"],
                 "sequence": 1,
                 "namespace": "ns",
                 "operations": [

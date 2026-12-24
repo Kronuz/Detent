@@ -65,7 +65,7 @@ async def run(arguments: argparse.Namespace) -> None:
                     # A W5 session parks on whichever voter it opened at.
                     idle_before = 0
                     for index in range(3):
-                        code, health = await authority.request(index, "/v1/health")
+                        code, health = await authority.request(index, "/health")
                         if code == 200:
                             idle_before += int(health.get("frames_idle", 0))
                     if idle_before >= scenario.durable_agents:
@@ -82,7 +82,7 @@ async def run(arguments: argparse.Namespace) -> None:
                 await mesh.isolate(old)
                 # CheckQuorum steps an isolated leader down after election_max, so the
                 # stale leader is observed leading now, and only reachable afterwards.
-                code, old_health = await authority.request(old, "/v1/health")
+                code, old_health = await authority.request(old, "/health")
                 if (
                     code != 200
                     or old_health.get("role") != 2
@@ -96,7 +96,7 @@ async def run(arguments: argparse.Namespace) -> None:
                     raise RuntimeError(
                         "isolated member remained the fixture writer route"
                     )
-                code, elected_health = await authority.request(old, "/v1/health")
+                code, elected_health = await authority.request(old, "/health")
                 if code != 200 or elected_health.get("fenced"):
                     raise RuntimeError("old leader unreachable after the election")
                 evidence.record(
@@ -109,7 +109,7 @@ async def run(arguments: argparse.Namespace) -> None:
                 await writers.phase("mutate", time.monotonic() + 5)
                 await writers.phase("verify")
                 await cohort.verify(writers)
-                code, old_health = await authority.request(old, "/v1/health")
+                code, old_health = await authority.request(old, "/health")
                 if code != 200 or old_health.get("fenced"):
                     raise RuntimeError(
                         "old leader did not remain reachable through verification"

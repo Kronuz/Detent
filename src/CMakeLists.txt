@@ -77,25 +77,33 @@ target_link_libraries(detent_logging PUBLIC logger::logger)
 target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
 
 add_library(detent_cli detent_cli/config.cc)
-target_link_libraries(detent_cli PUBLIC detent::detent)
-# daemon.hh re-exports task's process.hh (header-only).
-if(TARGET task::asio)
-  target_link_libraries(detent_cli PUBLIC task::asio)
-endif()
+target_link_libraries(detent_cli PUBLIC detent::detent detent::local_directory)
+# daemon.hh re-exports task's process.hh (header-only); detent/version.h names the release in --version.
+target_link_libraries(detent_cli PUBLIC task::task detent::version)
+# Host::live, the user database and the effective UID: the programs link it, A4's dumper does not (D4).
+add_library(detent_cli_host detent_cli/host.cc)
 
 ########################################################################
 # detent-agent: the host-local managed agent (see README's "detent-agent"
 # section). detent (the reader) shares its configuration and capacity code.
 ########################################################################
 add_executable(detent-agent detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc)
-target_link_libraries(detent-agent PRIVATE detent_cli detent_logging)
+target_link_libraries(detent-agent PRIVATE detent_cli detent_cli_host detent_logging)
 if(DETENT_BUILD_MANAGED_AGENT)
   add_library(detent_managed_agent detent_agent/managed_host.cc)
-  target_link_libraries(detent_managed_agent PUBLIC detent::delivery_config PRIVATE logger::logger)
+  target_link_libraries(detent_managed_agent PUBLIC detent::delivery_config PRIVATE detent_cli logger::logger)
   target_link_libraries(detent-agent PRIVATE detent_managed_agent)
   target_compile_definitions(detent-agent PRIVATE DETENT_WITH_MANAGED_AGENT=1)
 else()
   target_link_libraries(detent-agent PRIVATE detent::local_view)
+endif()
+# detent set's producer mode (D5, D252): the publisher API's HTTPS client, where the build has it. detent
+# set execs this detent-agent, so detent links no TLS (tests/detent_agent/test_set_linkage.sh).
+if(TARGET http::client_tls)
+  find_package(OpenSSL 3.0 REQUIRED)
+  target_sources(detent-agent PRIVATE detent_agent/producer.cc)
+  target_compile_definitions(detent-agent PRIVATE DETENT_WITH_PRODUCER=1)
+  target_link_libraries(detent-agent PRIVATE http::client_tls OpenSSL::Crypto)
 endif()
 
 include(GNUInstallDirs)
@@ -104,17 +112,18 @@ if(DETENT_BUILD_RELAY)
   add_library(detent_relay_host detent_relay/host.cc)
   target_link_libraries(detent_relay_host PUBLIC detent::relay_http detent::relay_config PRIVATE detent_logging detent_cli reactor::tls)
   add_executable(detent-relay detent_relay/main.cc)
-  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_logging http::client_tls)
+  target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_cli_host detent_logging http::client_tls)
   install(TARGETS detent-relay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 install(TARGETS detent-agent RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/ DESTINATION ${CMAKE_INSTALL_DATADIR}/detent USE_SOURCE_PERMISSIONS)
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/ DESTINATION ${CMAKE_INSTALL_DATADIR}/detent USE_SOURCE_PERMISSIONS
+  PATTERN rpm EXCLUDE) # RPM build tooling, read from the source tree by rpm.yml
 install(FILES ${PROJECT_SOURCE_DIR}/docs/SERVICES.md DESTINATION ${CMAKE_INSTALL_DATADIR}/detent)
 
 add_executable(detent-reader detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc)
 set_target_properties(detent-reader PROPERTIES OUTPUT_NAME detent)
 target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
-target_link_libraries(detent-reader PRIVATE detent_cli)
+target_link_libraries(detent-reader PRIVATE detent_cli detent_cli_host)
 target_link_libraries(detent-reader PRIVATE detent::local_view detent::reader)
 install(TARGETS detent-reader RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -125,6 +134,6 @@ add_subdirectory(detent_authority)
 if(DETENT_BUILD_AUTHORITY)
   add_executable(detent-authority detent_authority/main.cc)
   target_compile_definitions(detent-authority PRIVATE REACTOR_TRACE_HEADER="logger.h")
-  target_link_libraries(detent-authority PRIVATE detent_authority_service detent_cli detent_logging http::http http::client_tls logger::logger)
+  target_link_libraries(detent-authority PRIVATE detent_authority_service detent_cli detent_cli_host detent_logging http::http http::client_tls logger::logger)
   install(TARGETS detent-authority RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

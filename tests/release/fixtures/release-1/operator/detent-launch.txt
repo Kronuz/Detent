@@ -1,0 +1,231 @@
+## sibling-every-flag
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/get.json
+argv[5]=--runtime-dir
+argv[6]=<root>/rt
+argv[7]=--managed
+argv[8]=<root>/m2.json
+argv[9]=--generation-dir
+argv[10]=<root>/gen
+argv[11]=--publisher-user
+argv[12]=<uid>
+argv[13]=--reader-validation
+argv[14]=prepared
+argv[15]=--reader-mapping-bytes
+argv[16]=268435456
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## sibling-relative-default
+exit 0
+stdout 5
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/get.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## path-bare
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/pathbin/detent-agent
+argv[0]=<root>/pathbin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/get.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/pathbin
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## path-no-sibling
+exit 1
+stderr detent: cannot execute <root>/alone/detent-agent: No such file or directory
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started no
+## environment
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env DETENT_GENERATION_DIR=<root>/gen
+env DETENT_MANAGED_CONFIG=<root>/m.json
+env DETENT_READER_MAPPING_BYTES=268435456
+env DETENT_RUNTIME_DIR=<root>/rt
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TMPDIR=<root>/tmp
+env TZ=UTC0
+env XDG_CONFIG_HOME=<root>/xdg
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## file-under-home
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home-file
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## no-start-system
+exit 1
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started no
+## no-start-no-managed
+exit 1
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started no
+## sibling-symlinked
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/real/detent-agent
+argv[0]=<root>/real/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/get.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## sibling-dotted
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=<root>/get.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## forwarded-relative-config
+exit 1
+stderr detent-agent: launch_recorder: startup failed (exit 3)
+stderr detent: managed agent startup: detent-agent startup failed
+stderr ERR unavailable: svc:knob (no durable local generation available)
+started yes
+start <root>/bin/detent-agent
+argv[0]=<root>/bin/detent-agent
+argv[1]=--daemonize
+argv[2]=--quiet
+argv[3]=--config
+argv[4]=get.json
+cwd <root>
+umask 0027
+fd 0 character
+fd 1 file
+fd 2 file
+env CANARY=kept
+env HOME=<root>/home
+env LAUNCH_RECORD=<root>/record
+env PATH=<root>/nopath
+env TZ=UTC0
+env XDG_RUNTIME_DIR=<root>/run
+env XDG_STATE_HOME=<root>/state
+## no-start-invalid-name
+exit 1
+stderr ERR invalid_name: Bad!Name
+started no
+## no-start-invalid-argument
+exit 1
+stderr detent: detent_open: invalid_argument
+started no
+## no-start-untrusted
+exit 1
+stderr detent: detent_open: untrusted
+started no

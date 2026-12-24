@@ -97,13 +97,13 @@ std::string run(http_parser_type type, bool lenient, bool bytewise, const std::s
 using Corpus = std::vector<std::pair<std::string, std::string>>;
 
 Corpus requests() {
-	const std::string post = "POST /v1/knobs HTTP/1.1\r\nHost: a\r\n";
+	const std::string post = "POST /knobs HTTP/1.1\r\nHost: a\r\n";
 	Corpus c;
 	auto add = [&](const std::string& n, const std::string& s) { c.push_back({n, s}); };
-	add("get-plain", "GET /v1/snapshot HTTP/1.1\r\nHost: a\r\nAccept-Encoding: zstd, gzip\r\n\r\n");
-	add("get-conditional", "GET /v1/snapshot HTTP/1.1\r\nHost: a\r\nIf-None-Match: \"abc\"\r\n\r\n");
-	add("put-cl", "PUT /v1/knobs HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhello");
-	add("patch-chunked", "PATCH /v1/knobs HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n");
+	add("get-plain", "GET /snapshot HTTP/1.1\r\nHost: a\r\nAccept-Encoding: zstd, gzip\r\n\r\n");
+	add("get-conditional", "GET /snapshot HTTP/1.1\r\nHost: a\r\nIf-None-Match: \"abc\"\r\n\r\n");
+	add("put-cl", "PUT /knobs HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nhello");
+	add("patch-chunked", "PATCH /knobs HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n");
 	add("pipelined", "GET /a HTTP/1.1\r\nHost: a\r\n\r\nGET /b HTTP/1.1\r\nHost: a\r\n\r\n");
 	add("http10", "GET / HTTP/1.0\r\n\r\n");
 	add("http10-keepalive", "GET / HTTP/1.0\r\nConnection: keep-alive\r\n\r\n");

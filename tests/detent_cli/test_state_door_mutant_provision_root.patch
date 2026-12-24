@@ -1,0 +1,11 @@
+diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -157,7 +157,6 @@
+ detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system) {
+ 	const auto path = locate_state_dir(host, system);
+ 	if (path.empty()) throw config_error(kStateUnlocated);
+-	if (host.uid == 0) throw config_error("state directory " + path.string() + ": " + kRootRemedy);
+ 	auto opened = [&] {
+ 		try {
+ 			return system ? detent::local::open_directory(path) : detent::local::provision_directory(path, 0700);

@@ -5,6 +5,158 @@
 //   detent-authority [--config PATH] [--daemonize] [--port N] [--reactors N]
 //                    [--runtime-dir PATH] [--system]
 //   detent-authority --status [--config PATH] [--port N]
+// DETENT_PROCESS_SETTINGS_ONLY keeps only detent::authority::process, for A4's configuration dumper
+// (tests/release/compat/config_dump.cc).
+#include "../detent_cli/config.hh"
+#include "../detent_cli/logging.hh"
+
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <cerrno>
+#include <sys/stat.h>
+#include <utility>
+#include <vector>
+
+// The process settings, their flags, environment variables and defaults: the binary's and the dumper's.
+namespace detent::authority::process {
+// A bad option value exits EX_USAGE.
+struct usage_error : std::runtime_error { using std::runtime_error::runtime_error; };
+// Release 1's refusal of a start with no main file where it cannot found (D1).
+inline constexpr char kNoConfiguration[] = "no configuration file: pass --config FILE or create detent-authority.json";
+
+// The shared option defaults (server-composition note, Options).
+constexpr std::size_t kDefaultReactors = 4, kDefaultMaxClients = 1024, kDefaultMaxInFlight = 1024;
+constexpr std::chrono::milliseconds kDefaultIdleTimeout{75'000}, kDefaultShutdownTimeout{35'000};
+constexpr std::chrono::milliseconds kMaxDuration{std::chrono::hours(24 * 365)};
+
+inline std::uint64_t unsigned_value(const std::string& field, const std::string& value, std::uint64_t minimum, std::uint64_t maximum) {
+	std::uint64_t number = 0;
+	auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
+	if (value.empty() || error != std::errc{} || end != value.data() + value.size() || number < minimum || number > maximum) {
+		throw usage_error(field + " must be an integer between " + std::to_string(minimum) + " and " + std::to_string(maximum));
+	}
+	return number;
+}
+
+inline std::chrono::milliseconds duration_ms(const std::string& field, const std::string& value, std::uint64_t minimum) {
+	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
+}
+
+struct Settings {
+	std::filesystem::path configuration; // empty: none found
+	detent_logging::Settings logging;
+	bool system = false, detach = false, status = false;
+	unsigned short port = detent_cli::kDefaultPort;
+	std::size_t reactors = kDefaultReactors, max_clients = kDefaultMaxClients, max_in_flight = kDefaultMaxInFlight;
+	bool max_clients_explicit = false;
+	std::chrono::milliseconds idle_timeout = kDefaultIdleTimeout, shutdown_timeout = kDefaultShutdownTimeout;
+	std::filesystem::path runtime_dir;
+	std::optional<std::string> upstream_ca;
+};
+
+// The inputs parse reads besides detent_logging's: the mode flags, the flags with a value, the
+// variables (each a flag's) and the file's process fields. A4's dumper lists them.
+inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
+inline constexpr std::string_view kValueFlags[]{"--config", "--port", "--reactors", "--runtime-dir", "--max-clients",
+	"--max-in-flight", "--idle-timeout-ms", "--shutdown-timeout-ms", "--upstream-ca"};
+inline constexpr std::pair<const char*, const char*> kVariables[]{
+	{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
+	{"--port", "DETENT_AUTHORITY_PORT"},
+	{"--reactors", "DETENT_AUTHORITY_REACTORS"},
+};
+inline const detent_cli::ConfigSchema& schema() {
+	using enum detent_cli::FieldKind;
+	static const detent_cli::ConfigSchema fields{
+		{"log_level", {"--log-level", String}},
+		{"verbosity", {"--verbosity", NonnegativeInt}},
+		{"color", {"--color", String}},
+		{"runtime_dir", {"--runtime-dir", Path}},
+		{"port", {"--port", NonnegativeInt}},
+		{"reactors", {"--reactors", PositiveInt}},
+		{"max_clients", {"--max-clients", PositiveInt}},
+		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
+		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
+		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
+		{"upstream_ca", {"--upstream-ca", Path}},
+	};
+	return fields;
+}
+
+// Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
+inline Settings parse(const detent_cli::Host& host, std::vector<std::string> args) {
+	detent_cli::reject_removed_options("detent-authority", args);
+	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
+	auto file = detent_cli::load_config(host, args, "detent-authority.json", schema(), true);
+	Settings settings;
+	settings.configuration = file.path;
+	auto values = std::move(file.values);
+	settings.logging = detent_logging::parse(args, values);
+	for (const auto& [flag, env] : kVariables) {
+		if (const char* value = std::getenv(env); value && *value) values[flag] = value;
+	}
+	bool* const modes[]{&settings.system, &settings.detach, &settings.status};
+	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
+	std::size_t i = 0;
+	auto next = [&](const std::string& flag) {
+		if (i == args.size() || args[i].starts_with("--")) throw usage_error(flag + " requires a value");
+		return args[i++];
+	};
+	while (i < args.size()) {
+		auto arg = args[i++];
+		if (const auto mode = std::find(std::begin(kModeFlags), std::end(kModeFlags), arg); mode != std::end(kModeFlags)) {
+			*modes[mode - std::begin(kModeFlags)] = true;
+		} else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
+			auto value = next(arg);
+			if (arg != "--config") values[arg] = std::move(value); // --config is loaded above
+		} else {
+			throw usage_error("unknown argument: " + arg);
+		}
+	}
+	auto value = [&](const char* flag) -> std::optional<std::string> {
+		if (auto it = values.find(flag); it != values.end()) return it->second;
+		return std::nullopt;
+	};
+	if (auto v = value("--port")) settings.port = static_cast<unsigned short>(unsigned_value("port", *v, 0, 65535));
+	if (auto v = value("--reactors")) settings.reactors = static_cast<std::size_t>(unsigned_value("reactors", *v, 1, 65535));
+	if (auto v = value("--max-clients")) {
+		settings.max_clients = static_cast<std::size_t>(unsigned_value("max_clients", *v, 1, 1u << 24));
+		settings.max_clients_explicit = true;
+	}
+	if (auto v = value("--max-in-flight")) settings.max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", *v, 0, 1u << 24));
+	if (auto v = value("--idle-timeout-ms")) settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
+	if (auto v = value("--shutdown-timeout-ms")) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
+	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
+	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
+	if (!settings.status && settings.configuration.empty()) {
+		// Where a start would found (D1): root first, before any read in S (R1); then an S that cannot be
+		// located or searched (release 1's refusal) or that opens and is not the caller's own (R2,
+		// docs/mechanisms/state-door.md). Founding, in run, takes the rest: an own S, or none at all.
+		if (host.uid == 0) throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
+		const auto state = detent_cli::read_state_dir(host, settings.system);
+		if (state.foreign()) throw detent_cli::config_error(state.refusal());
+		struct stat entry{};
+		if (!state.own() && (state.path().empty() || ::lstat(state.path().c_str(), &entry) == 0 || errno != ENOENT))
+			throw usage_error(kNoConfiguration);
+	}
+	auto runtime = value("--runtime-dir");
+	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
+	settings.upstream_ca = value("--upstream-ca");
+	return settings;
+}
+} // namespace detent::authority::process
+
+#ifndef DETENT_PROCESS_SETTINGS_ONLY
+#include "founding.hh"
 #include "leader_wait.hh"
 #include "service.hh"
 #include "transport/https_client.hh"
@@ -12,6 +164,8 @@
 #include "../detent_cli/daemon.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "detent/reader.h"
+#include "detent/version.h"
 #include <http_asio.h>
 #include <http_asio_tls.h>
 #include <lifecycle.hh>
@@ -25,6 +179,7 @@
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -35,13 +190,8 @@
 #include <vector>
 
 namespace {
-// A bad option value exits EX_USAGE.
-struct usage_error : std::runtime_error { using std::runtime_error::runtime_error; };
+using detent::authority::process::usage_error;
 
-// The shared option defaults (server-composition note, Options).
-constexpr std::size_t kDefaultMaxClients = 1024, kDefaultMaxInFlight = 1024;
-constexpr std::chrono::milliseconds kDefaultIdleTimeout{75'000}, kDefaultShutdownTimeout{35'000};
-constexpr std::chrono::milliseconds kMaxDuration{std::chrono::hours(24 * 365)};
 constexpr std::chrono::milliseconds kShutdownGrace{5'000}; // fixed
 
 // run_daemon's child starts with SIGINT and SIGTERM blocked until stop_signals holds them, so a stop
@@ -62,20 +212,33 @@ void block_stops_in_child() {
 
 #ifdef DETENT_AUTHORITY_STOP_HOOK
 // Test-only twin (tests/detent_authority/CMakeLists.txt): DETENT_AUTHORITY_STOP_AT=PHASE sends this
-// process SIGTERM (SIGINT with DETENT_AUTHORITY_STOP_SIGNAL=INT) at that startup phase; once the
-// handlers exist it returns after the stop is requested.
+// process SIGTERM (SIGINT or SIGKILL with DETENT_AUTHORITY_STOP_SIGNAL=INT or KILL) at that startup
+// phase; once the handlers exist it returns after the stop is requested. DETENT_AUTHORITY_HOLD_AT=PHASE
+// creates DETENT_AUTHORITY_HOLD_FILE.reached there and waits until DETENT_AUTHORITY_HOLD_FILE exists.
 const task::stop_source* hooked_stop = nullptr;
 bool stop_sent = false;
+void hold_at(const char* phase) {
+	const char* want = std::getenv("DETENT_AUTHORITY_HOLD_AT");
+	const char* file = std::getenv("DETENT_AUTHORITY_HOLD_FILE");
+	if (!want || !file || std::string_view(want) != phase) return;
+	std::fprintf(stderr, "detent-authority: test hook: held at %s\n", phase);
+	std::fflush(stderr);
+	if (std::FILE* reached = std::fopen((std::string(file) + ".reached").c_str(), "w")) std::fclose(reached);
+	while (::access(file, F_OK)) std::this_thread::sleep_for(std::chrono::milliseconds{10});
+}
 void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
 	if (handlers) hooked_stop = handlers;
+	hold_at(phase);
 	const char* want = std::getenv("DETENT_AUTHORITY_STOP_AT");
 	if (!stop_sent && want && std::string_view(want) == phase) {
 		const char* name = std::getenv("DETENT_AUTHORITY_STOP_SIGNAL");
-		const bool interrupt = name && std::string_view(name) == "INT";
-		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n", interrupt ? "SIGINT" : "SIGTERM", phase);
+		const std::string_view chosen = name ? name : "";
+		const int signal = chosen == "INT" ? SIGINT : chosen == "KILL" ? SIGKILL : SIGTERM;
+		std::fprintf(stderr, "detent-authority: test hook: %s at %s\n",
+			signal == SIGINT ? "SIGINT" : signal == SIGKILL ? "SIGKILL" : "SIGTERM", phase);
 		std::fflush(stderr);
 		stop_sent = true;
-		::kill(::getpid(), interrupt ? SIGINT : SIGTERM);
+		::kill(::getpid(), signal);
 	}
 	while (stop_sent && hooked_stop && !hooked_stop->stop().requested()) {
 		std::this_thread::sleep_for(std::chrono::milliseconds{1});
@@ -85,6 +248,7 @@ void stop_at(const char* phase, const task::stop_source* handlers = nullptr) {
 void stop_at(const char*, const task::stop_source* = nullptr) {}
 #endif
 
+const char* kBinary = "detent-authority";
 const char* kUsage =
 	"Logging: --log-level LEVEL, -v/-vv, --verbosity 0..2, --color auto|always|never|truecolor|256|16\n"
 	"usage: detent-authority [--config PATH] [--daemonize] [--runtime-dir PATH]\n"
@@ -92,6 +256,7 @@ const char* kUsage =
 	"                        [--idle-timeout-ms MS] [--shutdown-timeout-ms MS] [--system]\n"
 	"       detent-authority --status [--config PATH] [--runtime-dir PATH] [--port N]\n"
 	"                        [--upstream-ca FILE]\n"
+	"       detent-authority --help | -h | --version\n"
 	"\n"
 	"detent-authority: the durable authority daemon. It serves the authority the configuration\n"
 	"describes (bounded namespace transactions, producer sessions, snapshot and delta\n"
@@ -116,19 +281,6 @@ const char* kUsage =
 	"--status probes the local instance over plain HTTP, or over HTTPS with CA and name\n"
 	"verification when the configuration's publisher uses TLS, and prints its pid and health.\n"
 	"--upstream-ca names the CA the probe verifies against, instead of the publisher's.\n";
-
-std::uint64_t unsigned_value(const std::string& field, const std::string& value, std::uint64_t minimum, std::uint64_t maximum) {
-	std::uint64_t number = 0;
-	auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
-	if (value.empty() || error != std::errc{} || end != value.data() + value.size() || number < minimum || number > maximum) {
-		throw usage_error(field + " must be an integer between " + std::to_string(minimum) + " and " + std::to_string(maximum));
-	}
-	return number;
-}
-
-std::chrono::milliseconds duration_ms(const std::string& field, const std::string& value, std::uint64_t minimum) {
-	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
-}
 
 std::string probe_health(const std::optional<detent::authority::StatusTarget>& target, unsigned short port,
 	const std::optional<std::string>& upstream_ca) {
@@ -183,7 +335,7 @@ struct HttpComponent {
 };
 
 // A node that alone is a quorum waits for its own leader before it is ready; with other voters it
-// is ready at once, and /v1/health reports ready only when a leader is known. A stop or a runtime
+// is ready at once, and /health reports ready only when a leader is known. A stop or a runtime
 // failure ends the wait without ready, and the parent receives the cause.
 struct LeaderComponent {
 	detent::authority::Service& authority;
@@ -199,79 +351,37 @@ struct LeaderComponent {
 	std::string name() const { return "leader"; }
 };
 
-int run(const std::vector<std::string>& input_args) {
-	auto args = input_args;
-	detent_cli::reject_removed_options("detent-authority", args);
-	using enum detent_cli::FieldKind;
-	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
-	auto file = detent_cli::load_config(args, "detent-authority.json", {
-		{"log_level", {"--log-level", String}},
-		{"verbosity", {"--verbosity", NonnegativeInt}},
-		{"color", {"--color", String}},
-		{"runtime_dir", {"--runtime-dir", Path}},
-		{"port", {"--port", NonnegativeInt}},
-		{"reactors", {"--reactors", PositiveInt}},
-		{"max_clients", {"--max-clients", PositiveInt}},
-		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
-		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
-		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
-		{"upstream_ca", {"--upstream-ca", Path}},
-	}, true);
-	auto settings = std::move(file.values);
-	auto logging_settings = detent_logging::parse(args, settings);
-	for (const auto& [flag, env] : {
-		std::pair{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
-		std::pair{"--port", "DETENT_AUTHORITY_PORT"},
-		std::pair{"--reactors", "DETENT_AUTHORITY_REACTORS"},
-	}) {
-		if (const char* value = std::getenv(env); value && *value) settings[flag] = value;
+int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
+	namespace founding = detent::authority::founding;
+	using detent::authority::process::kNoConfiguration;
+	auto settings = detent::authority::process::parse(host, args);
+	std::string founded; // "founded authority <cluster> in <S/founded>" when this start founded
+	if (!settings.status && settings.configuration.empty()) {
+		// D1: founding runs here, never in parse, which the configuration dumper links; it makes the
+		// lookup again (N17), and the parse after it reads the main file it answers.
+		stop_at("parsed");
+		const auto start = founding::start(host, settings.system,
+			[&] { return detent::authority::process::parse(host, args).configuration; },
+			[](const char* phase) { stop_at(phase); });
+		if (start.answer == founding::Start::Answer::no_configuration) throw usage_error(kNoConfiguration);
+		settings = detent::authority::process::parse(host, args);
+		if (settings.configuration.empty()) throw usage_error(kNoConfiguration);
+		if (!start.founded.empty())
+			founded = "founded authority " + start.founded + " in " + start.main.parent_path().string();
+	} else if (!settings.status) {
+		founding::settle(host, settings.system, settings.configuration);
 	}
-	bool system = false, detach = false, status = false;
-	std::size_t i = 0;
-	auto next = [&](const std::string& flag) {
-		if (i == args.size() || args[i].starts_with("--")) throw usage_error(flag + " requires a value");
-		return args[i++];
-	};
-	while (i < args.size()) {
-		auto arg = args[i++];
-		if (arg == "--system") {
-			system = true;
-		} else if (arg == "--daemonize") {
-			detach = true;
-		} else if (arg == "--status") {
-			status = true;
-		} else if (arg == "--config") {
-			(void)next(arg); // already loaded above
-		} else if (arg == "--port" || arg == "--reactors" || arg == "--runtime-dir" ||
-			arg == "--max-clients" || arg == "--max-in-flight" || arg == "--idle-timeout-ms" ||
-			arg == "--shutdown-timeout-ms" || arg == "--upstream-ca") {
-			settings[arg] = next(arg);
-		} else {
-			throw usage_error("unknown argument: " + arg);
-		}
-	}
-	auto value = [&](const char* flag) -> std::optional<std::string> {
-		if (auto it = settings.find(flag); it != settings.end()) return it->second;
-		return std::nullopt;
-	};
-	auto port = static_cast<unsigned short>(unsigned_value("port", value("--port").value_or(std::to_string(detent_cli::kDefaultPort)), 0, 65535));
-	auto reactors = static_cast<std::size_t>(unsigned_value("reactors", value("--reactors").value_or("4"), 1, 65535));
-	auto max_clients = static_cast<std::size_t>(unsigned_value("max_clients", value("--max-clients").value_or(std::to_string(kDefaultMaxClients)), 1, 1u << 24));
-	const bool max_clients_explicit = value("--max-clients").has_value();
-	auto max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", value("--max-in-flight").value_or(std::to_string(kDefaultMaxInFlight)), 0, 1u << 24));
-	auto idle_timeout = value("--idle-timeout-ms") ? duration_ms("idle_timeout_ms", *value("--idle-timeout-ms"), 0) : kDefaultIdleTimeout;
-	auto shutdown_timeout = value("--shutdown-timeout-ms") ? duration_ms("shutdown_timeout_ms", *value("--shutdown-timeout-ms"), 1) : kDefaultShutdownTimeout;
-	if (system && detach) throw usage_error("system services must run in the foreground");
-	if (status && detach) throw usage_error("--status and --daemonize are mutually exclusive");
-	if (!status && file.path.empty()) throw usage_error("no configuration file: pass --config FILE or create detent-authority.json");
-	auto runtime = settings.contains("--runtime-dir") ? std::filesystem::path(settings.at("--runtime-dir")) : detent_cli::default_runtime_dir(system);
+	const auto port = settings.port;
+	const auto reactors = settings.reactors;
+	const auto detach = settings.detach;
+	const auto& runtime = settings.runtime_dir;
 	auto pid_path = runtime / ("detent-authority-" + std::to_string(port) + ".pid");
-	if (status) {
+	if (settings.status) {
 		// The probe reads only the main file's publisher address and CA, never the secrets file or a key.
 		std::optional<detent::authority::StatusTarget> target;
-		if (!file.path.empty()) target = detent::authority::load_status_target(file.path);
+		if (!settings.configuration.empty()) target = detent::authority::load_status_target(settings.configuration);
 		try {
-			auto body = probe_health(target, port, value("--upstream-ca"));
+			auto body = probe_health(target, port, settings.upstream_ca);
 			if (auto pid = detent_cli::locked_pid(pid_path)) std::printf("running (pid %d)\n", *pid);
 			std::printf("%s\n", body.c_str());
 			return 0;
@@ -280,13 +390,14 @@ int run(const std::vector<std::string>& input_args) {
 			return 1;
 		}
 	}
-	auto authority_configuration = detent::authority::load_service_options(file.path);
+	auto authority_configuration = detent::authority::load_service_options(settings.configuration);
 	const auto& peers = authority_configuration.peers;
-	const auto fitted = detent_cli::fit_clients(max_clients, max_clients_explicit,
+	const auto fitted = detent_cli::fit_clients(settings.max_clients, settings.max_clients_explicit,
 		detent_cli::descriptor_reserve(reactors, peers ? peers->addresses.size() : 0));
-	max_clients = fitted.max_clients;
+	const auto max_clients = fitted.max_clients;
 	// The terminal hears the warning before the fork; the log, once it is open.
 	if (detach && !fitted.warning.empty()) std::fprintf(stderr, "detent-authority: warning: %s\n", fitted.warning.c_str());
+	if (detach && !founded.empty()) std::fprintf(stderr, "detent-authority: %s\n", founded.c_str());
 	if (detach) {
 		block_stops_after_fork = true;
 		if (::pthread_atfork(nullptr, nullptr, block_stops_in_child)) throw std::runtime_error("pthread_atfork failed");
@@ -298,16 +409,22 @@ int run(const std::vector<std::string>& input_args) {
 		const sigset_t stops = stop_set();
 		::pthread_sigmask(SIG_UNBLOCK, &stops, nullptr); // a stop pending since the fork reaches the handler
 		stop_at("handlers", &signals);
-		detent_cli::ProcessLock process_lock(pid_path, system);
+		detent_cli::ProcessLock process_lock(pid_path, settings.system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
 		stop_at("pidfile");
 
 		// A write to a socket whose peer has reset must fail with EPIPE, not kill the daemon.
 		std::signal(SIGPIPE, SIG_IGN);
-		detent_logging::Session logging(logging_settings);
+		detent_logging::Session logging(settings.logging);
 		if (!fitted.warning.empty()) L_WARNING("detent-authority: {}", fitted.warning);
+		if (!founded.empty()) L_WARNING("detent-authority: {}", founded);
 		try {
 			auto authority_options = std::move(authority_configuration);
+			// Peers names each refused hello or admission, "<site>: <why>"; the hook must not throw.
+			if (authority_options.peers)
+				authority_options.peers->refused = [](std::string_view why) {
+					try { L_WARNING("detent-authority: peer refused: {}", why); } catch (...) {}
+				};
 			const auto authority_network_timeout = authority_options.timeout;
 			const auto authority_bind = authority_options.publisher_bind.to_string();
 			const char* authority_mode = authority_options.peers ? "fixed-voter" : "single-voter";
@@ -317,6 +434,11 @@ int run(const std::vector<std::string>& input_args) {
 			if (publisher_https) {
 				tls.context = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 				reactor::tls::configure(*tls.context, *authority_options.publisher_tls, reactor::tls::Role::Server);
+				// D7: nothing renews while running, so a start warns of a certificate near its end.
+				if (const auto left = reactor::tls::seconds_to_expiry(*tls.context);
+					left && *left < reactor::tls::expiry_warning.count())
+					L_WARNING("detent-authority: certificate {} expires in {} days", authority_options.publisher_tls->certificate,
+						*left / 86400);
 			}
 			const std::size_t body_cap = authority_options.node.application.request_bytes;
 			detent::authority::Service authority(std::move(authority_options));
@@ -324,10 +446,10 @@ int run(const std::vector<std::string>& input_args) {
 			// gate never refuses a request before Detent's admission does (D4). The request and idle
 			// timeouts are the connection bounds; header and inactivity are off.
 			constexpr std::chrono::milliseconds off{0};
-			const http::Limits limits{.max_clients = max_clients, .max_in_flight = max_in_flight,
-				.idle_timeout = idle_timeout, .header_timeout = off, .inactivity_timeout = off,
+			const http::Limits limits{.max_clients = max_clients, .max_in_flight = settings.max_in_flight,
+				.idle_timeout = settings.idle_timeout, .header_timeout = off, .inactivity_timeout = off,
 				.request_timeout = authority_network_timeout,
-				.shutdown_grace = std::min(kShutdownGrace, shutdown_timeout), .max_body = body_cap};
+				.shutdown_grace = std::min(kShutdownGrace, settings.shutdown_timeout), .max_body = body_cap};
 			http::HttpAsioService service(authority, reactors, limits, std::move(tls));
 			authority.observe_connections(service.connection_observer());
 			service.enable_conditional();
@@ -346,7 +468,7 @@ int run(const std::vector<std::string>& input_args) {
 				stop_at("listening");
 			}};
 			LeaderComponent leader_component{authority, lone_quorum};
-			const task::stop_timing timing{shutdown_timeout, std::min<std::chrono::nanoseconds>(kShutdownGrace, shutdown_timeout)};
+			const task::stop_timing timing{settings.shutdown_timeout, std::min<std::chrono::nanoseconds>(kShutdownGrace, settings.shutdown_timeout)};
 			task::stopped result;
 			stop_at("service");
 			const auto reported_ready = [&] {
@@ -387,6 +509,9 @@ int run(const std::vector<std::string>& input_args) {
 
 } // namespace
 
+// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
+static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+
 int main(int argc, char** argv) {
 	std::vector<std::string> args(argv + 1, argv + argc);
 	for (const auto& arg : args) {
@@ -394,9 +519,13 @@ int main(int argc, char** argv) {
 			std::fputs(kUsage, stdout);
 			return 0;
 		}
+		if (arg == "--version") {
+			print_version();
+			return 0;
+		}
 	}
 	try {
-		return run(args);
+		return run(detent_cli::Host::live(argv[0]), args);
 	} catch (const usage_error& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return EX_USAGE;
@@ -408,3 +537,4 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 }
+#endif // DETENT_PROCESS_SETTINGS_ONLY

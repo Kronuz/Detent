@@ -1,0 +1,13 @@
+diff --git a/include/detent_relay/configuration.hh b/include/detent_relay/configuration.hh
+index 99a4c95d..ee5f9994 100644
+--- a/include/detent_relay/configuration.hh
++++ b/include/detent_relay/configuration.hh
+@@ -20,7 +20,7 @@ struct HostOptions {
+ 	std::size_t control_bytes = 64 * 1024 * 1024;
+ 	std::size_t baseline_bytes = 16 * 1024 * 1024;
+ 	std::size_t heap_bytes = 0;
+-	std::size_t connections = 1024;
++	std::size_t connections = 2048;
+ 	ServiceLimits service_limits;
+ };
+ // Startup worker only; the configuration file names the private secrets file and TLS key. With `main_only` it

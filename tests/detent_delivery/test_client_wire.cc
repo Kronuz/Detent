@@ -37,7 +37,7 @@ std::string old_session_wire(std::string_view path, std::string_view hostname, s
 		   std::string(token) + "\r\nContent-Type: application/json\r\nConnection: " + (pooled ? "keep-alive" : "close") +
 		   "\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n" + std::string(body);
 }
-const std::string opening = "{\"session\":\"000102030405060708090a0b0c0d0e0f\",\"version\":2,\"wait_ms\":1000}";
+const std::string opening = "{\"session\":\"000102030405060708090a0b0c0d0e0f\",\"wait_ms\":1000}";
 std::string json_reply(std::string_view status, std::string_view body, bool close) {
 	return "HTTP/1.1 " + std::string(status) + "\r\nContent-Type: application/json\r\n" +
 		   (close ? "Connection: close\r\n" : "") + "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" +
@@ -195,7 +195,7 @@ int main(int argc, char **argv) {
 	options.timeout = 5s;
 	const t::Following following{{{"app", {}}}, {}};
 	const auto body = t::namespace_session_body(t::SessionResponsePurpose::Open, following, false);
-	const std::string path = "/v2/distribution/session/open";
+	const std::string path = "/distribution/session/open";
 	auto open = [&](const t::ClientOptions &with) {
 		io.restart();
 		return detent::transport::run_until_done(io, scheduler, t::open_namespace_session(with, following));
@@ -223,7 +223,7 @@ int main(int argc, char **argv) {
 	server.script({{"HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nhealthy"}});
 	check(detent::transport::https_health(probe, server.endpoint(), "localhost") == "healthy",
 		  "wire: the health probe is answered");
-	check(server.requests() == std::vector<std::string>{"GET /v1/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"},
+	check(server.requests() == std::vector<std::string>{"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"},
 		  "wire: the health request's bytes are Detent's");
 
 	// errors

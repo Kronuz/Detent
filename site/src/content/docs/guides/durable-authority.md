@@ -84,7 +84,7 @@ Every request carries `Authorization: Bearer TOKEN` and the exact authority
 identity. First, open a producer session:
 
 ```rest
-POST /v2/open
+POST /open
 Authorization: Bearer replace-with-a-random-token-at-least-32-characters
 
 {
@@ -100,7 +100,7 @@ The response carries your session `generation`. Then submit transactions with
 consecutive `sequence` numbers:
 
 ```rest
-POST /v2/transactions
+POST /transactions
 Authorization: Bearer replace-with-a-random-token-at-least-32-characters
 
 {
@@ -144,11 +144,11 @@ Without a precondition, an operation replaces unconditionally.
 | `conflict`, `capacity`, `exhausted` | Deterministic failure | Yes |
 | `503` `outcome_unknown` | The outcome isn't known yet | **No**: retry the same generation, sequence and body |
 
-A retried transaction with the same sequence and the same contents returns its
-original outcome; with different contents, it's a conflict. Never advance the
-sequence just because a connection dropped. Use `POST /v2/result` to look up
-the outcome of a sequence, and `POST /v2/read` for strong reads of up to 128
-keys.
+A retried transaction with the same sequence and the same bytes returns its
+original outcome; with other bytes, it's `identity_conflict`. Never advance the
+sequence just because a connection dropped. Use `POST /result` to look up the
+outcome of a transaction by its sequence and its body's SHA-256, and
+`POST /read` for strong reads of up to 128 keys.
 
 The [Authority API](/Detent/reference/http-api/authority/) documents every
 endpoint and field.
@@ -166,9 +166,9 @@ between peers, and TLS for publishers:
   "directory": "authority-data",
   "node": 1,
   "voters": [
-    { "id": 1, "host": "10.0.0.1", "port": 9317, "certificate_sha256": "<64 hex digits>" },
-    { "id": 2, "host": "10.0.0.2", "port": 9317, "certificate_sha256": "<64 hex digits>" },
-    { "id": 3, "host": "10.0.0.3", "port": 9317, "certificate_sha256": "<64 hex digits>" }
+    { "id": 1, "host": "10.0.0.1", "port": 9317, "spki_sha256": "<64 hex digits>" },
+    { "id": 2, "host": "10.0.0.2", "port": 9317, "spki_sha256": "<64 hex digits>" },
+    { "id": 3, "host": "10.0.0.3", "port": 9317, "spki_sha256": "<64 hex digits>" }
   ],
   "peer_tls": { "certificate": "peer.pem", "key": "peer.key", "ca": "ca.pem" },
   "publisher_tls": { "certificate": "pub.pem", "key": "pub.key", "ca": "ca.pem" },

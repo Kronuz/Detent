@@ -33,7 +33,6 @@ class PreparedReader {
 	                                 std::optional<distribution::NamespaceCursor> expected = {},
 	                                 const Selected *read = nullptr, std::string_view name = {});
     static ReaderMetadata describe(const RecoveredGeneration &);
-    static bool metadata_ready(const std::filesystem::path &, const RecoveredGeneration &, uid_t publisher);
 	static PreparedGeneration open(const std::filesystem::path &, uid_t publisher, ViewLimits,
 	                               std::optional<distribution::NamespaceCursor> expected = {}, std::string_view name = {});
 };

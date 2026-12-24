@@ -1,0 +1,19 @@
+diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
+index 4d28b8c3..7ef638a6 100644
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -78,11 +78,11 @@ std::filesystem::path default_state_dir(const Host& host, bool system) {
+ 
+ std::filesystem::path system_config_dir(const Host& host) {
+ #ifdef __APPLE__
+-	return host.root / "Library/Application Support/Detent";
++	return host.root / "Library/Application Support/Detent-moved";
+ #elif defined(__FreeBSD__)
+-	return host.root / "usr/local/etc/detent";
++	return host.root / "usr/local/etc/detent-moved";
+ #else
+-	return host.root / "etc/detent";
++	return host.root / "etc/detent-moved";
+ #endif
+ }
+ 

@@ -265,7 +265,7 @@ async def run() -> list[dict[str, Any]]:
                 name = authority.namespace(producer)
                 state = await bounded(
                     f"the authority's read of {name}",
-                    writers.successful(producer, "/v2/read", {"namespace": name, "keys": [writers.key(producer)]}),
+                    writers.successful(producer, "/read", {"namespace": name, "keys": [writers.key(producer)]}),
                     60,
                 )
                 # The agent's selected table holds each namespace's own position (W1), not the version.
@@ -306,7 +306,7 @@ async def run() -> list[dict[str, Any]]:
                     raise RuntimeError("relay exited before its mirror was ready")
                 try:
                     _, health = await bounded(
-                        "relay health", authority.request(0, "/v1/health", endpoint_port=port), 10
+                        "relay health", authority.request(0, "/health", endpoint_port=port), 10
                     )
                     if health.get("ready") and health["mirror"]["ready"]:
                         break
@@ -355,7 +355,7 @@ async def run() -> list[dict[str, Any]]:
                     label=label,
                 )
                 cohort.relay_ports = list(relays.relay_ports)
-                _, before = await bounded("relay health", authority.request(0, "/v1/health", endpoint_port=port), 10)
+                _, before = await bounded("relay health", authority.request(0, "/health", endpoint_port=port), 10)
                 relay_before = rusage(relay)
                 relay_wire_before = nettop(relay)
                 sampler = None
@@ -398,7 +398,7 @@ async def run() -> list[dict[str, Any]]:
                 relay_after = rusage(relay)
                 agent_wire = nettop(agent)
                 relay_wire = nettop(relay)
-                _, after = await bounded("relay health", authority.request(0, "/v1/health", endpoint_port=port), 10)
+                _, after = await bounded("relay health", authority.request(0, "/health", endpoint_port=port), 10)
                 await bounded(f"agent {label}agent-0 to stop", cohort.close(), 120)
                 lines = actor_lines(events, f"{label}agent-0")
                 hashed = last(HASHED, lines)

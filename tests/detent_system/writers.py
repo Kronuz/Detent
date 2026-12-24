@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import http.client
+import json
 import random
 import struct
 import time
@@ -11,7 +13,13 @@ from array import array
 from collections import Counter
 from typing import Any, BinaryIO, Protocol
 
+from authority import CONTEXT
 from http_activity import GeneratorAdmissionRefused
+
+
+def request_digest(fields: dict[str, Any]) -> str:
+    """/result's digest of the transaction sent with FIELDS: the SHA-256 of its body."""
+    return hashlib.sha256(json.dumps(CONTEXT | fields).encode()).hexdigest()
 
 
 class AuthorityRequests(Protocol):
@@ -46,7 +54,11 @@ class Writers:
         self.seed = seed
         self.values = array("q", [0]) * records
         self.sequences = [0] * producers
+        # Each producer's session generation, unique across producers (D262).
+        self.generations = [0] * producers
         self.receipts: list[dict[str, Any] | None] = [None] * producers
+        # Each producer's last transaction, whose digest /result asks its receipt by.
+        self.transactions: list[dict[str, Any]] = [{}] * producers
         # Each producer's namespace position (D3), as its receipts name it: a write
         # before positions are enabled takes the global revision, not the next count.
         self.positions = [0] * producers
@@ -85,7 +97,7 @@ class Writers:
             terminal |= (
                 code == 409
                 and reply.get("status") == "conflict"
-                and path in ("/v2/transactions", "/v2/result")
+                and path in ("/transactions", "/result")
             )
             if code == 200 or terminal:
                 if attempts > 1:
@@ -110,16 +122,20 @@ class Writers:
         self, producer: int, operations: list[dict[str, Any]]
     ) -> bool:
         sequence = self.sequences[producer] + 1
+        generation = self.generations[producer]
         fields = {
-            "generation": 1,
+            "generation": generation,
             "sequence": sequence,
             "namespace": f"load{producer}",
             "operations": operations,
         }
         self.counts["logical_commands"] += 1
         started = time.monotonic()
-        receipt = await self.successful(producer, "/v2/transactions", fields)
-        if receipt.get("generation") != 1 or receipt.get("sequence") != sequence:
+        receipt = await self.successful(producer, "/transactions", fields)
+        if (
+            receipt.get("generation") != generation
+            or receipt.get("sequence") != sequence
+        ):
             raise RuntimeError(f"unexpected producer receipt: {receipt}")
         if receipt.get("status") not in ("applied", "no_change", "capacity"):
             raise RuntimeError(f"transaction was not applied: {receipt}")
@@ -128,6 +144,7 @@ class Writers:
         self.latency_maximum = max(self.latency_maximum, elapsed)
         self.sequences[producer] = sequence
         self.receipts[producer] = receipt
+        self.transactions[producer] = fields
         position = receipt.get("namespace_revision")
         if type(position) is not int or position < self.positions[producer]:
             raise RuntimeError(f"invalid producer namespace position: {receipt}")
@@ -136,14 +153,26 @@ class Writers:
         self.counts["acknowledged" if applied else "terminal_capacity_rejections"] += 1
         return applied
 
-    async def prepare(self, producer: int) -> None:
+    async def open(self, producer: int) -> int:
+        """Opens PRODUCER's session and keeps the generation its answer names (D262): the only
+        source of a generation, which no other producer's session holds."""
         opened = await self.successful(
             producer,
-            "/v2/open",
+            "/open",
             {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
         )
-        if opened.get("generation") != 1:
+        generation = opened.get("generation")
+        if (
+            type(generation) is not int
+            or generation < 1
+            or generation in self.generations
+        ):
             raise RuntimeError(f"unexpected producer generation: {opened}")
+        self.generations[producer] = generation
+        return generation
+
+    async def prepare(self, producer: int) -> None:
+        await self.open(producer)
         operations: list[dict[str, Any]] = []
         for ordinal in range(producer, self.records, self.producers):
             operations.append(
@@ -187,8 +216,12 @@ class Writers:
     async def verify(self, producer: int) -> None:
         actual = await self.successful(
             producer,
-            "/v2/result",
-            {"generation": 1, "sequence": self.sequences[producer]},
+            "/result",
+            {
+                "generation": self.generations[producer],
+                "sequence": self.sequences[producer],
+                "digest": request_digest(self.transactions[producer]),
+            },
         )
         if actual != self.receipts[producer]:
             raise RuntimeError("retained producer receipt changed")
@@ -197,7 +230,7 @@ class Writers:
             batch = ordinals[offset : offset + 128]
             keys = [f"load{producer}:key{ordinal}" for ordinal in batch]
             reply = await self.successful(
-                producer, "/v2/read", {"namespace": f"load{producer}", "keys": keys}
+                producer, "/read", {"namespace": f"load{producer}", "keys": keys}
             )
             if reply.get("namespace_revision") != self.positions[producer]:
                 raise RuntimeError(

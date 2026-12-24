@@ -18,7 +18,7 @@ Every translation unit of a program must agree on the flag, because `Cells` is a
 | Counter | Moves in | By |
 | --- | --- | --- |
 | `directory_trust` | `open_publisher_directory` (`generation_file_access.hh`) | 1 per call |
-| `record_opens` | `open_record` (`prepared_reader.cc`): `selected`, the image peek, lease, image, `.read` | 1 per open |
+| `record_opens` | `read_table` and `select_entry` (`generation.cc`), `open_record` (`prepared_reader.cc`): `selected`, the 512-byte `.image` (root and metadata, read once), lease | 1 per open |
 | `table_bytes` | `read_generation_record` | the bytes asked for |
 | `segment_opens` | `LazyPageAccess::open_mapping` | 1 per segment payload opened |
 | `pages_verified` | `LazyPageAccess::resolve`, after `verify_page` passes | 1 per page |

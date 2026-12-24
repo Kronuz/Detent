@@ -226,8 +226,7 @@ Run record(const std::filesystem::path &root, fl::filesystem start, bool progres
 		const auto id = run.lineage.wanted.generation;
 		auto name = [&](x::GenerationFile kind) { return std::string(x::GenerationName(id, kind).view()); };
 		run.owners = {name(x::GenerationFile::Lease)};
-		run.payloads = {name(x::GenerationFile::Image), name(x::GenerationFile::ReaderMetadata),
-						name(x::GenerationFile::Live)};
+		run.payloads = {name(x::GenerationFile::Image), name(x::GenerationFile::Live)};
 		for (const auto &segment : planned.plan->segments()) {
 			const x::SegmentNames names(segment.ownership.segment);
 			run.owners.emplace(names.owner_name());
@@ -466,27 +465,30 @@ int main() {
 					artifacts->populate(*plan);
 					const auto rows = artifacts->artifacts();
 					require(artifacts->reused().size() == (progress ? 1 : 0));
-					// Owner records, packs, then the image, `.live` and `.read`: the agent store's files.
-					const auto segments = (rows.size() - 3) / 2;
-					require(plan->segments().size() == segments && rows.size() == 2 * segments + 3);
+					// Owner records, packs, then the image (root and metadata) and `.live`: the agent store's files.
+					const auto segments = (rows.size() - 2) / 2;
+					require(plan->segments().size() == segments && rows.size() == 2 * segments + 2);
 					for (std::size_t i = 0; i < segments; ++i) {
 						require(rows[i].filename().ends_with(".owner"));
 						require(rows[segments + i].filename().ends_with(".pack"));
 					}
-					const auto &image_row = rows[2 * segments], &live_row = rows[2 * segments + 1], &read_row = rows.back();
-					require(image_row.filename().ends_with(".image") && live_row.filename().ends_with(".live") &&
-							read_row.filename().ends_with(".read"));
+					const auto &image_row = rows[2 * segments], &live_row = rows.back();
+					require(image_row.filename().ends_with(".image") && live_row.filename().ends_with(".live"));
 					require(artifacts->usage().entries == rows.size() && artifacts->usage().generations == 1);
-					const auto metadata =
-					    l::detail::decode_reader_metadata({read_row.bytes().data(), read_row.bytes().size()});
+					// The record: the plan's root byte for byte, then the metadata.
+					const auto record = image_row.bytes();
+					require(record.size() == l::image_record_bytes &&
+							record.substr(0, l::paged::root_bytes) == plan->bytes()->view());
+					const auto tail = record.substr(l::paged::root_bytes);
+					const auto metadata = l::detail::decode_reader_metadata({tail.data(), tail.size()});
 					require(metadata.generation == next &&
 					        metadata.root_checksum == plan->descriptor().checksum &&
 					        metadata.counts.records == plan->counts().records &&
 					        metadata.physical_bytes == artifacts->target_physical_bytes());
-					// `.live` binds the generation, its root and the whole `.read`, and rows every segment it reaches.
+					// `.live` binds the generation, its root and the whole metadata, and rows every segment it reaches.
 					const auto live = l::detail::decode_live_record({live_row.bytes().data(), live_row.bytes().size()}, 1024);
 					require(live.generation == next && live.root_checksum == plan->descriptor().checksum &&
-							live.read_digest == l::detail::reader_metadata_digest({read_row.bytes().data(), read_row.bytes().size()}) &&
+							live.read_digest == l::detail::reader_metadata_digest({tail.data(), tail.size()}) &&
 							live.rows.size() == segments + artifacts->reused().size());
 					artifacts->attach(std::move(*plan));
 					rejects<std::logic_error>([&] { plan->root(); });

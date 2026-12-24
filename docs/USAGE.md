@@ -7,7 +7,14 @@ Detailed examples for two deployment shapes, then the durable authority profile:
 
 Both read what a managed `detent-agent` publishes; [managed authority delivery](#managed-authority-delivery) provisions it.
 
-Build once before any scenario:
+Install release 1 with Homebrew or the RPM, or build from source:
+
+```sh
+brew install Kronuz/tap/detent          # macOS: bottles, service templates under $(brew --prefix)/share/detent/
+sudo dnf install ./detent-1.0.0-*.rpm   # Linux: the portable RPM from the release's assets
+```
+
+Both install `detent`, `detent-agent`, `detent-authority` and `detent-relay`; each prints `<binary> <MAJOR.MINOR.PATCH> (<commit>)` for `--version`. The RPM creates the `detent` account, installs the systemd units and `/etc/detent` configuration (agent configuration, authority and relay samples), and starts nothing before you configure it. See [installation](../site/src/content/docs/installation.md) for details and for building from source. The scenarios below use a source build. Build once before any scenario:
 
 ```sh
 cmake -B build
@@ -143,6 +150,8 @@ kill -TERM "$(./build/src/detent-agent --status --managed managed.json | awk '/^
 
 ## Where to go next
 
+- [Limits](../site/src/content/docs/reference/limits.md): every bound and the measured numbers, each with its source.
+
 - [`README.md`](../README.md): architecture, dependencies, bindings, benchmarks, test coverage, and production-readiness notes.
 - [`design/knob-model.md`](design/knob-model.md): the knob model: names, groups, overrides, rollout, evaluation and the JSON formats.
 
@@ -172,7 +181,7 @@ Provision `managed.json` owned by the user the agent runs as (the service accoun
 }
 ```
 
-Use the identities and reader credential configured on your authority. The scope identity is derived from the principal, policy epoch (default `1`), and sorted unique namespaces. Optional `address`, `port`, and TLS `hostname` default to `127.0.0.1`, `8317`, and `localhost`; the address must be an IP literal. Relative CA paths resolve against the credential file. Certificate verification is required.
+Use the identities and reader credential configured on your authority. The credential's principal and policy epoch (default `1`) bind the sessions the agent opens, and every namespace it follows must match the credential's `namespaces`. Optional `address`, `port`, and TLS `hostname` default to `127.0.0.1`, `8317`, and `localhost`; the address must be an IP literal. Relative CA paths resolve against the credential file. Certificate verification is required.
 
 Initialize an empty directory explicitly once. Missing directory components are provisioned on the configuration worker with child/parent namespace barriers; existing permissions are preserved:
 
@@ -186,7 +195,7 @@ A public `detent-agent.json` can select `managed_path` and `generation_dir`. A s
 
 `detent get NAME --generation-dir ./agent-state` reads the selected durable generation even while the agent is stopped. With a managed profile configured, user reads can auto-start a missing agent; `--system` leaves process startup to the service manager. A knob the generation does not hold is an error unless `--default VALUE` is given. `detent-agent --status --generation-dir ./agent-state` reports durable revision and count independently of the process status.
 
-Optional bounds default to 256 MiB managed heap, 512 MiB mapped virtual space, 1 GiB named disk space, 4,096 disk entries, and 1,024 generations. Configure them with `heap_bytes`, `mapping_bytes`, `disk_bytes`, `disk_entries`, and `disk_generations`. These accounts exclude immutable configuration/startup parsing, Asio/TLS internals, thread stacks, and operating-system memory. `retry_interval_ms` defaults to 200 and `timeout_ms` to 60,000; `compression` defaults to true. Unknown or duplicate fields are rejected. `artifact_mode` accepts the decimal modes [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) lists for managed generation artifacts, with their defaults.
+Optional bounds default to 256 MiB managed heap, 512 MiB mapped virtual space, 1 GiB named disk space, 4,096 disk entries, and 1,024 generations. Configure them with `heap_bytes`, `mapping_bytes`, `disk_bytes`, `disk_entries`, and `disk_generations`. The agent keeps its readers' files resident up to `residency_bytes` (default 256 MiB) and `residency_files` (default 16,000, one mapping per file, under a quarter of Linux's `vm.max_map_count`); a file past either is left to page in and counted as capped, and 0 wires nothing. These accounts exclude immutable configuration/startup parsing, Asio/TLS internals, thread stacks, and operating-system memory. `retry_interval_ms` defaults to 200 and `timeout_ms` to 60,000; `compression` defaults to true. Unknown or duplicate fields are rejected. `artifact_mode` accepts the decimal modes [file permissions](../site/src/content/docs/reference/configuration.md#file-permissions) lists for managed generation artifacts, with their defaults.
 
 A new cluster or a new incarnation of a namespace arrives as a full copy of that namespace; no configured identity transition exists.
 
@@ -200,11 +209,11 @@ A managed source can set `authority_endpoints` to an array of up to eight object
 
 The coordinator tries members serially and stays on a successful member. Transport failures, unavailable authorities and follower read rejection permit rotation. Admission pressure and local storage failures retain the route. Authentication, authorization, TLS verification and unexpected identity or profile fail closed, including denials received while closing a session. Sessions and publication feedback remain bound to their opening endpoint.
 
-For pooled subscriptions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle. Polling already performs quorum reads. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
+For pooled sessions, `quorum_refresh_ms` defaults to 30000 and accepts 1000 through 86400000. Refresh uses bounded jitter of ±20%; idle responses do not postpone it. A fresh Open revalidates authority quorum after accepted local publication and recovery settle: a member answers a version 2 Open or Next only while it holds a read lease from its leader, so a member cut off from the majority refuses it within about 1 second (976 ms) of its last contact and the agent moves to the next endpoint. The leader's answers are current; a follower's are bounded-stale, holding every write acknowledged more than about 1 second (988 ms) before the answer, and a session never moves backwards. Discovery time includes refresh, per-member request deadlines, retry backoff and accepted local work; the default 60-second request timeout provides no short failover guarantee.
 
-Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint and explicit `"delivery_mode":"subscription"`.
+Pools contain authority endpoints. Relay Open does not establish current authority quorum. An agent consuming a relay must use a single relay endpoint.
 
-Both polling and subscription delivery stop on terminal trust denial while retaining the last-known-good durable generation.
+A session stops on terminal trust denial while retaining the last-known-good durable generation.
 
 ## Managed reader capacity
 

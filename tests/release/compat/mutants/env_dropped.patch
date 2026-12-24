@@ -1,0 +1,11 @@
+--- a/src/detent_authority/main.cc
++++ b/src/detent_authority/main.cc
+@@ -67,7 +67,7 @@
+ 	"--max-in-flight", "--idle-timeout-ms", "--shutdown-timeout-ms", "--upstream-ca"};
+ inline constexpr std::pair<const char*, const char*> kVariables[]{
+ 	{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
+-	{"--port", "DETENT_AUTHORITY_PORT"},
++	{"--port", "DETENT_AUTHORITY_LISTEN_PORT"},
+ 	{"--reactors", "DETENT_AUTHORITY_REACTORS"},
+ };
+ inline const detent_cli::ConfigSchema& schema() {

@@ -1,0 +1,5 @@
+{
+  "managed_path": "@CONFIG@/managed-pool.json",
+  "generation_dir": "@ROOT@/pool-agent-state",
+  "runtime_dir": "@ROOT@/pool-agent-run"
+}

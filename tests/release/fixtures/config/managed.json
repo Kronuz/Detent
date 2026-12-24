@@ -1,0 +1,11 @@
+{
+  "cluster": "@CLUSTER@", "namespaces": ["svc"], "token": "@READER_TOKEN@",
+  "address": "127.0.0.1", "port": @PORT@, "hostname": "localhost", "ca": "@TLS@/ca.pem",
+  "heap_bytes": 67108864, "mapping_bytes": 536870912, "residency_bytes": 268435456, "residency_files": 16000,
+  "artifact_mode": 384, "disk_bytes": 1073741824, "disk_entries": 4096, "disk_generations": 1024,
+  "retry_interval_ms": 100, "reconnect_maximum_ms": 1000, "compaction_interval_ms": 60000,
+  "scrub_bytes_per_second": 1048576, "timeout_ms": 60000, "compression": false,
+  "image_limits": {"records": 100000, "namespaces": 64, "wire_bytes": 16777216, "string_bytes": 16777216,
+                   "decoded_bytes": 33554432, "image_bytes": 67108864, "pages": 65536, "segments": 65536,
+                   "overrides": 256, "definition_bytes": 16384}
+}

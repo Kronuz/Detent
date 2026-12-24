@@ -29,7 +29,8 @@ State::State(Context c, Limits l) : context_(c), limits_(l) {
 			"authority resource ceiling");
 	auto metadata =
 		std::uint64_t{1024} + static_cast<std::uint64_t>(l.namespaces) * 248 +
-		static_cast<std::uint64_t>(l.producers) * (177 + static_cast<std::uint64_t>(l.results) * 80);
+		static_cast<std::uint64_t>(l.producers) *
+			(136 + producer_bytes + static_cast<std::uint64_t>(l.results) * receipt_bytes);
 	require(metadata <= l.image_bytes && l.state_bytes <= l.image_bytes - metadata,
 			"application image cannot hold configured state and receipts");
 	definitions_ = std::make_shared<detail::DeferredValues<KnobDef>>();
@@ -144,11 +145,11 @@ Identity derive_incarnation(const Context &context, const Identity &seed, std::u
 	std::copy_n(reinterpret_cast<const char *>(hash.data()), result.size(), result.begin());
 	return result;
 }
-NamespaceCursor State::namespace_cursor(std::string_view name) const {
+distribution::NamespaceCursor State::namespace_cursor(std::string_view name) const {
 	auto entry = namespaces_.find(name);
 	return {context_.cluster, entry ? entry->incarnation : Identity{}, entry ? entry->position : 0};
 }
-CursorAnswer State::answer(std::string_view name, const NamespaceCursor &cursor) const {
+CursorAnswer State::answer(std::string_view name, const distribution::NamespaceCursor &cursor) const {
 	auto entry = namespaces_.find(name);
 	if (!entry || !entry->live)
 		return CursorAnswer::Absent;
@@ -238,7 +239,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	require(index > applied_ && index < maximum && term && term >= applied_term_,
 			"invalid application boundary");
 	require(c.context == context_, "foreign authority context");
-	auto canonical_digest = digest(c, limits_);
+	(void)encode(c, limits_); // refuses a command its log entry could not hold
 	auto allocations_before = allocations();
 	State next = *this;
 	Result result{Status::Applied, revision_, namespace_revision(c.name_space), c.generation, c.sequence};
@@ -250,9 +251,10 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 		collect(allocations() - allocations_before + 128);
 		return result;
 	};
+	// An open issues the generation after every one issued to any producer (D262), so a body names one
+	// session; the same open again (its nonce and the generation it fenced) answers that session.
 	if (c.kind == Kind::Open) {
-		if (current && current->active && current->nonce == c.nonce && current->generation &&
-			c.generation == current->generation - 1) {
+		if (current && current->active && current->nonce == c.nonce && current->previous == c.generation) {
 			result.generation = current->generation;
 			return finish();
 		}
@@ -264,12 +266,13 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 			result.status = Status::Capacity;
 			return finish();
 		}
-		if (c.generation == maximum) {
+		if (last_generation_ == maximum) {
 			result.status = Status::Exhausted;
 			return finish();
 		}
-		auto p = next.producer_values_->create(41);
-		p->generation = c.generation + 1;
+		auto p = next.producer_values_->create(producer_bytes);
+		p->generation = next.last_generation_ = last_generation_ + 1;
+		p->previous = c.generation;
 		p->active = true;
 		p->nonce = c.nonce;
 		next.producers_ = producers_.set(c.producer, p);
@@ -295,7 +298,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 									 [&](const Receipt &r) { return r.sequence == c.sequence; });
 		if (retained == current->receipts.end()) {
 			result.status = Status::ResultUnavailable;
-		} else if (retained->digest != canonical_digest) {
+		} else if (retained->digest != c.request) {
 			result.status = Status::IdentityConflict;
 		} else {
 			result = retained->result;
@@ -385,11 +388,11 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
 	}
 	auto p = copy_producer(*next.producer_values_, *current);
 	p->high_water = c.sequence;
-	p->receipts.push_back({c.sequence, canonical_digest, result});
+	p->receipts.push_back({c.sequence, c.request, result});
 	if (p->receipts.size() > limits_.results) {
 		p->receipts.pop_front();
 	}
-	detail::DeferredValues<Producer>::set_encoded_size(*p, 41 + p->receipts.size() * 80);
+	detail::DeferredValues<Producer>::set_encoded_size(*p, producer_bytes + p->receipts.size() * receipt_bytes);
 	next.producers_ = producers_.set(c.producer, p);
 	return finish();
 }
@@ -405,7 +408,8 @@ std::vector<Result> State::apply_batch(std::uint64_t index, const std::vector<Co
 	*this = std::move(next);
 	return results;
 }
-Result State::lookup(std::string_view name, std::uint64_t generation, std::uint64_t sequence) const {
+Result State::lookup(std::string_view name, std::uint64_t generation, std::uint64_t sequence,
+					 const Digest &request) const {
 	Result result{Status::UnknownSession, revision_, 0, generation, sequence};
 	auto p = producer(name);
 	if (!p) {
@@ -421,7 +425,11 @@ Result State::lookup(std::string_view name, std::uint64_t generation, std::uint6
 	}
 	for (auto &receipt : p->receipts) {
 		if (receipt.sequence == sequence) {
-			return receipt.result;
+			if (receipt.digest == request) {
+				return receipt.result;
+			}
+			result.status = Status::IdentityConflict;
+			return result;
 		}
 	}
 	result.status = Status::ResultUnavailable;

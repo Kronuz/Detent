@@ -3,8 +3,7 @@
 #pragma once
 #include "service.hh"
 #include "change_history.hh"
-#include "export_scope.hh"
-#include "delivery_export.hh"
+#include "detent/json_fields_internal.hh"
 #include "detent/json_schema_internal.hh"
 #include "detent_distribution/memory_resource.hh"
 #include "detent_distribution_http/reply_pump.hh"
@@ -25,18 +24,9 @@ inline void check(bool b, const char *message) {
 }
 using Object = rapidjson::Value;
 inline void fields(const Object &v, std::initializer_list<std::string_view> allowed) {
-	check(v.IsObject(), "expected object");
-	std::set<std::string_view> seen;
-	for (auto it = v.MemberBegin(); it != v.MemberEnd(); ++it) {
-		std::string_view key(it->name.GetString(), it->name.GetStringLength());
-		check(seen.insert(key).second && std::find(allowed.begin(), allowed.end(), key) != allowed.end(),
-			  "unknown or duplicate field");
-	}
+	detent::internal::fields(v, "", allowed);
 }
-inline const Object &field(const Object &v, const char *key) {
-	check(v.HasMember(key), "missing field");
-	return v[key];
-}
+inline const Object &field(const Object &v, const char *key) { return detent::internal::field(v, "", key); }
 inline std::string text(const Object &v, std::size_t cap = 200) {
 	check(v.IsString() && v.GetStringLength() <= cap, "invalid string");
 	auto value = std::string(v.GetString(), v.GetStringLength());
@@ -88,8 +78,9 @@ inline void unique_members(const rapidjson::Value &value) {
 	if (value.IsObject()) {
 		std::set<std::string_view> names;
 		for (auto it = value.MemberBegin(); it != value.MemberEnd(); ++it) {
-			check(names.insert({it->name.GetString(), it->name.GetStringLength()}).second,
-				  "duplicate JSON field");
+			std::string_view name(it->name.GetString(), it->name.GetStringLength());
+			if (!names.insert(name).second)
+				detent::internal::refuse_field("", "duplicate field " + detent::internal::quoted_field(name));
 			unique_members(it->value);
 		}
 	} else if (value.IsArray())
@@ -129,11 +120,6 @@ struct Service::Accounting {
 	kronuz::metrics::AtomicDurationHistogram publisher_ready, reply_retired;
 };
 struct Service::Delivery : distribution_http::OwnedReplyPump {
-	std::shared_ptr<const AuthorizedScope> scope;
-	std::optional<distribution::Cursor> base;
-	ExportSelection selection = ExportSelection::Automatic;
-	std::optional<ChangeHistory::Handoff> handoff;
-	bool compress = false, retiring = false;
 };
 struct Service::Admission {
 	std::shared_ptr<Accounting> accounting;

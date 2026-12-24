@@ -7,6 +7,11 @@ name="detent_agent"
 rcvar="detent_agent_enable"
 load_rc_config "$name"
 : ${detent_agent_enable:="NO"}
+# rc.subr starts daemon(8) as this user with su -m, which keeps the limits below; daemon -u
+# would reset them to the account's login class.
+: ${detent_agent_user:="detent"}
+# The agent locks its store's files in memory within this limit (rc.subr runs it under limits(1)).
+: ${detent_agent_limits:="-l unlimited"}
 pidfile="/var/run/detent/agent-supervisor.pid"
 start_precmd="detent_directories"
 detent_directories() {
@@ -14,7 +19,8 @@ detent_directories() {
     install -d -o detent -g detent -m 0755 /var/db/detent-agent
     install -d -o detent -g detent -m 0750 /var/log/detent
 }
+# The pidfile is the supervisor's (-P), which rc.subr checks against command, its default procname;
+# -f detaches it from the starting session.
 command="/usr/sbin/daemon"
-procname="/usr/local/bin/detent-agent"
-command_args="-r -P ${pidfile} -u detent -o /var/log/detent/agent.log ${procname} --system --config /usr/local/etc/detent/detent-agent.json"
+command_args="-f -r -P ${pidfile} -o /var/log/detent/agent.log /usr/local/bin/detent-agent --system"
 run_rc_command "$1"

@@ -240,7 +240,7 @@ async def run(
             state = await asyncio.wait_for(
                 writers.successful(
                     0,
-                    "/v2/read",
+                    "/read",
                     {"namespace": authority.namespace(0), "keys": [writers.key(0)]},
                 ),
                 60,

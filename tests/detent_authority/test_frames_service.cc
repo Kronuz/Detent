@@ -11,6 +11,7 @@
 #include "history.hh"
 #include "service.hh"
 #include "consensus/transport/tls.h"
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <http_asio_tls.h>
@@ -89,7 +90,7 @@ std::string frames_body(const Response &response, const std::string &session, bo
 	if (response.status != 200)
 		std::cerr << "frames status " << response.status << ": " << response.body << '\n';
 	check(response.status == 200 && response.headers.at("Content-Type") == "application/vnd.detent.frames" &&
-		  response.headers.at("X-Detent-Session-Version") == "2" && response.headers.at("X-Detent-Session") == session &&
+		  response.headers.at("X-Detent-Session") == session &&
 		  response.headers.at("X-Detent-Coding") == (compressed ? "zstd" : "raw") &&
 		  !response.headers.contains("X-Detent-Kind") && !response.headers.contains("X-Detent-Revision"));
 	d::FragmentDecoder decoder(d::UpdateKind::Frames, 256 * 1024 * 1024, compressed);
@@ -210,7 +211,7 @@ struct DiskFiles final : h::Files {
 
 int main(int argc, char **argv) {
 	try {
-		check(argc == 2);
+		check(argc == 2 || argc == 3);
 		std::filesystem::path cert(argv[1]);
 		const auto directory =
 			std::filesystem::current_path() / ".scratch" / ("frames-service-" + std::to_string(getpid()));
@@ -218,6 +219,8 @@ int main(int argc, char **argv) {
 		a::ServiceOptions options;
 		options.directory = directory;
 		options.requests = 8;
+		// No D136 idle seal while the test walks the cursors: the oracle is the layout at one seal.
+		options.seal_after = std::chrono::minutes(1);
 		options.node.context.cluster[0] = 'c';
 		options.node.context.group[0] = 'g';
 		options.node.context.epoch[0] = 'e';
@@ -226,7 +229,7 @@ int main(int argc, char **argv) {
 		options.node.configuration.local = 1;
 		options.node.configuration.voters = {1};
 		auto &policy = options.node.application.layout;
-		policy.seal_transactions = 3;
+		policy.seal_transactions = argc == 3 ? std::stoul(argv[2]) : 3; // a larger one gives the Entries tier more answers
 		policy.period = 1; // Every seal writes the table the oracle reads.
 		policy.carry_count = 0;
 		policy.alpha_num = 1;
@@ -257,12 +260,14 @@ int main(int argc, char **argv) {
 		};
 		Response open;
 		for (auto deadline = std::chrono::steady_clock::now() + 5s; std::chrono::steady_clock::now() < deadline;) {
-			open = call("/v2/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+			open = call("/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
 			if (open.status == 200)
 				break;
 			std::this_thread::sleep_for(20ms);
 		}
 		check(open.status == 200);
+		// The open's answer names the session's generation (D262).
+		const auto generation = std::to_string(std::stoull(open.body.substr(open.body.find("\"generation\":") + 13)));
 		std::uint64_t sequence = 0;
 		std::map<std::string, std::map<std::uint64_t, Entry>> ring;
 		auto write = [&](const std::string &name, Entry ops) {
@@ -278,7 +283,7 @@ int main(int argc, char **argv) {
 					operations += "}}";
 				}
 			}
-			auto reply = call("/v2/transactions", "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
+			auto reply = call("/transactions", "\"generation\":" + generation + ",\"sequence\":" + std::to_string(++sequence) +
 													  ",\"namespace\":\"" + name + "\",\"operations\":[" + operations + "]");
 			check(reply.status == 200);
 			rapidjson::Document json;
@@ -287,22 +292,33 @@ int main(int argc, char **argv) {
 			ring[name][json["namespace_revision"].GetUint64()] = std::move(ops);
 		};
 		auto session = [&](std::string_view token, const std::string &follows) {
-			auto opened = request(endpoint, cert, "/v2/distribution/session/open",
-								  "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":" + follows + "}", token);
+			auto opened = request(endpoint, cert, "/distribution/session/open",
+								  "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":" + follows + "}", token);
 			check(opened.status == 200);
 			rapidjson::Document json;
 			json.Parse(opened.body.c_str());
-			check(json.MemberCount() == 3 && json["version"].GetUint64() == 2);
+			check(json.MemberCount() == 2 && json.HasMember("wait_ms"));
 			return std::string(json["session"].GetString());
 		};
 		auto next = [&](std::string_view token, const std::string &id, const std::string &follows, unsigned wait,
 						const std::string &extra = {}) {
-			return request(endpoint, cert, "/v2/distribution/session/next",
-						   "{\"version\":2,\"session\":\"" + id + "\",\"namespaces\":" + follows + extra +
+			return request(endpoint, cert, "/distribution/session/next",
+						   "{\"session\":\"" + id + "\",\"namespaces\":" + follows + extra +
 							   ",\"wait_ms\":" + std::to_string(wait) + ",\"seal\":18446744073709551615}",
 						   token);
 		};
 		const auto id = session(writer, "[[\"ns\"]]");
+		// A body carrying the removed version field is refused on every session route.
+		const std::string removed = ",\"version\":2";
+		for (const auto &[route, body] : {
+				 std::pair<const char *, std::string>{
+					 "open", "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"ns\"]]" + removed + "}"},
+				 {"next", "{\"session\":\"" + id + "\",\"namespaces\":[[\"ns\"]],\"wait_ms\":0,\"seal\":0" + removed + "}"},
+				 {"close", "{\"session\":\"" + id + "\"" + removed + "}"}}) {
+			const auto refused = request(endpoint, cert, std::string("/distribution/session/") + route, body, writer);
+			check(refused.status == 400);
+			check(refused.body.find("invalid_request") != std::string::npos);
+		}
 		// The first next needs positions: the leader proposes the enabling entry; an answer comes
 		// once a seal follows it.
 		for (unsigned j = 0;; ++j) {
@@ -331,7 +347,7 @@ int main(int argc, char **argv) {
 		// The head and the ring start from a full copy, then the table on disk at that seal. Where the
 		// seals fall depends on how many writes the bootstrap took, so single-key writes follow until
 		// every tier is there: a base, a span above the cut and a ring above it (0 < cut < s < head).
-		std::uint64_t head = 0, s = 0, padding = 0;
+		std::uint64_t head = 0, s = 0, padding = 0, sealed = 0; // sealed: the seal of `table`.
 		d::Identity incarnation{};
 		h::TableNamespace table;
 		DiskFiles files;
@@ -349,6 +365,7 @@ int main(int argc, char **argv) {
 				auto decoded = h::decode_table(files.read("layout"), {});
 				if (const auto *n = decoded.find("ns"); n && n->position == s) {
 					table = *n;
+					sealed = decoded.index;
 					break;
 				}
 			}
@@ -364,6 +381,28 @@ int main(int argc, char **argv) {
 		}
 		check(table.incarnation == incarnation && head == ring["ns"].rbegin()->first);
 		Oracle oracle(context.cluster, table, files, ring["ns"], head);
+		// DETENT_FRAMES_SEAL_GAP stalls the walk as load does: up to 3 s (3x D136's default seal_after)
+		// for a seal past the oracle's before the first request.
+		if (std::getenv("DETENT_FRAMES_SEAL_GAP")) {
+			const auto start = std::chrono::steady_clock::now();
+			auto now = sealed;
+			while (now == sealed && std::chrono::steady_clock::now() - start < 3s) {
+				std::this_thread::sleep_for(10ms);
+				now = h::decode_table(files.read("layout"), {}).index;
+			}
+			std::cerr << "seal gap: layout at seal " << now << " after the oracle's " << sealed << '\n';
+		}
+		// Every answer compared with the oracle comes from the seal it was built from (D165's
+		// X-Detent-Seal), so a later seal shows as itself and not as a byte mismatch.
+		auto pinned = [&](const Response &response, const std::string &where) {
+			const auto stamp = response.headers.find("X-Detent-Seal");
+			if (stamp != response.headers.end() && stamp->second == std::to_string(sealed))
+				return;
+			std::cerr << "cursor " << where << " answered at seal "
+					  << (stamp == response.headers.end() ? "none" : stamp->second) << ", the oracle's is "
+					  << sealed << '\n';
+			check(false);
+		};
 		auto other = d::NamespaceCursor{context.cluster, incarnation, head};
 		other.incarnation[0] ^= 1;
 		std::vector<std::optional<d::NamespaceCursor>> stores{std::nullopt, other};
@@ -378,6 +417,9 @@ int main(int argc, char **argv) {
 			follows += "]]";
 			const auto cluster = ",\"cluster\":\"" + hex(context.cluster) + "\"";
 			auto response = next(writer, id, follows, 0, store ? cluster : std::string{});
+			const auto where = store ? std::to_string(store->position) + (store->incarnation == incarnation ? "" : "'")
+									 : std::string("none");
+			pinned(response, where);
 			d::NamespaceRequest want{"ns", &oracle, store};
 			const auto answer = d::select_answer(oracle, store);
 			if (answer.kind == d::AnswerKind::Current || answer.kind == d::AnswerKind::Ahead) {
@@ -386,35 +428,42 @@ int main(int argc, char **argv) {
 				continue;
 			}
 			const auto body = frames_body(response, id, false);
-			check(body == d::encode_session_frames(std::nullopt, {&want, 1})); // Byte for byte.
+			const auto expected = d::encode_session_frames(std::nullopt, {&want, 1});
+			if (body != expected)
+				std::cerr << "cursor " << where << ": answer " << static_cast<int>(answer.kind) << ", " << body.size()
+						  << " bytes served, " << expected.size() << " expected; cut " << table.base.last
+						  << ", ring from " << s << ", head " << head << '\n';
+			check(body == expected); // Byte for byte.
 			bytes += body.size();
 			full += answer.kind == d::AnswerKind::FullCopy;
 			blocks += answer.kind == d::AnswerKind::Blocks;
 			entries += answer.kind == d::AnswerKind::Entries;
 		}
-		if (!(full > 2 && blocks && entries && idle == 2)) {
+		// The wide-seal run (argv[2]) serves the Entries tier more answers.
+		if (!(full > 2 && blocks && entries >= (argc == 3 ? 4u : 1u) && idle == 2)) {
 			std::cerr << full << " full, " << blocks << " blocks, " << entries << " entries, " << idle << " idle; cut "
 					  << table.base.last << ", ring from " << s << ", head " << head << '\n';
 			check(false);
 		}
 		// zstd: the same body.
 		{
-			auto zid = request(endpoint, cert, "/v2/distribution/session/open",
-							   "{\"version\":2,\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"ns\"]]}", writer);
+			auto zid = request(endpoint, cert, "/distribution/session/open",
+							   "{\"profile\":1,\"coding\":\"zstd\",\"namespaces\":[[\"ns\"]]}", writer);
 			rapidjson::Document json;
 			json.Parse(zid.body.c_str());
 			const std::string zs = json["session"].GetString();
 			d::NamespaceRequest want{"ns", &oracle, std::nullopt};
-			check(frames_body(next(writer, zs, "[[\"ns\"]]", 0), zs, true) ==
-				  d::encode_session_frames(std::nullopt, {&want, 1}));
+			const auto response = next(writer, zs, "[[\"ns\"]]", 0);
+			pinned(response, "none, zstd");
+			check(frames_body(response, zs, true) == d::encode_session_frames(std::nullopt, {&want, 1}));
 		}
 		// W13: `d.*` grants d.x; an exact grant of ns does not; `*` follows the directory.
 		auto granted = decode(frames_body(next(writer, id, "[[\"d.x\"],[\"ns\"]]", 0), id, false));
 		check(granted.frames.size() == 2 && granted.frames[0].first == "d.x");
 		const auto rid = session(reader, "[[\"ns\"]]");
 		check(next(reader, rid, "[[\"d.x\"]]", 0).status == 403);
-		check(request(endpoint, cert, "/v2/distribution/session/open",
-					  "{\"version\":2,\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"d.x\"]]}", reader)
+		check(request(endpoint, cert, "/distribution/session/open",
+					  "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"d.x\"]]}", reader)
 				  .status == 403);
 		const auto wid = session(watcher, "[]," "\"all\":0");
 		auto all = decode(frames_body(next(watcher, wid, "[]", 0, ",\"all\":0"), wid, false));
@@ -427,9 +476,16 @@ int main(int argc, char **argv) {
 		auto narrow = decode(frames_body(next(reader, nid, "[]", 0, ",\"all\":0"), nid, false));
 		check(narrow.update && narrow.update->entries.size() == 1 && narrow.update->entries[0].name == "ns" &&
 			  narrow.frames.size() == 1 && narrow.frames[0].first == "ns" && narrow.update->to.position == at);
+		// A directory change the credential is not granted still moves its `all` cursor, with no entry.
+		write("d.zz", {{"d.zz:a", detent::KnobDef{1}}});
+		const auto moved = next(reader, nid, "[]", 0, ",\"cluster\":\"" + hex(context.cluster) + "\",\"all\":" + std::to_string(at));
+		check(moved.status == 200);
+		const auto advanced = decode(frames_body(moved, nid, false));
+		check(advanced.update && advanced.update->entries.empty() && advanced.update->to.position > at &&
+			  advanced.frames.empty());
 		// Sessions: another principal's is forbidden, a closed one has expired.
 		check(next(reader, id, "[[\"ns\"]]", 0).status == 403);
-		check(request(endpoint, cert, "/v2/distribution/session/close", "{\"version\":2,\"session\":\"" + id + "\"}",
+		check(request(endpoint, cert, "/distribution/session/close", "{\"session\":\"" + id + "\"}",
 					  writer)
 				  .status == 204);
 		check(next(writer, id, "[[\"ns\"]]", 0).status == 410);

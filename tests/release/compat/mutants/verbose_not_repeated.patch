@@ -1,0 +1,11 @@
+--- a/src/detent_cli/logging.cc
++++ b/src/detent_cli/logging.cc
+@@ -28,7 +28,7 @@
+ 		const auto equal = arg.find('=');
+ 		const auto* flag = std::find(std::begin(kValueFlags), std::end(kValueFlags), std::string_view(arg).substr(0, equal));
+ 		if (verbose_flag(arg)) {
+-			verbose = std::min<unsigned>(2, verbose + std::min<std::size_t>(2, arg.size() - 1));
++			verbose = std::max<unsigned>(verbose, std::min<std::size_t>(2, arg.size() - 1));
+ 		} else if (arg == "--no-color") {
+ 			values["--color"] = "never";
+ 		} else if (flag != std::end(kValueFlags) && equal == std::string::npos) {
