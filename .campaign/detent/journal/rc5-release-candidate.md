@@ -80,6 +80,10 @@ stop": 5 ms past its 50 ms tolerance on the hosted Intel runner). Not this branc
 code it drives are main's, unchanged here (the diff from main is docs and tests/release); it passed
 in d232bf65's CI. A timing flake for the lead: rerun once when the run ends. The push CI 51617525603
 at 9fa19485 was cancelled (macOS legs), so the dispatch is the cited run.
+Attempt 1 ended 17:30Z: bottles' three Bottle cells passed, its macOS merge job cancelled (no runner);
+release-services' Build (macos-15, macos-26) cancelled with no runner, so its launchd legs failed
+downloading binaries never built; ci's macos-arm64 and bindings-macos-15 cancelled (no runner).
+Rerun 1 of 2 (`gh run rerun --failed`) of 51617560753, 51617583487 and 51617588255 at 17:31Z.
 
 Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
 D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
