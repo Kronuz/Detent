@@ -1,6 +1,6 @@
 # quickstart-page: journal
 
-State: waiting on jobs 261224-023422-78ffbb 261224-023426-b56bd0
+State: waiting on jobs 261224-023426-b56bd0
 Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
 
 ## Doing
@@ -45,9 +45,9 @@ Nothing. Findings for the lead (outside my file set or the code):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261224-023422-78ffbb (run_e2e.py --build-dir, queued at 5a93b9ef) |
+| A1 | 261224-023422-78ffbb passed at 5a93b9ef (run_e2e.py --build-dir: 23 blocks run, 0 failed, 0 page errors) |
 | A2 | 261224-023426-b56bd0 (campaign verify --for A2: the suite, queued at 5a93b9ef) |
-| A3 | CI at the landed commit |
+| A3 | Docs green (run 51546802688, e2e 23 blocks on Linux, check-docs, site and links); RPM green incl. Package e2e rocky-8 (run 51546802761); Bottles 51546802873 and CI 51546803304 pending |
 
 ## Result
 
