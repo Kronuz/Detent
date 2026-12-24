@@ -17933,6 +17933,18 @@
       "closed": "lead commit Detent:6438bd5b on producer-sources rewords inputs.txt:411 to name path-no-sibling; inputs.txt joined producer-sources' file set",
       "id": "msg-1512",
       "text": "producer-sources: tests/release/fixtures/config/inputs.txt:411 (exclude get env PATH) says path-bare holds 'never searches PATH'; the new launch case path-no-sibling is what holds it (path-bare alone cannot kill get_launch_no_path). Reword to name path-no-sibling; file is outside my set."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T22:18:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T22:18:25",
+      "by": "packaging-first-run",
+      "closed": "D264: packaging-first-run fixes quickstart.md for Rocky 8; quickstart.md and SERVICES.md joined its set",
+      "id": "msg-1514",
+      "text": "packaging-first-run: package-e2e's 19 failed docs blocks are the Quick-start page on Rocky 8's tools, not the package (RPM run 51490399277 attempt 2, job 159148963131, now printing each block): (1) quickstart#9 'curl: option --fail-with-body: is unknown' (Rocky 8 curl 7.61.1; the flag needs 7.76), site/src/content/docs/quickstart.md:180, which every later publish() inherits; (2) quickstart#6 'openssl verify -CAfile certs/ca.pem certs/authority.pem' error 20 'unable to get local issuer certificate' under Rocky 8's OpenSSL 1.1.1 (quickstart.md:95-110 cert commands), which also fails both rest blocks' TLS. Everything packaged passes there: the three first-run commands as a login user print 25, and system mode founds, publishes with the account's detent set --system and reads 25; Bottles (macos-26, macos-15) pass the page and the caveats; systemd and rc.d agent legs pass system founding. Files outside my set: site/src/content/docs/quickstart.md (fix for Rocky 8, or quickstart-page C6's three-command page replaces it), site/src/content/docs/reference/configuration.md (my branch carries the founded-directory row and ca.key in the TLS row since round 1; now producer-sources' file: take them there or return the file), docs/SERVICES.md:13 (review F6). Also: suite 261223-201930-db32af hit the 30-min cap; its two failures pass at main (probe 261223-213039-6a4edd)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
