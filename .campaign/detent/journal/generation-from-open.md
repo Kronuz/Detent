@@ -1,6 +1,6 @@
 # generation-from-open: journal
 
-State: ready for review at ff8e47760654
+State: waiting on jobs 261223-201043-c18109 261223-201059-e09b96 261223-201103-f98881 261223-201107-9941f1 261223-201110-09e38d 261223-201113-59e61b (fails-without) 261223-201119-14a434 (suite) and test_relay_seal_shortwait (seal_window.py)
 Quest: .campaign/detent/quests/generation-from-open.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
