@@ -22,18 +22,8 @@ release-blockers-main (F5-F7, F9, F11, F12). Fixes at Detent:782ff85d and Detent
 | F10 | D9 case 3b, `image_roundtrip.sh`: PREV's voter at `consensus_limits.log_entries` 64 applies 40 transactions (`transcript.py churn`) until an image (`DTAIMG..`) is in its directory; HEAD recovers it, writes 40 more and its own image; PREV recovers that. Each `/read` compared (`transcript.py reads`). A missing image fails the wait | mutant `mutants/image_magic_refused.patch` (HEAD's decoder wants DTAIMG05): D9 must fail at it |
 | N2 | USAGE.md:212 "an Open or Next" (no version 2) | read |
 
-Class for F2/F3 ("the docs state what the code does at the candidate"), sites checked in docs/USAGE.md
-and docs/PRODUCTION_CONTRACT.md: USAGE.md:100-112 (`--managed managed.json`, founded default; matches
-main.cc), :124-133 (`detent-agent.json` keys `managed_path`, `generation_dir`), :160 (F3, fixed),
-:168-184 (F2, fixed; `address`/`port`/`hostname` defaults and IP-literal rule match
-configuration.cc:119-121), :194 (`managed_path`, `generation_dir`), :196 (auto-start; `--system`),
-:198 (managed bounds and fields: match configuration.cc:66-89 and config-effective.txt:559-585),
-:212 (N2, fixed), :226-245 (reader image bytes: reader settings, not the authority image tag);
-PRODUCTION_CONTRACT.md: no managed.json key, agent lookup or image/command tag claim (:47 and :69
-are the reader's 500,000-key image size, not DTAIMG). Outside the set (release-blockers-main's F12 or
-the lead's): README.md:326 (PATH), docs/mechanisms/authority-capacity-raise.md:7 and
-docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 (DTAIMG03), site guides/managed-delivery.md:159 (N2's
-"version 2").
+Class for F2/F3 ("the docs state what the code does at the candidate"): sites and verdicts in the
+history file.
 
 ## Next
 
@@ -70,31 +60,15 @@ The lead: release-services 51617583487's macOS-15 legs (no runner after two reru
 
 ## Evidence
 
-D10 attempt 3 at the candidate Detent:9fa19485 (code as Detent:4cd68c07, main merged; attempts 1-2 at
-Detent:7fa7d913 and Detent:d232bf65 superseded, Rulings 18 and D267). Dispatches at 9fa19485:
-ci.yml 51617560753 (push run 51617525603 kept beside it), release-platforms.yml 51617566745 (suite=true),
-release-install.yml 51617575905 (push duplicate 51617524909 cancelled), release-services.yml
-51617583487, bottles.yml publish=false tag=v1.0.0 ref=9fa19485 51617588255, rpm.yml publish=false
-tag=v1.0.0 51617592765. release-platforms 51617566745 passed (freebsd-suite green: F1, F8),
-release-install 51617575905 passed; release-services' Build (macos-26) job 159545094429 cancelled with
-no runner after 42 min queued, Build (macos-15) too (rerun 1 of 2 once the run ends); rpm 51617592765
-passed. ci 51617560753: `ci / macos-x86_64` job 159551537743 failed test_authority_restart_wake
-(test_restart_wake.cc:560, "default round 0 published 143 ms of storage for 198 ms of syncs in its
-stop": 5 ms past its 50 ms tolerance on the hosted Intel runner). Not this branch's: the test and the
-code it drives are main's, unchanged here (the diff from main is docs and tests/release); it passed
-in d232bf65's CI. A timing flake for the lead: rerun once when the run ends. The push CI 51617525603
-at 9fa19485 was cancelled (macOS legs), so the dispatch is the cited run.
-Attempt 1 ended 17:30Z: bottles' three Bottle cells passed, its macOS merge job cancelled (no runner);
-release-services' Build (macos-15, macos-26) cancelled with no runner, so its launchd legs failed
-downloading binaries never built; ci's macos-arm64 and bindings-macos-15 cancelled (no runner).
-Rerun 1 of 2 (`gh run rerun --failed`) of 51617560753, 51617583487 and 51617588255 at 17:31Z.
-Attempt 2: bottles 51617588255 passed (merge job green); ci's macos-x86_64 passed (the restart_wake
-miss was a flake) and macos-arm64 passed, bindings-macos-15 cancelled again (no runner): rerun 2 of 2
-at 18:05Z; attempt 3 passed: ci 51617560753 green. release-services attempt 2: Build (macos-26),
-ubuntu, rc.d (FreeBSD 14), the three systemd legs and launchd authority and relay (macos-26) passed;
-Build (macos-15) cancelled again (no runner), so its launchd legs failed on the missing binaries, and
-launchd agent and prepare-runtime (macos-26) cancelled (no runner). Rerun 2 of 2 at ~18:35Z; past it,
-the leg is the lead's.
+D10 attempt 3 at the candidate Detent:9fa19485 (attempts 1-2 superseded: Ruling 18, D267).
+Dispatches: ci 51617560753 (passed, attempt 3), release-platforms 51617566745 (passed; freebsd-suite
+green: F1, F8), release-install 51617575905 (passed), bottles 51617588255 publish=false tag=v1.0.0
+ref=9fa19485 (passed, attempt 2), rpm 51617592765 publish=false tag=v1.0.0 (passed),
+release-services 51617583487 (Linux, FreeBSD and macOS-26 builds passed; Build (macos-15) no runner
+in attempts 1-3). Reruns spent: ci 2, release-services 2, bottles 1. ci attempt 1's macos-x86_64
+failed test_authority_restart_wake by 5 ms past a 50 ms tolerance (test_restart_wake.cc:560, main's
+test, unchanged here) and passed on rerun: a timing flake for the lead. Push duplicates: release-install
+51617524909 cancelled; push CI 51617525603 cancelled (macOS legs).
 
 Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
 D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
@@ -111,12 +85,14 @@ Findings' confirming jobs (for `campaign accept rc5-release-candidate correctnes
 | F8 | `ci:freebsd-suite` in 51617566745; before the merge 51599817870 job 159485564861 (Passed) | 51599457017 job 159484336602 (release-blockers-main, no fix: failed) |
 | F10 | D9 261224-094318-7b5fee (case 3b) | D9 at image_magic_refused.patch 261224-081809-9a0a89 (fails-without) |
 
+`campaign brief` at Detent:4b8422cb:
+
 | Criterion | Evidence |
 |---|---|
-| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-094312-245507 (rc5-freeze's gate command; this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
-| A2 | Candidate: clean_install 261224-094314-d80d5c, pins 261224-094316-d6c560, fails-without 261224-065906-33d53e (failed as it must: FAIL full, agent, sdk prefixes) at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
-| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)`, `ci:systemd` (release-services), `ci:Bottle (` (bottles, three legs), `ci:Pins`, `ci:Build RPM`, `ci:State door`, `ci:Founding`, `ci:Package e2e`, `ci:Producer command`, `ci:Agent default source`, `ci:Install (` (rpm) |
-| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=9fa19485, --inputs cmake/dependencies.json, 261224-094318-7b5fee (D10 steps 2-3: case 0 regenerates and compares the fixtures); comparator self-test 261224-081802-7e706c; F10 fails-without 261224-081809-9a0a89; D266 fails-without 261224-065908-f1ee73 (MUTANT KILLED at result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
+| A1 | 261224-094312-245507 |
+| A2 | 261224-094314-d80d5c, 261224-094316-d6c560; fails without: 261224-065906-33d53e |
+| A3 | <CI job Build (macos-15) was cancelled, not failed (a newer push supersedes it; rerun it if none will)> |
+| A4 | 261224-094318-7b5fee, 261224-081802-7e706c (passed at 87dbf70e050c; only 1 merge from main since, none touching its files); fails without: 261224-065908-f1ee73, 261224-081809-9a0a89 |
 | A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
 | A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
 | A7 | [artifact] `docs/USAGE.md`: "take the founded credential as their source" (line 112, Detent:7fa7d913) and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); `docs/dev/docs-e2e.md` (Detent:7fa7d913) |
