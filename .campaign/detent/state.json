@@ -17960,6 +17960,21 @@
         "todo": "9c313324"
       },
       "text": "to do, critical path first:\ntodo: answer packaging-first-run (its journal waits on the lead: blocked on lead: msg-1514 (the page fails on Rocky 8: quickstart.md, outside the set); launchd legs pending on macOS runners; it asks: - msg-1514 to the lead: package-e2e's page run fails 19 of 25 blocks on Rocky 8's tools: quickstart#9 `curl --fail-with-body` (curl 7.61.1 < 7.76; quickstart.md:180) and quickstart#6 `openssl verify` error 20 under OpenSSL 1.1.1 (quickstart.md:95-110), which cascade. Options: (a) the page drops `--\u2026; new): `campaign status packaging-first-run`, answer it (`campaign message packaging-first-run TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T23:04:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T23:04:40",
+      "by": "campaign",
+      "closed": "read: F1 confirmed (0a3333), 19 mutants killed (4f7860); the suite's 4 failures (1d89b7) are with the resumed producer-sources contributor",
+      "id": "msg-1517",
+      "settles": {
+        "todo": "ac1be2c3"
+      },
+      "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261223-211055-0a3333, 261223-211101-4f7860, 261223-211049-1d89b7, 261223-203748-abafac, 261223-203750-eb10d9, 261223-202200-e8e5de, 261223-202202-d8d189 and 261223-202212-ee8b3f, which ended (done, failed) 1 min ago; new): `campaign status producer-sources`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
