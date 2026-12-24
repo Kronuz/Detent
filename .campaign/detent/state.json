@@ -56739,8 +56739,8 @@
     "producer-sources": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-24T00:41:53",
-          "base": "fadd28d02b714d849274914bb144defec9b1baa2",
+          "at": "2026-12-24T04:03:42",
+          "base": "06001e2bb3f0d052186382912f2f0df7f866afc7",
           "blobs": {
             "docs/mechanisms/operator-input-freeze.md": "100644:0cf4ea34503fab42526f188b148224269b9902a0",
             "docs/mechanisms/producer-state.md": "100644:91a9842b744965ae413d27e9bbc7bc8806cd7241",
@@ -56753,7 +56753,8 @@
             "src/detent_cli/host.hh": "100644:b1f9d2044ced18d7115630beb46801eaeb27d722",
             "tests/detent_agent/CMakeLists.txt": "100644:e5f5c8def62e83124d058154cc894707143300ff",
             "tests/detent_agent/test_agent_default_source.sh": "100644:a5fb9b6b1072e67cb19d530d616b45959bdebcbe",
-            "tests/detent_agent/test_agent_lookup.sh": "100755:244fb8bbcfb1a6dd24ff785ace6f537155c0ccaf",
+            "tests/detent_agent/test_agent_default_source_container.sh": "100644:58108f5c21030e6685f524374627bb177bb44607",
+            "tests/detent_agent/test_agent_lookup.sh": "100755:1d04981bdcf83a7e112fd3c8fce6f12b8c18547f",
             "tests/detent_agent/test_set_sources.cc": "100644:3ae88721fe345a9e78052ae78a07b205b7f1d849",
             "tests/detent_agent/test_set_sources_mutant_path_search.patch": "100644:2a8b93142e5dc06cff895072a742ead80dc65128",
             "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "100644:eff98138b7fb9ffd83520556696be073928d15ae",
@@ -56785,7 +56786,7 @@
             "tests/release/fixtures/release-1/operator/detent-launch.txt": "100644:00f086a48b73577bcb1334c7c5d0fcd4b180805a"
           },
           "by": "review",
-          "commit": "4f6e870203df6c51b3203ec44b7278d508189da0",
+          "commit": "3cafe6f7d22b3cb806d47c7abd51959876db6d02",
           "criteria": "5212ba6213e22a56",
           "diffs": {
             "": "ad24cceced32cde0",
@@ -56800,7 +56801,8 @@
             "src/detent_cli/host.hh": "14bde2aa0c29dc88",
             "tests/detent_agent/CMakeLists.txt": "9157b833b9b11aef",
             "tests/detent_agent/test_agent_default_source.sh": "832e4a06c16a4fba",
-            "tests/detent_agent/test_agent_lookup.sh": "90d925224fcfaa06",
+            "tests/detent_agent/test_agent_default_source_container.sh": "3bd7d66ec510688e",
+            "tests/detent_agent/test_agent_lookup.sh": "dd4d178ee0693cb4",
             "tests/detent_agent/test_set_sources.cc": "163ecca91906c48e",
             "tests/detent_agent/test_set_sources_mutant_path_search.patch": "85c5095db044bbbe",
             "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "adf87a7175766c18",
@@ -56853,10 +56855,11 @@
           "fix_scope": {
             "paths": [
               "tests/detent_agent/test_agent_default_source.sh",
+              "tests/detent_agent/test_agent_default_source_container.sh",
               "tests/release/compat/README.md",
               "tests/release/fixtures/release-1/config-effective.txt"
             ],
-            "reason": "test, golden and doc changes only (launch.sh's path-no-sibling case, its golden lines, D260's three config-effective lines, test_agent_default_source copying its twin, the freeze doc and inputs.txt naming the case); no product code changed since 68a29fa9"
+            "reason": "test-only since 4f6e8702: test_agent_lookup.sh's scratch root moves under the build tree (Linux /tmp is 1777; get trusts only unwritable ancestors) and the container test copies detent beside its hold (D261 resolves links); plus a clean merge of main"
           },
           "note": "",
           "review": "c2c228770cfdbe1d8187f5a944fe20e89b89cd1d",
@@ -56911,7 +56914,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-24T02:06:01",
+      "updated": "2026-12-24T04:03:42",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
