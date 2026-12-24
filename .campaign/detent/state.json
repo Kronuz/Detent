@@ -54937,9 +54937,61 @@
         "docs/SERVICES.md",
         "site/src/content/docs/reference/configuration.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-24T02:04:26",
+          "ci": {
+            "carried": true,
+            "commit": "c025b21b30e9489bf20e299881e3a98e4008fd5c",
+            "runs": [
+              51510430888,
+              51510384204,
+              51510384719,
+              51510384159,
+              51510384161
+            ]
+          },
+          "commit": "7f68cade6dcb41b0e4b5afde5033d11c96f4f00d",
+          "criteria": {
+            "A1": "261223-223531-78696c (passed at ab605ed2a597; only 1 merge from main since, none touching its files)",
+            "A2": "261223-223528-756c38 (passed at ab605ed2a597; only 1 merge from main since, none touching its files), 261223-223531-78696c (passed at ab605ed2a597; only 1 merge from main since, none touching its files); fails without: 261223-201925-afcda7",
+            "A3": "CI green at c025b21b30e9 (carried to 7f68cade6dcb across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "2a81b575113632e8f6273d9a52b4c83584178d95",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-223531-78696c",
+              "level": "light",
+              "seconds": 1206.1,
+              "state": "done",
+              "what": "packaging-first-run check suite at 2a81b5751136"
+            }
+          ],
+          "final": true,
+          "from": "590e2e1f9025e14fabdb6643f6e21f0ec7e25848",
+          "reason": "",
+          "tested": "7f68cade6dcb41b0e4b5afde5033d11c96f4f00d"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-23T22:21:30",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "7f68cade6dcb",
+          "at": "2026-12-23T22:21:30",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "msg-1514 answered by D264: fix quickstart.md for Rocky 8 in this quest (curl 7.61 lacks --fail-with-body at :180; openssl verify error 20 under OpenSSL 1.1.1 at :95-110: find the cause, fix the page's commands so they pass on both OpenSSL 1.1.1 and 3.x and on macOS). quickstart.md and docs/SERVICES.md (F6) are now in your file set; configuration.md joins once producer-sources lands. Rerun the suite after the change: test_agent_store_crash's 900 s timeouts were load (74-525 s across 22 suites)."
+        }
       ],
       "milestone": "Release (D193)",
       "needs": [
@@ -54949,10 +55001,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-24T01:43:50",
-      "worktree": "../Detent-wt/detent/packaging-first-run"
+      "updated": "2026-12-24T02:05:41",
+      "worktree": ""
     },
     "paged-decode-one-shape": {
       "accepted": {},
