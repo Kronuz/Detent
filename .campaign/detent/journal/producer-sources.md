@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: waiting on jobs 261223-203911-84f614 (19 mutants) 261223-203913-d46ceb (operator) 261223-203915-82186d (suite) 261223-203748-abafac 261223-203750-eb10d9 261223-202200-e8e5de 261223-202202-d8d189 261223-202212-ee8b3f
+State: ready for review at 7ceee19b (round 4: F1 fix, N4)
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,3 +59,5 @@ A1/A2 are proven by test_set_sources (a C++ test over load_set and launch_plan/s
 
 
 Round 3 (68a29fa9): golden committed; operator-input-freeze.md lines 60, 71-74, 107, 111-112, 134-135, 163, 262-264 now state the sibling-only rule; inputs.txt:411 (exclude get env PATH) reworded (outside the set: tell lead; may need a check). Cancelled 261223-203746-76c1f1 and 261223-203753-2e9f24, resubmitted as 84f614 and d46ceb. Also outside the set: src/detent_agent/config.hh, src/detent_cli/host.hh (comment), tests/detent_agent/test_agent_lookup.sh. check_docs.py: 28 gaps, 28 listed, 0 unlisted, so no exception needed.
+
+Round 4 (review F1, N4, N1): F1: launch.sh case path-no-sibling (R/alone/detent, no agent beside it, PATH=R/pathbin holds a recorder); golden records get's refusal naming <root>/alone/detent-agent, started no; freeze doc rows added (case table, PATH row). Class: every "never searches PATH" claim rests on a record where PATH would differ; sites: operator-input-freeze.md:106,134, inputs.txt:411 (lead: reword to name path-no-sibling, outside my set). N4: absolute (cwd) row now names config.cc, forwarded-relative-config. N1 left: the default has 20 other callers (tests, release mutant patches whose context lines name the call) outside my set. Superseded jobs 84f614, d46ceb, 82186d cancelled.
