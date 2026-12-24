@@ -96,8 +96,8 @@ writes, and started serving HTTPS on 127.0.0.1 port 8317. The line it printed
 names the directory that holds them. That directory holds secrets (the keys and
 both tokens), at the modes [File Permissions](/Detent/reference/configuration/#file-permissions)
 gives them: keep it out of a dotfile repository. The founded `managed.json` and
-`producer.json` name port 8317, so `--port` moves the authority and not them: add
-a `"port"` to both when you change it.
+`producer.json` name no port, so they reach the default, 8317: `--port` moves the
+authority and not them, so add a `"port"` to both when you change it.
 
 The next start finds those files and runs from them. A configuration file you
 write in the [configuration directory](/Detent/reference/configuration/) takes
