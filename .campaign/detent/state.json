@@ -62778,7 +62778,48 @@
       "worktree": ""
     },
     "release-blockers-main": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-24T09:08:06",
+          "base": "bfd0e01a96b246b5d6b2957ea7aa34d8b09f0259",
+          "blobs": {
+            ".github/actions/build-bottle/action.yml": "100644:b43e37f4022543bdb2a8fab22f619f156c7ca920",
+            ".github/actions/build-bottle/attach.sh": "100755:de6d52a3c24c18bb411444d8a6e5ba1461afb562",
+            ".github/actions/build-bottle/attach_test.sh": "100755:f3f2380967214bf18583bfac2d0c8ba5b7c383b0",
+            ".github/workflows/rpm.yml": "100644:807e66d2c3d5b9e0debadc7119826f579a482d14",
+            "README.md": "100644:18fd2d028b38fb8c11f0441416c19b874c1abf59",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "100644:a683a0cbae0be7c9e117561ec1cb55bd54c6c4b8",
+            "docs/mechanisms/authority-capacity-raise.md": "100644:d05116730536d6ef00ba8ca2a3f4cfe6bf8a4f6c",
+            "site/src/content/docs/installation.md": "100644:c071a9b4e9caee6ab37650472a3fc127784b14ad",
+            "src/detent_agent/main.cc": "100644:285cb5efb61057d168fc1201d45be436adf96807",
+            "tests/detent_agent/test_agent_default_source.sh": "100644:f519da12938cfa4cb1b003c868502dffdc8475ce",
+            "tests/detent_agent/test_set.py": "100644:76b79c22ceaac3f45ade0372819805b2969120f3",
+            "tests/detent_authority/test_init_fence.cc": "100644:27da7459164e2fa779b79eaf29f8dd3351485f47"
+          },
+          "by": "review",
+          "commit": "ec87fde3cc42bd93d8560a631331ca05bcb8e408",
+          "criteria": "596eacba680e968e",
+          "diffs": {
+            ".github/actions/build-bottle/action.yml": "be0046551ac53db2",
+            ".github/actions/build-bottle/attach.sh": "56e3448230f8565b",
+            ".github/actions/build-bottle/attach_test.sh": "eb7271ffd1a8dc87",
+            ".github/workflows/rpm.yml": "6e9af19fb02f6d59",
+            "README.md": "dd7f0be40c774e46",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "93444ca31a27381f",
+            "docs/mechanisms/authority-capacity-raise.md": "9ae7880b4d2b89c1",
+            "site/src/content/docs/installation.md": "dd7126ea6000b4c3",
+            "src/detent_agent/main.cc": "7fb758ae725e6fc3",
+            "tests/detent_agent/test_agent_default_source.sh": "d73d6cf70b9e52b5",
+            "tests/detent_agent/test_set.py": "55f5eb0bc6de6555",
+            "tests/detent_authority/test_init_fence.cc": "62c6557551787e66"
+          },
+          "findings": {},
+          "note": "",
+          "review": "0e33c97cecda47864bb8f418758d0f7ce55662d9",
+          "reviewed": "bf489bfa550f557c8daa265f88e8040f74071a82",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "bfd0e01a96b246b5d6b2957ea7aa34d8b09f0259",
       "branch": "quest/detent/release-blockers-main",
@@ -62804,7 +62845,9 @@
         "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [],
       "provides": [],
@@ -62812,7 +62855,7 @@
       "risk": "normal",
       "status": "review",
       "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
-      "updated": "2026-12-24T08:31:20",
+      "updated": "2026-12-24T09:08:06",
       "worktree": "../Detent-wt/detent/release-blockers-main"
     },
     "release-compat-sketch": {
