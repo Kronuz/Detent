@@ -1,13 +1,13 @@
 diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
-index 98db0ca0..8aed61af 100644
+index 1d080e67..a7e370b3 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -396,7 +396,7 @@ int cmd_get(const std::vector<std::string> &args) {
+@@ -565,7 +565,7 @@ int cmd_get(const std::vector<std::string> &args) {
  	};
  	auto found = read();
  	// A durable selected generation remains useful with the daemon stopped.
 -	if (found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) {
 +	if (false && found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) { // mutant: get never starts the agent
  		try {
- 			detent_agent::process::start(detent_agent::process::launch_plan(g_host, args));
+ 			detent_agent::process::start(detent_agent::process::launch_plan(sibling_agent(), args));
  			const auto deadline = std::chrono::steady_clock::now() + detent_agent::managed_startup_timeout;

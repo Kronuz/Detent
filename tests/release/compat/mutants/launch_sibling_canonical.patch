@@ -1,11 +1,13 @@
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..28e0034c 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -191,7 +191,7 @@
- 	const std::filesystem::path& executable = host.executable;
- 	LaunchPlan plan;
- 	plan.program = executable.has_parent_path()
--					   ? (std::filesystem::absolute(executable).parent_path() / "detent-agent").string()
-+					   ? (std::filesystem::canonical(executable).parent_path() / "detent-agent").string() // mutant: the sibling of the resolved binary
- 					   : std::string("detent-agent");
- 	plan.argv = {plan.program, "--daemonize", "--quiet"};
- 	for (std::size_t i = 1; i < args.size(); ++i) {
+@@ -531,7 +531,7 @@ std::filesystem::path own_executable() {
+ 	path = "/proc/self/exe";
+ #endif
+ 	std::error_code error;
+-	auto resolved = std::filesystem::canonical(path, error);
++	auto resolved = std::filesystem::absolute(path, error); // mutant: the binary's links stay
+ 	if (error) throw std::runtime_error("cannot locate detent's own executable " + path + ": " + error.message());
+ 	return resolved;
+ }

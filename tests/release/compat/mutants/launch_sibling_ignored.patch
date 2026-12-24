@@ -1,16 +1,22 @@
 diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
-index 98db0ca0..8d8c1de9 100644
+index 1d080e67..5a29567f 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
-@@ -190,9 +190,8 @@ struct LaunchPlan {
- inline LaunchPlan launch_plan(const detent_cli::Host& host, const std::vector<std::string>& args) {
- 	const std::filesystem::path& executable = host.executable;
- 	LaunchPlan plan;
--	plan.program = executable.has_parent_path()
--					   ? (std::filesystem::absolute(executable).parent_path() / "detent-agent").string()
--					   : std::string("detent-agent");
-+	plan.program = "detent-agent"; // mutant: argv[0]'s directory ignored
-+	(void)executable;
- 	plan.argv = {plan.program, "--daemonize", "--quiet"};
- 	for (std::size_t i = 1; i < args.size(); ++i) {
- 		if (args[i] == "--hash" || args[i] == "--switch" || args[i] == "--default") {
+@@ -345,7 +345,7 @@ inline void start(LaunchPlan plan) {
+ 	if (child < 0)
+ 		throw std::runtime_error("cannot launch detent-agent");
+ 	if (child == 0) {
+-		::execv(plan.program.c_str(), argv.data());
++		::execvp(plan.program.c_str(), argv.data());
+ 		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+ 		_exit(127);
+ 	}
+@@ -538,7 +538,7 @@ std::filesystem::path own_executable() {
+ 
+ // The detent-agent beside this executable: the one agent detent get and detent set start, never found
+ // through argv[0] or PATH.
+-std::string sibling_agent() { return (own_executable().parent_path() / "detent-agent").string(); }
++std::string sibling_agent() { return "detent-agent"; } // mutant: the binary's directory ignored
+ 
+ // Reads one knob through the reader core (D148) and prints its integer; a flag prints 0 or 1. When no
+ // generation is present and `--managed` names an agent, a user read starts it and waits for the first

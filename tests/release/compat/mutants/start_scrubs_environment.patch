@@ -1,4 +1,5 @@
 diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 1d080e67..8c5b1db3 100644
 --- a/src/detent_agent/main.cc
 +++ b/src/detent_agent/main.cc
 @@ -16,6 +16,7 @@
@@ -9,12 +10,12 @@ diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
  
  #include <algorithm>
  #include <cerrno>
-@@ -239,6 +240,8 @@
+@@ -345,6 +346,8 @@ inline void start(LaunchPlan plan) {
  	if (child < 0)
  		throw std::runtime_error("cannot launch detent-agent");
  	if (child == 0) {
 +		static char *empty[]{nullptr}; // mutant: the agent starts with no environment
 +		environ = empty;
- 		::execvp(plan.program.c_str(), argv.data());
+ 		::execv(plan.program.c_str(), argv.data());
  		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
  		_exit(127);
