@@ -49,7 +49,7 @@ The authority limits are also part of the replicated semantic profile. Recovery 
 Map operations depend on actual contents, but larger configured limits can also change reservations and preallocation. Measure both rather than assuming that a higher maximum has no cost:
 
 - Each voter reserves disk for a worst-case image and checkpoint at startup (`node.cc` checks the replacement pool against `image_bytes`).
-- The per-producer result window is budgeted inside the image (producers × (177 + results × 80) bytes, about 21 MB at today's defaults).
+- The per-producer result window is budgeted inside the image (producers × (185 + results × 80) bytes, about 21 MB at today's defaults).
 - Decoders admit worst-case input sizes before rejecting them.
 
 Required:

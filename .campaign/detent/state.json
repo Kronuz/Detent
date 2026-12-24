@@ -63,6 +63,19 @@
       "evidence": 6,
       "extend": 2
     },
+    "producer-sources": {
+      "at": 1798090324.344983,
+      "base": {},
+      "decisions": [
+        {
+          "at": "2026-12-23T23:32:04",
+          "was": "converge producer-sources: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge producer-sources --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D265"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "quickstart-zero-config": {
       "at": 1797916092.169676,
       "base": {
@@ -17840,6 +17853,213 @@
       "closed": "D263: the five sites go to quest generation-from-open after cli-set; cli-set's set is unchanged",
       "id": "msg-1507",
       "text": "cli-set D262 class sweep, sites outside my file set (each sends generation 1 after its own open, correct only while it opens the authority's one producer; fix: keep the generation the open answered): 1. bench/idle-wakeups/pair.py:291-298 (Pair's open discards the answer, then sends generation 1; keep self.generation) and its callers tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139, test_relay_idle.py:60 (use pair.generation). 2. tests/detent_relay/test_relay_follower_trailing.cc:223-229. 3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (its grep of generation 1 on a fresh authority is a founding check and may stay). 4. tests/detent_relay/test_relay_chain.cc:45 sets Command.generation = 1 on a Cluster directly: check it opens first (a state-level command, likely not the class). 5. Design N16: docs/SCALE_TARGETS.md:52 budgets 177 bytes per producer, now 185. The relay tests that open through test_relay_service.Run (test_relay_hung, test_relay_read_lease, read_lease_measure) are fixed in-set: Run.write('/open') records the generation."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:02:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:02:08",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1508",
+      "items": {
+        "generation-from-open": "generation-from-open",
+        "packaging-first-run": "packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)",
+        "producer-sources": "producer-sources"
+      },
+      "settles": {
+        "start": [
+          "generation-from-open",
+          "packaging-first-run",
+          "producer-sources"
+        ]
+      },
+      "text": "cli-set landed: unlocks generation-from-open; producer-sources; packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:08:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:08:13",
+      "by": "campaign",
+      "closed": "Resumed: cli-set landed (Detent:f752f0a6), the set was restored per D251, status is active, and a fresh contributor is running F1, F2 and the e2e",
+      "id": "msg-1509",
+      "settles": {
+        "todo": "bda957e6"
+      },
+      "text": "to do, critical path first:\ntodo: resume packaging-first-run (nothing moved it for 18 h: blocked on cli-set (D251). Correctness review CHANGES at 672b1b05 (.campaign/detent/reviews/packaging-first-run-correctness.md): F1 caveats run `detent set` before it exists; F2 prepare-runtime's directories untested. After cli-set lands: take back rpm.yml and tests/release/services/**, merge main, add the bottles.yml caveats step checking 25 (fails at 672b1b05), extend prepare_runtime_leg; new): `campaign status packaging-first-run`, or park it with a reason"
+    },
+    {
+      "at": "2026-12-23T20:08:27",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1509"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:22:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:22:13",
+      "by": "producer-sources",
+      "closed": "The 19 patches producer-sources breaks go back to it (tests/release/compat/** added to its set); the 7 already broken at main are a hunt row",
+      "id": "msg-1510",
+      "text": "producer-sources: tests/release/compat/mutants/get_launch_no_path.patch no longer applies. launch_plan now takes the agent path (signature launch_plan(const std::string& agent, args)) and start() uses ::execv instead of ::execvp (src/detent_agent/main.cc); the old mutant's context line '::execvp(plan.program.c_str(), argv.data());' is gone. Other release mutants (dumper_starts, get_never_starts, launch_*, start_drops_generation_dir, get_starts_*) also touch launch_plan/start: re-check each applies at quest/detent/producer-sources. My replacement for the PATH mutant is tests/detent_agent/test_set_sources_mutant_path_search.patch. No golden or rule_exceptions change needed that I know of."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:38:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:38:05",
+      "by": "producer-sources",
+      "closed": "D261 changes release 1's launch rule before release 1 ships, so the detent-launch.txt golden moves with it (D236 freezes effective values at the release). The golden and operator-input-freeze.md are now in producer-sources' set",
+      "id": "msg-1511",
+      "text": "producer-sources: D261 changes three launch cases recorded in tests/release/fixtures/release-1/operator/detent-launch.txt (outside my set; I edited them on quest/detent/producer-sources, pls rule): line 67 argv[0]=detent-agent -> argv[0]=<root>/pathbin/detent-agent (path-bare); lines 148-149 <root>/linked/detent-agent -> <root>/real/detent-agent (sibling-symlinked); line 173 <root>/./bin/detent-agent -> <root>/bin/detent-agent (sibling-dotted). Not edited, your call: docs/mechanisms/operator-input-freeze.md lines 60, 71-74, 107, 111-112, 134-135, 262-264, 292 describe argv[0]/execvp/PATH lookup, the symlink and dot rules; tests/release/compat/mutants/*.patch for the 19 are regenerated (job 261223-203746-76c1f1)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T21:09:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T21:09:21",
+      "by": "lead",
+      "closed": "hunt.md row consensus-graceful-close: a LIBRARY_BOUNDARIES.md line and a recheck of peer-loss tests at the next consensus pin bump",
+      "id": "msg-1513",
+      "text": "From xapiand's lead, for LIBRARY_BOUNDARIES.md: consensus quest consensus-graceful-close (branch quest/xapiand/consensus-graceful-close, in review) changes HostTransport: a Control link that ends by the peer's close_notify no longer reports the node gone at once; the host redials and reports gone only if no link is up within dead_after (a hung redial included). Abrupt ends still report at once. A link that keeps closing gracefully within dead_after is never reported gone (by design). Connection also clears the OpenSSL error queue before every SSL call. No wire change."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T21:07:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T21:07:44",
+      "by": "producer-sources",
+      "closed": "lead commit Detent:6438bd5b on producer-sources rewords inputs.txt:411 to name path-no-sibling; inputs.txt joined producer-sources' file set",
+      "id": "msg-1512",
+      "text": "producer-sources: tests/release/fixtures/config/inputs.txt:411 (exclude get env PATH) says path-bare holds 'never searches PATH'; the new launch case path-no-sibling is what holds it (path-bare alone cannot kill get_launch_no_path). Reword to name path-no-sibling; file is outside my set."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T22:18:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T22:18:25",
+      "by": "packaging-first-run",
+      "closed": "D264: packaging-first-run fixes quickstart.md for Rocky 8; quickstart.md and SERVICES.md joined its set",
+      "id": "msg-1514",
+      "text": "packaging-first-run: package-e2e's 19 failed docs blocks are the Quick-start page on Rocky 8's tools, not the package (RPM run 51490399277 attempt 2, job 159148963131, now printing each block): (1) quickstart#9 'curl: option --fail-with-body: is unknown' (Rocky 8 curl 7.61.1; the flag needs 7.76), site/src/content/docs/quickstart.md:180, which every later publish() inherits; (2) quickstart#6 'openssl verify -CAfile certs/ca.pem certs/authority.pem' error 20 'unable to get local issuer certificate' under Rocky 8's OpenSSL 1.1.1 (quickstart.md:95-110 cert commands), which also fails both rest blocks' TLS. Everything packaged passes there: the three first-run commands as a login user print 25, and system mode founds, publishes with the account's detent set --system and reads 25; Bottles (macos-26, macos-15) pass the page and the caveats; systemd and rc.d agent legs pass system founding. Files outside my set: site/src/content/docs/quickstart.md (fix for Rocky 8, or quickstart-page C6's three-command page replaces it), site/src/content/docs/reference/configuration.md (my branch carries the founded-directory row and ca.key in the TLS row since round 1; now producer-sources' file: take them there or return the file), docs/SERVICES.md:13 (review F6). Also: suite 261223-201930-db32af hit the 30-min cap; its two failures pass at main (probe 261223-213039-6a4edd)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T22:20:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T22:20:55",
+      "by": "campaign",
+      "closed": "packaging-first-run answered (D264, quest msg-1); fresh contributor launched",
+      "id": "msg-1515",
+      "settles": {
+        "todo": "9c313324"
+      },
+      "text": "to do, critical path first:\ntodo: answer packaging-first-run (its journal waits on the lead: blocked on lead: msg-1514 (the page fails on Rocky 8: quickstart.md, outside the set); launchd legs pending on macOS runners; it asks: - msg-1514 to the lead: package-e2e's page run fails 19 of 25 blocks on Rocky 8's tools: quickstart#9 `curl --fail-with-body` (curl 7.61.1 < 7.76; quickstart.md:180) and quickstart#6 `openssl verify` error 20 under OpenSSL 1.1.1 (quickstart.md:95-110), which cascade. Options: (a) the page drops `--\u2026; new): `campaign status packaging-first-run`, answer it (`campaign message packaging-first-run TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T23:04:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T23:04:40",
+      "by": "campaign",
+      "closed": "read: F1 confirmed (0a3333), 19 mutants killed (4f7860); the suite's 4 failures (1d89b7) are with the resumed producer-sources contributor",
+      "id": "msg-1517",
+      "settles": {
+        "todo": "ac1be2c3"
+      },
+      "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261223-211055-0a3333, 261223-211101-4f7860, 261223-211049-1d89b7, 261223-203748-abafac, 261223-203750-eb10d9, 261223-202200-e8e5de, 261223-202202-d8d189 and 261223-202212-ee8b3f, which ended (done, failed) 1 min ago; new): `campaign status producer-sources`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T22:45:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T22:45:08",
+      "by": "producer-sources",
+      "closed": "producer-sources' set widened to config-effective.txt and test_agent_default_source*",
+      "id": "msg-1516",
+      "text": "producer-sources: D260 (set reads no system detent-agent.json) changes the effective process.config_path to empty for producer.json rows. Golden is tests/release/fixtures/release-1/config-effective.txt (lines 341, 605 full/minimal producer.json, 687 none:set, and the producer/key:* rows), outside my set. Please widen the set to that file (or the fixtures/release-1 dir); I will re-record it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T23:10:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T23:10:08",
+      "by": "campaign",
+      "closed": "set widened (config-effective.txt, test_agent_default_source*); contributor resumed to apply the golden and resubmit",
+      "id": "msg-1518",
+      "settles": {
+        "todo": "35906154"
+      },
+      "text": "to do, critical path first:\ntodo: answer producer-sources (its journal waits on the lead: blocked on lead: widen the set to tests/release/fixtures/release-1/config-effective.txt (3 lines, D260) and tests/detent_agent/test_agent_default_source.sh (fixed, committed 31a2c216); new): `campaign status producer-sources`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T23:31:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T23:31:38",
+      "by": "campaign",
+      "closed": "D265: converge extended by 2; distinct items, behavior unchanged since review",
+      "id": "msg-1519",
+      "settles": {
+        "todo": "fb0c5952"
+      },
+      "text": "to do, critical path first:\ntodo: converge producer-sources (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge producer-sources --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge producer-sources --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T01:17:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T01:17:50",
+      "by": "campaign",
+      "closed": "lead holds it: review accepted; RPM, Bottles, Release install, CI green at c025b21b; Release services 51510384161 queued for macOS runners (watcher br2tjl10l); lands after producer-sources",
+      "id": "msg-1520",
+      "settles": {
+        "todo": "1aaa00e1"
+      },
+      "text": "to do, critical path first:\ntodo: resume packaging-first-run (its jobs ended: waiting on CI at c025b21b: RPM 51510384204 (package-e2e on Rocky 8), Bottles 51510384159, Release services 51510384161, Release install 51510430888, CI 51510384719; new): `campaign status packaging-first-run`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T01:44:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T01:44:39",
+      "by": "campaign",
+      "closed": "read: all three passed; Linux CI fails test_agent_lookup and the Rocky 8 default-source job: fix contributor launched",
+      "id": "msg-1521",
+      "settles": {
+        "todo": "4d9cee3b"
+      },
+      "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261223-233026-38237a, 261223-233114-a79cda and 261223-233119-ef3775, which passed 2 min ago; new): `campaign status producer-sources`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -36912,6 +37132,8 @@
     "generation-from-open": {
       "accepted": {},
       "after": [],
+      "base": "a0f8ce0573cc1fc795d406414d758cdde5cb180f",
+      "branch": "quest/detent/generation-from-open",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -36927,8 +37149,38 @@
         "tests/detent_delivery/test_managed_process.sh",
         "docs/SCALE_TARGETS.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-23T22:49:41",
+          "ci_skipped": "macOS runners starved: ci/macos-arm64 queued since 02:11Z and bindings-macos-15 cancelled with 0 steps; every Linux, sanitizer, macos-x86_64, bindings-ubuntu and Docs leg green at e3021e0a; the suite at this code passed on this macOS arm64 host (261223-222115-402a53)",
+          "commit": "5720a596b37a9451e378aa1d0f63e4ab3ea16b19",
+          "criteria": {
+            "A1": "261223-201043-c18109, 261223-201059-e09b96, 261223-201103-f98881, 261223-201107-9941f1, 261223-201110-09e38d, 261223-201131-249750; fails without: 261223-201113-59e61b",
+            "A2": "docs/SCALE_TARGETS.md: \"185\"",
+            "A3": "261223-222115-402a53",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "e3021e0a820b6f79d284dab5f2964de0b4594cd6",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-222115-402a53",
+              "level": "light",
+              "seconds": 1219.2,
+              "state": "done",
+              "what": "generation-from-open check suite at e3021e0a820b"
+            }
+          ],
+          "final": true,
+          "from": "142dd5dcd27b96415554505d4dd159f61d116391",
+          "reason": "",
+          "tested": "e3021e0a820b6f79d284dab5f2964de0b4594cd6"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "cli-set"
@@ -36936,9 +37188,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "landed",
       "title": "Every test client sends the generation its open answered",
-      "updated": "2026-12-23T18:21:02"
+      "updated": "2026-12-23T22:50:47",
+      "worktree": ""
     },
     "groups-upload-3s-class": {
       "accepted": {},
@@ -54598,7 +54851,66 @@
       "worktree": ""
     },
     "packaging-first-run": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-23T23:13:27",
+          "base": "f8faed1a9981d04e7fbb589472e150033ad162fd",
+          "blobs": {
+            ".github/workflows/bottles.yml": "100644:4b275f824e456c6a4daaf01bec9206305e25717a",
+            ".github/workflows/rpm.yml": "100644:6c39c7c4bc29bf03044238a54a90eab4bb0c2a41",
+            "docs/SERVICES.md": "100644:0196892e3c02603bf2b08cae79d7200ea4f741f5",
+            "packaging/homebrew/detent.rb": "100644:15b6826837728ce4425d756479c5c6dc6928fa78",
+            "packaging/launchd/org.detent.detent-agent.plist": "100644:55822f11bd6330c221c348342b47fa77f76929de",
+            "packaging/launchd/org.detent.detent-authority.plist": "100644:c098c7e80b8684655e4aa84f560adcccd899a413",
+            "packaging/launchd/org.detent.prepare-runtime.plist": "100644:5bbe14d80bcfa0d6bf987afdf7575e47549d0dd6",
+            "packaging/rc.d/detent_agent": "100755:8c140f572790cc41ff9eea6c59214d141b6755da",
+            "packaging/rc.d/detent_authority": "100755:dc67d945828e11c0f4553689c0bebf8a50b9d45d",
+            "packaging/rpm/config/detent-agent.json": "deleted",
+            "packaging/rpm/cpack.cmake": "100644:0cd909c122ab695bdba166f0e6d982fb2f8b9583",
+            "packaging/rpm/package-e2e.sh": "100755:42769dc640ad1fa7c5a4dec25f5d94a602d053e4",
+            "packaging/rpm/smoke-test.sh": "100755:ef62c7ff4cdd2888e30c17c2d5f04a23839ecd82",
+            "packaging/systemd/detent-agent.service": "100644:3773223776bd169b35546554050d6dd734fd2f7c",
+            "packaging/systemd/detent-authority.service": "100644:07a0fcac9107f35d82728cae6ec2d5beec6ede12",
+            "site/src/content/docs/quickstart.md": "100644:e0b4f68c1d4a502580f0fd81c471b53a635eded3",
+            "site/src/content/docs/reference/configuration.md": "100644:afdbf7bd3cd9f53da897ebabd1099280a1dbb0dd",
+            "tests/docs/run_e2e.py": "100755:530cdfb4510ded2dace218c5b25b182a9993fac4",
+            "tests/release/services/first-run-e2e.sh": "100755:35e4804d2ab758c011cc6a33de7ed4ef5145a978",
+            "tests/release/services/lifecycle.sh": "100755:29a3c3106e1e08e20d39325b08f2e38949140bc0",
+            "tests/release/services/prepare_runtime_dirs.sh": "100755:1a9e3cec32ebb7bace1693fb214daaa29169b610"
+          },
+          "by": "review",
+          "commit": "ab605ed2a5979fe32f0a8c443f2a5141867a4905",
+          "criteria": "d7b29d26952e2c52",
+          "diffs": {
+            ".github/workflows/bottles.yml": "614fdaf188956f6b",
+            ".github/workflows/rpm.yml": "163813c94e2764d3",
+            "docs/SERVICES.md": "0359768dc438a255",
+            "packaging/homebrew/detent.rb": "5ea0b00cbcc94259",
+            "packaging/launchd/org.detent.detent-agent.plist": "054fd79e6cf337e6",
+            "packaging/launchd/org.detent.detent-authority.plist": "6b71a21acc5d0366",
+            "packaging/launchd/org.detent.prepare-runtime.plist": "e7407c33fc9061dc",
+            "packaging/rc.d/detent_agent": "a446562a93a81c80",
+            "packaging/rc.d/detent_authority": "5f8b3c241642449f",
+            "packaging/rpm/config/detent-agent.json": "8425d01cc56dc947",
+            "packaging/rpm/cpack.cmake": "b2f3f4761cb1d63b",
+            "packaging/rpm/package-e2e.sh": "1bd2ad71e6e3e913",
+            "packaging/rpm/smoke-test.sh": "b0700b44e5a6cd67",
+            "packaging/systemd/detent-agent.service": "64441d75c2212c0a",
+            "packaging/systemd/detent-authority.service": "f2dd55ad0b6382fb",
+            "site/src/content/docs/quickstart.md": "9f16f7b79ad2c84e",
+            "site/src/content/docs/reference/configuration.md": "53eafa8f16e76c4b",
+            "tests/docs/run_e2e.py": "80d8aa48ecb8c8a6",
+            "tests/release/services/first-run-e2e.sh": "a012b8ba61c118f8",
+            "tests/release/services/lifecycle.sh": "c2db9682e89a8829",
+            "tests/release/services/prepare_runtime_dirs.sh": "defb8bddfc30044a"
+          },
+          "findings": {},
+          "note": "",
+          "review": "332e217f838913855e8593cb103bcda5547155c5",
+          "reviewed": "ab605ed2a5979fe32f0a8c443f2a5141867a4905",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "cli-set"
       ],
@@ -54620,10 +54932,15 @@
         ".github/workflows/rpm.yml",
         "tests/release/services/**",
         "tests/docs/check_docs.py",
-        "tests/docs/rule_exceptions.txt"
+        "tests/docs/rule_exceptions.txt",
+        "site/src/content/docs/quickstart.md",
+        "docs/SERVICES.md",
+        "site/src/content/docs/reference/configuration.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [
         "authority-founding",
@@ -54632,9 +54949,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-23T20:03:01",
+      "updated": "2026-12-24T01:43:50",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
@@ -56313,8 +56630,136 @@
       "worktree": ""
     },
     "producer-sources": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-24T00:41:53",
+          "base": "fadd28d02b714d849274914bb144defec9b1baa2",
+          "blobs": {
+            "docs/mechanisms/operator-input-freeze.md": "100644:0cf4ea34503fab42526f188b148224269b9902a0",
+            "docs/mechanisms/producer-state.md": "100644:91a9842b744965ae413d27e9bbc7bc8806cd7241",
+            "site/src/content/docs/reference/configuration.md": "100644:ee3ae3d55b72cfcb763a465c13dd8d37226577c0",
+            "src/detent_agent/config.cc": "100644:afe622e82bf211dd5bedd73d1620a842067d1152",
+            "src/detent_agent/config.hh": "100644:58f2757f5ad2bcab91d11eec6d5cef10f58320b5",
+            "src/detent_agent/main.cc": "100644:1d080e674ac52e9472dad327235b204d9ab687b5",
+            "src/detent_cli/config.cc": "100644:9efad60b7e8c056790cec24f3cdd18de693d9c33",
+            "src/detent_cli/config.hh": "100644:6c3db00b17ab2687c44485e3e87aac3c6dca23b5",
+            "src/detent_cli/host.hh": "100644:b1f9d2044ced18d7115630beb46801eaeb27d722",
+            "tests/detent_agent/CMakeLists.txt": "100644:e5f5c8def62e83124d058154cc894707143300ff",
+            "tests/detent_agent/test_agent_default_source.sh": "100644:a5fb9b6b1072e67cb19d530d616b45959bdebcbe",
+            "tests/detent_agent/test_agent_lookup.sh": "100755:244fb8bbcfb1a6dd24ff785ace6f537155c0ccaf",
+            "tests/detent_agent/test_set_sources.cc": "100644:3ae88721fe345a9e78052ae78a07b205b7f1d849",
+            "tests/detent_agent/test_set_sources_mutant_path_search.patch": "100644:2a8b93142e5dc06cff895072a742ead80dc65128",
+            "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "100644:eff98138b7fb9ffd83520556696be073928d15ae",
+            "tests/release/compat/README.md": "100644:5b2d1f417848a6f1ee2e058fcecc7925036f9dd9",
+            "tests/release/compat/launch.sh": "100755:86d01b544d24e1142568f8dd516ae981c5677112",
+            "tests/release/compat/mutants/get_launch_no_path.patch": "100644:7fb73f9c0b298bfa8950ff37f868d64a51ac3e69",
+            "tests/release/compat/mutants/get_never_starts.patch": "100644:86f9de20f4673f1acb163cd379ba8e7f850874be",
+            "tests/release/compat/mutants/get_starts_on_failed_read.patch": "100644:72f7b6488cf3acef80f3f79e642ecc1212edc5c9",
+            "tests/release/compat/mutants/get_starts_on_missing.patch": "100644:db472863b6c88125ace9b7a1558cffede8f7f675",
+            "tests/release/compat/mutants/get_starts_under_system.patch": "100644:38ffe1b2773e9a8671dfb5c50fe7ba348e41e4aa",
+            "tests/release/compat/mutants/get_starts_with_value.patch": "100644:93dad53122de8b7f58595dd0b2069d541d355065",
+            "tests/release/compat/mutants/get_starts_without_managed.patch": "100644:2631ee516a155764e35e4ccf8486a30143c5d661",
+            "tests/release/compat/mutants/launch_argv_order.patch": "100644:b39ffe554c85dcd999359d4e00d8d0378cb71f02",
+            "tests/release/compat/mutants/launch_child_chdir.patch": "100644:af483e91b2627ebf1d9096339e6a2183145364b7",
+            "tests/release/compat/mutants/launch_child_fd_leak.patch": "100644:e77f819f453a1d78ea1280425ad53032b1f1251b",
+            "tests/release/compat/mutants/launch_child_stderr.patch": "100644:d6d922e2c53bcdacbff80044dd2a28c533348049",
+            "tests/release/compat/mutants/launch_child_umask.patch": "100644:61be3034ed0f07202d4e68f2c94f418b2b4c7dc2",
+            "tests/release/compat/mutants/launch_drops_generation_dir.patch": "100644:c4d68b5345d4b6cde2600a85e71853809518e6d9",
+            "tests/release/compat/mutants/launch_reader_validation_dropped.patch": "100644:b0fdee3eb1b89efab7800054320b682665f693d5",
+            "tests/release/compat/mutants/launch_sibling_canonical.patch": "100644:2c0aff91d579ccad87ee605746f38942098356fb",
+            "tests/release/compat/mutants/launch_sibling_ignored.patch": "100644:9c3a3a839916a53d17f5964fdf6291bae6942fc7",
+            "tests/release/compat/mutants/start_scrubs_environment.patch": "100644:6a2488ed604145aa0d6f4c22d1e7aa04a1d4c372",
+            "tests/release/compat/mutants/start_unsets_locations.patch": "100644:4b5af6eb10360a063edb0c32409fae63843d0234",
+            "tests/release/compat/mutants/start_unsets_managed_config.patch": "100644:bae4259c8b5bc85878bef12268c96e62bf8ea8ee",
+            "tests/release/compat/mutants_killed.list": "100644:a2bbdd423f4bfc0f93f219f6f266953a126c81f7",
+            "tests/release/compat/mutants_killed.sh": "100755:b9336a679850a1d374a9e08145ba875327fc251c",
+            "tests/release/fixtures/config/inputs.txt": "100644:d23028343ace7a66efc28460954db0b20f0c59b6",
+            "tests/release/fixtures/release-1/config-effective.txt": "100644:7352ad38cd89c8d00a0fa89bf992c5efdb8366aa",
+            "tests/release/fixtures/release-1/operator/detent-launch.txt": "100644:00f086a48b73577bcb1334c7c5d0fcd4b180805a"
+          },
+          "by": "review",
+          "commit": "4f6e870203df6c51b3203ec44b7278d508189da0",
+          "criteria": "5212ba6213e22a56",
+          "diffs": {
+            "": "ad24cceced32cde0",
+            "docs/mechanisms/operator-input-freeze.md": "1cc644a393383aaa",
+            "docs/mechanisms/producer-state.md": "4ceef9cbece0f575",
+            "site/src/content/docs/reference/configuration.md": "69df299cd44a635a",
+            "src/detent_agent/config.cc": "72c8447d76148909",
+            "src/detent_agent/config.hh": "ebb8f9e6ef599b99",
+            "src/detent_agent/main.cc": "75a3321628d73caa",
+            "src/detent_cli/config.cc": "1c3cd287abb66c7e",
+            "src/detent_cli/config.hh": "916c6b486566780b",
+            "src/detent_cli/host.hh": "14bde2aa0c29dc88",
+            "tests/detent_agent/CMakeLists.txt": "9157b833b9b11aef",
+            "tests/detent_agent/test_agent_default_source.sh": "832e4a06c16a4fba",
+            "tests/detent_agent/test_agent_lookup.sh": "90d925224fcfaa06",
+            "tests/detent_agent/test_set_sources.cc": "163ecca91906c48e",
+            "tests/detent_agent/test_set_sources_mutant_path_search.patch": "85c5095db044bbbe",
+            "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "adf87a7175766c18",
+            "tests/release/compat/README.md": "8a5db6735b9565ed",
+            "tests/release/compat/launch.sh": "83699d991fe7931d",
+            "tests/release/compat/mutants/get_launch_no_path.patch": "481c1030197c136d",
+            "tests/release/compat/mutants/get_never_starts.patch": "a8100b4b6875b727",
+            "tests/release/compat/mutants/get_starts_on_failed_read.patch": "119a69fa56778ff2",
+            "tests/release/compat/mutants/get_starts_on_missing.patch": "6da4f0bc9440d237",
+            "tests/release/compat/mutants/get_starts_under_system.patch": "940805750e0d5b72",
+            "tests/release/compat/mutants/get_starts_with_value.patch": "e0ba6c125fdc66c3",
+            "tests/release/compat/mutants/get_starts_without_managed.patch": "035dafbda7e49239",
+            "tests/release/compat/mutants/launch_argv_order.patch": "31640f49eb5f4301",
+            "tests/release/compat/mutants/launch_child_chdir.patch": "29adc5ff0ca9c174",
+            "tests/release/compat/mutants/launch_child_fd_leak.patch": "d3ddc74f6da2d51f",
+            "tests/release/compat/mutants/launch_child_stderr.patch": "2fe13b7abbab48d8",
+            "tests/release/compat/mutants/launch_child_umask.patch": "5496639c428c5065",
+            "tests/release/compat/mutants/launch_drops_generation_dir.patch": "c6fe908cb8eda0a0",
+            "tests/release/compat/mutants/launch_reader_validation_dropped.patch": "9875a2e97cfa02f0",
+            "tests/release/compat/mutants/launch_sibling_canonical.patch": "090d4602695b8484",
+            "tests/release/compat/mutants/launch_sibling_ignored.patch": "9e266ec4d1220654",
+            "tests/release/compat/mutants/start_scrubs_environment.patch": "fa53dba916718001",
+            "tests/release/compat/mutants/start_unsets_locations.patch": "81096c7a027f51ac",
+            "tests/release/compat/mutants/start_unsets_managed_config.patch": "3e70278f0f90fb46",
+            "tests/release/compat/mutants_killed.list": "35715f055a2c42a5",
+            "tests/release/compat/mutants_killed.sh": "c113eae98ad4a37b",
+            "tests/release/fixtures/config/inputs.txt": "da6217c5d9945eab",
+            "tests/release/fixtures/release-1/config-effective.txt": "ce2d193e44878b5e",
+            "tests/release/fixtures/release-1/operator/detent-launch.txt": "570bcf22dc38ddd8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "tests/release/compat/mutant.sh tests/release/compat/mutants/get_launch_no_path.patch test_release_operator",
+                  "commit": "17698ad980d5d12f279992277cecd2af997cb410",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261223-233114-a79cda",
+                  "level": "light",
+                  "seconds": 97.2,
+                  "state": "done",
+                  "what": "tests/release/compat/mutant.sh tests/release/compat/mutants/ at 17698ad980d5"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_agent/test_agent_default_source.sh",
+              "tests/release/compat/README.md",
+              "tests/release/fixtures/release-1/config-effective.txt"
+            ],
+            "reason": "test, golden and doc changes only (launch.sh's path-no-sibling case, its golden lines, D260's three config-effective lines, test_agent_default_source copying its twin, the freeze doc and inputs.txt naming the case); no product code changed since 68a29fa9"
+          },
+          "note": "",
+          "review": "c2c228770cfdbe1d8187f5a944fe20e89b89cd1d",
+          "reviewed": "68a29fa9f01f7cecf3bf3f509270b49629ad9643",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
+      "base": "fadd28d02b714d849274914bb144defec9b1baa2",
+      "branch": "quest/detent/producer-sources",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -56327,18 +56772,28 @@
       "files": [
         "src/detent_agent/main.cc",
         "src/detent_agent/config.cc",
+        "src/detent_agent/config.hh",
         "src/detent_cli/config.cc",
         "src/detent_cli/config.hh",
+        "src/detent_cli/host.hh",
         "src/detent_cli/main.cc",
         "docs/mechanisms/producer-state.md",
-        "site/src/content/docs/reference/configuration.md",
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
+        "tests/detent_agent/test_agent_lookup.sh",
+        "tests/detent_agent/test_agent_default_source*",
         "tests/detent_agent/CMakeLists.txt",
-        "tests/detent_cli/**"
+        "tests/detent_cli/**",
+        "tests/release/compat/**",
+        "tests/release/fixtures/release-1/operator/detent-launch.txt",
+        "tests/release/fixtures/release-1/config-effective.txt",
+        "tests/release/fixtures/config/inputs.txt",
+        "docs/mechanisms/operator-input-freeze.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [
         "cli-set"
@@ -56346,9 +56801,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T20:02:57"
+      "updated": "2026-12-24T01:43:45",
+      "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
       "accepted": {},
