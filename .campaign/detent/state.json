@@ -59577,6 +59577,126 @@
     },
     "rc5-release-candidate": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-24T13:08:05",
+          "base": "92363f662e84666b7d5356df7817d8b367729e6f",
+          "blobs": {
+            "docs/USAGE.md": "100644:0cf54771264d8d7b9392e3936bb514b41b9cca85",
+            "docs/design/release-candidate.md": "100644:e3bcaf0d80c1f332ae1d905f7de79647c352953c",
+            "docs/dev/docs-e2e.md": "100644:63601de19b2963177d1713fe4133b05ae4adc469",
+            "tests/release/compat/README.md": "100644:627dbd73cf3e0053434d4937e1a333cd02672496",
+            "tests/release/compat/comparators_check.sh": "100755:76704ebc062901ba10ccf26836b39c24a989bad0",
+            "tests/release/compat/compare_fixtures.py": "100755:01f2a662b0f791688e7e9cabf18dcbce45fcb2c5",
+            "tests/release/compat/cross_version.sh": "100755:0f551ade7611c441fa631a5f473fd99f19c98967",
+            "tests/release/compat/ctest_mutant_check.sh": "100755:fe16922a740ea0bb31fd6a9dad1f7bd0586610d8",
+            "tests/release/compat/image_roundtrip.sh": "100755:bc4326f8bd5524cfce14e465a0abc36ca10b5e73",
+            "tests/release/compat/mutants/image_magic_refused.patch": "100644:2e3e2b3589c5c6a934e7d4e3aa7c05d4debf323f",
+            "tests/release/compat/mutants/result_digest_literal.patch": "100644:cebf0b7b4b66ca8a2602d67add4cc5736e4b69f6",
+            "tests/release/compat/transcript.py": "100755:a65123119156b86f2553cbee526f36559b561419"
+          },
+          "by": "review",
+          "commit": "41e639df677e066a00008a8fd0f8985207739df4",
+          "criteria": "c1de72fd608bda11",
+          "diffs": {
+            "": "aa78615fe90837a6",
+            "docs/USAGE.md": "8a2405b206e0798e",
+            "docs/design/release-candidate.md": "a5e09993b1067ebf",
+            "docs/dev/docs-e2e.md": "630c2b3559ff1593",
+            "tests/release/compat/README.md": "0e933f9ad25ce64a",
+            "tests/release/compat/comparators_check.sh": "a8317dcec1f081bd",
+            "tests/release/compat/compare_fixtures.py": "f6ba938389b4929c",
+            "tests/release/compat/cross_version.sh": "e0fc67b4979ae685",
+            "tests/release/compat/ctest_mutant_check.sh": "69aeeb2fbd25ee02",
+            "tests/release/compat/image_roundtrip.sh": "d7854af628d5d13d",
+            "tests/release/compat/mutants/image_magic_refused.patch": "126464d5f4df3641",
+            "tests/release/compat/mutants/result_digest_literal.patch": "5fc74244d51f240b",
+            "tests/release/compat/transcript.py": "231f2549aad635ed"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'set -euo pipefail; cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900'",
+                  "commit": "9fa19485a5b0611b10b8f26ee5811ee847628122",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261224-094312-245507",
+                  "level": "light",
+                  "seconds": 1202.9,
+                  "state": "done",
+                  "what": "D10 attempt 3: A1 suite at the candidate"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rc5-release-candidate/docs_check.sh",
+                  "commit": "87dbf70e050c5f7fa172bca8a94838623e4de1b4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261224-081816-f8911a",
+                  "level": "light",
+                  "seconds": 171.2,
+                  "state": "done",
+                  "what": "docs check (F2-F4) at round 4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rc5-release-candidate/docs_check.sh",
+                  "commit": "87dbf70e050c5f7fa172bca8a94838623e4de1b4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261224-081816-f8911a",
+                  "level": "light",
+                  "seconds": 171.2,
+                  "state": "done",
+                  "what": "docs check (F2-F4) at round 4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            },
+            "F4": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/Detent/.scratch/detent/rc5-release-candidate/docs_check.sh",
+                  "commit": "87dbf70e050c5f7fa172bca8a94838623e4de1b4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261224-081816-f8911a",
+                  "level": "light",
+                  "seconds": 171.2,
+                  "state": "done",
+                  "what": "docs check (F2-F4) at round 4"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/release/compat/cross_version.sh",
+              "tests/release/compat/ctest_mutant_check.sh",
+              "tests/release/compat/image_roundtrip.sh",
+              "tests/release/compat/mutants/image_magic_refused.patch",
+              "tests/release/compat/transcript.py"
+            ],
+            "reason": "test-only: tests/release/compat/ (ctest_mutant_check.sh's per-case build dirs for F8, image_roundtrip.sh and its mutant for F10, transcript.py helpers); no product code; D9 261224-094318-7b5fee passes and its mutant 261224-081809-9a0a89 is refused"
+          },
+          "note": "",
+          "review": "f55995e99475a12db8112d0c7a8081ef8e8395fc",
+          "reviewed": "d232bf65e3de46b8e6e4bb58ff8ec525024379b5",
+          "verdict": "CHANGES"
+        },
         "design": {
           "at": "2026-12-09T07:15:58",
           "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
@@ -59800,7 +59920,7 @@
       "risk": "critical",
       "status": "review",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-24T07:46:27",
+      "updated": "2026-12-24T13:08:05",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
