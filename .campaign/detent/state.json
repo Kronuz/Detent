@@ -18100,6 +18100,21 @@
         ]
       },
       "text": "set quickstart-page: unlocks frees site/src/content/docs/about.md, site/src/content/docs/architecture.md, site/src/content/docs/architecture/agent.md, site/src/content/docs/architecture/authority.md, site/src/content/docs/architecture/delivery.md, site/src/content/docs/architecture/dependencies.md, site/src/content/docs/architecture/design-documents.md, site/src/content/docs/architecture/how-it-works.md, site/src/content/docs/architecture/read-path.md, site/src/content/docs/architecture/relay.md, site/src/content/docs/architecture/update-path.md, site/src/content/docs/basics.md, site/src/content/docs/benchmarks.md, site/src/content/docs/contributing.md, site/src/content/docs/copyright.md, site/src/content/docs/faq.md, site/src/content/docs/group-overrides.md, site/src/content/docs/guides.md, site/src/content/docs/guides/cpp-application.md, site/src/content/docs/guides/durable-authority.md, site/src/content/docs/guides/durable-relay.md, site/src/content/docs/guides/kill-switches.md, site/src/content/docs/guides/managed-delivery.md, site/src/content/docs/guides/python-and-rust.md, site/src/content/docs/guides/shell-and-agent.md, site/src/content/docs/guides/testing.md, site/src/content/docs/help.md, site/src/content/docs/index.mdx, site/src/content/docs/installation.md, site/src/content/docs/next.md, site/src/content/docs/operations/authority.md, site/src/content/docs/operations/logging.md, site/src/content/docs/operations/security.md, site/src/content/docs/operations/services.md, site/src/content/docs/operations/upgrading.md, site/src/content/docs/quickstart.md, site/src/content/docs/reference/bindings.md, site/src/content/docs/reference/bindings/python.md, site/src/content/docs/reference/bindings/rust.md, site/src/content/docs/reference/cli.md, site/src/content/docs/reference/cli/detent-agent.md, site/src/content/docs/reference/cli/detent-authority.md, site/src/content/docs/reference/cli/detent.md, site/src/content/docs/reference/cpp-api.md, site/src/content/docs/reference/cpp-api/reader.md, site/src/content/docs/reference/errors.md, site/src/content/docs/reference/evaluation.md, site/src/content/docs/reference/http-api.md, site/src/content/docs/reference/http-api/authority.md, site/src/content/docs/reference/http-api/health.md, site/src/content/docs/reference/knobs.md, site/src/content/docs/reference/limits.md, site/src/content/docs/reference/observability.md, site/src/content/docs/reference/snapshot-format.md, site/src/content/docs/roadmap.md, site/src/content/docs/rollouts.md, site/src/content/docs/settings-and-flags.md, site/src/content/docs/welcome.md, QUICKSTART.md, README.md, docs/SERVICES.md, docs/PRODUCTION_CONTRACT.md, tests/docs/** for quickstart-page"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T02:05:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T02:05:56",
+      "by": "campaign",
+      "closed": "quickstart-page started (file set narrowed off reference/configuration.md, producer-sources'); contributor launched",
+      "id": "msg-1523",
+      "settles": {
+        "todo": "c06dad44"
+      },
+      "text": "to do, critical path first:\ntodo: start quickstart-page (launchable; new): `campaign start quickstart-page`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
