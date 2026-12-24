@@ -1,6 +1,6 @@
 # quickstart-page: journal
 
-State: waiting on CI: Bottles 51546802873 (macos-15, macos-15-intel queued), CI 51546803304 (macos legs queued)
+State: waiting on jobs 261224-044249-5a600d 261224-044300-bdaa1b
 Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
 
 ## Doing
@@ -45,10 +45,12 @@ Nothing. Findings for the lead (outside my file set or the code):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261224-023422-78ffbb passed at 5a93b9ef (run_e2e.py --build-dir: 23 blocks run, 0 failed, 0 page errors) |
-| A2 | 261224-023426-b56bd0 passed at 5a93b9ef (campaign verify --for A2: the suite, exit 0) |
-| A3 | Docs green (run 51546802688, e2e 23 blocks on Linux, check-docs, site and links); RPM green incl. Package e2e rocky-8 (run 51546802761); Bottle macos-26 green (docs blocks and caveats against the bottle); CI Linux and macos-arm64 legs green; Bottles 51546802873 (macos-15, macos-15-intel) and CI 51546803304 (macos-x86_64, bindings-macos-15) queued, runner starvation |
+| A1 | 261224-044249-5a600d (lead, forced, at 7af2d3dc); earlier 261224-023422-78ffbb passed at 5a93b9ef (23 blocks, 0 failed) |
+| A2 | 261224-044300-bdaa1b (lead, the suite at 7af2d3dc); earlier 261224-023426-b56bd0 passed at 5a93b9ef |
+| A3 | CI at 7af2d3dc: Bottles 51567999425, Docs 51567999422, RPM 51567999448 (runs at 2e21310d superseded). At b3bbc44d: Docs, RPM incl. Package e2e rocky-8, CI all green; Bottles macos-26 and macos-15-intel green (intel failed once on a rubygems network error, rerun passed); macos-15 never got a runner in two reruns |
 
 ## Result
 
 <after the jobs pass>
+
+msg: lead committed 7af2d3dc (quickstart.md wording: founded files name no port, they reach the default 8317); the page's port sentence is the lead's.
