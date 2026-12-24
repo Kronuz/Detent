@@ -56830,6 +56830,7 @@
         "src/detent_cli/host.hh",
         "src/detent_cli/main.cc",
         "docs/mechanisms/producer-state.md",
+        "site/src/content/docs/reference/configuration.md",
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
         "tests/detent_agent/test_agent_lookup.sh",
@@ -56855,7 +56856,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-24T01:43:45",
+      "updated": "2026-12-24T02:06:01",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
