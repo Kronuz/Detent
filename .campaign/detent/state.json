@@ -17879,6 +17879,12 @@
         "todo": "bda957e6"
       },
       "text": "to do, critical path first:\ntodo: resume packaging-first-run (nothing moved it for 18 h: blocked on cli-set (D251). Correctness review CHANGES at 672b1b05 (.campaign/detent/reviews/packaging-first-run-correctness.md): F1 caveats run `detent set` before it exists; F2 prepare-runtime's directories untested. After cli-set lands: take back rpm.yml and tests/release/services/**, merge main, add the bottles.yml caveats step checking 25 (fails at 672b1b05), extend prepare_runtime_leg; new): `campaign status packaging-first-run`, or park it with a reason"
+    },
+    {
+      "at": "2026-12-23T20:08:27",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1509"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -56379,7 +56385,8 @@
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
         "tests/detent_agent/CMakeLists.txt",
-        "tests/detent_cli/**"
+        "tests/detent_cli/**",
+        "tests/release/compat/**"
       ],
       "landed": [],
       "lenses": [],
@@ -56392,7 +56399,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T20:03:10",
+      "updated": "2026-12-23T20:23:12",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
