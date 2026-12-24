@@ -1,8 +1,8 @@
 # packaging-first-run: journal
 
-State: blocked on cli-set (D251). Correctness review CHANGES at 672b1b05 (.campaign/detent/reviews/packaging-first-run-correctness.md): F1 caveats run `detent set` before it exists; F2 prepare-runtime's directories untested. After cli-set lands: take back rpm.yml and tests/release/services/**, merge main, add the bottles.yml caveats step checking 25 (fails at 672b1b05), extend prepare_runtime_leg
+State: ready for review at f83992d7
 
-CI at 672b1b05 (lead): RPM 51274881628's Package e2e failed: 19 of 25 docs blocks failed in `run_e2e.py --installed /usr` as alice, and the log does not say which or why (make the test print each failed block). The system-mode rows all passed. On macOS, CI, Bindings and Bottle (macos-15) were cancelled: no hosted runner was acquired.
+Round 2 (after cli-set landed, Detent:f752f0a6): main merged (Detent:4fad1bd8; rpm.yml and configuration.md conflicts resolved as unions). Fixes F1, F2, F3, F4, F7 of .campaign/detent/reviews/packaging-first-run-correctness.md and the package-e2e failure's reporting; sweeps every packaged first run.
 
 Quest: .campaign/detent/quests/packaging-first-run.md (the lead's; never edit it)
 
@@ -17,10 +17,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Round 1 code committed and pushed: units (no --config, RestartPreventExitStatus=78), launchd/rc.d templates, prepare-runtime dirs, RPM without detent-agent.json (smoke-test updated), formula service+caveats, File Permissions rows, run_e2e.py --installed PREFIX, packaging/rpm/package-e2e.sh, rpm.yml `package-e2e` job, bottles.yml step.
 - CI runs on the pushed head: RPM (A1), Bottles (A1), CI, Docs, Release services (watch for breakage from the unit change: tests/release/services/lifecycle.sh installs these units).
+- Round 1 CI (RPM 51274881628): package-e2e's user mode failed 19 of 25 blocks, unprinted (package-e2e.sh tailed 3 lines), and its last line ran `pkill`, absent in rockylinux:8. Release services' launchd failures were "Artifact not found: binaries-macos-*" (their Build legs were cancelled, no runner): infrastructure.
+- Round 2 code f83992d7. Findings and their tests:
+  - F1 (caveats run `detent set`; class "caveats name only accepted inputs"): `detent set` exists since cli-set. Test: packaging/first-run-e2e.sh runs the caveats' three commands as `brew info` prints them (bottles.yml step), and the same three as login user bob against the installed RPM (package-e2e.sh); values: each exit 0, last prints 25, S/founded/managed.json and producer.json present.
+  - F2 (prepare-runtime dirs untested; class "each created directory has a check"): lifecycle.sh prepare_runtime_leg checks /var/run/detent 755, /var/db/detent 700, /var/db/detent-agent 755 `_detent` from nothing, after kickstart, and over root-owned 0777; launchd install_templates no longer pre-creates STATE/AGENT_STATE, so every launchd leg depends on the plist. Local: tests/release/services/prepare_runtime_dirs.sh (plist command unprivileged under a scratch root); fails at main's plist (mutant .scratch/detent/packaging-first-run/mutants/f2-prepare-runtime-main.patch).
+  - F3: unit comments say what RestartPreventExitStatus=78 does; agent's notes its exit-1 restart waits out founding. F4: package-e2e runs the page with --port 8317. F7: caveats say "On macOS". F5 (main, hunt candidate) and F6 (docs/SERVICES.md, outside the set): the lead's.
+  - Sweep (every packaged first run checks values): RPM user (page + three commands) and system (package-e2e.sh); Homebrew bottle (docs + caveats steps); systemd, launchd, rc.d system founding (lifecycle.sh founding_phase at the end of each agent leg: both services started at once, founded S/founded 700 and its files 600, the account's `detent set --system` 25 then 26 after a restart, root's and nobody's `detent get --system`, the founded managed.json unchanged by the restart, C entry for entry unchanged); prepare-runtime (above).
 
 ## Next
 
-1. Submit A2 job, watch RPM and Bottles runs, fix what they show.
+1. Push; read RPM (package-e2e), Release services (systemd/launchd/rc.d agent legs, prepare-runtime) and Bottles whole; submit A2 and the F2 fails-without.
 
 ## Blocked on
 
@@ -50,3 +56,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Package e2e script lives in packaging/rpm/ (in my file set). System mode publishes with the founded producer.json over the API because `detent set` is cli-set's and not landed; swap when it lands.
 - Units' sandbox (ProtectSystem=strict, no ReadWritePaths) is checked by unit text; a container has no systemd.
 - prepare-runtime plist runs `/bin/sh -c install ...` to make three directories.
+- Round 2: system mode publishes with the account's `detent set --system` (founded credential in S/founded), never with producer_path from a system file (D260).
+- Round 2: the founding phase rides the existing agent legs (release-services.yml, outside the set, keeps its matrix); RestartPreventExitStatus=78 stays on both units (design table, System founding row "Unit change").
+- Round 2: F1's fails-without is CI-only: the caveats' commands bind 127.0.0.1:8317, the founded files name no port, and this host's 8317 is held by another process (cliproxyapi). Its test fails against any `detent` without `set` (round 1's binaries: `unknown command: set`).
