@@ -54919,7 +54919,8 @@
         "tests/docs/check_docs.py",
         "tests/docs/rule_exceptions.txt",
         "site/src/content/docs/quickstart.md",
-        "docs/SERVICES.md"
+        "docs/SERVICES.md",
+        "site/src/content/docs/reference/configuration.md"
       ],
       "landed": [],
       "lenses": [
@@ -54935,7 +54936,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-23T23:13:27",
+      "updated": "2026-12-24T01:43:50",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
