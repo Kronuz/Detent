@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: blocked on lead: release-services 51617583487's Build (macos-15) found no runner after 2 reruns; the rest of D10 passed at the candidate Detent:9fa19485
+State: ready for review (D10 attempt 3 green at the candidate Detent:9fa19485: release-services 51617583487 on attempt 6, the tap dry run 51650792053; correctness accepted)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,6 +57,8 @@ The lead: release-services 51617583487's macOS-15 legs (no runner after two reru
 - msg-3 (lead: msg-1527 answered by D266; fix compare_fixtures.py, merge main, restart D10): done at
   Detent:d232bf65 (main merged at Detent:285377aa; D10 attempt 2 there). Attempt 2 is superseded by
   D267: its six runs cancelled (Ruling 18); D10 restarts after release-blockers-main lands.
+- msg-4 (lead: review accepted, hunt rows F5-F11, A6 is D268, tap dry run dispatched): read; the
+  tap dry run 51650792053 passed and release-services 51617583487 passed on attempt 6 (lead reruns).
 
 ## Evidence
 
@@ -91,10 +93,10 @@ Findings' confirming jobs (for `campaign accept rc5-release-candidate correctnes
 |---|---|
 | A1 | 261224-094312-245507 |
 | A2 | 261224-094314-d80d5c, 261224-094316-d6c560; fails without: 261224-065906-33d53e |
-| A3 | <CI job Build (macos-15) was cancelled, not failed (a newer push supersedes it; rerun it if none will)> |
+| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)`, `ci:systemd`, `ci:launchd` (release-services 51617583487, green on attempt 6), `ci:Bottle (` (bottles, three legs), `ci:Pins`, `ci:Build RPM`, `ci:State door`, `ci:Founding`, `ci:Package e2e`, `ci:Producer command`, `ci:Agent default source`, `ci:Install (` (rpm) |
 | A4 | 261224-094318-7b5fee, 261224-081802-7e706c (passed at 87dbf70e050c; only 1 merge from main since, none touching its files); fails without: 261224-065908-f1ee73, 261224-081809-9a0a89 |
 | A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
-| A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
+| A6 | [decision] D268 (PLAN.md, Detent:1acbe041): docs/EXTRACTION_CHECKLIST.md conditional candidates 1-3 stay local for release 1 |
 | A7 | [artifact] `docs/USAGE.md`: "take the founded credential as their source" (line 112, Detent:7fa7d913) and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); `docs/dev/docs-e2e.md` (Detent:7fa7d913) |
 | A8 | [decision] the owner's `v1.0.0` tag, recorded by the lead after D10 passes; never tagged here |
 
