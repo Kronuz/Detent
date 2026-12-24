@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: ready for review at f83992d7
+State: waiting on jobs 261223-201809-2aa622 261223-201811-aaed69 261223-201813-7d62d7 261223-201818-b106ae and CI at 578327b6
 
 Round 2 (after cli-set landed, Detent:f752f0a6): main merged (Detent:4fad1bd8; rpm.yml and configuration.md conflicts resolved as unions). Fixes F1, F2, F3, F4, F7 of .campaign/detent/reviews/packaging-first-run-correctness.md and the package-e2e failure's reporting; sweeps every packaged first run.
 
