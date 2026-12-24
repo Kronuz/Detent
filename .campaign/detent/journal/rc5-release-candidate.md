@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review (main merged at Detent:4cd68c07, the D10 candidate; attempt 3 submitted there)
+State: waiting on jobs 261224-094312-245507 261224-094314-d80d5c 261224-094316-d6c560 261224-094318-7b5fee 261224-081802-7e706c 261224-081809-9a0a89 261224-094353-502a0a (D10 attempt 3 at Detent:9fa19485, six runs pending)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -66,18 +66,28 @@ Nothing.
 
 ## Evidence
 
-D10 attempt 2 at Detent:d232bf65 (attempt 1 at Detent:7fa7d913: superseded by D266; its D9
-261224-063118-70e40f failed only case 0's three /result digests). Dispatches: ci.yml 51589638918
-(push run 51589602015 kept beside it, Ruling 13), release-platforms.yml 51589642914,
-release-install.yml 51589647423, release-services.yml 51589651721, bottles.yml publish=false
-tag=v1.0.0 ref=d232bf65 51589655701, rpm.yml publish=false tag=v1.0.0 51589659615 (all pending).
+D10 attempt 3 at the candidate Detent:9fa19485 (code as Detent:4cd68c07, main merged; attempts 1-2 at
+Detent:7fa7d913 and Detent:d232bf65 superseded, Rulings 18 and D267). Dispatches at 9fa19485:
+ci.yml 51617560753 (push run 51617525603 kept beside it), release-platforms.yml 51617566745 (suite=true),
+release-install.yml 51617575905 (push duplicate 51617524909 cancelled), release-services.yml
+51617583487, bottles.yml publish=false tag=v1.0.0 ref=9fa19485 51617588255, rpm.yml publish=false
+tag=v1.0.0 51617592765 (all pending).
+
+Findings' confirming jobs (for `campaign accept rc5-release-candidate correctness --confirm`):
+
+| Finding | Passes at the candidate | Fails without the fix |
+|---|---|---|
+| F1 | suite 261224-094312-245507; `ci:freebsd-suite` in 51617566745 | FreeBSD suite 4 of 269 at d232bf65 (run 51589642914) |
+| F2, F3, F4 | docs check 261224-081816-f8911a (reused: same docs and script at the candidate) | docs check at d232bf65 261224-094353-502a0a (must FAIL) |
+| F8 | `ci:freebsd-suite` in 51617566745; before the merge 51599817870 job 159485564861 (Passed) | 51599457017 job 159484336602 (release-blockers-main, no fix: failed) |
+| F10 | D9 261224-094318-7b5fee (case 3b) | D9 at image_magic_refused.patch 261224-081809-9a0a89 (fails-without) |
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-065850-a44b2f (passed, 269/269 incl. test_release_comparators; rc5-freeze's gate command, this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
-| A2 | Candidate: clean_install 261224-065900-6b0115 (passed), pins 261224-065903-8ea836 (passed), fails-without 261224-065906-33d53e (failed as it must: FAIL full, agent, sdk prefixes) at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
+| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-094312-245507 (rc5-freeze's gate command; this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
+| A2 | Candidate: clean_install 261224-094314-d80d5c, pins 261224-094316-d6c560, fails-without 261224-065906-33d53e (failed as it must: FAIL full, agent, sdk prefixes) at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
 | A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)`, `ci:systemd` (release-services), `ci:Bottle (` (bottles, three legs), `ci:Pins`, `ci:Build RPM`, `ci:State door`, `ci:Founding`, `ci:Package e2e`, `ci:Producer command`, `ci:Agent default source`, `ci:Install (` (rpm) |
-| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=d232bf65, --inputs cmake/dependencies.json, 261224-065852-db8415 (passed, 0 FAIL lines; case 0's /result exchanges PASS, so D10 steps 2 and 3 pass); D266 fails-without 261224-065908-f1ee73 (MUTANT KILLED: both new `sets` cases fail at result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
+| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=9fa19485, --inputs cmake/dependencies.json, 261224-094318-7b5fee (D10 steps 2-3: case 0 regenerates and compares the fixtures); comparator self-test 261224-081802-7e706c; F10 fails-without 261224-081809-9a0a89; D266 fails-without 261224-065908-f1ee73 (MUTANT KILLED at result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
 | A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
 | A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
 | A7 | [artifact] `docs/USAGE.md`: "take the founded credential as their source" (line 112, Detent:7fa7d913) and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); `docs/dev/docs-e2e.md` (Detent:7fa7d913) |
