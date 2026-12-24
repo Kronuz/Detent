@@ -146,7 +146,7 @@ def main() -> int:
             start = mirror()
             pair.sequence += 1
             pair.write("/transactions", {
-                "generation": 1, "sequence": pair.sequence, "namespace": written,
+                "generation": pair.generation, "sequence": pair.sequence, "namespace": written,
                 "operations": [{"key": f"{written}:k0", "value": {"default": pair.sequence}}],
             })
             deadline = time.monotonic() + 10
