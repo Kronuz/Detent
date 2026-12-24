@@ -56509,10 +56509,12 @@
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
         "tests/detent_agent/test_agent_lookup.sh",
+        "tests/detent_agent/test_agent_default_source*",
         "tests/detent_agent/CMakeLists.txt",
         "tests/detent_cli/**",
         "tests/release/compat/**",
         "tests/release/fixtures/release-1/operator/detent-launch.txt",
+        "tests/release/fixtures/release-1/config-effective.txt",
         "tests/release/fixtures/config/inputs.txt",
         "docs/mechanisms/operator-input-freeze.md"
       ],
@@ -56527,7 +56529,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T21:11:18",
+      "updated": "2026-12-23T23:09:17",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
