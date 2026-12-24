@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: blocked on lead: widen the set to tests/release/fixtures/release-1/config-effective.txt (3 lines, D260) and tests/detent_agent/test_agent_default_source.sh (fixed, committed 31a2c216)
+State: ready for review at f06c130f
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -63,3 +63,4 @@ Round 3 (68a29fa9): golden committed; operator-input-freeze.md lines 60, 71-74, 
 Round 4 (review F1, N4, N1): F1: launch.sh case path-no-sibling (R/alone/detent, no agent beside it, PATH=R/pathbin holds a recorder); golden records get's refusal naming <root>/alone/detent-agent, started no; freeze doc rows added (case table, PATH row). Class: every "never searches PATH" claim rests on a record where PATH would differ; sites: operator-input-freeze.md:106,134, inputs.txt:411 (lead: reword to name path-no-sibling, outside my set). N4: absolute (cwd) row now names config.cc, forwarded-relative-config. N1 left: the default has 20 other callers (tests, release mutant patches whose context lines name the call) outside my set. Superseded jobs 84f614, d46ceb, 82186d cancelled.
 
 Round 5 (suite 1d89b7 at 908335f3: 4 failures): (a) test_agent_default_source: it symlinked detent and the twin into one directory; D261 resolves links, so the sibling was the build dir's detent-agent, not the hooked twin. Fix: cp instead of ln -s (31a2c216); passes locally. (b) test_release_config_effective/_selftest/_harness_selftest: D260 empties process.config_path for producer.json (full, minimal) and none:set; the golden tests/release/fixtures/release-1/config-effective.txt lines 341, 605, 687 must read `process.config_path=`. Recorded locally to .scratch/detent/producer-sources/ce.txt, diff is exactly those 3 lines; not applied, the file is outside my set (msg-1516). D260 changes the release record's effective value; stated here. Next: on widening, cp ce.txt over the golden, run ctest -R test_release_config, commit, cancel 0a3333 / 4f7860 if queued, verify A4, push.
+Round 5 done: golden lines 341, 605, 687 changed by D260 (process.config_path= empty); ctest test_release_config*, harness_selftest, default_source pass locally.
