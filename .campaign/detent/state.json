@@ -62810,9 +62810,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
-      "updated": "2026-12-24T07:46:34",
+      "updated": "2026-12-24T08:31:20",
       "worktree": "../Detent-wt/detent/release-blockers-main"
     },
     "release-compat-sketch": {
