@@ -104,7 +104,7 @@ if [ -z "$store" ]; then
 		--reader-validation prepared --reader-mapping-bytes 268435456
 	# A relative argv[0] resolves from the cwd; --default is not forwarded and answers the failed start.
 	launch_case sibling-relative-default "" bin/detent get svc:knob --default 5 --config "$R/get.json"
-	# A bare argv[0]: execvp's PATH lookup, from a PATH that holds only R/pathbin.
+	# A bare argv[0] starts the sibling of the resolved executable (D261), not a lookup of PATH.
 	launch_case path-bare "PATH=$R/pathbin" detent get svc:knob --config "$R/get.json"
 	# The managed source and directories from DETENT_*, the file from XDG_CONFIG_HOME, and CANARY: the
 	# environment reaches the agent whole.
@@ -115,8 +115,8 @@ if [ -z "$store" ]; then
 	# A system read starts nothing; nor does a read with no managed source.
 	launch_case no-start-system "" "$R/bin/detent" get svc:knob --system --config "$R/get.json" --publisher-user "$uid"
 	launch_case no-start-no-managed "" "$R/bin/detent" get svc:knob --config "$R/gen-only.json"
-	# argv[0] through a symlink starts the sibling in the symlink's directory, not the target's; a
-	# dotted argv[0] keeps its dot (absolute(), not canonical() nor lexically_normal()).
+	# argv[0] through a symlink starts the sibling in the target's directory; a dotted argv[0] reaches
+	# the agent with the executable's resolved path (D261).
 	launch_case sibling-symlinked "" "$R/linked/detent" get svc:knob --config "$R/get.json"
 	launch_case sibling-dotted "" ./bin/detent get svc:knob --config "$R/get.json"
 	# A relative path reaches the agent as written, in get's working directory.
