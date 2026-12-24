@@ -27,7 +27,7 @@ open(sys.argv[1], "w").write(json.dumps(config))
 EOF
 voter=$case_dir/state
 
-images() { # each image header under the voter directory: FILE:OFFSET:MAGIC:SHA-256 of its first 64 bytes
+images() { # each image under the voter directory: FILE:OFFSET:MAGIC:SHA-256 of its bytes to the file's end
 	"$python" -I - "$voter" <<'EOF'
 import hashlib, os, re, sys
 for base, _, names in os.walk(sys.argv[1]):
@@ -35,11 +35,11 @@ for base, _, names in os.walk(sys.argv[1]):
         path = os.path.join(base, name)
         data = open(path, "rb").read()
         for found in re.finditer(rb"DTAIMG[0-9]{2}", data):
-            head = hashlib.sha256(data[found.start() : found.start() + 64]).hexdigest()[:16]
-            print(f"{os.path.relpath(path, sys.argv[1])}:{found.start()}:{found.group().decode()}:{head}")
+            image = hashlib.sha256(data[found.start() :]).hexdigest()[:16]
+            print(f"{os.path.relpath(path, sys.argv[1])}:{found.start()}:{found.group().decode()}:{image}")
 EOF
 }
-new_image() { # BEFORE: an image header not in BEFORE's list
+new_image() { # BEFORE: an image not in BEFORE's list
 	images >"$root/images.now"
 	grep -v -x -F -f "$1" "$root/images.now" >"$root/images.new"
 }
