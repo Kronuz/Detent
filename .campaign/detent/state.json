@@ -54616,7 +54616,11 @@
       "files": [
         "packaging/**",
         "tests/docs/run_e2e.py",
-        ".github/workflows/bottles.yml"
+        ".github/workflows/bottles.yml",
+        ".github/workflows/rpm.yml",
+        "tests/release/services/**",
+        "tests/docs/check_docs.py",
+        "tests/docs/rule_exceptions.txt"
       ],
       "landed": [],
       "lenses": [],
@@ -54625,17 +54629,12 @@
         "authority-founding",
         "agent-default-source"
       ],
-      "parked": "2026-12-23T01:32:33",
       "provides": [],
-      "reason": "D251: lands after cli-set (review F1, F2); takes rpm.yml and tests/release/services back then",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "active",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "until": [
-        "cli-set"
-      ],
-      "updated": "2026-12-23T03:31:16",
+      "updated": "2026-12-23T20:03:01",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
