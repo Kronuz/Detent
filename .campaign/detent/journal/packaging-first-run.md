@@ -48,7 +48,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261223-201923-cc0f6a (check_docs, exit 0); F2: 261223-201928-cdaa0e (branch plist, exit 0), fails-without 261223-201925-afcda7 (main's plist: 6 FAIL lines, exit 1) |
 | A3 | CI at the landed commit (pending) |
 
-Other jobs examined: suite 261223-201930-db32af (at 86962680) hit the 30-min job deadline (exit 124); in it test_authority_readiness_pressure failed and test_agent_store_crash timed out at 900 s. This branch changes no C++ code; probe 261223-213039-6a4edd runs both at main (a9668bc9) to show them pre-existing. RPM run 51490399277's first attempt failed in Build RPM (aarch64): Rocky 8 appstream's rpm-build-4.14.3-36 needs an rpm not yet in its baseos (mirror skew); rerun. Rocky 8's curl is 7.61.1 (same log).
+Other jobs examined: suite 261223-201930-db32af (at 86962680) hit the 30-min job deadline (exit 124); in it test_authority_readiness_pressure failed and test_agent_store_crash timed out at 900 s. This branch changes no C++ code; probe 261223-213039-6a4edd ran both at main (a9668bc9): both pass there (31.9 s, 198.4 s), so they are load-sensitive, not this branch's (its diff touches no C++, no ctest test). The suite needs a rerun with room: it does not fit the 30-min job cap under load (the lead's). RPM run 51490399277's first attempt failed in Build RPM (aarch64): Rocky 8 appstream's rpm-build-4.14.3-36 needs an rpm not yet in its baseos (mirror skew); rerun. Rocky 8's curl is 7.61.1 (same log).
 
 ## Result
 
