@@ -17840,6 +17840,30 @@
       "closed": "D263: the five sites go to quest generation-from-open after cli-set; cli-set's set is unchanged",
       "id": "msg-1507",
       "text": "cli-set D262 class sweep, sites outside my file set (each sends generation 1 after its own open, correct only while it opens the authority's one producer; fix: keep the generation the open answered): 1. bench/idle-wakeups/pair.py:291-298 (Pair's open discards the answer, then sends generation 1; keep self.generation) and its callers tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139, test_relay_idle.py:60 (use pair.generation). 2. tests/detent_relay/test_relay_follower_trailing.cc:223-229. 3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (its grep of generation 1 on a fresh authority is a founding check and may stay). 4. tests/detent_relay/test_relay_chain.cc:45 sets Command.generation = 1 on a Cluster directly: check it opens first (a state-level command, likely not the class). 5. Design N16: docs/SCALE_TARGETS.md:52 budgets 177 bytes per producer, now 185. The relay tests that open through test_relay_service.Run (test_relay_hung, test_relay_read_lease, read_lease_measure) are fixed in-set: Run.write('/open') records the generation."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:02:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:02:08",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1508",
+      "items": {
+        "generation-from-open": "generation-from-open",
+        "packaging-first-run": "packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)",
+        "producer-sources": "producer-sources"
+      },
+      "settles": {
+        "start": [
+          "generation-from-open",
+          "packaging-first-run",
+          "producer-sources"
+        ]
+      },
+      "text": "cli-set landed: unlocks generation-from-open; producer-sources; packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -36912,6 +36936,8 @@
     "generation-from-open": {
       "accepted": {},
       "after": [],
+      "base": "a0f8ce0573cc1fc795d406414d758cdde5cb180f",
+      "branch": "quest/detent/generation-from-open",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -36936,9 +36962,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every test client sends the generation its open answered",
-      "updated": "2026-12-23T18:21:02"
+      "updated": "2026-12-23T20:03:17",
+      "worktree": "../Detent-wt/detent/generation-from-open"
     },
     "groups-upload-3s-class": {
       "accepted": {},
