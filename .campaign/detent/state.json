@@ -59771,8 +59771,7 @@
         }
       },
       "after": [
-        "rc5-operator-values",
-        "docs-quick-demo"
+        "release-blockers-main"
       ],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
@@ -59801,7 +59800,7 @@
       "risk": "critical",
       "status": "review",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-24T07:03:35",
+      "updated": "2026-12-24T07:46:27",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
