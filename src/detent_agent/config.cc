@@ -31,7 +31,7 @@ std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::str
 	return host.account(*user);
 }
 
-Config load_config(const detent_cli::Host& host, const std::vector<std::string>& args) {
+Config load_config(const detent_cli::Host& host, const std::vector<std::string>& args, bool system_fallback) {
 	using enum detent_cli::FieldKind;
 	detent_cli::ConfigSchema schema =
 										{
@@ -52,7 +52,7 @@ Config load_config(const detent_cli::Host& host, const std::vector<std::string>&
 		schema.emplace("reader_" + std::string(field), detent_cli::ConfigField{
 			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64});
 	}
-	auto file = detent_cli::load_config(host, args, "detent-agent.json", schema);
+	auto file = detent_cli::load_config(host, args, "detent-agent.json", schema, false, system_fallback);
 	auto& settings = file.values;
 	return std::move(settings);
 }

@@ -211,7 +211,7 @@ std::filesystem::path founded_main(const Host& host, bool system) {
 }
 
 std::filesystem::path config_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
-	bool& explicit_path) {
+	bool& explicit_path, bool system_fallback) {
 	for (std::size_t i = 0; i < args.size(); ++i) {
 		if (args[i] != "--config") continue;
 		if (i + 1 == args.size() || args[i + 1].starts_with("--")) {
@@ -224,14 +224,15 @@ std::filesystem::path config_path(const Host& host, const std::vector<std::strin
 	auto path = system_config_dir(host) / filename;
 	if (!system)
 		if (auto user_path = user_config_dir() / filename; std::filesystem::exists(user_path)) return user_path;
+	if (!system && !system_fallback) return {};
 	if (filename == kFoundedMain && !std::filesystem::exists(path))
 		if (auto founded = founded_main(host, system); !founded.empty()) return founded;
 	return path;
 }
 
 std::filesystem::path searched_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
-	bool& explicit_path) {
-	auto path = config_path(host, args, filename, explicit_path);
+	bool& explicit_path, bool system_fallback) {
+	auto path = config_path(host, args, filename, explicit_path, system_fallback);
 	const std::string text = path.string();
 	const std::string_view searched[]{text};
 	detent::internal::observe_inputs("value", "config path", searched);
@@ -258,9 +259,9 @@ void reject_removed_options(const std::string& program, const std::vector<std::s
 }
 
 ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
-	const ConfigSchema& schema, bool role_fields) {
+	const ConfigSchema& schema, bool role_fields, bool system_fallback) {
 	bool explicit_path = false;
-	auto path = searched_path(host, args, filename, explicit_path);
+	auto path = searched_path(host, args, filename, explicit_path, system_fallback);
 	if (!explicit_path && !std::filesystem::exists(path)) return {};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);
