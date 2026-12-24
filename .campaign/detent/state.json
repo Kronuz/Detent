@@ -56401,17 +56401,21 @@
       "files": [
         "src/detent_agent/main.cc",
         "src/detent_agent/config.cc",
+        "src/detent_agent/config.hh",
         "src/detent_cli/config.cc",
         "src/detent_cli/config.hh",
+        "src/detent_cli/host.hh",
         "src/detent_cli/main.cc",
         "docs/mechanisms/producer-state.md",
         "site/src/content/docs/reference/configuration.md",
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_get*",
+        "tests/detent_agent/test_agent_lookup.sh",
         "tests/detent_agent/CMakeLists.txt",
         "tests/detent_cli/**",
         "tests/release/compat/**",
         "tests/release/fixtures/release-1/operator/detent-launch.txt",
+        "tests/release/fixtures/config/inputs.txt",
         "docs/mechanisms/operator-input-freeze.md"
       ],
       "landed": [],
@@ -56425,7 +56429,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T20:41:56",
+      "updated": "2026-12-23T21:11:18",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
