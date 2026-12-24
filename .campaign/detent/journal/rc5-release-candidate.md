@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review at d232bf65; waiting on CI runs 51589638918 51589642914 51589647423 51589651721 51589655701 51589659615
+State: working (round 4: D267's F2-F4, F8, F10 at Detent:782ff85d; probes 261224-075827-6a8fa2, 261224-075856-128e66)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,25 +9,46 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 3 (D266). Candidate: Detent:d232bf65e3de46b8e6e4bb58ff8ec525024379b5 (main merged at
-Detent:f24bb566 as Detent:285377aa, then the comparator commit). D10 attempt 2 submitted there.
+Round 4 (D267): the correctness review (CHANGES at d232bf65, Detent:0ccebc87) split; this quest keeps
+F1 (A1 reruns once the FreeBSD suite is green), F2, F3, F4, F8, F10 and lands after
+release-blockers-main (F5-F7, F9, F11, F12). Fixes at Detent:782ff85d:
 
-D266 change (Detent:d232bf65): `compare_fixtures.py` `learn_digest` maps each recorded /transactions
-body's SHA-256 to the replayed body's, so a /result `digest` is compared as derived (the same
-substitution the ids get). Nothing else loosens: every other comparison and VOLATILE are as before.
-`comparators_check.sh` (test_release_comparators) gains two `sets` cases built from the committed set
-under fresh identities: each digest of the run's own body passes; result 1 keeping the committed
-run's digest FAILs `authority result 1 POST /result: request`. Mutant
-`tests/release/compat/mutants/result_digest_literal.patch` drops the `learn_digest` call: both new
-cases fail (checked locally: 2 FAIL lines; at the fix all 11 cases PASS). README "What a comparison
-masks" says it.
+| Finding | Fix | Test |
+|---|---|---|
+| F2 | docs/USAGE.md's managed.json example is the corpus minimal (cluster, token, ca); `namespaces` optional, default every granted one (configuration.cc:101-114); the principal/epoch sentence dropped | docs check: the example as written starts detent-agent (no refusal in 15 s) |
+| F3 | USAGE.md:160: `detent get` and `detent set` start only the sibling detent-agent, never argv[0] or PATH (D261, main.cc:539-541) | docs check greps the sentence and the absence of the PATH claim |
+| F4 | D3's authority row names `DTAIMG04` (D262, D267) and `DTACMD02` (D257) | docs check: D3's magics hold every `"DT......"` in src/ and include/ |
+| F8 | ctest_mutant_check.sh: each case its own build directory (`build-N`) | release-platforms freebsd-suite dispatched on the branch: 51599817870 (test_ctest_mutant must pass) |
+| F10 | D9 case 3b, `image_roundtrip.sh`: PREV's voter at `consensus_limits.log_entries` 64 applies 40 transactions (`transcript.py churn`) until an image (`DTAIMG..`) is in its directory; HEAD recovers it, writes 40 more and its own image; PREV recovers that. Each `/read` compared (`transcript.py reads`). A missing image fails the wait | mutant `mutants/image_magic_refused.patch` (HEAD's decoder wants DTAIMG05): D9 must fail at it |
+| N2 | USAGE.md:212 "an Open or Next" (no version 2) | read |
+
+Class for F2/F3 ("the docs state what the code does at the candidate"), sites checked in docs/USAGE.md
+and docs/PRODUCTION_CONTRACT.md: USAGE.md:100-112 (`--managed managed.json`, founded default; matches
+main.cc), :124-133 (`detent-agent.json` keys `managed_path`, `generation_dir`), :160 (F3, fixed),
+:168-184 (F2, fixed; `address`/`port`/`hostname` defaults and IP-literal rule match
+configuration.cc:119-121), :194 (`managed_path`, `generation_dir`), :196 (auto-start; `--system`),
+:198 (managed bounds and fields: match configuration.cc:66-89 and config-effective.txt:559-585),
+:212 (N2, fixed), :226-245 (reader image bytes: reader settings, not the authority image tag);
+PRODUCTION_CONTRACT.md: no managed.json key, agent lookup or image/command tag claim (:47 and :69
+are the reader's 500,000-key image size, not DTAIMG). Outside the set (release-blockers-main's F12 or
+the lead's): README.md:326 (PATH), docs/mechanisms/authority-capacity-raise.md:7 and
+docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 (DTAIMG03), site guides/managed-delivery.md:159 (N2's
+"version 2").
 
 ## Next
 
-1. The six local jobs passed (Evidence). Wait on the six dispatches. Each passed: State stays "ready for review at
-   d232bf65" and the lead launches the correctness review. A failure: fix, new candidate, restart D10.
-2. A macOS leg cancelled with 0 steps is runner starvation: `gh run rerun --failed` at most twice.
-3. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
+1. Read probes 261224-075827-6a8fa2 (image_roundtrip.sh HEAD/HEAD, ctest_mutant_check.sh) and
+   261224-075856-128e66 (docs check) whole. Fix and recommit if either fails.
+2. State "ready for review", then submit at the head: comparators self-test (`--for A4`), D9
+   (`--for A4`, `--ref PREV=` head, `--inputs cmake/dependencies.json`), the image fails-without
+   (D9 at `image_magic_refused.patch`), and the docs check.
+3. Read release-platforms 51599817870's freebsd-suite (`gh run watch -i 120`): test_ctest_mutant
+   passes (F8). test_set, test_agent_default_source and test_authority_init_fence are F5-F7
+   (release-blockers-main) and stay red here.
+4. When release-blockers-main lands: merge main, restart D10 at the merged head (verify, the six
+   dispatches with publish=false, D9 with `--ref PREV=` the candidate, A2's install jobs and mutant,
+   A3's `ci:` row; cite N3's unmanaged.sh 261224-072701-f6e0a7 or rerun it).
+5. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
 
 ## Blocked on
 
@@ -40,6 +61,9 @@ Nothing.
 - msg-2 (lead, this round): main merged (Detent:afa7878a), docs fixes at Detent:7fa7d913, the
   candidate step submitted and dispatched there.
 - msg-1527 (mine to the lead): answered by D266; the fix is Detent:d232bf65 (above).
+- msg-3 (lead: msg-1527 answered by D266; fix compare_fixtures.py, merge main, restart D10): done at
+  Detent:d232bf65 (main merged at Detent:285377aa; D10 attempt 2 there). Attempt 2 is superseded by
+  D267: its six runs cancelled (Ruling 18); D10 restarts after release-blockers-main lands.
 
 ## Evidence
 
@@ -100,3 +124,13 @@ Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 
     6's digest at sequence 1, which a lookup by sequence would misread.
 15. The A2 mutant at the candidate is a local branch (mutant/rc5-release-candidate-F5), not pushed:
     a mutant/** push starts release-platforms and release-install on scarce macOS runners.
+16. F10 is a D9 case (`image_roundtrip.sh`), not a re-recorded fixture: the corpus commits under 32
+    entries, below any checkpoint (`consensus_limits.log_entries` floors at 64, a checkpoint at half),
+    and 40 unrecorded transactions in make_fixtures.sh would rewrite every committed fixture and move
+    the writer's generation that check_fixtures.sh's publish fences. The case runs PREV's script at
+    every release, PREV's image to HEAD and HEAD's back.
+17. F8's cause (a make comparing whole-second mtimes keeps the killing case's objects; the suite ran
+    all six cases in 1.23 s on FreeBSD) is a hypothesis; the FreeBSD run decides. tests/ctest_mutant.sh
+    shares one default build directory across runs too, outside this set: reported to the lead.
+18. D10 attempt 2's dispatches at d232bf65 (51589638918, 51589647423, 51589651721, 51589655701,
+    51589659615) and the push CI 51589602015 were cancelled: superseded, the candidate moves.
