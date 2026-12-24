@@ -17909,6 +17909,18 @@
       "closed": "D261 changes release 1's launch rule before release 1 ships, so the detent-launch.txt golden moves with it (D236 freezes effective values at the release). The golden and operator-input-freeze.md are now in producer-sources' set",
       "id": "msg-1511",
       "text": "producer-sources: D261 changes three launch cases recorded in tests/release/fixtures/release-1/operator/detent-launch.txt (outside my set; I edited them on quest/detent/producer-sources, pls rule): line 67 argv[0]=detent-agent -> argv[0]=<root>/pathbin/detent-agent (path-bare); lines 148-149 <root>/linked/detent-agent -> <root>/real/detent-agent (sibling-symlinked); line 173 <root>/./bin/detent-agent -> <root>/bin/detent-agent (sibling-dotted). Not edited, your call: docs/mechanisms/operator-input-freeze.md lines 60, 71-74, 107, 111-112, 134-135, 262-264, 292 describe argv[0]/execvp/PATH lookup, the symlink and dot rules; tests/release/compat/mutants/*.patch for the 19 are regenerated (job 261223-203746-76c1f1)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T21:09:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T21:09:21",
+      "by": "lead",
+      "closed": "hunt.md row consensus-graceful-close: a LIBRARY_BOUNDARIES.md line and a recheck of peer-loss tests at the next consensus pin bump",
+      "id": "msg-1513",
+      "text": "From xapiand's lead, for LIBRARY_BOUNDARIES.md: consensus quest consensus-graceful-close (branch quest/xapiand/consensus-graceful-close, in review) changes HostTransport: a Control link that ends by the peer's close_notify no longer reports the node gone at once; the host redials and reports gone only if no link is up within dead_after (a hung redial included). Abrupt ends still report at once. A link that keeps closing gracefully within dead_after is never reported gone (by design). Connection also clears the OpenSSL error queue before every SSL call. No wire change."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
