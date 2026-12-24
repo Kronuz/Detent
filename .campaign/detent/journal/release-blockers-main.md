@@ -1,6 +1,6 @@
 # release-blockers-main: journal
 
-State: ready for review at 4efabe34
+State: waiting on jobs 261224-075645-97e32f 261224-075647-4b88ca, CI 51599457017 (freebsd-suite)
 Quest: .campaign/detent/quests/release-blockers-main.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,8 +17,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit A1/A2 suite (`campaign verify --for A1,A2`), A3 dry run + actionlint job; push; dispatch
-   release-platforms.yml freebsd-suite on the branch; read its log whole.
+1. Read suite 261224-075645-97e32f (A1, A2) and A3's 261224-075647-4b88ca whole.
+2. Read release-platforms run 51599457017 (freebsd-suite, dispatched at bf489bfa) whole: 269 tests,
+   test_ctest_mutant (F8, rc5's) the only allowed failure. CI on the push: 51599458033 (CI),
+   51599457357 (RPM), 51599457325 (Bottles), 51599457429 (Release install), 51599457362 (Docs).
 
 ## Blocked on
 
@@ -28,11 +30,11 @@ Nothing yet.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
-| A2 | pending |
-| A3 | pending |
+| A1 | suite 261224-075645-97e32f (pending); FreeBSD test_set in run 51599457017 (pending) |
+| A2 | suite 261224-075645-97e32f (pending); [ci] release-platforms 51599457017 freebsd-suite (pending) |
+| A3 | 261224-075647-4b88ca: attach_test.sh, actionlint 1.7.12 on rpm.yml and bottles.yml, action.yml parse (pending) |
 | A4 | [artifact] site/src/content/docs/installation.md:30-32, README.md:326, docs/mechanisms/authority-capacity-raise.md:7, docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 at Detent:4efabe34 |
-| A5 | pending |
+| A5 | [ci] CI 51599458033, RPM 51599457357, Bottles 51599457325 at bf489bfa (pending) |
 
 ## Result
 
