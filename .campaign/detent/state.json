@@ -54793,7 +54793,66 @@
       "worktree": ""
     },
     "packaging-first-run": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-23T23:13:27",
+          "base": "f8faed1a9981d04e7fbb589472e150033ad162fd",
+          "blobs": {
+            ".github/workflows/bottles.yml": "100644:4b275f824e456c6a4daaf01bec9206305e25717a",
+            ".github/workflows/rpm.yml": "100644:6c39c7c4bc29bf03044238a54a90eab4bb0c2a41",
+            "docs/SERVICES.md": "100644:0196892e3c02603bf2b08cae79d7200ea4f741f5",
+            "packaging/homebrew/detent.rb": "100644:15b6826837728ce4425d756479c5c6dc6928fa78",
+            "packaging/launchd/org.detent.detent-agent.plist": "100644:55822f11bd6330c221c348342b47fa77f76929de",
+            "packaging/launchd/org.detent.detent-authority.plist": "100644:c098c7e80b8684655e4aa84f560adcccd899a413",
+            "packaging/launchd/org.detent.prepare-runtime.plist": "100644:5bbe14d80bcfa0d6bf987afdf7575e47549d0dd6",
+            "packaging/rc.d/detent_agent": "100755:8c140f572790cc41ff9eea6c59214d141b6755da",
+            "packaging/rc.d/detent_authority": "100755:dc67d945828e11c0f4553689c0bebf8a50b9d45d",
+            "packaging/rpm/config/detent-agent.json": "deleted",
+            "packaging/rpm/cpack.cmake": "100644:0cd909c122ab695bdba166f0e6d982fb2f8b9583",
+            "packaging/rpm/package-e2e.sh": "100755:42769dc640ad1fa7c5a4dec25f5d94a602d053e4",
+            "packaging/rpm/smoke-test.sh": "100755:ef62c7ff4cdd2888e30c17c2d5f04a23839ecd82",
+            "packaging/systemd/detent-agent.service": "100644:3773223776bd169b35546554050d6dd734fd2f7c",
+            "packaging/systemd/detent-authority.service": "100644:07a0fcac9107f35d82728cae6ec2d5beec6ede12",
+            "site/src/content/docs/quickstart.md": "100644:e0b4f68c1d4a502580f0fd81c471b53a635eded3",
+            "site/src/content/docs/reference/configuration.md": "100644:afdbf7bd3cd9f53da897ebabd1099280a1dbb0dd",
+            "tests/docs/run_e2e.py": "100755:530cdfb4510ded2dace218c5b25b182a9993fac4",
+            "tests/release/services/first-run-e2e.sh": "100755:35e4804d2ab758c011cc6a33de7ed4ef5145a978",
+            "tests/release/services/lifecycle.sh": "100755:29a3c3106e1e08e20d39325b08f2e38949140bc0",
+            "tests/release/services/prepare_runtime_dirs.sh": "100755:1a9e3cec32ebb7bace1693fb214daaa29169b610"
+          },
+          "by": "review",
+          "commit": "ab605ed2a5979fe32f0a8c443f2a5141867a4905",
+          "criteria": "d7b29d26952e2c52",
+          "diffs": {
+            ".github/workflows/bottles.yml": "614fdaf188956f6b",
+            ".github/workflows/rpm.yml": "163813c94e2764d3",
+            "docs/SERVICES.md": "0359768dc438a255",
+            "packaging/homebrew/detent.rb": "5ea0b00cbcc94259",
+            "packaging/launchd/org.detent.detent-agent.plist": "054fd79e6cf337e6",
+            "packaging/launchd/org.detent.detent-authority.plist": "6b71a21acc5d0366",
+            "packaging/launchd/org.detent.prepare-runtime.plist": "e7407c33fc9061dc",
+            "packaging/rc.d/detent_agent": "a446562a93a81c80",
+            "packaging/rc.d/detent_authority": "5f8b3c241642449f",
+            "packaging/rpm/config/detent-agent.json": "8425d01cc56dc947",
+            "packaging/rpm/cpack.cmake": "b2f3f4761cb1d63b",
+            "packaging/rpm/package-e2e.sh": "1bd2ad71e6e3e913",
+            "packaging/rpm/smoke-test.sh": "b0700b44e5a6cd67",
+            "packaging/systemd/detent-agent.service": "64441d75c2212c0a",
+            "packaging/systemd/detent-authority.service": "f2dd55ad0b6382fb",
+            "site/src/content/docs/quickstart.md": "9f16f7b79ad2c84e",
+            "site/src/content/docs/reference/configuration.md": "53eafa8f16e76c4b",
+            "tests/docs/run_e2e.py": "80d8aa48ecb8c8a6",
+            "tests/release/services/first-run-e2e.sh": "a012b8ba61c118f8",
+            "tests/release/services/lifecycle.sh": "c2db9682e89a8829",
+            "tests/release/services/prepare_runtime_dirs.sh": "defb8bddfc30044a"
+          },
+          "findings": {},
+          "note": "",
+          "review": "332e217f838913855e8593cb103bcda5547155c5",
+          "reviewed": "ab605ed2a5979fe32f0a8c443f2a5141867a4905",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "cli-set"
       ],
@@ -54820,7 +54879,9 @@
         "docs/SERVICES.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [
         "authority-founding",
@@ -54831,7 +54892,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-23T23:05:27",
+      "updated": "2026-12-23T23:13:27",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
