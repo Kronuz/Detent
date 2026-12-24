@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: waiting on jobs 261223-233026-38237a (suite) 261223-233114-a79cda (get_launch_no_path vs operator) 261223-233119-ef3775 (19 mutants)
+State: ready for review at 2abb7024
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,8 +18,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1/A2 fails-without jobs, A4 suite; push.
-2. Message lead: tests/release/compat/mutants/get_launch_no_path.patch no longer applies (execvp line gone; launch_plan signature changed).
+1. campaign verify producer-sources --for A4; rerun the A1 plain job; push; start rpm.yml on the branch; read CI 
+   and RPM whole.
 
 ## Blocked on
 
@@ -37,9 +37,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | fails-without 261223-202200-e8e5de (mutant_system_fallback), plain 261223-202212-ee8b3f; test tests/detent_agent/test_set_sources.cc |
-| A2 | fails-without 261223-202202-d8d189 (mutant_path_search); same test (launch_plan path, start() refuses PATH-only agent) |
+| A2 | 261223-233119-ef3775; fails without: 261223-202202-d8d189, 261223-203748-abafac, 261223-211055-0a3333, 261223-233114-a79cda |
 | A3 | docs/mechanisms/producer-state.md (credential table, process section); site/src/content/docs/reference/configuration.md (producer_path row) |
-| A4 | suite 261223-202204-effc45 |
+| A4 | suite 261223-233026-38237a (at 17698ad9), mutants 261223-233119-ef3775; verify at 2abb7024 pending |
 
 Lead's msg on the 19 mutants: all regenerated against sibling_agent()/launch_plan/start (tests/release/compat/mutants/*.patch, listed in tests/release/compat/mutants_killed.list); get_launch_no_path is now "PATH fallback when no sibling exists" and launch_sibling_canonical drops own_executable's canonical. One-line proof: job 261223-203746-76c1f1 (tests/release/compat/mutants_killed.sh LIST) runs mutant.sh on each and passes only when every one applies and test_release_operator kills it (exit 1). The 7 broken at main untouched.
 A2 end to end: tests/detent_agent/test_agent_lookup.sh (ctest test_agent_lookup) runs get and set against one PATH decoy, with no sibling (both refuse naming the sibling, decoy never runs) and with a stand-in beside detent (both run it); fails-without get_launch_no_path.patch 261223-203748-abafac; plain 261223-203750-eb10d9.
@@ -64,3 +64,17 @@ Round 4 (review F1, N4, N1): F1: launch.sh case path-no-sibling (R/alone/detent,
 
 Round 5 (suite 1d89b7 at 908335f3: 4 failures): (a) test_agent_default_source: it symlinked detent and the twin into one directory; D261 resolves links, so the sibling was the build dir's detent-agent, not the hooked twin. Fix: cp instead of ln -s (31a2c216); passes locally. (b) test_release_config_effective/_selftest/_harness_selftest: D260 empties process.config_path for producer.json (full, minimal) and none:set; the golden tests/release/fixtures/release-1/config-effective.txt lines 341, 605, 687 must read `process.config_path=`. Recorded locally to .scratch/detent/producer-sources/ce.txt, diff is exactly those 3 lines; not applied, the file is outside my set (msg-1516). D260 changes the release record's effective value; stated here. Next: on widening, cp ce.txt over the golden, run ctest -R test_release_config, commit, cancel 0a3333 / 4f7860 if queued, verify A4, push.
 Round 5 done: golden lines 341, 605, 687 changed by D260 (process.config_path= empty); ctest test_release_config*, harness_selftest, default_source pass locally.
+
+Round 6 (CI 51518404040 at 4f6e8702, RPM 51515113566 at eb432985; merged main 06001e2b, no overlap with the set):
+(a) test_agent_lookup failed get on all five Linux legs with `detent_open: untrusted`; set passed. Cause: root was
+mktemp under TMPDIR, /tmp on Linux (1777); open_publisher_directory (src/detent_local/generation_file_access.hh)
+refuses any ancestor with mode & 0022, so get stopped at the store before the agent lookup. set opens no store.
+macOS TMPDIR is the user's 0700 dir. Fix 2abb7024: root under $PWD/.scratch (the build dir), as every agent test.
+Checks unchanged (D152). (b) RPM "the held start never ran": the container script symlinked /usr/bin/detent beside
+the hold; D261 resolves the link, so get ran /usr/bin/detent-agent. Fix: cp, as 31a2c216 did for the host script.
+Class (b): a stand-in agent is the sibling of detent's resolved path only when detent is a copy. Sites:
+test_agent_default_source.sh (cp since 31a2c216), _container.sh (fixed), test_agent_lookup.sh (cp already),
+tests/release/compat/launch.sh:48 (sibling-symlinked: the link is the recorded case, golden records the resolved
+sibling). Other `ln -s` in tests link state dirs, not binaries. Class (a): a test whose store sits under TMPDIR;
+grep finds only test_agent_lookup.sh (launch.sh sets TMPDIR=$R/tmp inside its own root). No local Linux build:
+proof is CI and RPM on the branch.
