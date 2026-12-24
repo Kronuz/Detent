@@ -1,7 +1,7 @@
 # cli-set review: design
 
-Commit: 97f11b5a
-Verdict: CHANGES
+Commit: a97284ba
+Verdict: APPROVE pending 261223-165906-a26a9a 261223-165909-d7ef14 261223-165913-c3b469 261223-170046-f4db72 261223-170050-97426b 261223-170054-865b6d 261223-170008-df217c 261223-170015-f89218 261223-170019-502aee 261223-170023-619709 261223-165936-073179
 Date: 2026-12-23
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
@@ -12,149 +12,142 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-This reviews D262 as built at Detent:97f11b5a, the code at Detent:d1594829, as one mechanism: one
-generation counter on both application paths, the open's replay by nonce and `Producer::previous`
-(ruling 35), DTAIMG04 carrying both, DTACMD02 unchanged (ruling 36), and test_set's `renamed`,
-`lost_reopens` and `copy_joins`. It replaces the review at Detent:7f12ad14 (CHANGES, F1) and keeps
-F1's id.
+This re-reviews cli-set at Detent:a97284ba, the code at Detent:ab0b8d57: fix round 8, the range
+Detent:97f11b5a..a97284ba (Detent:1090d663, Detent:1a95aedb, Detent:ab0b8d57, journal commits). It
+replaces the review at Detent:97f11b5a (CHANGES, F2) and keeps its ids.
 
-F1 is closed in the code for every way the lead named: a rename, a backup, a removed file, a
-re-founded authority, a lagging voter or an older image, and exhaustion. One counter numbers every
-producer's sessions, every application path carries it, the image keeps it, and `previous` is the
-one replay rule. The mechanism has no blocking finding. Three probes on the sites the round's jobs
-do not cover are queued (cf0b09, be1e1b, a5eb14); the round's other 21 jobs were cancelled at
-16:47, to be resubmitted at F2's fixed head. One finding blocks, and it is not on a product path:
-the round's system-harness change fails four tests on every CI platform (F2).
+The range touches no product file: `git diff --stat d1594829..ab0b8d57 -- src` is empty, so the
+mechanism reviewed at Detent:97f11b5a is the one at this head, and that review's answers 1 and 2
+(F1 closed, rulings 35 and 36) hold unchanged. F2 is closed: `Writers.open` is the system harness's
+one opener, every Writers user reaches it, the model authority issues from a counter and refuses a
+request naming another session, and CI at the code-identical Detent:67952527 passes the four tests
+that failed. N14 and N15's sites each have a value test and a mutant that dies to it. No finding
+blocks; the verdict waits only on the round's fails-without jobs, all queued.
 
 ## Evidence I relied on
 
-- test_set 261223-160307-f1dcfc at Detent:129753a8 (code d1594829), passed. The slot's
-  `Testing/Temporary/LastTest.log` of that run (16:04 to 16:07) holds 217 PASS and 0 FAIL, with
-  `renamed`, `lost_reopens` and `copy_joins` among them.
-- The contributor's probe 261223-154057-18bd76 at Detent:d1594829: test_authority_state,
-  test_authority_cluster, test_authority_service and test_set passed. It exited 1 only because
-  test_authority_daemon has no build target ("NO VERDICT").
-- A2's 261223-160427-1cbe53 (exclusive) passed; it is not this lens's.
-- Cancelled at 16:47 before they ran, every fails-without among them: e569ec, 2eeb4d, f504ed,
-  6e8571, ef373d, 2158e1, 060a06, 0f2850, eeb958, 8f1556, fb5560, 1de10a, a8a1cd, 20c62f, deb7a5,
-  9c3ad9, 7322f3, 53ede9, 64265e, 0de284 and bf6eab. The lead says they will be resubmitted at F2's
-  fixed head.
-- CI 51449058411 at Detent:97f11b5a: the Test step failed on linux-x86_64-clang (job 158986640145),
-  linux-x86_64-gcc, linux-arm64-gcc, linux-tsan, linux-asan-ubsan and macos-arm64, each with the
-  same four tests ("4 tests failed out of 267", F2). macos-x86_64 was still running. The benchmarks,
-  read-counters, both bindings jobs, source-checks and pin-check passed, and so did Docs
-  51449058430. There is no RPM run at this head.
+- Suite 261223-170116-bb6cda at Detent:6101719c (code ab0b8d57), passed.
+- test_authority_state 261223-165858-bd3152 and test_authority_service 261223-165902-a72da9 at
+  Detent:6101719c, passed: the one-entry carry case and the foreign identity checks run unmutated.
+- CI 51459150366 at Detent:67952527, which differs from a97284ba only in the journal: ci /
+  linux-x86_64-clang, linux-x86_64-gcc, linux-arm64-gcc, linux-tsan, linux-asan-ubsan and
+  macos-x86_64 succeeded, with bindings, benchmarks, read-counters, source-checks and pin-check.
+  These are the jobs whose Test step failed at Detent:97f11b5a with F2's four tests. macos-arm64 is
+  queued (rerun); freebsd and headers are skipped by plan.
+- My predecessor's probes at Detent:97f11b5a, whose `src` equals this head's:
+  - 261223-162333-be1e1b: three opens in one entry issue 1, 2, 3 on apply_batch, advance and
+    start/step with equal images. The mutant `apply_exhausted_by_expected`, whose changed lines are
+    identical to the committed patch, is killed at `test_state.cc:1189`: `spent.apply(...).status ==
+    Status::Exhausted && !spent.producer("third")`, a value check that already exists at this head.
+  - 261223-164120-a5eb14: a constant nonce is killed by `remedy`'s value check "before the remedy:
+    the open meets the live session, session_fenced". In `lost_reopens` it hit only a setup
+    `RuntimeError`, which the round turned into a check (below).
+  - 261223-162332-cf0b09: its own `rename.py` passes every property (`forgotten_reopens`,
+    `lost_reopens`, `copy_joins`, `kept_after_rename`, `renamed_back`, `backup_after_reopen`); the
+    "FAIL" lines in its first half are the predecessor's unchanged D258-era script, informational.
+- Pending, the fails-without jobs this verdict names, all queued at Detent:6101719c:
+  - F1's regression: application_generation_per_name by `renamed` a26a9a, `lost_reopens` d7ef14,
+    `copy_joins` c3b469.
+  - F2: `writers-generation-derived` by test_system_runner_runtime f4db72 and by
+    test_system_authority_writers 97426b; `relay-pages-seed-unrecorded` by test_system_relay_pages
+    865b6d.
+  - N14: `nonce_constant` by `remedy` df217c and by `lost_reopens` f89218; `state_unkeyed` by
+    `planted_state` 502aee; `identity_unchecked` by test_authority_service 619709.
+  - N15: `apply_exhausted_by_expected` by test_authority_state 073179.
 
 ## What I checked myself
 
-The scripts are in `.scratch/detent/review-cli-set-design-5/` in the home checkout. Each prediction
-was written before the job was submitted. All three run at Detent:97f11b5a on macOS x86_64, and all
-three are queued.
+I submitted no probe: every doubt is answered by a finished job above, by reading, or by a queued
+job this verdict waits on.
 
-| Job | Script | What it runs | Predicted |
-|---|---|---|---|
-| 261223-162332-cf0b09 | `rename.sh` | Builds test_set, detent-reader, detent-authority and detent-agent (Release). Runs the predecessor's `rename.py` unchanged (for the record: its generation-1 literals are D258's numbering), then this directory's `rename.py` on test_set.py's fixture: `forgotten_reopens`, `lost_reopens`, `copy_joins`, `kept_after_rename`, `renamed_back` (cli to cli2 and back) and `backup_after_reopen`, each key read through the authority's strong `/read` | every property holds; exit 0 |
-| 261223-162333-be1e1b | `state.sh` | test_authority_state with `probe_batches.patch`: three producers' opens in one entry issue 1, 2 and 3 through `apply_batch`, `BatchApplication::advance` and start/step, with equal images; a later entry replays the second open to 2 and issues 4 to a fourth; it prints whether the image decoder takes two producers at one generation. Then `mutant_apply_exhausted_by_expected.patch` (`state.cc:269` checks `c.generation == maximum`) must fail test_authority_state | exit 0: the probe passes and the mutant is killed |
-| 261223-164120-a5eb14 | `nonce.sh` | `mutant_nonce_constant.patch` makes every open nonce `6e`...`6e` (`producer.cc:269`). test_set's `remedy` and `lost_reopens` must fail: the forgotten or removed file's open then replays into the live session instead of meeting session_fenced | exit 0: killed |
+I read the following at Detent:a97284ba:
 
-I read the following at Detent:97f11b5a:
-
-- `state.cc` (the open, transaction, close and lookup paths and `apply_batch`).
-- `state_application.cc` (`Phase::Session`, `copy_producer`, the candidate, `BatchApplication`).
-- `state_administrative.cc`'s candidate, `state.hh`'s `Producer` and counter, `state_internal.hh:17`.
-- `state_image.cc` (the encoder's stage 4 and producer rows, the decoder), `state_codec.cc`'s
-  validation.
-- `producer.cc` (the statuses, `settle`, the open path, the nonce, the path, the body).
-- `service.cc:300-372`, `founding.cc:140-175` and `:306-325`, `node.cc:505-600`.
-- From test_state.cc: `unique_generations`, `bounded_applications`, `incremental_batches` and
-  `registry_and_generation_limits`.
-- From test_set.py: `remedy`, `reopened`, `renamed`, `lost_reopens` and `copy_joins`.
-- The round's ten mutant patches.
-- producer-state.md whole, `AUTHORITY_ARCHITECTURE.md:16`, the site's `authority.md:40-120`,
-  format-refusal.md, `SCALE_TARGETS.md:48-56` and `PRODUCTION_CONTRACT.md:61`.
-- Every harness that opens a session in tests/ and bench/, `tests/release/compat/transcript.py` and
-  the release-1 fixture: voter.tar holds DTACMD02, DTABAT02 and DTAADM01 entries and no image, and
-  the transcript's only producer is `writer`.
-- `git apply --check` of all 37 test_set and test_state mutant patches at the head: every one
-  applies.
-- CI job 158986640145's log, and the harness lines F2 names.
+- The whole range's diff (36 files): tests, `docs/mechanisms/producer-state.md`, the journal.
+- `tests/detent_system/writers.py:121-190`: `transaction` sends `self.generations[producer]` and
+  checks the receipt names it; `open` takes the answer, refuses a non-integer, below 1 or one
+  another producer holds; `prepare` calls `open`.
+- Every Writers user in tests/ and bench/ (grep `Writers(`, `.prepare(`, `.open(`, `successful(`).
+  `run_writers`, `run_partition`, `run_outage`, `run_fleet` and `stop_scale` reach `prepare`
+  (`writers.py:254`, `stop_scale.py:71`). `run_relay_pages`, `run_agent_build_sites` and
+  `run_agent_sigterm` reach `seed`, which calls `writers.open(0)` (`run_relay_pages.py:134`).
+  `test_restart_capacity.py:86` calls `writers.open(0)`, and its retry sends `writers.generations[0]`
+  (`:154`). `MixedWriters.prepare` calls `self.open` (`mixed.py:214`). The other `successful`
+  callers send a recorded generation (`mixed.py:146`, `:339`) or none (`/read`). The only `"/open"`
+  in tests/detent_system is `writers.py:161`.
+- test_mixed's `ModelAuthority` (`test_mixed.py:30-33`, `:56-60`, `:78-79`, `:139`) and
+  test_writers' new case (`test_writers.py:81-120`: answers 7 and 9, sends 9 then 7, refuses a
+  second producer answered 7).
+- The other in-set clients the journal's class 3 lists: test_daemon.sh, test_multivoter.py,
+  test_multi_voter_idle.py, test_history_ranges.cc, test_relay_service.py's `Run.write`, services
+  lib.sh, operator.sh, peers.sh, transcript.py `authority_steps` and `publish` (N13). Each takes the
+  open's answer. test_service.cc and test_service_wire.cc keep fixed bodies with generation 1 and
+  assert the open answered 1 (`test_service.cc:375`, `test_service_wire.cc:72`; ruling 38): a
+  checked founding assumption, not a derivation.
+- A grep over tests/ and bench/ for a literal generation sent in a body. What remains is the
+  generation-from-open quest's sites (D263) plus two it does not name (N18).
+- The four N14 and N15 mutants against the tests that kill them:
+  - `nonce_constant` against `lost_reopens`' new check (`test_set.py:1073-1076`): exit 1, the
+    session_fenced text and `svc:b` absent by strong read.
+  - `identity_unchecked` against `test_service.cc:376-389`: 400 and "foreign request authority"
+    for another cluster, group or epoch on `/open`, `/transactions` and `/result`. With the check
+    gone, the open replays to 200.
+  - `state_unkeyed` against `planted_state`'s `(case.state / "producer" / cluster).is_file()`
+    (`test_set.py:322-323`).
+  - `apply_exhausted_by_expected` against `test_state.cc:1189`.
+- The carry case (`test_state.cc:1195-1223`): two opens in one entry must answer 1 and 2 on
+  apply_batch, advance and start/step, with equal checkpoints. A counter that does not carry
+  answers 1 twice, which `issued` refuses.
+- producer-state.md's diff: N11's sentence and N12's Checks now match the code and the tests.
 
 ## Answers
 
-1. **F1 is closed for every way the lead named.** A body names (generation, sequence) and no
-   producer, and the producer is the credential's. One counter, `last_generation_`, issues every
-   session's generation on both paths (`state.cc:274`, `state_application.cc:171`). So a body
-   matches only the session whose open issued its generation. Every other state file of the
-   credential meets a diverged status and forgets its session (D258).
-
-   | Way | At this head | Evidence |
-   |---|---|---|
-   | A rename | The old name's state meets `unknown_session` while the new name has no session (`state.cc:283`) and `session_fenced` once it has one (`:287`). Its kept request never applies again | `renamed` (f1dcfc); cf0b09's `forgotten_reopens` and `kept_after_rename` |
-   | A rename back | The old session's kept request gets its own receipt; the new name's state is fenced under the old name | cf0b09's `renamed_back` |
-   | A backup | Of an old session, a rename's case. Within its own session, identity_conflict in other bytes and the earlier receipt in the same bytes (D257, D259) | `remedy` and `same_bytes` (f1dcfc); cf0b09's `backup_after_reopen` |
-   | A removed file | Its open at expected generation 0 meets `session_fenced` while the authority knows the name (`state.cc:261-263`). After the rename it opens a generation no file held | `lost_reopens` (f1dcfc); cf0b09's `lost_reopens` |
-   | A copy that never diverged | `session_fenced` once the new name's session exists; it forgets, and that session keeps publishing | `copy_joins` (f1dcfc); cf0b09's `copy_joins` |
-   | A re-founded authority | Founding mints a fresh cluster, group and epoch (`founding.cc:310`). The state file is `S/producer/<cluster>` (`producer.cc:500`), and the service refuses a body whose cluster, group or epoch is not its own (`service.cc:303-305`) | Read; test_daemon.sh's epoch fencing and test_set's open resent with the epoch wrong (`test_set.py:787-799`) |
-   | A lagging voter, an older image | The counter is part of `State`: `next = *this`, the candidate, AdministrativeApplication's `candidate_` and `BatchApplication`'s chain all carry it. The image writes it before the producer count (`state_image.cc:80`), reads it back (`:282`) and refuses a producer above it (`:303-305`). Every voter applies the same committed entries (`node.cc:505-600`), so every voter issues the same generations | `unique_generations` (byte-equal images on both paths; a restored counter 3, then a new open 4); `test_cluster.cc:105` (a voter group issues 2 after writer's 1); be1e1b (three opens in one entry) |
-   | Exhaustion | Checked before an open issues, on both paths (`state.cc:269`, `state_application.cc:167`). The counter never wraps, so no generation is issued twice | `unique_generations` (a counter at the maximum answers `exhausted` on both paths); 8f1556 (cancelled, to be resubmitted); be1e1b's `state.cc` mutant |
-
-   The counter is persisted and applied identically on every voter. A restore that keeps the
-   cluster would roll it back under the same state file; no restore tool exists yet (Not run).
-2. **Rulings 35 and 36 hold.**
-   - Ruling 35. One replay rule on both paths: the session is active, the nonce matches and
-     `previous == c.generation` (`state.cc:257`, `state_application.cc:157-159`). `previous` is set
-     where the open issues (`state.cc:275`, `state_application.cc:172`) and copied with the producer
-     (`state_application.cc:90`). The image writes it, reads it and checks it below the generation
-     (`state_image.cc:88`, `:298`, `:303`).
-   - Under per-name numbering `previous` was always generation − 1, so this is the old rule made
-     exact, not a second rule. Nothing in `src` derives an open's generation from its expected one.
-     The one remnant is main's release-compat harness (N13).
-   - The rule's other half, the producer's fresh nonce, has no class row (N14).
-   - Ruling 36. Main writes DTACMD01 and DTAIMG03, and DTACMD02 exists only on this branch. The
-     open's bytes (expected generation, nonce) did not change. The generation an open gets is a
-     result of applying the log, and DTAIMG04 carries it.
-   - A log written by this branch's earlier rounds would replay to other generations. Such logs exist
-     only in this branch's test runs, and D43 needs none of them read. The release-1 fixture's log
-     has one producer, so it replays to the same generations.
-   - The storage stamp stays 2 (`service_runtime.cc:99`): format 2 is release 1's, not yet released
-     (format-refusal.md).
-3. **The class tables cover the authority's sites; three producer-side rows and two fails-without
-   are missing.**
-   - Class 1: every listed row has a value test and a mutant; their jobs were cancelled at this head,
-     to be resubmitted.
-   - Missing rows: the producer's nonce (`producer.cc:266-271`), the state file keyed by the
-     credential's cluster (`producer.cc:500`) and the service's identity check
-     (`service.cc:303-305`) (N14).
-   - Two listed sites have no fails-without (N15): State::apply's exhaustion check and the
-     counter's carry between the commands of one entry. Probes a5eb14 and be1e1b run them.
-   - Class 2 is complete. The command (DTACMD02: main's log refused, ac96b0), the image (DTAIMG04,
-     `image_tag_kept`, 20c62f cancelled) and the unchanged batch. DTAADM01 carries no producer and is
-     unchanged, and the stamp is answer 2's. The table could name both, with their reasons.
-   - F2 is a class of its own: the harness's openers.
-4. **producer-state.md describes one mechanism, with two inexact passages.**
-   - The D262 sentence (`:92-95`) matches `state.cc:274` and the lookups (`:283-287`, `:413-419`).
-   - `:112-115` assume the remedied file runs first under the new name (N11).
-   - The nonce paragraph (`:117-118`) matches `state.cc:257`.
-   - The Checks section omits the round's three cases and their mutants (N12).
-   - Outside it, SCALE_TARGETS.md's per-producer bytes are main's (N16). `AUTHORITY_ARCHITECTURE.md:16`
-     and the site's `authority.md:52-55` state D262 exactly.
+1. **F2 is closed: one opener, and every system harness that opens takes its answer.**
+   - Opener: `Writers.open` (`writers.py:156-172`). A generation enters `self.generations` only
+     there, and only from the open's answer, never derived.
+   - Users: every Writers and MixedWriters user opens through it, directly, through `prepare`, or
+     through `seed`.
+   - Model authority: it issues from a counter that starts above any per-name or ordinal value
+     (5, 6, ...) and raises on a request naming another session's generation. A harness that
+     derived 1 or its ordinal plus one would fail there: the `writers-generation-derived` mutant
+     (f4db72).
+   - Test clients outside the system harness that cli-set's set holds take the answer too, or
+     assert the founded value 1 they send.
+   - Sites outside the set are the generation-from-open quest's (D263); two of its kind are
+     missing from it (N18).
+2. **Yes: N14 and N15's mutants each die to a value check.**
+   - `apply_exhausted_by_expected`: already shown killed by be1e1b at `test_state.cc:1189`.
+   - `nonce_constant`: `remedy`'s check, shown by a5eb14, and now `lost_reopens`' check.
+   - `identity_unchecked`: the status code and body assert at `test_service.cc:386`.
+   - `state_unkeyed`: the state file's path at `test_set.py:322-323`. That check pins the file's
+     name rather than two authorities' states staying apart (N19).
+   - Their jobs at this code are queued; this verdict names them.
+3. **No product file changed.** `src` is identical at Detent:d1594829, Detent:97f11b5a's code, and
+   at Detent:ab0b8d57. The range changes tests, mutant patches, producer-state.md and the journal
+   only. No part of the mechanism needs a re-check.
+4. **The mechanism's verdict holds.** The previous review's answers 1 and 2 hold as written: one
+   counter on both application paths, the image's counter and `previous`, the replay rule,
+   DTACMD02 and DTAIMG04, the stamp. Their evidence is f1dcfc, cf0b09 and be1e1b. The round adds
+   tests to the class-1 sites the predecessor found unguarded (N14, N15), and the docs now say
+   what the code does (N11, N12).
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | no | defect | this branch | Closed. A set applied twice after the remedy's rename, because each name's sessions were numbered from 1. D262 numbers every session from one counter (`state.cc:274`, `state_application.cc:171`) that the image keeps (`state_image.cc:80`, `:282`). So a body addresses one session, and every other state of the credential meets unknown_session or session_fenced and forgets its session (answer 1). | f1dcfc: `renamed`, `lost_reopens` and `copy_joins` pass; cf0b09 (queued) | None | exactly once across a producer rename: a body applies only in the session it was made for | test_set `renamed`, `lost_reopens`, `copy_joins`; fails-without f504ed, 6e8571, ef373d (cancelled at this head, to be resubmitted) |
-| F2 | yes | defect | this branch (d1594829) | The round's system-harness change fails four tests on every CI platform. `Writers` now keeps each producer's issued generation (`writers.py:58`, `:125`, `:169`), but only `prepare` records it. `run_relay_pages.py:133-139` opens producer 0 itself, so its transactions carry generation 0. The authority refuses them with 400 "invalid transaction identity" (`state_codec.cc:90-91`). test_system_relay_pages, agent_build_sites and agent_sigterm all seed through it. In test_system_runner_runtime, the model authority answers every open with generation 1 (`test_mixed.py:52-53`), so `mixed.py:219-224` rejects the second producer. `test_writers.py:81-97` and `:122-132` call `transaction` with no open against stubs answering generation 1, so `writers.py:135-138` rejects the receipt. `test_restart_capacity.py:86-91`, not a ctest, opens as run_relay_pages does. This is not a product path: the producer sends a transaction only once it holds a generation (`producer.cc:548-566`), and the 400 is the authority refusing generation 0 as it should. | CI 51449058411 at Detent:97f11b5a: the Test step of linux-x86_64-clang (job 158986640145), linux-x86_64-gcc, linux-arm64-gcc, linux-tsan, linux-asan-ubsan and macos-arm64 | One opener that records the issued generation, used by both `prepare`s, `run_relay_pages.seed` and test_restart_capacity (for example `Writers.open`). The model authority issues from a counter, and test_writers' cases open first or set the generation | every opener in the system harness records the generation the authority issued (D262) | test_system_runner_runtime, test_system_relay_pages, test_system_agent_build_sites and test_system_agent_sigterm, each failing at d1594829 |
-| N3 | no | gap | this branch | Carried. Ruling 32's "the new session publishes the set without a second run" has no test_set case: an in-flight request's diverged answer, then the open and the set, in one run. | cf0b09's `kept_after_rename` (queued) predicts it at this head: unknown_session, `applied revision=3`, exit 0 | Optional: a test_set row | the remedy works from every state | |
-| N4 | no | gap | this branch | Carried, now a job: `result_order` by `answers`, 7322f3, cancelled at this head before it ran. | `campaign job list` | Read its resubmission when it ends | test strength | fix round 6 (13c22f00) |
-| N6 | no | nit | this branch | Carried, and not moot under D262. The diverged message names "another state publishes with this credential", with a new producer name as the remedy (`producer.cc:441-444`). A rename moves every state of the credential. With two live states, the first to run takes the new session and the other is fenced (`copy_joins`: A meets session_fenced and forgets). Its next open is fenced too and names the same rename, which moves both again. Two credentials of one cluster on one host share `S/producer/<cluster>` (`producer.cc:500`), so each switch between them also ends in a diverged status. D262 keeps every case exactly once. | `copy_joins` (f1dcfc); read | The message could tell one state to take its own credential, or the file could be keyed by more than the cluster. The lead's or the owner's call | the remedy works from every state | |
-| N11 | no | nit | this branch | producer-state.md:112-115 has "after which that open succeeds" and "every other state of the credential ... meets `session_fenced`". Both hold only when the remedied file runs first under the new name. A state that still holds a session and runs first meets `unknown_session` (`state.cc:283`) and forgets. Its open then takes the new name's session, in the same run when its request was in flight. The remedied file's open meets `session_fenced` (`state.cc:261-263`) and names the rename again. Exactly once holds either way. | `state.cc:261-263`, `:283`; cf0b09's `kept_after_rename` (queued) | "the first state of the credential to run under the new name takes its session; every other one meets `unknown_session` or `session_fenced` and forgets its session" | doc exactness | |
-| N12 | no | nit | this branch | producer-state.md's Checks (`:133-165`) lists test_set's cases and mutants but omits `renamed`, `lost_reopens` and `copy_joins`. It also omits `open_diverged_kept` (by `remedy`) and test_state's `application_generation_per_name`, which each of the three fails. | Read | Add them | doc exactness | |
-| N13 | no | nit | main | The one remnant of "generation − 1". `tests/release/compat/transcript.py:327-342` says "its previous is G - 1", sends `expected_generation` G − 1 and requires the answer G. That matches D262 only while the fixture's writer is its authority's only producer, as it is for both callers (`fixture_roundtrip.sh:74`, `check_fixtures.sh:64`, `--generation 2`). | grep of src, tests, bench and docs | Pass the expected generation and take the answer's, or say the fixture has one producer | one replay rule | |
-| N14 | no | gap | this branch | Class 1 has no rows for three producer-side sites of its invariant. The first is the replay rule's other half, the nonce: fresh per open (`producer.cc:266-271`) and saved before it is sent (`:548-551`). A file that never sent the live session's open cannot join that session only because it lacks the nonce. The other two keep a re-founded authority's sessions apart: the file keyed by the credential's cluster (`producer.cc:500`) and the service's identity check (`service.cc:303-305`). The second has value tests (answer 1); I found no mutant of either. | a5eb14 (queued): a constant nonce against `remedy` and `lost_reopens`. If it survives, the nonce is a blocking gap | Add the three rows, each with its value test and a mutant | no state file can address a session it did not open | |
-| N15 | no | gap | this branch | Two listed class-1 sites have no fails-without at this head. State::apply's exhaustion check (`state.cc:269`) has none, because `exhausted_by_expected` patches only `state_application.cc:167`. The counter's carry between the commands of one entry has none, because no test opens two producers in one batch (`incremental_batches` opens one per batch). | be1e1b (queued) | Fold the probe's case into `unique_generations`; add the `state.cc` mutant | no state file can address a session it did not open | |
-| N16 | no | nit | this branch | `docs/SCALE_TARGETS.md:52` budgets producers × (177 + results × 80) bytes, main's figure (main's `state.cc:32`). The bound is now 136 + `producer_bytes` = 185 (`state.cc:30-33`, `state_internal.hh:17`); `previous` adds 8. | Read | 185 | doc exactness | |
-| N17 | no | nit | this branch | The image decoder checks each producer's generation against the counter and `previous` (`state_image.cc:303-305`), but not against the other producers'. So an image with two producers at one generation decodes. Images come only from the authority's own checkpoints. | Read; be1e1b prints whether such an image decodes | Optional hardening, the lead's call: it costs a set of generations in a bounded decoder | no state file can address a session it did not open | |
+| F1 | no | defect | this branch | Closed, unchanged since the review at Detent:97f11b5a: one counter numbers every session (`state.cc:274`, `state_application.cc:171`), the image keeps it, and every other state of a renamed credential meets unknown_session or session_fenced and forgets its session. `src` is unchanged since. | f1dcfc; cf0b09 (every property holds); suite bb6cda | None | exactly once across a producer rename: a body applies only in the session it was made for | test_set `renamed`, `lost_reopens`, `copy_joins`; fails-without a26a9a, d7ef14, c3b469 (queued) |
+| F2 | no | defect | this branch (d1594829) | Closed. `Writers.open` (`writers.py:156-172`) is the one opener: it keeps the open's answer and refuses one another producer holds. `prepare`, `MixedWriters.prepare` (`mixed.py:214`), `run_relay_pages.seed` (`:134`) and test_restart_capacity (`:86`, `:154`) use it. The model authority issues from a counter and refuses a request naming another session (`test_mixed.py:56-60`, `:78-79`). test_writers' cases open first and check that answers 7 and 9 are sent back as 9 and 7. | CI 51459150366 at Detent:67952527: the four tests pass on the six platforms where they failed (macos-arm64 rerunning); suite bb6cda | None | every opener in the system harness records the generation the authority issued (D262) | `test_each_producer_sends_the_generation_its_open_answered`; fails-without f4db72, 97426b, 865b6d (queued) |
+| N3 | no | gap | this branch | Carried. Ruling 32's "the new session publishes the set without a second run" has no test_set case; cf0b09's `kept_after_rename` shows it holds (unknown_session, then `applied revision=3`, exit 0). | cf0b09 | Optional: a test_set row | the remedy works from every state | |
+| N4 | no | gap | this branch | Carried: `result_order` by `answers`, now 3454e5, queued. | `campaign job list --quest cli-set` | Read it when it ends | test strength | fix round 6 (13c22f00) |
+| N6 | no | nit | this branch | Carried; the lead made it a hunt row (D263). Two live states or two credentials of one cluster on one host end in a diverged status whose remedy moves both; exactly once holds. | `copy_joins` (f1dcfc); `producer.cc:441-444`, `:500` | The hunt row | the remedy works from every state | |
+| N11 | no | nit | this branch | Closed: producer-state.md:112-115 now says the first state of the credential to run under the new name takes its session and every other meets `unknown_session` or `session_fenced`. | Read | None | doc exactness | |
+| N12 | no | nit | this branch | Closed: the Checks section names `renamed`, `lost_reopens`, `copy_joins`, `open_diverged_kept`, `nonce_constant`, `state_unkeyed` and `application_generation_per_name`. | Read | None | doc exactness | |
+| N13 | no | nit | main | Closed: transcript.py's `publish` takes `--expected-generation E` and sends the answered generation, refusing one not above E (`transcript.py:330-355`); `authority_steps` sends the open's answer (`:213-215`). | Read | None | one replay rule | |
+| N14 | no | gap | this branch | Closed. The nonce: `lost_reopens` now checks the removed file's open is session_fenced and applies nothing (`test_set.py:1073-1076`), and the `nonce_constant` mutant dies to it and to `remedy`. The state file keyed by cluster: the `state_unkeyed` mutant dies to `planted_state` (N19). The identity check: `test_service.cc:376-389`, and the `identity_unchecked` mutant dies to it. | a5eb14 (`remedy` kills a constant nonce); bd3152, a72da9 (unmutated pass) | None | no state file can address a session it did not open | df217c, f89218, 502aee, 619709 (queued) |
+| N15 | no | gap | this branch | Closed. State::apply's exhaustion: the `apply_exhausted_by_expected` mutant, the same lines be1e1b killed at `test_state.cc:1189`. The carry between one entry's commands: `test_state.cc:1195-1223` checks 1 and 2 on all three paths with equal checkpoints. | be1e1b; bd3152 | None | no state file can address a session it did not open | 073179 (queued) |
+| N16 | no | nit | this branch | Moved to quest generation-from-open (A2, D263): `docs/SCALE_TARGETS.md:52` budgets 177 bytes per producer; the bound is 185. | Read | That quest | doc exactness | |
+| N17 | no | nit | this branch | Declined by the lead (D263): the image decoder accepts two producers at one generation (be1e1b prints it); images come only from the authority's own checkpoints. | be1e1b | None | no state file can address a session it did not open | |
+| N18 | no | gap | this branch | generation-from-open's site 1 names `pair.py` and three relay callers, but two more `Pair` callers send a literal 1: `bench/idle-wakeups/seal_window.py:149` and `relay_latency.py:92`. They pass today because each opens the authority's one producer. | grep of tests/ and bench/ | Add both to generation-from-open's site 1 (the lead's call) | every client sends the generation its open answered | |
+| N19 | no | nit | this branch | `state_unkeyed` dies to `planted_state`'s check that the file is `producer/<cluster>` (`test_set.py:322-323`), which pins the name, not the property: two authorities' credentials on one host keep separate sessions. | Read | Optional: a case that founds a second authority, sets through both credentials, and reads each exactly once | no state file can address a session it did not open | |
 
 Carried unchanged from the review at Detent:749e7580, as the review at Detent:7f12ad14 listed them:
 
@@ -162,22 +155,15 @@ Carried unchanged from the review at Detent:749e7580, as the review at Detent:7f
 - Its N6: `/result` is asked with `saved.generation` (`producer.cc:511`).
 - Its N7 (producer-state.md:61-62), N8, N9 and N10.
 
-Closed since the review at Detent:7f12ad14:
-
-- Its N1 and N2: producer-state.md:110-111 and `:105` now say what the code does.
-- Its N5: test_daemon.sh's foreign-epoch `/result` carries a digest.
-
 ## Not run
 
-- My three probes, cf0b09, be1e1b and a5eb14, are queued at Detent:97f11b5a. F2's fix touches the
-  harness only, so they stand for the fixed head if its `src` is unchanged. A failure in any of them
-  is a blocking finding until root-caused.
-- The round's 21 jobs cancelled at this head, and CI's macos-x86_64 there.
-- Linux or FreeBSD runs of the probes. Every run here is macOS x86_64.
-- An authority restore. No restore tool exists (`PRODUCTION_CONTRACT.md:61`, a Stage 6 gate). A
-  restore that keeps the cluster would roll the counter back under the same `S/producer/<cluster>`.
-  Kept bodies carry the old epoch and are refused (`service.cc:303-305`), but a new state could
-  address a re-issued generation. That is for the restore quest.
-- A multi-voter authority behind `/result`, unchanged since the last review.
+- The eleven pending fails-without jobs above, and the round's other queued jobs (bcdd32 running;
+  3736e3, the class-1 and class-2 resubmissions, the A4 jobs b36a12 and c0a376).
+- CI's macos-arm64 at Detent:67952527, and CI at Detent:a97284ba itself (running); A5 is the
+  land gate's, not this verdict's.
+- A behavioral two-authority case for the state file's keying (N19).
+- Linux or FreeBSD runs of the probes; every probe ran on macOS x86_64.
+- An authority restore and a multi-voter authority behind `/result`, as before: no restore tool
+  exists (`PRODUCTION_CONTRACT.md:61`).
 
 I am a subagent, not a session of my own, so the session-title rule does not apply.
