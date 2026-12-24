@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: ready for review at 68a29fa9
+State: waiting on jobs 261223-203911-84f614 (19 mutants) 261223-203913-d46ceb (operator) 261223-203915-82186d (suite) 261223-203748-abafac 261223-203750-eb10d9 261223-202200-e8e5de 261223-202202-d8d189 261223-202212-ee8b3f
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -56,3 +56,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 A1/A2 are proven by test_set_sources (a C++ test over load_set and launch_plan/start with a host root), not test_set.py: the system file lives under /etc, which a non-root test_set case cannot write.
+
+
+Round 3 (68a29fa9): golden committed; operator-input-freeze.md lines 60, 71-74, 107, 111-112, 134-135, 163, 262-264 now state the sibling-only rule; inputs.txt:411 (exclude get env PATH) reworded (outside the set: tell lead; may need a check). Cancelled 261223-203746-76c1f1 and 261223-203753-2e9f24, resubmitted as 84f614 and d46ceb. Also outside the set: src/detent_agent/config.hh, src/detent_cli/host.hh (comment), tests/detent_agent/test_agent_lookup.sh. check_docs.py: 28 gaps, 28 listed, 0 unlisted, so no exception needed.
