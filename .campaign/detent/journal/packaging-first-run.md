@@ -1,6 +1,8 @@
 # packaging-first-run: journal
 
-State: blocked on lead: msg-1514 (the page fails on Rocky 8: quickstart.md, outside the set); launchd legs pending on macOS runners
+State: ready for review at 2f6142b0
+
+Round 3 (msg-1, D264): the Quick-start page on Rocky 8's tools and F6, Detent:2f6142b0.
 
 Round 2 (after cli-set landed, Detent:f752f0a6): main merged (Detent:4fad1bd8; rpm.yml and configuration.md conflicts resolved as unions). Fixes F1, F2, F3, F4, F7 of .campaign/detent/reviews/packaging-first-run-correctness.md and the package-e2e failure's reporting; sweeps every packaged first run.
 
@@ -24,14 +26,24 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   - F3: unit comments say what RestartPreventExitStatus=78 does; agent's notes its exit-1 restart waits out founding. F4: package-e2e runs the page with --port 8317. F7: caveats say "On macOS". F5 (main, hunt candidate) and F6 (docs/SERVICES.md, outside the set): the lead's.
   - 396416ba: the merge (Detent:4fad1bd8) had dropped cli-set's `producer` job from rpm.yml while `release` named it; GitHub refused the workflow (run 51490218102). Restored. Jobs 261223-201809-2aa622, -201811-aaed69, -201813-7d62d7, -201818-b106ae (at 578327b6) cancelled as superseded.
   - Sweep (every packaged first run checks values): RPM user (page + three commands) and system (package-e2e.sh); Homebrew bottle (docs + caveats steps); systemd, launchd, rc.d system founding (lifecycle.sh founding_phase at the end of each agent leg: both services started at once, founded S/founded 700 and its files 600, the account's `detent set --system` 25 then 26 after a restart, root's and nobody's `detent get --system`, the founded managed.json unchanged by the restart, C entry for entry unchanged); prepare-runtime (above).
+- Round 3 (msg-1, D264) at 2f6142b0:
+  - openssl error 20, cause: OpenSSL before 3.0 adds each `req -addext` extension beside the config's `x509_extensions` (Rocky 8's `v3_ca`: basicConstraints, subjectKeyIdentifier, authorityKeyIdentifier) instead of replacing it; the CA carried basicConstraints and SKID twice, 1.1.1 marks a duplicate-extension cert invalid as an issuer, so verify finds no issuer at depth 0. Reproduced here with macOS LibreSSL 3.3.6 (1.1 lineage) under a Rocky-8-like openssl.cnf: `X509v3 Basic Constraints: critical` twice, `error 20 at 0 depth lookup`; OpenSSL 3.6.5 and 4.1.0 override and pass. Fix: the CA takes its extensions from `certs/ca.cnf` alone (`req -x509 -config certs/ca.cnf -extensions ca`); the page's six cert commands then verify OK on LibreSSL 3.3.6, OpenSSL 3.6.5 and 4.1.0, each under the Rocky-like config and under the default one, and `verify -x509_strict` passes on 4.1.0 (scratch .scratch/detent/packaging-first-run/ossl/).
+  - curl: `api` writes the reply to reply.json with `-o` and `-w '%{http_code}'`, prints it, fails on status >= 400 (curl 7.x flags only). Checked in bash and zsh: a 501 prints its body, returns 1; a refused connection returns curl's 7.
+  - Sweep (class: the page's commands use only flags Rocky 8's curl 7.61.1, OpenSSL 1.1.1, coreutils 8.30 and python3.12 have), sites checked, quickstart.md: `mkdir -p`, `printf` (two), `openssl req -x509 -config -extensions -newkey -nodes -sha256 -days -subj -keyout -out`, `openssl req -new` (same flags), `openssl x509 -req -sha256 -days -CA -CAkey -CAcreateserial -extfile`, `openssl verify -CAfile` (hook), `openssl rand -hex` (four), `chmod 600`, heredocs, `curl -sS -o -w --cacert -H --data`, `test`, `type`, `basename`, `sleep 1`, `grep -q`, `export`; the blocks the session continues into (settings-and-flags, rollouts, group-overrides: `publish`, `sleep`, `detent get`; next.md: `kill "$(cat ...)"`, `rm -rf`). No python3 in the page; run_e2e.py runs under python3.12 (package-e2e.sh installs it). Build-from-source blocks (cmake) are excepted from e2e. Same-class sites outside the set, for the lead: QUICKSTART.md:69 (`--fail-with-body`), tests/detent_authority/tls_certificates.cmake:14-15,45 and docs/design/async-drivers-bench/run.sh:50 (`-addext` beside a config; the tests set OPENSSL_CONF=tls_ambient.cnf).
+  - F6 (class "docs match units"): docs/SERVICES.md:13 now says the templates name no configuration file and a start with none founds, and :19 that the agent exits `no source configured` only with neither `detent-agent.json` nor a founded `managed.json` (D3). Same stale sentence outside the set: site/src/content/docs/operations/services.md:24 ("The units pass explicit configuration files, so create them first"), for the lead.
+  - check_docs.py passes locally (28 gaps, 28 listed). No job at an older head was running, so none cancelled.
 
 ## Next
 
-1. Push; read RPM (package-e2e), Release services (systemd/launchd/rc.d agent legs, prepare-runtime) and Bottles whole; submit A2 and the F2 fails-without.
+1. Push; read RPM package-e2e (page on Rocky 8), Docs, Bottles, Release services, CI whole; rerun starved macOS legs (at most twice).
 
 ## Blocked on
 
-- msg-1514 to the lead: package-e2e's page run fails 19 of 25 blocks on Rocky 8's tools: quickstart#9 `curl --fail-with-body` (curl 7.61.1 < 7.76; quickstart.md:180) and quickstart#6 `openssl verify` error 20 under OpenSSL 1.1.1 (quickstart.md:95-110), which cascade. Options: (a) the page drops `--fail-with-body` (use `-f`; no block asserts an HTTP error body) and fixes the cert commands for 1.1.1, in quickstart-page (C6) or a docs quest; (b) C6's three-command page lands first and replaces those blocks. Recommendation: (b) if C6 is near, else (a). Also listed: configuration.md rows (now producer-sources' file) and docs/SERVICES.md:13 (F6).
+- Nothing. For the lead (same classes, outside the set): QUICKSTART.md:69 `--fail-with-body`; site/src/content/docs/operations/services.md:24 stale "units pass explicit configuration files".
+
+## Messages
+
+- msg-1 (D264): done at 2f6142b0: quickstart.md's CA commands use certs/ca.cnf (cause above), `api` drops `--fail-with-body`, sweep listed under Round 3; F6 fixed in docs/SERVICES.md; configuration.md untouched; suite resubmitted at the new head with `campaign verify --for A2`; CI read below.
 
 ## Evidence
 
@@ -63,4 +75,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - prepare-runtime plist runs `/bin/sh -c install ...` to make three directories.
 - Round 2: system mode publishes with the account's `detent set --system` (founded credential in S/founded), never with producer_path from a system file (D260).
 - Round 2: the founding phase rides the existing agent legs (release-services.yml, outside the set, keeps its matrix); RestartPreventExitStatus=78 stays on both units (design table, System founding row "Unit change").
+- Round 3: the page's CA gets its extensions from its own config file, not `-addext`: pre-3.0 OpenSSL duplicates `-addext` extensions with the system config's, and the reader's openssl.cnf varies by platform. The leaf already did the same with `-extfile`.
+- Round 3: `api` keeps failing on HTTP errors with the body printed (reply.json, status from `-w`) rather than `-f`, which hides the body.
 - Round 2: F1's fails-without is CI-only: the caveats' commands bind 127.0.0.1:8317, the founded files name no port, and this host's 8317 is held by another process (cliproxyapi). Its test fails against any `detent` without `set` (round 1's binaries: `unknown command: set`).
