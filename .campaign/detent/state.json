@@ -18162,6 +18162,21 @@
       "closed": "D266: rc5-release-candidate fixes compare_fixtures.py (set widened to tests/release/compat/**), with a wrong-digest test",
       "id": "msg-1527",
       "text": "rc5-release-candidate: D9 261224-063118-70e40f's 3 failures at Detent:7fa7d913 are a comparator gap, not a stale fixture or a frozen-byte change. Proof (committed release-1/transcript.jsonl): sha256 of its 'transaction 1' body = 1e16131a and of 'transaction 6' = 252bf2f2, exactly its /result digests, so the committed set is current (D257). The same bodies with the run's random ids (cluster 400a249f, group 030b4c6b, epoch 71f3b9f6, from the FAIL lines) hash to e1a31f3d and d480a13a, exactly the 'got' digests. compare_fixtures.py sets maps ids textually but cannot map a hash of id-bearing bytes; every other row passed. Recommendation: in tests/release/compat/compare_fixtures.py (not my set), compare a /result request's digest as SHA-256 of the same run's /transactions request body at that sequence (derived, not literal), with a test that a wrong digest still fails; or add the digest pair to the id mapping by hashing the mapped body. Either moves the candidate: I cancelled the six dispatches at 7fa7d913 and will merge main, rerun suite+D9, then redispatch. Who takes the fix: rc5-freeze's owner of compat/**, or widen my set to compare_fixtures.py?"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T06:52:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T06:52:17",
+      "by": "campaign",
+      "closed": "answered by D266 (rc5 fixes compare_fixtures.py, set widened); fresh rc5 contributor launched",
+      "id": "msg-1528",
+      "settles": {
+        "todo": "286e9382"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10; it asks: The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences, the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;\u2026; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
