@@ -18030,6 +18030,21 @@
         "todo": "fb0c5952"
       },
       "text": "to do, critical path first:\ntodo: converge producer-sources (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge producer-sources --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge producer-sources --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T01:17:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T01:17:50",
+      "by": "campaign",
+      "closed": "lead holds it: review accepted; RPM, Bottles, Release install, CI green at c025b21b; Release services 51510384161 queued for macOS runners (watcher br2tjl10l); lands after producer-sources",
+      "id": "msg-1520",
+      "settles": {
+        "todo": "1aaa00e1"
+      },
+      "text": "to do, critical path first:\ntodo: resume packaging-first-run (its jobs ended: waiting on CI at c025b21b: RPM 51510384204 (package-e2e on Rocky 8), Bottles 51510384159, Release services 51510384161, Release install 51510430888, CI 51510384719; new): `campaign status packaging-first-run`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
