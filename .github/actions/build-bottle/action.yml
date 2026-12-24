@@ -78,12 +78,13 @@ runs:
           echo "::endgroup::"
         done
 
+    # The RPM job creates the release too: attach.sh creates it when absent, in either order.
     - name: Attach bottle to the release
       if: inputs.publish == 'true'
-      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-      with:
-        tag_name: ${{ inputs.tag }}
-        files: ./*.bottle.tar.gz
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: bash "${{ github.action_path }}/attach.sh" "${{ inputs.repository }}" "${{ inputs.tag }}" ./*.bottle.tar.gz
 
     - name: Upload bottle JSON (for the DSL merge)
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

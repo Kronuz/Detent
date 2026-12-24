@@ -41,14 +41,27 @@ case_number=0
 run() {
 	env -i PATH=/usr/bin:/bin XDG_CONFIG_HOME="$root/config" DETENT_RUNTIME_DIR="$root/run$case_number" "$@"
 }
-if [ "$(uname)" = Darwin ]; then
-	mode_of() { stat -f %Lp "$1"; }
-	snapshot() { find "$1" -exec stat -f '%N %Su %Lp %HT' {} + 2>/dev/null | sort; }
-else
+# stat's GNU form (-c) or BSD form (-f), as this host's stat accepts it: path, owner, mode, type.
+if stat -c %a / >/dev/null 2>&1; then
 	mode_of() { stat -c %a "$1"; }
-	snapshot() { find "$1" -printf '%p %u %m %y\n' 2>/dev/null | sort; }
+	entry=(-c '%n %U %a %F')
+elif stat -f %Lp / >/dev/null 2>&1; then
+	mode_of() { stat -f %Lp "$1"; }
+	entry=(-f '%N %Su %Lp %HT')
+else
+	setup "stat takes neither -c nor -f"
 fi
-# snapshot DIR: every entry beneath it with its owner and mode, for "entry for entry as before"
+# snapshot DIR: every entry beneath it with its owner and mode, for "entry for entry as before". One
+# without DIR's own line read nothing, which would compare equal to another: it fails the test.
+snapshot() {
+	local entries
+	entries=$(find "$1" -exec stat "${entry[@]}" {} + 2>/dev/null | sort)
+	if ! awk -v dir="$1 " 'index($0, dir) == 1 { found = 1 } END { exit !found }' <<<"$entries"; then
+		echo "FAIL snapshot $1: its own entry is missing" >&2
+		: >"$root/snapshot-failed"
+	fi
+	printf '%s\n' "$entries"
+}
 founded() { # S: S the caller's own, holding founded/managed.json
 	mkdir -p "$1/founded" && chmod 0700 "$1" "$1/founded" && cp "$managed" "$1/founded/managed.json" &&
 		chmod 0600 "$1/founded/managed.json" || setup "founded $1"
@@ -271,4 +284,5 @@ got=$(run HOME="$root/home" "$agent" --status --system --publisher-user "$uid" 2
 	pass "--status --system, nothing named: the generation line" ||
 	fail "--status --system, nothing named: exit $rc: $got"
 
+[ ! -e "$root/snapshot-failed" ] || fail "a snapshot read nothing of its directory"
 exit $status

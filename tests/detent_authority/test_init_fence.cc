@@ -23,6 +23,7 @@ ServiceOptions options(const std::filesystem::path &directory) {
 	o.node.configuration.voters = {1};
 	o.node.timing = {.heartbeat = 20, .rpc_timeout = 40, .election_min = 100, .election_max = 200};
 	o.credentials.push_back({"0123456789abcdef0123456789abcdef", "writer", {"ns"}});
+	o.storage_backend = "fallback"; // its worker thread is what RLIMIT_FSIZE binds; FreeBSD's AIO daemons are not
 	return o;
 }
 } // namespace

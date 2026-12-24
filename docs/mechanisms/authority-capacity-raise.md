@@ -4,7 +4,7 @@
 
 An operator raises `application_limits.keys`, `state_bytes` or `image_bytes` by stopping every
 voter and starting all of them with the larger values. No byte on disk or on the wire changes:
-every `DTABAT02` group, `DTAADM01` administrative entry and `DTAIMG03` image already records all
+every `DTABAT02` group, `DTAADM01` administrative entry and `DTAIMG04` image already records all
 ten limits, and each one is read and applied under the limits it records. Relays and agents keep
 running, keep their generations and stores, and see only a pause in publication. The contract is
 [online capacity](../ONLINE_CAPACITY_ARCHITECTURE.md) rules 1-7.
