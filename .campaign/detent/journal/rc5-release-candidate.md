@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10
+State: ready for review at d232bf65 (D266 comparator fix; D10 attempt 2 submitting)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
