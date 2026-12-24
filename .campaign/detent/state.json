@@ -59737,7 +59737,10 @@
       "checks": [],
       "consumes": [],
       "files": [
-        "docs/design/release-candidate.md"
+        "docs/design/release-candidate.md",
+        "docs/USAGE.md",
+        "docs/dev/docs-e2e.md",
+        "tests/release/fixtures/**"
       ],
       "landed": [],
       "lenses": [
@@ -59755,7 +59758,7 @@
       "risk": "critical",
       "status": "active",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-24T06:22:43",
+      "updated": "2026-12-24T06:23:05",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
