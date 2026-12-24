@@ -49,16 +49,14 @@ The lead: release-services 51617583487's macOS-15 legs (no runner after two reru
 
 ## Messages
 
-- msg-1 (lead, split written; this quest waits on rc5-freeze and rc5-docs; HOMEBREW_TAP_TOKEN an
-  owner action): read; superseded by msg-2 (everything landed, the secret is on Kronuz/Detent).
+- msg-1 (lead, split written): read; superseded by msg-2.
 - msg-2 (lead, this round): main merged (Detent:afa7878a), docs fixes at Detent:7fa7d913, the
   candidate step submitted and dispatched there.
 - msg-1527 (mine to the lead): answered by D266; the fix is Detent:d232bf65 (above).
 - msg-3 (lead: msg-1527 answered by D266; fix compare_fixtures.py, merge main, restart D10): done at
   Detent:d232bf65 (main merged at Detent:285377aa; D10 attempt 2 there). Attempt 2 is superseded by
   D267: its six runs cancelled (Ruling 18); D10 restarts after release-blockers-main lands.
-- msg-4 (lead: review accepted, hunt rows F5-F11, A6 is D268, tap dry run dispatched): read; the
-  tap dry run 51650792053 passed and release-services 51617583487 passed on attempt 6 (lead reruns).
+- msg-4 (lead): read; tap dry run 51650792053 and release-services 51617583487 (attempt 6) passed.
 
 ## Evidence
 
