@@ -59799,9 +59799,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "review",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-24T06:49:05",
+      "updated": "2026-12-24T07:03:35",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
