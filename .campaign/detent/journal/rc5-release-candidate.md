@@ -84,6 +84,9 @@ Attempt 1 ended 17:30Z: bottles' three Bottle cells passed, its macOS merge job 
 release-services' Build (macos-15, macos-26) cancelled with no runner, so its launchd legs failed
 downloading binaries never built; ci's macos-arm64 and bindings-macos-15 cancelled (no runner).
 Rerun 1 of 2 (`gh run rerun --failed`) of 51617560753, 51617583487 and 51617588255 at 17:31Z.
+Attempt 2: bottles 51617588255 passed (merge job green); ci's macos-x86_64 passed (the restart_wake
+miss was a flake) and macos-arm64 passed, bindings-macos-15 cancelled again (no runner): rerun 2 of 2
+at 18:05Z. release-services: Build (macos-15) cancelled again, launchd legs queued.
 
 Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
 D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
