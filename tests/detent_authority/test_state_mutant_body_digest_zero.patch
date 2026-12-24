@@ -1,0 +1,12 @@
+diff --git a/src/detent_authority/service.cc b/src/detent_authority/service.cc
+index 2f0d0170..737322ab 100644
+--- a/src/detent_authority/service.cc
++++ b/src/detent_authority/service.cc
+@@ -328,7 +328,6 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
+ 		auto &c = task->command;
+ 		c.generation = number(field(d, "generation"));
+ 		c.sequence = number(field(d, "sequence"));
+-		c.request = body_digest(request.body);
+ 		c.name_space = text(field(d, "namespace"));
+ 		c.expected_namespace = optional(d, "expected_namespace");
+ 		check(task->admission->credential->grants.allows(c.name_space), "unauthorized namespace");

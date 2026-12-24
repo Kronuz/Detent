@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 5553b567..0836763a 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -509,7 +509,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 		const auto asked = publisher.send("/result", publisher.body([&](Writer& w) {
+ 			put(w, "generation", saved.generation);
+ 			put(w, "sequence", request.sequence);
+-			put(w, "digest", digest(request.body));
++			put(w, "digest", digest(""));
+ 		}), until);
+ 		if (asked.status == "out_of_order") {
+ 			answer.outcome = Outcome::refused;

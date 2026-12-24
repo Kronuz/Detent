@@ -1187,7 +1187,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					complete(task, {result_status(r), result_json(r)});
 				} else if (task->kind == Task::Kind::Result) {
 					auto r = node.state().lookup(task->admission->credential->producer, task->generation,
-												 task->sequence);
+												 task->sequence, task->digest);
 					complete(task, {result_status(r), result_json(r)});
 				} else {
 					check(read_count < ready_reads.size(), "read ready capacity exhausted");

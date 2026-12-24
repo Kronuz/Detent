@@ -162,15 +162,15 @@ def main() -> int:
             time.sleep(0.02)
         raise AssertionError("no leader within 10 s")
 
-    def settled(path: str, fields: dict[str, Any]) -> None:
+    def settled(path: str, fields: dict[str, Any]) -> dict[str, Any]:
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             try:
-                status, _ = request(ports[leader() + 3], context, path, fields)
+                status, body = request(ports[leader() + 3], context, path, fields)
             except (OSError, http.client.HTTPException):
                 status = 0
             if status == 200:
-                return
+                return body
             time.sleep(0.02)
         raise AssertionError(f"request failed: {path}")
 
@@ -194,11 +194,12 @@ def main() -> int:
                     stderr=subprocess.STDOUT,
                 )
             )
-        settled("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
+        # The open's answer names the session's generation (D262).
+        opened = settled("/open", {"expected_generation": 0, "nonce": "6e" + "00" * 15})
         settled(
             "/transactions",
             {
-                "generation": 1,
+                "generation": opened["generation"],
                 "sequence": 1,
                 "namespace": "ns",
                 "operations": [

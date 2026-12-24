@@ -4,7 +4,7 @@
 # corpus (each top level, each nested object, each array member), the file with one unknown key added
 # there is refused by BINDIR's loader with an error naming that key, and the daemon does not
 # start. A main file is checked by --status's strict parse where it has one; a secrets or managed file
-# by a start, which must fail.
+# by a start, which must fail; a producer credential by detent set, which reads it before it connects.
 #   config_strict.sh BINDIR CORPUS
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -34,6 +34,8 @@ load() { # FILE
 		"$bin/detent-agent" --config "$config/detent-agent.json" --initialize-managed --daemonize ;;
 	managed-pool.json)
 		"$bin/detent-agent" --config "$config/detent-agent-pool.json" --initialize-managed --daemonize ;;
+	producer.json)
+		DETENT_PRODUCER_CONFIG="$config/producer.json" "$DETENT" set svc:feature '{"default":1}' ;;
 	*) fail "harness: no loader for $1" ;;
 	esac
 }

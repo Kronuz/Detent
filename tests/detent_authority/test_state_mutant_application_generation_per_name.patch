@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index b9c45bf6..5ff95761 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -168,7 +168,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
+ 						d.result.status = Status::Exhausted;
+ 					else {
+ 						d.producer = d.candidate.producer_values_->create(producer_bytes);
+-						d.producer->generation = d.candidate.last_generation_ = d.source.last_generation_ + 1;
++						d.producer->generation = c.generation + 1;
+ 						d.producer->previous = c.generation;
+ 						d.producer->active = true;
+ 						d.producer->nonce = c.nonce;

@@ -40,6 +40,7 @@ Config load_config(const detent_cli::Host& host, const std::vector<std::string>&
 											{"color", {"--color", String}},
 											{"runtime_dir", {"--runtime-dir", Path}},
 											{"managed_path", {"--managed", Path}},
+											{"producer_path", {"producer_path", Path}}, // detent set's; no flag names it
 											{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
 											{"generation_dir", {"--generation-dir", Path}},
 											{"publisher_user", {"--publisher-user", StringOrUint64}},

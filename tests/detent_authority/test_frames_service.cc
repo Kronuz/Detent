@@ -266,6 +266,8 @@ int main(int argc, char **argv) {
 			std::this_thread::sleep_for(20ms);
 		}
 		check(open.status == 200);
+		// The open's answer names the session's generation (D262).
+		const auto generation = std::to_string(std::stoull(open.body.substr(open.body.find("\"generation\":") + 13)));
 		std::uint64_t sequence = 0;
 		std::map<std::string, std::map<std::uint64_t, Entry>> ring;
 		auto write = [&](const std::string &name, Entry ops) {
@@ -281,7 +283,7 @@ int main(int argc, char **argv) {
 					operations += "}}";
 				}
 			}
-			auto reply = call("/transactions", "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
+			auto reply = call("/transactions", "\"generation\":" + generation + ",\"sequence\":" + std::to_string(++sequence) +
 													  ",\"namespace\":\"" + name + "\",\"operations\":[" + operations + "]");
 			check(reply.status == 200);
 			rapidjson::Document json;

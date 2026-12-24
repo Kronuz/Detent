@@ -28,6 +28,12 @@ Consumes detent:state-door.
 
 Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
+Lead, 2026-12-23 (converge): ruling: D253: the class is a kept request that can never get a terminal answer. It ends by (1) http's server delivering every early refusal (quest http-early-reply-drain), (2) the producer's own bound at the default request_bytes before saving, and (3) one classification table in producer.cc, where every received 4xx refusal clears. Sites: producer.cc's status classification and its write-error path; the 600 KB founded-authority test and a reset-mode Endpoint test pin them.; the count resets after a design-lens APPROVE reviewed after it.
+
+Lead, 2026-12-23 (converge): ruling: D255, per the architecture review (Detent:4f8ebf8c): no HTTP code clears or keeps a request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and acts on its status; a request is kept only when /result gives no status; /open keeps its nonce. D252 and D253 (1)-(2) stand. Sites: without_status's 4xx branches and producer-state.md's Answers table; the probe's five cases become test_set cases with three mutants.; the count resets after a design-lens APPROVE reviewed after it.
+
+Lead, 2026-12-23 (converge): ruling: D258, per the architecture review (Detent:1de66c48), probes 261223-130533-bf97f2 and 261223-130656-6cc1ff: D256 and D257 stand. A request's identity is its body's bytes at (producer, generation, sequence); a resend in other bytes is identity_conflict, and exactly once rests on the sequence. A diverged status (identity_conflict, and unknown_session after a new producer name) clears the session as well as the request, so the remedy works (producer.cc:531, 541, 572). producer-state.md says both, and that /result's out_of_order is a read, not a fence (consensus core.h:1271). test_set adds kept_carried, same_bytes and remedy, with one mutant per case. The rest of the evidence is resubmitted at the new head. The unread canonical digest (state_codec.cc:511-520) is removed by its own quest; a per-request salt for identical bytes from a restored state goes to the owner.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 Tests and internal code behind them; nothing user-visible before the review.

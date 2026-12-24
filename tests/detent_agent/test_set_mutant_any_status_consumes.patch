@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..1ed7d332 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -295,7 +295,7 @@ constexpr std::pair<std::string_view, Outcome> kStatuses[] = {
+ 
+ Outcome with_status(std::string_view status) {
+ 	for (const auto& [name, outcome] : kStatuses)
+-		if (name == status) return outcome;
++		if (name == status) return Outcome::consumed;
+ 	return Outcome::kept;
+ }
+ 

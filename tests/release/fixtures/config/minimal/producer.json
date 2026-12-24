@@ -1,0 +1,1 @@
+{"cluster": "@CLUSTER@", "group": "@GROUP@", "epoch": "@EPOCH@", "token": "@WRITER_TOKEN@", "ca": "@TLS@/ca.pem"}

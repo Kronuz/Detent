@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 8f35ded3..0301b8c1 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -312,7 +312,7 @@ Outcome without_status(int code) {
+ // other (connect, write, read, the attempt's deadline) leaves the outcome unknown.
+ Outcome transport(http::client::Failure failure) {
+ 	using http::client::Failure;
+-	return failure == Failure::trust || failure == Failure::framing || failure == Failure::limit ? Outcome::kept
++	return failure == Failure::trust || failure == Failure::limit ? Outcome::kept
+ 																								  : Outcome::retry;
+ }
+ 

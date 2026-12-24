@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -501,7 +501,7 @@
+ 			return answer;
+ 		}
+ 		if (asked.outcome == Outcome::consumed || asked.outcome == Outcome::diverged) return asked;
+-		answer.outcome = asked.outcome == Outcome::retry ? Outcome::retry : Outcome::kept;
++		answer.outcome = Outcome::kept;
+ 		answer.detail += "; /result: " + asked.detail;
+ 		return answer;
+ 	};

@@ -20,6 +20,36 @@
         "text": "Class: a test snapshot that walks a directory a running authority writes (its S, or C/state, which is S on macOS) races the authority's history seals. Mechanism that ends it: test_founding's snapshot() takes top-level names to prune and never walks them; every snapshot beside a live authority prunes the authority's own entries (authority, authority.history, founded, .founding) or C/state. Sites, all audited by review r4: :253/258 S/founded (no writer), :419/422 C (prunes state), :442/448 and :549/554 refusals (no authority runs), :504/507 S (prunes the authority's entries). Product code is unchanged since the approved d172754d; rounds 3 and 4 found only rpm.yml's static link and these two test sites."
       }
     },
+    "cli-set": {
+      "at": 1798053937.7295969,
+      "base": {
+        "correctness": 4,
+        "design": 3
+      },
+      "decisions": [
+        {
+          "at": "2026-12-23T07:34:55",
+          "was": "converge cli-set: a blocking correctness finding of class 'terminal-outcome classification' again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: D253: the class is a kept request that can never get a terminal answer. It ends by (1) http's server delivering every early refusal (quest http-early-reply-drain), (2) the producer's own bound at the default request_bytes before saving, and (3) one classification table in producer.cc, where every received 4xx refusal clears. Sites: producer.cc's status classification and its write-error path; the 600 KB founded-authority test and a reset-mode Endpoint test pin them.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "4f8ebf8c2c102bb1d66346898ba5f560c9ff9b5c",
+          "at": "2026-12-23T09:05:51",
+          "was": "converge cli-set: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept cli-set design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D255, per the architecture review (Detent:4f8ebf8c): no HTTP code clears or keeps a request; after a 4xx without a status the producer asks POST /result for (generation, sequence) and acts on its status; a request is kept only when /result gives no status; /open keeps its nonce. D252 and D253 (1)-(2) stand. Sites: without_status's 4xx branches and producer-state.md's Answers table; the probe's five cases become test_set cases with three mutants.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "1de66c481e9b909514f85a454bfe60b16481fd71",
+          "at": "2026-12-23T13:25:38",
+          "was": "converge cli-set: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D258, per the architecture review (Detent:1de66c48), probes 261223-130533-bf97f2 and 261223-130656-6cc1ff: D256 and D257 stand. A request's identity is its body's bytes at (producer, generation, sequence); a resend in other bytes is identity_conflict, and exactly once rests on the sequence. A diverged status (identity_conflict, and unknown_session after a new producer name) clears the session as well as the request, so the remedy works (producer.cc:531, 541, 572). producer-state.md says both, and that /result's out_of_order is a read, not a fence (consensus core.h:1271). test_set adds kept_carried, same_bytes and remedy, with one mutant per case. The rest of the evidence is resubmitted at the new head. The unread canonical digest (state_codec.cc:511-520) is removed by its own quest; a per-request salt for identical bytes from a restored state goes to the owner.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 12,
+      "ruling": {
+        "text": "D258, per the architecture review (Detent:1de66c48), probes 261223-130533-bf97f2 and 261223-130656-6cc1ff: D256 and D257 stand. A request's identity is its body's bytes at (producer, generation, sequence); a resend in other bytes is identity_conflict, and exactly once rests on the sequence. A diverged status (identity_conflict, and unknown_session after a new producer name) clears the session as well as the request, so the remedy works (producer.cc:531, 541, 572). producer-state.md says both, and that /result's out_of_order is a read, not a fence (consensus core.h:1271). test_set adds kept_carried, same_bytes and remedy, with one mutant per case. The rest of the evidence is resubmitted at the new head. The unread canonical digest (state_codec.cc:511-520) is removed by its own quest; a per-request salt for identical bytes from a restored state goes to the owner."
+      }
+    },
     "namespace-s6-authority-delete": {
       "at": 1797447742.404686,
       "base": {},
@@ -17494,6 +17524,346 @@
         "todo": "cd1282d1"
       },
       "text": "to do, critical path first:\ntodo: review authority-founding (its journal says ready for review at the snapshot pruning fix (review F15); then launch its correctness and design review; required probes, the last round's Not run: correctness: From the confirmation at d172754d, queued then at 5d1c40a7; not rechecked here. Land waits on them:; design: - Linux: the probe runs on macOS only. Linux's S is `~/.local/state/detent`, outside C, and the agent-producer list is the same code path. CI at fb213371 (running) covers it. - No deterministic fails-without for the race. It is a timing flake (F14), and the probe's 5 repeats are a sample, not a proof.; new): `campaign set authority-founding status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:08:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:08:55",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1486",
+      "items": {
+        "cli-set": "cli-set",
+        "packaging-first-run": "packaging-first-run"
+      },
+      "settles": {
+        "start": [
+          "cli-set",
+          "packaging-first-run"
+        ]
+      },
+      "text": "agent-default-source landed: unlocks cli-set; packaging-first-run"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:11:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:11:04",
+      "by": "campaign",
+      "closed": "cli-set and packaging-first-run started under D250; contributors launched",
+      "id": "msg-1487",
+      "settles": {
+        "todo": "3959acd3"
+      },
+      "text": "to do, critical path first:\ntodo: start cli-set (launchable; new): `campaign start cli-set`, or park it with a reason\ntodo: start packaging-first-run (launchable; new): `campaign start packaging-first-run`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T01:23:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T01:23:17",
+      "by": "contributor cli-set",
+      "closed": "granted: src/detent_agent/config.cc and docs/mechanisms/producer-state.md added to cli-set's set",
+      "id": "msg-1488",
+      "text": "cli-set needs two paths outside its file set: (1) src/detent_agent/config.cc, one schema row producer_path -> Path in detent-agent.json's load_config (D5's second credential source; main.cc cannot add it without detent get and detent-agent refusing the field), (2) docs/mechanisms/producer-state.md (new), the producer state file's lifecycle and exits. Recommend: add both to cli-set's files. Until then I build everything else inside the set."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T02:14:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T02:14:45",
+      "by": "campaign",
+      "closed": "stale: round 1 jobs cancelled; a fresh contributor is adding producer_path (msg-1488); review follows its round",
+      "id": "msg-1489",
+      "settles": {
+        "todo": "c77fe83f"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its journal says waiting on jobs 261223-021106-1a2ea7 261223-021109-092a82 261223-021111-c320aa 261223-021113-2987c5 261223-021123-b47891 261223-021125-15e770 261223-021127-bd16a6 261223-021130-a382a5; then launch its correctness review; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T03:32:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T03:32:58",
+      "by": "campaign",
+      "closed": "stale: cli-set's review ran (CHANGES F1-F4, Detent:76544b19); fix round 1 in progress under D252; the review's Not-run probes go to the re-review",
+      "id": "msg-1490",
+      "settles": {
+        "todo": "55588b69"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its journal says waiting on jobs 261223-022758-13a658 261223-022800-1b6c09 261223-022802-82cec9 261223-022804-a22257 261223-022815-c8ad6e 261223-022817-81acfe 261223-022819-e058d1 261223-022821-104b77; then launch its correctness review; required probes, the last round's Not run: correctness: - `sudo -u detent detent set --system` against a running system authority (packaging-first-run's e2e, D251). - A power-loss model of the save (only SIGKILL: the storm probe). The fsync order is checked by reading. - Linux timing of `detent get` (N4). - I am a subagent, not a session of my own, so the session-title rule does not apply.; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T07:34:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T07:34:30",
+      "by": "campaign",
+      "closed": "converged by D253 (ruling recorded; design review running); http-early-reply-drain started",
+      "id": "msg-1491",
+      "settles": {
+        "todo": "9df540cf"
+      },
+      "text": "to do, critical path first:\ntodo: converge cli-set (a blocking correctness finding of class 'terminal-outcome classification' again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge cli-set --ruling TEXT`\ntodo: start http-early-reply-drain (launchable; new): `campaign start http-early-reply-drain`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T07:39:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T07:39:40",
+      "by": "campaign",
+      "closed": "design review of the D253 ruling already running; cli-set fix round 2 in progress",
+      "id": "msg-1492",
+      "settles": {
+        "todo": "42563ec2"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T08:26:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T08:26:30",
+      "by": "campaign",
+      "closed": "http-early-reply-drain in review: correctness reviewer launched at 9ba985a",
+      "id": "msg-1493",
+      "settles": {
+        "todo": "e4b282a1"
+      },
+      "text": "to do, critical path first:\ntodo: review http-early-reply-drain (its journal says waiting on jobs 261223-080404-846656 261223-080406-ec7f3d 261223-080408-902177; then launch its correctness review; new): `campaign set http-early-reply-drain status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T08:58:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T08:58:24",
+      "by": "campaign",
+      "closed": "jobs 7a3cb2 and 8bb197 passed; review CHANGES F1 (FreeBSD readahead); waiting on http main CI rerun 49439710130 to attribute it",
+      "id": "msg-1494",
+      "settles": {
+        "todo": "c5a38212"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-early-reply-drain (its journal waits on jobs 261223-083029-7a3cb2 and 261223-083037-8bb197, which passed 13 min ago; new): `campaign status http-early-reply-drain`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T09:09:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T09:09:03",
+      "by": "campaign",
+      "closed": "the D255 fix round is in progress; the design review of the ruling and the code runs on its pushed head",
+      "id": "msg-1495",
+      "settles": {
+        "todo": "764b97aa"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T09:45:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T09:45:51",
+      "by": "campaign",
+      "closed": "Both jobs passed and the lead read them; the lead lands it once branch CI run 51366828292 at http:a0f833a ends (watcher bnby9i829)",
+      "id": "msg-1496",
+      "settles": {
+        "todo": "b6e965a0"
+      },
+      "text": "to do, critical path first:\ntodo: resume http-early-reply-drain (its journal waits on jobs 261223-091838-6acf46 and 261223-091839-6c3d44, which passed 26 min ago; new): `campaign status http-early-reply-drain`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T10:12:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T10:12:18",
+      "by": "campaign",
+      "closed": "The design review at a0efe676 is in (CHANGES F1, Detent:ff43d7c7); fix round 4 is running with a fresh contributor, and the design re-review follows its ready-for-review",
+      "id": "msg-1497",
+      "settles": {
+        "todo": "a47b3fa3"
+      },
+      "text": "to do, critical path first:\ntodo: review cli-set (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set cli-set status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:13:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:13:32",
+      "by": "campaign",
+      "closed": "Lead read all 16: 12 mutants killed, linkage, goldens and census passed, and the suite failed only on the test_relay_read_lease flake (hunt row). Fix round 5 (F5, D256) is running with a fresh contributor",
+      "id": "msg-1498",
+      "settles": {
+        "todo": "9ec5aacf"
+      },
+      "text": "to do, critical path first:\ntodo: resume cli-set (its journal waits on jobs 261223-102656-aa28bd, 261223-102700-98e71f, 261223-102703-4311f1, 261223-102706-7e6cf8, 261223-102708-053558, 261223-102711-c3adcc, 261223-102714-1c5dba, 261223-102717-9f6d6a, 261223-102719-fbf604, 261223-102723-3d82cf, 261223-102725-d65318, 261223-102728-ca06ed, 261223-102731-4c9ca6, 261223-102734-e7195a, 261223-102737-47bdea and 261223-102739-7aa720, which ended (done, failed) 4 min ago; new): `campaign status cli-set`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:18:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:18:51",
+      "by": "cli-set contributor",
+      "closed": "D257: file set widened to src/detent_authority/**, tests/detent_authority/**, tests/detent_system/**, tests/detent_relay/test_relay_service.py (it calls /result) and durable-authority.md; the body digest is accepted",
+      "id": "msg-1499",
+      "text": "cli-set (D256) needs the file set extended before its round can pass: 1) src/detent_authority/state_application.cc: CommandApplication (BatchApplication, the node's apply path) keeps and compares the receipt's digest (lines 216-219, 406), the same site as state.cc:294/388; without it the F5 fix does not reach the running authority. 2) /result callers that must send the digest (one shape: a /result without it is refused): tests/detent_system/writers.py, tests/detent_system/mixed.py, tests/detent_authority/readiness_load.py, tests/detent_authority/test_multivoter.py. 3) site/src/content/docs/guides/durable-authority.md (its /result paragraph, line 149). Digest chosen: SHA-256 of the exact /transactions body; the receipt keeps it in place of the canonical digest (one digest per receipt), carried in the command's log encoding. The canonical one cannot be computed by the producer: it covers the producer's name (the credential carries a token, not the name) and the authority's binary knob codec, and a 413 body may have no canonical encoding under request_bytes. Consequence: a /transactions resend must be byte for byte (the producer's always is). I continue the in-set code meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:19:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:19:51",
+      "by": "cli-set contributor",
+      "closed": "D257: file set widened to src/detent_authority/**, tests/detent_authority/**, tests/detent_system/**, tests/detent_relay/test_relay_service.py (it calls /result) and durable-authority.md; the body digest is accepted",
+      "id": "msg-1500",
+      "text": "cli-set, addendum to msg-1499: also src/detent_authority/service.hh (Service::Task gains the /result request's digest beside its generation and sequence)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:23:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:23:38",
+      "by": "cli-set contributor",
+      "closed": "D257: file set widened to src/detent_authority/**, tests/detent_authority/**, tests/detent_system/**, tests/detent_relay/test_relay_service.py (it calls /result) and durable-authority.md; the body digest is accepted",
+      "id": "msg-1501",
+      "text": "cli-set, addendum 2 to msg-1499: State::lookup takes the digest (no default: one shape), so its three other C++ callers need ', {}' (their commands carry no body, a zero digest): tests/detent_authority/test_node.cc (296, 375), test_process.cc (148, 169-170), test_cluster.cc (73, 183). With msg-1499 and msg-1500 that is the whole list I know of; a full build may name more, which I will add in one message."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:55:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:55:16",
+      "by": "campaign",
+      "closed": "Converge reopened after D256/D257; a fresh Fable architect is writing cli-set-architecture.md, and the converge or extend decision will cite it. The round's code continues meanwhile",
+      "id": "msg-1503",
+      "settles": {
+        "todo": "0f0c7d6d"
+      },
+      "text": "to do, critical path first:\ntodo: converge cli-set (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge cli-set --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T13:00:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T13:00:21",
+      "by": "campaign",
+      "closed": "Same as msg-1503: the Fable architect is writing cli-set-architecture.md, and the ruling cites it. Jobs are held until then; the branch is pushed so CI runs at 4e36cdd9",
+      "id": "msg-1504",
+      "settles": {
+        "todo": "7b78a590"
+      },
+      "text": "to do, critical path first:\ntodo: converge cli-set (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge cli-set --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T13:05:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T13:05:31",
+      "by": "campaign",
+      "closed": "Architect running (cli-set-architecture.md); the ruling follows its review",
+      "id": "msg-1505",
+      "settles": {
+        "todo": "c81187eb"
+      },
+      "text": "to do, critical path first:\ntodo: converge cli-set (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge cli-set --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/cli-set-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge cli-set --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T12:53:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T12:53:06",
+      "by": "cli-set contributor",
+      "closed": "Done: the lead committed the authority-capacity-raise.md fix and ONLINE_CAPACITY_ARCHITECTURE.md:26 as Detent:322ce49f, both added to cli-set's set",
+      "id": "msg-1502",
+      "text": "cli-set (D257 follow-up): a full build of every target at the round's tree names no other State::lookup or /result caller. One file outside the set needs the rule: docs/mechanisms/authority-capacity-raise.md:52-54 says a retry's receipt digest is the SHA-256 of the DTACMD01 encoding; it is now the request body's SHA-256, which no limit changes. The corrected paragraph sits uncommitted in the cli-set worktree; add the file to the set or take it on main. Also: the command encoding is now DTACMD02, so release-1's fixtures were re-recorded (D43); every test_release ctest passes 15 of 15 locally. Resend sweep: no /transactions sender re-encodes differently (writers, mixed, test_relay_service write(), bench/idle-wakeups pair.write() each json.dumps the same unmutated dict per attempt)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T16:51:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T16:51:30",
+      "by": "lead",
+      "closed": "Recorded as a hunt row: add the LIBRARY_BOUNDARIES.md line and recheck snapshot-install timing when Detent bumps its consensus pin past it",
+      "id": "msg-1506",
+      "text": "From xapiand's lead: consensus quest consensus-snapshot-progress (Kronuz/consensus, branch quest/xapiand/consensus-snapshot-progress at 15f859c) adds an internal Event alternative, SnapshotProgress{peer, key}, sent by the Worker per verified or credited image chunk; the snapshot timeout now counts from the last progress instead of the start. Additive: a Core without a Worker behaves as before. Your LIBRARY_BOUNDARIES.md may want a line for it; nothing for you to change in code."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T16:57:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T16:57:06",
+      "by": "cli-set",
+      "closed": "D263: the five sites go to quest generation-from-open after cli-set; cli-set's set is unchanged",
+      "id": "msg-1507",
+      "text": "cli-set D262 class sweep, sites outside my file set (each sends generation 1 after its own open, correct only while it opens the authority's one producer; fix: keep the generation the open answered): 1. bench/idle-wakeups/pair.py:291-298 (Pair's open discards the answer, then sends generation 1; keep self.generation) and its callers tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139, test_relay_idle.py:60 (use pair.generation). 2. tests/detent_relay/test_relay_follower_trailing.cc:223-229. 3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (its grep of generation 1 on a fresh authority is a founding check and may stay). 4. tests/detent_relay/test_relay_chain.cc:45 sets Command.generation = 1 on a Cluster directly: check it opens first (a state-level command, likely not the class). 5. Design N16: docs/SCALE_TARGETS.md:52 budgets 177 bytes per producer, now 185. The relay tests that open through test_relay_service.Run (test_relay_hung, test_relay_read_lease, read_lease_measure) are fixed in-set: Run.write('/open') records the generation."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:02:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:02:08",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1508",
+      "items": {
+        "generation-from-open": "generation-from-open",
+        "packaging-first-run": "packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)",
+        "producer-sources": "producer-sources"
+      },
+      "settles": {
+        "start": [
+          "generation-from-open",
+          "packaging-first-run",
+          "producer-sources"
+        ]
+      },
+      "text": "cli-set landed: unlocks generation-from-open; producer-sources; packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -20101,6 +20471,66 @@
       "updated": "2026-11-11T16:20:35",
       "worktree": ""
     },
+    "canonical-digest-removal": {
+      "accepted": {},
+      "after": [
+        "cli-set"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/state_codec.cc",
+        "src/detent_authority/state.hh",
+        "src/detent_authority/state.cc",
+        "tests/detent_authority/**",
+        "docs/AUTHORITY_ARCHITECTURE.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T13:26:10",
+          "checks": [
+            [
+              {
+                "cmd": "cmake --build build && ctest --test-dir build --output-on-failure",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "replace a placeholder suite command with the campaign's standard suite before any job ran",
+          "voided": [],
+          "weakened": [
+            "gate check suite changed"
+          ]
+        }
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Remove the unread canonical command digest",
+      "updated": "2026-12-23T13:26:10"
+    },
     "ci-asserts-on": {
       "accepted": {},
       "after": [],
@@ -20234,8 +20664,575 @@
       "worktree": "../Detent-wt/detent/ci-test-flakes"
     },
     "cli-set": {
-      "accepted": {},
-      "after": [],
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-23T19:47:19",
+          "base": "1abaca5a889793c0a69188b531647cf11ab5752c",
+          "blobs": {
+            ".github/workflows/rpm.yml": "100644:3afb20915f13891fc90fdb87f2b7e728d1eaa20c",
+            "cmake/dependencies.json": "100644:ee9a6b0306247bb68415f736c722e1cdcfd04cf1",
+            "docs/AUTHORITY_ARCHITECTURE.md": "100644:d85d4edf6b2218050c453fe40513d2443cb6e4e9",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "100644:3fc424876893e96d37accd26a4953d596aea4d90",
+            "docs/mechanisms/authority-capacity-raise.md": "100644:2da4c796ac774281fd04bc5b40b015132f1a297b",
+            "docs/mechanisms/operator-input-freeze.md": "100644:80ab6965f32d71f4b1ab54c1001fa7ecb9f747c3",
+            "docs/mechanisms/producer-state.md": "100644:85e0f8c2c11269bc34739e0bf79cd5941df42082",
+            "site/src/content/docs/guides/durable-authority.md": "100644:f971ebf86d75c72073cb4addff1f2658157e758b",
+            "site/src/content/docs/reference/configuration.md": "100644:05d65226dc156f7b389fbefad406902c7bac3b31",
+            "site/src/content/docs/reference/http-api/authority.md": "100644:d603684a86e15eb55f463321ea545c2d13589920",
+            "src/CMakeLists.txt": "100644:85d6faf9a04d766942910f944da418ebc1d40d89",
+            "src/detent_agent/config.cc": "100644:a19de29c41c2b92ab80ae9dce1815ee64fbe882c",
+            "src/detent_agent/main.cc": "100644:3baa1c9cb4523b0c892f0cfbbda858c4bc2fdbc4",
+            "src/detent_agent/producer.cc": "100644:c52ec092dcf394f5646e2af90e7221aba6cedd1e",
+            "src/detent_agent/producer.hh": "100644:43f7c4fdd79120166da1f012ba07168ea2f19ad5",
+            "src/detent_authority/service.cc": "100644:2f0d0170201d1d17506ac0bb8fa392fce9d7894f",
+            "src/detent_authority/service.hh": "100644:69a4663d8c61dad34c7e4a5f581c699062876829",
+            "src/detent_authority/service_runtime.cc": "100644:30ac30be7cd9cf409d893406b20f42d35326cde0",
+            "src/detent_authority/state.cc": "100644:c97cf040d4ba93550ab3956b4d3cc1e2fcd6b40b",
+            "src/detent_authority/state.hh": "100644:cb52c0ea66b9e8ac44b8c5c340c94531a76caa17",
+            "src/detent_authority/state_application.cc": "100644:fc616aaa06d6b58bcac5b59fcb9de7346983be2d",
+            "src/detent_authority/state_codec.cc": "100644:7eee97c2a0cd90cd110b91a5068516278d7ca90b",
+            "src/detent_authority/state_image.cc": "100644:27311ffcec6333cf23de0066537a2903e483351a",
+            "src/detent_authority/state_internal.hh": "100644:ae3299af8aed6c72063220d65586b783cd95c2e1",
+            "src/detent_cli/config.hh": "100644:a65cd1e641ba4d35d0c722ed105e0f17f86b18ae",
+            "tests/detent_agent/CMakeLists.txt": "100644:2fa71888cf9814233f94ff86cfe4b86e7d5855fd",
+            "tests/detent_agent/test_set.py": "100644:d19443bf8ab3e7afa07c13f2fb3551bd7feadf29",
+            "tests/detent_agent/test_set_bound.cc": "100644:e332fd24de6137b07ab0964d0000f3b618151c9c",
+            "tests/detent_agent/test_set_container.sh": "100644:7801fa6e607124bce31984b11391defdd4211ded",
+            "tests/detent_agent/test_set_get_wall.sh": "100755:f79acd23a1d8ba3864e59da73973976b15a68fce",
+            "tests/detent_agent/test_set_linkage.sh": "100755:4849722d94e8b3e9aabfa3479d36f7bc3f9c613e",
+            "tests/detent_agent/test_set_mutant_any_status_consumes.patch": "100644:15422262036ff351233439b5096906485bca93ae",
+            "tests/detent_agent/test_set_mutant_bound_dropped.patch": "100644:562050f0dae00b0e33e598daeea5137d24420de7",
+            "tests/detent_agent/test_set_mutant_bound_raised.patch": "100644:56c9614b076e5fec12299a30b4ad803dc992f4c0",
+            "tests/detent_agent/test_set_mutant_conflict_cleared.patch": "100644:1336d262a8419d119a670e6e795af35764d9b5b2",
+            "tests/detent_agent/test_set_mutant_diverged_kept.patch": "100644:ccf875694ec5c52ad56e6d4683988f1939df7ebf",
+            "tests/detent_agent/test_set_mutant_fate_kept.patch": "100644:e786dee4fb116d08cfa557f454a25efba9dd6689",
+            "tests/detent_agent/test_set_mutant_fate_skipped.patch": "100644:dc6036e9d5a86a9baa24c3bfbbb27b1efe4fe81b",
+            "tests/detent_agent/test_set_mutant_framing_retried.patch": "100644:ada002ae44c2f8253f404a3bfe23f2f6fc6085bc",
+            "tests/detent_agent/test_set_mutant_lowered_kept.patch": "100644:b45445523854bf503249592cadb19b5af56c7fa3",
+            "tests/detent_agent/test_set_mutant_name_first.patch": "100644:4f8146d2303616698a15b414f865ab0bef901e21",
+            "tests/detent_agent/test_set_mutant_nonce_constant.patch": "100644:dfb42effc1bd11d7b4dfab77f3aefb00af35df4b",
+            "tests/detent_agent/test_set_mutant_open_cleared.patch": "100644:f0a04cf7bcb8df31d3caabf46d4f4489d163e4af",
+            "tests/detent_agent/test_set_mutant_open_diverged_kept.patch": "100644:6921756448edf9e96fc68f590a98bc3be597bc1f",
+            "tests/detent_agent/test_set_mutant_producer_digest_wrong.patch": "100644:63096dc02179dc34d3021202580c67fc2781d2f7",
+            "tests/detent_agent/test_set_mutant_reader_tls.patch": "100644:732767d68b7435c1308c97e230463be2d0d0d995",
+            "tests/detent_agent/test_set_mutant_resend_reencoded.patch": "100644:ef911315a1b430189750e418f9f6476f00717fc1",
+            "tests/detent_agent/test_set_mutant_result_order.patch": "100644:332905119a251c3de625e4ca18138dc0598c1bf0",
+            "tests/detent_agent/test_set_mutant_result_retry_kept.patch": "100644:525f3b2f1fbcba7bebf3f9169c22c0ad62fa481f",
+            "tests/detent_agent/test_set_mutant_retry_dropped.patch": "100644:9051c74ba07ed32738425da0029e5bfd7d9e8475",
+            "tests/detent_agent/test_set_mutant_state_by_path.patch": "100644:5d01d0c8d3d4c85e1095677c030171926e43d1de",
+            "tests/detent_agent/test_set_mutant_state_unkeyed.patch": "100644:71006dd0fe081ebdded093f825cdf615d12e91c9",
+            "tests/detent_agent/test_set_mutant_transport_cleared.patch": "100644:252f549a42c8ea96e40228040a09666d1b478769",
+            "tests/detent_agent/test_set_mutant_unlisted_consumed.patch": "100644:4b32889e9456d05a18661b1a50427b3ffa1a10dc",
+            "tests/detent_authority/readiness_load.py": "100644:4e918aee79458b223e9a2d7fa1cd160df66f560c",
+            "tests/detent_authority/test_cluster.cc": "100644:0e19b82610dd923b10c4197f083e7b41f66ecbf5",
+            "tests/detent_authority/test_daemon.sh": "100644:882ad6f594712693af12790ad1def2ba9d95f3cd",
+            "tests/detent_authority/test_descriptor_budget.py": "100644:06b307d72d1d06645f685ddf7a95af4d0a6747ed",
+            "tests/detent_authority/test_distribution_service.cc": "100644:457b0b487e28e7a7d88154a3ca7c870110f8ef7c",
+            "tests/detent_authority/test_frames_next_slot.py": "100644:802416985dbf965e809e0a0873b56c1d946e43e5",
+            "tests/detent_authority/test_frames_service.cc": "100644:21d3d668cbb4d56ab6464a015365055244b4cc88",
+            "tests/detent_authority/test_history_ranges.cc": "100644:9081ee70932914da36e2385aeffd32ea3a364b0d",
+            "tests/detent_authority/test_idle_wake.cc": "100644:5222cbae36c5a06ba2c0311f62d6c8bdcd47e5a6",
+            "tests/detent_authority/test_multi_voter_idle.py": "100644:968a26d3fbf60b98662b2cb11c22d970a29356e4",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "100644:d1ad8eefaf0fafc18dc52e07a6ec876387a7bf93",
+            "tests/detent_authority/test_multivoter.py": "100644:6cb64d29b7f0428fc7b13848c1ecae6e4c326cc0",
+            "tests/detent_authority/test_node.cc": "100644:dc0923e107248cf3e6b5b76aeb1a0df38bffbd60",
+            "tests/detent_authority/test_process.cc": "100644:317578df8b92e4ca48775e92b5f625f9eff326d8",
+            "tests/detent_authority/test_restart_wake.cc": "100644:8af7d3d98f88e3abc2e2d29021f50295c2062e61",
+            "tests/detent_authority/test_service.cc": "100644:4f119e6121588d972a5783585ce8ebe841466c36",
+            "tests/detent_authority/test_service_mutant_identity_unchecked.patch": "100644:60bbb47ebcf14fc2606fe6cac4c5b975810307ba",
+            "tests/detent_authority/test_service_wire.cc": "100644:086e65558dbf3dc27482c2e36f798049b8755934",
+            "tests/detent_authority/test_state.cc": "100644:77bf4094b051d9a6def7021397a8e81a6239e7fd",
+            "tests/detent_authority/test_state_mutant_application_generation_per_name.patch": "100644:7f7c50680aabffc0c1270461f784c4362d0f229f",
+            "tests/detent_authority/test_state_mutant_application_unbound.patch": "100644:70ec35ab7b1e53b966a865b8d8adb0752fed87bf",
+            "tests/detent_authority/test_state_mutant_apply_exhausted_by_expected.patch": "100644:d46e2611af2aa0aea2b61a71e386d318669a987c",
+            "tests/detent_authority/test_state_mutant_apply_generation_per_name.patch": "100644:0fd488df4fe3383d341d394f343c435d1ebdc2c2",
+            "tests/detent_authority/test_state_mutant_apply_unbound.patch": "100644:6b96588fba4acb29a2ad7a8cb75ccf097855eaf7",
+            "tests/detent_authority/test_state_mutant_body_digest_zero.patch": "100644:680846a56dddc3002f2af3cbea0e7a70d75cc55d",
+            "tests/detent_authority/test_state_mutant_codec_digest_dropped.patch": "100644:a75055578826d915c69df2b1af06348122bb3be8",
+            "tests/detent_authority/test_state_mutant_exhausted_by_expected.patch": "100644:f2e5434a596311d7f973041f60b9d273a57486b6",
+            "tests/detent_authority/test_state_mutant_founding_counter_one.patch": "100644:f5f1846c862addb1274af6e68ad3063d2a8deb31",
+            "tests/detent_authority/test_state_mutant_image_counter_dropped.patch": "100644:2b9bd281e5cd544478ebc4ee97304bdc5fd4597e",
+            "tests/detent_authority/test_state_mutant_image_digest_zeroed.patch": "100644:5590b6a97e11f8e2ae0f449f7dcfaa393c449d32",
+            "tests/detent_authority/test_state_mutant_image_previous_dropped.patch": "100644:6b8508b658a84211579e59baf097f4fa60121257",
+            "tests/detent_authority/test_state_mutant_image_tag_kept.patch": "100644:e46540707e779b8bd66afab2375c2a5ee6fbf0e0",
+            "tests/detent_authority/test_state_mutant_lookup_unbound.patch": "100644:c1ed0ad0fb5bdceeabbe7479e74c0444a02a0669",
+            "tests/detent_authority/test_state_mutant_open_replay_successor.patch": "100644:7c8e1df47ea819e455568222891c41460f210602",
+            "tests/detent_authority/test_state_mutant_open_replay_unfenced.patch": "100644:bed4056eda108f0e3fe863eba501998c8b05915e",
+            "tests/detent_authority/test_state_mutant_runtime_digest_dropped.patch": "100644:3b3fb52552d9fd11d9406f886fdb3181f2d82a1d",
+            "tests/detent_relay/test_relay_service.py": "100644:52cab2713bbcef6b8760d58404a73ca23b7cd209",
+            "tests/detent_system/mixed.py": "100644:8bf11160f77ae048e45625d107a1c75a0ba2f260",
+            "tests/detent_system/mutants/relay-pages-seed-unrecorded.patch": "100644:3c877e0cc1924b4c2eadfa35a929d2c170c120c9",
+            "tests/detent_system/mutants/writers-generation-derived.patch": "100644:b1f960d263f44e09751b580497f322962664c4be",
+            "tests/detent_system/run_relay_pages.py": "100644:40a13cce2cb1c1997f22c22177979cda15c563ec",
+            "tests/detent_system/test_mixed.py": "100644:ebfeb50247f0ed0dda15a7967b512b6be97d2fc2",
+            "tests/detent_system/test_restart_capacity.py": "100644:54963970e8a800756adefa45fe2c62b72461c8bd",
+            "tests/detent_system/test_writers.py": "100644:463b77163e394112effdb8b0e2931cdbc06fb658",
+            "tests/detent_system/writers.py": "100644:162bb08f1de686431216ca70c325ec70657bfd8c",
+            "tests/docs/check_docs.py": "100755:5531fd7bd7dbf3124bfe74ad316abc2f05dcc706",
+            "tests/release/compat/check_fixtures.sh": "100755:5558e57659cb5f92d0bf04ac9a1bbe05db3f1c4d",
+            "tests/release/compat/config_dump.cc": "100644:219798f89acda626bfc5b00b4648acfa32f490ac",
+            "tests/release/compat/config_dump.py": "100644:1fada88a4e34ff265629edf13acb232247438558",
+            "tests/release/compat/config_dump.sh": "100755:2818f16992f8f02b6ca61b3c551ec83d51874f0a",
+            "tests/release/compat/config_strict.sh": "100755:3e7389d2d5eccb1da6a698c9ba85d4ae99f0a167",
+            "tests/release/compat/fixture_roundtrip.sh": "100755:1247dc29270a70d33383dbc67b1110850c75549c",
+            "tests/release/compat/operator.sh": "100755:583cab25aeed2a5d570c8c6b51e9d2cace408487",
+            "tests/release/compat/peers.sh": "100755:a9aa711b67da590a16d6ce58130c5b1fb3f48df0",
+            "tests/release/compat/transcript.py": "100755:86f9f0fc7398585156ead163c15b767674a3c5ee",
+            "tests/release/fixtures/config/detent-agent.json": "100644:7afc666edbdff46b9de12e2696f2911959405795",
+            "tests/release/fixtures/config/inputs.txt": "100644:a1fd45bd2003d9ca20cbb2cac81eea3242b56824",
+            "tests/release/fixtures/config/minimal/producer.json": "100644:104af6683a3d91e2c6c33ef6160c697bcfc59546",
+            "tests/release/fixtures/config/producer.json": "100644:0e5d650be42b72e493d9c018b74727eaa21230d0",
+            "tests/release/fixtures/release-1/agent.tar": "100644:9f80b7b313c5367b01d033d30076af87c31d0455",
+            "tests/release/fixtures/release-1/config-effective.txt": "100644:712ed0360a2dcd86d5abfb0e2b3da9e187c9b331",
+            "tests/release/fixtures/release-1/identity.env": "100644:30b4723b3d2d123a10444991e18021cf8dc19358",
+            "tests/release/fixtures/release-1/operator/detent-set.txt": "100644:11607d4871698278611ba86d9b89aaef88222d24",
+            "tests/release/fixtures/release-1/relay.tar": "100644:fe3e06b03e87f36ed7f4caf2557551411d97723f",
+            "tests/release/fixtures/release-1/state.json": "100644:98992fb249dca988051e31ea72c8c407f92d5872",
+            "tests/release/fixtures/release-1/transcript.jsonl": "100644:7aa169217effb88bce4906493263f4691716376f",
+            "tests/release/fixtures/release-1/voter.tar": "100644:12dc7fd9720ca1d6aba0b3434e52da5bb3b7a23d",
+            "tests/release/services/lib.sh": "100644:0afc0355bd279e443083df8cf6dbb6f0be3c7458"
+          },
+          "by": "review",
+          "commit": "a97284ba89b2d447a0fbc453f9a1af56be718a97",
+          "criteria": "43d0f634bd5edca2",
+          "diffs": {
+            "": "c9fff24a46d16f92",
+            ".github/workflows/rpm.yml": "da2b8b901fc79788",
+            "cmake/dependencies.json": "244a9b898a37a3df",
+            "docs/AUTHORITY_ARCHITECTURE.md": "d66e0bd3b022d639",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "d640940c8a9b611b",
+            "docs/mechanisms/authority-capacity-raise.md": "1323da360058ce00",
+            "docs/mechanisms/operator-input-freeze.md": "0a2fecc1976f2a17",
+            "docs/mechanisms/producer-state.md": "52f7f8f64ef3f2e6",
+            "site/src/content/docs/guides/durable-authority.md": "30d50607b2cdceb3",
+            "site/src/content/docs/reference/configuration.md": "79c32883a178e489",
+            "site/src/content/docs/reference/http-api/authority.md": "b2d08d0f15168bd3",
+            "src/CMakeLists.txt": "5270d9779a83d806",
+            "src/detent_agent/config.cc": "472f519de3f45327",
+            "src/detent_agent/main.cc": "19e2d376a0fcd95b",
+            "src/detent_agent/producer.cc": "ede7c69765d553f5",
+            "src/detent_agent/producer.hh": "8000d52f389e833f",
+            "src/detent_authority/service.cc": "ed19b22b4207ee13",
+            "src/detent_authority/service.hh": "24acf5e6931a13f7",
+            "src/detent_authority/service_runtime.cc": "ada0aa9339acd241",
+            "src/detent_authority/state.cc": "161fcb8fabd22bd7",
+            "src/detent_authority/state.hh": "c2609a6050165622",
+            "src/detent_authority/state_application.cc": "039a3fc135834c70",
+            "src/detent_authority/state_codec.cc": "584e4329b72db069",
+            "src/detent_authority/state_image.cc": "6660f21462e15dd0",
+            "src/detent_authority/state_internal.hh": "5e527b36bc9dc5dc",
+            "src/detent_cli/config.hh": "52da05241b8048fa",
+            "tests/detent_agent/CMakeLists.txt": "69c985973b4de3ee",
+            "tests/detent_agent/test_set.py": "279be2ee509999a2",
+            "tests/detent_agent/test_set_bound.cc": "a0012bad08704115",
+            "tests/detent_agent/test_set_container.sh": "8d0f99627db7fc81",
+            "tests/detent_agent/test_set_get_wall.sh": "60daeb1a49fe4ef7",
+            "tests/detent_agent/test_set_linkage.sh": "0bc39e0cf238d79f",
+            "tests/detent_agent/test_set_mutant_any_status_consumes.patch": "30b9e03627f0b5a8",
+            "tests/detent_agent/test_set_mutant_bound_dropped.patch": "b02b06f7010e5c59",
+            "tests/detent_agent/test_set_mutant_bound_raised.patch": "dcfe314e6d94fbc2",
+            "tests/detent_agent/test_set_mutant_conflict_cleared.patch": "5a43e814202fda38",
+            "tests/detent_agent/test_set_mutant_diverged_kept.patch": "cb5681ed6183558e",
+            "tests/detent_agent/test_set_mutant_fate_kept.patch": "7a49a6594bd22468",
+            "tests/detent_agent/test_set_mutant_fate_skipped.patch": "ee4141ebd090ca3f",
+            "tests/detent_agent/test_set_mutant_framing_retried.patch": "13aaada66faffb2a",
+            "tests/detent_agent/test_set_mutant_lowered_kept.patch": "c2550675a3511cbd",
+            "tests/detent_agent/test_set_mutant_name_first.patch": "6049350773f00159",
+            "tests/detent_agent/test_set_mutant_nonce_constant.patch": "36b98da68f59a944",
+            "tests/detent_agent/test_set_mutant_open_cleared.patch": "69ea776c3e679c2b",
+            "tests/detent_agent/test_set_mutant_open_diverged_kept.patch": "ab0bf8d8b396613b",
+            "tests/detent_agent/test_set_mutant_producer_digest_wrong.patch": "ea8c7528db29d4b5",
+            "tests/detent_agent/test_set_mutant_reader_tls.patch": "7b7425d33769eb6c",
+            "tests/detent_agent/test_set_mutant_resend_reencoded.patch": "8af41c2deafd14a9",
+            "tests/detent_agent/test_set_mutant_result_order.patch": "e60853268824345e",
+            "tests/detent_agent/test_set_mutant_result_retry_kept.patch": "f3705ef895e94150",
+            "tests/detent_agent/test_set_mutant_retry_dropped.patch": "319c81379666023c",
+            "tests/detent_agent/test_set_mutant_state_by_path.patch": "b3cd4bd10d5b0257",
+            "tests/detent_agent/test_set_mutant_state_unkeyed.patch": "6c89a0a563ce0e91",
+            "tests/detent_agent/test_set_mutant_transport_cleared.patch": "8cf5e0171a2ee727",
+            "tests/detent_agent/test_set_mutant_unlisted_consumed.patch": "e365d0e3dbeece2e",
+            "tests/detent_authority/readiness_load.py": "20b45f6a9bdc48b1",
+            "tests/detent_authority/test_cluster.cc": "2fcdf928c22b6e13",
+            "tests/detent_authority/test_daemon.sh": "3bd79b47fa4c0633",
+            "tests/detent_authority/test_descriptor_budget.py": "cabcc57c3314d74a",
+            "tests/detent_authority/test_distribution_service.cc": "3bcf44a5f1cb0650",
+            "tests/detent_authority/test_frames_next_slot.py": "859a7d507ffbee1e",
+            "tests/detent_authority/test_frames_service.cc": "07adba83c5e55a0b",
+            "tests/detent_authority/test_history_ranges.cc": "11e7c986067bf605",
+            "tests/detent_authority/test_idle_wake.cc": "08a89db25bb94f32",
+            "tests/detent_authority/test_multi_voter_idle.py": "ef324528295b2282",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "13743746e4d90801",
+            "tests/detent_authority/test_multivoter.py": "9b01602db1cc23f4",
+            "tests/detent_authority/test_node.cc": "3bf3900d5d6c03cb",
+            "tests/detent_authority/test_process.cc": "3fd866937a95a2b9",
+            "tests/detent_authority/test_restart_wake.cc": "9f061d643ee7fa55",
+            "tests/detent_authority/test_service.cc": "2c626f43f5713c3f",
+            "tests/detent_authority/test_service_mutant_identity_unchecked.patch": "784c64d4197bfdd4",
+            "tests/detent_authority/test_service_wire.cc": "1aff346c0c2c97ba",
+            "tests/detent_authority/test_state.cc": "67da822a1495d31e",
+            "tests/detent_authority/test_state_mutant_application_generation_per_name.patch": "4d054611131dce0f",
+            "tests/detent_authority/test_state_mutant_application_unbound.patch": "92ac25856427ec67",
+            "tests/detent_authority/test_state_mutant_apply_exhausted_by_expected.patch": "af82960527a2df90",
+            "tests/detent_authority/test_state_mutant_apply_generation_per_name.patch": "315c2181cf632907",
+            "tests/detent_authority/test_state_mutant_apply_unbound.patch": "d4dc482724d6058f",
+            "tests/detent_authority/test_state_mutant_body_digest_zero.patch": "cc26b86e1bf9a40c",
+            "tests/detent_authority/test_state_mutant_codec_digest_dropped.patch": "c464ed9ab0ed74e8",
+            "tests/detent_authority/test_state_mutant_exhausted_by_expected.patch": "757bbf85df7139b2",
+            "tests/detent_authority/test_state_mutant_founding_counter_one.patch": "c89becab0ce45092",
+            "tests/detent_authority/test_state_mutant_image_counter_dropped.patch": "1950d2eadc47a26d",
+            "tests/detent_authority/test_state_mutant_image_digest_zeroed.patch": "057b46aedf5fbf6d",
+            "tests/detent_authority/test_state_mutant_image_previous_dropped.patch": "11e642c882e49aac",
+            "tests/detent_authority/test_state_mutant_image_tag_kept.patch": "1a2e6adb82f66816",
+            "tests/detent_authority/test_state_mutant_lookup_unbound.patch": "389c1198b40b6e57",
+            "tests/detent_authority/test_state_mutant_open_replay_successor.patch": "40d0dd0eda5fab48",
+            "tests/detent_authority/test_state_mutant_open_replay_unfenced.patch": "be886e25a1b17b4c",
+            "tests/detent_authority/test_state_mutant_runtime_digest_dropped.patch": "0debb338fc951fb4",
+            "tests/detent_relay/test_relay_service.py": "9098bf5346b5b106",
+            "tests/detent_system/mixed.py": "ebf6619069164684",
+            "tests/detent_system/mutants/relay-pages-seed-unrecorded.patch": "6b4d09b926cca750",
+            "tests/detent_system/mutants/writers-generation-derived.patch": "65f5d801029256fb",
+            "tests/detent_system/run_relay_pages.py": "439f7a7b3652d3f0",
+            "tests/detent_system/test_mixed.py": "56b86d7228c4989a",
+            "tests/detent_system/test_restart_capacity.py": "23b889fe6eeb414f",
+            "tests/detent_system/test_writers.py": "e6e8d52437e50f77",
+            "tests/detent_system/writers.py": "49f033b09174d648",
+            "tests/docs/check_docs.py": "5bfa9c71358face1",
+            "tests/release/compat/check_fixtures.sh": "86f753aa8df0bb51",
+            "tests/release/compat/config_dump.cc": "3b9e952b77a0263a",
+            "tests/release/compat/config_dump.py": "b005865147b73371",
+            "tests/release/compat/config_dump.sh": "4ded0c3cea1b394e",
+            "tests/release/compat/config_strict.sh": "b37b84a2d201908b",
+            "tests/release/compat/fixture_roundtrip.sh": "6987ad6a6d244658",
+            "tests/release/compat/operator.sh": "02fdabad708b75ce",
+            "tests/release/compat/peers.sh": "7dbf83b290eb322c",
+            "tests/release/compat/transcript.py": "364ed5d0cae2c524",
+            "tests/release/fixtures/config/detent-agent.json": "c0fab069c5adb2b5",
+            "tests/release/fixtures/config/inputs.txt": "6d9cd2613157cbf2",
+            "tests/release/fixtures/config/minimal/producer.json": "72d5064840ce28d3",
+            "tests/release/fixtures/config/producer.json": "f908d507f7fa81a1",
+            "tests/release/fixtures/release-1/config-effective.txt": "bd70a6e7697b2b4b",
+            "tests/release/fixtures/release-1/identity.env": "eeff3439fd4cc975",
+            "tests/release/fixtures/release-1/operator/detent-set.txt": "267b23be24360a46",
+            "tests/release/fixtures/release-1/state.json": "afd5c8d1a3040415",
+            "tests/release/fixtures/release-1/transcript.jsonl": "21bcb0c708477bc7",
+            "tests/release/services/lib.sh": "a7d24bac4a3313ae"
+          },
+          "findings": {
+            "F8": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                  "commit": "6101719c8ecc76f83968f066153dc449a2e85b05",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261223-170116-bb6cda",
+                  "level": "light",
+                  "seconds": 1573.1,
+                  "state": "done",
+                  "what": "cli-set check suite at 6101719c8ecc"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_agent/test_set_mutant_nonce_constant.patch",
+              "tests/detent_agent/test_set_mutant_state_unkeyed.patch",
+              "tests/detent_authority/test_descriptor_budget.py",
+              "tests/detent_authority/test_distribution_service.cc",
+              "tests/detent_authority/test_frames_next_slot.py",
+              "tests/detent_authority/test_frames_service.cc",
+              "tests/detent_authority/test_history_ranges.cc",
+              "tests/detent_authority/test_idle_wake.cc",
+              "tests/detent_authority/test_multi_voter_idle.py",
+              "tests/detent_authority/test_multi_voter_idle_persist.cc",
+              "tests/detent_authority/test_restart_wake.cc",
+              "tests/detent_authority/test_service_mutant_identity_unchecked.patch",
+              "tests/detent_authority/test_service_wire.cc",
+              "tests/detent_authority/test_state_mutant_apply_exhausted_by_expected.patch",
+              "tests/detent_relay/test_relay_service.py",
+              "tests/detent_system/mutants/relay-pages-seed-unrecorded.patch",
+              "tests/detent_system/mutants/writers-generation-derived.patch",
+              "tests/detent_system/run_relay_pages.py",
+              "tests/detent_system/test_mixed.py",
+              "tests/detent_system/test_restart_capacity.py",
+              "tests/detent_system/test_writers.py",
+              "tests/release/compat/check_fixtures.sh",
+              "tests/release/compat/fixture_roundtrip.sh",
+              "tests/release/compat/peers.sh",
+              "tests/release/services/lib.sh"
+            ],
+            "reason": "Test-only: no src/ file changed in 97f11b5a..a97284ba (design re-review Detent:bdefdc5b checked). One harness opener records each open's generation, test clients send it, and mutants were added for N14/N15. F8's four system tests pass in CI 51459150366 on six platforms and in suite 261223-170116-bb6cda"
+          },
+          "note": "",
+          "review": "69b72844c4e987a4467fa42947db684d331eef11",
+          "reviewed": "97f11b5a44f0b3cc2677a418399e9904c1b9a3a2",
+          "verdict": "CHANGES"
+        },
+        "design": {
+          "at": "2026-12-23T19:46:56",
+          "base": "1abaca5a889793c0a69188b531647cf11ab5752c",
+          "blobs": {
+            ".github/workflows/rpm.yml": "100644:3afb20915f13891fc90fdb87f2b7e728d1eaa20c",
+            "cmake/dependencies.json": "100644:ee9a6b0306247bb68415f736c722e1cdcfd04cf1",
+            "docs/AUTHORITY_ARCHITECTURE.md": "100644:d85d4edf6b2218050c453fe40513d2443cb6e4e9",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "100644:3fc424876893e96d37accd26a4953d596aea4d90",
+            "docs/mechanisms/authority-capacity-raise.md": "100644:2da4c796ac774281fd04bc5b40b015132f1a297b",
+            "docs/mechanisms/operator-input-freeze.md": "100644:80ab6965f32d71f4b1ab54c1001fa7ecb9f747c3",
+            "docs/mechanisms/producer-state.md": "100644:85e0f8c2c11269bc34739e0bf79cd5941df42082",
+            "site/src/content/docs/guides/durable-authority.md": "100644:f971ebf86d75c72073cb4addff1f2658157e758b",
+            "site/src/content/docs/reference/configuration.md": "100644:05d65226dc156f7b389fbefad406902c7bac3b31",
+            "site/src/content/docs/reference/http-api/authority.md": "100644:d603684a86e15eb55f463321ea545c2d13589920",
+            "src/CMakeLists.txt": "100644:85d6faf9a04d766942910f944da418ebc1d40d89",
+            "src/detent_agent/config.cc": "100644:a19de29c41c2b92ab80ae9dce1815ee64fbe882c",
+            "src/detent_agent/main.cc": "100644:3baa1c9cb4523b0c892f0cfbbda858c4bc2fdbc4",
+            "src/detent_agent/producer.cc": "100644:c52ec092dcf394f5646e2af90e7221aba6cedd1e",
+            "src/detent_agent/producer.hh": "100644:43f7c4fdd79120166da1f012ba07168ea2f19ad5",
+            "src/detent_authority/service.cc": "100644:2f0d0170201d1d17506ac0bb8fa392fce9d7894f",
+            "src/detent_authority/service.hh": "100644:69a4663d8c61dad34c7e4a5f581c699062876829",
+            "src/detent_authority/service_runtime.cc": "100644:30ac30be7cd9cf409d893406b20f42d35326cde0",
+            "src/detent_authority/state.cc": "100644:c97cf040d4ba93550ab3956b4d3cc1e2fcd6b40b",
+            "src/detent_authority/state.hh": "100644:cb52c0ea66b9e8ac44b8c5c340c94531a76caa17",
+            "src/detent_authority/state_application.cc": "100644:fc616aaa06d6b58bcac5b59fcb9de7346983be2d",
+            "src/detent_authority/state_codec.cc": "100644:7eee97c2a0cd90cd110b91a5068516278d7ca90b",
+            "src/detent_authority/state_image.cc": "100644:27311ffcec6333cf23de0066537a2903e483351a",
+            "src/detent_authority/state_internal.hh": "100644:ae3299af8aed6c72063220d65586b783cd95c2e1",
+            "src/detent_cli/config.hh": "100644:a65cd1e641ba4d35d0c722ed105e0f17f86b18ae",
+            "tests/detent_agent/CMakeLists.txt": "100644:2fa71888cf9814233f94ff86cfe4b86e7d5855fd",
+            "tests/detent_agent/test_set.py": "100644:d19443bf8ab3e7afa07c13f2fb3551bd7feadf29",
+            "tests/detent_agent/test_set_bound.cc": "100644:e332fd24de6137b07ab0964d0000f3b618151c9c",
+            "tests/detent_agent/test_set_container.sh": "100644:7801fa6e607124bce31984b11391defdd4211ded",
+            "tests/detent_agent/test_set_get_wall.sh": "100755:f79acd23a1d8ba3864e59da73973976b15a68fce",
+            "tests/detent_agent/test_set_linkage.sh": "100755:4849722d94e8b3e9aabfa3479d36f7bc3f9c613e",
+            "tests/detent_agent/test_set_mutant_any_status_consumes.patch": "100644:15422262036ff351233439b5096906485bca93ae",
+            "tests/detent_agent/test_set_mutant_bound_dropped.patch": "100644:562050f0dae00b0e33e598daeea5137d24420de7",
+            "tests/detent_agent/test_set_mutant_bound_raised.patch": "100644:56c9614b076e5fec12299a30b4ad803dc992f4c0",
+            "tests/detent_agent/test_set_mutant_conflict_cleared.patch": "100644:1336d262a8419d119a670e6e795af35764d9b5b2",
+            "tests/detent_agent/test_set_mutant_diverged_kept.patch": "100644:ccf875694ec5c52ad56e6d4683988f1939df7ebf",
+            "tests/detent_agent/test_set_mutant_fate_kept.patch": "100644:e786dee4fb116d08cfa557f454a25efba9dd6689",
+            "tests/detent_agent/test_set_mutant_fate_skipped.patch": "100644:dc6036e9d5a86a9baa24c3bfbbb27b1efe4fe81b",
+            "tests/detent_agent/test_set_mutant_framing_retried.patch": "100644:ada002ae44c2f8253f404a3bfe23f2f6fc6085bc",
+            "tests/detent_agent/test_set_mutant_lowered_kept.patch": "100644:b45445523854bf503249592cadb19b5af56c7fa3",
+            "tests/detent_agent/test_set_mutant_name_first.patch": "100644:4f8146d2303616698a15b414f865ab0bef901e21",
+            "tests/detent_agent/test_set_mutant_nonce_constant.patch": "100644:dfb42effc1bd11d7b4dfab77f3aefb00af35df4b",
+            "tests/detent_agent/test_set_mutant_open_cleared.patch": "100644:f0a04cf7bcb8df31d3caabf46d4f4489d163e4af",
+            "tests/detent_agent/test_set_mutant_open_diverged_kept.patch": "100644:6921756448edf9e96fc68f590a98bc3be597bc1f",
+            "tests/detent_agent/test_set_mutant_producer_digest_wrong.patch": "100644:63096dc02179dc34d3021202580c67fc2781d2f7",
+            "tests/detent_agent/test_set_mutant_reader_tls.patch": "100644:732767d68b7435c1308c97e230463be2d0d0d995",
+            "tests/detent_agent/test_set_mutant_resend_reencoded.patch": "100644:ef911315a1b430189750e418f9f6476f00717fc1",
+            "tests/detent_agent/test_set_mutant_result_order.patch": "100644:332905119a251c3de625e4ca18138dc0598c1bf0",
+            "tests/detent_agent/test_set_mutant_result_retry_kept.patch": "100644:525f3b2f1fbcba7bebf3f9169c22c0ad62fa481f",
+            "tests/detent_agent/test_set_mutant_retry_dropped.patch": "100644:9051c74ba07ed32738425da0029e5bfd7d9e8475",
+            "tests/detent_agent/test_set_mutant_state_by_path.patch": "100644:5d01d0c8d3d4c85e1095677c030171926e43d1de",
+            "tests/detent_agent/test_set_mutant_state_unkeyed.patch": "100644:71006dd0fe081ebdded093f825cdf615d12e91c9",
+            "tests/detent_agent/test_set_mutant_transport_cleared.patch": "100644:252f549a42c8ea96e40228040a09666d1b478769",
+            "tests/detent_agent/test_set_mutant_unlisted_consumed.patch": "100644:4b32889e9456d05a18661b1a50427b3ffa1a10dc",
+            "tests/detent_authority/readiness_load.py": "100644:4e918aee79458b223e9a2d7fa1cd160df66f560c",
+            "tests/detent_authority/test_cluster.cc": "100644:0e19b82610dd923b10c4197f083e7b41f66ecbf5",
+            "tests/detent_authority/test_daemon.sh": "100644:882ad6f594712693af12790ad1def2ba9d95f3cd",
+            "tests/detent_authority/test_descriptor_budget.py": "100644:06b307d72d1d06645f685ddf7a95af4d0a6747ed",
+            "tests/detent_authority/test_distribution_service.cc": "100644:457b0b487e28e7a7d88154a3ca7c870110f8ef7c",
+            "tests/detent_authority/test_frames_next_slot.py": "100644:802416985dbf965e809e0a0873b56c1d946e43e5",
+            "tests/detent_authority/test_frames_service.cc": "100644:21d3d668cbb4d56ab6464a015365055244b4cc88",
+            "tests/detent_authority/test_history_ranges.cc": "100644:9081ee70932914da36e2385aeffd32ea3a364b0d",
+            "tests/detent_authority/test_idle_wake.cc": "100644:5222cbae36c5a06ba2c0311f62d6c8bdcd47e5a6",
+            "tests/detent_authority/test_multi_voter_idle.py": "100644:968a26d3fbf60b98662b2cb11c22d970a29356e4",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "100644:d1ad8eefaf0fafc18dc52e07a6ec876387a7bf93",
+            "tests/detent_authority/test_multivoter.py": "100644:6cb64d29b7f0428fc7b13848c1ecae6e4c326cc0",
+            "tests/detent_authority/test_node.cc": "100644:dc0923e107248cf3e6b5b76aeb1a0df38bffbd60",
+            "tests/detent_authority/test_process.cc": "100644:317578df8b92e4ca48775e92b5f625f9eff326d8",
+            "tests/detent_authority/test_restart_wake.cc": "100644:8af7d3d98f88e3abc2e2d29021f50295c2062e61",
+            "tests/detent_authority/test_service.cc": "100644:4f119e6121588d972a5783585ce8ebe841466c36",
+            "tests/detent_authority/test_service_mutant_identity_unchecked.patch": "100644:60bbb47ebcf14fc2606fe6cac4c5b975810307ba",
+            "tests/detent_authority/test_service_wire.cc": "100644:086e65558dbf3dc27482c2e36f798049b8755934",
+            "tests/detent_authority/test_state.cc": "100644:77bf4094b051d9a6def7021397a8e81a6239e7fd",
+            "tests/detent_authority/test_state_mutant_application_generation_per_name.patch": "100644:7f7c50680aabffc0c1270461f784c4362d0f229f",
+            "tests/detent_authority/test_state_mutant_application_unbound.patch": "100644:70ec35ab7b1e53b966a865b8d8adb0752fed87bf",
+            "tests/detent_authority/test_state_mutant_apply_exhausted_by_expected.patch": "100644:d46e2611af2aa0aea2b61a71e386d318669a987c",
+            "tests/detent_authority/test_state_mutant_apply_generation_per_name.patch": "100644:0fd488df4fe3383d341d394f343c435d1ebdc2c2",
+            "tests/detent_authority/test_state_mutant_apply_unbound.patch": "100644:6b96588fba4acb29a2ad7a8cb75ccf097855eaf7",
+            "tests/detent_authority/test_state_mutant_body_digest_zero.patch": "100644:680846a56dddc3002f2af3cbea0e7a70d75cc55d",
+            "tests/detent_authority/test_state_mutant_codec_digest_dropped.patch": "100644:a75055578826d915c69df2b1af06348122bb3be8",
+            "tests/detent_authority/test_state_mutant_exhausted_by_expected.patch": "100644:f2e5434a596311d7f973041f60b9d273a57486b6",
+            "tests/detent_authority/test_state_mutant_founding_counter_one.patch": "100644:f5f1846c862addb1274af6e68ad3063d2a8deb31",
+            "tests/detent_authority/test_state_mutant_image_counter_dropped.patch": "100644:2b9bd281e5cd544478ebc4ee97304bdc5fd4597e",
+            "tests/detent_authority/test_state_mutant_image_digest_zeroed.patch": "100644:5590b6a97e11f8e2ae0f449f7dcfaa393c449d32",
+            "tests/detent_authority/test_state_mutant_image_previous_dropped.patch": "100644:6b8508b658a84211579e59baf097f4fa60121257",
+            "tests/detent_authority/test_state_mutant_image_tag_kept.patch": "100644:e46540707e779b8bd66afab2375c2a5ee6fbf0e0",
+            "tests/detent_authority/test_state_mutant_lookup_unbound.patch": "100644:c1ed0ad0fb5bdceeabbe7479e74c0444a02a0669",
+            "tests/detent_authority/test_state_mutant_open_replay_successor.patch": "100644:7c8e1df47ea819e455568222891c41460f210602",
+            "tests/detent_authority/test_state_mutant_open_replay_unfenced.patch": "100644:bed4056eda108f0e3fe863eba501998c8b05915e",
+            "tests/detent_authority/test_state_mutant_runtime_digest_dropped.patch": "100644:3b3fb52552d9fd11d9406f886fdb3181f2d82a1d",
+            "tests/detent_relay/test_relay_service.py": "100644:52cab2713bbcef6b8760d58404a73ca23b7cd209",
+            "tests/detent_system/mixed.py": "100644:8bf11160f77ae048e45625d107a1c75a0ba2f260",
+            "tests/detent_system/mutants/relay-pages-seed-unrecorded.patch": "100644:3c877e0cc1924b4c2eadfa35a929d2c170c120c9",
+            "tests/detent_system/mutants/writers-generation-derived.patch": "100644:b1f960d263f44e09751b580497f322962664c4be",
+            "tests/detent_system/run_relay_pages.py": "100644:40a13cce2cb1c1997f22c22177979cda15c563ec",
+            "tests/detent_system/test_mixed.py": "100644:ebfeb50247f0ed0dda15a7967b512b6be97d2fc2",
+            "tests/detent_system/test_restart_capacity.py": "100644:54963970e8a800756adefa45fe2c62b72461c8bd",
+            "tests/detent_system/test_writers.py": "100644:463b77163e394112effdb8b0e2931cdbc06fb658",
+            "tests/detent_system/writers.py": "100644:162bb08f1de686431216ca70c325ec70657bfd8c",
+            "tests/docs/check_docs.py": "100755:5531fd7bd7dbf3124bfe74ad316abc2f05dcc706",
+            "tests/release/compat/check_fixtures.sh": "100755:5558e57659cb5f92d0bf04ac9a1bbe05db3f1c4d",
+            "tests/release/compat/config_dump.cc": "100644:219798f89acda626bfc5b00b4648acfa32f490ac",
+            "tests/release/compat/config_dump.py": "100644:1fada88a4e34ff265629edf13acb232247438558",
+            "tests/release/compat/config_dump.sh": "100755:2818f16992f8f02b6ca61b3c551ec83d51874f0a",
+            "tests/release/compat/config_strict.sh": "100755:3e7389d2d5eccb1da6a698c9ba85d4ae99f0a167",
+            "tests/release/compat/fixture_roundtrip.sh": "100755:1247dc29270a70d33383dbc67b1110850c75549c",
+            "tests/release/compat/operator.sh": "100755:583cab25aeed2a5d570c8c6b51e9d2cace408487",
+            "tests/release/compat/peers.sh": "100755:a9aa711b67da590a16d6ce58130c5b1fb3f48df0",
+            "tests/release/compat/transcript.py": "100755:86f9f0fc7398585156ead163c15b767674a3c5ee",
+            "tests/release/fixtures/config/detent-agent.json": "100644:7afc666edbdff46b9de12e2696f2911959405795",
+            "tests/release/fixtures/config/inputs.txt": "100644:a1fd45bd2003d9ca20cbb2cac81eea3242b56824",
+            "tests/release/fixtures/config/minimal/producer.json": "100644:104af6683a3d91e2c6c33ef6160c697bcfc59546",
+            "tests/release/fixtures/config/producer.json": "100644:0e5d650be42b72e493d9c018b74727eaa21230d0",
+            "tests/release/fixtures/release-1/agent.tar": "100644:9f80b7b313c5367b01d033d30076af87c31d0455",
+            "tests/release/fixtures/release-1/config-effective.txt": "100644:712ed0360a2dcd86d5abfb0e2b3da9e187c9b331",
+            "tests/release/fixtures/release-1/identity.env": "100644:30b4723b3d2d123a10444991e18021cf8dc19358",
+            "tests/release/fixtures/release-1/operator/detent-set.txt": "100644:11607d4871698278611ba86d9b89aaef88222d24",
+            "tests/release/fixtures/release-1/relay.tar": "100644:fe3e06b03e87f36ed7f4caf2557551411d97723f",
+            "tests/release/fixtures/release-1/state.json": "100644:98992fb249dca988051e31ea72c8c407f92d5872",
+            "tests/release/fixtures/release-1/transcript.jsonl": "100644:7aa169217effb88bce4906493263f4691716376f",
+            "tests/release/fixtures/release-1/voter.tar": "100644:12dc7fd9720ca1d6aba0b3434e52da5bb3b7a23d",
+            "tests/release/services/lib.sh": "100644:0afc0355bd279e443083df8cf6dbb6f0be3c7458"
+          },
+          "by": "review",
+          "commit": "a97284ba89b2d447a0fbc453f9a1af56be718a97",
+          "criteria": "43d0f634bd5edca2",
+          "diffs": {
+            "": "c9fff24a46d16f92",
+            ".github/workflows/rpm.yml": "da2b8b901fc79788",
+            "cmake/dependencies.json": "244a9b898a37a3df",
+            "docs/AUTHORITY_ARCHITECTURE.md": "d66e0bd3b022d639",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "d640940c8a9b611b",
+            "docs/mechanisms/authority-capacity-raise.md": "1323da360058ce00",
+            "docs/mechanisms/operator-input-freeze.md": "0a2fecc1976f2a17",
+            "docs/mechanisms/producer-state.md": "52f7f8f64ef3f2e6",
+            "site/src/content/docs/guides/durable-authority.md": "30d50607b2cdceb3",
+            "site/src/content/docs/reference/configuration.md": "79c32883a178e489",
+            "site/src/content/docs/reference/http-api/authority.md": "b2d08d0f15168bd3",
+            "src/CMakeLists.txt": "5270d9779a83d806",
+            "src/detent_agent/config.cc": "472f519de3f45327",
+            "src/detent_agent/main.cc": "19e2d376a0fcd95b",
+            "src/detent_agent/producer.cc": "ede7c69765d553f5",
+            "src/detent_agent/producer.hh": "8000d52f389e833f",
+            "src/detent_authority/service.cc": "ed19b22b4207ee13",
+            "src/detent_authority/service.hh": "24acf5e6931a13f7",
+            "src/detent_authority/service_runtime.cc": "ada0aa9339acd241",
+            "src/detent_authority/state.cc": "161fcb8fabd22bd7",
+            "src/detent_authority/state.hh": "c2609a6050165622",
+            "src/detent_authority/state_application.cc": "039a3fc135834c70",
+            "src/detent_authority/state_codec.cc": "584e4329b72db069",
+            "src/detent_authority/state_image.cc": "6660f21462e15dd0",
+            "src/detent_authority/state_internal.hh": "5e527b36bc9dc5dc",
+            "src/detent_cli/config.hh": "52da05241b8048fa",
+            "tests/detent_agent/CMakeLists.txt": "69c985973b4de3ee",
+            "tests/detent_agent/test_set.py": "279be2ee509999a2",
+            "tests/detent_agent/test_set_bound.cc": "a0012bad08704115",
+            "tests/detent_agent/test_set_container.sh": "8d0f99627db7fc81",
+            "tests/detent_agent/test_set_get_wall.sh": "60daeb1a49fe4ef7",
+            "tests/detent_agent/test_set_linkage.sh": "0bc39e0cf238d79f",
+            "tests/detent_agent/test_set_mutant_any_status_consumes.patch": "30b9e03627f0b5a8",
+            "tests/detent_agent/test_set_mutant_bound_dropped.patch": "b02b06f7010e5c59",
+            "tests/detent_agent/test_set_mutant_bound_raised.patch": "dcfe314e6d94fbc2",
+            "tests/detent_agent/test_set_mutant_conflict_cleared.patch": "5a43e814202fda38",
+            "tests/detent_agent/test_set_mutant_diverged_kept.patch": "cb5681ed6183558e",
+            "tests/detent_agent/test_set_mutant_fate_kept.patch": "7a49a6594bd22468",
+            "tests/detent_agent/test_set_mutant_fate_skipped.patch": "ee4141ebd090ca3f",
+            "tests/detent_agent/test_set_mutant_framing_retried.patch": "13aaada66faffb2a",
+            "tests/detent_agent/test_set_mutant_lowered_kept.patch": "c2550675a3511cbd",
+            "tests/detent_agent/test_set_mutant_name_first.patch": "6049350773f00159",
+            "tests/detent_agent/test_set_mutant_nonce_constant.patch": "36b98da68f59a944",
+            "tests/detent_agent/test_set_mutant_open_cleared.patch": "69ea776c3e679c2b",
+            "tests/detent_agent/test_set_mutant_open_diverged_kept.patch": "ab0bf8d8b396613b",
+            "tests/detent_agent/test_set_mutant_producer_digest_wrong.patch": "ea8c7528db29d4b5",
+            "tests/detent_agent/test_set_mutant_reader_tls.patch": "7b7425d33769eb6c",
+            "tests/detent_agent/test_set_mutant_resend_reencoded.patch": "8af41c2deafd14a9",
+            "tests/detent_agent/test_set_mutant_result_order.patch": "e60853268824345e",
+            "tests/detent_agent/test_set_mutant_result_retry_kept.patch": "f3705ef895e94150",
+            "tests/detent_agent/test_set_mutant_retry_dropped.patch": "319c81379666023c",
+            "tests/detent_agent/test_set_mutant_state_by_path.patch": "b3cd4bd10d5b0257",
+            "tests/detent_agent/test_set_mutant_state_unkeyed.patch": "6c89a0a563ce0e91",
+            "tests/detent_agent/test_set_mutant_transport_cleared.patch": "8cf5e0171a2ee727",
+            "tests/detent_agent/test_set_mutant_unlisted_consumed.patch": "e365d0e3dbeece2e",
+            "tests/detent_authority/readiness_load.py": "20b45f6a9bdc48b1",
+            "tests/detent_authority/test_cluster.cc": "2fcdf928c22b6e13",
+            "tests/detent_authority/test_daemon.sh": "3bd79b47fa4c0633",
+            "tests/detent_authority/test_descriptor_budget.py": "cabcc57c3314d74a",
+            "tests/detent_authority/test_distribution_service.cc": "3bcf44a5f1cb0650",
+            "tests/detent_authority/test_frames_next_slot.py": "859a7d507ffbee1e",
+            "tests/detent_authority/test_frames_service.cc": "07adba83c5e55a0b",
+            "tests/detent_authority/test_history_ranges.cc": "11e7c986067bf605",
+            "tests/detent_authority/test_idle_wake.cc": "08a89db25bb94f32",
+            "tests/detent_authority/test_multi_voter_idle.py": "ef324528295b2282",
+            "tests/detent_authority/test_multi_voter_idle_persist.cc": "13743746e4d90801",
+            "tests/detent_authority/test_multivoter.py": "9b01602db1cc23f4",
+            "tests/detent_authority/test_node.cc": "3bf3900d5d6c03cb",
+            "tests/detent_authority/test_process.cc": "3fd866937a95a2b9",
+            "tests/detent_authority/test_restart_wake.cc": "9f061d643ee7fa55",
+            "tests/detent_authority/test_service.cc": "2c626f43f5713c3f",
+            "tests/detent_authority/test_service_mutant_identity_unchecked.patch": "784c64d4197bfdd4",
+            "tests/detent_authority/test_service_wire.cc": "1aff346c0c2c97ba",
+            "tests/detent_authority/test_state.cc": "67da822a1495d31e",
+            "tests/detent_authority/test_state_mutant_application_generation_per_name.patch": "4d054611131dce0f",
+            "tests/detent_authority/test_state_mutant_application_unbound.patch": "92ac25856427ec67",
+            "tests/detent_authority/test_state_mutant_apply_exhausted_by_expected.patch": "af82960527a2df90",
+            "tests/detent_authority/test_state_mutant_apply_generation_per_name.patch": "315c2181cf632907",
+            "tests/detent_authority/test_state_mutant_apply_unbound.patch": "d4dc482724d6058f",
+            "tests/detent_authority/test_state_mutant_body_digest_zero.patch": "cc26b86e1bf9a40c",
+            "tests/detent_authority/test_state_mutant_codec_digest_dropped.patch": "c464ed9ab0ed74e8",
+            "tests/detent_authority/test_state_mutant_exhausted_by_expected.patch": "757bbf85df7139b2",
+            "tests/detent_authority/test_state_mutant_founding_counter_one.patch": "c89becab0ce45092",
+            "tests/detent_authority/test_state_mutant_image_counter_dropped.patch": "1950d2eadc47a26d",
+            "tests/detent_authority/test_state_mutant_image_digest_zeroed.patch": "057b46aedf5fbf6d",
+            "tests/detent_authority/test_state_mutant_image_previous_dropped.patch": "11e642c882e49aac",
+            "tests/detent_authority/test_state_mutant_image_tag_kept.patch": "1a2e6adb82f66816",
+            "tests/detent_authority/test_state_mutant_lookup_unbound.patch": "389c1198b40b6e57",
+            "tests/detent_authority/test_state_mutant_open_replay_successor.patch": "40d0dd0eda5fab48",
+            "tests/detent_authority/test_state_mutant_open_replay_unfenced.patch": "be886e25a1b17b4c",
+            "tests/detent_authority/test_state_mutant_runtime_digest_dropped.patch": "0debb338fc951fb4",
+            "tests/detent_relay/test_relay_service.py": "9098bf5346b5b106",
+            "tests/detent_system/mixed.py": "ebf6619069164684",
+            "tests/detent_system/mutants/relay-pages-seed-unrecorded.patch": "6b4d09b926cca750",
+            "tests/detent_system/mutants/writers-generation-derived.patch": "65f5d801029256fb",
+            "tests/detent_system/run_relay_pages.py": "439f7a7b3652d3f0",
+            "tests/detent_system/test_mixed.py": "56b86d7228c4989a",
+            "tests/detent_system/test_restart_capacity.py": "23b889fe6eeb414f",
+            "tests/detent_system/test_writers.py": "e6e8d52437e50f77",
+            "tests/detent_system/writers.py": "49f033b09174d648",
+            "tests/docs/check_docs.py": "5bfa9c71358face1",
+            "tests/release/compat/check_fixtures.sh": "86f753aa8df0bb51",
+            "tests/release/compat/config_dump.cc": "3b9e952b77a0263a",
+            "tests/release/compat/config_dump.py": "b005865147b73371",
+            "tests/release/compat/config_dump.sh": "4ded0c3cea1b394e",
+            "tests/release/compat/config_strict.sh": "b37b84a2d201908b",
+            "tests/release/compat/fixture_roundtrip.sh": "6987ad6a6d244658",
+            "tests/release/compat/operator.sh": "02fdabad708b75ce",
+            "tests/release/compat/peers.sh": "7dbf83b290eb322c",
+            "tests/release/compat/transcript.py": "364ed5d0cae2c524",
+            "tests/release/fixtures/config/detent-agent.json": "c0fab069c5adb2b5",
+            "tests/release/fixtures/config/inputs.txt": "6d9cd2613157cbf2",
+            "tests/release/fixtures/config/minimal/producer.json": "72d5064840ce28d3",
+            "tests/release/fixtures/config/producer.json": "f908d507f7fa81a1",
+            "tests/release/fixtures/release-1/config-effective.txt": "bd70a6e7697b2b4b",
+            "tests/release/fixtures/release-1/identity.env": "eeff3439fd4cc975",
+            "tests/release/fixtures/release-1/operator/detent-set.txt": "267b23be24360a46",
+            "tests/release/fixtures/release-1/state.json": "afd5c8d1a3040415",
+            "tests/release/fixtures/release-1/transcript.jsonl": "21bcb0c708477bc7",
+            "tests/release/services/lib.sh": "a7d24bac4a3313ae"
+          },
+          "findings": {},
+          "note": "",
+          "review": "6e465d7da1e81ddf84675f2970dd1dfa198df3f8",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [
+        "http-early-reply-drain"
+      ],
       "base": "1abaca5a889793c0a69188b531647cf11ab5752c",
       "branch": "quest/detent/cli-set",
       "checks": [
@@ -20259,12 +21256,60 @@
         "tests/release/**",
         "docs/mechanisms/operator-input-freeze.md",
         "src/detent_cli/config.cc",
-        "src/detent_cli/config.hh"
+        "src/detent_cli/config.hh",
+        ".github/workflows/rpm.yml",
+        "src/detent_agent/config.cc",
+        "docs/mechanisms/producer-state.md",
+        "tests/docs/check_docs.py",
+        "tests/docs/rule_exceptions.txt",
+        "site/src/content/docs/reference/configuration.md",
+        "cmake/dependencies.json",
+        "src/detent_authority/**",
+        "tests/detent_authority/**",
+        "tests/detent_system/**",
+        "tests/detent_relay/test_relay_service.py",
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "site/src/content/docs/reference/http-api/authority.md",
+        "site/src/content/docs/guides/durable-authority.md",
+        "docs/mechanisms/authority-capacity-raise.md",
+        "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-23T19:52:36",
+          "ci_skipped": "macos-arm64 (CI) and macos-15 launchd (Release services) never got a runner: 0 steps, cancelled on two attempts each in runs 51459150366 and 51459149489, as at main all day. Every other job is green at 67952527 (code-identical to a97284ba): Linux x4, TSan, ASan, macos-x86_64, macos-26 launchd, FreeBSD rc.d, systemd. The macOS arm64 suite passed locally, 261223-170116-bb6cda",
+          "commit": "f752f0a608110e9b9cafd900485d9cd3806251de",
+          "criteria": {
+            "A1": "261223-165854-3736e3, 261223-165858-bd3152, 261223-165902-a72da9; fails without: 261223-045847-882e3e, 261223-082647-73e9c2, 261223-082650-eeaa7e, 261223-082656-c23cf6, 261223-082721-cf8bba, 261223-092119-5f4ca0, 261223-092122-972859, 261223-092124-40c03c, 261223-092127-ef350c, 261223-092213-bb5921, 261223-102656-aa28bd, 261223-102700-98e71f, 261223-102703-4311f1, 261223-102706-7e6cf8, 261223-102708-053558, 261223-102711-c3adcc, 261223-102714-1c5dba, 261223-102717-9f6d6a, 261223-102719-fbf604, 261223-102723-3d82cf, 261223-102728-ca06ed, 261223-133725-bd97a7, 261223-133727-45c98f, 261223-133729-4c38a7, 261223-133731-886e26, 261223-133733-61fe0c, 261223-133735-140093, 261223-133737-88976c, 261223-133739-7ee31c, 261223-133741-8e6ef9, 261223-133743-45e47f, 261223-133745-12a5c9, 261223-133748-a6177c, 261223-165906-a26a9a, 261223-165909-d7ef14, 261223-165913-c3b469, 261223-165917-a99ac6, 261223-165920-a3a317, 261223-165924-49606e, 261223-165927-f0bcae, 261223-165932-d2b1bd, 261223-165936-073179, 261223-165940-31cac9, 261223-165944-b5a323, 261223-165948-2c6065, 261223-165952-50843d, 261223-165956-0d8349, 261223-170001-cc0fcd, 261223-170004-3454e5, 261223-170008-df217c, 261223-170015-f89218, 261223-170019-502aee, 261223-170023-619709, 261223-170046-f4db72, 261223-170050-97426b, 261223-170054-865b6d",
+            "A2": "261223-170101-cf74b2, 261223-170057-b9fa38; fails without: 261223-045902-a52a1a, 261223-082727-2f3edc, 261223-092221-597ef8",
+            "A3": "261223-170116-bb6cda",
+            "A4": "261223-170106-b36a12, 261223-170111-c0a376",
+            "A5": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "6101719c8ecc76f83968f066153dc449a2e85b05",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-170116-bb6cda",
+              "level": "light",
+              "seconds": 1573.1,
+              "state": "done",
+              "what": "cli-set check suite at 6101719c8ecc"
+            }
+          ],
+          "final": true,
+          "from": "dfd4eeaa2b87c0fe920597f1a772f510bc4642fa",
+          "reason": "",
+          "tested": "a97284ba89b2d447a0fbc453f9a1af56be718a97"
+        }
+      ],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "agent-default-source"
@@ -20272,9 +21317,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T01:15:20",
+      "updated": "2026-12-23T20:02:08",
       "worktree": "../Detent-wt/detent/cli-set"
     },
     "client-local-source": {
@@ -35888,6 +36933,40 @@
       "updated": "2026-12-15T16:59:26",
       "worktree": ""
     },
+    "generation-from-open": {
+      "accepted": {},
+      "after": [],
+      "base": "a0f8ce0573cc1fc795d406414d758cdde5cb180f",
+      "branch": "quest/detent/generation-from-open",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "bench/idle-wakeups/**",
+        "tests/detent_relay/**",
+        "tests/detent_delivery/test_managed_process.sh",
+        "docs/SCALE_TARGETS.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "cli-set"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "active",
+      "title": "Every test client sends the generation its open answered",
+      "updated": "2026-12-23T20:03:17",
+      "worktree": "../Detent-wt/detent/generation-from-open"
+    },
     "groups-upload-3s-class": {
       "accepted": {},
       "after": [
@@ -36950,6 +38029,132 @@
       "status": "landed",
       "title": "http: remove Request::user_data and DeferredReply, add Request::deadline()",
       "updated": "2026-11-19T18:32:24",
+      "worktree": ""
+    },
+    "http-early-reply-drain": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-23T09:50:03",
+          "base": "2c2e68804159748fbf9b330e07033e70abf75e75",
+          "blobs": {
+            "ARCHITECTURE.md": "100644:54b355cffa4addf260cfe4fa1ed83997ab9a7b71",
+            "CHANGELOG.md": "100644:66fabd0fd59b26252c167513f61756b4d547a5f0",
+            "CMakeLists.txt": "100644:df9edd158cb7dd1a30aa067dd3afa5b6bc20f1a4",
+            "docs/TRANSPORT.md": "100644:199c4dbdde708eee8039b2f11eb700447260330b",
+            "docs/mechanisms/coroutine-handlers.md": "100644:7c876f3ec123bee6abb2aaef3d9e21b03a1d954a",
+            "http_asio/connection.h": "100644:1f89a24fc0ec7f5c7005f3298752e6e79925dc00",
+            "http_asio/connection_io.h": "100644:c76e9858de27916e8262ccb519355930c1e96746",
+            "test/limits_test.cc": "100644:787fcc06054b221a2f9575bbc8d5f2d7f6753f93"
+          },
+          "by": "review",
+          "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+          "criteria": "73318ad83c7a525e",
+          "diffs": {
+            "ARCHITECTURE.md": "2dfb563c12cf969c",
+            "CHANGELOG.md": "42fa38bd8a42d19b",
+            "CMakeLists.txt": "3129eb226ae116bb",
+            "docs/TRANSPORT.md": "8b6f8ad7c14e88a5",
+            "docs/mechanisms/coroutine-handlers.md": "048ebdb1322db3c6",
+            "http_asio/connection.h": "7cf557eca68e26de",
+            "http_asio/connection_io.h": "a8830f88ed0878c9",
+            "test/limits_test.cc": "16b23b5c3fee910a"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+                  "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261223-091839-6c3d44",
+                  "level": "light",
+                  "seconds": 45.8,
+                  "state": "done",
+                  "what": "http-early-reply-drain check suite at a0f833aa8bf3"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "CMakeLists.txt"
+            ],
+            "reason": "CMakeLists.txt change is test scheduling only (RUN_SERIAL on the limits test), no product mechanism; F1's FreeBSD readahead passes in CI run 51366828292 at http:a0f833a"
+          },
+          "note": "",
+          "review": "c10da1aba65c18a707d019f00cd21b976b17d579",
+          "reviewed": "a398a3d05d836626f1aaa0cc38e6b26df7d1be3a",
+          "verdict": "CHANGES"
+        }
+      },
+      "after": [],
+      "base": "2c2e68804159748fbf9b330e07033e70abf75e75",
+      "branch": "quest/detent/http-early-reply-drain",
+      "checks": [
+        {
+          "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "http_asio/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "ARCHITECTURE.md",
+        "CMakeLists.txt"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-23T10:06:59",
+          "ci_skipped": "macOS runners never provisioned (0 steps, twice, run 51366828292 attempts 1-2, and at main in 51363127051); Linux x5 and FreeBSD green at http:a0f833a; macOS arm64 suite passed locally, job 261223-091839-6c3d44",
+          "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+          "criteria": {
+            "A1": "261223-091838-6acf46; fails without: 261223-080406-ec7f3d",
+            "A2": "261223-091838-6acf46",
+            "A3": "261223-091839-6c3d44",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "bash -c \"set -o pipefail; cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4\"",
+              "commit": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-091839-6c3d44",
+              "level": "light",
+              "seconds": 45.8,
+              "state": "done",
+              "what": "http-early-reply-drain check suite at a0f833aa8bf3"
+            }
+          ],
+          "final": true,
+          "from": "2c2e68804159748fbf9b330e07033e70abf75e75",
+          "reason": "",
+          "tested": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [
+        "http:server"
+      ],
+      "repo": "../http",
+      "risk": "high",
+      "status": "landed",
+      "title": "http's server drains a refused body before closing, so an early 413 reaches its client",
+      "updated": "2026-12-23T10:07:02",
       "worktree": ""
     },
     "http-idle-cost": {
@@ -53421,7 +54626,11 @@
     },
     "packaging-first-run": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "cli-set"
+      ],
+      "base": "63fa7fe8834b0f277da5536b51114760bbdb8e6b",
+      "branch": "quest/detent/packaging-first-run",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -53433,10 +54642,12 @@
       "consumes": [],
       "files": [
         "packaging/**",
-        "site/src/content/docs/reference/configuration.md",
         "tests/docs/run_e2e.py",
+        ".github/workflows/bottles.yml",
         ".github/workflows/rpm.yml",
-        ".github/workflows/bottles.yml"
+        "tests/release/services/**",
+        "tests/docs/check_docs.py",
+        "tests/docs/rule_exceptions.txt"
       ],
       "landed": [],
       "lenses": [],
@@ -53448,9 +54659,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-22T00:34:00"
+      "updated": "2026-12-23T20:03:01",
+      "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
       "accepted": {},
@@ -55126,6 +56338,47 @@
       "title": "Prism: the composition steps that wait on http::Limits, reactor's server TLS and Http::stop_accepting",
       "updated": "2026-11-20T04:41:04",
       "worktree": ""
+    },
+    "producer-sources": {
+      "accepted": {},
+      "after": [],
+      "base": "fadd28d02b714d849274914bb144defec9b1baa2",
+      "branch": "quest/detent/producer-sources",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_agent/main.cc",
+        "src/detent_agent/config.cc",
+        "src/detent_cli/config.cc",
+        "src/detent_cli/config.hh",
+        "src/detent_cli/main.cc",
+        "docs/mechanisms/producer-state.md",
+        "site/src/content/docs/reference/configuration.md",
+        "tests/detent_agent/test_set*",
+        "tests/detent_agent/test_get*",
+        "tests/detent_agent/CMakeLists.txt",
+        "tests/detent_cli/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "Release (D193)",
+      "needs": [
+        "cli-set"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
+      "updated": "2026-12-23T20:03:10",
+      "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
       "accepted": {},

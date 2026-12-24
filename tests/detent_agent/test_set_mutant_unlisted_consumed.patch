@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -296,7 +296,7 @@
+ Outcome with_status(std::string_view status) {
+ 	for (const auto& [name, outcome] : kStatuses)
+ 		if (name == status) return outcome;
+-	return Outcome::kept;
++	return Outcome::consumed;
+ }
+ 
+ // An answer without a status: 409 (busy), 429 and 5xx retry; any other 4xx asks /result; the rest is

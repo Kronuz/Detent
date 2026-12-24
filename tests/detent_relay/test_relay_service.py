@@ -228,6 +228,7 @@ class Run:
         self.children: dict[str, subprocess.Popen[bytes]] = {}
         self.paused: set[int] = set()  # voters stopped with SIGSTOP
         self.sequence = 0
+        self.generation = 0  # the session's, which write("/open") records
         self.leading: int | None = None
         self.started = time.monotonic()
         self.answers: dict[str, dict[str, Any]] = {}
@@ -516,7 +517,10 @@ class Run:
             except (OSError, http.client.HTTPException):
                 status, body = 0, b""
             if status == 200:
-                return json.loads(body)
+                answer = json.loads(body)
+                if path == "/open":  # the open's answer names the generation (D262)
+                    self.generation = answer["generation"]
+                return answer
             self.leading = None
             time.sleep(0.05)
         raise AssertionError(f"{path} was not applied")
@@ -529,7 +533,7 @@ class Run:
             receipt = self.write(
                 "/transactions",
                 {
-                    "generation": 1,
+                    "generation": self.generation,
                     "sequence": self.sequence,
                     "namespace": name,
                     "operations": operations,

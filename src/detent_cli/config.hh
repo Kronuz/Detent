@@ -42,9 +42,10 @@ struct config_error : std::runtime_error {
 inline constexpr char kRootRemedy[] =
 	"not as root: run as your own user, or start the system service, which runs as its account";
 // The names founding publishes in S (docs/mechanisms/authority-founding.md): S/founded, its main
-// file, the authority's last lookup candidate, and the agent's managed file (D3).
+// file, the authority's last lookup candidate, the agent's managed file (D3) and the producer's
+// credential (D5).
 inline constexpr char kFounded[] = "founded", kFoundedMain[] = "detent-authority.json",
-					  kFoundedManaged[] = "managed.json";
+					  kFoundedManaged[] = "managed.json", kFoundedProducer[] = "producer.json";
 // S's location; empty when user mode has neither XDG_STATE_HOME nor HOME. Never throws.
 std::filesystem::path locate_state_dir(const Host& host, bool system = false);
 // The agent's own store: S/agent in user mode, the system agent's directory under --system (B9).

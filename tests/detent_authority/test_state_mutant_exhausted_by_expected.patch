@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index b9c45bf6..5abccc2c 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -164,7 +164,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
+ 						d.result.status = Status::FencedSession;
+ 					else if (!d.current && d.source.producers_.size() >= d.validated.limits_.producers)
+ 						d.result.status = Status::Capacity;
+-					else if (d.source.last_generation_ == maximum)
++					else if (c.generation == maximum)
+ 						d.result.status = Status::Exhausted;
+ 					else {
+ 						d.producer = d.candidate.producer_values_->create(producer_bytes);

@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index 0000000..0000000 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -525,7 +525,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 	// session the authority accepts), so the next set opens one, as from a lost state file.
+ 	const auto settle = [&](const Answer& answer) {
+ 		if (answer.outcome == Outcome::consumed) saved.sequence = saved.request->sequence;
+-		if (answer.outcome == Outcome::diverged) saved.generation = saved.sequence = 0;
++		if (false) saved.generation = saved.sequence = 0;
+ 		saved.request.reset();
+ 		file.save(saved);
+ 	};

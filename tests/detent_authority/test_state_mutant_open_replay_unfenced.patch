@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index 5ab95291..97c069b6 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -253,7 +253,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+ 	// An open issues the generation after every one issued to any producer (D262), so a body names one
+ 	// session; the same open again (its nonce and the generation it fenced) answers that session.
+ 	if (c.kind == Kind::Open) {
+-		if (current && current->active && current->nonce == c.nonce && current->previous == c.generation) {
++		if (current && current->active && current->nonce == c.nonce) {
+ 			result.generation = current->generation;
+ 			return finish();
+ 		}

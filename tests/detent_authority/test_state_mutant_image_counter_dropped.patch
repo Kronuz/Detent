@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_image.cc b/src/detent_authority/state_image.cc
+index 27311ffc..d655202a 100644
+--- a/src/detent_authority/state_image.cc
++++ b/src/detent_authority/state_image.cc
+@@ -279,7 +279,7 @@ struct ImageDecoder::Impl {
+ 				stage = 5;
+ 			}
+ 		} else if (stage == 5) {
+-			s.last_generation_ = r.number();
++			(void)r.number();
+ 			auto count = r.number();
+ 			require(count <= l.producers, "producer count bound");
+ 			remaining = count;

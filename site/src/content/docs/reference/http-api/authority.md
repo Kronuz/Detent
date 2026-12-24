@@ -49,7 +49,10 @@ Authorization: Bearer TOKEN
 | `expected_generation` | The producer's previous session generation (`0` the first time) |
 | `nonce` | Nonzero, 32 hex digits; binds retries of this open |
 
-A successful open fences every older generation of this producer.
+A successful open fences every older generation of this producer. Its
+`generation` is the one after every generation the authority has issued to any
+producer, so a body made for one session is never valid in another's, under any
+producer name.
 
 ## `POST /close`
 
@@ -110,12 +113,13 @@ keeping a tombstone for every deleted key.
 | --- | --- | --- |
 | `applied` | Committed with a new revision | yes |
 | `no_change` | Identical upsert or absent delete | yes |
-| `conflict` | A precondition failed, or a retry changed its contents | yes |
+| `conflict` | A precondition failed | yes |
 | `capacity` | A logical limit would be exceeded | yes |
 | `exhausted` | Revision space exhausted | yes |
 | `result_unavailable` | The retained result for this sequence was evicted; it never executes again | n/a |
 | `unknown_session`, `session_fenced`, `out_of_order` | Wrong or fenced generation, or a sequence gap | no |
-| `invalid`, `identity_conflict` | Malformed request, or wrong authority identity | no |
+| `identity_conflict` | The sequence's retained result belongs to another request: a resend with other bytes, or a `/result` digest that is not its request's | n/a |
+| `invalid` | Malformed request, or wrong authority identity | no |
 
 If the outcome can't be determined before the deadline, the request fails with
 `503` and `{"error":"outcome_unknown"}`: the transaction may or may not have
@@ -124,10 +128,14 @@ committed. Retry the
 retryable overload rejection before admission consumes nothing.
 
 Responses carry the authority identity, the outcome and the resulting
-revision. The last 256 results of the current generation are retained: a retry
-with identical contents returns the original outcome, a retry with different
-contents is a conflict, and a sequence whose result was evicted returns
-`ResultUnavailable` and never executes again.
+revision. The last 256 results of the current generation are retained, each
+with its request's digest, the SHA-256 of the exact body applied: a retry with
+the same bytes returns the original outcome, a retry with other bytes returns
+`identity_conflict`, and a sequence whose result was evicted returns
+`result_unavailable` and never executes again. A request is its bytes at
+(producer, generation, sequence): the same bytes sent twice at one sequence are
+one request with one result, whoever sends them, so a producer that rebuilds a
+body must rebuild it byte for byte, and exactly once rests on the sequence.
 
 ---
 
@@ -146,11 +154,18 @@ Oversized selections return `reply_bound`.
 ## `POST /result`
 
 ```json
-{ "cluster": "…", "group": "…", "epoch": "…", "generation": 1, "sequence": 7 }
+{ "cluster": "…", "group": "…", "epoch": "…", "generation": 1, "sequence": 7,
+  "digest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
 ```
 
 Looks up the retained outcome of one of the producer's own transactions,
-behind a quorum barrier.
+behind a quorum barrier. `digest` is the SHA-256 of the transaction's
+`/transactions` body, in 64 lowercase hex characters, and is required: the
+outcome is answered only for that request. When the sequence's retained result
+belongs to another body, the answer is `409` `identity_conflict`; a sequence
+past the session's last is `out_of_order`, and an evicted one
+`result_unavailable`. The digest is computed from the bytes sent, so it names a
+body the authority refused unread (a `413`) as well.
 
 ---
 

@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index 30ac30be..eb709ef9 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -1187,7 +1187,7 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 					complete(task, {result_status(r), result_json(r)});
+ 				} else if (task->kind == Task::Kind::Result) {
+ 					auto r = node.state().lookup(task->admission->credential->producer, task->generation,
+-												 task->sequence, task->digest);
++												 task->sequence, Digest{});
+ 					complete(task, {result_status(r), result_json(r)});
+ 				} else {
+ 					check(read_count < ready_reads.size(), "read ready capacity exhausted");

@@ -1,0 +1,13 @@
+diff --git a/tests/detent_system/writers.py b/tests/detent_system/writers.py
+index 162bb08f..887eef90 100644
+--- a/tests/detent_system/writers.py
++++ b/tests/detent_system/writers.py
+@@ -122,7 +122,7 @@ class Writers:
+         self, producer: int, operations: list[dict[str, Any]]
+     ) -> bool:
+         sequence = self.sequences[producer] + 1
+-        generation = self.generations[producer]
++        generation = 1
+         fields = {
+             "generation": generation,
+             "sequence": sequence,

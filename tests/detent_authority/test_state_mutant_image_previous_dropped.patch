@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_image.cc b/src/detent_authority/state_image.cc
+index 27311ffc..34db3311 100644
+--- a/src/detent_authority/state_image.cc
++++ b/src/detent_authority/state_image.cc
+@@ -85,7 +85,7 @@ void ImageEncoder::row() {
+ 				auto &p = *item->second;
+ 				w.text(*item->first);
+ 				w.number(p->generation);
+-				w.number(p->previous);
++				w.number(0);
+ 				w.number(p->high_water);
+ 				w.flag(p->active);
+ 				w.identity(p->nonce);

@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_codec.cc b/src/detent_authority/state_codec.cc
+index 7eee97c2..a8bacc8d 100644
+--- a/src/detent_authority/state_codec.cc
++++ b/src/detent_authority/state_codec.cc
+@@ -106,7 +106,7 @@ void validate(const Command &c, Limits l) {
+ 	}
+ }
+ static void write_request(Writer &w, const Digest &request) {
+-	w.raw({reinterpret_cast<const char *>(request.data()), request.size()});
++	w.raw(std::string(request.size(), '\0'));
+ }
+ std::string encode(const Command &c, Limits l) {
+ 	validate(c, l);

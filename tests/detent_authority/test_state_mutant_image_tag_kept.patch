@@ -1,0 +1,22 @@
+diff --git a/src/detent_authority/state_image.cc b/src/detent_authority/state_image.cc
+index 27311ffc..058bffc7 100644
+--- a/src/detent_authority/state_image.cc
++++ b/src/detent_authority/state_image.cc
+@@ -33,7 +33,7 @@ void ImageEncoder::row() {
+ 	Writer w{{}, state_.limits_.image_bytes};
+ 	for (;;) {
+ 		if (stage_ == 0) {
+-			w.raw("DTAIMG04");
++			w.raw("DTAIMG03");
+ 			encode_context(w, state_.context_);
+ 			write_limits(w, state_.limits_);
+ 			w.number(state_.applied_);
+@@ -173,7 +173,7 @@ struct ImageDecoder::Impl {
+ 		auto &s = state;
+ 		auto &l = s.limits_;
+ 		if (stage == 0) {
+-			require(r.raw(8) == "DTAIMG04" && decode_context(r) == s.context_, "foreign application image");
++			require(r.raw(8) == "DTAIMG03" && decode_context(r) == s.context_, "foreign application image");
+ 			(void)read_limits(r, l); // The state runs under the configured limits.
+ 			auto applied = r.number(), term = r.number(), revision = r.number(), keys = r.number();
+ 			require(applied < maximum && bool(applied) == bool(term), "invalid image boundary");
