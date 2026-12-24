@@ -62792,7 +62792,7 @@
       "consumes": [],
       "files": [
         "src/detent_agent/main.cc",
-        "tests/detent_cli/test_set.py",
+        "tests/detent_agent/test_set.py",
         "tests/detent_agent/test_agent_default_source.sh",
         "tests/detent_authority/test_init_fence.cc",
         ".github/workflows/rpm.yml",
@@ -62811,7 +62811,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
-      "updated": "2026-12-24T07:45:54"
+      "updated": "2026-12-24T07:46:02"
     },
     "release-compat-sketch": {
       "accepted": {},
