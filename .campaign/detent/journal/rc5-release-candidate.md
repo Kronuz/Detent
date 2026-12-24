@@ -71,7 +71,9 @@ Detent:7fa7d913 and Detent:d232bf65 superseded, Rulings 18 and D267). Dispatches
 ci.yml 51617560753 (push run 51617525603 kept beside it), release-platforms.yml 51617566745 (suite=true),
 release-install.yml 51617575905 (push duplicate 51617524909 cancelled), release-services.yml
 51617583487, bottles.yml publish=false tag=v1.0.0 ref=9fa19485 51617588255, rpm.yml publish=false
-tag=v1.0.0 51617592765 (pending).
+tag=v1.0.0 51617592765. release-platforms 51617566745 passed (freebsd-suite green: F1, F8),
+release-install 51617575905 passed; release-services' Build (macos-26) job 159545094429 cancelled with
+no runner after 42 min queued (rerun 1 of 2 once the run ends); ci, bottles and rpm pending.
 
 Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
 D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
