@@ -18130,6 +18130,26 @@
         "todo": "34f883d8"
       },
       "text": "to do, critical path first:\ntodo: resume producer-sources (its journal waits on jobs 261224-015002-aa566a and 261224-015010-9cfc6d, which passed 2 h ago; new): `campaign status producer-sources`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T06:21:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T06:21:39",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1526",
+      "items": {
+        "rc5-release-candidate": "rc5-release-candidate (until rc5-operator-values, consensus-founding, state-door, authority-founding, agent-default-source, cli-set, packaging-first-run, quickstart-page met: `campaign set rc5-release-candidate status=active`)"
+      },
+      "settles": {
+        "start": [
+          "rc5-release-candidate"
+        ]
+      },
+      "text": "quickstart-page landed: unlocks rc5-release-candidate (until rc5-operator-values, consensus-founding, state-door, authority-founding, agent-default-source, cli-set, packaging-first-run, quickstart-page met: `campaign set rc5-release-candidate status=active`)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -59730,24 +59750,12 @@
         "http-client-adoption",
         "persistent-map-adoption"
       ],
-      "parked": "2026-12-21T16:09:09",
       "provides": [],
-      "reason": "the D10 candidate step runs at the commit to tag, after both land (D236, D237)",
       "repo": ".",
       "risk": "critical",
-      "status": "blocked",
+      "status": "active",
       "title": "RC-5: the composed release candidate",
-      "until": [
-        "rc5-operator-values",
-        "consensus-founding",
-        "state-door",
-        "authority-founding",
-        "agent-default-source",
-        "cli-set",
-        "packaging-first-run",
-        "quickstart-page"
-      ],
-      "updated": "2026-12-22T00:34:47",
+      "updated": "2026-12-24T06:22:43",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
