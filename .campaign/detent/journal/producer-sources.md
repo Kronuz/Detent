@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: working
+State: ready for review at HEAD (code+docs+test_set_sources committed; jobs not yet submitted)
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- D260: load_config/detent_cli::load_config take `system_fallback` (default true); load_set passes false, so a user-mode set reads only --config or the user file.
+- D261: launch_plan takes the agent path; cmd_get and exec_set both use sibling_agent() (own_executable, moved above cmd_get); start() uses execv. host.executable no longer read.
+- tests/detent_agent/test_set_sources.cc (ctest test_set_sources) + two mutants; docs: producer-state.md, configuration.md.
 
 ## Next
 
-1. <step>
+1. Submit A1/A2 fails-without jobs, A4 suite; push.
+2. Message lead: tests/release/compat/mutants/get_launch_no_path.patch no longer applies (execvp line gone; launch_plan signature changed).
 
 ## Blocked on
 
@@ -43,4 +46,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+A1/A2 are proven by test_set_sources (a C++ test over load_set and launch_plan/start with a host root), not test_set.py: the system file lives under /etc, which a non-root test_set case cannot write.
