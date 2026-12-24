@@ -1,6 +1,6 @@
 # producer-sources: journal
 
-State: waiting on jobs 261223-203746-76c1f1 261223-203748-abafac 261223-203750-eb10d9 261223-203753-2e9f24 (round 2 at 86edbf98; round 1: 261223-202200-e8e5de 202202-d8d189 202204-effc45 202212-ee8b3f)
+State: ready for review at 68a29fa9
 Quest: .campaign/detent/quests/producer-sources.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
