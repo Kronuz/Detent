@@ -54716,7 +54716,9 @@
         ".github/workflows/rpm.yml",
         "tests/release/services/**",
         "tests/docs/check_docs.py",
-        "tests/docs/rule_exceptions.txt"
+        "tests/docs/rule_exceptions.txt",
+        "site/src/content/docs/quickstart.md",
+        "docs/SERVICES.md"
       ],
       "landed": [],
       "lenses": [],
@@ -54730,7 +54732,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Packaging for the first run: system founding layout, RPM without detent-agent.json, formula service, package e2e",
-      "updated": "2026-12-23T20:03:01",
+      "updated": "2026-12-23T22:20:58",
       "worktree": "../Detent-wt/detent/packaging-first-run"
     },
     "paged-decode-one-shape": {
