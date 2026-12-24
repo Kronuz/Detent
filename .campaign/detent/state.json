@@ -17987,6 +17987,21 @@
       "closed": "producer-sources' set widened to config-effective.txt and test_agent_default_source*",
       "id": "msg-1516",
       "text": "producer-sources: D260 (set reads no system detent-agent.json) changes the effective process.config_path to empty for producer.json rows. Golden is tests/release/fixtures/release-1/config-effective.txt (lines 341, 605 full/minimal producer.json, 687 none:set, and the producer/key:* rows), outside my set. Please widen the set to that file (or the fixtures/release-1 dir); I will re-record it."
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T23:10:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T23:10:08",
+      "by": "campaign",
+      "closed": "set widened (config-effective.txt, test_agent_default_source*); contributor resumed to apply the golden and resubmit",
+      "id": "msg-1518",
+      "settles": {
+        "todo": "35906154"
+      },
+      "text": "to do, critical path first:\ntodo: answer producer-sources (its journal waits on the lead: blocked on lead: widen the set to tests/release/fixtures/release-1/config-effective.txt (3 lines, D260) and tests/detent_agent/test_agent_default_source.sh (fixed, committed 31a2c216); new): `campaign status producer-sources`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
