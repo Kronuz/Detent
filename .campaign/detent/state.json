@@ -17864,6 +17864,21 @@
         ]
       },
       "text": "cli-set landed: unlocks generation-from-open; producer-sources; packaging-first-run (until cli-set met: `campaign set packaging-first-run status=active`)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-23T20:08:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-23T20:08:13",
+      "by": "campaign",
+      "closed": "Resumed: cli-set landed (Detent:f752f0a6), the set was restored per D251, status is active, and a fresh contributor is running F1, F2 and the e2e",
+      "id": "msg-1509",
+      "settles": {
+        "todo": "bda957e6"
+      },
+      "text": "to do, critical path first:\ntodo: resume packaging-first-run (nothing moved it for 18 h: blocked on cli-set (D251). Correctness review CHANGES at 672b1b05 (.campaign/detent/reviews/packaging-first-run-correctness.md): F1 caveats run `detent set` before it exists; F2 prepare-runtime's directories untested. After cli-set lands: take back rpm.yml and tests/release/services/**, merge main, add the bottles.yml caveats step checking 25 (fails at 672b1b05), extend prepare_runtime_leg; new): `campaign status packaging-first-run`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
