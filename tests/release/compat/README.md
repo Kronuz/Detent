@@ -115,8 +115,10 @@ the next one's, since a release may add and never remove.
 A transcript is replayed against a fresh authority, whose namespace incarnations and session ids
 are new random ids. The comparison maps them instead of masking them: each recorded incarnation to
 the replayed one from the layouts answers, each session id from the session open, and between two
-runs' sets the authority identity. Every recorded request, header, file name, file byte and frame
-payload is compared with them substituted. `VOLATILE` in `compare_fixtures.py` names the rest, each
+runs' sets the authority identity. A `/result` digest is derived, not literal: it is the SHA-256 of a
+`/transactions` body (D257), so each recorded body's hash maps to the replayed body's, and a digest
+that is not the run's own body's hash fails (D266). Every recorded request, header, file name, file
+byte and frame payload is compared with them substituted. `VOLATILE` in `compare_fixtures.py` names the rest, each
 with its reason: `/health`'s values (its field names are compared), a history file's digest (it
 covers the incarnation) and a fragment's random update id. Between two runs' sets the agent store's
 generation and segment ids are random and its `change` counts follow the run's publications, so

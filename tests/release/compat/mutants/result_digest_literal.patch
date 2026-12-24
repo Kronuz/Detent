@@ -1,0 +1,12 @@
+diff --git a/tests/release/compat/compare_fixtures.py b/tests/release/compat/compare_fixtures.py
+index 03045aee..daa2d23c 100755
+--- a/tests/release/compat/compare_fixtures.py
++++ b/tests/release/compat/compare_fixtures.py
+@@ -355,7 +355,6 @@ def compare_exchange(c: Comparison, expected: dict[str, Any], actual: dict[str,
+     kind = expected["headers"].get("content-type", "").split(";")[0]
+     a, b = body(expected), body(actual)
+     learn(mapping, kind, route, a, b)
+-    learn_digest(mapping, route, expected, actual)
+     if expected.get("request") is not None or actual.get("request") is not None:
+         request = substitute(base64.b64decode(expected.get("request") or ""), mapping)
+         c.same(
