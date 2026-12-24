@@ -40,6 +40,7 @@ using Writer = detent_test::Writer;
 const std::string context = "\"cluster\":\"63000000000000000000000000000000\",\"group\":\"67000000000000000000000000000000\","
 							"\"epoch\":\"65000000000000000000000000000000\"";
 const std::string writer_token = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1";
+const std::string first_token = "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"; // a second producer, which opens first
 const std::string mirror_token = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2";
 const std::string layouts = "{\"namespaces\":[\"a\",\"b\",\"c\",\"d\"]}";
 const std::string open_session = "{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"z\"]]}";
@@ -203,6 +204,7 @@ int main(int argc, char **argv) {
 		services[i] = std::make_unique<Service>(std::move(options));
 	}
 	unsigned sequence = 0;
+	long long generation = 0; // the writer's, which its open answers (D262)
 	auto run = [&]() -> int {
 		std::optional<unsigned> chief;
 		for (const auto deadline = Clock::now() + std::chrono::seconds(20); !chief && Clock::now() < deadline;) {
@@ -220,16 +222,25 @@ int main(int argc, char **argv) {
 		auto write = [&] {
 			++sequence;
 			return call(leader, "/transactions", writer_token,
-						"{" + context + ",\"generation\":1,\"sequence\":" + std::to_string(sequence) +
+						"{" + context + ",\"generation\":" + std::to_string(generation) + ",\"sequence\":" + std::to_string(sequence) +
 							",\"namespace\":\"a\",\"operations\":[{\"key\":\"a:k" + std::to_string(sequence % 5) +
 							"\",\"value\":{\"default\":" + std::to_string(sequence) + "}}]}");
 		};
-		const auto opened = until_answers(200, std::chrono::seconds(10), [&] {
-			return call(leader, "/open", writer_token,
-						"{" + context + ",\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"}");
-		});
+		auto open = [&](const std::string &token, const char *nonce) {
+			return until_answers(200, std::chrono::seconds(10), [&] {
+				return call(leader, "/open", token,
+							"{" + context + ",\"expected_generation\":0,\"nonce\":\"" + nonce + "\"}");
+			});
+		};
+		// The first producer's open takes generation 1, so the writer's is the one its own open answers.
+		if (const auto first = open(first_token, "6f000000000000000000000000000000"); first.code != 200)
+			return fail("first open: " + std::to_string(first.code) + " " + first.body);
+		const auto opened = open(writer_token, "6e000000000000000000000000000000");
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+		generation = number(opened.body, "generation").value_or(0);
+		if (generation < 2)
+			return fail("open answered generation " + std::to_string(generation) + ": " + opened.body);
 		// Positions are enabled and seal 0 cut once the leader's layouts answer.
 		if (const auto answer = until_answers(200, std::chrono::seconds(30), [&] { return call(leader, "/history/layouts", mirror_token, layouts); });
 			answer.code != 200)

@@ -1,0 +1,13 @@
+diff --git a/bench/idle-wakeups/pair.py b/bench/idle-wakeups/pair.py
+index 9c214d12..d3243775 100644
+--- a/bench/idle-wakeups/pair.py
++++ b/bench/idle-wakeups/pair.py
+@@ -309,7 +309,7 @@ class Pair:
+             receipt = self.write(
+                 "/transactions",
+                 {
+-                    "generation": self.generation,
++                    "generation": 1,
+                     "sequence": self.sequence,
+                     "namespace": name,
+                     "operations": [

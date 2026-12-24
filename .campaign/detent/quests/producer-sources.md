@@ -29,6 +29,8 @@ None changes on the wire. User-visible: get no longer falls back to PATH (D261);
 
 D252, D260, D261 (owner).
 
+Lead, 2026-12-23 (converge): extended by 2 rounds: D265.
+
 ## May land early
 
 None.

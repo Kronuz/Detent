@@ -47,6 +47,7 @@ CONTEXT = {
     "epoch": "65" + "00" * 15,
 }
 WRITER = "a1" * 16  # the producer
+FIRST = "d4" * 16  # a second producer, which opens first
 MIRROR = "b2" * 16  # relay A at the authority
 READER = "c3" * 16  # downstream readers at either relay, and relay B at A
 NAMES = ["a", "b", "c", "d"]  # "d" is written rarely: its small roll-ups stay sections
@@ -330,6 +331,7 @@ class Run:
                 },  # files stay under a peer fetch
                 "credentials": [
                     {"token": WRITER, "producer": "writer", "namespaces": NAMES},
+                    {"token": FIRST, "producer": "first", "namespaces": NAMES},
                     {
                         "token": MIRROR,
                         "producer": "relay",

@@ -57,7 +57,7 @@ def main() -> int:
         pair.write(
             "/transactions",
             {
-                "generation": 1,
+                "generation": pair.generation,
                 "sequence": pair.sequence,
                 "namespace": "a",
                 "operations": [{"key": "a:k0", "value": {"default": -1}}],
