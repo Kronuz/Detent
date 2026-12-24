@@ -171,14 +171,15 @@ and the rule is the mode bits it refuses.
 | `detent-authority.json`, `detent-relay.json` | root with the service account's group, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account | `main_file`: `022`, group or other write |
 | `detent-agent.json` | root | `0644`: every local reader reads it | `main_file`: `022`, group or other write |
 | `managed.json`, `producer.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
-| TLS private key of the peers, the publisher and the relay's listener (`private_key`) | service account | `0600` | `secret_file`: `077`, any group or other access |
+| TLS private key of the peers, the publisher and the relay's listener (`private_key`), and `ca.key` | service account | `0600` | `secret_file`: `077`, any group or other access |
 | Authority state directory, and the relay's mirror `directory` | service account | `0700`, with `0600` files | none |
+| Founded directory `S/founded` and its `tls/` (system: `/var/lib/detent/founded`), with the certificates `ca.pem` and `node.pem` | service account, or the user | `0700`, with `0600` files | none |
 | `detent set`'s `producer` directory in the state directory | the user, or the service account | `0700`, with `0600` files | none |
 | User agent runtime directory | the user | `0700` | none |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot: every local user reads them | none |
 | Managed generation artifacts (`artifact_mode`) | service account | `0600` (`384`) for users; `0644` (`420`) by default for system agents, or `0640` (`416`) | none |
 | Store `owner.lock` | the store's owner | `0600` | none |
-| macOS `/var/run/detent`, `/var/db/detent`, `/var/log/detent` | `_detent` | `0755`, `0700`, `0750` | none |
+| macOS `/var/run/detent`, `/var/db/detent`, `/var/db/detent-agent`, `/var/log/detent` | `_detent` | `0755`, `0700`, `0755`, `0750` | none |
 | launchd `.plist` | root | `0644` | none |
 | rc.d script | root | `0755` | none |
 

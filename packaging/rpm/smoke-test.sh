@@ -39,8 +39,11 @@ pass "installed $package"
 
 id detent >/dev/null 2>&1 || fail "the detent account does not exist"
 pass "the detent account exists"
-rpm -qc detent | grep -qx /etc/detent/detent-agent.json || fail "/etc/detent/detent-agent.json is not %config"
-[ "$(stat -c '%a %U' /etc/detent/detent-agent.json)" = "644 root" ] || fail "detent-agent.json is not 644 root"
+[ ! -e /etc/detent/detent-agent.json ] || fail "/etc/detent/detent-agent.json is installed"
+[ "$(stat -c '%a %U' /etc/detent)" = "755 root" ] || fail "/etc/detent is not 755 root"
+for sample in detent-authority.json.sample detent-relay.json.sample; do
+	[ "$(stat -c '%a %U:%G' "/etc/detent/$sample")" = "640 root:detent" ] || fail "$sample is not 640 root:detent"
+done
 pass "configuration files: $(rpm -qc detent | tr '\n' ' ')"
 
 for binary in detent detent-agent detent-authority detent-relay; do
