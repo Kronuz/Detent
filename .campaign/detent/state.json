@@ -18207,6 +18207,21 @@
         "todo": "f74d402a"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: release-services 51617583487's Build (macos-15) found no runner after 2 reruns; the rest of D10 passed at the candidate Detent:9fa19485; it asks: The lead: release-services 51617583487's macOS-15 legs (no runner after two reruns), above.; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T13:15:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T13:15:53",
+      "by": "campaign",
+      "closed": "same ask as msg-1530: the lead watches release-services 51617583487 attempt 3 and the tap dry run 51650792053",
+      "id": "msg-1531",
+      "settles": {
+        "todo": "29fd0e90"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: release-services 51617583487's Build (macos-15) found no runner after 2 reruns; the rest of D10 passed at the candidate Detent:9fa19485; it asks: The lead: release-services 51617583487's macOS-15 legs (no runner after two reruns), above.; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
