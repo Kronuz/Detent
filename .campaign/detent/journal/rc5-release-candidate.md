@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: waiting on jobs (GitHub runs 51617560753 51617566745 51617575905 51617583487 51617588255 51617592765; local evidence passed at Detent:9fa19485)
+State: blocked on lead: release-services 51617583487's Build (macos-15) found no runner after 2 reruns; the rest of D10 passed at the candidate Detent:9fa19485
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,12 +37,16 @@ docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 (DTAIMG03), site guides/managed-delivery
 
 ## Next
 
-1. D10 attempt 3 at the candidate Detent:4cd68c07 (main merged at Detent:63800ebd, release-blockers-main
-   landed; clean merge): submit A1 suite, A2 install and pins, A4 D9 and comparators, F10's
-   fails-without, the docs check (F2-F4) and its fails-without at d232bf65; push; dispatch the six
-   workflows with publish=false; cancel the push duplicates of release-platforms and release-install.
-2. Read each run to its end (`gh run watch -i 120`); fill the Evidence and the confirmations table.
-3. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
+1. Candidate: Detent:9fa19485 (code Detent:4cd68c07 = rc5 round 4 + main at Detent:92363f66; the
+   later commits are journal only). D10 there: verify jobs and D9 passed; ci 51617560753 (attempt 3),
+   release-platforms 51617566745, release-install 51617575905, bottles 51617588255 (attempt 2) and rpm
+   51617592765 passed. release-services 51617583487: every Linux, FreeBSD and macOS-26 build passed;
+   Build (macos-15) cancelled with no runner in attempts 1-3 (2 reruns spent), attempt 3's macOS
+   launchd legs queued at 19:05Z. The lead reruns it when macOS runners return (`gh run rerun
+   51617583487 --failed`), then `ci:systemd`/launchd rows read green.
+2. The lead: `campaign accept rc5-release-candidate correctness --confirm` with the table below;
+   hunt.md rows for F5-F11 (Introduced main); the tap dry run (`tap_dry_run=true`) and A6's row.
+3. The owner: A8, the v1.0.0 tag (never here).
 
 F8 confirmed on FreeBSD before the merge: release-platforms 51599817870 at Detent:782ff85d,
 freebsd-suite job 159485564861: `test_ctest_mutant ... Passed 2.87 sec`; failing 3 of 269 were
@@ -51,7 +55,7 @@ fix: run 51599457017, job 159484336602 (release-blockers-main) failed test_ctest
 
 ## Blocked on
 
-Nothing.
+The lead: release-services 51617583487's macOS-15 legs (no runner after two reruns), above.
 
 ## Messages
 
