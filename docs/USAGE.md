@@ -109,7 +109,7 @@ A managed `detent-agent` receives authenticated deliveries from a durable author
 
 `get` starts the agent when no durable generation is present, and waits for the first one. A durable generation stays readable with the agent stopped. `--default VALUE` supplies the fallback for that read: it prints for a knob the generation does not hold or no generation, but not for a generation that fails verification.
 
-With no `--managed` and no `--generation-dir` (or `managed_path` and `generation_dir` in `detent-agent.json`), both `detent get` and `detent-agent` exit with `no source configured`.
+With no `--managed` and no `--generation-dir` (nor `managed_path` or `generation_dir` in `detent-agent.json`), both `detent get` and `detent-agent` take the founded credential as their source: the state directory's `founded/managed.json`, which `detent-authority` writes when it founds an authority (the [Quick-start](../site/src/content/docs/quickstart.md)), with the generations in the state directory's `agent/`. `--system` takes the system state directory's instead, and `detent get --system` reads the system agent's generations without one. Otherwise, with no founded `managed.json`, both exit with `no source configured`.
 
 ### Persistent agent configuration
 

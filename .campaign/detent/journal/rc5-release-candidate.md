@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: blocked on rc5-operator-values: it lands before the tag (D236); then merge main and run the D10 candidate step (msg-2)
+State: ready for review (D10 candidate: the commit that sets this State)
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,88 +9,34 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Final design revision: the owner's answers D204-D210 folded in (text only, no new review), D1
-rewritten as the final split. Round done: split ready.
+Round 2 (msg-2): main merged at Detent:dd7380a5 (merge Detent:afa7878a); A7's carried docs fixes
+(docs/USAGE.md:112 founded default source, docs/dev/docs-e2e.md page form, `ca` `{state}`,
+`DETENT_E2E_STATE`, `run:` hook for the port, `--installed`); the design's two `/v1/`, `/v2/` literals
+reworded so `test_check_unprefixed` passes once the design lands. This commit is the D10 candidate.
 
 ## Next
 
-1. Lead: write the five quest files from D1 (ids, file sets, criteria, evidence, order), open
-   `journal-compat`, `consensus-compat` and `agent-residency-cap`, amend `detent-on-drivers` to two
-   steps, and set the `after=` edges D1's Order lists.
+1. Submit D10 step 1-3 at the candidate: `campaign verify --for A1`, D9 job `--for A4`; push;
+   dispatch the six workflows (publish=false) and the tap dry run; State "waiting on jobs".
 
 ## Blocked on
 
-The lead: the split (D1). Owner action before the tag (D10 step 4): add `HOMEBREW_TAP_TOKEN` to
-Kronuz/Detent (absent; Xapiand has it).
+Nothing. A8 is the owner's tag after D10 passes.
 
-## Owner answers folded in (this round)
+## Messages
 
-| Row | Where |
-|---|---|
-| D204 nothing unstable; s6 and api-unprefixed before the freeze | D3 (no "Not frozen" list; routes unprefixed, no v1 sessions), D1 before-tag table and Order |
-| D205 `--version`, `detent_version`, C++ version API | D12; built by `rc5-install` (D1) |
-| D206 brew bottles (tap), portable RPM, tap moves to tag | D11, D10 steps 1 and 4 and the tag push; built by `rc5-services` |
-| D207 `v1.0.0` | D10 |
-| D208 scope (a); D5 as written; spki pins and one-barrier before tag; residency cap; Linux nfs4 ACL rule | D1, D5 named case 1, D6, D7, D2 "Linux's rule" |
-| D209, D210 no major; configuration and CLI subset rule; detent-on-drivers two steps; library version fields before tag; release-compat-sketch slot | D5 (Order, Configuration and CLI, Voter peer protocol, named case 2), D9 cases 1, 3, 4, D1 before-tag table (`journal-compat`, `consensus-compat`, pin bump, slot) |
-
-"Questions for the owner" is replaced by "Owner answers" (question, answer, D-row).
-
-## Fixes (review F1-F10), by section
-
-| Finding | Fix | Where |
-|---|---|---|
-| F1 | Agent-store rule is R2's (Detent:a9cd77ef); quest 4 drops `store_table.cc`, `disk_store.cc`, `test_foreign_layout.cc`, `tests/detent_local/CMakeLists.txt`; A4 cites R2's tests and mutant; quest 4's own fails-without is a frozen-byte mutant; Q6 and R2's F2 newer half merged | Recommendation, D1 (table, Ownership, A4 row), D5 Refusals, D6, Q2 |
-| F2 | Authority row rests on the existing stamp; `test_format_refusal` gains a byte-identical-directory assertion; stamp 3 is the real newer format; relay rule decided (layout read first, refused once, table dropped, rebuild; upstream answer stays a sync error); relay files named in quest 4; `newer_format.sh` dropped | D4 A4 row, D5 Refusals, D1 quest 4 set |
-| F3 | Refusal text names both formats and says run a release that reads it, never delete; `format-refusal.md` and the comment restated to D5 (K accepts F and F', writes F); three paths in quest 4, after voter-read-freshness | D5 Refusals (Authority), D1 |
-| F4 | D5 covers pinned libraries: two steps inside the library or a `storage_format` bump; journal-append-one-barrier's truncation named (journal:c0e0e75 `journal.h:333-337`); rule in `docs/DEPENDENCY_UPGRADES.md`; D9 fails on truncation | D5 Pinned libraries, D9 case 2, Q5 |
-| F5 | Cross-version job: forward, backward, requests and producers, peers; head vs head at release 1. D5 states the request and response direction, replicated commands apply identically, producers last in the order | D5 Order and Two steps, D9 |
-| F6 | D3 completed: `DTSGOWN2`, `DTASEAL1`, stamp, `change` and `.lease`, layouts body, response headers and bodies, knob JSON and evaluation semantics, config files, CLI flags (N12), `/v1/health`; explicit not-frozen list (C++ API, bindings, `--status` text, voter peer protocol, Q3-Q5 surfaces) | D3 |
-| F7 | One owner question per after-release quest with options (before tag, two releases, freeze, unstable) and a recommendation: s6 delete (Q3), api-unprefixed (Q4), spki pins and journal one-barrier (Q5) | Questions 3-5, D1 quest 4 order |
-| F8 | knfsd cannot show the condition (mask = group bits); Linux leg mounts the FreeBSD guest's ZFS NFSv4 export; every leg first asserts the foreign write succeeds with no write in the mode; one mutant per leg; Q3(a) reworded as Q9 (a) matching FreeBSD's trivial-ACL rule | D2 ACL legs and Linux NFSv4 leg, Q9, Probe |
-| F9 | FreeBSD legs on hosted `vmactions/freebsd-vm` (`release-platforms.yml`, quest 1); Detent's own qemu driver and provisioning under `tests/release/platform/vm/` (own dir, user, ports 18790-18799) | D2, D1 quest 1 set |
-| F10 | A8 candidate step: at the commit to tag, rerun A1-A3, regenerate and compare fixtures and transcript, run D9; run ids in A8's row | D10, D8 (N9) |
-
-Non-blocking folded in: N1 (Q6 paths, test under `tests/release/install/`), N2 (quest 5 paths), N3
-(daemon-by-manager legs), N4 and R2's N2 (Q7), N5 (offsetof, `sizeof` at least), N6 (archives with
-modes, semantic compare, PREV-only window in Q2), N7 (Q10), N8 (Q1), N9 (D8), N10 (macOS install
-leg), N11 (D5 skew), N12 (D3 CLI row).
+- msg-1 (lead, split written; this quest waits on rc5-freeze and rc5-docs; HOMEBREW_TAP_TOKEN an
+  owner action): read; superseded by msg-2 (everything landed, the secret is on Kronuz/Detent).
+- msg-2 (lead, this round): merged main, docs fixes done, candidate step below.
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1-A8 | none yet: this round is the design; criteria are proved by the split quests (D1's evidence table) |
+| A1-A8 | this round's rows follow once the candidate's jobs are submitted |
 
-Probe jobs (no `--for`):
-
-- 261209-053034-0c0cb0 (light, at Detent:6d3fc4b0): knfsd NFSv4 ACL probe for F8; scripts in
-  `~/.scratch/detent/rc5-release-candidate/` (`run_probe.sh`, `guest_probe.sh`). Done, exit 0, read
-  whole: six cases; every successful foreign write had mode 664 or 666 (refused by `0022`), every
-  mode-644 case denied it; client `system.posix_acl_access` ENOTSUP, `system.nfs4_acl` always
-  present. knfsd cannot show F8's condition (design "Probe").
-- 261209-054057-85300e (none, at Detent:b5c508c2, exit 0): the review's `overlap.py` on the revised
-  D1 with sets refreshed from `campaign get <quest> files` (`~/.scratch/detent/rc5-release-candidate/overlap/`):
-  "disjoint as claimed"; quests 4-5 overlap only voter-read-freshness, as sequenced; parked
-  after-release quests overlap (api-unprefixed all five; history-batch-descriptors and
-  paged-first-touch-one-shape `src/detent_relay/mirror.cc`), all after the tag.
-
-- Overlap check of the final D1 (this round, at Detent:5a58369a plus the design; sets refreshed
-  from `campaign get <quest> files` for 23 quests into `inflight-sets.tsv`): the five sets are
-  pairwise disjoint; against in-flight quests only `rc5-install` x `authority-spki-pins`
-  (`src/detent_authority/main.cc`), sequenced (install starts when it lands); quests 4-5 overlap
-  voter-read-freshness and authority-spki-pins, sequenced; s6 and api-unprefixed overlap 1-3 as D1's
-  Order sequences; parked after-release quests overlap, all after the tag.
-
-Sources checked: main CI run 48241557516 at Detent:35c64670; job 261208-125139-935a5d (profile
-configure checks).
-
-## Result
-
-`docs/design/release-candidate.md`: the split (D1), where legs run (D2), the freeze and what is not
-frozen (D3), the A1-A4 inventory (D4), the upgrade and rollback contract (D5), R2's step 3 (D6),
-memlock (D7), standalone workflows (D8), the cross-version job (D9), the candidate step (D10), owner
-questions 1-10.
+Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 261209-054057-85300e
+(overlap check); details in git history (Detent:a2bb6fbe).
 
 ## Rulings I made
 
@@ -115,3 +61,11 @@ questions 1-10.
     repository as Xapiand's compat-rules contract says; `compatibility.md` is not yet written on
     `quest/xapiand/compat-rules`, so D1 cites its audit rows F2, F6, F7 for the mechanisms.
 11. `agent-residency-cap` as its own quest after last-mile-reads (or a criterion of R2: lead's call).
+12. D10 step 2 is D9's case 0 at release 1: `cross_version.sh` with PREV = HEAD = the candidate runs
+    the candidate's `make_fixtures.sh` into a fresh set and `compare_fixtures.py sets` against the
+    committed `release-1/` (transcript and state, ids mapped). One job proves steps 2 and 3; its
+    case-0 lines are step 2's result. A second build of the same commit would add nothing.
+13. The push of the merge starts push-triggered runs of some of the six workflows at the candidate;
+    the dispatches are the cited evidence. bottles, rpm and release-services share a per-ref
+    concurrency group, so a dispatch cancels their push run; ci.yml, release-platforms and
+    release-install keep both.

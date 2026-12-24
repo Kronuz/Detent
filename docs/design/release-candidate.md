@@ -91,8 +91,8 @@ records the bytes and surfaces they settle.
 | `voter-read-freshness` | Detent | finishing | voter history reads; holds `service_runtime.cc` | active |
 | `consensus-peers-spki`, then `authority-spki-pins` | consensus, Detent | D208 (Q3a) | release 1 ships only `spki_sha256` | active |
 | `journal-append-one-barrier`, then Detent's journal pin | journal | D208 (Q3b) | release 1's journal is already one-barrier: no rollback truncates | active |
-| `namespace-s6-authority-delete` | Detent | D204 | no v1 sessions, no one-shot `POST /v2/distribution` | blocked on voter-read-freshness |
-| `api-unprefixed` | Detent | D204, D190 | routes without `/v1/`, `/v2/`; no session protocol version | blocked on s6 |
+| `namespace-s6-authority-delete` | Detent | D204 | no v1 sessions, no one-shot distribution request | blocked on voter-read-freshness |
+| `api-unprefixed` | Detent | D204, D190 | routes without a version prefix; no session protocol version | blocked on s6 |
 | `journal-compat` (lead opens) | journal | D210 (4) | a turn-log version field; an unknown version is refused as "unsupported", never read as a gap (Xapiand audit F2) | after journal-append-one-barrier (holds `include/journal/**`) |
 | `consensus-compat` (lead opens) | consensus | D210 (4) | a hello that carries a version range, accepts a longer hello and unknown flag bits, and refuses a disjoint range naming both ranges (F6), for Peers' `DTHL0001` and the node hello `DTHL0003`; a durable group feature level, `active_level = 1`, refused by a member whose highest level is lower, naming both (F7) | after consensus-peers-spki (holds `hello.h`, `session.h`, `test/transport/**`) |
 | Detent pin bump of journal and consensus | Detent | D210 (4) | release 1 builds the two quests above; voters advertise and record level 1 | after both |
