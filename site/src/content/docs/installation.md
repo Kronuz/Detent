@@ -29,8 +29,8 @@ sudo dnf install ./detent-<version>-1.x86_64.rpm
 ```
 
 It installs the four binaries under `/usr`, the systemd units for the agent,
-authority and relay, and `/etc/detent` with the agent's configuration and the
-authority's and relay's `.sample` files. A first install creates the `detent`
+authority and relay, and `/etc/detent` with the authority's and relay's
+`.sample` files; the agent needs no file. A first install creates the `detent`
 system account and starts no unit: configure first, then
 `systemctl enable --now detent-agent`. See [System Services](/Detent/operations/services/).
 

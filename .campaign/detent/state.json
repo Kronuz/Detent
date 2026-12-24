@@ -18177,6 +18177,21 @@
         "todo": "286e9382"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10; it asks: The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences, the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;\u2026; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T06:57:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T06:57:47",
+      "by": "campaign",
+      "closed": "answered on the quest (D266); the running contributor updates the journal's State",
+      "id": "msg-1529",
+      "settles": {
+        "todo": "3c444edd"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10; it asks: The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences, the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;\u2026; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -59756,8 +59771,7 @@
         }
       },
       "after": [
-        "rc5-operator-values",
-        "docs-quick-demo"
+        "release-blockers-main"
       ],
       "base": "4642d688df1038e2b24743bd78c61621f8fbfe2c",
       "branch": "quest/detent/rc5-release-candidate",
@@ -59784,9 +59798,9 @@
       "provides": [],
       "repo": ".",
       "risk": "critical",
-      "status": "active",
+      "status": "review",
       "title": "RC-5: the composed release candidate",
-      "updated": "2026-12-24T06:49:05",
+      "updated": "2026-12-24T07:46:27",
       "worktree": "../Detent-wt/detent/rc5-release-candidate"
     },
     "rc5-services": {
@@ -62761,6 +62775,118 @@
       "status": "landed",
       "title": "Relay test harness: churn writes never repeat a value, so applied is always expected",
       "updated": "2026-12-21T12:20:09",
+      "worktree": ""
+    },
+    "release-blockers-main": {
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-24T09:08:06",
+          "base": "bfd0e01a96b246b5d6b2957ea7aa34d8b09f0259",
+          "blobs": {
+            ".github/actions/build-bottle/action.yml": "100644:b43e37f4022543bdb2a8fab22f619f156c7ca920",
+            ".github/actions/build-bottle/attach.sh": "100755:de6d52a3c24c18bb411444d8a6e5ba1461afb562",
+            ".github/actions/build-bottle/attach_test.sh": "100755:f3f2380967214bf18583bfac2d0c8ba5b7c383b0",
+            ".github/workflows/rpm.yml": "100644:807e66d2c3d5b9e0debadc7119826f579a482d14",
+            "README.md": "100644:18fd2d028b38fb8c11f0441416c19b874c1abf59",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "100644:a683a0cbae0be7c9e117561ec1cb55bd54c6c4b8",
+            "docs/mechanisms/authority-capacity-raise.md": "100644:d05116730536d6ef00ba8ca2a3f4cfe6bf8a4f6c",
+            "site/src/content/docs/installation.md": "100644:c071a9b4e9caee6ab37650472a3fc127784b14ad",
+            "src/detent_agent/main.cc": "100644:285cb5efb61057d168fc1201d45be436adf96807",
+            "tests/detent_agent/test_agent_default_source.sh": "100644:f519da12938cfa4cb1b003c868502dffdc8475ce",
+            "tests/detent_agent/test_set.py": "100644:76b79c22ceaac3f45ade0372819805b2969120f3",
+            "tests/detent_authority/test_init_fence.cc": "100644:27da7459164e2fa779b79eaf29f8dd3351485f47"
+          },
+          "by": "review",
+          "commit": "ec87fde3cc42bd93d8560a631331ca05bcb8e408",
+          "criteria": "596eacba680e968e",
+          "diffs": {
+            ".github/actions/build-bottle/action.yml": "be0046551ac53db2",
+            ".github/actions/build-bottle/attach.sh": "56e3448230f8565b",
+            ".github/actions/build-bottle/attach_test.sh": "eb7271ffd1a8dc87",
+            ".github/workflows/rpm.yml": "6e9af19fb02f6d59",
+            "README.md": "dd7f0be40c774e46",
+            "docs/ONLINE_CAPACITY_ARCHITECTURE.md": "93444ca31a27381f",
+            "docs/mechanisms/authority-capacity-raise.md": "9ae7880b4d2b89c1",
+            "site/src/content/docs/installation.md": "dd7126ea6000b4c3",
+            "src/detent_agent/main.cc": "7fb758ae725e6fc3",
+            "tests/detent_agent/test_agent_default_source.sh": "d73d6cf70b9e52b5",
+            "tests/detent_agent/test_set.py": "55f5eb0bc6de6555",
+            "tests/detent_authority/test_init_fence.cc": "62c6557551787e66"
+          },
+          "findings": {},
+          "note": "",
+          "review": "0e33c97cecda47864bb8f418758d0f7ce55662d9",
+          "reviewed": "bf489bfa550f557c8daa265f88e8040f74071a82",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "bfd0e01a96b246b5d6b2957ea7aa34d8b09f0259",
+      "branch": "quest/detent/release-blockers-main",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_agent/main.cc",
+        "tests/detent_agent/test_set.py",
+        "tests/detent_agent/test_agent_default_source.sh",
+        "tests/detent_authority/test_init_fence.cc",
+        ".github/workflows/rpm.yml",
+        ".github/actions/build-bottle/**",
+        "site/src/content/docs/installation.md",
+        "README.md",
+        "docs/mechanisms/authority-capacity-raise.md",
+        "docs/ONLINE_CAPACITY_ARCHITECTURE.md"
+      ],
+      "landed": [
+        {
+          "at": "2026-12-24T09:38:15",
+          "ci_skipped": "arm64 macOS runners starved on 2 attempts: Bottles 51599457325 macos-26/macos-15 cancelled with no runner twice, CI 51599458033 bindings-macos-15 likewise; 13 of 14 CI jobs, the Intel bottle and the FreeBSD suite (268/269, the miss is rc5's F8) passed",
+          "commit": "63800ebdb02751b012496079b74ddbd2e6b64571",
+          "criteria": {
+            "A1": "261224-075645-97e32f",
+            "A2": "261224-075645-97e32f",
+            "A3": "261224-075647-4b88ca",
+            "A4": "[artifact] site/src/content/docs/installation.md:30-32, README.md:326, docs/mechanisms/authority-capacity-raise.md:7, docs/ONLINE_CAPACITY_ARCHITECTURE.md:13 at Detent:4efabe34",
+            "A5": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "bf489bfa550f557c8daa265f88e8040f74071a82",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261224-075645-97e32f",
+              "level": "light",
+              "seconds": 850.3,
+              "state": "done",
+              "what": "release-blockers-main check suite at bf489bfa550f"
+            }
+          ],
+          "final": true,
+          "from": "2d165915ff72dec377b3ac14af9b1837361a502d",
+          "reason": "",
+          "tested": "ec87fde3cc42bd93d8560a631331ca05bcb8e408"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "Release (D193)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "landed",
+      "title": "FreeBSD suite and pre-tag fixes from rc5's review (F5-F7, F9, F11, F12)",
+      "updated": "2026-12-24T09:38:19",
       "worktree": ""
     },
     "release-compat-sketch": {
