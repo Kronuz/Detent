@@ -80,7 +80,7 @@ reader core with a C ABI (`include/detent/reader.h`). C++ (`detent::Reader`,
 D1, [client-local-source.md](https://github.com/Kronuz/Detent/blob/main/docs/design/client-local-source.md)
 D1). `detent get` reads the same files through the local generation reader.
 `detent-agent` and `detent get` exit with `no source configured` when no
-managed source is set.
+managed source is set: not named, and not founded in the state directory.
 
 ---
 

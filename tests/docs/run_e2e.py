@@ -358,12 +358,25 @@ def check_text(spec: Spec, result: Result, out: str, err: str, port: str) -> Non
             result.failures.append(f"stderr lacks {substitute(want, port)!r}")
 
 
-def run_rest(b: Block, spec: Spec, sandbox: Path, port: str, result: Result) -> None:
+def state_dir(home: Path, installed: bool) -> Path:
+    """The state directory the programs choose for this run's HOME and XDG variables."""
+    if not installed:
+        return home / "state" / "detent"
+    if sys.platform == "darwin":
+        return home / "Library" / "Application Support" / "Detent" / "state"
+    return home / ".local" / "state" / "detent"
+
+
+def run_rest(
+    b: Block, spec: Spec, sandbox: Path, port: str, state: Path, result: Result
+) -> None:
     head, _, rest = substitute(b.text, port).partition("\n")
     method, path = head.split()[:2]
     headers_text, _, body = rest.partition("\n\n")
     headers = dict(h.split(":", 1) for h in headers_text.splitlines() if ":" in h)
     ca = spec.first("ca")
+    if ca:
+        ca = ca.replace("{state}", str(state))
     context = ssl.create_default_context(cafile=str(sandbox / ca)) if ca else None
     url = f"{'https' if ca else 'http'}://localhost:{port}{path}"
     request = urllib.request.Request(
@@ -547,6 +560,7 @@ def execute(
     (sandbox / "tmp").mkdir()
     (sandbox / "build" / "src").symlink_to(bindir)
     (sandbox / "tests").symlink_to(root / "tests")
+    state = state_dir(sandbox / "home", installed)
     env = {
         "PATH": f"{bindir}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
         "HOME": str(sandbox / "home"),
@@ -556,6 +570,7 @@ def execute(
         "XDG_RUNTIME_DIR": str(sandbox / "home" / "run"),
         "DETENT_AUTHORITY_PORT": port,
         "DETENT_E2E_PORT": port,
+        "DETENT_E2E_STATE": str(state),
         "NO_COLOR": "1",
         "LANG": "C",
     }
@@ -587,7 +602,7 @@ def execute(
                 result.stdout, result.stderr = out, err
                 check_shell(b, spec, session, result, rc, out, err, port)
             else:
-                run_rest(b, spec, sandbox, port, result)
+                run_rest(b, spec, sandbox, port, state, result)
             results.append(result)
             if result.failures:
                 print(f"FAIL {b.id} ({b.page}.md:{b.line}), exit {result.exit}")

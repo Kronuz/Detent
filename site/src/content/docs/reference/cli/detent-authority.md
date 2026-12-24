@@ -15,6 +15,14 @@ The [durable authority](/Detent/guides/durable-authority/) daemon. It reads
 credentials in the private file it names) and listens on port `8317` unless
 `--port` says otherwise (`0` binds a free port and logs it).
 
+With no `detent-authority.json` in the configuration directories, no `--config`
+and a state directory that is the caller's own, a start founds an authority of
+one: it writes the configuration, credentials and certificates in the state
+directory's `founded` subdirectory, prints `founded authority CLUSTER in PATH`,
+and runs from them; the next start finds that file. It does not found as root,
+or beside a configuration it was told to use that is absent. The
+[Quick-start](/Detent/quickstart/) runs it.
+
 ---
 
 ## Options
@@ -28,7 +36,7 @@ credentials in the private file it names) and listens on port `8317` unless
 | `--idle-timeout-ms MS` | `75000` | Close an idle connection after this long (`0` = never) |
 | `--shutdown-timeout-ms MS` | `35000` | Caps the 5 s grace for responses being written after SIGTERM; the drain itself is synchronous and ends when the requests do |
 | `--upstream-ca FILE` | the publisher's CA | CA the `--status` probe verifies against |
-| `--config PATH` | platform config dir | Use this `detent-authority.json`; required when none is there |
+| `--config PATH` | platform config dir, else the state directory's `founded` | Use this `detent-authority.json`; a path that is absent is refused, never founded |
 | `--runtime-dir PATH` | platform runtime dir | Where pid and log files go |
 | `--system` | | System config and runtime directories |
 | `--daemonize` | | Run in the background |
@@ -86,8 +94,14 @@ file.
 detent-authority --status --port 8317
 ```
 
+<!-- e2e:begin
+stdout-matches: ^running \(pid \d+\)
+stdout-matches: "mode":"durable_single_voter"
+e2e:end -->
+
 Without a configuration file, `--status` probes `127.0.0.1` over plain HTTP. With
-one (`--config PATH`, or `detent-authority.json` in the platform directory) it probes the publisher address in the configuration, and
+one (`--config PATH`, `detent-authority.json` in the platform directory, or the
+state directory's `founded/detent-authority.json`) it probes the publisher address in the configuration, and
 checks the HTTPS endpoint with CA and name verification when the publisher uses
 TLS. It reads only that file, never the secrets file or a TLS key. Either probe has a two-second deadline. A reachable instance prints its PID
 and the health body and exits 0; otherwise `--status` prints `not reachable`

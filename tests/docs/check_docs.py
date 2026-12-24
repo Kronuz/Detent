@@ -620,31 +620,6 @@ FILE_TOKEN = re.compile(r"[\w./-]+\.(?:json|key|pem)\b")
 # files, modes and owners are checked against the table rows its file names match.
 RULE_LINES: tuple[tuple[str, str, str], ...] = (
     (
-        "QUICKSTART.md",
-        "chmod 600 detent-authority.json authority-secrets.json",
-        "the authority refuses a secrets file at the umask's mode",
-    ),
-    (
-        "QUICKSTART.md",
-        "chmod 600 managed.json",
-        "the agent refuses managed.json at the umask's mode",
-    ),
-    (
-        "site/src/content/docs/quickstart.md",
-        "chmod 600 detent-authority.json authority-secrets.json",
-        "the e2e run starts the authority from these files",
-    ),
-    (
-        "site/src/content/docs/quickstart.md",
-        "chmod 600 managed.json",
-        "the e2e run starts the agent from this file",
-    ),
-    (
-        "site/src/content/docs/quickstart.md",
-        "chmod 600 certs/authority-key.pem",
-        "the e2e run starts the authority with this key",
-    ),
-    (
         "site/src/content/docs/guides/durable-authority.md",
         "chmod 600 detent-authority.json authority-secrets.json",
         "the guide's authority starts from these files",

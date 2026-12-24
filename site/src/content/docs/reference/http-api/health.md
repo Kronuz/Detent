@@ -7,7 +7,7 @@ GET /health
 ```
 
 <!-- e2e:begin
-ca: build/quickstart/certs/ca.pem
+ca: {state}/founded/tls/ca.pem
 json.mode: "durable_single_voter"
 json.fenced: false
 e2e:end -->

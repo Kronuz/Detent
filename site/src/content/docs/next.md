@@ -11,18 +11,23 @@ depending on what you're building.
 ## Stop the Quick-start Daemons
 
 The authority and the agent keep running in the background. Check the agent,
-stop both, and remove the tutorial directory:
+stop both, and remove the state directory:
 
 ```sh
-detent-agent --status --generation-dir agent-state --runtime-dir run
+detent-agent --status
 # running (pid 98461)
-# durable revision=13 knob_count=3
-kill "$(cat run/agent.pid)" "$(cat run/detent-authority-8317.pid)"
-cd ../.. && rm -rf build/quickstart
+# durable revision=13 knob_count=3 namespace=payments
+kill "$(detent-agent --status | sed -n 's/^running (pid \([0-9]*\)).*/\1/p')" \
+     "$(detent-authority --status | sed -n 's/^running (pid \([0-9]*\)).*/\1/p')"
+rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/detent" "$HOME/Library/Application Support/Detent/state"
 ```
 
-The durable store and the generations live in `build/quickstart`, so removing
-it resets the tutorial.
+The authority's store, its founded files and credentials, the agent's
+generations and `detent set`'s sessions live in the state directory (see
+[Where Everything Is](/Detent/quickstart/#where-everything-is)), so removing it
+resets the tutorial: the next `detent-authority --daemonize` founds a new
+authority. The last line removes the Linux location, or `XDG_STATE_HOME`'s, and
+the macOS one; the one that does not exist is skipped.
 
 ---
 

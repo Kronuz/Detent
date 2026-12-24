@@ -2,12 +2,14 @@
 title: "Quick-start"
 ---
 
-This guide installs Detent, starts a durable authority and a managed agent on
-your own machine, publishes a knob and reads it from the shell. The authority
-listens only on 127.0.0.1. **DON'T PANIC**, it takes a few minutes.
+This guide installs Detent, starts an authority on your own machine, publishes a
+knob and reads it from the shell, in three commands. There are no certificates
+to make, no tokens to copy and no configuration file to write: the first start
+founds everything. The authority listens only on 127.0.0.1. **DON'T PANIC**, it
+takes a few minutes.
 
-Run the commands in order, in one terminal. The next pages continue in the
-same shell, with the same helpers and variables.
+Run the commands in order, in one terminal, as your own user. The next pages
+continue in the same shell.
 
 ---
 
@@ -63,222 +65,93 @@ stdout-matches: ^detent-agent \d+\.\d+\.\d+ \(
 stdout-matches: ^detent \d+\.\d+\.\d+ \(
 e2e:end -->
 
-The packages also install service units for systemd and launchd. The guide
-starts nothing through them: it runs the daemons from your shell, in a scratch
-directory.
+The packages also install service units for systemd and launchd; the guide
+starts nothing through them. [Running It for Real](#running-it-for-real) covers
+the services.
 
 ---
 
-## Certificates and Credentials
+## The First Run
 
-The agent verifies the authority's TLS certificate, so the authority needs one.
-Make a throwaway CA, valid for one day, in `build/quickstart`, the directory the
-guide works in. Its extensions come from `certs/ca.cnf` alone, never from the
-system's OpenSSL configuration:
+Each command is followed by what it prints. Founding does not run as root: run these commands as your own user, or start the system service, which founds as its own account.
+
+### 1. Start the authority
 
 ```sh
-mkdir -p build/quickstart/certs && cd build/quickstart
-printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n' > certs/ca.cnf
-openssl req -x509 -config certs/ca.cnf -extensions ca -newkey rsa:2048 -nodes -sha256 -days 1 \
-  -subj /CN=Detent-Quickstart-CA -keyout certs/ca.key -out certs/ca.pem
+detent-authority --daemonize
+# detent-authority: founded authority 3f9a1c2e5b7d4e8f9a0b1c2d3e4f5a6b in /home/you/.local/state/detent/founded
 ```
 
 <!-- e2e:begin
-stdout:
-run: test -f certs/ca.pem && test -f certs/ca.key && test "$(basename "$PWD")" = quickstart
+stderr-contains: detent-authority: founded authority
+run: test -s "$DETENT_E2E_STATE/founded/detent-authority.json" && test -s "$DETENT_E2E_STATE/founded/managed.json" && test -s "$DETENT_E2E_STATE/founded/producer.json" && test -s "$DETENT_E2E_STATE/founded/tls/ca.pem"
+run: for f in managed producer; do sed -i.bak 's/"ca": "tls\/ca.pem"/"ca": "tls\/ca.pem", "port": 8317/' "$DETENT_E2E_STATE/founded/$f.json" && rm "$DETENT_E2E_STATE/founded/$f.json.bak"; done
+run: detent-authority --status | grep -q '^running'
 e2e:end -->
 
-Then issue the authority's certificate: a key and request for `localhost`, signed
-by the CA, with a `subjectAltName` naming `localhost`, the name the agent checks.
-The authority refuses a key that others can read, so the last command locks it:
+It found no configuration, so it founded an authority of one: a random identity,
+a certificate authority, a certificate for `localhost`, and two credentials, one
+that publishes and one that only reads. It wrote them as the files an operator
+writes, and started serving HTTPS on 127.0.0.1 port 8317. The line it printed
+names the directory that holds them. That directory holds secrets (the keys and
+both tokens), at the modes [File Permissions](/Detent/reference/configuration/#file-permissions)
+gives them: keep it out of a dotfile repository. The founded `managed.json` and
+`producer.json` name port 8317, so `--port` moves the authority and not them: add
+a `"port"` to both when you change it.
+
+The next start finds those files and runs from them. A configuration file you
+write in the [configuration directory](/Detent/reference/configuration/) takes
+over from the founded one.
+
+### 2. Publish a knob
 
 ```sh
-openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost \
-  -keyout certs/authority-key.pem -out certs/authority.csr
-printf 'subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth,clientAuth\nauthorityKeyIdentifier=keyid\n' > certs/leaf.ext
-openssl x509 -req -sha256 -days 1 -in certs/authority.csr -CA certs/ca.pem -CAkey certs/ca.key \
-  -CAcreateserial -extfile certs/leaf.ext -out certs/authority.pem
-chmod 600 certs/authority-key.pem
+detent set search:max_results '{"default":25}'
+# applied revision=1
 ```
 
 <!-- e2e:begin
-stdout:
-run: test -s certs/authority-key.pem && openssl verify -CAfile certs/ca.pem certs/authority.pem
+stdout: applied revision=1
 e2e:end -->
 
-Then pick an authority identity and two tokens: one for the publisher, one for
-the agent. Identities are 32 hexadecimal characters; tokens are at least 32
-characters:
+`detent set` publishes one knob definition through the authority, with the
+credential founding wrote. A knob is named `namespace:key`; the definition is
+JSON, and `null` deletes the knob. It exits 0 when the authority applied the
+definition or it was already in force, and 1 when the authority refused it.
+
+### 3. Read it
 
 ```sh
-CLUSTER=$(openssl rand -hex 16)
-IDENTITY="\"cluster\":\"$CLUSTER\",\"group\":\"$(openssl rand -hex 16)\",\"epoch\":\"$(openssl rand -hex 16)\""
-WRITER_TOKEN=$(openssl rand -hex 24)
-READER_TOKEN=$(openssl rand -hex 24)
-```
-
-<!-- e2e:begin
-stdout:
-run: test ${#IDENTITY} -gt 90 && test ${#WRITER_TOKEN} -eq 48 && test ${#READER_TOKEN} -eq 48
-e2e:end -->
-
-:::hint[Development only]{.caution}
-These certificates and tokens are for a local tutorial. A real deployment
-issues its own; see [Security](/Detent/operations/security/).
-:::
-
----
-
-## Starting the Authority
-
-```sh
-cat > authority-secrets.json <<EOF
-{
-  "credentials": [
-    { "token": "$WRITER_TOKEN", "producer": "writer",
-      "namespaces": ["search", "checkout", "payments"] },
-    { "token": "$READER_TOKEN", "producer": "agent", "principal": "agent-reader",
-      "publish": false, "namespaces": ["search", "checkout", "payments"] }
-  ]
-}
-EOF
-cat > detent-authority.json <<EOF
-{
-  $IDENTITY,
-  "directory": "authority-data",
-  "publisher_tls": {
-    "certificate": "certs/authority.pem", "key": "certs/authority-key.pem", "ca": "certs/ca.pem"
-  },
-  "secrets": "authority-secrets.json"
-}
-EOF
-chmod 600 detent-authority.json authority-secrets.json
-detent-authority --config detent-authority.json --runtime-dir run --daemonize
-```
-
-<!-- e2e:begin
-stdout:
-run: test -s run/detent-authority-8317.pid
-e2e:end -->
-
-With no `voters`, the authority is a single voter. It listens on 127.0.0.1
-port 8317 and keeps its durable store in `authority-data`. The `writer`
-credential publishes to the three namespaces; the `agent` credential reads them,
-as principal `agent-reader`. The credentials sit in
-`authority-secrets.json`, which the authority refuses unless it is private
-([File Permissions](/Detent/reference/configuration/#file-permissions)).
-
----
-
-## Publishing
-
-Every request carries the writer's token and the authority identity. Define a
-helper and open a publishing session. The helper prints each reply and fails
-when the authority refuses the request:
-
-```sh
-api() {
-  code=$(curl -sS -o reply.json -w '%{http_code}' --cacert certs/ca.pem \
-    -H "Authorization: Bearer $WRITER_TOKEN" -H 'Content-Type: application/json' \
-    --data "{$IDENTITY,$2}" "https://localhost:8317/$1") || return
-  cat reply.json && echo && test "$code" -lt 400
-}
-api open '"expected_generation":0,"nonce":"00000000000000000000000000000001"'
-```
-
-<!-- e2e:begin
-stdout-matches: ^\{"authority":\{.*\},"status":"applied","revision":0,"namespace_revision":0,"generation":1,"sequence":0\}$
-e2e:end -->
-
-`--daemonize` returns once the authority has a leader, so the open succeeds on
-its first attempt. The reply looks like this, with the identity elided:
-
-```text
-{"authority":{...},"status":"applied","revision":0,"namespace_revision":0,"generation":1,"sequence":0}
-```
-
-The reply's `"generation":1` is this producer's session. Each transaction in it
-carries the next `sequence` number. A second helper publishes one knob
-definition per transaction, in the namespace before the colon:
-
-```sh
-sequence=0
-publish() {
-  sequence=$((sequence + 1))
-  api transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"${1%%:*}\",\"operations\":[{\"key\":\"$1\",\"value\":$2}]"
-}
-```
-
-<!-- e2e:begin
-stdout:
-run: test "$sequence" = 0 && type publish >/dev/null
-e2e:end -->
-
----
-
-## Starting the Agent
-
-```sh
-cat > managed.json <<EOF
-{
-  "cluster": "$CLUSTER",
-  "namespaces": ["search", "checkout", "payments"],
-  "token": "$READER_TOKEN",
-  "ca": "certs/ca.pem"
-}
-EOF
-chmod 600 managed.json
-detent-agent --managed managed.json --generation-dir agent-state --runtime-dir run \
-  --initialize-managed --daemonize
-export DETENT_GENERATION_DIR="$PWD/agent-state"
-```
-
-<!-- e2e:begin
-rewrite: "ca": "certs/ca.pem" => "ca": "certs/ca.pem", "port": 8317
-run: detent-agent --status --generation-dir agent-state --runtime-dir run | grep -q '^running'
-e2e:end -->
-
-The agent connects to `localhost:8317` over TLS, checks the certificate against
-`certs/ca.pem`, and publishes immutable generations in `agent-state`.
-`--initialize-managed` creates that store on the first start; later starts
-leave it out. `detent get` reads the newest generation from
-`DETENT_GENERATION_DIR` and never opens `managed.json`.
-
----
-
-## Reading
-
-Publish an integer knob and read it:
-
-```sh
-publish search:max_results '{"default":25}'
-sleep 1
 detent get search:max_results
 # 25
 ```
 
 <!-- e2e:begin
-stdout-matches: "status":"applied","revision":1,"namespace_revision":1,"generation":1,"sequence":1\}$
-stdout-matches: ^25$
+stdout: 25
 e2e:end -->
 
-Each transaction replies with its outcome and the authority's new revision:
+No generation was on disk yet, so `detent get` started the agent: it connected
+to the authority with the other credential, verified its certificate, and
+published the first generation on disk. The read maps that generation and never touches
+the network. Every later read, from the shell or from your application, costs
+one lookup.
 
-```text
-{"authority":{...},"status":"applied","revision":1,"namespace_revision":1,"generation":1,"sequence":1}
-```
+---
 
-Now change the value without restarting anything:
+## Change a Value
+
+Publish a new definition. Nothing restarts:
 
 ```sh
-publish search:max_results '{"default":100}'
+detent set search:max_results '{"default":100}'
+# applied revision=2
 sleep 1
 detent get search:max_results
 # 100
 ```
 
 <!-- e2e:begin
-stdout-matches: "status":"applied","revision":2,"namespace_revision":2,"generation":1,"sequence":2\}$
+stdout-matches: ^applied revision=2$
 stdout-matches: ^100$
 e2e:end -->
 
@@ -288,7 +161,54 @@ no restart and no redeploy.
 
 ---
 
-The next pages walk through each idea in turn, in the same shell and directory:
+## Where Everything Is
+
+The authority founded its files in the state directory's `founded` subdirectory,
+and the commands above keep their state beside it:
+
+| Path in the state directory | Holds |
+| --- | --- |
+| `founded/detent-authority.json` | The authority's configuration, read when no configuration file is in the configuration directory |
+| `founded/authority-secrets.json` | Both credentials |
+| `founded/managed.json` | The agent's credential and the authority's identity |
+| `founded/producer.json` | `detent set`'s credential |
+| `founded/tls/` | The certificate authority and the authority's certificate and keys |
+| `authority/`, `authority.history/` | The authority's durable store |
+| `agent/` | The agent's generations, which `detent get` reads |
+| `producer/` | `detent set`'s session and sequence, so a command that lost its answer is retried exactly once |
+
+The state directory is `$XDG_STATE_HOME/detent`, else `~/.local/state/detent`
+on Linux and `~/Library/Application Support/Detent/state` on macOS. Setting
+`XDG_STATE_HOME` for one shell and not another puts them in two places, so set it
+everywhere or nowhere. On macOS, `brew services` runs the agent with no
+`XDG_STATE_HOME`, whatever your shell sets.
+
+:::hint[A state directory that is not yours is refused]{.caution}
+Founding writes only in a state directory that is the caller's own. One that is
+a symbolic link, another user's, or writable by others is refused by name, and
+nothing is created in it. For a link, point `XDG_STATE_HOME` at the target: set
+it to the directory that holds the link's target (for `~/.local/state/detent`
+linking to `/data/state/detent`, `export XDG_STATE_HOME=/data/state`) in every
+shell and service that runs Detent. For the other two, fix the directory's owner
+or mode.
+:::
+
+---
+
+## Running It for Real
+
+The same files serve one host in production under a service manager, as the
+service account: on Linux, `sudo systemctl enable --now detent-authority
+detent-agent` founds into `/var/lib/detent/founded`, after which any local user
+reads with `detent get search:max_results --system`. On macOS, `brew services
+start detent` runs the agent for your user and `detent-authority --daemonize`
+runs the authority, which a reboot stops. [System Services](/Detent/operations/services/)
+has each platform's steps, and [Security](/Detent/operations/security/) lists
+what a second host needs.
+
+---
+
+The next pages walk through each idea in turn, in the same shell:
 
 1. [Basic Concepts](/Detent/basics/): knobs, snapshots, versions and fallbacks.
 2. [Settings and Flags](/Detent/settings-and-flags/): numeric settings and on/off switches.

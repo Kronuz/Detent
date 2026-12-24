@@ -2,6 +2,8 @@
 
 Release 1 of Detent delivers runtime knobs from one durable authority to every host. This page states what the release promises, what it leaves to the operator and what it does not establish. The surfaces it ships are frozen; [Upgrading](../site/src/content/docs/operations/upgrading.md) and [the upgrade and rollback contract](DEPENDENCY_UPGRADES.md#upgrade-and-rollback) say how they change.
 
+The first run, an authority of one founded with no configuration and read from the shell in three commands, is the [Quick-start](../site/src/content/docs/quickstart.md); it is a single-host deployment, not the topology below.
+
 ## Topology
 
 1. One regional authority of a fixed set of three voters (five are accepted). Membership is fixed: expanding or replacing a voter set in place is outside the contract.

@@ -2,6 +2,8 @@
 
 Install the binaries in `/usr/local/bin` and run them under a dedicated, unprivileged service account. The service manager owns process startup, restarts, and logging. Daemons run in the foreground when supervised. The application-specific `--system` option selects system locations and prevents shell readers from spawning or stopping system agents. Explicit `--config PATH` and path settings override these locations.
 
+The first run as a user, with no configuration, is the [Quick-start](../site/src/content/docs/quickstart.md); this page runs it under a service manager.
+
 | Platform | Configuration | Agent runtime | Service state | Logs |
 | --- | --- | --- | --- | --- |
 | Linux | `/etc/detent` | `/run/detent` | `/var/lib/detent` | systemd journal |

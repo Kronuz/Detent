@@ -15,7 +15,7 @@ import Features from '@kronuz/starlight-core/components/Features.astro';
 
 <Features>
 	<Feature title="🎛️ Simple" href="/Detent/quickstart/" link="Quick-start">
-		<p>One knob type, a 64-bit <em>integer</em>, named <code>namespace:knob</code>. Publish <em>JSON</em> with <code>curl</code>, read with one call.</p>
+		<p>One knob type, a 64-bit <em>integer</em>, named <code>namespace:knob</code>. Publish <em>JSON</em> with one command, read with one call.</p>
 	</Feature>
 	<Feature title="⚡ Fast" href="/Detent/benchmarks/" link="Benchmarks">
 		<p>A read is one <em>atomic load</em>, one lookup and one evaluation: no network, no disk, no lock, no allocation.</p>
@@ -35,9 +35,9 @@ import Features from '@kronuz/starlight-core/components/Features.astro';
 
 ```sh title="Quick-start Instructions"
 # In the Quick-start shell, with both daemons running:
-publish checkout:new_path '{"default":1}'
+detent set checkout:new_path '{"default":1}'
 sleep 1; detent get checkout:new_path  # => 1
-publish checkout:new_path '{"default":0}'
+detent set checkout:new_path '{"default":0}'
 sleep 1; detent get checkout:new_path  # => 0
 ```
 

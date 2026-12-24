@@ -4,8 +4,7 @@ title: "Settings and Flags"
 
 The two everyday uses of Detent are changing a number and flipping a switch.
 These examples continue from the [Quick-start](/Detent/quickstart/), in the
-same shell and directory, with the authority and the agent running and the
-`publish` helper defined.
+same shell, with the authority and the agent running.
 
 ---
 
@@ -15,8 +14,8 @@ Every knob holds one signed 64-bit integer. Use it for limits, batch sizes,
 timeouts in milliseconds, or anything else you'd otherwise hard-code:
 
 ```sh
-publish search:max_results '{"default":500}'
-publish search:timeout_ms '{"default":250}'
+detent set search:max_results '{"default":500}'
+detent set search:timeout_ms '{"default":250}'
 sleep 1
 detent get search:max_results
 # 500
@@ -29,8 +28,8 @@ stdout-matches: ^500$
 stdout-matches: ^250$
 e2e:end -->
 
-Each transaction replaces the whole definition of the key it names and leaves
-every other knob alone, so a publish only lists the knob it changes.
+Each `detent set` replaces the whole definition of the key it names and leaves
+every other knob alone, so it only lists the knob it changes.
 
 In C++, read a knob with `get`, passing the value to use when the knob can't
 be read; `lookup` also says why:
@@ -50,7 +49,7 @@ A feature flag or kill switch is a knob whose values are 0 and 1. Turn a new
 checkout path on:
 
 ```sh
-publish checkout:new_path '{"default":1}'
+detent set checkout:new_path '{"default":1}'
 sleep 1
 detent get checkout:new_path
 # 1
@@ -63,7 +62,7 @@ e2e:end -->
 And off again, if anything goes wrong:
 
 ```sh
-publish checkout:new_path '{"default":0}'
+detent set checkout:new_path '{"default":0}'
 sleep 1
 detent get checkout:new_path
 # 0
@@ -99,7 +98,7 @@ covers the full lifecycle.
 A `null` value deletes the key from its namespace:
 
 ```sh
-publish search:timeout_ms null
+detent set search:timeout_ms null
 sleep 1
 detent get search:timeout_ms
 # ERR missing: search:timeout_ms
