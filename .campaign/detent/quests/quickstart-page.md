@@ -26,6 +26,8 @@ Lands last (D239: all before the tag).
 
 Design: docs/design/quickstart-zero-config.md (landed at Detent:62d011b4), Changes table and its checks; rulings D238-D243. The architecture review .campaign/detent/reviews/quickstart-zero-config-architecture.md (Detent:cd66f8f0) explains R1 and R2.
 
+Carried from packaging-first-run round 3 (D264): QUICKSTART.md:69 uses curl `--fail-with-body`, absent on Rocky 8's curl 7.61 (the pointer to the site replaces it); site/src/content/docs/operations/services.md:24 says units pass explicit configuration files, which the units no longer do. Every command the rewritten page keeps runs on Rocky 8's tools: package-e2e runs the page there.
+
 ## May land early
 
 Tests and internal code behind them; nothing user-visible before the review.
