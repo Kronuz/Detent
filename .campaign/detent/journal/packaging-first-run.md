@@ -1,6 +1,6 @@
 # packaging-first-run: journal
 
-State: waiting on jobs 261223-223204-ca1170 261223-223209-4a04e1
+State: ready for review at 9022efe6
 
 Round 3 (msg-1, D264): the Quick-start page on Rocky 8's tools and F6, Detent:2f6142b0.
 
@@ -32,6 +32,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   - Sweep (class: the page's commands use only flags Rocky 8's curl 7.61.1, OpenSSL 1.1.1, coreutils 8.30 and python3.12 have), sites checked, quickstart.md: `mkdir -p`, `printf` (two), `openssl req -x509 -config -extensions -newkey -nodes -sha256 -days -subj -keyout -out`, `openssl req -new` (same flags), `openssl x509 -req -sha256 -days -CA -CAkey -CAcreateserial -extfile`, `openssl verify -CAfile` (hook), `openssl rand -hex` (four), `chmod 600`, heredocs, `curl -sS -o -w --cacert -H --data`, `test`, `type`, `basename`, `sleep 1`, `grep -q`, `export`; the blocks the session continues into (settings-and-flags, rollouts, group-overrides: `publish`, `sleep`, `detent get`; next.md: `kill "$(cat ...)"`, `rm -rf`). No python3 in the page; run_e2e.py runs under python3.12 (package-e2e.sh installs it). Build-from-source blocks (cmake) are excepted from e2e. Same-class sites outside the set, for the lead: QUICKSTART.md:69 (`--fail-with-body`), tests/detent_authority/tls_certificates.cmake:14-15,45 and docs/design/async-drivers-bench/run.sh:50 (`-addext` beside a config; the tests set OPENSSL_CONF=tls_ambient.cnf).
   - F6 (class "docs match units"): docs/SERVICES.md:13 now says the templates name no configuration file and a start with none founds, and :19 that the agent exits `no source configured` only with neither `detent-agent.json` nor a founded `managed.json` (D3). Same stale sentence outside the set: site/src/content/docs/operations/services.md:24 ("The units pass explicit configuration files, so create them first"), for the lead.
   - check_docs.py passes locally (28 gaps, 28 listed). No job at an older head was running, so none cancelled.
+  - Release install 51490219813 (at 578327b6, not read last round) failed on all four legs with one diff line each: `+share/detent/first-run-e2e.sh`. src/CMakeLists.txt:119 installs packaging/ but rpm/ into share/detent, so the test script shipped. 9022efe6 moves it to tests/release/services/first-run-e2e.sh and repoints package-e2e.sh, rpm.yml, bottles.yml. Class "nothing under packaging/ but rpm/ is a test": the other packaging/ files are the units, plists, rc.d scripts and formula, each installed on purpose. Jobs 261223-223204-ca1170 and -223209-4a04e1 (at 5980262f) cancelled as superseded.
 
 ## Next
 
