@@ -1,6 +1,6 @@
 # quickstart-page: journal
 
-State: ready for review at e2848b09
+State: waiting on jobs 261224-023422-78ffbb 261224-023426-b56bd0
 Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
 
 ## Doing
@@ -23,9 +23,9 @@ Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
 
 ## Next
 
-1. Commit, State "ready for review at <head>", submit A1 (run_e2e --fresh-build) and A2
-   (`campaign verify --for A2`), State "waiting on jobs <ids>", push, watch Docs, RPM package-e2e
-   and Bottles.
+1. `campaign wait` the two jobs; read each log whole. Then watch CI on the pushed branch (Docs,
+   RPM package-e2e, Bottles; start rpm.yml and bottles.yml by hand if the push does not trigger
+   them) with `gh run watch -i 120`.
 
 ## Blocked on
 
@@ -45,8 +45,8 @@ Nothing. Findings for the lead (outside my file set or the code):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <not yet submitted> |
-| A2 | <not yet submitted> |
+| A1 | 261224-023422-78ffbb (run_e2e.py --build-dir, queued at 5a93b9ef) |
+| A2 | 261224-023426-b56bd0 (campaign verify --for A2: the suite, queued at 5a93b9ef) |
 | A3 | CI at the landed commit |
 
 ## Result
