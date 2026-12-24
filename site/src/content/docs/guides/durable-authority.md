@@ -144,11 +144,11 @@ Without a precondition, an operation replaces unconditionally.
 | `conflict`, `capacity`, `exhausted` | Deterministic failure | Yes |
 | `503` `outcome_unknown` | The outcome isn't known yet | **No**: retry the same generation, sequence and body |
 
-A retried transaction with the same sequence and the same contents returns its
-original outcome; with different contents, it's a conflict. Never advance the
-sequence just because a connection dropped. Use `POST /result` to look up
-the outcome of a sequence, and `POST /read` for strong reads of up to 128
-keys.
+A retried transaction with the same sequence and the same bytes returns its
+original outcome; with other bytes, it's `identity_conflict`. Never advance the
+sequence just because a connection dropped. Use `POST /result` to look up the
+outcome of a transaction by its sequence and its body's SHA-256, and
+`POST /read` for strong reads of up to 128 keys.
 
 The [Authority API](/Detent/reference/http-api/authority/) documents every
 endpoint and field.

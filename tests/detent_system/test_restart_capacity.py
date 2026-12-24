@@ -83,12 +83,7 @@ async def run(arguments: argparse.Namespace) -> None:
         limit(output, old)
         await authority.start()
         writers = Writers(authority, new, 1, 1)
-        opened = await writers.successful(
-            0, "/open", {"expected_generation": 0, "nonce": f"{1:032x}"}
-        )
-        check(
-            opened.get("generation") == 1, f"unexpected producer generation: {opened}"
-        )
+        await writers.open(0)
         check(
             await write(writers, list(range(old))),
             "the old ceiling refused its own keys",
@@ -156,7 +151,7 @@ async def run(arguments: argparse.Namespace) -> None:
             0,
             "/transactions",
             {
-                "generation": 1,
+                "generation": writers.generations[0],
                 "sequence": refused_sequence,
                 "namespace": NAMESPACE,
                 "operations": refused,

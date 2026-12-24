@@ -90,8 +90,9 @@ void bounded_applications() {
 	apply(first);
 	assert(apply(transaction(2, {{"ns:a", large, {}, {}}})) > 16);
 	apply(first); // Retained duplicate returns its original result.
-	auto mismatch = first;
+	auto mismatch = first; // another request at the same sequence: identity_conflict
 	mismatch.mutations[0].expected = 1;
+	mismatch.request[0] = 1;
 	apply(mismatch);
 	apply(transaction(4, {{"ns:a", KnobDef{9}, {}, {}}})); // Sequence gap.
 	apply(transaction(3, {{"ns:a", KnobDef{9}, 99, {}}})); // Conflict consumes sequence.
@@ -618,6 +619,64 @@ void trees() {
 		}
 	}
 }
+// One command decoded and applied incrementally, the node's path; `state` takes the candidate.
+Result applied(State &state, std::uint64_t index, const Command &command) {
+	auto bytes = encode(command);
+	CommandDecoder decoder(bytes);
+	while (!decoder.done()) {
+		CommandWorkBudget budget;
+		decoder.step(budget);
+	}
+	CommandApplication application(state, index, 1, decoder.take());
+	while (!application.done()) {
+		CommandWorkBudget budget;
+		application.step(budget);
+	}
+	auto finished = application.finish();
+	state = std::move(finished.state);
+	return finished.results.front();
+}
+// A receipt answers only for its own request, named by its digest, on every path that reads it.
+void request_identities() {
+	Digest mine{}, theirs{};
+	mine[0] = 1;
+	theirs[0] = 2;
+	auto first = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}});
+	first.request = mine;
+	auto stranger = first;
+	stranger.request = theirs;
+	// The log carries the digest, whole and incrementally; an open or close carries none.
+	auto bytes = encode(first);
+	assert(decode(bytes).request == mine);
+	CommandDecoder decoder(bytes);
+	while (!decoder.done()) {
+		CommandWorkBudget budget;
+		decoder.step(budget);
+	}
+	assert(decoder.take().command().request == mine);
+	auto stray = open();
+	stray.request = mine;
+	assert(throws([&] { encode(stray); }));
+	State whole(context()), bounded(context());
+	std::uint64_t index = 0;
+	whole.apply(++index, open());
+	auto result = whole.apply(++index, first);
+	applied(bounded, 1, open());
+	assert(applied(bounded, 2, first) == result);
+	for (const State *state : {&whole, &bounded}) {
+		auto restored = State::restore(state->checkpoint(), context());
+		for (const State *reader : {state, static_cast<const State *>(&restored)}) {
+			assert(reader->lookup("writer", 1, 1, mine) == result);
+			auto other = reader->lookup("writer", 1, 1, theirs);
+			assert(other.status == Status::IdentityConflict && other.sequence == 1 && other.revision == 1);
+			assert(reader->lookup("writer", 1, 2, mine).status == Status::SequenceGap);
+		}
+	}
+	assert(whole.apply(++index, stranger).status == Status::IdentityConflict);
+	assert(whole.apply(++index, first) == result);
+	assert(applied(bounded, 3, stranger).status == Status::IdentityConflict);
+	assert(applied(bounded, 4, first) == result);
+}
 void semantics() {
 	Limits limits;
 	limits.results = 3;
@@ -642,6 +701,7 @@ void semantics() {
 	assert(apply(reordered) == result && state.revision() == 1);
 	auto conflict_identity = first;
 	conflict_identity.mutations[0].value = KnobDef{9};
+	conflict_identity.request[0] = 1;
 	assert(apply(conflict_identity).status == Status::IdentityConflict);
 	auto conflict = transaction(2, {{"ns:a", KnobDef{3}, 99, {}}, {"ns:b", std::nullopt, 1, {}}});
 	assert(apply(conflict).status == Status::Conflict && state.size() == 2 && state.revision() == 1);
@@ -662,7 +722,7 @@ void semantics() {
 	auto bytes = state.checkpoint();
 	auto recovered = State::restore(bytes, context(), limits);
 	assert(recovered.checkpoint() == bytes &&
-		   recovered.lookup("writer", 1, 7) == state.lookup("writer", 1, 7));
+		   recovered.lookup("writer", 1, 7, {}) == state.lookup("writer", 1, 7, {}));
 	for (std::size_t n = 0; n < bytes.size(); ++n) {
 		assert(throws([&] { State::restore(std::string_view(bytes).substr(0, n), context(), limits); }));
 	}
@@ -856,8 +916,8 @@ void streaming_images() {
 	auto outcome = recovered.apply(++index, transaction(++sequence, {{"ns:key0", KnobDef{-1}, {}, {}}}));
 	assert(outcome.status == Status::Exhausted);
 	assert(recovered.find("ns:key0")->revision == state.find("ns:key0")->revision);
-	assert(recovered.lookup("writer", 1, sequence) == outcome);
-	assert(State::restore(recovered.checkpoint(), context()).lookup("writer", 1, sequence) == outcome);
+	assert(recovered.lookup("writer", 1, sequence, {}) == outcome);
+	assert(State::restore(recovered.checkpoint(), context()).lookup("writer", 1, sequence, {}) == outcome);
 }
 
 void registry_and_generation_limits() {
@@ -981,7 +1041,7 @@ void restart_raise() {
 	// A1: replayed under the raised configuration, the group that failed at the old ceiling fails again.
 	auto [replayed, results] = run(State(context(), raised), log);
 	assert(results == expected && replayed.size() == 2 && replayed.limits() == raised);
-	assert(replayed.lookup("writer", 1, 2).status == Status::Capacity);
+	assert(replayed.lookup("writer", 1, 2, {}).status == Status::Capacity);
 	// A1: a group that failed Capacity on state_bytes replays with the same result once it rises.
 	Limits small;
 	small.request_bytes = 512;
@@ -1067,6 +1127,101 @@ void restart_raise() {
 	assert(refusal([&] { decode_administrative(encode(layout, raised), old); })
 			   .starts_with("authority application_limits.keys 2 is below the recorded 4"));
 }
+// D262: an open issues the generation after every one issued to any producer, on both application
+// paths, so no state file of one producer addresses another's session; the counter and each session's
+// fenced generation survive an image, and an image of the earlier format (DTAIMG03) is refused.
+void unique_generations() {
+	State whole(context()), bounded(context());
+	std::uint64_t index = 0;
+	auto both = [&](const Command &command) {
+		++index;
+		auto result = whole.apply(index, command);
+		assert(applied(bounded, index, command) == result && bounded.checkpoint() == whole.checkpoint());
+		return result;
+	};
+	auto named = [](const char *producer, std::uint64_t expected, char nonce) {
+		auto c = open(expected, nonce);
+		c.producer = producer;
+		return c;
+	};
+	auto first = both(open());
+	assert(first.status == Status::Applied && first.generation == 1 && whole.last_generation() == 1);
+	auto renamed = both(named("renamed", 0, 'r'));
+	assert(renamed.status == Status::Applied && renamed.generation == 2 && whole.last_generation() == 2);
+	auto replay = both(named("renamed", 0, 'r'));
+	assert(replay.status == Status::Applied && replay.generation == 2 && whole.last_generation() == 2);
+	auto other_fence = both(named("renamed", 1, 'r')); // the nonce, but not the generation it fenced
+	assert(other_fence.status == Status::FencedSession && whole.producer("renamed")->generation == 2);
+	auto old_body = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}}, 1); // the writer's session's body
+	old_body.producer = "renamed";
+	assert(both(old_body).status == Status::FencedSession && whole.revision() == 0 && !whole.find("ns:a"));
+	auto own = transaction(1, {{"ns:a", KnobDef{1}, {}, {}}}, 2);
+	own.producer = "renamed";
+	assert(both(own).status == Status::Applied && whole.revision() == 1);
+	Command close = open();
+	close.kind = Kind::Close;
+	close.generation = 1;
+	close.nonce = {};
+	assert(both(close).status == Status::Applied);
+	auto reopened = both(open(1, 'b'));
+	assert(reopened.status == Status::Applied && reopened.generation == 3 &&
+		   whole.producer("writer")->previous == 1);
+	assert(both(transaction(1, {{"ns:b", KnobDef{2}, {}, {}}}, 1)).status == Status::FencedSession);
+	auto bytes = whole.checkpoint();
+	assert(bytes.starts_with("DTAIMG04"));
+	auto restored = State::restore(bytes, context());
+	assert(restored.last_generation() == 3 && restored.checkpoint() == bytes);
+	auto reopen_again = open(1, 'b');
+	assert(restored.apply(index + 1, reopen_again).generation == 3); // the replay, by the image's `previous`
+	auto third = named("third", 0, 't');
+	assert(restored.apply(index + 2, third).generation == 4);
+	// The counter is the eight bytes before the producer count and the first producer's name.
+	auto counter = bytes.find("renamed") - 24;
+	auto patched = [&](std::uint64_t value) {
+		auto image = bytes;
+		for (unsigned i = 0; i < 8; ++i)
+			image[counter + i] = static_cast<char>(value >> (i * 8));
+		return image;
+	};
+	assert(refusal([&] { State::restore(patched(2), context()); }) == "invalid producer generation");
+	auto spent = State::restore(patched(std::numeric_limits<std::uint64_t>::max()), context());
+	auto spent_bounded = spent;
+	assert(spent.apply(index + 1, third).status == Status::Exhausted && !spent.producer("third"));
+	assert(applied(spent_bounded, index + 1, third).status == Status::Exhausted &&
+		   !spent_bounded.producer("third"));
+	auto earlier = bytes;
+	earlier.replace(0, 8, "DTAIMG03");
+	assert(refusal([&] { State::restore(earlier, context()); }) == "foreign application image");
+	// Two producers opening in one entry: the counter carries between its commands on every path.
+	const std::vector<Command> pair{open(), named("second", 0, 's')};
+	auto issued = [](const std::vector<Result> &results) {
+		return results.size() == 2 && results[0].status == Status::Applied && results[0].generation == 1 &&
+			   results[1].status == Status::Applied && results[1].generation == 2;
+	};
+	State batched(context());
+	assert(issued(batched.apply_batch(1, pair)) && batched.last_generation() == 2);
+	BatchApplication advanced(State(context()), 1, 1, pair.size());
+	for (const auto &command : pair)
+		advanced.advance(command);
+	auto advanced_outcome = advanced.finish();
+	assert(issued(advanced_outcome.results) && advanced_outcome.state.checkpoint() == batched.checkpoint());
+	BatchApplication stepped(State(context()), 1, 1, pair.size());
+	for (const auto &command : pair) {
+		auto encoded = encode(command);
+		CommandDecoder decoder(encoded);
+		while (!decoder.done()) {
+			CommandWorkBudget budget;
+			decoder.step(budget);
+		}
+		stepped.start(decoder.take());
+		while (stepped.command_pending()) {
+			CommandWorkBudget budget;
+			stepped.step(budget);
+		}
+	}
+	auto stepped_outcome = stepped.finish();
+	assert(issued(stepped_outcome.results) && stepped_outcome.state.checkpoint() == batched.checkpoint());
+}
 } // namespace
 int main() {
 	restart_raise();
@@ -1080,5 +1235,7 @@ int main() {
 	incremental_batches();
 	streaming_images();
 	semantics();
+	request_identities();
+	unique_generations();
 	std::cout << "authority state histories passed\n";
 }

@@ -1,5 +1,6 @@
 {
   "managed_path": "@CONFIG@/managed.json",
+  "producer_path": "@CONFIG@/producer.json",
   "generation_dir": "@ROOT@/agent-state",
   "runtime_dir": "@ROOT@/agent-run",
   "log_level": "info", "verbosity": 0, "color": "never",

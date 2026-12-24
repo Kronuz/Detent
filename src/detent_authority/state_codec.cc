@@ -8,6 +8,7 @@
 #include "prepared.hh"
 #include <algorithm>
 #include <bit>
+#include <cstring>
 #include <limits>
 #include <map>
 #include <set>
@@ -75,14 +76,14 @@ void validate(const Command &c, Limits l) {
 			"missing authority identity");
 	require(!c.producer.empty() && c.producer.size() <= 128 && valid_utf8(c.producer), "invalid producer");
 	if (c.kind == Kind::Open) {
-		require(c.nonce != Identity{} && !c.sequence && c.name_space.empty() && !c.expected_namespace &&
-					c.mutations.empty(),
+		require(c.nonce != Identity{} && !c.sequence && c.request == Digest{} && c.name_space.empty() &&
+					!c.expected_namespace && c.mutations.empty(),
 				"invalid open command");
 		return;
 	}
 	if (c.kind == Kind::Close) {
-		require(c.generation && !c.sequence && c.nonce == Identity{} && c.name_space.empty() &&
-					!c.expected_namespace && c.mutations.empty(),
+		require(c.generation && !c.sequence && c.nonce == Identity{} && c.request == Digest{} &&
+					c.name_space.empty() && !c.expected_namespace && c.mutations.empty(),
 				"invalid close command");
 		return;
 	}
@@ -104,16 +105,20 @@ void validate(const Command &c, Limits l) {
 		}
 	}
 }
+static void write_request(Writer &w, const Digest &request) {
+	w.raw({reinterpret_cast<const char *>(request.data()), request.size()});
+}
 std::string encode(const Command &c, Limits l) {
 	validate(c, l);
 	Writer w{{}, l.request_bytes};
-	w.raw("DTACMD01");
+	w.raw("DTACMD02");
 	encode_context(w, c.context);
 	w.number(static_cast<std::uint8_t>(c.kind));
 	w.text(c.producer);
 	w.number(c.generation);
 	w.number(c.sequence);
 	w.identity(c.nonce);
+	write_request(w, c.request);
 	w.text(c.name_space);
 	w.optional(c.expected_namespace);
 	std::vector<const Mutation *> operations;
@@ -134,7 +139,7 @@ std::string encode(const Command &c, Limits l) {
 	return std::move(w.bytes);
 }
 static Command command_prefix(Reader &r) {
-	require(r.raw(8) == "DTACMD01", "unsupported authority command");
+	require(r.raw(8) == "DTACMD02", "unsupported authority command");
 	Command c;
 	c.context = decode_context(r);
 	auto kind = r.number();
@@ -144,6 +149,8 @@ static Command command_prefix(Reader &r) {
 	c.generation = r.number();
 	c.sequence = r.number();
 	c.nonce = r.identity();
+	auto request = r.raw(c.request.size());
+	std::memcpy(c.request.data(), request.data(), c.request.size());
 	c.name_space = r.text(199);
 	c.expected_namespace = r.optional();
 	return c;
@@ -282,13 +289,14 @@ void CommandEncoder::step(CommandWorkBudget &budget) {
 			case Phase::Header:
 				if (!Impl::claim(budget, 2048))
 					return;
-				w.raw("DTACMD01");
+				w.raw("DTACMD02");
 				encode_context(w, c.context);
 				w.number(static_cast<std::uint8_t>(c.kind));
 				w.text(c.producer);
 				w.number(c.generation);
 				w.number(c.sequence);
 				w.identity(c.nonce);
+				write_request(w, c.request);
 				w.text(c.name_space);
 				w.optional(c.expected_namespace);
 				w.number(d.ordered.size());

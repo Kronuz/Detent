@@ -68,7 +68,8 @@ void open_and_put(Service &s) {
 		opened = call(s, "/open", open_fields);
 		if (opened.code != 200) std::this_thread::sleep_for(20ms);
 	}
-	assert(opened.code == 200);
+	// initial and update name the founded authority's first session (test_state founding_counter_one).
+	assert(opened.code == 200 && opened.body.find("\"generation\":1,") != std::string::npos);
 	assert(call(s, "/transactions", initial).code == 200);
 }
 std::string directory(const char *name) {

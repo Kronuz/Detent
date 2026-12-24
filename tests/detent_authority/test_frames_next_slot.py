@@ -105,6 +105,7 @@ class Authority:
         )
         self.context = ssl.create_default_context(cafile=str(certificates / "ca.pem"))
         self.sequence = 0
+        self.generation = 0
 
     def close(self) -> None:
         self.child.terminate()
@@ -198,6 +199,7 @@ class Authority:
         for _ in range(200):
             status, _, body = self.call("/open", CTX | {"expected_generation": 0, "nonce": "6e" + "00" * 15})
             if status == 200:
+                self.generation = json.loads(body)["generation"]  # the open's answer names it (D262)
                 return
             time.sleep(0.05)
         raise AssertionError(f"open: {status} {body!r}")
@@ -206,7 +208,7 @@ class Authority:
         self.sequence += 1
         status, _, body = self.retry(
             "/transactions",
-            CTX | {"generation": 1, "sequence": self.sequence, "namespace": namespace, "operations": operations},
+            CTX | {"generation": self.generation, "sequence": self.sequence, "namespace": namespace, "operations": operations},
         )
         assert status == 200, (status, body[:300])
 

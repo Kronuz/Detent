@@ -61,7 +61,7 @@ check "every history file the layouts list is served as archived" transcript fil
 
 # BINDIR's agent writes on the store it read: one more publication, then `selected` decoded by
 # release 1's layout, the `change` words and the leases by value.
-transcript publish "$root/written.jsonl" --generation 2 --port "$port" --ca "$TLS/ca.pem" \
+transcript publish "$root/written.jsonl" --expected-generation 1 --port "$port" --ca "$TLS/ca.pem" \
 	--identity "$IDENTITY_FILE" --knobs "$KNOBS" || fail "the upgrade transactions on the recovered authority"
 wait_until "$READY_SECONDS" "relay: serves the authority's layouts" \
 	transcript synced --port "$port" --relay-port "$relay_port" --ca "$TLS/ca.pem" --identity "$IDENTITY_FILE" --knobs "$KNOBS"

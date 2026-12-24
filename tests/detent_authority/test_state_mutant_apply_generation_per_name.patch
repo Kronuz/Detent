@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index 5ab95291..5a96d521 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -270,7 +270,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+ 			return finish();
+ 		}
+ 		auto p = next.producer_values_->create(producer_bytes);
+-		p->generation = next.last_generation_ = last_generation_ + 1;
++		p->generation = c.generation + 1;
+ 		p->previous = c.generation;
+ 		p->active = true;
+ 		p->nonce = c.nonce;

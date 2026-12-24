@@ -33,7 +33,7 @@ void ImageEncoder::row() {
 	Writer w{{}, state_.limits_.image_bytes};
 	for (;;) {
 		if (stage_ == 0) {
-			w.raw("DTAIMG03");
+			w.raw("DTAIMG04");
 			encode_context(w, state_.context_);
 			write_limits(w, state_.limits_);
 			w.number(state_.applied_);
@@ -77,6 +77,7 @@ void ImageEncoder::row() {
 				continue;
 			}
 		} else if (stage_ == 4) {
+			w.number(state_.last_generation_);
 			w.number(state_.producers_.size());
 			++stage_;
 		} else if (stage_ == 5) {
@@ -84,6 +85,7 @@ void ImageEncoder::row() {
 				auto &p = *item->second;
 				w.text(*item->first);
 				w.number(p->generation);
+				w.number(p->previous);
 				w.number(p->high_water);
 				w.flag(p->active);
 				w.identity(p->nonce);
@@ -171,7 +173,7 @@ struct ImageDecoder::Impl {
 		auto &s = state;
 		auto &l = s.limits_;
 		if (stage == 0) {
-			require(r.raw(8) == "DTAIMG03" && decode_context(r) == s.context_, "foreign application image");
+			require(r.raw(8) == "DTAIMG04" && decode_context(r) == s.context_, "foreign application image");
 			(void)read_limits(r, l); // The state runs under the configured limits.
 			auto applied = r.number(), term = r.number(), revision = r.number(), keys = r.number();
 			require(applied < maximum && bool(applied) == bool(term), "invalid image boundary");
@@ -277,6 +279,7 @@ struct ImageDecoder::Impl {
 				stage = 5;
 			}
 		} else if (stage == 5) {
+			s.last_generation_ = r.number();
 			auto count = r.number();
 			require(count <= l.producers, "producer count bound");
 			remaining = count;
@@ -290,16 +293,18 @@ struct ImageDecoder::Impl {
 			auto name = r.text(128);
 			require(!name.empty() && valid_utf8(name) && (!position || previous < name),
 					"invalid producer record");
-			auto p = s.producer_values_->create(41);
+			auto p = s.producer_values_->create(producer_bytes);
 			p->generation = r.number();
+			p->previous = r.number();
 			p->high_water = r.number();
 			p->active = r.flag();
 			p->nonce = r.identity();
 			auto receipts = r.number();
-			require(p->generation && p->nonce != Identity{} &&
-						receipts == std::min<std::uint64_t>(p->high_water, l.results),
+			require(p->previous < p->generation && p->generation <= s.last_generation_,
+					"invalid producer generation");
+			require(p->nonce != Identity{} && receipts == std::min<std::uint64_t>(p->high_water, l.results),
 					"invalid receipt window");
-			detail::DeferredValues<Producer>::set_encoded_size(*p, 41 + receipts * 80);
+			detail::DeferredValues<Producer>::set_encoded_size(*p, producer_bytes + receipts * receipt_bytes);
 			for (std::uint64_t j = 0; j < receipts; ++j) {
 				Receipt receipt;
 				receipt.sequence = r.number();
@@ -366,7 +371,8 @@ void ImageDecoder::feed(std::string_view bytes, bool final) {
 			"application image bound");
 	// A producer row is the largest variable item; no whole-image buffering.
 	auto row_bound =
-		std::max<std::size_t>(d.state.limits_.definition_bytes + 256, 177 + 80 * d.state.limits_.results);
+		std::max<std::size_t>(d.state.limits_.definition_bytes + 256,
+								 136 + producer_bytes + receipt_bytes * d.state.limits_.results);
 	require(bytes.size() <= row_bound + 65536 - d.buffer.size(), "image decoder row bound");
 	d.buffer.append(bytes);
 	d.received += bytes.size();

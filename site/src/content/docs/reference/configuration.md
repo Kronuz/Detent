@@ -71,6 +71,7 @@ On macOS, an absolute `XDG_*` variable overrides the native location too.
 | --- | --- |
 | `runtime_dir` | Runtime directory |
 | `managed_path` | Private managed credential file |
+| `producer_path` | Private producer credential file `detent set` publishes with, before the state directory's `founded/producer.json`; `DETENT_PRODUCER_CONFIG` overrides it |
 | `generation_dir` | Managed generation directory |
 | `log_level`, `verbosity`, `color` | [Logging](/Detent/operations/logging/) |
 
@@ -151,6 +152,7 @@ The private managed agent configuration names the followed `namespaces` (every g
 | `DETENT_MANAGED_CONFIG` | agent, `detent` | Private managed configuration |
 | `DETENT_GENERATION_DIR` | agent, `detent` | Durable generation directory |
 | `DETENT_RUNTIME_DIR` | agent, `detent` | Runtime directory |
+| `DETENT_PRODUCER_CONFIG` | `detent set` | Private producer credential file |
 | `DETENT_AUTHORITY_PORT` | `detent-authority` | Port |
 | `DETENT_AUTHORITY_REACTORS` | `detent-authority` | Reactor threads |
 | `NO_COLOR` | daemons | Disable automatic color |
@@ -168,9 +170,10 @@ and the rule is the mode bits it refuses.
 | --- | --- | --- | --- |
 | `detent-authority.json`, `detent-relay.json` | root with the service account's group, or the service account | `0644` or `0640` owned by root, or `0600` owned by the service account | `main_file`: `022`, group or other write |
 | `detent-agent.json` | root | `0644`: every local reader reads it | `main_file`: `022`, group or other write |
-| `managed.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
+| `managed.json`, `producer.json`, the authority's `secrets` file, the relay's `secrets` file | service account | `0600` | `secret_file`: `077`, any group or other access |
 | TLS private key of the peers, the publisher and the relay's listener (`private_key`) | service account | `0600` | `secret_file`: `077`, any group or other access |
 | Authority state directory, and the relay's mirror `directory` | service account | `0700`, with `0600` files | none |
+| `detent set`'s `producer` directory in the state directory | the user, or the service account | `0700`, with `0600` files | none |
 | User agent runtime directory | the user | `0700` | none |
 | System agent runtime directory | service account | `0755`, with `0644` pid and snapshot: every local user reads them | none |
 | Managed generation artifacts (`artifact_mode`) | service account | `0600` (`384`) for users; `0644` (`420`) by default for system agents, or `0640` (`416`) | none |

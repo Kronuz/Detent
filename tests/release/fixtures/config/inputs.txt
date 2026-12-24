@@ -378,11 +378,29 @@ get/key:publisher_user | get:full/detent-agent.json | key:detent-agent.json:publ
 get/key:reader_mapping_bytes | get:full/detent-agent.json | key:detent-agent.json:reader_mapping_bytes=67108864 | process.mapping_bytes | src/detent_agent/config.cc:61
 get/--publisher-user-name | get:full/detent-agent.json | --publisher-user detent-row-user | process.publisher_uid | src/detent_agent/config.cc:31
 
+# detent set: its settings (process::load_set), then the producer credential's keys (load_credential).
+set/--system | set:minimal/detent-agent.json | --system | process.system process.state_dir | src/detent_agent/main.cc:212
+set/env:DETENT_PRODUCER_CONFIG | set:full/detent-agent.json | env:DETENT_PRODUCER_CONFIG=@ROWS@/producer-env.json | process.credential | src/detent_agent/main.cc:222
+set/key:producer_path | set:full/detent-agent.json | key:detent-agent.json:producer_path="@ROWS@/producer-key.json" | process.credential | src/detent_agent/config.cc:43
+set/env:XDG_CONFIG_HOME | none:set | env:XDG_CONFIG_HOME=@ROOT@/xdg place:full/detent-agent.json:@ROOT@/xdg/detent | process.config_path | src/detent_cli/config.cc:36
+set/env:HOME | none:set | env:HOME=@ROOT@/home2 place:full/detent-agent.json:@ROOT@/home2/@USER_CONFIG@ | process.config_path | src/detent_cli/config.cc:39
+set/env:HOME-state | set:minimal/detent-agent.json | env:XDG_STATE_HOME= env:HOME=@ROOT@/home2 | process.state_dir | src/detent_cli/config.cc:75
+set/env:XDG_STATE_HOME | set:minimal/detent-agent.json | env:XDG_STATE_HOME=@ROOT@/state2 | process.state_dir | src/detent_cli/config.cc:75
+producer/key:cluster | full/producer.json | key:producer.json:cluster="c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5" | cluster | src/detent_agent/producer.hh:74
+producer/key:group | full/producer.json | key:producer.json:group="a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6" | group | src/detent_agent/producer.hh:75
+producer/key:epoch | full/producer.json | key:producer.json:epoch="b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7" | epoch | src/detent_agent/producer.hh:76
+producer/key:token | full/producer.json | key:producer.json:token="row3token0123456789abcdef0123456789abcdef" | token | src/detent_agent/producer.hh:77
+producer/key:address | full/producer.json | key:producer.json:address="127.0.0.2" | address | src/detent_agent/producer.hh:81
+producer/key:hostname | full/producer.json | key:producer.json:hostname="authority.example" | hostname | src/detent_agent/producer.hh:82
+producer/key:port | full/producer.json | key:producer.json:port=40034 | port | src/detent_agent/producer.hh:84
+producer/key:ca | full/producer.json | key:producer.json:ca="@TLS2@/ca.pem" | ca | src/detent_agent/producer.hh:90
+
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
 # lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
 # their exit codes); --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
 # cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and
-# DETENT_AGENT_HOLD_AT and _HOLD_FILE, are test hooks compiled only into the test twins (D235).
+# DETENT_AGENT_HOLD_AT and _HOLD_FILE, and DETENT_SET_STOP_AT, _HOLD_AT, _HOLD_FILE and
+# _DEADLINE_MS, are test hooks compiled only into the test twins (D235).
 exclude authority flag --config: every row's dump is of the file --config names; the env:XDG_CONFIG_HOME and env:HOME rows show where a run without it looks
 exclude relay flag --config: as authority's --config
 exclude agent flag --config: as authority's --config
@@ -405,3 +423,4 @@ exclude get key reader_pages: as reader_records
 exclude get key reader_segments: as reader_records
 exclude get key reader_heap_bytes: as reader_records
 exclude get key reader_owners: as reader_records
+exclude set flag --config: as authority's --config

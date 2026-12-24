@@ -293,7 +293,7 @@ void retained_application_range(const std::filesystem::path &directory, bool inv
 		if (grouped && before == 2 && node.state().applied_index() == 2) {
 			++unpublished_turns;
 			assert(node.state().revision() == 0 && !node.state().find("ns:key"));
-			assert(node.state().lookup("p", 1, 1).status == Status::SequenceGap);
+			assert(node.state().lookup("p", 1, 1, {}).status == Status::SequenceGap);
 		}
 
 		// Retain host output for ownership tests; backlog must permit new ranges.
@@ -372,7 +372,7 @@ void restart_raise(const std::filesystem::path &directory) {
 		assert(node.state().limits() == raised.application);
 		// A1: the group that failed at the old ceiling replays with the same result.
 		assert(node.state().size() == 2 && !node.state().find("ns:c") &&
-			   node.state().lookup("p", 1, 3).status == Status::Capacity);
+			   node.state().lookup("p", 1, 3, {}).status == Status::Capacity);
 		// A3: its retry returns the original receipt; a new sequence grows past the old ceiling.
 		submit(node, 5, keyed(3, "ns:c"));
 		auto retried = pump(node);

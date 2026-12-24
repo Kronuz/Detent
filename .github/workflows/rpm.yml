@@ -214,9 +214,41 @@ jobs:
           docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
             bash /w/tests/detent_agent/test_agent_default_source_container.sh "/w/dist/${rpm_file}"
 
+  # detent set as root, as a login user under --system, and held while a second user plants S
+  # (docs/mechanisms/producer-state.md): the installed detent, which runs the installed detent-agent
+  # beside it, and detent-agent's hold-hooked twin, test_set, built static here so it runs on the
+  # container's glibc.
+  producer:
+    name: Producer command (rocky-8, root, --system and a planted S)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Build test_set
+        env: { CC: clang, CXX: clang++ }
+        run: |
+          # -static links archives only: static zlib and OpenSSL, and lz4 and zstd built pinned.
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static \
+            -DZLIB_USE_STATIC_LIBS=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DCOMPRESSORS_LZ4_PINNED=ON -DCOMPRESSORS_ZSTD_PINNED=ON \
+            -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON \
+            -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel 4 --target test_set
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rpm-x86_64
+          path: dist
+      - name: Root, --system and a planted S in rockylinux:8
+        run: |
+          rpm_file="$(basename dist/detent-*.rpm)"
+          docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
+            bash /w/tests/detent_agent/test_set_container.sh /w/build/tests/detent_agent/test_set \
+            "/w/dist/${rpm_file}"
+
   release:
     name: Check the version and publish
-    needs: [test, state-door, founding, agent-default-source]
+    needs: [test, state-door, founding, agent-default-source, producer]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

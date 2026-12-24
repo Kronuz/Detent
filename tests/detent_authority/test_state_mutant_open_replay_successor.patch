@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index b9c45bf6..83926322 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -155,7 +155,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
+ 				// As State::apply: the next generation of every producer's (D262); the same open replays.
+ 				if (c.kind == Kind::Open) {
+ 					if (d.current && d.current->active && d.current->nonce == c.nonce &&
+-						d.current->previous == c.generation) {
++						d.current->generation && c.generation == d.current->generation - 1) {
+ 						d.result.generation = d.current->generation;
+ 						d.cleanup();
+ 						break;

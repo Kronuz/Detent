@@ -175,12 +175,13 @@ api() { # CONFIG PORT ROUTE BODY_FIELDS: POST to the authority with the writer's
 		--data "{$IDENTITY${4:+,$4}}" "https://localhost:$2$(route "$3")"
 }
 
-open_session() { # CONFIG PORT: opens the writer's session once (generation 1)
+open_session() { # CONFIG PORT: opens the writer's session once, keeping the generation its answer names (D262)
 	[ -f "$1/sequence" ] && return 0
 	local answer
 	answer=$(api "$1" "$2" open '"expected_generation":0,"nonce":"'"$(hex 16)"'"') ||
 		fail "publish: open at the authority failed"
-	printf '%s\n' "$answer" | grep '"generation":1' >/dev/null || fail "publish: open answered $answer"
+	printf '%s\n' "$answer" | sed -nE 's/.*"generation":([0-9]+).*/\1/p' >"$1/generation"
+	[ -s "$1/generation" ] || fail "publish: open answered $answer"
 	echo 0 >"$1/sequence"
 }
 
@@ -188,7 +189,7 @@ publish() { # CONFIG PORT VALUE: sets KNOB's default to VALUE
 	local sequence answer
 	open_session "$1" "$2"
 	sequence=$(($(cat "$1/sequence") + 1))
-	answer=$(api "$1" "$2" transactions "\"generation\":1,\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[{\"key\":\"$KNOB\",\"value\":{\"default\":$3}}]") ||
+	answer=$(api "$1" "$2" transactions "\"generation\":$(cat "$1/generation"),\"sequence\":$sequence,\"namespace\":\"$NAMESPACE\",\"operations\":[{\"key\":\"$KNOB\",\"value\":{\"default\":$3}}]") ||
 		fail "publish: transaction $sequence failed"
 	printf '%s\n' "$answer" | grep '"status":"applied"' >/dev/null || fail "publish: transaction $sequence answered $answer"
 	echo "$sequence" >"$1/sequence"

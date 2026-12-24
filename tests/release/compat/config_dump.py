@@ -42,6 +42,7 @@ FILES = [  # the corpus files each dump set reads, in the golden's order, and th
     ("detent-relay.json", "relay"),
     ("managed.json", "managed"),
     ("managed-pool.json", "managed"),
+    ("producer.json", "producer"),
     ("detent-agent.json", "agent"),
     ("detent-agent-pool.json", "agent"),
 ]
@@ -52,6 +53,8 @@ MINIMAL = {
     "managed": "minimal/managed.json",
     "agent": "minimal/detent-agent.json",
     "get": "get:minimal/detent-agent.json",
+    "set": "set:minimal/detent-agent.json",
+    "producer": "minimal/producer.json",
 }
 # Each loader's corpus files.
 LOADER_OF = {
@@ -62,11 +65,12 @@ LOADER_OF = {
     "relay-secrets.json": "relay",
     "managed.json": "managed",
     "managed-pool.json": "managed",
+    "producer.json": "producer",
     "detent-agent.json": "agent",
     "detent-agent-pool.json": "agent",
 }
 KEYED = {"process.system_publisher": "SYSTEM_PUBLISHER"}
-KEY_ROLE = {"get": "agent"}  # whose corpus a role's key exclusions name
+KEY_ROLE = {"get": "agent", "set": "agent"}  # whose corpus a role's key exclusions name
 ABSENT = "<absent>"
 Lines = dict[str, str]
 
@@ -96,8 +100,8 @@ class Row:
 def role_of(dump_set: str) -> str:
     if dump_set.startswith("none:"):
         return dump_set[5:]
-    if dump_set.startswith("get:"):
-        return "get"
+    if dump_set.startswith(("get:", "set:")):
+        return dump_set[:3]
     return ROLE_OF[dump_set.split("/", 1)[1]]
 
 
@@ -156,6 +160,9 @@ class Dumper:
         command = [self.path, role]
         if role == "managed":  # detent-agent's arguments, the file as an operator names it
             command += ["-", "--managed", str(file), *args]
+        elif role == "producer":  # detent set's arguments, the credential named as an operator names it
+            command += ["-", *args]
+            env = {"DETENT_PRODUCER_CONFIG": str(file), **env}
         else:
             command += [str(file) if file else "-", *args]
         # A clean environment: no DETENT_* variable, the default directories under ROOT and the dumper's
@@ -197,7 +204,8 @@ def dump_sets(root: Path) -> list[tuple[str, str, Path | None]]:
                 sets.append((f"{group}/{name}", role, root / group / name))
         if (root / group / "detent-agent.json").is_file():
             sets.append((f"get:{group}/detent-agent.json", "get", root / group / "detent-agent.json"))
-    return sets + [("none:agent", "agent", None), ("none:get", "get", None)]
+            sets.append((f"set:{group}/detent-agent.json", "set", root / group / "detent-agent.json"))
+    return sets + [("none:agent", "agent", None), ("none:get", "get", None), ("none:set", "set", None)]
 
 
 def set_path(document: Any, path: str, value: Any) -> None:
@@ -213,7 +221,7 @@ def set_path(document: Any, path: str, value: Any) -> None:
 
 def run_row(dumper: Dumper, row: Row) -> tuple[Lines | None, str]:
     root = dumper.root
-    file = None if row.base.startswith("none:") else root / row.base.removeprefix("get:")
+    file = None if row.base.startswith("none:") else root / row.base.removeprefix("get:").removeprefix("set:")
     args: list[str] = []
     env: dict[str, str] = {}
     edits: list[tuple[Path, str, Any]] = []
@@ -316,7 +324,7 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
     """The table against the parsers' own lists: `inputs ROLE` and what each run's parsers reported."""
     covered = 0
     listed: dict[str, set[tuple[str, str]]] = {}
-    for role in ("authority", "relay", "agent", "get"):
+    for role in ("authority", "relay", "agent", "get", "set"):
         listed[role] = dumper.inputs(role) | {(kind, name) for kind, _, accepted, _ in dumper.observed.get(role, [])
                                                if kind in ("flag", "env") for name in accepted}
         named = {f for row in rows if row.role == role for f in flags_of(row)}
@@ -339,7 +347,7 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
             covered += 1
     # Each list a loader runs on (by its names: one object kind each), against the members the corpus gave it.
     lists: dict[tuple[str, tuple[str, ...]], tuple[str, set[str]]] = {}
-    for role in ("authority", "relay", "managed", "agent"):
+    for role in ("authority", "relay", "managed", "producer", "agent"):
         for kind, scope, accepted, present in dumper.observed.get(role, []):
             if kind == "key":
                 entry = lists.setdefault((role, tuple(sorted(accepted))), (scope, set()))

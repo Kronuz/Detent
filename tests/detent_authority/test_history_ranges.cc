@@ -90,7 +90,10 @@ int main() {
 		{
 			Service service(options(directory));
 			const std::string open = "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"";
-			until([&] { return call(service, "/open", "{" + authority + open + "}").code == 200; }, "open");
+			detent_test::Writer opened;
+			until([&] { return (opened = call(service, "/open", "{" + authority + open + "}")).code == 200; }, "open");
+			// The open's answer names the session's generation (D262).
+			const auto generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 			// Write until the layout names a file several times the bound. A layout answers only once
 			// history has written the latest seal (503 before): each write waits for it, so the writes
 			// never outrun a slow disk's history and leave every layout unanswered.
@@ -103,7 +106,7 @@ int main() {
 					operations += std::string(i ? "," : "") + "{\"key\":\"ns:k" + std::to_string(sequence * 100 + i) +
 								  "\",\"value\":{\"default\":" + std::to_string(sequence * 7 + i) + "}}";
 				const auto written = call(service, "/transactions",
-										  "{" + authority + "\"generation\":1,\"sequence\":" + std::to_string(++sequence) +
+										  "{" + authority + "\"generation\":" + generation + ",\"sequence\":" + std::to_string(++sequence) +
 											  ",\"namespace\":\"ns\",\"operations\":[" + operations + "]}");
 				CHECK(written.code == 200);
 				detent_test::Writer layouts;

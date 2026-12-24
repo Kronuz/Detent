@@ -1,0 +1,11 @@
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -183,7 +183,7 @@
+ inline SetArgs check_set_args(const std::vector<std::string>& given) {
+ 	static constexpr std::string_view value_flags[]{"--config"};
+ 	auto [names, args] = split_args(given, value_flags);
+-	if (names.size() < 2)
++	if (names.size() < 2 || given.front().starts_with('-'))
+ 		throw std::runtime_error("set requires a knob name and a definition");
+ 	for (std::size_t i = 0; i < args.size(); ++i) {
+ 		if (args[i] == "--system")

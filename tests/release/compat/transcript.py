@@ -5,7 +5,7 @@
     transcript.py replay PHASE RECORDED OUT --port P --ca CA --identity ENV --knobs KNOBS
     transcript.py state OUT --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
                         --detent BIN --agent-config FILE [--sdk-only]
-    transcript.py publish OUT --generation G --port P --ca CA --identity ENV --knobs KNOBS
+    transcript.py publish OUT --expected-generation E --port P --ca CA --identity ENV --knobs KNOBS
     transcript.py store DIRECTORY OUT
     transcript.py files --voter-archive TAR --relay-archive TAR
         --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
@@ -210,15 +210,17 @@ def authority_steps(s: Session, knobs: dict[str, Any]) -> None:
     s.exchange(
         "open, a reader", "POST", "open", "reader", json_bytes({**ids, "expected_generation": 0, "nonce": NONCE})
     )
-    s.exchange("open", "POST", "open", "writer", json_bytes({**ids, "expected_generation": 0, "nonce": NONCE}))
+    status, opened = s.exchange("open", "POST", "open", "writer", json_bytes({**ids, "expected_generation": 0, "nonce": NONCE}))
+    # The open's answer names the session's generation (D262); with none, the steps record refusals.
+    generation = json.loads(opened).get("generation", 0) if status == 200 else 0
     s.exchange("open, retried", "POST", "open", "writer", json_bytes({**ids, "expected_generation": 0, "nonce": NONCE}))
     before = s.wait("history", names, "reader")
     for sequence, transaction in enumerate(knobs["transactions"], 1):
-        body = {**ids, "generation": 1, "sequence": sequence, **transaction}
+        body = {**ids, "generation": generation, "sequence": sequence, **transaction}
         s.exchange(f"transaction {sequence}", "POST", "transactions", "writer", json_bytes(body))
         before = s.wait("sealed", names, "reader", before)
     count = len(knobs["transactions"])
-    first = {**ids, "generation": 1, "sequence": 1, **knobs["transactions"][0]}
+    first = {**ids, "generation": generation, "sequence": 1, **knobs["transactions"][0]}
     s.exchange("transaction 1, retried", "POST", "transactions", "writer", json_bytes(first))
     s.exchange(
         "transaction, out of order", "POST", "transactions", "writer", json_bytes({**first, "sequence": count + 5})
@@ -231,7 +233,7 @@ def authority_steps(s: Session, knobs: dict[str, Any]) -> None:
         json_bytes(
             {
                 **ids,
-                "generation": 1,
+                "generation": generation,
                 "sequence": count + 1,
                 "namespace": "app",
                 "operations": [{"key": "app:x", "value": {"default": True}}],
@@ -248,11 +250,16 @@ def authority_steps(s: Session, knobs: dict[str, Any]) -> None:
         "writer",
         b'{"cluster":"%s","cluster":"%s"}' % (ids["cluster"].encode(), ids["cluster"].encode()),
     )
-    s.exchange("result 1", "POST", "result", "writer", json_bytes({**ids, "generation": 1, "sequence": 1}))
-    s.exchange(f"result {count}", "POST", "result", "writer", json_bytes({**ids, "generation": 1, "sequence": count}))
+    last = {**ids, "generation": generation, "sequence": count, **knobs["transactions"][-1]}
+    for step, sequence, sent in (("result 1", 1, first), (f"result {count}", count, last),
+                                 ("result 1, another request's digest", 1, last)):
+        digest = hashlib.sha256(json_bytes(sent)).hexdigest()
+        s.exchange(step, "POST", "result", "writer",
+                   json_bytes({**ids, "generation": generation, "sequence": sequence, "digest": digest}))
+    s.exchange("result 1, no digest", "POST", "result", "writer", json_bytes({**ids, "generation": generation, "sequence": 1}))
     history(s, names, "reader")
     sessions(s, names, "reader")
-    s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": 1}))
+    s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": generation}))
     s.exchange(
         "transaction after close", "POST", "transactions", "writer", json_bytes({**first, "sequence": count + 1})
     )
@@ -320,30 +327,32 @@ def sessions(s: Session, names: list[str], token: str) -> None:
 
 
 def publish(args: argparse.Namespace) -> int:
-    """Opens the producer's generation G (its previous is G - 1) and applies KNOBS' `upgrade`
-    transactions, each sealed before the next; exits 1 unless each is acknowledged as applied."""
+    """Opens a session fencing the producer's generation E and applies KNOBS' `upgrade` transactions
+    under the generation the open answers (D262), each sealed before the next; exits 1 unless each is
+    acknowledged as applied."""
     knobs = json.loads(Path(args.knobs).read_text())
     s = Session(Client(args.port, args.ca, identity(args.identity)), "publish", Path(args.out))
     ids = s.client.identity_fields()
-    nonce = f"{args.generation:032x}"
+    nonce = f"{args.expected_generation + 1:032x}"
     status, payload = s.exchange(
         "open",
         "POST",
         "open",
         "writer",
-        json_bytes({**ids, "expected_generation": args.generation - 1, "nonce": nonce}),
+        json_bytes({**ids, "expected_generation": args.expected_generation, "nonce": nonce}),
     )
-    if status != 200 or json.loads(payload).get("generation") != args.generation:
-        raise SystemExit(f"FAIL publish: open of generation {args.generation} answered {status}: {payload[:200]!r}")
+    generation = json.loads(payload).get("generation") if status == 200 else None
+    if type(generation) is not int or generation <= args.expected_generation:
+        raise SystemExit(f"FAIL publish: open fencing {args.expected_generation} answered {status}: {payload[:200]!r}")
     before = s.client.layouts(knobs["namespaces"], "reader")
     for sequence, transaction in enumerate(knobs["upgrade"], 1):
-        body = {**ids, "generation": args.generation, "sequence": sequence, **transaction}
+        body = {**ids, "generation": generation, "sequence": sequence, **transaction}
         status, payload = s.exchange(f"transaction {sequence}", "POST", "transactions", "writer", json_bytes(body))
         if status != 200 or json.loads(payload).get("status") != "applied":
             raise SystemExit(f"FAIL publish: transaction {sequence} answered {status}: {payload[:200]!r}")
         before = s.wait("sealed", knobs["namespaces"], "reader", before)
-    s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": args.generation}))
-    print(f"PASS publish: generation {args.generation}, {len(knobs['upgrade'])} transactions applied")
+    s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": generation}))
+    print(f"PASS publish: generation {generation}, {len(knobs['upgrade'])} transactions applied")
     return 0
 
 
@@ -562,7 +571,7 @@ def main() -> int:
     parser.add_argument("--port", type=int)
     parser.add_argument("--relay-port", type=int)
     parser.add_argument("--sdk-only", action="store_true")
-    parser.add_argument("--generation", type=int)
+    parser.add_argument("--expected-generation", type=int)
     args = parser.parse_args()
     if args.command == "record":
         args.phase, args.out = args.rest

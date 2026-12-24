@@ -71,7 +71,7 @@ for component in sdk agent relay authority; do
 done
 
 # HEAD writes more.
-transcript publish "$root/head-writes.jsonl" --generation 2 --port "$port" --ca "$TLS/ca.pem" \
+transcript publish "$root/head-writes.jsonl" --expected-generation 1 --port "$port" --ca "$TLS/ca.pem" \
 	--identity "$IDENTITY_FILE" --knobs "$KNOBS" || fail "HEAD: the upgrade transactions"
 settled
 collect_state "$root/head.json"

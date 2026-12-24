@@ -12,6 +12,9 @@
 namespace detent::authority {
 namespace detail {
 constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+// A producer's encoded bytes before its receipts (generation, previous, high-water mark, active, nonce,
+// receipt count), and one receipt's; a producer's image row adds its name, up to 136 bytes.
+constexpr std::size_t producer_bytes = 49, receipt_bytes = 80;
 inline void require(bool condition, const char *message) {
 	if (!condition) {
 		throw std::invalid_argument(message);
@@ -258,7 +261,7 @@ inline std::size_t stored_footprint(std::string_view key, const Record &record) 
 	return key.size() + detail::DeferredValues<KnobDef>::encoded_size(*record.value) + 16;
 }
 inline std::shared_ptr<Producer> copy_producer(detail::DeferredValues<Producer> &arena, const Producer &source) {
-	auto value = arena.create(41 + source.receipts.size() * 80);
+	auto value = arena.create(producer_bytes + source.receipts.size() * receipt_bytes);
 	*value = source;
 	return value;
 }

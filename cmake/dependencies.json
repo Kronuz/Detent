@@ -74,7 +74,7 @@
   {
     "name": "http_lib",
     "repository": "https://github.com/Kronuz/http.git",
-    "revision": "2c2e68804159748fbf9b330e07033e70abf75e75",
+    "revision": "a0f833aa8bf31cb4e96085b6efce3f0de21306f3",
     "source_subdir": "."
   },
   {

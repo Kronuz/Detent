@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from typing import Any, BinaryIO, override
 
 from authority import CONTEXT
-from writers import AuthorityRequests, Writers
+from writers import AuthorityRequests, Writers, request_digest
 
 MAXIMUM_GENERATION = (1 << 40) - 1
 UNSEEDED = -(1 << 63)
@@ -143,8 +143,9 @@ class MixedWriters(Writers):
         if not operations:
             operations.append({"key": f"{namespace}:noop{producer}", "value": None})
         sequence = self.sequences[producer] + 1
+        generation = self.generations[producer]
         fields: dict[str, Any] = {
-            "generation": 1,
+            "generation": generation,
             "sequence": sequence,
             "namespace": namespace,
             "operations": operations,
@@ -167,7 +168,7 @@ class MixedWriters(Writers):
             )
             if (
                 type(receipt.get("generation")) is not int
-                or receipt.get("generation") != 1
+                or receipt.get("generation") != generation
                 or type(receipt.get("sequence")) is not int
                 or receipt.get("sequence") != sequence
                 or status not in ("applied", "no_change", "capacity", "conflict")
@@ -180,6 +181,7 @@ class MixedWriters(Writers):
                 raise RuntimeError(f"unexpected mixed producer receipt: {receipt}")
             self.sequences[producer] = sequence
             self.receipts[producer] = receipt
+            self.transactions[producer] = fields
             self.namespace_revisions[namespace] = max(
                 self.namespace_revisions[namespace], namespace_revision
             )
@@ -209,13 +211,7 @@ class MixedWriters(Writers):
     @override
     async def prepare(self, producer: int) -> None:
         self.namespace(producer)
-        opened = await self.successful(
-            producer,
-            "/open",
-            {"expected_generation": 0, "nonce": f"{producer + 1:032x}"},
-        )
-        if opened.get("generation") != 1:
-            raise RuntimeError(f"unexpected mixed producer generation: {opened}")
+        await self.open(producer)
         ordinals = range(producer, self.records, self.producers)
         for offset in range(0, len(ordinals), ATOMIC_OPERATIONS):
             edits = [
@@ -339,7 +335,11 @@ class MixedWriters(Writers):
         receipt = await self.successful(
             producer,
             "/result",
-            {"generation": 1, "sequence": self.sequences[producer]},
+            {
+                "generation": self.generations[producer],
+                "sequence": self.sequences[producer],
+                "digest": request_digest(self.transactions[producer]),
+            },
         )
         if receipt != self.receipts[producer]:
             raise RuntimeError("retained mixed producer receipt changed")

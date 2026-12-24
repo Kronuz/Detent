@@ -201,6 +201,8 @@ int main(int argc, char **argv) {
 		}
 		if (opened.code != 200)
 			return fail("open: " + std::to_string(opened.code) + " " + opened.body);
+		// The open's answer names the session's generation (D262).
+		const auto generation = std::to_string(std::stoull(opened.body.substr(opened.body.find("\"generation\":") + 13)));
 		unsigned sequence = 0;
 		for (unsigned follower = 0; follower < 3; ++follower) {
 			if (follower == *chief)
@@ -210,7 +212,7 @@ int main(int argc, char **argv) {
 			hold(directories[follower]);
 			++sequence;
 			const auto written = call(leader, "/transactions",
-									  "\"generation\":1,\"sequence\":" + std::to_string(sequence) +
+									  "\"generation\":" + generation + ",\"sequence\":" + std::to_string(sequence) +
 										  ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:key\",\"value\":{\"default\":" +
 										  std::to_string(sequence) + "}}]");
 			if (written.code != 200) {

@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -302,7 +302,7 @@
+ // An answer without a status: 409 (busy), 429 and 5xx retry; any other 4xx asks /result; the rest is
+ // no publisher API answer.
+ Outcome without_status(int code) {
+-	if (code == 409 || code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
++	if (code == 429 || (code >= 500 && code < 600)) return Outcome::retry;
+ 	return code >= 400 && code < 500 ? Outcome::ask : Outcome::kept;
+ }
+ 

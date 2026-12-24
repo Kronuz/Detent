@@ -1,0 +1,13 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+index c52ec092..3cd3b658 100644
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -557,7 +557,7 @@ int set(const detent_cli::Host& host, bool system, const Credential& credential,
+ 		auto answer = publisher.send("/open", open, until);
+ 		if (answer.outcome == Outcome::ask) answer.outcome = Outcome::kept; // the saved nonce is its identity
+ 		if (!settled(answer)) return refusal(answer, "the session open", path);
+-		saved.open.reset();
++		if (answer.outcome != Outcome::diverged) saved.open.reset();
+ 		if (success(answer) && answer.generation) {
+ 			saved.generation = answer.generation;
+ 			saved.sequence = 0;

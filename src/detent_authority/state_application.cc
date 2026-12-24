@@ -85,8 +85,9 @@ struct CommandApplication::Impl {
 		row = 0;
 	}
 	void copy_producer() {
-		producer = candidate.producer_values_->create(41 + current->receipts.size() * 80);
+		producer = candidate.producer_values_->create(producer_bytes + current->receipts.size() * receipt_bytes);
 		producer->generation = current->generation;
+		producer->previous = current->previous;
 		producer->high_water = current->high_water;
 		producer->active = current->active;
 		producer->nonce = current->nonce;
@@ -151,9 +152,10 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 			case Phase::Session:
 				if (!Impl::record(budget, 1024))
 					return;
+				// As State::apply: the next generation of every producer's (D262); the same open replays.
 				if (c.kind == Kind::Open) {
 					if (d.current && d.current->active && d.current->nonce == c.nonce &&
-						d.current->generation && c.generation == d.current->generation - 1) {
+						d.current->previous == c.generation) {
 						d.result.generation = d.current->generation;
 						d.cleanup();
 						break;
@@ -162,11 +164,12 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 						d.result.status = Status::FencedSession;
 					else if (!d.current && d.source.producers_.size() >= d.validated.limits_.producers)
 						d.result.status = Status::Capacity;
-					else if (c.generation == maximum)
+					else if (d.source.last_generation_ == maximum)
 						d.result.status = Status::Exhausted;
 					else {
-						d.producer = d.candidate.producer_values_->create(41);
-						d.producer->generation = c.generation + 1;
+						d.producer = d.candidate.producer_values_->create(producer_bytes);
+						d.producer->generation = d.candidate.last_generation_ = d.source.last_generation_ + 1;
+						d.producer->previous = c.generation;
 						d.producer->active = true;
 						d.producer->nonce = c.nonce;
 						d.result.generation = d.producer->generation;
@@ -215,7 +218,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 				{
 					const auto &r = d.current->receipts[d.receipt++];
 					if (r.sequence == c.sequence) {
-						if (r.digest != d.validated.digest_)
+						if (r.digest != c.request)
 							d.result.status = Status::IdentityConflict;
 						else
 							d.result = r.result;
@@ -403,12 +406,12 @@ void CommandApplication::step(CommandWorkBudget &budget) {
 					d.producer->active = false;
 				else {
 					d.producer->high_water = c.sequence;
-					d.producer->receipts.push_back({c.sequence, d.validated.digest_, d.result});
+					d.producer->receipts.push_back({c.sequence, c.request, d.result});
 					if (d.producer->receipts.size() > d.validated.limits_.results)
 						d.producer->receipts.pop_front();
 				}
-				detail::DeferredValues<Producer>::set_encoded_size(*d.producer,
-																   41 + d.producer->receipts.size() * 80);
+				detail::DeferredValues<Producer>::set_encoded_size(
+					*d.producer, producer_bytes + d.producer->receipts.size() * receipt_bytes);
 				d.phase = Phase::StoreProducer;
 				break;
 			case Phase::StoreProducer:

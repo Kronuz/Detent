@@ -127,7 +127,8 @@ def config_keys() -> tuple[set[str], set[str]]:
         ):
             source.update(re.findall(r'"([a-z][a-z0-9_]*)"', body))
     for rel in ("detent_authority/main.cc", "detent_agent/config.cc"):
-        source.update(re.findall(r'\{"([a-z_]+)",\s*\{"--', (SRC / rel).read_text()))
+        # Each schema entry: a key and its flag, or its own name where no flag names it.
+        source.update(re.findall(r'\{"([a-z_]+)",\s*\{"(?:--|[a-z_]+")', (SRC / rel).read_text()))
     return docs, source
 
 
@@ -311,6 +312,12 @@ READS: tuple[tuple[str, str, str, str], ...] = (
         r"relay-key\.pem",
         "src/detent_relay/configuration.cc",
         r"read_file\(private_key,\s*detent::internal::(\w+)",
+    ),
+    (
+        "`producer.json`",
+        r"producer\.json",
+        "src/detent_agent/producer.hh",
+        r"read_private_configuration\(path,\s*detent::internal::(\w+)",
     ),
 )
 Reads = list[tuple[str, str, str]]  # (row text, file-name pattern, rule)

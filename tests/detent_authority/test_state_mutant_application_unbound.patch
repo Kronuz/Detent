@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index 2776b025..49ea67cd 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -215,7 +215,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
+ 				{
+ 					const auto &r = d.current->receipts[d.receipt++];
+ 					if (r.sequence == c.sequence) {
+-						if (r.digest != c.request)
++						if (false)
+ 							d.result.status = Status::IdentityConflict;
+ 						else
+ 							d.result = r.result;

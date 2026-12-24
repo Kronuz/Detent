@@ -1,0 +1,16 @@
+diff --git a/src/detent_authority/service.cc b/src/detent_authority/service.cc
+index 2f0d0170..09dc483b 100644
+--- a/src/detent_authority/service.cc
++++ b/src/detent_authority/service.cc
+@@ -300,10 +300,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
+ 	check(request.method == "POST", "authority endpoints require POST");
+ 	auto d = document(request.body, options_.node.application.request_bytes);
+ 	auto request_fields = [&](const Object &value, std::initializer_list<std::string_view> allowed) {
+-		check(identity(text(field(value, "cluster"))) == options_.node.context.cluster &&
+-				  identity(text(field(value, "group"))) == options_.node.context.group &&
+-				  identity(text(field(value, "epoch"))) == options_.node.context.epoch,
+-			  "foreign request authority");
++		(void)text(field(value, "cluster")), (void)text(field(value, "group")), (void)text(field(value, "epoch")); // mutant
+ 		detent::internal::fields(value, "", allowed, {"cluster", "group", "epoch"});
+ 	};
+ 	auto task = std::make_shared<Task>();

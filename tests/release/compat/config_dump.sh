@@ -46,8 +46,8 @@ FreeBSD) user_config=.config/detent user_state=.local/state/detent system_config
 *) user_config=.config/detent user_state=.local/state/detent system_config=etc/detent system_publisher=detent ;;
 esac
 case $(uname -s) in
-Linux) system_run=run/detent system_agent_state=var/lib/detent-agent ;;
-*) system_run=var/run/detent system_agent_state=var/db/detent-agent ;;
+Linux) system_run=run/detent system_state=var/lib/detent system_agent_state=var/lib/detent-agent ;;
+*) system_run=var/run/detent system_state=var/db/detent system_agent_state=var/db/detent-agent ;;
 esac
 # The dumper's host (D4): its system locations under $root/system, its UID 60123 (config_dump.cc).
 system=$root/system
@@ -57,7 +57,7 @@ values=("ROOT=$root" "TLS=$TLS" "TLS2=$root/tls2" "ROWS=$root/rows" "PORT=40001"
 	"CA_SHA256=$(der "$TLS/ca.pem")" "LEAF_SHA256=$(der "$TLS/leaf.pem")" "CA2_SHA256=$(der "$root/tls2/ca.pem")"
 	"LEAF2_SHA256=$(der "$root/tls2/leaf.pem")"
 	"USER_CONFIG=$user_config" "USER_STATE=$user_state" "SYSTEM_RUN=$system/$system_run"
-	"SYSTEM_AGENT_STATE=$system/$system_agent_state" "SYSTEM_CONFIG=$system/$system_config" "SYSTEM_PUBLISHER=$system_publisher" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
+	"SYSTEM_STATE=$system/$system_state" "SYSTEM_AGENT_STATE=$system/$system_agent_state" "SYSTEM_CONFIG=$system/$system_config" "SYSTEM_PUBLISHER=$system_publisher" "CLUSTER=$CLUSTER" "GROUP=$GROUP" "EPOCH=$EPOCH"
 	"WRITER_TOKEN=$WRITER_TOKEN" "READER_TOKEN=$READER_TOKEN" "RELAY_TOKEN=$RELAY_TOKEN")
 render() { # SRC OUT: the templates filled, each file private; the minimal ones name the full set's secrets
 	# The corpus's publisher_user is the dumper host's UID (60123), printed as itself.

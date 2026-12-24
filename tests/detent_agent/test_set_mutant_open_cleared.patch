@@ -1,0 +1,12 @@
+diff --git a/src/detent_agent/producer.cc b/src/detent_agent/producer.cc
+--- a/src/detent_agent/producer.cc
++++ b/src/detent_agent/producer.cc
+@@ -533,7 +533,7 @@
+ 			put(w, "nonce", saved.open->nonce);
+ 		});
+ 		auto answer = publisher.send("/open", open, until);
+-		if (answer.outcome == Outcome::ask) answer.outcome = Outcome::kept; // the saved nonce is its identity
++		if (answer.outcome == Outcome::ask) answer.outcome = Outcome::refused; // the saved nonce is its identity
+ 		if (!settled(answer)) return refusal(answer, "the session open", path);
+ 		saved.open.reset();
+ 		if (success(answer) && answer.generation) {
