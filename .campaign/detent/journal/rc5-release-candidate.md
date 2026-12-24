@@ -1,6 +1,6 @@
 # rc5-release-candidate: journal
 
-State: ready for review at d232bf65 (D266 comparator fix; D10 attempt 2 submitting)
+State: ready for review at d232bf65; waiting on jobs 261224-065850-a44b2f 261224-065852-db8415 261224-065900-6b0115 261224-065903-8ea836 261224-065906-33d53e 261224-065908-f1ee73 and CI runs 51589638918 51589642914 51589647423 51589651721 51589655701 51589659615
 Quest: .campaign/detent/quests/rc5-release-candidate.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,64 +9,56 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 2 (msg-2). Candidate: Detent:7fa7d9133a44feb535bc2dd8f6c1ec513203949b (main merged at
-Detent:dd7380a5 as Detent:afa7878a, then the docs commit). The docs commit carries A7's fixes
-(docs/USAGE.md:112 founded default source; docs/dev/docs-e2e.md page form with `detent set`, `ca`
-`{state}`, `DETENT_E2E_STATE`, the port through a `run` hook, `--installed`) and rewords the design's
-two versioned-route literals so `test_check_unprefixed` passes once the design lands (checked
-locally: 0 matches; check_docs.py clean, 28 gaps listed).
+Round 3 (D266). Candidate: Detent:d232bf65e3de46b8e6e4bb58ff8ec525024379b5 (main merged at
+Detent:f24bb566 as Detent:285377aa, then the comparator commit). D10 attempt 2 submitted there.
+
+D266 change (Detent:d232bf65): `compare_fixtures.py` `learn_digest` maps each recorded /transactions
+body's SHA-256 to the replayed body's, so a /result `digest` is compared as derived (the same
+substitution the ids get). Nothing else loosens: every other comparison and VOLATILE are as before.
+`comparators_check.sh` (test_release_comparators) gains two `sets` cases built from the committed set
+under fresh identities: each digest of the run's own body passes; result 1 keeping the committed
+run's digest FAILs `authority result 1 POST /result: request`. Mutant
+`tests/release/compat/mutants/result_digest_literal.patch` drops the `learn_digest` call: both new
+cases fail (checked locally: 2 FAIL lines; at the fix all 11 cases PASS). README "What a comparison
+masks" says it.
 
 ## Next
 
-1. Lead rules msg-1527 (who fixes compare_fixtures.py). Once the fix is on main: merge main, new
-   candidate = that head; suite + D9 jobs there; when both pass, dispatch the six workflows
-   (publish=false) and then the bottles tap dry run (same concurrency group: after bottles ends).
-2. Fixture difference rule as before: drift a decision explains is fixed and the step restarts.
+1. Wait on the six jobs and six dispatches (Evidence). Each passed: State stays "ready for review at
+   d232bf65" and the lead launches the correctness review. A failure: fix, new candidate, restart D10.
+2. A macOS leg cancelled with 0 steps is runner starvation: `gh run rerun --failed` at most twice.
+3. Not done here (the lead's or the owner's): the bottles tap dry run (`tap_dry_run=true`) and the tag.
 
 ## Blocked on
 
-The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences,
-the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result
-digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;
-committed 'transaction 1' and 'transaction 6' bodies hash to 1e16131a and 252bf2f2 (the committed
-digests), and the same bodies under the regenerated run's ids (400a249f, 030b4c6b, 71f3b9f6) hash to
-e1a31f3d and d480a13a (the 'got' digests). The committed set is current; no frozen byte changed;
-`compare_sets` maps ids textually and cannot map a hash of id-bearing bytes. Fix (outside my set,
-tests/release/compat/**): derive the expected digest from the same run's /transactions body at that
-sequence, with a test that a wrong digest still fails. Recommendation: that, by whoever the lead
-names; or widen my set to compare_fixtures.py and its test.
+Nothing.
 
 ## Messages
 
 - msg-1 (lead, split written; this quest waits on rc5-freeze and rc5-docs; HOMEBREW_TAP_TOKEN an
   owner action): read; superseded by msg-2 (everything landed, the secret is on Kronuz/Detent).
 - msg-2 (lead, this round): main merged (Detent:afa7878a), docs fixes at Detent:7fa7d913, the
-  candidate step submitted and dispatched there (Evidence).
+  candidate step submitted and dispatched there.
+- msg-1527 (mine to the lead): answered by D266; the fix is Detent:d232bf65 (above).
 
 ## Evidence
 
-D10 candidate step, attempt 1 at Detent:7fa7d913: superseded (msg-1527). D9 261224-063118-70e40f failed
-only case 0 (comparator gap above); forward, backward, round trip, consumer, configuration, CLI and
-peers cases passed. Suite 261224-063115-ce5121 (informative; reruns at the next candidate). All CI
-runs at 7fa7d913 cancelled as superseded (dispatches 51585589145 51585593631 51585598365 51585602759
-51585607201 51585611770; push runs 51585553602 51585552884). The rows below name attempt 1's ids
-until the next candidate replaces them.
+D10 attempt 2 at Detent:d232bf65 (attempt 1 at Detent:7fa7d913: superseded by D266; its D9
+261224-063118-70e40f failed only case 0's three /result digests). Dispatches: ci.yml 51589638918
+(push run 51589602015 kept beside it, Ruling 13), release-platforms.yml 51589642914,
+release-install.yml 51589647423, release-services.yml 51589651721, bottles.yml publish=false
+tag=v1.0.0 ref=d232bf65 51589655701, rpm.yml publish=false tag=v1.0.0 51589659615 (all pending).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Landed: rc5-platforms (Detent:978513c7; FreeBSD suite, ZFS/UFS/Linux NFSv4 ACL legs, run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite job 261224-063115-ce5121 (pending; this quest has no gate check, so `campaign verify` has nothing to queue: the job is rc5-freeze's gate command, --for A1); ci.yml 51585589145 (dispatch; push run 51585553602 also at the candidate), release-platforms.yml 51585593631 (pending) |
-| A2 | Landed: rc5-install (Detent:a6f8211a; clean_install 261215-053542-e7c8a9, pins 261215-053547-fe7d79, fails-without 261215-053545-5001f5, 261214-231452-313739; Release install 49552930165). Candidate: release-install.yml 51585598365 (pending) |
-| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: release-services.yml 51585602759, bottles.yml publish=false 51585607201, rpm.yml publish=false tag=v1.0.0 51585611770 (pending) |
-| A4 | Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52, mutants in its journal), rc5-operator-values (Detent:39ef3502; suite 261222-111503-5cb9dd). Candidate: D9 `cross_version.sh` PREV=HEAD=7fa7d913, --inputs cmake/dependencies.json, 261224-063118-70e40f (pending); its case 0 is D10 step 2 |
+| A1 | Landed: rc5-platforms (Detent:978513c7; run 49514602202, job 261215-020509-65ca3e; fails-without 261215-012408-347f2c, 261215-012410-6c69c2). Candidate: suite 261224-065850-a44b2f (rc5-freeze's gate command; this quest has no gate check), `ci:freebsd-acl-zfs`, `ci:freebsd-acl-ufs`, `ci:linux-nfs4`, `ci:freebsd-suite`, `ci:linux-asan-ubsan`, `ci:linux-tsan` |
+| A2 | Candidate: clean_install 261224-065900-6b0115, pins 261224-065903-8ea836, fails-without 261224-065906-33d53e at mutant/rc5-release-candidate-F5 (Detent:9a55f4a5, the candidate without `detent_install_no_dependency()`, as mutant/rc5-install-F5), `ci:install-linux-x86_64`, `ci:install-linux-arm64`, `ci:install-macos-arm64`, `ci:install-freebsd` |
+| A3 | Landed: rc5-services (Detent:0d9e1b24), packaging-first-run, cli-set. Candidate: `ci:Build (ubuntu-24.04)`, `ci:Build (macos-15)`, `ci:Build (macos-26)`, `ci:rc.d (FreeBSD 14)` (release-services), `ci:Bottle (` (bottles, three legs), `ci:Pins` (rpm) |
+| A4 | Candidate: D9 `cross_version.sh` PREV=HEAD=d232bf65, --inputs cmake/dependencies.json, 261224-065852-db8415 (its case 0 is D10 step 2); D266 fails-without 261224-065908-f1ee73 (test_release_comparators at mutant result_digest_literal.patch). Landed: rc5-freeze (Detent:4fb67e1f; D9 261217-065835-70bc52), rc5-operator-values (Detent:39ef3502) |
 | A5 | [artifact] `docs/PRODUCTION_CONTRACT.md` (rc5-docs, Detent:60dcabfb; Detent:8c119ae9) |
 | A6 | [decision] the lead's Decisions row in `.campaign/detent/PLAN.md` (D1 lead row): not written yet; no keep-local row for `docs/EXTRACTION_CHECKLIST.md` items 1-3 found in PLAN.md |
-| A7 | [artifact] `docs/USAGE.md` and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); the carried fixes at Detent:7fa7d913 (`docs/USAGE.md:112`, `docs/dev/docs-e2e.md`); Docs push run 51585552884 at the candidate (pending) |
+| A7 | [artifact] `docs/USAGE.md`: "take the founded credential as their source" (line 112, Detent:7fa7d913) and `site/src/content/docs/reference/limits.md` (rc5-docs, Detent:60dcabfb); `docs/dev/docs-e2e.md` (Detent:7fa7d913) |
 | A8 | [decision] the owner's `v1.0.0` tag, recorded by the lead after D10 passes; never tagged here |
-
-CI examined at the candidate: push runs of rpm 51585553028, bottles 51585552915 and
-release-services 51585552891 were cancelled by the dispatches (shared concurrency group); push
-duplicates of release-platforms 51585552903 and release-install 51585552977 cancelled by me
-(Ruling 13).
 
 Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 261209-054057-85300e
 (overlap check); details in git history (Detent:a2bb6fbe).
@@ -103,3 +95,8 @@ Design-round probes (no `--for`): 261209-053034-0c0cb0 (knfsd NFSv4 ACL probe), 
     concurrency group, so a dispatch cancels their push run. The push duplicates of
     release-platforms and release-install (FreeBSD VMs, macOS runners) are cancelled to keep the
     macOS queue short; ci.yml keeps its push run beside the dispatch.
+14. D266's mapping is learned per /transactions exchange (recorded hash to replayed hash), not
+    looked up by generation and sequence: "result 1, another request's digest" carries transaction
+    6's digest at sequence 1, which a lookup by sequence would misread.
+15. The A2 mutant at the candidate is a local branch (mutant/rc5-release-candidate-F5), not pushed:
+    a mutant/** push starts release-platforms and release-install on scarce macOS runners.
