@@ -42,6 +42,7 @@ on:
     branches: [main, 'quest/**']
     paths:
       - packaging/homebrew/**
+      - packaging/first-run-e2e.sh
       - tests/docs/**
       - site/src/content/docs/**
       - .github/actions/build-bottle/**
