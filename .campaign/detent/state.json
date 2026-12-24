@@ -18192,6 +18192,21 @@
         "todo": "3c444edd"
       },
       "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: compare_fixtures.py digest comparison (msg-1527); then merge main and restart D10; it asks: The lead (msg-1527): D9 261224-063118-70e40f failed only D10 step 2 (case 0, `sets`: 3 differences, the transcript's three POST /result requests). Cause, proven on the committed transcript: each /result digest is SHA-256 of its /transactions body (D257), which carries the cluster, group and epoch;\u2026; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T13:05:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T13:05:38",
+      "by": "campaign",
+      "closed": "answered in rc5-release-candidate msg-4: review accepted, hunt rows, D268, tap dry run dispatched; release-services is the lead's",
+      "id": "msg-1530",
+      "settles": {
+        "todo": "f74d402a"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc5-release-candidate (its journal waits on the lead: blocked on lead: release-services 51617583487's Build (macos-15) found no runner after 2 reruns; the rest of D10 passed at the candidate Detent:9fa19485; it asks: The lead: release-services 51617583487's macOS-15 legs (no runner after two reruns), above.; new): `campaign status rc5-release-candidate`, answer it (`campaign message rc5-release-candidate TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
