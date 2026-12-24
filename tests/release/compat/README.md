@@ -48,8 +48,9 @@ state and stops all three with SIGTERM. A build keeps the fixtures of the previo
 | `make_fixtures.sh [--record] BINDIR OUT` | Writes OUT's fixtures from `OUT/knobs.json` |
 | `check_fixtures.sh BINDIR FIXTURES` | BINDIR's SDK reads the extracted agent store; then BINDIR's authority recovers the voter directory, its relay starts on the mirror and its agent on the store, and their state must equal `state.json`; after one more publication, the agent store BINDIR's agent wrote must follow the fixture's by value (`selected`'s sequence, directory, profile, slots and namespaces, each changed slot's `change` word, each entry's files and empty lease); then a fresh authority and relay of the same identity answer the transcript's requests as recorded |
 | `fixture_roundtrip.sh PREV_BIN HEAD_BIN KNOBS` | The round trip on one set of directories, below |
+| `image_roundtrip.sh PREV_BIN HEAD_BIN KNOBS` | The authority image round trip on one voter directory, below |
 | `compare_fixtures.py state A B [--sections S]`, `transcript A B`, `sets A B`, `consumer STATE OUT` | The comparisons, one `FAIL` line per difference: `sets` compares two runs' fixture sets with their random ids mapped |
-| `transcript.py record/replay/publish/state/store/synced` | The HTTP side and the agent store: recording, replaying, publishing, collecting the state |
+| `transcript.py record/replay/publish/churn/reads/state/store/synced` | The HTTP side and the agent store: recording, replaying, publishing, collecting the state |
 | `test_release_fixtures` (ctest) | `check_fixtures.sh` on the build's binaries and the committed set |
 | `cross_version.sh PREV HEAD` | D9's cross-version job, below |
 | `prev_mutant.sh PATCH HEAD` | The job's fails-without: PREV is HEAD with PATCH and its fixtures re-recorded; forward and backward must each run and fail naming a comparison (exit 1); 0 when either passes; 126, no verdict, when the mutant does not build or record or a case did not run to a verdict |
@@ -86,6 +87,13 @@ fixtures still fails. The cases:
    the SDK, the agent, the relay and the voter move to HEAD in D5's order, HEAD writes `upgrade`,
    and they move back to PREV in reverse. Each step must read every acknowledged value; the relay
    and the agent may instead refuse once and rebuild, which the log reports.
+   Then `image_roundtrip.sh`, for the authority image (`DTAIMG04` at release 1), which the corpus's
+   few entries never reach: PREV's voter, its log limit at the floor (`consensus_limits.log_entries`
+   64, a checkpoint every 32 entries), applies 40 one-key transactions (`transcript.py churn`) until
+   its directory holds an image; HEAD's voter recovers it and must answer every key's `/read` as PREV
+   did; HEAD applies 40 more until it writes an image of its own, and PREV recovers that. A directory
+   without the image the step waits for fails the case. `mutants/image_magic_refused.patch`, a HEAD
+   decoder that refuses `DTAIMG04`, fails it.
 5. **Consumer.** Three consumers built at PREV run on HEAD's `libdetent_reader` and read PREV's
    agent store: `tests/release/install/consumer.c` (PREV's headers), `consumer.py` (PREV's Python
    binding) and `rust-consumer` (PREV's Rust binding). Each prints the `detent_version()` it
@@ -115,8 +123,10 @@ the next one's, since a release may add and never remove.
 A transcript is replayed against a fresh authority, whose namespace incarnations and session ids
 are new random ids. The comparison maps them instead of masking them: each recorded incarnation to
 the replayed one from the layouts answers, each session id from the session open, and between two
-runs' sets the authority identity. Every recorded request, header, file name, file byte and frame
-payload is compared with them substituted. `VOLATILE` in `compare_fixtures.py` names the rest, each
+runs' sets the authority identity. A `/result` digest is derived, not literal: it is the SHA-256 of a
+`/transactions` body (D257), so each recorded body's hash maps to the replayed body's, and a digest
+that is not the run's own body's hash fails (D266). Every recorded request, header, file name, file
+byte and frame payload is compared with them substituted. `VOLATILE` in `compare_fixtures.py` names the rest, each
 with its reason: `/health`'s values (its field names are compared), a history file's digest (it
 covers the incarnation) and a fragment's random update id. Between two runs' sets the agent store's
 generation and segment ids are random and its `change` counts follow the run's publications, so

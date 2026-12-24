@@ -15,7 +15,8 @@ All three run from the repository root and exit 0 when clean.
 | `python3 tests/docs/check_links.py site/dist` | Every internal link and `#anchor` of the built site (`cd site && npm ci && npm run build`) | 0 clean, 1 a broken link |
 
 `run_e2e.py --build-dir DIR` reuses the binaries of an existing build (`DIR/src/detent-authority`,
-`detent-agent`, `detent`); `--deps-from DIR` lets a fresh build take its dependency sources from
+`detent-agent`, `detent`); `--installed PREFIX` runs an installed package's `PREFIX/bin` with the
+state directory's platform default (no `XDG_*` variables); `--deps-from DIR` lets a fresh build take its dependency sources from
 another build; `--page SLUG` runs one page's blocks (earlier pages' state is not set up);
 `--list` prints each block with `asserted`, `excepted` or `MISSING`; `--keep` leaves the sandbox
 and build for inspection.
@@ -27,14 +28,15 @@ HTML comment:
 
 ````markdown
 ```sh
-publish search:max_results '{"default":25}'
+detent set search:max_results '{"default":25}'
+# applied revision=1
 sleep 1
 detent get search:max_results
 # 25
 ```
 
 <!-- e2e:begin
-stdout-matches: "status":"applied","revision":1
+stdout-matches: ^applied revision=1$
 stdout-matches: ^25$
 e2e:end -->
 ````
@@ -62,7 +64,7 @@ One `key: value` per line; an indented line continues the previous value.
 | `status` | rest | Expected HTTP status (default 200) |
 | `body-contains` | rest | Substring of the body |
 | `json.PATH` | rest | The dotted path in the JSON body equals the JSON value |
-| `ca` | rest | CA file, relative to the sandbox: the request goes over HTTPS to `localhost` |
+| `ca` | rest | CA file, relative to the sandbox, where `{state}` is the run's state directory (`{state}/founded/tls/ca.pem` is the founded CA): the request goes over HTTPS to `localhost` |
 
 An assertion block must assert a value (`stdout*`, `run`, `status`, `body-contains` or `json.*`);
 an exit status alone is an error.
@@ -71,10 +73,12 @@ an exit status alone is an error.
 
 Each run takes its own random free port (a lock file in `.scratch/docs-e2e/` keeps two runs from
 choosing the same one) and rewrites the literal `8317` in every block to it, so pages stay as a
-reader would type them. `DETENT_AUTHORITY_PORT` and `DETENT_E2E_PORT` carry it too. The run uses its own
-`HOME`, `TMPDIR` and XDG directories. At the end it stops only what it started: the pid files under
-its sandbox and `lsof -ti tcp:PORT -sTCP:LISTEN` for its port. `rewrite` covers what an environment
-variable cannot: the Quick-start's `managed.json` gets `"port"` that way.
+reader would type them. `DETENT_AUTHORITY_PORT` and `DETENT_E2E_PORT` carry it too, and
+`DETENT_E2E_STATE` names the run's state directory, where the authority founds `founded/`. The run
+uses its own `HOME`, `TMPDIR` and XDG directories. At the end it stops only what it started: the pid
+files under its sandbox and `lsof -ti tcp:PORT -sTCP:LISTEN` for its port. A file a program writes
+holds no literal port to rewrite, so a `run` hook edits it: the Quick-start's first block adds
+`"port"` to the founded `managed.json` and `producer.json` that way.
 
 ## Exceptions
 

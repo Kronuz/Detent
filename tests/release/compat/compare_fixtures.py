@@ -24,9 +24,9 @@ from typing import Any
 
 # The one list of what a comparison masks, and why. (kind, route or "*", field).
 # Random ids are mapped, never masked: a namespace incarnation (per authority directory) from the
-# layouts answers, a session id from the session open, and between two runs the authority identity;
-# every recorded request, header, file name, file byte and frame payload is compared with them
-# substituted.
+# layouts answers, a session id from the session open, between two runs the authority identity, and
+# a /transactions body's SHA-256 (a /result digest); every recorded request, header, file name, file
+# byte and frame payload is compared with them substituted.
 VOLATILE: list[tuple[str, str, str, str]] = [
     ("health", "/health", "*", "/health freezes its status and field names, not its values (D3)"),
     ("layouts", "*", "digest", "a history file's SHA-256 covers its incarnation"),
@@ -340,6 +340,14 @@ def learn(mapping: dict[str, str], kind: str, route: str, a: bytes, b: bytes) ->
         pass
 
 
+def learn_digest(mapping: dict[str, str], route: str, expected: dict[str, Any], actual: dict[str, Any]) -> None:
+    """Maps a /transactions body's SHA-256, recorded to replayed: a /result `digest` is that hash
+    (D257), so it maps through the hash as the ids in the body map textually (D266)."""
+    if route == "/transactions" and expected.get("request") and actual.get("request"):
+        recorded = hashlib.sha256(base64.b64decode(expected["request"])).hexdigest()
+        mapping.setdefault(recorded, hashlib.sha256(base64.b64decode(actual["request"])).hexdigest())
+
+
 def compare_exchange(c: Comparison, expected: dict[str, Any], actual: dict[str, Any], mapping: dict[str, str]) -> None:
     """One exchange: the request bytes, the status, the headers and the body, with `mapping`'s ids."""
     route = expected["path"]
@@ -347,6 +355,7 @@ def compare_exchange(c: Comparison, expected: dict[str, Any], actual: dict[str, 
     kind = expected["headers"].get("content-type", "").split(";")[0]
     a, b = body(expected), body(actual)
     learn(mapping, kind, route, a, b)
+    learn_digest(mapping, route, expected, actual)
     if expected.get("request") is not None or actual.get("request") is not None:
         request = substitute(base64.b64decode(expected.get("request") or ""), mapping)
         c.same(

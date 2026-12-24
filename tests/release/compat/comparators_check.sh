@@ -2,7 +2,8 @@
 # compare_fixtures.py refuses what a strict client refuses (README.md, "Comparisons"): the committed
 # transcript, state and SDK reads against copies with one JSON integer as a float, one as a boolean,
 # one duplicated field, and one miss under another status each FAIL naming the place; each unchanged
-# copy passes.
+# copy passes. Between two runs' sets a /result digest is derived (D266): a run under fresh identities
+# passes, and one whose digest is not its own /transactions body's SHA-256 fails.
 #   comparators_check.sh FIXTURES
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -43,6 +44,47 @@ def consumer(miss):
     return "".join(f"{k}\t{(miss if v.startswith('exit ') else v)}\n" for k, v in sdk.items())
 open(f"{work}/consumer.txt", "w").write(consumer("!missing"))
 open(f"{work}/consumer-corrupt.txt", "w").write(consumer("!corrupt"))
+# Two runs' sets: the committed one and a run under fresh identities, whose /result digests are its own
+# /transactions bodies' SHA-256 (D257); in "wrong", result 1 keeps the committed run's digest. Rows that
+# carry an id raw (checksummed frames) stay out of both.
+import hashlib, os
+ids = dict(line.strip().split("=", 1) for line in open(f"{fixtures}/identity.env") if "=" in line)
+fresh = {ids[k]: hashlib.sha256(f"fresh {k}".encode()).hexdigest()[:32] for k in ("CLUSTER", "GROUP", "EPOCH")}
+def fields(row):
+    return [base64.b64decode(row[f]) for f in ("request", "body") if row.get(f)]
+kept = [r for r in rows if not any(bytes.fromhex(i) in data for i in fresh for data in fields(r))]
+def renamed(data):
+    for old, new in fresh.items():
+        data = data.replace(old.encode(), new.encode())
+    return data
+def sha(text):
+    return hashlib.sha256(base64.b64decode(text)).hexdigest()
+def run(keep_digest):
+    out, digests = [], {}
+    for original in kept:
+        row = dict(original)
+        for f in ("request", "body"):
+            if row.get(f):
+                row[f] = base64.b64encode(renamed(base64.b64decode(row[f]))).decode()
+        if "headers" in row:
+            row["headers"] = json.loads(renamed(json.dumps(row["headers"]).encode()))
+        if row.get("path") == "/transactions" and row.get("request"):
+            digests[sha(original["request"])] = sha(row["request"])
+        out.append(row)
+    for row in out:
+        if row.get("path") == "/result" and row.get("request") and row.get("step") != keep_digest:
+            request = base64.b64decode(row["request"]).decode()
+            for old, new in digests.items():
+                request = request.replace(old, new)
+            row["request"] = base64.b64encode(request.encode()).decode()
+    return out
+for name, transcript in (("committed", kept), ("fresh", run(None)), ("wrong", run("result 1"))):
+    os.makedirs(f"{work}/sets/{name}")
+    with open(f"{work}/sets/{name}/transcript.jsonl", "w") as out:
+        out.write("".join(json.dumps(row, sort_keys=True) + "\n" for row in transcript))
+    for member in ("identity.env", "state.json"):
+        data = open(f"{fixtures}/{member}", "rb").read()
+        open(f"{work}/sets/{name}/{member}", "wb").write(data if name == "committed" else renamed(data))
 EOF
 # CASE EXPECT(pass|FAIL-line pattern) ARGS...: one comparison and its verdict
 case_() {
@@ -72,5 +114,8 @@ case_ "state, an integer as a float" "authority read.app.key_revisions.app:batch
 case_ "consumer, every miss as the SDK's" pass consumer "$fixtures/state.json" "$work/consumer.txt"
 case_ "consumer, a miss as another status" "consumer app:fresh: expected \"!missing\", got \"!corrupt\"" \
 	consumer "$fixtures/state.json" "$work/consumer-corrupt.txt"
+case_ "sets, fresh identities, each digest of the run's own body" pass sets "$work/sets/committed" "$work/sets/fresh"
+case_ "sets, a digest not of the run's own body" "authority result 1 POST /result: request: expected" \
+	sets "$work/sets/committed" "$work/sets/wrong"
 [ "$failures" = 0 ] || { echo "FAIL comparators: $failures cases"; exit 1; }
 echo "PASS comparators: compare_fixtures.py refuses each change a strict client refuses"

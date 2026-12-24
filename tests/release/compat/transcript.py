@@ -6,6 +6,8 @@
     transcript.py state OUT --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
                         --detent BIN --agent-config FILE [--sdk-only]
     transcript.py publish OUT --expected-generation E --port P --ca CA --identity ENV --knobs KNOBS
+    transcript.py churn OUT --count N --expected-generation E --port P --ca CA --identity ENV --knobs KNOBS
+    transcript.py reads OUT --port P --ca CA --identity ENV --knobs KNOBS
     transcript.py store DIRECTORY OUT
     transcript.py files --voter-archive TAR --relay-archive TAR
         --port P --relay-port R --ca CA --identity ENV --knobs KNOBS
@@ -356,6 +358,52 @@ def publish(args: argparse.Namespace) -> int:
     return 0
 
 
+def churn(args: argparse.Namespace) -> int:
+    """Opens a session fencing the producer's generation E and applies N one-key transactions, setting
+    `NAME:image` in KNOBS' namespaces in turn, so the voter's log reaches its checkpoint threshold;
+    exits 1 unless each is acknowledged as applied."""
+    knobs = json.loads(Path(args.knobs).read_text())
+    s = Session(Client(args.port, args.ca, identity(args.identity)), "churn", Path(args.out))
+    ids = s.client.identity_fields()
+    nonce = f"{args.expected_generation + 1:032x}"
+    status, payload = s.exchange(
+        "open", "POST", "open", "writer", json_bytes({**ids, "expected_generation": args.expected_generation, "nonce": nonce})
+    )
+    generation = json.loads(payload).get("generation") if status == 200 else None
+    if type(generation) is not int or generation <= args.expected_generation:
+        raise SystemExit(f"FAIL churn: open fencing {args.expected_generation} answered {status}: {payload[:200]!r}")
+    names = knobs["namespaces"]
+    for sequence in range(1, args.count + 1):
+        name = names[sequence % len(names)]
+        operation = {"key": f"{name}:image", "value": {"default": generation * 1000 + sequence}}
+        body = {**ids, "generation": generation, "sequence": sequence, "namespace": name, "operations": [operation]}
+        status, payload = s.exchange(f"transaction {sequence}", "POST", "transactions", "writer", json_bytes(body))
+        if status != 200 or json.loads(payload).get("status") != "applied":
+            raise SystemExit(f"FAIL churn: transaction {sequence} answered {status}: {payload[:200]!r}")
+    s.exchange("close", "POST", "close", "writer", json_bytes({**ids, "generation": generation}))
+    print(f"PASS churn: generation {generation}, {args.count} transactions applied")
+    return 0
+
+
+def reads(args: argparse.Namespace) -> int:
+    """The authority's `/read` of every corpus key and `NAME:image` in each namespace, as a state file's
+    `authority read` section."""
+    knobs = json.loads(Path(args.knobs).read_text())
+    client = Client(args.port, args.ca, identity(args.identity))
+    out = {}
+    for name in knobs["namespaces"]:
+        keys = sorted(
+            {op["key"] for t in knobs["transactions"] if t["namespace"] == name for op in t["operations"]}
+            | {f"{name}:image"}
+        )
+        status, _, payload = client.send(
+            "POST", ROUTES["read"], "writer", json_bytes({**client.identity_fields(), "namespace": name, "keys": keys})
+        )
+        out[name] = json.loads(payload) if status == 200 else f"status {status}: {payload[:200]!r}"
+    Path(args.out).write_text(json.dumps({"authority read": out}, indent=1, sort_keys=True) + "\n")
+    return 0
+
+
 def relay_steps(s: Session, knobs: dict[str, Any]) -> None:
     ids = s.client.identity_fields()
     names = knobs["namespaces"]
@@ -563,7 +611,9 @@ def synced(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["record", "replay", "publish", "state", "store", "files", "synced"])
+    parser.add_argument(
+        "command", choices=["record", "replay", "publish", "churn", "reads", "state", "store", "files", "synced"]
+    )
     parser.add_argument("rest", nargs="*")
     options = ("--ca", "--identity", "--knobs", "--detent", "--agent-config", "--status-dir")
     for option in (*options, "--voter-archive", "--relay-archive"):
@@ -572,6 +622,7 @@ def main() -> int:
     parser.add_argument("--relay-port", type=int)
     parser.add_argument("--sdk-only", action="store_true")
     parser.add_argument("--expected-generation", type=int)
+    parser.add_argument("--count", type=int)
     args = parser.parse_args()
     if args.command == "record":
         args.phase, args.out = args.rest
@@ -582,6 +633,12 @@ def main() -> int:
     if args.command == "publish":
         (args.out,) = args.rest
         return publish(args)
+    if args.command == "churn":
+        (args.out,) = args.rest
+        return churn(args)
+    if args.command == "reads":
+        (args.out,) = args.rest
+        return reads(args)
     if args.command == "store":
         args.directory, args.out = args.rest
         return store_section(args)

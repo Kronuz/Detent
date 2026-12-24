@@ -119,6 +119,9 @@ fi
 # reopens them and reads every acknowledged value.
 optional fixture_roundtrip.sh "round trip: PREV, HEAD, PREV on the same directories" "$prev_bin" "$head_bin" "$fixtures/knobs.json"
 
+# 3b. The authority image: HEAD's voter recovers PREV's checkpointed directory, and PREV recovers HEAD's.
+optional image_roundtrip.sh "image: HEAD recovers PREV's voter image, PREV recovers HEAD's" "$prev_bin" "$head_bin" "$fixtures/knobs.json"
+
 # 4. Consumers built at PREV against HEAD's reader library, on PREV's agent store: the C consumer and
 # the Python and Rust bindings' consumers read every probe as PREV's SDK did, each naming the library
 # it loaded (HEAD's commit); then PREV's binding tests (the scenarios) run on HEAD's library.
