@@ -56599,7 +56599,133 @@
       "worktree": ""
     },
     "producer-sources": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-24T00:41:53",
+          "base": "fadd28d02b714d849274914bb144defec9b1baa2",
+          "blobs": {
+            "docs/mechanisms/operator-input-freeze.md": "100644:0cf4ea34503fab42526f188b148224269b9902a0",
+            "docs/mechanisms/producer-state.md": "100644:91a9842b744965ae413d27e9bbc7bc8806cd7241",
+            "site/src/content/docs/reference/configuration.md": "100644:ee3ae3d55b72cfcb763a465c13dd8d37226577c0",
+            "src/detent_agent/config.cc": "100644:afe622e82bf211dd5bedd73d1620a842067d1152",
+            "src/detent_agent/config.hh": "100644:58f2757f5ad2bcab91d11eec6d5cef10f58320b5",
+            "src/detent_agent/main.cc": "100644:1d080e674ac52e9472dad327235b204d9ab687b5",
+            "src/detent_cli/config.cc": "100644:9efad60b7e8c056790cec24f3cdd18de693d9c33",
+            "src/detent_cli/config.hh": "100644:6c3db00b17ab2687c44485e3e87aac3c6dca23b5",
+            "src/detent_cli/host.hh": "100644:b1f9d2044ced18d7115630beb46801eaeb27d722",
+            "tests/detent_agent/CMakeLists.txt": "100644:e5f5c8def62e83124d058154cc894707143300ff",
+            "tests/detent_agent/test_agent_default_source.sh": "100644:a5fb9b6b1072e67cb19d530d616b45959bdebcbe",
+            "tests/detent_agent/test_agent_lookup.sh": "100755:244fb8bbcfb1a6dd24ff785ace6f537155c0ccaf",
+            "tests/detent_agent/test_set_sources.cc": "100644:3ae88721fe345a9e78052ae78a07b205b7f1d849",
+            "tests/detent_agent/test_set_sources_mutant_path_search.patch": "100644:2a8b93142e5dc06cff895072a742ead80dc65128",
+            "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "100644:eff98138b7fb9ffd83520556696be073928d15ae",
+            "tests/release/compat/README.md": "100644:5b2d1f417848a6f1ee2e058fcecc7925036f9dd9",
+            "tests/release/compat/launch.sh": "100755:86d01b544d24e1142568f8dd516ae981c5677112",
+            "tests/release/compat/mutants/get_launch_no_path.patch": "100644:7fb73f9c0b298bfa8950ff37f868d64a51ac3e69",
+            "tests/release/compat/mutants/get_never_starts.patch": "100644:86f9de20f4673f1acb163cd379ba8e7f850874be",
+            "tests/release/compat/mutants/get_starts_on_failed_read.patch": "100644:72f7b6488cf3acef80f3f79e642ecc1212edc5c9",
+            "tests/release/compat/mutants/get_starts_on_missing.patch": "100644:db472863b6c88125ace9b7a1558cffede8f7f675",
+            "tests/release/compat/mutants/get_starts_under_system.patch": "100644:38ffe1b2773e9a8671dfb5c50fe7ba348e41e4aa",
+            "tests/release/compat/mutants/get_starts_with_value.patch": "100644:93dad53122de8b7f58595dd0b2069d541d355065",
+            "tests/release/compat/mutants/get_starts_without_managed.patch": "100644:2631ee516a155764e35e4ccf8486a30143c5d661",
+            "tests/release/compat/mutants/launch_argv_order.patch": "100644:b39ffe554c85dcd999359d4e00d8d0378cb71f02",
+            "tests/release/compat/mutants/launch_child_chdir.patch": "100644:af483e91b2627ebf1d9096339e6a2183145364b7",
+            "tests/release/compat/mutants/launch_child_fd_leak.patch": "100644:e77f819f453a1d78ea1280425ad53032b1f1251b",
+            "tests/release/compat/mutants/launch_child_stderr.patch": "100644:d6d922e2c53bcdacbff80044dd2a28c533348049",
+            "tests/release/compat/mutants/launch_child_umask.patch": "100644:61be3034ed0f07202d4e68f2c94f418b2b4c7dc2",
+            "tests/release/compat/mutants/launch_drops_generation_dir.patch": "100644:c4d68b5345d4b6cde2600a85e71853809518e6d9",
+            "tests/release/compat/mutants/launch_reader_validation_dropped.patch": "100644:b0fdee3eb1b89efab7800054320b682665f693d5",
+            "tests/release/compat/mutants/launch_sibling_canonical.patch": "100644:2c0aff91d579ccad87ee605746f38942098356fb",
+            "tests/release/compat/mutants/launch_sibling_ignored.patch": "100644:9c3a3a839916a53d17f5964fdf6291bae6942fc7",
+            "tests/release/compat/mutants/start_scrubs_environment.patch": "100644:6a2488ed604145aa0d6f4c22d1e7aa04a1d4c372",
+            "tests/release/compat/mutants/start_unsets_locations.patch": "100644:4b5af6eb10360a063edb0c32409fae63843d0234",
+            "tests/release/compat/mutants/start_unsets_managed_config.patch": "100644:bae4259c8b5bc85878bef12268c96e62bf8ea8ee",
+            "tests/release/compat/mutants_killed.list": "100644:a2bbdd423f4bfc0f93f219f6f266953a126c81f7",
+            "tests/release/compat/mutants_killed.sh": "100755:b9336a679850a1d374a9e08145ba875327fc251c",
+            "tests/release/fixtures/config/inputs.txt": "100644:d23028343ace7a66efc28460954db0b20f0c59b6",
+            "tests/release/fixtures/release-1/config-effective.txt": "100644:7352ad38cd89c8d00a0fa89bf992c5efdb8366aa",
+            "tests/release/fixtures/release-1/operator/detent-launch.txt": "100644:00f086a48b73577bcb1334c7c5d0fcd4b180805a"
+          },
+          "by": "review",
+          "commit": "4f6e870203df6c51b3203ec44b7278d508189da0",
+          "criteria": "5212ba6213e22a56",
+          "diffs": {
+            "": "ad24cceced32cde0",
+            "docs/mechanisms/operator-input-freeze.md": "1cc644a393383aaa",
+            "docs/mechanisms/producer-state.md": "4ceef9cbece0f575",
+            "site/src/content/docs/reference/configuration.md": "69df299cd44a635a",
+            "src/detent_agent/config.cc": "72c8447d76148909",
+            "src/detent_agent/config.hh": "ebb8f9e6ef599b99",
+            "src/detent_agent/main.cc": "75a3321628d73caa",
+            "src/detent_cli/config.cc": "1c3cd287abb66c7e",
+            "src/detent_cli/config.hh": "916c6b486566780b",
+            "src/detent_cli/host.hh": "14bde2aa0c29dc88",
+            "tests/detent_agent/CMakeLists.txt": "9157b833b9b11aef",
+            "tests/detent_agent/test_agent_default_source.sh": "832e4a06c16a4fba",
+            "tests/detent_agent/test_agent_lookup.sh": "90d925224fcfaa06",
+            "tests/detent_agent/test_set_sources.cc": "163ecca91906c48e",
+            "tests/detent_agent/test_set_sources_mutant_path_search.patch": "85c5095db044bbbe",
+            "tests/detent_agent/test_set_sources_mutant_system_fallback.patch": "adf87a7175766c18",
+            "tests/release/compat/README.md": "8a5db6735b9565ed",
+            "tests/release/compat/launch.sh": "83699d991fe7931d",
+            "tests/release/compat/mutants/get_launch_no_path.patch": "481c1030197c136d",
+            "tests/release/compat/mutants/get_never_starts.patch": "a8100b4b6875b727",
+            "tests/release/compat/mutants/get_starts_on_failed_read.patch": "119a69fa56778ff2",
+            "tests/release/compat/mutants/get_starts_on_missing.patch": "6da4f0bc9440d237",
+            "tests/release/compat/mutants/get_starts_under_system.patch": "940805750e0d5b72",
+            "tests/release/compat/mutants/get_starts_with_value.patch": "e0ba6c125fdc66c3",
+            "tests/release/compat/mutants/get_starts_without_managed.patch": "035dafbda7e49239",
+            "tests/release/compat/mutants/launch_argv_order.patch": "31640f49eb5f4301",
+            "tests/release/compat/mutants/launch_child_chdir.patch": "29adc5ff0ca9c174",
+            "tests/release/compat/mutants/launch_child_fd_leak.patch": "d3ddc74f6da2d51f",
+            "tests/release/compat/mutants/launch_child_stderr.patch": "2fe13b7abbab48d8",
+            "tests/release/compat/mutants/launch_child_umask.patch": "5496639c428c5065",
+            "tests/release/compat/mutants/launch_drops_generation_dir.patch": "c6fe908cb8eda0a0",
+            "tests/release/compat/mutants/launch_reader_validation_dropped.patch": "9875a2e97cfa02f0",
+            "tests/release/compat/mutants/launch_sibling_canonical.patch": "090d4602695b8484",
+            "tests/release/compat/mutants/launch_sibling_ignored.patch": "9e266ec4d1220654",
+            "tests/release/compat/mutants/start_scrubs_environment.patch": "fa53dba916718001",
+            "tests/release/compat/mutants/start_unsets_locations.patch": "81096c7a027f51ac",
+            "tests/release/compat/mutants/start_unsets_managed_config.patch": "3e70278f0f90fb46",
+            "tests/release/compat/mutants_killed.list": "35715f055a2c42a5",
+            "tests/release/compat/mutants_killed.sh": "c113eae98ad4a37b",
+            "tests/release/fixtures/config/inputs.txt": "da6217c5d9945eab",
+            "tests/release/fixtures/release-1/config-effective.txt": "ce2d193e44878b5e",
+            "tests/release/fixtures/release-1/operator/detent-launch.txt": "570bcf22dc38ddd8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "tests/release/compat/mutant.sh tests/release/compat/mutants/get_launch_no_path.patch test_release_operator",
+                  "commit": "17698ad980d5d12f279992277cecd2af997cb410",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261223-233114-a79cda",
+                  "level": "light",
+                  "seconds": 97.2,
+                  "state": "done",
+                  "what": "tests/release/compat/mutant.sh tests/release/compat/mutants/ at 17698ad980d5"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "fix_scope": {
+            "paths": [
+              "tests/detent_agent/test_agent_default_source.sh",
+              "tests/release/compat/README.md",
+              "tests/release/fixtures/release-1/config-effective.txt"
+            ],
+            "reason": "test, golden and doc changes only (launch.sh's path-no-sibling case, its golden lines, D260's three config-effective lines, test_agent_default_source copying its twin, the freeze doc and inputs.txt naming the case); no product code changed since 68a29fa9"
+          },
+          "note": "",
+          "review": "c2c228770cfdbe1d8187f5a944fe20e89b89cd1d",
+          "reviewed": "68a29fa9f01f7cecf3bf3f509270b49629ad9643",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "fadd28d02b714d849274914bb144defec9b1baa2",
       "branch": "quest/detent/producer-sources",
@@ -56635,7 +56761,9 @@
         "docs/mechanisms/operator-input-freeze.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "Release (D193)",
       "needs": [
         "cli-set"
@@ -56645,7 +56773,7 @@
       "risk": "normal",
       "status": "review",
       "title": "detent set reads producer_path from its three sources; detent get finds its agent like set",
-      "updated": "2026-12-23T23:32:04",
+      "updated": "2026-12-24T00:41:53",
       "worktree": "../Detent-wt/detent/producer-sources"
     },
     "quickstart-managed": {
