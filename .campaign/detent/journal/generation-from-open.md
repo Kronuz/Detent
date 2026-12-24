@@ -1,6 +1,6 @@
 # generation-from-open: journal
 
-State: working
+State: ready for review at ff8e47760654
 Quest: .campaign/detent/quests/generation-from-open.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code done: Pair (bench/idle-wakeups/pair.py) opens a second producer "first" before the writer and keeps `generation`; callers (test_relay_idle/seal_missing/seal_stamp, seal_window, relay_latency) send pair.generation. test_relay_follower_trailing.cc opens "first" then the writer and sends the answered generation (credential added in test_relay_service.py Run.configure). test_managed_process.sh: `open_both` opens a "first" producer, then the writer, for each authority incarnation. docs/SCALE_TARGETS.md says 185.
+- Site 4 (test_relay_chain.cc:45) is NOT this class: it drives a state-level Cluster whose `Kind::Open` command sets its own generation, with one producer; unchanged.
+- Mutant: tests/detent_relay/mutants/pair-generation-one.patch sends 1 at Pair.start's transaction line.
 
 ## Next
 
-1. <step>
+1. Jobs: each changed test at the head (build dir .scratch/build-gfo), the Pair fails-without, the suite.
 
 ## Blocked on
 
@@ -33,7 +35,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A2 | docs/SCALE_TARGETS.md: "185" |
 
 ## Result
 
