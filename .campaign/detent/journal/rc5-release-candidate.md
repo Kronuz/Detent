@@ -73,7 +73,13 @@ release-install.yml 51617575905 (push duplicate 51617524909 cancelled), release-
 51617583487, bottles.yml publish=false tag=v1.0.0 ref=9fa19485 51617588255, rpm.yml publish=false
 tag=v1.0.0 51617592765. release-platforms 51617566745 passed (freebsd-suite green: F1, F8),
 release-install 51617575905 passed; release-services' Build (macos-26) job 159545094429 cancelled with
-no runner after 42 min queued (rerun 1 of 2 once the run ends); ci, bottles and rpm pending.
+no runner after 42 min queued, Build (macos-15) too (rerun 1 of 2 once the run ends); rpm 51617592765
+passed. ci 51617560753: `ci / macos-x86_64` job 159551537743 failed test_authority_restart_wake
+(test_restart_wake.cc:560, "default round 0 published 143 ms of storage for 198 ms of syncs in its
+stop": 5 ms past its 50 ms tolerance on the hosted Intel runner). Not this branch's: the test and the
+code it drives are main's, unchanged here (the diff from main is docs and tests/release); it passed
+in d232bf65's CI. A timing flake for the lead: rerun once when the run ends. The push CI 51617525603
+at 9fa19485 was cancelled (macOS legs), so the dispatch is the cited run.
 
 Local results at 9fa19485: suite 245507 passed 269/269; clean_install d80d5c and pins d6c560 passed;
 D9 7b5fee passed, 0 FAIL lines (case 0: the regenerated set equals release-1; image case: PREV's and
