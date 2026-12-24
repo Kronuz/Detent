@@ -11,7 +11,8 @@ found outside its file set (msg-1507) keep the generation their open answered, i
 
 1. bench/idle-wakeups/pair.py:291-298 keeps `self.generation`, and its callers
    tests/detent_relay/test_relay_seal_missing.py:201, test_relay_seal_stamp.py:139 and
-   test_relay_idle.py:60 use it.
+   test_relay_idle.py:60 use it, and so do bench/idle-wakeups/seal_window.py:149 and
+   relay_latency.py:92 (cli-set design N18).
 2. tests/detent_relay/test_relay_follower_trailing.cc:223-229.
 3. tests/detent_delivery/test_managed_process.sh:90-92, 138, 144, 183-206 (the founding check that
    greps generation 1 on a fresh authority may stay).
