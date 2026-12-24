@@ -1,6 +1,6 @@
 # quickstart-page: journal
 
-State: waiting on jobs 261224-023426-b56bd0
+State: waiting on CI: Bottles 51546802873 (macos-15, macos-15-intel queued), CI 51546803304 (macos legs queued)
 Quest: .campaign/detent/quests/quickstart-page.md (the lead's; never edit it)
 
 ## Doing
@@ -46,8 +46,8 @@ Nothing. Findings for the lead (outside my file set or the code):
 | Criterion | Evidence |
 |---|---|
 | A1 | 261224-023422-78ffbb passed at 5a93b9ef (run_e2e.py --build-dir: 23 blocks run, 0 failed, 0 page errors) |
-| A2 | 261224-023426-b56bd0 (campaign verify --for A2: the suite, queued at 5a93b9ef) |
-| A3 | Docs green (run 51546802688, e2e 23 blocks on Linux, check-docs, site and links); RPM green incl. Package e2e rocky-8 (run 51546802761); Bottles 51546802873 and CI 51546803304 pending |
+| A2 | 261224-023426-b56bd0 passed at 5a93b9ef (campaign verify --for A2: the suite, exit 0) |
+| A3 | Docs green (run 51546802688, e2e 23 blocks on Linux, check-docs, site and links); RPM green incl. Package e2e rocky-8 (run 51546802761); Bottle macos-26 green (docs blocks and caveats against the bottle); CI Linux and macos-arm64 legs green; Bottles 51546802873 (macos-15, macos-15-intel) and CI 51546803304 (macos-x86_64, bindings-macos-15) queued, runner starvation |
 
 ## Result
 
