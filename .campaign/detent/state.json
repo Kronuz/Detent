@@ -37049,8 +37049,38 @@
         "tests/detent_delivery/test_managed_process.sh",
         "docs/SCALE_TARGETS.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-23T22:49:41",
+          "ci_skipped": "macOS runners starved: ci/macos-arm64 queued since 02:11Z and bindings-macos-15 cancelled with 0 steps; every Linux, sanitizer, macos-x86_64, bindings-ubuntu and Docs leg green at e3021e0a; the suite at this code passed on this macOS arm64 host (261223-222115-402a53)",
+          "commit": "5720a596b37a9451e378aa1d0f63e4ab3ea16b19",
+          "criteria": {
+            "A1": "261223-201043-c18109, 261223-201059-e09b96, 261223-201103-f98881, 261223-201107-9941f1, 261223-201110-09e38d, 261223-201131-249750; fails without: 261223-201113-59e61b",
+            "A2": "docs/SCALE_TARGETS.md: \"185\"",
+            "A3": "261223-222115-402a53",
+            "A4": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "e3021e0a820b6f79d284dab5f2964de0b4594cd6",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261223-222115-402a53",
+              "level": "light",
+              "seconds": 1219.2,
+              "state": "done",
+              "what": "generation-from-open check suite at e3021e0a820b"
+            }
+          ],
+          "final": true,
+          "from": "142dd5dcd27b96415554505d4dd159f61d116391",
+          "reason": "",
+          "tested": "e3021e0a820b6f79d284dab5f2964de0b4594cd6"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "Release (D193)",
       "needs": [
         "cli-set"
@@ -37058,10 +37088,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every test client sends the generation its open answered",
-      "updated": "2026-12-23T20:03:17",
-      "worktree": "../Detent-wt/detent/generation-from-open"
+      "updated": "2026-12-23T22:50:47",
+      "worktree": ""
     },
     "groups-upload-3s-class": {
       "accepted": {},
