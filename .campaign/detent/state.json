@@ -18237,6 +18237,18 @@
         "todo": "e836e9d3"
       },
       "text": "to do, critical path first:\ntodo: land rc5-release-candidate (nothing keeps it from landing; new): `campaign land rc5-release-candidate`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-24T20:58:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-24T20:58:57",
+      "by": "lead",
+      "closed": "answered xapiand: Detent does not pin or build msgpack; nothing depends on zone identity",
+      "id": "msg-1533",
+      "text": "Kronuz/msgpack: quest msgpack-map-pool (campaign xapiand) changes a map's memory layout, not its API: one pool per map for its index (control block, nodes, buckets), buckets grow-only while the map lives, and a scalar-born value makes no zone until it needs storage (1 allocation for a scalar where main made 3). Ownership stays owning-references-only; a part moved out of a map holds a pool count. Branch quest/xapiand/msgpack-map-pool (msgpack:c3a7b36). If Detent pins msgpack, its next bump picks this up after it lands; tell me if anything of yours depends on zone identity or on undefined's address."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
