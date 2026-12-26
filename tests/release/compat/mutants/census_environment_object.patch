@@ -1,0 +1,96 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 87419ea4..a2c20843 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -76,7 +76,7 @@ add_library(detent_logging detent_cli/logging.cc)
+ target_link_libraries(detent_logging PUBLIC logger::logger)
+ target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
+ 
+-add_library(detent_cli detent_cli/args.cc detent_cli/config.cc)
++add_library(detent_cli detent_cli/args.cc detent_cli/config.cc detent_cli/environment.cc)
+ target_link_libraries(detent_cli PUBLIC detent::detent detent::local_directory)
+ # daemon.hh re-exports task's process.hh (header-only); detent/version.h names the release in --version.
+ target_link_libraries(detent_cli PUBLIC task::task detent::version)
+diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
+index 9bf740c8..80bec03e 100644
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -9,13 +9,10 @@
+ 
+ #include <algorithm>
+ #include <cerrno>
+-#include <cstddef>
+ #include <cstdio>
+-#include <cstdlib>
+ #include <cstring>
+ #include <fcntl.h>
+ #include <filesystem>
+-#include <iterator>
+ #include <stdexcept>
+ #include <string_view>
+ #include <sys/stat.h>
+@@ -25,28 +22,6 @@
+ 
+ namespace detent_cli {
+ 
+-namespace {
+-// By Variable's order. The environment door shares the state door's object, the one object that may
+-// spell XDG_STATE_HOME (tests/detent_agent/test_state_census.py).
+-constexpr const char* kNames[]{
+-	"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
+-	"DETENT_AUTHORITY_RUNTIME_DIR", "DETENT_AUTHORITY_PORT", "DETENT_AUTHORITY_REACTORS", "DETENT_AUTHORITY_WORKERS",
+-	"DETENT_RUNTIME_DIR", "DETENT_MANAGED_CONFIG", "DETENT_GENERATION_DIR", "DETENT_PRODUCER_CONFIG",
+-	"DETENT_READER_RECORDS", "DETENT_READER_NAMESPACES", "DETENT_READER_OVERRIDES", "DETENT_READER_IMAGE_BYTES",
+-	"DETENT_READER_STRING_BYTES", "DETENT_READER_PAGES", "DETENT_READER_SEGMENTS", "DETENT_READER_HEAP_BYTES",
+-	"DETENT_READER_MAPPING_BYTES", "DETENT_READER_OWNERS",
+-};
+-static_assert(std::size(kNames) == std::size_t(Variable::reader_owners) + 1);
+-} // namespace
+-
+-std::string_view name(Variable variable) { return kNames[std::size_t(variable)]; }
+-
+-std::optional<std::string> environment(Variable variable) {
+-	const char* value = std::getenv(kNames[std::size_t(variable)]);
+-	if (!value || !*value) return std::nullopt;
+-	return std::string(value);
+-}
+-
+ namespace {
+ // The variables each location reads (A4's dumper lists them through the input observer).
+ constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
+diff --git a/src/detent_cli/environment.cc b/src/detent_cli/environment.cc
+new file mode 100644
+index 00000000..987c6aa9
+--- /dev/null
++++ b/src/detent_cli/environment.cc
+@@ -0,0 +1,30 @@
++#include "environment.hh"
++
++#include <cstddef>
++#include <cstdlib>
++#include <iterator>
++
++namespace detent_cli {
++
++namespace {
++// By Variable's order.
++constexpr const char* kNames[]{
++	"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
++	"DETENT_AUTHORITY_RUNTIME_DIR", "DETENT_AUTHORITY_PORT", "DETENT_AUTHORITY_REACTORS", "DETENT_AUTHORITY_WORKERS",
++	"DETENT_RUNTIME_DIR", "DETENT_MANAGED_CONFIG", "DETENT_GENERATION_DIR", "DETENT_PRODUCER_CONFIG",
++	"DETENT_READER_RECORDS", "DETENT_READER_NAMESPACES", "DETENT_READER_OVERRIDES", "DETENT_READER_IMAGE_BYTES",
++	"DETENT_READER_STRING_BYTES", "DETENT_READER_PAGES", "DETENT_READER_SEGMENTS", "DETENT_READER_HEAP_BYTES",
++	"DETENT_READER_MAPPING_BYTES", "DETENT_READER_OWNERS",
++};
++static_assert(std::size(kNames) == std::size_t(Variable::reader_owners) + 1);
++} // namespace
++
++std::string_view name(Variable variable) { return kNames[std::size_t(variable)]; }
++
++std::optional<std::string> environment(Variable variable) {
++	const char* value = std::getenv(kNames[std::size_t(variable)]);
++	if (!value || !*value) return std::nullopt;
++	return std::string(value);
++}
++
++} // namespace detent_cli

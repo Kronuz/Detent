@@ -308,6 +308,7 @@ at Detent:de35bb27, section 3):
    images' own objects; the pinned logger's reads are its own (listed at their pin), and the test
    hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) are compiled only into the twins.
    The import list below holds both doors: `getenv` and `execv` each name their one owner object.
+   Mutant census_environment_object (test_state_census) puts the door back in an object of its own.
 
 ## Import list
 
