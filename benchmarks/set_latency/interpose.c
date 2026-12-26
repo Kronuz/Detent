@@ -191,6 +191,18 @@ static int probe_close(int fd) {
 }
 INTERPOSE(probe_close, close);
 
+// An exec replaces the image without running destructors: what this one recorded is written first.
+static int probe_execve(const char *path, char *const argv[], char *const envp[]) {
+	if (enabled()) {
+		record("exec", now(), -1, 0, 0, 0);
+		pthread_mutex_lock(&g_lock);
+		flush_locked();
+		pthread_mutex_unlock(&g_lock);
+	}
+	return execve(path, argv, envp);
+}
+INTERPOSE(probe_execve, execve);
+
 static int probe_rename(const char *from, const char *to) {
 	const uint64_t t = now();
 	const int r = rename(from, to);

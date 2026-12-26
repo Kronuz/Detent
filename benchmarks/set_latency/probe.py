@@ -318,7 +318,7 @@ def socket_fds(events: list[dict[str, Any]]) -> set[int]:
 
 
 def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list[dict[str, Any]]) -> dict[str, float]:
-    """One set's phases in ms. Boundaries: the spawn; the CLI's first flush (its state save); its
+    """One set's phases in ms. Boundaries: the spawn; detent's exec of detent-agent; the agent's first flush (its state save); its
     connect; the authority's accept; the authority's read of the request (its last socket read before
     its first flush of the window); its first flush; the end of its last flush before its response
     write; that write; the CLI's next flush (its settle save); the CLI's exit."""
@@ -326,6 +326,7 @@ def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list
     ms = lambda a, b: (b - a) / 1e6
     cli_flushes = [e for e in cli if e["kind"] in FLUSHES]
     connect = next(e for e in cli if e["kind"] == "connect")
+    exec_ = next((e for e in cli if e["kind"] == "exec"), cli[0])
     before = [e for e in cli_flushes if e["end"] <= connect["start"]]
     after = [e for e in cli_flushes if e["start"] >= connect["start"]]
     window = [e for e in authority if connect["start"] <= e["start"] <= exited]
@@ -346,7 +347,8 @@ def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list
     settle = after[0] if after else None
     result = {
         "total": ms(spawned, exited),
-        "cli_start": ms(spawned, before[0]["start"] if before else connect["start"]),
+        "cli_start": ms(spawned, exec_["start"]),
+        "agent_handoff": ms(exec_["start"], before[0]["start"] if before else connect["start"]),
         "cli_save_before_send": ms(before[0]["start"], connect["start"]) if before else 0.0,
         "cli_save_flushes": len(before),
         "connect_tls_request": ms(connect["start"], request_read["end"]) if request_read else float("nan"),
@@ -452,7 +454,11 @@ def measure(knobs: int, stores: Path, out: Path, reps: int) -> dict[str, Any]:
     # The interposer's files: the authority's is the daemonized child's (the --daemonize parent exits).
     authority_logs = [p for p in logs.glob("detent-authority.*.log") if any("accept" in line for line in p.open())]
     authority = sorted((e for p in authority_logs for e in parse(p)), key=lambda e: e["start"])
-    cli_logs = [parse(p) for p in logs.glob("detent.*.log")]
+    # One set is one pid: detent, then the detent-agent it execs (producer-state.md, D252).
+    by_pid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for p in [*logs.glob("detent.*.log"), *logs.glob("detent-agent.*.log")]:
+        by_pid[p.name.split(".")[1]] += parse(p)
+    cli_logs = [sorted(events, key=lambda e: e["start"]) for events in by_pid.values()]
     by_span = []
     for span in spans:
         cli = next((c for c in cli_logs if c and span[0] <= c[0]["start"] <= span[1]), None)
