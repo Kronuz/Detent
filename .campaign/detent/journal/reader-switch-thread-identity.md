@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261226-002840-59c81a 261226-002847-907b9d 261226-002853-7f5ad0 261226-002858-396fad 261226-002903-a21988 261226-002907-03dcca
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit jobs, wait, fill Evidence.
+1. When jobs end: read each fails-without log (mutant built, assertion failed, not the build; 59c81a/907b9d/7f5ad0 = primer/open/end mutants, 396fad = fix A1, a21988 = A2, 03dcca = suite), fill Evidence.
 
 ## Blocked on
 
