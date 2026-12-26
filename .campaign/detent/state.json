@@ -19619,6 +19619,27 @@
         ]
       },
       "text": "docs-site-start landed: unlocks frees docs/AUTHORITY_READINESS.md for authority-native-sync-timing"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T13:25:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T13:25:56",
+      "by": "campaign",
+      "closed": "journal-turnlog-shrink: fix round 1 contributor launched for F3/F7, N3 hunt row Detent:5f892c56; relay-service-refused-sync-flake blocked on operator-input-doors' test_set fix",
+      "id": "msg-1582",
+      "settles": {
+        "todo": "3a11c599"
+      },
+      "text": "to do, critical path first:\ntodo: finish journal-turnlog-shrink (nothing moved it for 4 h: ready for review; to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept journal-turnlog-shrink correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): N3: a hunt.md row each; new): `campaign accept journal-turnlog-shrink correctness --confirm FINDING=JOB ...`\ntodo: resume relay-service-refused-sync-flake (its journal waits on jobs 261226-093333-d807cf, 261226-093345-7f3397, 261226-093347-00bcfc, 261226-093406-fbfe11, 261226-093408-4644e8, 261226-093410-71b38a, 261226-093413-6ec0bc, 261226-093415-fe58cc, 261226-093417-47a845, 261226-093420-4ad3ac, 261226-093422-836af4, 261226-093425-c555e0 and 261226-093427-506ad5, which ended (done, failed) 24 min ago; listed 5 min): `campaign status relay-service-refused-sync-flake`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-26T13:20:47",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1581"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
