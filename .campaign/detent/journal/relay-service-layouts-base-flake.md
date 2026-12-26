@@ -1,6 +1,6 @@
 # relay-service-layouts-base-flake: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/relay-service-layouts-base-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- Build: .scratch/build in this worktree (detent-authority, detent-relay, test_relay_probe; certs via `ctest -R authority_tls_certificates`). Scratch drivers in .scratch/ (drive.py, loop.sh run main() up to the layouts check).
-- Fix (committed 8070672b, wip): Run.cut() in tests/detent_relay/test_relay_service.py writes 3-write rounds + 1.3 s until the authority's files hold a base (max 40 rounds), called after churn(27,1); knob RELAY_SERVICE_WRITE_PACE (s before each churn write). The check at :971 is unchanged (D152). Full test passes with it (ctest 84 s).
-- Finding: pace 1.2 s (one write per seal) without cut() still makes a base, so that pace does not reproduce; sweeping paces 0/0.4/0.8 x6 at nocut (tests/detent_relay/test_relay_service_nocut.py, untracked scratch copy = test minus run.cut()) to find a forcing run.
+- Cause (from CI logs' kinds {section, block} and a forced reproduction): the layouts check needs a base, which only a cut makes; a cut needs enough seals (roll-ups every 4th seal, small roll-ups carried back as sections), and the seals' number follows the writes' pace (seal_after 1 s, D136). The authority behaves as designed; the test left the cut to the load. Test cause, fixed in the test.
+- Fix 8a306141: Run.cut() in tests/detent_relay/test_relay_service.py, after churn(27, 1): rounds of 3 writes + 1.3 s (one settled seal each, max 40) until the authority's files hold a base and a section; then the unchanged :971 check. Knob RELAY_SERVICE_SEAL_TRANSACTIONS (default 3) sets the layout's seal_transactions, to force few seals.
+- Forced run (local, light): SEAL_TRANSACTIONS=40, test minus `run.cut()` -> "the layouts reach only {'block', 'section'}" (the CI failure's kinds); the fix at 40 -> passes. At 12 the test without cut() fails on a missing section; pace sweeps (0-1.2 s per write) did not reproduce on this machine.
+- Build/scratch drivers: .scratch/build (ignored), .scratch/*.sh.
 
 ## Next
 
-1. <step>
+1. Wait on the jobs in State; paste `campaign brief`'s table; write Result.
 
 ## Blocked on
 
