@@ -37883,6 +37883,8 @@
     "follower-read-availability": {
       "accepted": {},
       "after": [],
+      "base": "9093b493aa01aa1711da33f27f4e79b75975088a",
+      "branch": "quest/detent/follower-read-availability",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -37930,6 +37932,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/follower-read-availability",
       "landed": [],
       "lenses": [
         "correctness"
@@ -37941,9 +37944,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-16T05:10:24"
+      "updated": "2026-12-25T23:26:46",
+      "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
       "accepted": {},
