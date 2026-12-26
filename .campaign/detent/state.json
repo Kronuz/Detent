@@ -18315,6 +18315,32 @@
         ]
       },
       "text": "set docs-site-start: unlocks docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:23:33",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:23:33",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1537",
+      "items": {
+        "authority-restart-wake-timeout": "authority-restart-wake-timeout",
+        "detent-multicast-seeds": "detent-multicast-seeds",
+        "docs-site-start": "docs-site-start",
+        "ninja-only": "ninja-only"
+      },
+      "settles": {
+        "start": [
+          "authority-restart-wake-timeout",
+          "detent-multicast-seeds",
+          "docs-site-start",
+          "ninja-only"
+        ]
+      },
+      "text": "set ninja-only: unlocks ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -55465,16 +55491,11 @@
         "legacy-h"
       ],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "paged reads: one first-touch page check",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:29:08"
+      "updated": "2026-12-25T23:23:34"
     },
     "peers-busy-roundtrip-bound": {
       "accepted": {},
