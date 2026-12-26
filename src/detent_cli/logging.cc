@@ -2,48 +2,24 @@
 #include "../../include/detent/json_fields_internal.hh" // detent_logging links no detent target
 #include <algorithm>
 #include <charconv>
-#include <iterator>
 #include <stdexcept>
 
 namespace detent_logging {
 namespace {
-// The flags parse runs on: each value flag as `FLAG VALUE` or `FLAG=VALUE`, --no-color, and -v, -vv,
-// -vvv... (each v one level, two at most). The observer lists each spelling through the clamp.
-constexpr std::string_view kValueFlags[]{"--log-level", "--verbosity", "--color"};
+// The spellings Args::take_logging matches, through the -v clamp. The observer lists them.
 constexpr std::string_view kSpellings[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
 	"--color=", "--no-color", "-v", "-vv", "-vvv"};
-static_assert(std::size(kSpellings) == 2 * std::size(kValueFlags) + 4);
 // The environment the pinned logger reads: term_color's NO_COLOR, COLORTERM and TERM, the timestamp's
 // TZ, iTerm2 detection's TERM_PROGRAM and LC_TERMINAL. The release tests match it to their getenv calls.
 constexpr std::string_view kLoggerVariables[]{"NO_COLOR", "COLORTERM", "TERM", "TZ", "TERM_PROGRAM", "LC_TERMINAL"};
-bool verbose_flag(const std::string& arg) {
-	return arg.size() >= 2 && arg[0] == '-' && arg.find_first_not_of('v', 1) == std::string::npos;
-}
 } // namespace
 
-Settings parse(std::vector<std::string>& args, const detent_cli::Config& config) {
+Settings parse(const detent_cli::LoggingWords& words, const detent_cli::Config& config) {
 	detent::internal::observe_inputs("flag", "logging", kSpellings);
 	detent::internal::observe_inputs("env", "logging", kLoggerVariables);
 	auto values = config;
-	std::vector<std::string> remaining;
-	unsigned verbose = 0;
-	for (std::size_t i = 0; i < args.size(); ++i) {
-		auto arg = args[i];
-		const auto equal = arg.find('=');
-		const auto* flag = std::find(std::begin(kValueFlags), std::end(kValueFlags), std::string_view(arg).substr(0, equal));
-		if (verbose_flag(arg)) {
-			verbose = std::min<unsigned>(2, verbose + std::min<std::size_t>(2, arg.size() - 1));
-		} else if (arg == "--no-color") {
-			values["--color"] = "never";
-		} else if (flag != std::end(kValueFlags) && equal == std::string::npos) {
-			if (++i >= args.size() || args[i].starts_with('-')) throw std::invalid_argument(arg + " requires a value");
-			values[arg] = args[i];
-		} else if (flag != std::end(kValueFlags)) {
-			values[std::string(*flag)] = arg.substr(equal + 1);
-		} else {
-			remaining.push_back(arg);
-		}
-	}
+	for (const auto& [flag, value] : words.values) values[flag] = value;
+	const unsigned verbose = words.verbose;
 	Settings result;
 	if (auto it = values.find("--log-level"); it != values.end()) {
 		const std::map<std::string, int> levels{{"emergency",LOG_EMERG},{"alert",LOG_ALERT},{"critical",LOG_CRIT},{"error",LOG_ERR},{"warning",LOG_WARNING},{"notice",LOG_NOTICE},{"info",LOG_INFO},{"debug",LOG_DEBUG}};
@@ -71,7 +47,6 @@ Settings parse(std::vector<std::string>& args, const detent_cli::Config& config)
 			else throw std::invalid_argument("color must be auto, always, never, truecolor, 256, 16, or stacked");
 		}
 	}
-	args = std::move(remaining);
 	return result;
 }
 Session::Session(Settings settings) {

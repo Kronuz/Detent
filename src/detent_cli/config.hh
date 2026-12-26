@@ -1,5 +1,6 @@
 #pragma once
 
+#include "args.hh"
 #include "host.hh"
 
 #include <filesystem>
@@ -83,13 +84,24 @@ StateDirectory read_state_dir(const Host& host, bool system = false);
 // (R1), S not located, not opened, or not the caller's own; nothing is created inside S.
 detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system = false);
 
-// Options a program no longer has. A flag, an environment variable or a config field that names
-// one fails with an error that says so, instead of "unknown argument".
-void reject_removed_options(const std::string& program, const std::vector<std::string>& args);
+// Options a program no longer has. A flag (FLAG_GIVEN: its word is among the arguments), an
+// environment variable or a config field that names one fails with an error that says so, instead
+// of "unknown argument".
+void reject_removed_options(const std::string& program, bool flag_given);
+
+// The location inputs every program shares: `--config PATH` and `--system`. A program's table spells
+// its own entries with these flags; load_config reads its words through this table.
+struct ConfigInputs {
+	using E = Entry<ConfigInputs>;
+	using Refusal = std::runtime_error;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
+	static constexpr E config{"--config", Kind::value}, system{"--system", Kind::mode};
+	static constexpr const E* all[]{&config, &system};
+};
 // One file holds process and role settings (D125). With `role_fields` the fields the schema does not name are
 // the role's: they are skipped here and validated by the role's own loader. The path is empty when no file exists.
 // Without `system_fallback` a user-mode lookup reads only --config or the user file, never the system file.
-ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+ConfigFile load_config(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
 	const ConfigSchema& schema, bool role_fields = false, bool system_fallback = true);
 
 } // namespace detent_cli

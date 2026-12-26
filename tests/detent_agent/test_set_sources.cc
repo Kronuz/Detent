@@ -47,8 +47,9 @@ int main(int argc, char** argv) {
 	check("--config names the credential", named(detent_agent::process::load_set(host, {"--config", file.string()})) == (root / "named-producer.json").string());
 
 	// D261: the plan runs the agent it is given, and start never searches PATH.
-	const auto plan = detent_agent::process::launch_plan("/opt/detent/bin/detent-agent", {"app:k", "--hash", "1", "--system"});
-	check("the plan's program is the given agent", plan.program == "/opt/detent/bin/detent-agent" && plan.argv[0] == plan.program);
+	const auto get = detent_agent::process::check_get_args({"app:k", "--hash", "1", "--system"});
+	const auto plan = detent_agent::process::launch_plan("/opt/detent/bin/detent-agent", get.flags);
+	check("the plan's program is the given agent", plan.program == "/opt/detent/bin/detent-agent");
 	check("the read's own arguments are dropped",
 		plan.argv == std::vector<std::string>{plan.program, "--daemonize", "--quiet", "--system"});
 	const auto marker = root / "ran";
@@ -56,7 +57,8 @@ int main(int argc, char** argv) {
 	::setenv("PATH", (root / "bin").c_str(), 1);
 	bool refused = false;
 	try {
-		detent_agent::process::start({"detent-agent", {"detent-agent", "--daemonize"}});
+		detent_agent::process::start(
+			detent_agent::process::launch_plan("detent-agent", detent_agent::process::check_get_args({"app:k"}).flags));
 	} catch (const std::exception&) {
 		refused = true;
 	}

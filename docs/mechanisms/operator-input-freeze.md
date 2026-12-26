@@ -282,6 +282,32 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,
 `setlocale`, `SSL_CTX_set_default_verify_paths` (dormant), `getaddrinfo` (no name resolved).
 
+## Args and the environment door
+
+A reader outside a program's table does not compile (operator-input-doors, the architecture review
+at Detent:de35bb27, section 3):
+
+1. `detent_cli::Args<Table>` (src/detent_cli/args.hh) holds a program's words; no word, index or
+   iterator leaves it. Every reader takes an `Entry<Table>`, whose constructor only the table may
+   call and which is never copied, so a compared word, an index, a character matcher, a computed
+   name or an entry made beside the table reaches no reader (X1-X4).
+2. The tables: detent-authority's and detent-relay's `process::Inputs` (their main.cc), detent-agent's
+   `AgentInputs`, detent's `GetInputs` and detent set's `SetInputs` (src/detent_agent/config.hh), and
+   `detent_cli::ConfigInputs` (`--config`, `--system`), through which each program finds its file
+   (`as<ConfigInputs>()`). `all` lists the words `check` accepts; the dumper's `inputs ROLE` prints it.
+3. The readers keep each program's grammar: `present`, `first_of`, `first`, `required`, `command`
+   and `after` (detent's commands, detent-agent's `set` mode), `take_logging` (the logging group),
+   `check` (each word in order against `all`, with the table's refusal type, value rule and
+   unknown-word prefix, so the messages and their order are release 1's), `split` (get's and set's
+   positionals), and `forward` (another program's argv, a `Forwarded` only `detent_cli::exec` reads).
+4. `detent_cli::main<Table>(argc, argv, run)` (src/detent_cli/main.hh) builds the process's one
+   Args; each program's `main` is that one line.
+5. `detent_cli::environment(Variable)` (environment.cc) reads the closed enum `Variable`; unset and
+   empty both answer none, and `name(Variable)` spells it. It is getenv's one owner among the shipped
+   images' own objects; the pinned logger's reads are its own (listed at their pin), and the test
+   hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) are compiled only into the twins.
+   The import list below holds both doors: `getenv` and `execv` each name their one owner object.
+
 ## Import list
 
 The linker holds the environment and the platform's other doors (operator-input-doors, the

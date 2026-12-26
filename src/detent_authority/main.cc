@@ -7,11 +7,11 @@
 //   detent-authority --status [--config PATH] [--port N]
 // DETENT_PROCESS_SETTINGS_ONLY keeps only detent::authority::process, for A4's configuration dumper
 // (tests/release/compat/config_dump.cc).
+#include "../detent_cli/args.hh"
 #include "../detent_cli/config.hh"
 #include "../detent_cli/environment.hh"
 #include "../detent_cli/logging.hh"
 
-#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstddef>
@@ -65,77 +65,83 @@ struct Settings {
 	std::optional<std::string> upstream_ca;
 };
 
-// The inputs parse reads besides detent_logging's: the mode flags, the flags with a value, the
-// variables (each a flag's) and the file's process fields. A4's dumper lists them.
-inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
-inline constexpr std::string_view kValueFlags[]{"--config", "--port", "--reactors", "--runtime-dir", "--max-clients",
-	"--max-in-flight", "--idle-timeout-ms", "--shutdown-timeout-ms", "--upstream-ca"};
-inline constexpr std::pair<const char*, detent_cli::Variable> kVariables[]{
-	{"--runtime-dir", detent_cli::Variable::authority_runtime_dir},
-	{"--port", detent_cli::Variable::authority_port},
-	{"--reactors", detent_cli::Variable::authority_reactors},
+// detent-authority's inputs besides the logging group's: the words its Args reads (`all`, which the
+// dumper lists); --help, -h and --version, which main reads before them; --workers, removed.
+struct Inputs {
+	using E = detent_cli::Entry<Inputs>;
+	using Refusal = usage_error;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
+	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
+		version{"--version", detent_cli::Kind::mode}, workers{"--workers", detent_cli::Kind::refused};
+	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
+		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
+	static constexpr E config{detent_cli::ConfigInputs::config.flag(), detent_cli::Kind::value},
+		port{"--port", detent_cli::Kind::value}, reactors{"--reactors", detent_cli::Kind::value},
+		runtime_dir{"--runtime-dir", detent_cli::Kind::value}, max_clients{"--max-clients", detent_cli::Kind::value},
+		max_in_flight{"--max-in-flight", detent_cli::Kind::value},
+		idle_timeout_ms{"--idle-timeout-ms", detent_cli::Kind::value},
+		shutdown_timeout_ms{"--shutdown-timeout-ms", detent_cli::Kind::value},
+		upstream_ca{"--upstream-ca", detent_cli::Kind::value};
+	static constexpr const E* all[]{&system, &daemonize, &status, &config, &port, &reactors, &runtime_dir,
+		&max_clients, &max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms, &upstream_ca};
 };
+inline std::string flag(const Inputs::E& entry) { return std::string(entry.flag()); }
+// The variables, each a flag's.
+inline constexpr std::pair<const Inputs::E*, detent_cli::Variable> kVariables[]{
+	{&Inputs::runtime_dir, detent_cli::Variable::authority_runtime_dir},
+	{&Inputs::port, detent_cli::Variable::authority_port},
+	{&Inputs::reactors, detent_cli::Variable::authority_reactors},
+};
+// The file's process fields, each by its flag's entry.
 inline const detent_cli::ConfigSchema& schema() {
 	using enum detent_cli::FieldKind;
 	static const detent_cli::ConfigSchema fields{
 		{"log_level", {"--log-level", String}},
 		{"verbosity", {"--verbosity", NonnegativeInt}},
 		{"color", {"--color", String}},
-		{"runtime_dir", {"--runtime-dir", Path}},
-		{"port", {"--port", NonnegativeInt}},
-		{"reactors", {"--reactors", PositiveInt}},
-		{"max_clients", {"--max-clients", PositiveInt}},
-		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
-		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
-		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
-		{"upstream_ca", {"--upstream-ca", Path}},
+		{"runtime_dir", {flag(Inputs::runtime_dir), Path}},
+		{"port", {flag(Inputs::port), NonnegativeInt}},
+		{"reactors", {flag(Inputs::reactors), PositiveInt}},
+		{"max_clients", {flag(Inputs::max_clients), PositiveInt}},
+		{"max_in_flight", {flag(Inputs::max_in_flight), NonnegativeInt}},
+		{"idle_timeout_ms", {flag(Inputs::idle_timeout_ms), NonnegativeInt}},
+		{"shutdown_timeout_ms", {flag(Inputs::shutdown_timeout_ms), PositiveInt}},
+		{"upstream_ca", {flag(Inputs::upstream_ca), Path}},
 	};
 	return fields;
 }
 
 // Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
-inline Settings parse(const detent_cli::Host& host, std::vector<std::string> args) {
-	detent_cli::reject_removed_options("detent-authority", args);
+inline Settings parse(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
+	detent_cli::reject_removed_options("detent-authority", args.present(Inputs::workers));
 	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
-	auto file = detent_cli::load_config(host, args, "detent-authority.json", schema(), true);
+	auto file = detent_cli::load_config(host, args.as<detent_cli::ConfigInputs>(), "detent-authority.json", schema(), true);
 	Settings settings;
 	settings.configuration = file.path;
 	auto values = std::move(file.values);
-	settings.logging = detent_logging::parse(args, values);
-	for (const auto& [flag, env] : kVariables) {
-		if (auto value = detent_cli::environment(env)) values[flag] = std::move(*value);
+	settings.logging = detent_logging::parse(args.take_logging(), values);
+	for (const auto& [entry, env] : kVariables) {
+		if (auto value = detent_cli::environment(env)) values[flag(*entry)] = std::move(*value);
 	}
-	bool* const modes[]{&settings.system, &settings.detach, &settings.status};
-	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
-	std::size_t i = 0;
-	auto next = [&](const std::string& flag) {
-		if (i == args.size() || args[i].starts_with("--")) throw usage_error(flag + " requires a value");
-		return args[i++];
-	};
-	while (i < args.size()) {
-		auto arg = args[i++];
-		if (const auto mode = std::find(std::begin(kModeFlags), std::end(kModeFlags), arg); mode != std::end(kModeFlags)) {
-			*modes[mode - std::begin(kModeFlags)] = true;
-		} else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
-			auto value = next(arg);
-			if (arg != "--config") values[arg] = std::move(value); // --config is loaded above
-		} else {
-			throw usage_error("unknown argument: " + arg);
-		}
-	}
-	auto value = [&](const char* flag) -> std::optional<std::string> {
-		if (auto it = values.find(flag); it != values.end()) return it->second;
+	args.check([&](const Inputs::E& entry, const std::string* word) {
+		if (&entry == &Inputs::system) settings.system = true;
+		else if (&entry == &Inputs::daemonize) settings.detach = true;
+		else if (&entry == &Inputs::status) settings.status = true;
+		else if (&entry != &Inputs::config) values[flag(entry)] = *word; // --config is loaded above
+	});
+	auto value = [&](const Inputs::E& entry) -> std::optional<std::string> {
+		if (auto it = values.find(flag(entry)); it != values.end()) return it->second;
 		return std::nullopt;
 	};
-	if (auto v = value("--port")) settings.port = static_cast<unsigned short>(unsigned_value("port", *v, 0, 65535));
-	if (auto v = value("--reactors")) settings.reactors = static_cast<std::size_t>(unsigned_value("reactors", *v, 1, 65535));
-	if (auto v = value("--max-clients")) {
+	if (auto v = value(Inputs::port)) settings.port = static_cast<unsigned short>(unsigned_value("port", *v, 0, 65535));
+	if (auto v = value(Inputs::reactors)) settings.reactors = static_cast<std::size_t>(unsigned_value("reactors", *v, 1, 65535));
+	if (auto v = value(Inputs::max_clients)) {
 		settings.max_clients = static_cast<std::size_t>(unsigned_value("max_clients", *v, 1, 1u << 24));
 		settings.max_clients_explicit = true;
 	}
-	if (auto v = value("--max-in-flight")) settings.max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", *v, 0, 1u << 24));
-	if (auto v = value("--idle-timeout-ms")) settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
-	if (auto v = value("--shutdown-timeout-ms")) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
+	if (auto v = value(Inputs::max_in_flight)) settings.max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", *v, 0, 1u << 24));
+	if (auto v = value(Inputs::idle_timeout_ms)) settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
+	if (auto v = value(Inputs::shutdown_timeout_ms)) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
 	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
 	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
 	if (!settings.status && settings.configuration.empty()) {
@@ -149,9 +155,9 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 		if (!state.own() && (state.path().empty() || ::lstat(state.path().c_str(), &entry) == 0 || errno != ENOENT))
 			throw usage_error(kNoConfiguration);
 	}
-	auto runtime = value("--runtime-dir");
+	auto runtime = value(Inputs::runtime_dir);
 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
-	settings.upstream_ca = value("--upstream-ca");
+	settings.upstream_ca = value(Inputs::upstream_ca);
 	return settings;
 }
 } // namespace detent::authority::process
@@ -165,6 +171,7 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 #include "../detent_cli/daemon.hh"
 #include "../detent_cli/descriptors.hh"
 #include "../detent_cli/logging.hh"
+#include "../detent_cli/main.hh"
 #include "detent/reader.h"
 #include "detent/version.h"
 #include <http_asio.h>
@@ -191,6 +198,7 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 #include <vector>
 
 namespace {
+using detent::authority::process::Inputs;
 using detent::authority::process::usage_error;
 
 constexpr std::chrono::milliseconds kShutdownGrace{5'000}; // fixed
@@ -352,7 +360,7 @@ struct LeaderComponent {
 	std::string name() const { return "leader"; }
 };
 
-int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
+int serve(const detent_cli::Host& host, const detent_cli::Args<Inputs>& args) {
 	namespace founding = detent::authority::founding;
 	using detent::authority::process::kNoConfiguration;
 	auto settings = detent::authority::process::parse(host, args);
@@ -513,20 +521,15 @@ int run(const detent_cli::Host& host, const std::vector<std::string>& args) {
 // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
 static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
 
-int main(int argc, char** argv) {
-	std::vector<std::string> args(argv + 1, argv + argc);
-	for (const auto& arg : args) {
-		if (arg == "--help" || arg == "-h") {
-			std::fputs(kUsage, stdout);
-			return 0;
-		}
-		if (arg == "--version") {
-			print_version();
-			return 0;
-		}
+// The first of --help, -h or --version answers before anything is read.
+static int run(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
+	if (const auto* asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version})) {
+		if (asked == &Inputs::version) print_version();
+		else std::fputs(kUsage, stdout);
+		return 0;
 	}
 	try {
-		return run(detent_cli::Host::live(argv[0]), args);
+		return serve(host, args);
 	} catch (const usage_error& e) {
 		std::fprintf(stderr, "detent-authority: %s\n", e.what());
 		return EX_USAGE;
@@ -538,4 +541,6 @@ int main(int argc, char** argv) {
 		return 1;
 	}
 }
+
+int main(int argc, char** argv) { return detent_cli::main<Inputs>(argc, argv, run); }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

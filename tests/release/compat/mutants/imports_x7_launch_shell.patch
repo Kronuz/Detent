@@ -1,6 +1,8 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index 5f139d0e..ca3d594f 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -200,6 +200,13 @@
+@@ -214,6 +214,13 @@ int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
  } // namespace
  
  // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
@@ -13,4 +15,4 @@
 +}
  static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
  
- int main(int argc, char **argv) {
+ // The first of --help, -h or --version answers before anything is read.

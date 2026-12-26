@@ -210,17 +210,13 @@ std::filesystem::path founded_main(const Host& host, bool system) {
 	return main;
 }
 
-std::filesystem::path config_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+std::filesystem::path config_path(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
 	bool& explicit_path, bool system_fallback) {
-	for (std::size_t i = 0; i < args.size(); ++i) {
-		if (args[i] != "--config") continue;
-		if (i + 1 == args.size() || args[i + 1].starts_with("--")) {
-			throw std::runtime_error("--config requires a path");
-		}
+	if (auto named = args.required(ConfigInputs::config, "--config requires a path")) {
 		explicit_path = true;
-		return args[i + 1];
+		return *named;
 	}
-	const bool system = std::find(args.begin(), args.end(), "--system") != args.end();
+	const bool system = args.present(ConfigInputs::system);
 	auto path = system_config_dir(host) / filename;
 	if (!system)
 		if (auto user_path = user_config_dir() / filename; std::filesystem::exists(user_path)) return user_path;
@@ -230,7 +226,7 @@ std::filesystem::path config_path(const Host& host, const std::vector<std::strin
 	return path;
 }
 
-std::filesystem::path searched_path(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+std::filesystem::path searched_path(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
 	bool& explicit_path, bool system_fallback) {
 	auto path = config_path(host, args, filename, explicit_path, system_fallback);
 	const std::string text = path.string();
@@ -248,17 +244,16 @@ constexpr RemovedOption kRemoved[] = {
 };
 } // namespace
 
-void reject_removed_options(const std::string& program, const std::vector<std::string>& args) {
+void reject_removed_options(const std::string& program, bool flag_given) {
 	for (const auto& removed : kRemoved) {
 		if (removed.program != program) continue;
-		for (const auto& arg : args)
-			if (arg == removed.flag) throw std::runtime_error(std::string(removed.flag) + " was removed: " + std::string(removed.reason));
+		if (flag_given) throw std::runtime_error(std::string(removed.flag) + " was removed: " + std::string(removed.reason));
 		if (environment(removed.env))
 			throw std::runtime_error(std::string(name(removed.env)) + " was removed: " + std::string(removed.reason));
 	}
 }
 
-ConfigFile load_config(const Host& host, const std::vector<std::string>& args, const std::string& filename,
+ConfigFile load_config(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
 	const ConfigSchema& schema, bool role_fields, bool system_fallback) {
 	bool explicit_path = false;
 	auto path = searched_path(host, args, filename, explicit_path, system_fallback);

@@ -1,12 +1,12 @@
 // detent-relay: the relay daemon (host.cc runs it).
 // DETENT_PROCESS_SETTINGS_ONLY keeps only detent::relay::process, for A4's configuration dumper
 // (tests/release/compat/config_dump.cc).
+#include "../detent_cli/args.hh"
 #include "../detent_cli/config.hh"
 #include "../detent_cli/logging.hh"
 #include "detent_relay/configuration.hh"
 #include "host.hh"
 
-#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstdint>
@@ -48,63 +48,75 @@ struct Settings {
 	std::filesystem::path runtime_dir;
 };
 
-// The inputs parse reads besides detent_logging's: the mode flags, the flags with a value and the
-// file's process fields. A4's dumper lists them.
-inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
-inline constexpr std::string_view kValueFlags[]{"--config", "--runtime-dir", "--max-clients", "--max-in-flight",
-												"--idle-timeout-ms", "--shutdown-timeout-ms"};
+// detent-relay's inputs besides the logging group's: the words its Args reads (`all`, which the dumper
+// lists) and --help, -h and --version, which main reads before them.
+struct Inputs {
+	using E = detent_cli::Entry<Inputs>;
+	using Refusal = usage_error;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown relay option: ";
+	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
+		version{"--version", detent_cli::Kind::mode};
+	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
+		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
+	static constexpr E config{detent_cli::ConfigInputs::config.flag(), detent_cli::Kind::value},
+		runtime_dir{"--runtime-dir", detent_cli::Kind::value}, max_clients{"--max-clients", detent_cli::Kind::value},
+		max_in_flight{"--max-in-flight", detent_cli::Kind::value},
+		idle_timeout_ms{"--idle-timeout-ms", detent_cli::Kind::value},
+		shutdown_timeout_ms{"--shutdown-timeout-ms", detent_cli::Kind::value};
+	static constexpr const E *all[]{&system, &daemonize, &status, &config, &runtime_dir, &max_clients,
+		&max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms};
+};
+inline std::string flag(const Inputs::E &entry) { return std::string(entry.flag()); }
+
+// The file's process fields, each by its flag's entry.
 inline const detent_cli::ConfigSchema &schema() {
 	using enum detent_cli::FieldKind;
 	static const detent_cli::ConfigSchema fields{
 		{"log_level", {"--log-level", String}},
 		{"verbosity", {"--verbosity", NonnegativeInt}},
 		{"color", {"--color", String}},
-		{"runtime_dir", {"--runtime-dir", Path}},
-		{"max_clients", {"--max-clients", PositiveInt}},
-		{"max_in_flight", {"--max-in-flight", NonnegativeInt}},
-		{"idle_timeout_ms", {"--idle-timeout-ms", NonnegativeInt}},
-		{"shutdown_timeout_ms", {"--shutdown-timeout-ms", PositiveInt}},
+		{"runtime_dir", {flag(Inputs::runtime_dir), Path}},
+		{"max_clients", {flag(Inputs::max_clients), PositiveInt}},
+		{"max_in_flight", {flag(Inputs::max_in_flight), NonnegativeInt}},
+		{"idle_timeout_ms", {flag(Inputs::idle_timeout_ms), NonnegativeInt}},
+		{"shutdown_timeout_ms", {flag(Inputs::shutdown_timeout_ms), PositiveInt}},
 	};
 	return fields;
 }
 
 // Flags override the file's process fields.
-inline Settings parse(const detent_cli::Host &machine, std::vector<std::string> args) {
+inline Settings parse(const detent_cli::Host &machine, detent_cli::Args<Inputs> args) {
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
-	auto file = detent_cli::load_config(machine, args, "detent-relay.json", schema(), true);
+	auto file = detent_cli::load_config(machine, args.as<detent_cli::ConfigInputs>(), "detent-relay.json", schema(), true);
 	Settings settings;
 	auto values = std::move(file.values);
-	settings.logging = detent_logging::parse(args, values);
-	bool *const modes[]{&settings.system, &settings.host.detach, &settings.status};
-	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));
-	for (std::size_t index = 0; index < args.size(); ++index) {
-		const auto &arg = args[index];
-		if (const auto mode = std::find(std::begin(kModeFlags), std::end(kModeFlags), arg); mode != std::end(kModeFlags))
-			*modes[mode - std::begin(kModeFlags)] = true;
-		else if (std::find(std::begin(kValueFlags), std::end(kValueFlags), arg) != std::end(kValueFlags)) {
-			if (++index == args.size() || args[index].starts_with("--"))
-				throw usage_error(arg + " requires a value");
-			if (arg != "--config")
-				values[arg] = args[index];
-		} else
-			throw usage_error("unknown relay option: " + arg);
-	}
-	auto value = [&](const char *flag) -> std::optional<std::string> {
-		if (const auto found = values.find(flag); found != values.end())
+	settings.logging = detent_logging::parse(args.take_logging(), values);
+	args.check([&](const Inputs::E &entry, const std::string *word) {
+		if (&entry == &Inputs::system)
+			settings.system = true;
+		else if (&entry == &Inputs::daemonize)
+			settings.host.detach = true;
+		else if (&entry == &Inputs::status)
+			settings.status = true;
+		else if (&entry != &Inputs::config)
+			values[flag(entry)] = *word;
+	});
+	auto value = [&](const Inputs::E &entry) -> std::optional<std::string> {
+		if (const auto found = values.find(flag(entry)); found != values.end())
 			return found->second;
 		return std::nullopt;
 	};
 	auto &host = settings.host;
-	if (const auto v = value("--max-clients")) {
+	if (const auto v = value(Inputs::max_clients)) {
 		host.max_clients = unsigned_value("max_clients", *v, 1, 65536);
 		settings.max_clients_explicit = true;
 	} else
 		host.max_clients = HostOptions{}.connections; // the role's default
-	if (const auto v = value("--max-in-flight"))
+	if (const auto v = value(Inputs::max_in_flight))
 		host.max_in_flight = unsigned_value("max_in_flight", *v, 0, 1u << 24);
-	if (const auto v = value("--idle-timeout-ms"))
+	if (const auto v = value(Inputs::idle_timeout_ms))
 		host.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
-	if (const auto v = value("--shutdown-timeout-ms"))
+	if (const auto v = value(Inputs::shutdown_timeout_ms))
 		host.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
 	if (settings.system && host.detach)
 		throw usage_error("system services must run in the foreground");
@@ -113,8 +125,8 @@ inline Settings parse(const detent_cli::Host &machine, std::vector<std::string> 
 	if (file.path.empty())
 		throw usage_error("no relay configuration: pass --config FILE or create detent-relay.json");
 	host.configuration = file.path;
-	settings.runtime_dir = value("--runtime-dir") ? std::filesystem::path(*value("--runtime-dir"))
-												   : detent_cli::default_runtime_dir(machine, settings.system);
+	const auto runtime = value(Inputs::runtime_dir);
+	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(machine, settings.system);
 	return settings;
 }
 } // namespace detent::relay::process
@@ -122,6 +134,7 @@ inline Settings parse(const detent_cli::Host &machine, std::vector<std::string> 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
 #include "../detent_cli/config.hh"
 #include "../detent_cli/descriptors.hh"
+#include "../detent_cli/main.hh"
 #include "../detent_cli/logging.hh"
 #include "detent/reader.h"
 #include "detent/version.h"
@@ -136,6 +149,7 @@ inline Settings parse(const detent_cli::Host &machine, std::vector<std::string> 
 #include <sysexits.h>
 
 namespace {
+using detent::relay::process::Inputs;
 using detent::relay::process::usage_error;
 
 const char *kBinary = "detent-relay";
@@ -156,7 +170,7 @@ const char *kUsage =
 	"(5 s) later, not at the bound. A third flushes and dies.\n"
 	"Flags override the configuration.\n";
 
-int run(const detent_cli::Host &host, const std::vector<std::string> &args) {
+int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
 	auto process = detent::relay::process::parse(host, args);
 	auto &settings = process.host;
 	const bool detach = settings.detach;
@@ -202,20 +216,17 @@ int run(const detent_cli::Host &host, const std::vector<std::string> &args) {
 // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
 static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
 
-int main(int argc, char **argv) {
-	std::vector<std::string> args(argv + 1, argv + argc);
-	for (const auto &arg : args) {
-		if (arg == "--help" || arg == "-h") {
-			std::fputs(kUsage, stdout);
-			return 0;
-		}
-		if (arg == "--version") {
+// The first of --help, -h or --version answers before anything is read.
+static int run(const detent_cli::Host &host, detent_cli::Args<Inputs> args) {
+	if (const auto *asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version})) {
+		if (asked == &Inputs::version)
 			print_version();
-			return 0;
-		}
+		else
+			std::fputs(kUsage, stdout);
+		return 0;
 	}
 	try {
-		return run(detent_cli::Host::live(argv[0]), args);
+		return serve(host, args);
 	} catch (const usage_error &error) {
 		std::fprintf(stderr, "detent-relay: %s\n", error.what());
 		return EX_USAGE;
@@ -227,4 +238,6 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 }
+
+int main(int argc, char **argv) { return detent_cli::main<Inputs>(argc, argv, run); }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

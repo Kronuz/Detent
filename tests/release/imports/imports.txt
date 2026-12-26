@@ -20,7 +20,7 @@ door _NSGetArgv
 door _NSGetArgc
 
 # A launch: the sibling's exec and where it is found; no shell (popen stays unlisted).
-door execv detent-reader:detent_agent/main.cc.o
+door execv detent_cli:args.cc.o
 door execve
 door execvp
 door execvpe

@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
 	std::shared_ptr<detent::distribution::StorageLedger> heap, mapping;
 	{
 		ReaderCapacity capacity([&](const auto &limit) -> std::optional<std::string> {
-			const auto found = config.find(std::string(limit.flag));
+			const auto found = config.find(std::string(limit.entry.flag()));
 			return found == config.end() ? std::nullopt : std::optional(found->second);
 		});
 		assert(capacity.limits().records == 5000000);
@@ -145,7 +145,7 @@ int main(int argc, char **argv) {
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {
 			ReaderCapacity capacity([&](const auto &limit) -> std::optional<std::string> {
-				return limit.flag == "--reader-records" ? std::optional<std::string>(value) : std::nullopt;
+				return limit.entry.flag() == "--reader-records" ? std::optional<std::string>(value) : std::nullopt;
 			});
 		});
 	std::filesystem::remove_all(root);
