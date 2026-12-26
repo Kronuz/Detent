@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: ready for review
+State: waiting on jobs 261226-115545-464a79 261226-115549-e60edd 261226-115552-69d286 261226-115555-2dd5a4 261226-115558-ed6e85 261226-115602-2ee554 261226-115605-369d9f 261226-115607-5ff549 261226-115611-c3954c
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,12 +27,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Chain at code Detent:2ae17eb6 (the first chain was cancelled when the branch moved):
-   prepare (light, setup) 100K 261226-092007-5616ba, 500K 092027-7a7ee1, 5M 092041-ac0e40;
-   exclusive A2 set/read 100K 092013-ab42fe / 092022-316c9b, 500K 092034-4c87be / 092039-b86768,
-   5M 092046-76e0f5 / 092050-f337fc. Only journal commits until they end.
-   100K set/read failed exit 125 without running (slot moved by an outside job); rerun as
-   261226-115414-0d32b1 (prepare), 115415-0b3646 (set), 115416-1379b6 (read).
+1. Chain at code Detent:1ae5dae0 (prepare keeps a finished store). Earlier chains cancelled: one
+   build slot was shared, and light prepares moved it under queued exclusive jobs (exit 125, lead
+   msg). Now each prepare runs in its own checkout (--fresh) and each measurement in its own
+   slot (--slot user-paths-<case>-<n>), building inside its job:
+   prepare 100K 261226-115545-464a79, 500K 115555-2dd5a4, 5M 115605-369d9f;
+   exclusive A2 set/read 100K 115549-e60edd / 115552-69d286, 500K 115558-ed6e85 / 115602-2ee554,
+   5M 115607-5ff549 / 115611-c3954c. Only journal commits until they end.
 2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
 3. Artifact benchmarks/user-paths-<date>.json, then the page.
 
