@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: waiting on jobs 261226-003825-2dc665 261226-003845-365631 (done, A1/A2 evidence), CI on the pushed branch (A3)
+State: ready for review
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,9 +18,27 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 - Mutant refs/mutants/authority-restart-wake-timeout-lower (53adf5f6): the lower check against the syncs without stalls: must fail every run (precondition and the old check coincide).
 - Local at 896e442e: 32 of 32 passed (4 ways x 8, light, load 50+); round 3 stalled 140-159 ms every run, round 0 stalled 0.
 
+## Round 2: correctness review (Detent:896e442e, CHANGES): F1, F2, N1
+
+- Fix Detent:81f4a1ad (test only).
+  - F1: `Probe` is a self-rearming 2 ms `steady_timer` on the owner's io recording [expiry, ran] when it runs >= 5 ms late (the runtime's sleeps are timed on the same loop, so a whole-process stop delays both). Round 3 injects a 150 ms whole-process stop (SIGSTOP/SIGCONT from a helper forked in main before any thread starts, so no multi-threaded fork under TSan) and asserts the probe recorded all but 10 ms of it.
+  - F2: round 3's stalls get syncs of their own. Write A (100 ms delayed journal sync, seal's history sync 250 ms) has no stall; then write B (100 ms delayed sync + process stop) and write C (100 ms delayed sync + 150 ms posted handler). The lower check covers A's sync whole; the round asserts 3 delayed syncs.
+  - N1: the lower check's message prints both figures ("S ms of storage for R ms of syncs in its stop less the owner's stalls (H ms with them)").
+  - N2 not done (optional): ctest drops a passing test's stdout; nothing cheap keeps it.
+- Class F1, invariant: every interval the owner's loop did not run for >= 5 ms is recorded as a stall, whatever kept it away. Sites (kinds of stall) and their value-checking test (round 3's per-kind check `recorded + 10 >= 150`):
+  - whole process stopped (VM pause, SIGSTOP): write B's injection; fails at mutant probe (posted probe).
+  - a handler holding the owner's thread: write C's injection.
+  - owner blocks (round 0's two posted blocks): already in `blocks`, merged with stalls; round 0's block check `stop_ms + 50 < block_ms` and `blocks_run == 2`.
+  - owner's thread alone descheduled by the host: same observation as the handler (the owner's loop late on its own thread); not injectable without privileges; covered by the mechanism, not a separate test.
+- Class F2, invariant (D152): no injected stall overlaps storage a lower check relies on. Sites:
+  - round 3's stop lower check: stalls moved off write A's sync; R3 mutant must fail 3 of 3.
+  - round 0's stop lower check: no stall injected; its blocks are the stop's own time by design. R3 margin there -43..-48 (review), inside 50: pre-existing on main (round 0 unchanged by this branch), the lead's.
+  - start lower check: no stall injected, the probe starts after the start; unchanged.
+- Mutants (refs/mutants/authority-restart-wake-timeout-*, on Detent:81f4a1ad): probe Detent:56f0c704 (the posted probe, F1), r3 Detent:2c03ca81 (runtime sleeps counted to due - 5 ms, F2), lower Detent:0c8394ef (lower check against syncs with stalls, A2 as 2dc665).
+
 ## Next
 
-1. Jobs queued (46 ahead on the worker): 261226-003825-2dc665 (mutant, fails-without, A1+A2), 261226-003845-365631 (x52 strict beside the authority suite, A2). `campaign verify --for A3` queued nothing (A3 is CI: branch pushed, CI on the push). Then paste `campaign brief`'s table, Result, and one correctness review (or waiver: test-only change).
+1. Submit round 2's evidence; then paste brief's table and Result.
 
 ## Blocked on
 
