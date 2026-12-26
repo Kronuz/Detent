@@ -19512,6 +19512,27 @@
       "closed": "lead widened operator-input-doors files (Detent:6b221364); tests/detent_authority/CMakeLists.txt waits until canonical-digest-removal lands",
       "id": "msg-1573",
       "text": "operator-input-doors needs its file set extended before the Args/environment round (round 1, the import list, fits today's set): (1) src/CMakeLists.txt: detent_cli gains environment.cc, args.cc and the one main.cc, the four programs stop defining main; (2) src/detent_agent/reader_capacity.cc and .hh: its ten --reader-* flags and DETENT_READER_* variables are built from pieces (\"--reader-\" + suffix, toupper), X4's shape, and become entries of the agent's table; (3) tests/detent_agent/** and tests/detent_authority/CMakeLists.txt: test_logging, test_reader_capacity, test_set_sources, test_agent_default_source, test_set and the stop-hooked twin call the changed parse/ReaderCapacity APIs and link the shared main. Not needed: managed_host.cc and producer.cc (their getenv test hooks compile only into test twins, which no import list covers). Recommendation: extend with those three. I continue round 1 meanwhile."
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T09:17:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T09:17:29",
+      "by": "campaign",
+      "closed": "A2 read (p100 <= 198 s, counts agree), journal updated, merged main, reruns queued at d4174611",
+      "id": "msg-1575",
+      "settles": {
+        "todo": "c32bc0bc"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-store-crash-tail (its journal waits on jobs 261226-080212-470562, 261226-080214-73cd44, 261226-080216-b0035d, 261226-080218-9c9de1 and 261226-080220-d25488, which passed 5 min ago; new): `campaign status agent-store-crash-tail`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-26T09:07:40",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1574"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
