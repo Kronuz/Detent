@@ -29105,7 +29105,32 @@
       "worktree": ""
     },
     "consensus-lazy-learner-rest": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T17:06:37",
+          "base": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "blobs": {
+            "CHANGELOG.md": "100644:6f6535db5dd742eb62874dfc862a5093e21076cd",
+            "docs/mechanisms/lazy-noop.md": "100644:1fd6b5a459d228e276781c77d207115e156d1322",
+            "include/consensus/core.h": "100644:384b7401cd73befeb7690f1b762ec276c2caff46",
+            "test/lazy_noop_test.cc": "100644:36e2504c8d4606c894aa5809c88233339b08fff0"
+          },
+          "by": "review",
+          "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "criteria": "f6036c97a1fe7332",
+          "diffs": {
+            "CHANGELOG.md": "fc1facd18544d4e3",
+            "docs/mechanisms/lazy-noop.md": "81875f99e7a26914",
+            "include/consensus/core.h": "d5a9623890bd5ef1",
+            "test/lazy_noop_test.cc": "5848f61678c92f5b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "abd20fa397db973f6f5861e2134ce01399d41537",
+          "reviewed": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-lazy-membership-await"
       ],
@@ -29192,7 +29217,7 @@
       "risk": "high",
       "status": "review",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-26T16:53:50",
+      "updated": "2026-12-26T17:06:37",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
