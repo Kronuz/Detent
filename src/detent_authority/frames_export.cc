@@ -7,15 +7,15 @@ namespace d = distribution;
 FramesExport::FramesExport(std::vector<FramesRequest> requests, std::optional<d::DirectoryUpdate> directory,
 						   d::Identity update, bool compress, std::shared_ptr<d::StorageLedger> account,
 						   std::size_t maximum_bytes)
-	: owned_(std::move(requests)), account_(std::move(account)), maximum_(maximum_bytes), update_(update),
-	  compress_(compress) {
+	: owned_(std::move(requests)), directory_(std::move(directory)), account_(std::move(account)),
+	  maximum_(maximum_bytes), update_(update), compress_(compress) {
 	requests_.reserve(owned_.size());
 	for (const auto &request : owned_) {
 		requests_.push_back({request.name, request.history.get(), request.store, request.dropped});
 		requests_.back().repair = request.repair;
 	}
-	encoder_.emplace(directory, requests_, account_);
-	empty_ = !directory; // A directory move with no granted entry still advances the client's cursor.
+	encoder_.emplace(directory_, requests_, account_);
+	empty_ = !directory_; // A directory move with no granted entry still advances the client's cursor.
 	for (const auto &answer : encoder_->answers())
 		empty_ = empty_ && (answer.kind == d::AnswerKind::Current || answer.kind == d::AnswerKind::Ahead);
 }
@@ -69,52 +69,76 @@ FramesPlan plan_frames(std::span<const Followed> follows, const std::optional<d:
 	return plan;
 }
 
-void FramesExport::seal_chunk() {
-	chunk_->seal_prefix();
-	chunks_.push_back(std::move(chunk_));
-	chunk_.reset();
-}
-
-void FramesExport::step(d::WorkBudget &budget) {
+// Pass 1: the body's length; its bytes are discarded. The second encoder starts over the same
+// frozen histories.
+void FramesExport::count(d::WorkBudget &budget) {
 	while (!counted_ && budget.tokens && budget.bytes) {
 		--budget.tokens;
-		const auto ask = std::min<std::size_t>(budget.bytes, 16384);
-		const bool finished = encoder_->step(scratch_, ask);
+		const bool finished = encoder_->step(scratch_, std::min<std::size_t>(budget.bytes, 16384));
 		budget.bytes -= std::min(budget.bytes, scratch_.size());
-		std::string_view pending(scratch_);
-		while (!pending.empty()) {
-			if (pending.size() > maximum_ - total_)
-				throw std::length_error("session answer above the delivery bound");
+		if (scratch_.size() > maximum_ - total_)
+			throw std::length_error("session answer above the delivery bound");
+		total_ += scratch_.size();
+		scratch_.clear();
+		if (finished) {
+			encoder_.reset();
+			encoder_.emplace(std::move(directory_), requests_, account_);
+			directory_.reset();
+			fragments_.emplace(d::UpdateKind::Frames, update_, total_, compress_, account_);
+			counted_ = true;
+		}
+	}
+}
+
+// Pass 2: fills the next chunk and begins its fragment once it is full or holds the body's end. A
+// full chunk that reaches the counted length waits for the encoder's end, so a longer second pass
+// is caught before its final fragment goes out.
+void FramesExport::fill(d::WorkBudget &budget) {
+	while (!active_ && budget.tokens && budget.bytes) {
+		if (consumed_ == scratch_.size() && encoder_) {
+			scratch_.clear();
+			consumed_ = 0;
+			--budget.tokens;
+			const bool finished = encoder_->step(scratch_, std::min<std::size_t>(budget.bytes, 16384));
+			budget.bytes -= std::min(budget.bytes, scratch_.size());
+			if (finished) {
+				encoder_.reset();
+				owned_.clear(); // The histories' frozen roots go with the encoder.
+				requests_.clear();
+			}
+		}
+		const std::string_view pending = std::string_view(scratch_).substr(consumed_);
+		if (pending.size() > total_ - offered_ - (chunk_ ? chunk_->size() : 0))
+			throw std::logic_error("session answer longer than its count");
+		if (!pending.empty()) {
 			if (!chunk_)
 				chunk_ = d::make_owned_buffer(account_, d::fragment_bytes);
 			const auto n = std::min(pending.size(), d::fragment_bytes - chunk_->size());
 			chunk_->append(pending.substr(0, n));
-			pending.remove_prefix(n);
-			total_ += n;
-			if (chunk_->size() == d::fragment_bytes)
-				seal_chunk();
+			consumed_ += n;
 		}
-		scratch_.clear();
-		if (finished) {
-			if (chunk_ && !chunk_->empty())
-				seal_chunk();
+		const bool last = !encoder_ && consumed_ == scratch_.size();
+		const std::uint64_t size = chunk_ ? chunk_->size() : 0;
+		if (last && (!chunk_ || offered_ + size != total_))
+			throw std::logic_error("session answer shorter than its count");
+		if (last || (size == d::fragment_bytes && offered_ + size < total_)) {
+			chunk_->seal_prefix();
+			offered_ += size;
+			fragments_->begin(std::move(chunk_), last);
 			chunk_.reset();
-			counted_ = true;
-			encoder_.reset();
-			owned_.clear(); // The histories' frozen roots go with the encoder.
-			fragments_.emplace(d::UpdateKind::Frames, update_, total_, compress_, account_);
-		}
-	}
-	while (counted_ && !fragments_->ready() && budget.tokens && budget.bytes) {
-		if (!active_) {
-			if (chunks_.empty())
-				break;
-			auto next = std::move(chunks_.front());
-			chunks_.pop_front();
-			offered_ += next->size();
-			fragments_->begin(std::move(next), offered_ == total_);
 			active_ = true;
 		}
+	}
+}
+
+void FramesExport::step(d::WorkBudget &budget) {
+	if (done_)
+		return;
+	count(budget);
+	while (counted_ && !fragments_->ready() && budget.tokens && budget.bytes) {
+		fill(budget);
+		if (!active_)
+			break;
 		fragments_->step(budget);
 		if (!fragments_->ready())
 			break;
@@ -124,7 +148,7 @@ bool FramesExport::frame_ready() const noexcept { return fragments_ && fragments
 std::shared_ptr<const d::OwnedBuffer> FramesExport::take_frame() {
 	auto frame = fragments_->take();
 	active_ = false;
-	done_ = offered_ == total_ && chunks_.empty();
+	done_ = offered_ == total_;
 	return frame;
 }
 bool FramesExport::done() const noexcept { return done_; }
