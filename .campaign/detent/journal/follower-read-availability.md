@@ -12,15 +12,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-25 session 1: reproduced at consensus:9093b49 (local, scratch build
+  .scratch/detent/follower-read-availability/build, harness with a local latency print, patch
+  harness-latency.patch there, not committed): 300 600 reads 4 of 7 ready (p50 1680 ms), 100 200
+  reads 6 of 52, 300 600 checkpoint reads 2 of 138 (Busy 64, NotLeader 72), 100 200 checkpoint
+  reads 5 of 159. Ready reads took 1.5-2.9 s; a busy follower never expires its read (2413 ms >
+  election_max). Fix v1 (probe on keepalives, ack at the lease step, ack covers earlier probes,
+  completion while persisting) under measurement.
 
 ## Next
 
-1. <step>
+1. Measure fix v1, ablate each row, write the A1 table in read-lease.md, tests per row.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+msg-1558 to the lead: file set needs test/append_overlap_test.cc (A2's harness has no latency
+check) and docs/mechanisms/follower-read.md (read-index.md does not exist). Work goes on meanwhile.
 
 ## Evidence
 
