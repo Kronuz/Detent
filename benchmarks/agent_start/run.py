@@ -1,10 +1,11 @@
 """The agent's start at scale: `detent-agent --daemonize` against an authority holding KNOBS knobs,
 timed by phase (docs/mechanisms/agent-start-at-scale.md).
 
-  run.py prepare KNOBS ROOT          founds an authority in ROOT/KNOBS in a sandboxed HOME, loads
-                                     KNOBS knobs through the HTTP API, times the agent's start against
-                                     the authority that just loaded them, then stops both and removes
-                                     the agent's store, so the kept authority serves cold starts
+  run.py prepare KNOBS ROOT          founds an authority in ROOT/KNOBS in a sandboxed HOME,
+                                     loads KNOBS knobs through the HTTP API, times the agent's
+                                     start against the authority that just loaded them, then
+                                     stops both and removes the agent's store, so the kept
+                                     authority serves cold starts
   run.py probe ROOT OUT KNOBS,... [REPS]
                                      per size, on a clone of ROOT/KNOBS: starts the authority, then
                                      times a cold agent start REPS times (OUT "-" is $JOB_OUT)
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +56,7 @@ def name(i: int) -> str:
 
 
 class Sandbox:
-    """One founded authority's HOME: the Quick-start's commands, run with HOME and XDG_* inside it."""
+    """One founded authority's HOME: the Quick-start's commands, with HOME and XDG_* inside it."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -72,15 +74,14 @@ class Sandbox:
             XDG_RUNTIME_DIR=str(self.home / "run"),
         )
         self.port = 0
+        self.process: subprocess.Popen[bytes]
 
     def make(self) -> None:
         for sub in ("tmp", "config", "state", "run"):
             (self.home / sub).mkdir(parents=True, mode=0o700, exist_ok=True)
         self.home.chmod(0o700)
 
-    def run(
-        self, *args: object, timeout: float = 120
-    ) -> subprocess.CompletedProcess[str]:
+    def run(self, *args: object, timeout: float = 120) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [str(a) for a in args],
             env=self.env,
@@ -90,30 +91,35 @@ class Sandbox:
             check=False,
         )
 
-    def authority(self) -> None:
-        """Starts the authority on a free port and waits until --status answers."""
+    def authority(self) -> float:
+        """Starts the authority in the foreground on a free port (its restart is not bound by
+        --daemonize's 30 s) and returns the seconds until /health answers ready."""
         self.port = free_port()
         for file in ("managed.json", "producer.json"):
             if (self.founded / file).exists():
                 edit(self.founded / file, lambda d: d.update(port=self.port))
-        started = self.run(
-            BUILD / "src/detent-authority",
-            "--daemonize",
-            "--port",
-            self.port,
-            timeout=600,
-        )
-        if started.returncode:
-            raise RuntimeError(f"detent-authority: {started.stdout}{started.stderr}")
-        for file in (
-            "managed.json",
-            "producer.json",
-        ):  # founded now, if it was not before
-            edit(self.founded / file, lambda d: d.update(port=self.port))
-        deadline = time.monotonic() + 600
+        log = self.home / "run" / "detent" / f"detent-authority-{self.port}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        begun = time.perf_counter()
+        with log.open("ab") as out:
+            command = [str(BUILD / "src/detent-authority"), "--port", str(self.port)]
+            self.process = subprocess.Popen(
+                command, env=self.env, stdin=subprocess.DEVNULL, stdout=out, stderr=out
+            )
+        deadline = time.monotonic() + 900
         while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                raise RuntimeError(
+                    f"detent-authority exited {self.process.returncode}: {log.read_text()[-2000:]}"
+                )
             if (health := self.health()) and health.get("ready"):
-                return
+                ready = time.perf_counter() - begun
+                for file in (
+                    "managed.json",
+                    "producer.json",
+                ):  # founded now, if it was not before
+                    edit(self.founded / file, lambda d: d.update(port=self.port))
+                return ready
             time.sleep(0.2)
         raise RuntimeError("detent-authority did not become ready")
 
@@ -127,15 +133,10 @@ class Sandbox:
                 return json.loads(line)
         return None
 
-    def pid(self, *command: object) -> int:
-        out = self.run(*command).stdout
-        for line in out.splitlines():
-            if line.startswith("running (pid "):
-                return int(line.split("pid ")[1].rstrip(")"))
-        raise RuntimeError(f"no pid in {out!r}")
-
     def stop_authority(self) -> None:
-        stop(self.pid(BUILD / "src/detent-authority", "--status", "--port", self.port))
+        self.process.send_signal(signal.SIGTERM)
+        if self.process.wait(timeout=300):
+            raise RuntimeError(f"detent-authority stopped with {self.process.returncode}")
 
     def stop_agent(self) -> None:
         out = self.run(BUILD / "src/detent-agent", "--status").stdout
@@ -152,7 +153,7 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def edit(path: Path, change: Any) -> None:
+def edit(path: Path, change: Callable[[dict[str, Any]], None]) -> None:
     """Rewrites a private JSON file in place, keeping it 0600."""
     document = json.loads(path.read_text())
     change(document)
@@ -160,7 +161,7 @@ def edit(path: Path, change: Any) -> None:
     fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump(document, f, indent=1)
-    os.replace(staged, path)
+    staged.replace(path)
 
 
 def stop(pid: int, timeout: float = 120) -> None:
@@ -182,13 +183,9 @@ class Producer:
         credential = sandbox.credential()
         self.identity = {k: credential[k] for k in ("cluster", "group", "epoch")}
         self.token, self.port = token, sandbox.port
-        self.context = ssl.create_default_context(
-            cafile=str(sandbox.founded / credential["ca"])
-        )
+        self.context = ssl.create_default_context(cafile=str(sandbox.founded / credential["ca"]))
         self.connection: http.client.HTTPSConnection | None = None
-        opened = self.post(
-            "/open", {"expected_generation": 0, "nonce": secrets.token_hex(16)}
-        )
+        opened = self.post("/open", {"expected_generation": 0, "nonce": secrets.token_hex(16)})
         self.generation, self.sequence = int(opened["generation"]), 0
 
     def connect(self) -> http.client.HTTPSConnection:
@@ -261,9 +258,7 @@ def batches(knobs: int) -> list[tuple[str, list[dict[str, Any]]]]:
     return work
 
 
-def publish(
-    producers: list[Producer], work: list[tuple[str, list[dict[str, Any]]]]
-) -> float:
+def publish(producers: list[Producer], work: list[tuple[str, list[dict[str, Any]]]]) -> float:
     """Sends every transaction, each producer taking the next from one queue; returns seconds."""
     pending: queue.Queue[tuple[str, list[dict[str, Any]]]] = queue.Queue()
     for item in work:
@@ -278,7 +273,7 @@ def publish(
                 except queue.Empty:
                     return
                 producer.transaction(namespace, operations)
-        except BaseException as error:  # noqa: BLE001 - reported below
+        except BaseException as error:  # reported below
             errors.append(error)
 
     threads = [threading.Thread(target=drain, args=(p,)) for p in producers]
@@ -307,11 +302,7 @@ def add_producers(sandbox: Sandbox, prefix: str, count: int) -> list[str]:
 
 def agent_counts(sandbox: Sandbox) -> int:
     out = sandbox.run(BUILD / "src/detent-agent", "--status").stdout
-    return sum(
-        int(part.split("=")[1])
-        for part in out.split()
-        if part.startswith("knob_count=")
-    )
+    return sum(int(part.split("=")[1]) for part in out.split() if part.startswith("knob_count="))
 
 
 # The phases, each the first log line that matches its pattern; a phase's time is since the spawn.
@@ -363,11 +354,9 @@ def log_lines(path: Path, offset: int, spawned: float) -> list[tuple[float, str]
 
 
 def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
-    """Spawns `detent-agent --daemonize`, timing its return and phases while polling the authority."""
+    """Spawns `detent-agent --daemonize`: its return and phases, the authority's /health polled."""
     offset = sandbox.log.stat().st_size if sandbox.log.exists() else 0
-    authority_log = (
-        sandbox.home / "run" / "detent" / f"detent-authority-{sandbox.port}.log"
-    )
+    authority_log = sandbox.home / "run" / "detent" / f"detent-authority-{sandbox.port}.log"
     authority_offset = authority_log.stat().st_size if authority_log.exists() else 0
     samples: list[dict[str, Any]] = []
     done = threading.Event()
@@ -377,11 +366,7 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
         while not done.is_set():
             at = time.time() - spawned
             health = sandbox.health()
-            sample = (
-                {k: health.get(k) for k in HEALTH_KEYS}
-                if health
-                else {"answered": False}
-            )
+            sample = {k: health.get(k) for k in HEALTH_KEYS} if health else {"answered": False}
             if sample != previous:
                 samples.append({"t": round(at, 3)} | sample)
                 previous = sample
@@ -407,23 +392,17 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
     poller.join()
     lines = log_lines(sandbox.log, offset, spawned) if sandbox.log.exists() else []
     authority = (
-        log_lines(authority_log, authority_offset, spawned)
-        if authority_log.exists()
-        else []
+        log_lines(authority_log, authority_offset, spawned) if authority_log.exists() else []
     )
     phases: dict[str, float] = {}
     for phase, pattern in PHASES:
         for at, text in lines:
             if (
-                pattern.search(text)
-                if isinstance(pattern, re.Pattern)
-                else pattern in text
+                pattern.search(text) if isinstance(pattern, re.Pattern) else pattern in text
             ) and phase not in phases:
                 phases[phase] = at
     failures = [
-        text.split("selection: ", 1)[-1]
-        for _, text in lines
-        if "managed delivery failures" in text
+        text.split("selection: ", 1)[-1] for _, text in lines if "managed delivery failures" in text
     ]
     return {
         "knobs": knobs,
@@ -434,11 +413,9 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
         "phases": phases,
         "failures": len(failures),
         "failure_reasons": sorted(set(failures)),
-        "log": [
-            [at, text]
-            for at, text in lines
-            if "managed publication of response" not in text
-        ][:200],
+        "log": [[at, text] for at, text in lines if "managed publication of response" not in text][
+            :200
+        ],
         "authority_log": [[at, text] for at, text in authority][:200],
         "health": samples,
     }
@@ -480,7 +457,7 @@ def prepare(knobs: int, root: Path) -> None:
         )
         marks["capacity_profile"] = str(CAPACITY.relative_to(TREE))
     tokens = add_producers(sandbox, "load", LOADERS)
-    sandbox.authority()
+    marks["authority_ready_seconds"] = sandbox.authority()
     producers = [Producer(sandbox, t) for t in tokens]
     marks["load_seconds"] = publish(producers, batches(knobs))
     print(f"loaded {knobs} knobs in {marks['load_seconds']:.1f} s", flush=True)
@@ -494,24 +471,24 @@ def prepare(knobs: int, root: Path) -> None:
     shutil.rmtree(sandbox.store)  # probes start cold
     (sandbox.root / "prepared.json").write_text(json.dumps(marks, indent=1))
     print(
-        "SUMMARY "
-        + json.dumps({k: v for k, v in marks.items() if k != "loaded_start"}),
+        "SUMMARY " + json.dumps({k: v for k, v in marks.items() if k != "loaded_start"}),
         flush=True,
     )
 
 
 def summary(start: dict[str, Any]) -> dict[str, Any]:
-    return {
-        k: start[k]
-        for k in (
-            "knobs",
-            "daemonize_seconds",
-            "exit",
-            "held_knobs",
-            "phases",
-            "failures",
-        )
-    } | {"failure_reasons": start["failure_reasons"]}
+    keys = (
+        "knobs",
+        "authority_ready_seconds",
+        "daemonize_seconds",
+        "exit",
+        "held_knobs",
+        "phases",
+    )
+    return {k: start[k] for k in keys if k in start} | {
+        "failures": start["failures"],
+        "failure_reasons": start["failure_reasons"],
+    }
 
 
 def git_commit() -> str:
@@ -527,6 +504,12 @@ def clone(source: Path, target: Path) -> None:
     shutil.rmtree(target, ignore_errors=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["cp", "-cR", source, target], check=True)
+    # The founded configuration names its authority directory by absolute path.
+    state = Sandbox(target).state
+    edit(
+        state / "founded" / "detent-authority.json",
+        lambda d: d.update(directory=str(state / "authority")),
+    )
 
 
 def probe(root: Path, out: Path, sizes: list[int], reps: int) -> int:
@@ -535,33 +518,33 @@ def probe(root: Path, out: Path, sizes: list[int], reps: int) -> int:
     for knobs in sizes:
         if not (root / str(knobs) / "prepared.json").exists():
             raise RuntimeError(f"{root / str(knobs)} is not prepared")
-        for rep in range(reps):
-            sandbox = Sandbox(out / "work" / str(knobs))
-            clone(root / str(knobs), sandbox.root)
-            sandbox.authority()
-            try:
-                start = agent_start(sandbox, knobs)
-            finally:
-                sandbox.stop_agent()
-                sandbox.stop_authority()
-            start["rep"] = rep
-            results.append(start)
-            ok = ok and start["exit"] == 0 and start["held_knobs"] == knobs
-            print(json.dumps(summary(start)), flush=True)
+        sandbox = Sandbox(out / "work" / str(knobs))
+        clone(root / str(knobs), sandbox.root)
+        restart = sandbox.authority()
+        print(f"{knobs}: authority ready in {restart:.2f} s", flush=True)
+        try:
+            for rep in range(reps):  # each a cold start: the agent's store removed before it
+                shutil.rmtree(sandbox.store, ignore_errors=True)
+                try:
+                    start = agent_start(sandbox, knobs)
+                finally:
+                    sandbox.stop_agent()
+                start |= {"rep": rep, "authority_ready_seconds": restart}
+                results.append(start)
+                ok = ok and start["exit"] == 0 and start["held_knobs"] == knobs
+                print(json.dumps(summary(start)), flush=True)
+        finally:
+            sandbox.stop_authority()
         shutil.rmtree(out / "work" / str(knobs))
     by_size: dict[str, Any] = {}
     for knobs in sizes:
         runs = [r for r in results if r["knobs"] == knobs]
-        times = [
-            r["daemonize_seconds"] for r in runs if r["daemonize_seconds"] is not None
-        ]
+        times = [r["daemonize_seconds"] for r in runs if r["daemonize_seconds"] is not None]
         by_size[str(knobs)] = {
             "daemonize_seconds": statistics.median(times) if times else None,
             "range": [min(times), max(times)] if times else None,
             "phases": {
-                phase: statistics.median(
-                    r["phases"][phase] for r in runs if phase in r["phases"]
-                )
+                phase: statistics.median(r["phases"][phase] for r in runs if phase in r["phases"])
                 for phase, _ in PHASES
                 if any(phase in r["phases"] for r in runs)
             },
