@@ -50,7 +50,7 @@ Config load_config(const detent_cli::Host& host, const detent_cli::Args<detent_c
 	for (const auto& limit : Inputs::reader)
 		schema.emplace(limit.key, detent_cli::ConfigField{flag(limit.entry),
 			&limit.entry == &Inputs::reader_overrides ? NonnegativeUint64 : PositiveUint64});
-	auto file = detent_cli::load_config(host, args, "detent-agent.json", schema, false, system_fallback);
+	auto file = detent_cli::load_config(host, detent_cli::location(args), "detent-agent.json", schema, false, system_fallback);
 	auto& settings = file.values;
 	return std::move(settings);
 }

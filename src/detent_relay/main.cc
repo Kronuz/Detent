@@ -94,7 +94,7 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
 	if (const auto *asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))
 		return asked == &Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
-	auto file = detent_cli::load_config(machine, args.as<detent_cli::ConfigInputs>(), "detent-relay.json", schema(), true);
+	auto file = detent_cli::load_config(machine, detent_cli::location(args.as<detent_cli::ConfigInputs>()), "detent-relay.json", schema(), true);
 	Settings settings;
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args.take_logging(), values);

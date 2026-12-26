@@ -26,6 +26,7 @@
 #include <cerrno>
 #include <sys/stat.h>
 #include <utility>
+#include <variant>
 #include <vector>
 
 // The process settings, their flags, environment variables and defaults: the binary's and the dumper's.
@@ -53,10 +54,18 @@ inline std::chrono::milliseconds duration_ms(const std::string& field, const std
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
+// The checked words: what configure reads from the Args, and settings() reads again after founding.
+struct Request {
+	detent_cli::Location location; // --config and --system
+	bool detach = false, status = false;
+	detent_cli::LoggingWords logging;
+	detent_cli::Config values; // each value flag's last word, by flag
+};
+
+// The words over DETENT_AUTHORITY_* variables over the main file's process fields.
 struct Settings {
 	std::filesystem::path configuration; // empty: none found
 	detent_logging::Settings logging;
-	bool system = false, detach = false, status = false;
 	unsigned short port = detent_cli::kDefaultPort;
 	std::size_t reactors = kDefaultReactors, max_clients = kDefaultMaxClients, max_in_flight = kDefaultMaxInFlight;
 	bool max_clients_explicit = false;
@@ -111,24 +120,31 @@ inline const detent_cli::ConfigSchema& schema() {
 	return fields;
 }
 
-// Flags override DETENT_AUTHORITY_* variables, which override the file's process fields.
-inline Settings parse(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
-	detent_cli::reject_removed_options("detent-authority", args.present(Inputs::workers));
-	// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
-	auto file = detent_cli::load_config(host, args.as<detent_cli::ConfigInputs>(), "detent-authority.json", schema(), true);
+// What run receives: the host, the words and the settings they give with the main file found now.
+struct Configured {
+	detent_cli::Host host;
+	Request request;
+	Settings settings;
+};
+using Configuration = std::variant<detent_cli::Answer, Configured>;
+
+// One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
+inline detent_cli::ConfigFile load(const detent_cli::Host& host, const detent_cli::Location& where) {
+	return detent_cli::load_config(host, where, "detent-authority.json", schema(), true);
+}
+
+// REQUEST's settings over FILE and LOGGING, the file's logging read with REQUEST's logging words.
+inline Settings merged(const detent_cli::Host& host, const Request& request, detent_cli::ConfigFile file,
+	detent_logging::Settings logging) {
 	Settings settings;
 	settings.configuration = file.path;
+	settings.logging = std::move(logging);
 	auto values = std::move(file.values);
-	settings.logging = detent_logging::parse(args.take_logging(), values);
 	for (const auto& [entry, env] : kVariables) {
 		if (auto value = detent_cli::environment(env)) values[flag(*entry)] = std::move(*value);
 	}
-	args.check([&](const Inputs::E& entry, const std::string* word) {
-		if (&entry == &Inputs::system) settings.system = true;
-		else if (&entry == &Inputs::daemonize) settings.detach = true;
-		else if (&entry == &Inputs::status) settings.status = true;
-		else if (&entry != &Inputs::config) values[flag(entry)] = *word; // --config is loaded above
-	});
+	for (const auto& [name, word] : request.values) values[name] = word;
+	const bool system = request.location.system;
 	auto value = [&](const Inputs::E& entry) -> std::optional<std::string> {
 		if (auto it = values.find(flag(entry)); it != values.end()) return it->second;
 		return std::nullopt;
@@ -142,23 +158,51 @@ inline Settings parse(const detent_cli::Host& host, detent_cli::Args<Inputs> arg
 	if (auto v = value(Inputs::max_in_flight)) settings.max_in_flight = static_cast<std::size_t>(unsigned_value("max_in_flight", *v, 0, 1u << 24));
 	if (auto v = value(Inputs::idle_timeout_ms)) settings.idle_timeout = duration_ms("idle_timeout_ms", *v, 0);
 	if (auto v = value(Inputs::shutdown_timeout_ms)) settings.shutdown_timeout = duration_ms("shutdown_timeout_ms", *v, 1);
-	if (settings.system && settings.detach) throw usage_error("system services must run in the foreground");
-	if (settings.status && settings.detach) throw usage_error("--status and --daemonize are mutually exclusive");
-	if (!settings.status && settings.configuration.empty()) {
+	if (system && request.detach) throw usage_error("system services must run in the foreground");
+	if (request.status && request.detach) throw usage_error("--status and --daemonize are mutually exclusive");
+	if (!request.status && settings.configuration.empty()) {
 		// Where a start would found (D1): root first, before any read in S (R1); then an S that cannot be
 		// located or searched (release 1's refusal) or that opens and is not the caller's own (R2,
 		// docs/mechanisms/state-door.md). Founding, in run, takes the rest: an own S, or none at all.
 		if (host.uid == 0) throw usage_error(std::string(kNoConfiguration) + "\ndetent-authority: " + detent_cli::kRootRemedy);
-		const auto state = detent_cli::read_state_dir(host, settings.system);
+		const auto state = detent_cli::read_state_dir(host, system);
 		if (state.foreign()) throw detent_cli::config_error(state.refusal());
 		struct stat entry{};
 		if (!state.own() && (state.path().empty() || ::lstat(state.path().c_str(), &entry) == 0 || errno != ENOENT))
 			throw usage_error(kNoConfiguration);
 	}
 	auto runtime = value(Inputs::runtime_dir);
-	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, settings.system);
+	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(host, system);
 	settings.upstream_ca = value(Inputs::upstream_ca);
 	return settings;
+}
+
+// REQUEST's settings with the main file the lookup finds now: run's, again after founding.
+inline Settings settings(const detent_cli::Host& host, const Request& request) {
+	auto file = load(host, request.location);
+	auto logging = detent_logging::parse(request.logging, file.values);
+	return merged(host, request, std::move(file), std::move(logging));
+}
+
+// The one reader of the authority's Args. The first of --help, -h or --version answers before anything
+// is read; then the refusals come in this order: --workers, --config's word, the main file, the logging
+// words, the other words, then the values merged()' checks.
+inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
+	if (const auto* asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))
+		return asked == &Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
+	detent_cli::reject_removed_options("detent-authority", args.present(Inputs::workers));
+	Request request;
+	request.location = detent_cli::location(args.as<detent_cli::ConfigInputs>());
+	auto file = load(host, request.location);
+	request.logging = args.take_logging();
+	auto logging = detent_logging::parse(request.logging, file.values);
+	args.check([&](const Inputs::E& entry, const std::string* word) {
+		if (&entry == &Inputs::daemonize) request.detach = true;
+		else if (&entry == &Inputs::status) request.status = true;
+		else if (&entry != &Inputs::system && &entry != &Inputs::config) request.values[flag(entry)] = *word;
+	});
+	auto settled = merged(host, request, std::move(file), std::move(logging));
+	return Configured{host, std::move(request), std::move(settled)};
 }
 } // namespace detent::authority::process
 
@@ -198,7 +242,6 @@ inline Settings parse(const detent_cli::Host& host, detent_cli::Args<Inputs> arg
 #include <vector>
 
 namespace {
-using detent::authority::process::Inputs;
 using detent::authority::process::usage_error;
 
 constexpr std::chrono::milliseconds kShutdownGrace{5'000}; // fixed
@@ -360,32 +403,35 @@ struct LeaderComponent {
 	std::string name() const { return "leader"; }
 };
 
-int serve(const detent_cli::Host& host, const detent_cli::Args<Inputs>& args) {
+int serve(const detent::authority::process::Configured& configured) {
 	namespace founding = detent::authority::founding;
-	using detent::authority::process::kNoConfiguration;
-	auto settings = detent::authority::process::parse(host, args);
+	namespace process = detent::authority::process;
+	using process::kNoConfiguration;
+	const auto& host = configured.host;
+	const auto& request = configured.request;
+	const bool system = request.location.system;
+	auto settings = configured.settings;
 	std::string founded; // "founded authority <cluster> in <S/founded>" when this start founded
-	if (!settings.status && settings.configuration.empty()) {
-		// D1: founding runs here, never in parse, which the configuration dumper links; it makes the
-		// lookup again (N17), and the parse after it reads the main file it answers.
+	if (!request.status && settings.configuration.empty()) {
+		// D1: founding runs here, never in configure, which the configuration dumper links; it makes the
+		// lookup again (N17), and the settings after it read the main file it answers.
 		stop_at("parsed");
-		const auto start = founding::start(host, settings.system,
-			[&] { return detent::authority::process::parse(host, args).configuration; },
+		const auto start = founding::start(host, system, [&] { return process::settings(host, request).configuration; },
 			[](const char* phase) { stop_at(phase); });
 		if (start.answer == founding::Start::Answer::no_configuration) throw usage_error(kNoConfiguration);
-		settings = detent::authority::process::parse(host, args);
+		settings = process::settings(host, request);
 		if (settings.configuration.empty()) throw usage_error(kNoConfiguration);
 		if (!start.founded.empty())
 			founded = "founded authority " + start.founded + " in " + start.main.parent_path().string();
-	} else if (!settings.status) {
-		founding::settle(host, settings.system, settings.configuration);
+	} else if (!request.status) {
+		founding::settle(host, system, settings.configuration);
 	}
 	const auto port = settings.port;
 	const auto reactors = settings.reactors;
-	const auto detach = settings.detach;
+	const auto detach = request.detach;
 	const auto& runtime = settings.runtime_dir;
 	auto pid_path = runtime / ("detent-authority-" + std::to_string(port) + ".pid");
-	if (settings.status) {
+	if (request.status) {
 		// The probe reads only the main file's publisher address and CA, never the secrets file or a key.
 		std::optional<detent::authority::StatusTarget> target;
 		if (!settings.configuration.empty()) target = detent::authority::load_status_target(settings.configuration);
@@ -418,7 +464,7 @@ int serve(const detent_cli::Host& host, const detent_cli::Args<Inputs>& args) {
 		const sigset_t stops = stop_set();
 		::pthread_sigmask(SIG_UNBLOCK, &stops, nullptr); // a stop pending since the fork reaches the handler
 		stop_at("handlers", &signals);
-		detent_cli::ProcessLock process_lock(pid_path, settings.system);
+		detent_cli::ProcessLock process_lock(pid_path, system);
 		if (!process_lock.acquired()) { std::printf("detent-authority: already running\n"); std::fflush(stdout); return 0; }
 		stop_at("pidfile");
 
@@ -518,29 +564,23 @@ int serve(const detent_cli::Host& host, const detent_cli::Args<Inputs>& args) {
 
 } // namespace
 
-// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
-static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
-
-// The first of --help, -h or --version answers before anything is read.
-static int run(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
-	if (const auto* asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version})) {
-		if (asked == &Inputs::version) print_version();
-		else std::fputs(kUsage, stdout);
-		return 0;
-	}
-	try {
-		return serve(host, args);
-	} catch (const usage_error& e) {
-		std::fprintf(stderr, "detent-authority: %s\n", e.what());
-		return EX_USAGE;
-	} catch (const detent_cli::config_error& e) {
-		std::fprintf(stderr, "detent-authority: %s\n", e.what());
-		return EX_CONFIG;
-	} catch (const std::exception& e) {
-		std::fprintf(stderr, "detent-authority: %s\n", e.what());
-		return 1;
-	}
+// `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+static std::string version_line() {
+	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
 }
 
-int main(int argc, char** argv) { return detent_cli::main<Inputs>(argc, argv, run); }
+static int run(const detent::authority::process::Configuration& configuration) {
+	if (const auto* asked = std::get_if<detent_cli::Answer>(&configuration))
+		return detent_cli::answer(*asked, kUsage, version_line());
+	return serve(*std::get_if<detent::authority::process::Configured>(&configuration));
+}
+
+static int refuse(const std::exception& error) {
+	std::fprintf(stderr, "detent-authority: %s\n", error.what());
+	if (dynamic_cast<const usage_error*>(&error)) return EX_USAGE;
+	if (dynamic_cast<const detent_cli::config_error*>(&error)) return EX_CONFIG;
+	return 1;
+}
+
+int main(int argc, char** argv) { return detent_cli::main(argc, argv, detent::authority::process::configure, run, refuse); }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

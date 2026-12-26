@@ -210,22 +210,40 @@ template <class Table> detent_cli::Args<Table> words(const std::string &file, co
 }
 
 void authority(const std::string &file, const std::vector<std::string> &args) {
-	const auto p = detent::authority::process::parse(dump_host(), words<detent::authority::process::Inputs>(file, args));
-	put("process.config", p.configuration);
-	put("process.system", p.system);
-	put("process.daemonize", p.detach);
-	put("process.status", p.status);
-	put_logging(p.logging);
-	put("process.runtime_dir", p.runtime_dir);
-	put("process.port", p.port);
-	put("process.reactors", p.reactors);
-	put("process.max_clients", p.max_clients);
-	put("process.max_clients_explicit", p.max_clients_explicit);
-	put("process.max_in_flight", p.max_in_flight);
-	put("process.idle_timeout_ms", p.idle_timeout);
-	put("process.shutdown_timeout_ms", p.shutdown_timeout);
-	put("process.upstream_ca", p.upstream_ca);
-	const auto o = detent::authority::load_service_options(p.configuration);
+	const auto configured =
+		detent::authority::process::configure(dump_host(), words<detent::authority::process::Inputs>(file, args));
+	// One binding per struct: a field without its line does not compile. The host is the dumper's own.
+	const auto *start = std::get_if<detent::authority::process::Configured>(&configured);
+	if (!start)
+		throw std::runtime_error("the authority answered before reading its inputs");
+	const auto &[host, request, settings] = *start;
+	const auto &[location, detach, status, logging_words, values] = request;
+	const auto &[config, system] = location;
+	const auto &[logging_flags, verbose] = logging_words;
+	const auto &[configuration, logging, port, reactors, max_clients, max_in_flight, max_clients_explicit, idle_timeout,
+				 shutdown_timeout, runtime_dir, upstream_ca] = settings;
+	put("process.config", configuration);
+	put("process.system", system);
+	put("process.daemonize", detach);
+	put("process.status", status);
+	put_logging(logging);
+	put("process.runtime_dir", runtime_dir);
+	put("process.port", port);
+	put("process.reactors", reactors);
+	put("process.max_clients", max_clients);
+	put("process.max_clients_explicit", max_clients_explicit);
+	put("process.max_in_flight", max_in_flight);
+	put("process.idle_timeout_ms", idle_timeout);
+	put("process.shutdown_timeout_ms", shutdown_timeout);
+	put("process.upstream_ca", upstream_ca);
+	// The words settings() reads again after founding.
+	put("request.config", config);
+	for (const auto &[flag, word] : logging_flags)
+		put("request.logging." + flag, word);
+	put("request.logging.-v", verbose);
+	for (const auto &[flag, word] : values)
+		put("request." + flag, word);
+	const auto o = detent::authority::load_service_options(configuration);
 	const auto &node = o.node;
 	put("cluster", node.context.cluster);
 	put("group", node.context.group);

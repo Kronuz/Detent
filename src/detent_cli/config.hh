@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -98,10 +99,17 @@ struct ConfigInputs {
 	static constexpr E config{"--config", Kind::value}, system{"--system", Kind::mode};
 	static constexpr const E* all[]{&config, &system};
 };
+// Where load_config looks: --config's path, else the user or the system file by --system.
+struct Location {
+	std::optional<std::filesystem::path> config;
+	bool system = false;
+};
+// ARGS' location words. Throws std::runtime_error(`--config requires a path`) when no path follows --config.
+Location location(const Args<ConfigInputs>& args);
 // One file holds process and role settings (D125). With `role_fields` the fields the schema does not name are
 // the role's: they are skipped here and validated by the role's own loader. The path is empty when no file exists.
 // Without `system_fallback` a user-mode lookup reads only --config or the user file, never the system file.
-ConfigFile load_config(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
+ConfigFile load_config(const Host& host, const Location& where, const std::string& filename,
 	const ConfigSchema& schema, bool role_fields = false, bool system_fallback = true);
 
 } // namespace detent_cli

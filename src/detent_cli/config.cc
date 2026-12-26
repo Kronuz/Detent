@@ -235,13 +235,13 @@ std::filesystem::path founded_main(const Host& host, bool system) {
 	return main;
 }
 
-std::filesystem::path config_path(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
+std::filesystem::path config_path(const Host& host, const Location& where, const std::string& filename,
 	bool& explicit_path, bool system_fallback) {
-	if (auto named = args.required(ConfigInputs::config, "--config requires a path")) {
+	if (where.config) {
 		explicit_path = true;
-		return *named;
+		return *where.config;
 	}
-	const bool system = args.present(ConfigInputs::system);
+	const bool system = where.system;
 	auto path = system_config_dir(host) / filename;
 	if (!system)
 		if (auto user_path = user_config_dir() / filename; std::filesystem::exists(user_path)) return user_path;
@@ -251,9 +251,9 @@ std::filesystem::path config_path(const Host& host, const Args<ConfigInputs>& ar
 	return path;
 }
 
-std::filesystem::path searched_path(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
+std::filesystem::path searched_path(const Host& host, const Location& where, const std::string& filename,
 	bool& explicit_path, bool system_fallback) {
-	auto path = config_path(host, args, filename, explicit_path, system_fallback);
+	auto path = config_path(host, where, filename, explicit_path, system_fallback);
 	const std::string text = path.string();
 	const std::string_view searched[]{text};
 	detent::internal::observe_inputs("value", "config path", searched);
@@ -278,10 +278,17 @@ void reject_removed_options(const std::string& program, bool flag_given) {
 	}
 }
 
-ConfigFile load_config(const Host& host, const Args<ConfigInputs>& args, const std::string& filename,
+Location location(const Args<ConfigInputs>& args) {
+	Location where;
+	if (auto named = args.required(ConfigInputs::config, "--config requires a path")) where.config = *named;
+	where.system = args.present(ConfigInputs::system);
+	return where;
+}
+
+ConfigFile load_config(const Host& host, const Location& where, const std::string& filename,
 	const ConfigSchema& schema, bool role_fields, bool system_fallback) {
 	bool explicit_path = false;
-	auto path = searched_path(host, args, filename, explicit_path, system_fallback);
+	auto path = searched_path(host, where, filename, explicit_path, system_fallback);
 	if (!explicit_path && !std::filesystem::exists(path)) return {};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);

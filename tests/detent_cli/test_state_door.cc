@@ -32,10 +32,10 @@ void same(const std::string& got, const std::string& want, const std::string& wh
 
 const std::string kNone = "no configuration file: pass --config FILE or create detent-authority.json";
 
-// What parse answers a start with no main file: `usage: M`, `config: M`, `other: M` or `parsed`.
+// What configure answers a start with no main file: `usage: M`, `config: M`, `other: M` or `parsed`.
 std::string start(const detent_cli::Host& host, std::vector<std::string> args = {}) {
 	try {
-		detent::authority::process::parse(host, detent_cli::Args<detent::authority::process::Inputs>(std::move(args)));
+		detent::authority::process::configure(host, detent_cli::Args<detent::authority::process::Inputs>(std::move(args)));
 		return "parsed";
 	} catch (const detent::authority::process::usage_error& error) {
 		return std::string("usage: ") + error.what();
