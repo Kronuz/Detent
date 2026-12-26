@@ -1,6 +1,6 @@
 # docs-site-start: journal
 
-State: waiting on jobs 261226-004531-30ba43 261226-004531-c65206 261226-004532-f8f3d0
+State: blocked on owner: A6, the rendered Quick-start pages read (the lead sent him the preview)
 Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
@@ -26,10 +26,10 @@ msg-2 answered: welcome.md:53 `GET /health` is a non-run `text` fence with a sen
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `.campaign/detent/journal/docs-site-start.md` (the audit-row table below, each fixed claim citing its source); the files are `docs/ACTORS.md`, `docs/LOGGING.md`, `docs/LOCAL_IMAGE_FORMAT.md`, `docs/SCALE_TARGETS.md`, `docs/HOW_IT_WORKS.md`, `docs/USAGE.md` and the bannered records |
-| A2 | `e2e` check (no runnable block of docs/*.md; the site pages are unchanged) |
-| A3 | `e2e` check; the audit lists no undocumented feature for docs/*.md |
-| A4 | `docs` check |
-| A5 | `site` check; `docs/*.md` relative links all resolve (script run, 0 broken) |
+| A2 | 261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
+| A3 | 261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
+| A4 | 261226-004531-c65206 (the docs check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
+| A5 | 261226-004531-30ba43 (the site check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
 | A6 | pending: the lead publishes the rendered pages for the owner |
 
 Area audit rows (features and quick start; checked at main, source cited):
