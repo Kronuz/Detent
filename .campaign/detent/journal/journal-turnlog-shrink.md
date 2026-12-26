@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261226-160433-1ff137 261226-160440-4d9628 261226-160446-a1a122 261226-160451-fe589e 261226-160457-d3ef46 261226-161133-ce91cb
+State: waiting on jobs 261226-160433-1ff137 261226-160440-4d9628 261226-160446-a1a122 261226-160451-fe589e 261226-160457-d3ef46 261226-161133-ce91cb 261226-161958-2da3f5
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -56,6 +56,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Fix round 2 (CI 52009024842 at journal:98038f6: forwarding_starts_reuse_copies failed on every Linux row, libstdc++: 3 per start, 99 elsewhere at retain 1, 64 hot). Cause: a start opens the oldest segment's reader (reader(): readers_ node + File + `segment_name` string). The name is 22 chars: libc++'s small-string buffer holds 22, libstdc++'s 15, so the string is the third allocation. Reproduced locally with g++-16/libstdc++ at 98038f6 (261226-154928-ecb6b0: 24/126/12/93, 99 elsewhere = Linux CI exactly). Class (invariant: a turn that rotates nothing opens no file); sites: reader() on a forwarding start, on a forwarding continuation into a new oldest segment (the 66/99 "elsewhere"), and live() reading an old segment. Fix journal:3b94359: begin_segment keeps the filled segment's writer in readers_ (try_emplace; a reader live() opened stays), so no site opens a segment the log wrote; reclaim releases it as before. Only segments found at recovery open lazily. Probes at 3b94359: libstdc++ 261226-154929-e1414e and libc++ 261226-154930-c1fab6: 0 allocations at starts and 0 elsewhere, all four cases; spare_ring_steady constant (6464 / 6488 B), steady_turns 0. Test journal:32dd4f3 bounds both at 0 (tighter than main's 2/3 per start and 66/99). Mutant mutant/journal-turnlog-shrink/open-reader 8c0419f (head without the retention line).
 - Round at journal:32dd4f3 (pushed; CI run 52015484751). Jobs: A1/A2 plain 1ff137; A2 fails-without at open-reader 8c0419f 4d9628 (must FAIL: 2 per start on libc++); A2 on libstdc++ (g++-16) a1a122; A3 fe589e; suite d3ef46; A4 park_count rerun ce91cb. Brief shows the converge item (6 rounds) from before this round; the lead assigned this round, so it ran. Earlier fails-without (404f34, 9e1b33, acb9da) are at 98038f6's mutants; the tool rules whether they still hold.
+- Lead msg (suite d3ef46 at 32dd4f3: spare_ring_steady Timeout 120.03 s, 1/253). At 98038f6 it passed in bb4f88 at 119.62 s (and 64 s at 8a865ee, f9c3f6): the case sat at its bound before this round. Other cases were slower in d3ef46 too (forwarding_starts 72 -> 111 s, reclamation 53 -> 65 s, steady 15 -> 23 s). Attribution job: 2da3f5, one light job, 3 interleaved pairs 98038f6 vs 32dd4f3, wall seconds and load per run. TIMEOUT unchanged.
 
 ## Next
 
