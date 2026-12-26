@@ -16,6 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
+0. At handoff: checks_test at head job 261225-233611-f83266 done exit 0; mutant job 261225-233619-dedf64 and A4 suite 261225-233626-03f8fa still queued/running. CI runs at pushed head (51903887725 RPM success; Release services 51903887864, CI 51903888267 running; Bottles 51903887739 queued, macOS starved). Check Release services with .scratch/detent/ci-check/ci_run_ok.sh; Bottles rerun at most twice if cancelled for no runner. Then paste campaign brief's table into Evidence and write Result.
 1. Jobs: checks_test at head (A1,A2); fails-without at mutant branch mutant/rc5-followups-reverted (f981217e); suite A4; CI after push (Release services, Bottles, RPM dry runs).
 
 ## Blocked on
