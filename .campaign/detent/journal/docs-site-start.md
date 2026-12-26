@@ -1,6 +1,6 @@
 # docs-site-start: journal
 
-State: waiting on jobs 261225-233719-dfc5c2 261225-233720-1c7ee9 261225-233721-d8bbb5
+State: ready for review
 Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
