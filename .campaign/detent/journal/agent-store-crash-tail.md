@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: ready for review
+State: waiting on jobs 261226-041120-914a12 261226-041124-eec807 261226-041131-8c7517 261226-041134-918e89 261226-041136-44ffdb 261226-041139-1df178 261226-041142-e3eac8 261226-041145-ebe582 261226-041148-064112 261226-041151-c3b53b
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,6 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   Idle one run: 31 s -> 15 s (CPU 15 s). Counts identical at the fix: 57572 cases, 948 distinct, 131 republished, 53 repairs.
 - Commits 36355dbd, 8d197b24. A3 suite 261226-025831-607621 passed (269/269).
 - Round 2: the first A2 jobs (261226-025842-0ddf9d main, 261226-025845-590fc9 fix) ran to exit 0 but quiet invalidated both (CPU speed limit 66%, exit 124): superseded, their numbers are a hint. Redesigned: tests/support/crash_tail_ab.sh runs five concurrent copies beside a real `ctest -j8` of the suite (minus this test and reader_switch), one round per job, 4 jobs per side (labels a-d, 20 runs per side), strict --behavioral (a correctness run with its own p100 <= 300 s assertion at the fix; main is only recorded, a copy not done in 400 s is logged). Main's test files are swapped in by `git show e33da1f0:...` for the base build. A dry run at the fix (light, beside other agents' suites): p100 186 s, counts identical (57572 cases, 948 distinct, 131 republished, 53 repairs, 0 violations). A1: `profile` mode, one idle run with a stack sample, at both sides.
+- Jobs (all strict behavioral, tagged A1,A2 except profile = A1, at c3b80261): profile fix 261226-041120-914a12, base 261226-041124-eec807; A2 fix a-d 261226-041131-8c7517 -041136-44ffdb -041142-e3eac8 -041148-064112; A2 main a-d 261226-041134-918e89 -041139-1df178 -041145-ebe582 -041151-c3b53b.
 
 ## Next
 
