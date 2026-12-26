@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: working (journal side against the stated API; final evidence after completion-sync-flush-query and faultlab-sync-flush-model land)
+State: blocked on completion-sync-flush-query and faultlab-sync-flush-model landing (journal pins both, then the round)
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,13 +24,26 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Lead opens the completion task (and the faultlab one) below; journal pins both once landed.
-2. Journal side (written meanwhile, builds only with the new pins): `Host::delete_group` flushes
-   only when `io_->syncs_need_device_flush()`; `PrefixIO` and `RecordingIO` forward it; mutant
-   `delete-no-plain-flush` in test/mutants.py; host-delete.md (steps, ordering, cost, tests),
-   sync-mode.md delete row, CHANGELOG.
-3. Round: A1 strict benches (before journal:1c7dab5 full x2 as A/A band, after at head full x2,
-   plain x2), A2 crash cases + fails-without at the mutant, A4 `campaign verify`.
+1. Once completion-sync-flush-query (completion:202429c, API matches the code) and
+   faultlab-sync-flush-model land: bump journal's completion and faultlab pins in
+   CMakeLists.txt (+ CHANGELOG line naming them), drop nothing else.
+2. Round: commit, State "ready for review", then submit, all at the head:
+   - A1 strict, `--build` Release of journal_delete_bench into .scratch/dfm: after full x2 and
+     plain x2 at the head (`--for A1`, env RUN=1/2), before full x2 at journal:1c7dab5
+     (`--commit`, no --for, A/A band; cite their ids in Evidence before moving the head).
+   - A2: `ctest -R journal_host_delete` (`--for A2`); fails-without: `--build "python3
+     test/mutants.py --build delete-no-plain-flush"` then `.scratch/m-delete-no-plain-flush/
+     journal_host_delete_test crash_plain` (`--for A2 --fails-without`).
+   - A4: `campaign verify journal-delete-flush-by-mode --for A4`; push for CI.
+3. host-delete.md "Cost": replace the table's after column with the round's numbers.
+
+Previews (unversioned probes against scratch copies of the same patch; not evidence):
+- 261226-172746-211540: builds; host_delete (all 10 cases incl. flush_by_mode), sync_mode
+  (table incl. the predicate), host flush_device, store_found delete_tear: 15/15 pass.
+- 261226-174108-1e2190 full: median 108.2 ms, p90 130.2 (before power-atomic 106, after 128).
+- 261226-174109-45f9e1 plain: median 27.4 ms, p90 30.3 (keeps the flush; was 27.5).
+- 261226-174110-9da639 mutant delete-no-plain-flush: killed, crash_plain fails "plain, closed
+  late, cut 1 of 21" (group reads lost) and on.
 
 ## Blocked on
 
