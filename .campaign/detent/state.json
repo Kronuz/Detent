@@ -19655,6 +19655,21 @@
         "todo": "64392aed"
       },
       "text": "to do, critical path first:\ntodo: converge agent-store-crash-tail (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge agent-store-crash-tail --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge agent-store-crash-tail --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T14:28:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T14:28:56",
+      "by": "campaign",
+      "closed": "authority-native-sync-timing: 35-line change read by the lead (slot_timer via PosixIO::time_syncs); lands with --waive once A2 ffc7f2 passes: mutant 60574f fails at restart_wake's own check, suite 9aa037 passed, Linux CI green",
+      "id": "msg-1584",
+      "settles": {
+        "todo": "614560c0"
+      },
+      "text": "to do, critical path first:\ntodo: review authority-native-sync-timing (its journal says waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-140652-60574f (A1 fails-without at mutant f000b86f on head, pin c4d6fab), 261226-132008-9aa037 (A4 suite); CI is A1's Linux proof. 261226-132004-b1901b is invalid (built the mutant on the downgraded pin): replaced. Read 60574f's log for restart_wake's own FAIL line before citing it.; then launch its correctness review; new): `campaign set authority-native-sync-timing status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
