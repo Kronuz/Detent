@@ -38769,7 +38769,42 @@
       "updated": "2026-11-08T15:38:24"
     },
     "follower-read-availability": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T15:00:53",
+          "base": "9093b493aa01aa1711da33f27f4e79b75975088a",
+          "blobs": {
+            "docs/mechanisms/follower-read.md": "100644:6b24281828e489d40d3522d0a2ff75185ca4de48",
+            "docs/mechanisms/read-lease.md": "100644:e793acc98b1536db6d2663bb4ff455eeb504e4a0",
+            "include/consensus/core.h": "100644:0c50242601cec5d4a625537e28bdc23d9c2f813c",
+            "test/append_overlap_test.cc": "100644:2d846e168936ec9d9d5b6f7fb2e575bea3d63fc6",
+            "test/consensus_test.cc": "100644:4d7f3c2762988bbad08cbc129cc383ee13a4917f",
+            "test/follower_read_mutants.py": "100644:78e1c10a953a36c02053579a04248d50a5b96c00",
+            "test/follower_read_test.cc": "100644:3647ec087afc615c1bd39b6807d655f7b50ddbd3",
+            "test/read_lease_mutants.py": "100755:cd5b78c4ca021f243e7208e0c1f6cdc5ac4596a2",
+            "test/read_lease_test.cc": "100644:84646a1f07768d54be51bb4d9aca0a5fbd1557f5"
+          },
+          "by": "review",
+          "commit": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "criteria": "7799991ca3177a19",
+          "diffs": {
+            "docs/mechanisms/follower-read.md": "51f88775ea8ec2fc",
+            "docs/mechanisms/read-lease.md": "3a3402175137b114",
+            "include/consensus/core.h": "6ef2b9e64f1086a7",
+            "test/append_overlap_test.cc": "50188cd246fe7b92",
+            "test/consensus_test.cc": "67bf4c88680e7172",
+            "test/follower_read_mutants.py": "0daa5d29135f67d6",
+            "test/follower_read_test.cc": "7ab9e04d7f60e493",
+            "test/read_lease_mutants.py": "7f919493fd8b84fd",
+            "test/read_lease_test.cc": "2b898c4101c05f6e"
+          },
+          "findings": {},
+          "note": "",
+          "review": "0f98415e23bf820a598f085ab98b1f8b5f8a09c6",
+          "reviewed": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "9093b493aa01aa1711da33f27f4e79b75975088a",
       "branch": "quest/detent/follower-read-availability",
@@ -38860,7 +38895,7 @@
       "risk": "high",
       "status": "review",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-26T14:44:04",
+      "updated": "2026-12-26T15:00:53",
       "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
