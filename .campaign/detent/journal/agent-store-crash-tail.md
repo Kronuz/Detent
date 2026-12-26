@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: waiting on jobs 261226-080212-470562 261226-080214-73cd44 261226-080216-b0035d 261226-080218-9c9de1 261226-080220-d25488
+State: waiting on jobs 261226-091748-60efd1 261226-091748-24df07 261226-091749-0b2a8a 261226-091750-d74c06 261226-091750-85991e 261226-091751-510dbe
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -71,7 +71,7 @@ What each phase waits on: filesystem changes while the suite syncs. Under load e
 
 ## Result
 
-test_agent_store_crash keeps its matrix and checks and finishes in 196 s (p100, 5 copies beside ctest -j8, probe 226f06) from 336-343 s at the earlier fix and main; A2's 20 runs pending. Changes (tests/support/power_cut.hh, tests/detent_agent/test_agent_store_crash.cc, tests/support/crash_tail_ab.sh): round 1's cheaper scans and keyed cases (36355dbd, 8d197b24); restore changes only what differs (fd0c5420, 689c075c); per-phase spent lines and per-primitive times printed by the test (96251d50, c0a9e96a, cd2c5c11); Workers runs restarts and recoveries on 4 threads (c36b9a6f). The file set has no docs path, so the how-it-works note is the Workers comment in the test and this journal. Leaves open: each change still waits under a syncing suite; more threads would overlap more.
+test_agent_store_crash keeps its matrix and checks and finishes in 196 s (p100, 5 copies beside ctest -j8, probe 226f06) from 336-343 s at the earlier fix and main; A2's 20 runs (470562, 73cd44, b0035d, 9c9de1; 5 concurrent runs each beside ctest -j8): p100 188.27, 198.01, 186.61, 178.54 s, all within 300 s; every T7 line 57572 cases / 948 distinct cuts / 131 republished / 53 repairs / 0 violations. The suite d25488 passed. After the merge from main (d4174611) the tool reruns A1/A2 at the merged head. Changes (tests/support/power_cut.hh, tests/detent_agent/test_agent_store_crash.cc, tests/support/crash_tail_ab.sh): round 1's cheaper scans and keyed cases (36355dbd, 8d197b24); restore changes only what differs (fd0c5420, 689c075c); per-phase spent lines and per-primitive times printed by the test (96251d50, c0a9e96a, cd2c5c11); Workers runs restarts and recoveries on 4 threads (c36b9a6f). The file set has no docs path, so the how-it-works note is the Workers comment in the test and this journal. Leaves open: each change still waits under a syncing suite; more threads would overlap more.
 
 ## Rulings I made
 
