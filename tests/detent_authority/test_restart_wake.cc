@@ -11,8 +11,8 @@
 // FreeBSD's with aio_fsync refused), a hook on it checks each figure is within 50 ms of the time the syncs
 // it covers were in progress (their union), less the owner's blocks below: the owner waits on nothing else
 // for long. The figure leaves out an owner that resumes late, so the lower check also leaves out the
-// intervals a probe posted to the owner's thread every 2 ms found it away from its loop for 5 ms or more
-// (blocked, or not scheduled by the host); the upper check does not. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time,
+// intervals a 2 ms timer on the owner's loop ran 5 ms or more late (the owner blocked, its thread not
+// scheduled, or the whole process stopped); the upper check does not. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time,
 // to 50 ms. A start does not wait for history's writes, which run on their own queue beside it: its
 // check counts history's syncs only when the owner's thread issued them. On Linux a second pass runs the
 // default backend (io_uring), whose jobs' syncs never reach the seam: the bounds and the cap hold there,
@@ -34,8 +34,11 @@
 // owner awaited after that snapshot's publication: the journal's syncs and its own, not history's (as in a
 // start) until the stop begins. Those syncs are checked from there, and the stop's own time adds them back.
 // Round 3 writes once more after that snapshot, its first journal sync 100 ms longer, and the write's seal
-// writes history before the stop, its first sync 250 ms longer. That write also stalls the owner for 150 ms,
-// unrecorded as a block: the figure is then 50 ms or more under the syncs, which only the probe accounts for.
+// writes history before the stop, its first sync 250 ms longer. Two more writes follow, each with its first
+// journal sync 100 ms longer and the owner stalled 150 ms, unrecorded as a block: the first stops the whole
+// process (SIGSTOP from a helper process), the second holds the owner's thread with a posted handler. The
+// probe must record each stall, and the figure is then 50 ms or more under the syncs; the first write's
+// sync has no stall, so the lower check covers it whole.
 // A process holds 64 services' sync slots: a 65th start fails with the refusal, and a destroyed
 // service's slot serves the next start.
 #include "service.hh"
@@ -43,7 +46,10 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cerrno>
 #include <climits>
+#include <csignal>
+#include <ctime>
 #include <cstring>
 #include <future>
 #include <completion/posix_sync.h>
@@ -59,7 +65,6 @@
 #include <unistd.h>
 #ifdef __FreeBSD__
 #include <aio.h>
-#include <cerrno>
 #include <cstdlib>
 #include <dlfcn.h>
 #include <sys/param.h>
@@ -182,11 +187,16 @@ asio::io_context *owner_io = nullptr;
 std::thread::id owner_id;
 std::atomic<int> block_stage{0}, blocks_run{0}; // stage 1: the next delayed job sync posts the blocks
 std::atomic<bool> stop_begun{false};			  // releases the sync that took stage 1, held until the stop
-std::atomic<int> stall_budget{0}, stalls_run{0}; // the next budgeted journal sync stalls the owner, unrecorded
+// The next budgeted journal sync stalls the owner 150 ms, unrecorded as a block: by stopping the whole
+// process, or with a handler posted to the owner's thread. Each injected stall's interval, by kind.
+enum Stall : int { no_stall, process_stall, handler_stall };
+std::atomic<int> stall_kind{no_stall};
+constexpr long long stall_ms_injected = 150;
 constexpr long long block_begun_ms = 150, block_ended_ms = 300;
 using Span = std::pair<Clock::time_point, Clock::time_point>;
 std::vector<Span> blocks;
-std::vector<Span> stalls; // intervals the owner's thread did not run a probe (see Probe), blocks included
+std::vector<Span> stalls;	 // intervals the owner's loop ran its probe late (see Probe), blocks included
+std::vector<Span> injected[3]; // the stalls injected, by Stall
 void post_block(long long ms) {
 	asio::post(*owner_io, [ms] {
 		const auto begun = Clock::now();
@@ -196,38 +206,107 @@ void post_block(long long ms) {
 		++blocks_run;
 	});
 }
-// Posts a no-op to the owner's thread every 2 ms and records each that ran 5 ms or more after its post:
-// the owner was away from its loop (blocked, or not scheduled by the host) from the post until then.
-// Destroy it before the service: its handlers hold nothing of the service.
+// A timer on the owner's loop every 2 ms that records [expiry, ran] for each run 5 ms or more late: the
+// owner was away from its loop (blocked, its thread not scheduled, or the whole process stopped), as the
+// runtime's sleeps, timed on the same loop, see it. Destroy it before the service.
 class Probe {
 public:
-	explicit Probe(asio::io_context &io) : io_(io), thread_([this] { run(); }) {}
+	explicit Probe(asio::io_context &io) : io_(io) {
+		asio::post(io_, [this] {
+			timer_.emplace(io_);
+			arm();
+		});
+	}
 	~Probe() {
-		stop_ = true;
-		thread_.join();
+		asio::post(io_, [this] {
+			stop_ = true;
+			timer_->cancel();
+		});
+		done_.get_future().wait();
 	}
 
 private:
-	void run() {
-		while (!stop_) {
-			const auto posted = Clock::now();
-			auto ran = std::make_shared<std::atomic<bool>>(false);
-			asio::post(io_, [posted, ran] {
-				if (const auto at = Clock::now(); at - posted >= std::chrono::milliseconds(5)) {
-					std::lock_guard lock(spans_mutex);
-					stalls.emplace_back(posted, at);
-				}
-				*ran = true;
-			});
-			for (; !*ran && !stop_; std::this_thread::sleep_for(std::chrono::milliseconds(1))) {
+	void arm() {
+		timer_->expires_after(std::chrono::milliseconds(2));
+		timer_->async_wait([this](const asio::error_code &) {
+			if (stop_) {
+				timer_.reset();
+				return done_.set_value();
 			}
-			std::this_thread::sleep_for(std::chrono::milliseconds(1));
-		}
+			if (const auto expiry = timer_->expiry(), at = Clock::now(); at - expiry >= std::chrono::milliseconds(5)) {
+				std::lock_guard lock(spans_mutex);
+				stalls.emplace_back(expiry, at);
+			}
+			arm();
+		});
 	}
 	asio::io_context &io_;
-	std::atomic<bool> stop_{false};
-	std::thread thread_;
+	std::optional<asio::steady_timer> timer_; // the owner's thread only
+	bool stop_ = false;						  // the owner's thread only
+	std::promise<void> done_;
 };
+// A helper process forked before any thread starts: for each byte the test writes it stops this process
+// for 150 ms (SIGSTOP, then SIGCONT), as a host that pauses the whole process does, and answers a byte.
+int stop_request = -1, stop_answer = -1;
+void fork_stopper() {
+	int request[2], answer[2];
+	if (::pipe(request) || ::pipe(answer))
+		std::abort();
+	const auto parent = ::getpid();
+	if (::fork() == 0) {
+		::close(request[1]);
+		::close(answer[0]);
+		::close(STDOUT_FILENO);
+		::close(STDERR_FILENO);
+		for (char byte; ::read(request[0], &byte, 1) == 1;) {
+			::kill(parent, SIGSTOP);
+			struct timespec pause{0, stall_ms_injected * 1000000};
+			while (::nanosleep(&pause, &pause) && errno == EINTR) {
+			}
+			::kill(parent, SIGCONT);
+			if (::write(answer[1], &byte, 1) != 1)
+				break;
+		}
+		::_exit(0);
+	}
+	::close(request[0]);
+	::close(answer[1]);
+	stop_request = request[1];
+	stop_answer = answer[0];
+}
+// Stops this process for 150 ms: the interval from the request to the answer holds the stop.
+Span stop_process() {
+	const auto begun = Clock::now();
+	char byte = 0;
+	ssize_t done;
+	while ((done = ::write(stop_request, &byte, 1)) < 0 && errno == EINTR) {
+	}
+	while (done == 1 && (done = ::read(stop_answer, &byte, 1)) < 0 && errno == EINTR) {
+	}
+	if (done != 1)
+		std::abort();
+	return {begun, Clock::now()};
+}
+// The recorded stalls' union within `span`, in ms.
+long long recorded_ms(const Span &span) {
+	std::vector<Span> within;
+	{
+		std::lock_guard lock(spans_mutex);
+		for (const auto &[begun, ended] : stalls)
+			if (const auto first = std::max(begun, span.first), last = std::min(ended, span.second); first < last)
+				within.emplace_back(first, last);
+	}
+	std::sort(within.begin(), within.end());
+	Clock::duration total{};
+	Clock::time_point reached{};
+	for (const auto &[first, last] : within) {
+		const auto from = std::max(first, reached);
+		if (last > from)
+			total += last - from;
+		reached = std::max(reached, last);
+	}
+	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
+}
 std::string history_path; // the history directory: its files' syncs are history's
 bool in_history(int fd) {
 	char path[PATH_MAX] = "";
@@ -312,11 +391,23 @@ template <class Call> auto timed(int fd, Call call) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		post_block(block_begun_ms);
 	}
-	if (budgeted && !history && stall_budget.load() > 0 && stall_budget-- > 0)
-		asio::post(*owner_io, [] {
-			std::this_thread::sleep_for(std::chrono::milliseconds(150));
-			++stalls_run;
-		});
+	if (budgeted && !history)
+		switch (stall_kind.exchange(no_stall)) {
+		case process_stall: {
+			const auto span = stop_process();
+			std::lock_guard lock(spans_mutex);
+			injected[process_stall].push_back(span);
+			break;
+		}
+		case handler_stall:
+			asio::post(*owner_io, [] {
+				const auto begun = Clock::now();
+				std::this_thread::sleep_for(std::chrono::milliseconds(stall_ms_injected));
+				std::lock_guard lock(spans_mutex);
+				injected[handler_stall].emplace_back(begun, Clock::now());
+			});
+			break;
+		}
 	if (job) {
 		++job_lagged;
 		std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -437,6 +528,8 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			std::lock_guard lock(spans_mutex);
 			blocks.clear();
 			stalls.clear();
+			for (auto &spans : injected)
+				spans.clear();
 		}
 		auto opened_options = options(directory, backend);
 		if (hooked && round == 3)
@@ -506,24 +599,26 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 		const auto idle_storage_ns = number(idle, "storage_wait_ns").value_or(0);
 		const auto idle_journal_drive_ms = drive_ms(idle, true);
 		if (hooked && round == 3) {
-			// A write after the baseline, before the stop: its first journal sync 100 ms longer. Its seal
-			// follows (seal_after) and writes history, whose first sync is 250 ms longer; the stop begins
-			// once that sync has ended and storage is idle again.
+			// Writes after the baseline, before the stop, each with its first journal sync 100 ms longer.
+			// The first's seal follows (seal_after) and writes history, whose first sync is 250 ms longer;
+			// the next two stall the owner in their sync, and the stop begins once storage is idle again.
 			const auto lagged_before = sync_lagged.load();
 			lag_ms = 100;
-			lag_budget = 1;
-			stall_budget = 1;
-			stalls_run = 0;
+			auto write = [&](Stall stall) {
+				lag_budget = 1;
+				stall_kind = stall;
+				const auto revised = revision_of(transaction(service, sequence + 1, revision));
+				lag_budget = 0;
+				stall_kind = no_stall;
+				if (revised) {
+					revision = *revised;
+					++sequence;
+				}
+				return revised.has_value();
+			};
 			history_lag_budget = 1;
-			const auto revised = revision_of(transaction(service, sequence + 1, revision));
-			lag_budget = 0;
-			stall_budget = 0;
-			if (!revised)
+			if (!write(no_stall))
 				return fail("round 3's write before the stop");
-			revision = *revised;
-			++sequence;
-			if (sync_lagged == lagged_before)
-				status = fail("round 3 delayed no sync before its stop: the test did not exercise storage before the stop");
 			auto history_synced = [&] {
 				std::lock_guard lock(spans_mutex);
 				return std::any_of(sync_spans.begin(), sync_spans.end(), [&](const SyncSpan &span) {
@@ -533,8 +628,13 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			for (const auto deadline = Clock::now() + std::chrono::seconds(10); !history_synced() && Clock::now() < deadline;)
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
 			history_lag_budget = 0;
+			if (!write(process_stall) || !write(handler_stall))
+				return fail("round 3's stalled writes before the stop");
+			if (sync_lagged - lagged_before != 3)
+				status = fail("round 3 delayed " + std::to_string(sync_lagged - lagged_before) +
+							  " of its 3 syncs before the stop: the test did not exercise storage before the stop");
 			if (!storage_idle(service, Clock::now()))
-				return fail("round 3: storage never idle after its write's seal");
+				return fail("round 3: storage never idle after its writes");
 		}
 		Writer delayed;
 		std::thread delayed_write;
@@ -599,9 +699,27 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 		// Delayed syncs within the stop: the persist's, held until the stop began.
 		if (hooked && !round && sync_lagged == stop_lagged)
 			status = fail(in_round + "'s stop wrote nothing: the test did not exercise the stop's write");
-		if (hooked && round == 3 && (stalls_run != 1 || hook_ms < stop_storage_ms + 50))
-			status = fail(in_round + " ran " + std::to_string(stalls_run) + " owner stalls and published " + std::to_string(stop_storage_ms) +
-						  " ms of storage for " + std::to_string(hook_ms) + " ms of syncs: the test did not exercise a stall the figure leaves out");
+		if (hooked && round == 3) {
+			// Each injected stall ran once and the probe recorded it (all but 10 ms), whatever kept the owner away.
+			for (const auto stall : {process_stall, handler_stall}) {
+				const auto kind = stall == process_stall ? "process stop" : "handler";
+				std::vector<Span> spans;
+				{
+					std::lock_guard lock(spans_mutex);
+					spans = injected[stall];
+				}
+				if (spans.size() != 1)
+					status = fail(in_round + " ran " + std::to_string(spans.size()) + " owner stalls by a " + kind +
+								  ": the test did not exercise that stall");
+				for (const auto &span : spans)
+					if (const auto recorded = recorded_ms(span); recorded + 10 < stall_ms_injected)
+						status = fail(in_round + "'s probe recorded " + std::to_string(recorded) + " ms of a " +
+									  std::to_string(stall_ms_injected) + " ms owner stall by a " + kind);
+			}
+			if (hook_ms < stop_storage_ms + 50)
+				status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for " + std::to_string(hook_ms) +
+							  " ms of syncs: the test did not exercise a stall the figure leaves out");
+		}
 		if (hooked && round == 3 && history_before_ms < 250)
 			status = fail(in_round + " synced " + std::to_string(history_before_ms) +
 						  " ms of history before its stop: the test did not exercise history the figure leaves out there");
@@ -627,8 +745,8 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 						  std::to_string(start_wall_ms) + " ms start");
 		if (hooked && stop_storage_ms + 50 < reached_ms)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage for " +
-						  std::to_string(reached_ms) + " ms of syncs in its stop (" + std::to_string(stall_ms) +
-						  " ms more with the owner stalled)");
+						  std::to_string(reached_ms) + " ms of syncs in its stop less the owner's stalls (" +
+						  std::to_string(hook_ms) + " ms with them)");
 		if (hooked && stop_storage_ms > hook_ms + 50)
 			status = fail(in_round + " published " + std::to_string(stop_storage_ms) + " ms of storage over " +
 						  std::to_string(hook_ms) + " ms of syncs in its stop");
@@ -687,6 +805,7 @@ int slot_limit() {
 } // namespace
 
 int main() {
+	fork_stopper(); // before any thread starts
 	lag_syncs();
 	int status = 0;
 #ifdef __linux__
