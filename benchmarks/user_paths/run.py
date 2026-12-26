@@ -7,6 +7,7 @@ reads through the C reader, the Python binding, the Rust binding and `detent get
   run.py set KNOBS ROOT OUT [REPS]     on a clone of ROOT/KNOBS: `detent set` end to end, and
                                        update throughput through the HTTP API
   run.py read KNOBS ROOT OUT [REPS]    cold and warm reads of ROOT/KNOBS's agent store, per API
+                                       (OUT "-" is $JOB_OUT/set or $JOB_OUT/read)
   run.py artifact OUT.json RESULT...   one artifact from the measurement jobs' result files
 
 BUILD (the environment variable; default build-up) is the release build: build.sh makes it. Every
@@ -418,7 +419,7 @@ def measure_set(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]:
         throughput: dict[str, Any] = {}
         producers = [Producer(sandbox, t) for t in loaders]
         base = 2 * 10**9
-        for count, transactions in ((1, 200), (LOADERS, 2_000)):
+        for count, transactions in ((1, 100), (LOADERS, 640)):
             tx_rate, knob_rate = [], []
             for _ in range(reps):
                 work = updates(knobs, transactions, base)
@@ -609,7 +610,8 @@ def main() -> None:
         prepare(int(sys.argv[2]), Path(sys.argv[3]).resolve())
         return
     if command in ("set", "read") and len(sys.argv) in (5, 6):
-        knobs, root, out = int(sys.argv[2]), Path(sys.argv[3]).resolve(), Path(sys.argv[4]).resolve()
+        knobs, root = int(sys.argv[2]), Path(sys.argv[3]).resolve()
+        out = Path(os.environ["JOB_OUT"]) / command if sys.argv[4] == "-" else Path(sys.argv[4]).resolve()
         reps = int(sys.argv[5]) if len(sys.argv) == 6 else 5
         prepared = json.loads((root / str(knobs) / "prepared.json").read_text())
         measure = measure_set if command == "set" else measure_read
