@@ -19500,6 +19500,18 @@
       "by": "campaign",
       "closed": "its to-do is done",
       "id": "msg-1572"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:39:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:39:53",
+      "by": "operator-input-doors",
+      "closed": "lead widened operator-input-doors files (Detent:6b221364); tests/detent_authority/CMakeLists.txt waits until canonical-digest-removal lands",
+      "id": "msg-1573",
+      "text": "operator-input-doors needs its file set extended before the Args/environment round (round 1, the import list, fits today's set): (1) src/CMakeLists.txt: detent_cli gains environment.cc, args.cc and the one main.cc, the four programs stop defining main; (2) src/detent_agent/reader_capacity.cc and .hh: its ten --reader-* flags and DETENT_READER_* variables are built from pieces (\"--reader-\" + suffix, toupper), X4's shape, and become entries of the agent's table; (3) tests/detent_agent/** and tests/detent_authority/CMakeLists.txt: test_logging, test_reader_capacity, test_set_sources, test_agent_default_source, test_set and the stop-hooked twin call the changed parse/ReaderCapacity APIs and link the shared main. Not needed: managed_host.cc and producer.cc (their getenv test hooks compile only into test twins, which no import list covers). Recommendation: extend with those three. I continue round 1 meanwhile."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
