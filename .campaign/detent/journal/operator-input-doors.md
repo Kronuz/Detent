@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261226-151432-209d68 261226-151415-6e6617 261226-151420-b4f778
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,8 +49,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Round 1 increment: Detent:7773ae1c (the import list, its check, the mutants, the control,
-   test_set's msg-1 fix), journal at the State commit after it. Jobs: see Evidence; CI pushed.
+1. Round 1 increment for `land --upto`: Detent:75ab0175 (the import list, its check, the mutants,
+   the control, test_set's msg-1 fix, the journal). Jobs: see Evidence; CI pushed.
 2. Round 2 (A1, A3): the plan below, then the suite and the golden at its head.
 
 Round 2's plan: first run differential.sh at the base as its control (261226-085224-65981b).
@@ -89,8 +89,8 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 | Criterion | Evidence |
 |---|---|
 | A1 | round 2 |
-| A2 | at Detent:7773ae1c: suite (pending); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
-| A3 | at Detent:7773ae1c: suite (pending); msg-1: test_set in a "refused" slot (pending), fails without at Detent:87274977 (pending) |
+| A2 | at Detent:75ab0175: suite 261226-151432-209d68 (pending); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
+| A3 | at Detent:75ab0175: suite 261226-151432-209d68 (pending); msg-1: test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (pending); fails without at Detent:87274977, same slot: 261226-151415-6e6617 (pending) |
 | A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
 | A4 | CI at the round 1 increment (pushed) |
 
