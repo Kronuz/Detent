@@ -1,6 +1,6 @@
 # docs-site-start: journal
 
-State: ready for review
+State: waiting on jobs 261226-000252-c53b0b 261226-000253-45ef5f 261226-000254-8e6160
 Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
@@ -10,7 +10,7 @@ Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Next
 
-1. Commit, cancel superseded jobs (1c7ee9, d8bbb5), submit e2e, docs and site checks (A2-A5), then wait.
+1. Wait on the site, docs and e2e jobs (A2-A5); fix what they show.
 2. Lead: publishes the area's rendered pages for the owner (A6).
 
 ## Blocked on
