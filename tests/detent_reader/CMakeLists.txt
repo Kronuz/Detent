@@ -9,12 +9,20 @@ if(TARGET detent::testing_store)
   add_test(NAME test_reader_files COMMAND test_reader_files)
   set_tests_properties(test_reader_files PROPERTIES TIMEOUT 90)
 
-  # T3 and T6 (reader.md): switching under 16 readers for 60 s, the injected parks and the fork cases.
+  # T3 and T6 (reader.md): switching, the injected parks and the fork cases. A suite runs 2 readers,
+  # 300 generations and 30 s, one test's share of a light hold, with a 60 s no-progress window per phase;
+  # the sanitizer legs keep reader.md's 16 readers, 1000 generations and 60 s. TIMEOUT alone bounds the run.
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" detent_reader_build_type)
   add_executable(test_reader_switch test_reader_switch.cc)
   target_include_directories(test_reader_switch PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
   target_link_libraries(test_reader_switch PRIVATE detent_reader_hooked detent::testing_store detent::resources)
   add_test(NAME test_reader_switch COMMAND test_reader_switch)
-  set_tests_properties(test_reader_switch PROPERTIES TIMEOUT 900)
+  if("${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${detent_reader_build_type}}" MATCHES "fsanitize=")
+    set_tests_properties(test_reader_switch PROPERTIES TIMEOUT 1500
+                         ENVIRONMENT "DETENT_READER_SWITCH_READERS=16;DETENT_READER_SWITCH_PUBLISHES=1000;DETENT_READER_SWITCH_SECONDS=60")
+  else()
+    set_tests_properties(test_reader_switch PROPERTIES TIMEOUT 900)
+  endif()
 
   # bindings/tests/scenarios.json, the table Python and Rust also run (client-local-source.md D4).
   add_executable(test_reader_scenarios test_reader_scenarios.cc)

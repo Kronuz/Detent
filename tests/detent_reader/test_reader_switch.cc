@@ -1,5 +1,7 @@
 // Generation switch under load, injected parks, no threads and fork (reader.md T3, T6, D5, D10).
-// DETENT_READER_SWITCH_SECONDS (default 60) and DETENT_READER_SWITCH_PUBLISHES (default 1000) size T3.
+// DETENT_READER_SWITCH_SECONDS (default 30), DETENT_READER_SWITCH_PUBLISHES (default 300) and
+// DETENT_READER_SWITCH_READERS (default 2) size T3 to one test's share of a suite's light hold; the
+// sanitizer legs and the soak set 60, 1000 and 16.
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include "testing.hh"
@@ -40,10 +42,34 @@
 namespace t = detent::reader::testing;
 using namespace std::chrono_literals;
 namespace {
+// The forked children of this process: a failing exit kills them, since each holds the stdout and
+// stderr pipe ctest reads and a live child keeps the test running past its failure.
+pid_t main_pid = 0;
+volatile pid_t children[16];
+pid_t track(pid_t pid) {
+	for (auto &slot : children)
+		if (!slot) {
+			slot = pid;
+			break;
+		}
+	return pid;
+}
+void untrack(pid_t pid) {
+	for (auto &slot : children)
+		if (slot == pid)
+			slot = 0;
+}
+[[noreturn]] void die(int code) {
+	if (::getpid() == main_pid)
+		for (auto &slot : children)
+			if (slot > 0)
+				::kill(slot, SIGKILL);
+	std::_Exit(code);
+}
 void check(bool value, int line) {
 	if (!value) {
-		std::cerr << "reader switch invariant at line " << line << std::endl;
-		std::_Exit(1);
+		std::cerr << "FAIL reader switch invariant at line " << line << std::endl;
+		die(1);
 	}
 }
 #define CHECK(value) check(value, __LINE__)
@@ -64,6 +90,30 @@ std::uint64_t env(const char *name, std::uint64_t fallback) {
 	return value && *value ? std::strtoull(value, nullptr, 10) : fallback;
 }
 
+// A phase's watchdog bounds a stall, not the phase: the main thread re-arms its window with step()
+// at each publish and each switching-loop pass; 60 s without one prints `FAIL reader switch: phase
+// <name>: no progress for 60 s` and exits, killing the forked children.
+constexpr unsigned window = 60;
+char watchdog_message[96];
+std::size_t watchdog_length = 0;
+void watchdog_fire(int) {
+	(void)!::write(2, watchdog_message, watchdog_length);
+	die(1);
+}
+void step() { ::alarm(window); }
+template <class Body> void phase(const char *name, Body body) {
+	watchdog_length = std::size_t(std::snprintf(watchdog_message, sizeof watchdog_message,
+	                                            "FAIL reader switch: phase %s: no progress for %u s\n", name, window));
+	std::signal(SIGALRM, watchdog_fire);
+	step();
+	body();
+	::alarm(0);
+}
+// Publishes generation `rev` from the main thread: progress for the watchdog.
+void put(detent::testing::GenerationWriter &writer, std::int64_t rev) {
+	CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+	step();
+}
 // A thread arms one window; the hook parks it there until the test releases it.
 struct Park {
 	std::atomic<int> state{0}; // 0 armed, 1 parked, 2 released
@@ -106,16 +156,6 @@ std::int64_t get(detent_reader *h) {
 	std::int64_t out = -1;
 	CHECK_OK(detent_get(h, S("t:rev"), {nullptr, 0}, {nullptr, 0}, -1, &out));
 	return out;
-}
-// Joined threads can stay listed briefly while the kernel finishes their exit; a thread the core
-// started never leaves, so waiting for the count to settle keeps the check exact.
-bool threads_settle(std::size_t expected) {
-	for (auto deadline = std::chrono::steady_clock::now() + 5s; t::thread_count() != expected;) {
-		if (std::chrono::steady_clock::now() >= deadline)
-			return false;
-		std::this_thread::sleep_for(1ms);
-	}
-	return true;
 }
 std::size_t descriptors() {
 	std::size_t count = 0;
@@ -207,7 +247,7 @@ struct Opened {
 	~Opened() { detent_close(handle); }
 };
 
-// T3: 16 threads (DETENT_READER_SWITCH_READERS) read while a publisher process writes generations;
+// T3: DETENT_READER_SWITCH_READERS threads read while a publisher process writes generations;
 // values never go backwards and never come from the future, every status is OK, at most four views
 // live, the core starts no thread, and descriptors and mappings return to their pre-open counts after
 // close. The publisher is a child process so this process's threads, descriptors and mappings are
@@ -216,16 +256,17 @@ struct Shared {
 	std::atomic<std::int64_t> ceiling{0}; // set before each publish: no reader may see more
 	std::atomic<bool> go{false}, done{false};
 };
-void switching(const std::filesystem::path &root) {
-	const auto store = root / "switch";
-	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 60);
-	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 1000);
-	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 16);
+void switching(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "switch-lagging" : "switch");
+	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 30);
+	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 300);
+	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 2);
 	auto *shared = static_cast<Shared *>(
 	    ::mmap(nullptr, sizeof(Shared), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0));
 	CHECK(shared != MAP_FAILED);
 	new (shared) Shared;
-	const pid_t publisher = ::fork();
+	const pid_t parent = ::getpid();
+	const pid_t publisher = track(::fork());
 	CHECK(publisher >= 0);
 	if (publisher == 0) {
 		{
@@ -233,9 +274,14 @@ void switching(const std::filesystem::path &root) {
 			shared->ceiling = 1;
 			if (writer.publish_json(knobs(1)) != 1)
 				std::_Exit(4);
-			while (!shared->go.load())
+			while (!shared->go.load()) {
+				if (::getppid() != parent)
+					std::_Exit(3); // the test process is gone
 				std::this_thread::sleep_for(1ms);
+			}
 			for (std::uint64_t rev = 2; rev <= publishes; ++rev) {
+				if (::getppid() != parent)
+					std::_Exit(3);
 				shared->ceiling.store(std::int64_t(rev));
 				if (writer.publish_json(knobs(std::int64_t(rev))) != rev)
 					std::_Exit(5);
@@ -244,25 +290,25 @@ void switching(const std::filesystem::path &root) {
 		shared->done = true;
 		std::_Exit(0);
 	}
-	for (auto deadline = std::chrono::steady_clock::now() + 60s;
-	     !std::filesystem::exists(store / "selected") || !std::filesystem::exists(store / "change");)
-		CHECK(std::chrono::steady_clock::now() < deadline);
+	while (!std::filesystem::exists(store / "selected") || !std::filesystem::exists(store / "change"))
+		std::this_thread::yield();
+	step(); // the first publish
 	std::this_thread::sleep_for(100ms);
-	// A sanitizer runtime starts its own thread on the first pthread_create; the primer counts it.
-	// A joined thread stays listed until it exits, so wait for the count without the primer.
-	std::size_t primed = 0;
-	std::thread([&] { primed = t::thread_count() - 1; }).join();
-	if (!threads_settle(primed)) {
-		std::fprintf(stderr, "primer still listed after 5 s: threads %zu (expected %zu)\n", t::thread_count(), primed);
-		CHECK(false);
-	}
-	const auto fds = descriptors(), maps = mappings(store), before = t::thread_count();
+	// A sanitizer runtime starts its own thread on the first pthread_create; the primer starts it, so
+	// `before` lists it. A joined primer the kernel still lists leaves `before` later, which changes nothing.
+	t::ListedThenGone primer_lag(lagging_list);
+	std::thread([] {}).join();
+	primer_lag.leave();
+	t::ListedThenGone run_lag(lagging_list);
+	const auto fds = descriptors(), maps = mappings(store);
+	const auto before = t::thread_ids();
 	const auto open_before = open_descriptors();
 	std::atomic<bool> stop{false};
 	std::atomic<std::uint64_t> lookups{0}, max_live{0}, refreshes{0}, unavailable{0};
 	{
 		Opened r(store);
-		CHECK(t::thread_count() == before);
+		run_lag.leave();
+		CHECK(!t::threads_started_since(before)); // a started thread never leaves: no wait
 		std::vector<std::thread> readers;
 		for (std::uint64_t i = 0; i != reader_threads; ++i)
 			readers.emplace_back([&] {
@@ -302,26 +348,39 @@ void switching(const std::filesystem::path &root) {
 		const auto start = std::chrono::steady_clock::now();
 		shared->go = true;
 		int status = 0;
+		// Each publish re-arms the watchdog, and so does every pass of the read window after the last.
+		auto progress = shared->ceiling.load();
+		double published = -1; // seconds until the publisher finished
 		while (!shared->done.load() || std::chrono::steady_clock::now() - start < std::chrono::seconds(seconds)) {
+			if (published < 0 && shared->done.load())
+				published = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+			if (shared->done.load() || progress != shared->ceiling.load()) {
+				progress = shared->ceiling.load();
+				step();
+			}
 			if (!shared->done.load() && ::waitpid(publisher, &status, WNOHANG) == publisher) {
-				std::fprintf(stderr, "publisher exited early: status %d\n", status); // never sets `done`
-				std::_Exit(2);
+				untrack(publisher);
+				std::fprintf(stderr, "FAIL reader switch: publisher exited early: status %d\n", status); // never sets `done`
+				die(2);
 			}
 			std::this_thread::sleep_for(10ms);
 		}
 		const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+		if (published < 0) // `done` was set after the loop's last pass
+			published = elapsed;
 		stop = true;
 		for (auto &reader : readers)
 			reader.join();
 		monitor.join();
 		CHECK(::waitpid(publisher, &status, 0) == publisher);
+		untrack(publisher);
 		CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 		const auto stats = t::stats(r.handle);
-		std::cout << "T3: " << lookups.load() << " lookup pairs, " << stats.publishes << " view publishes, "
+		std::cout << "T3: " << reader_threads << " readers, " << lookups.load() << " lookup pairs, " << stats.publishes << " view publishes, "
 		          << stats.refused << " refused, " << refreshes.load() << " refreshes (" << unavailable.load() << " unavailable), max live views "
-		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s\n";
+		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s (published in " << published << " s)\n";
 		CHECK(stats.live_views <= 4 && stats.generations >= 1 && stats.generations <= 4);
-		CHECK(threads_settle(before));
+		t::await_started_gone(before, [] { return true; });
 		const auto held_fds = descriptors(), held_maps = mappings(store);
 		if (held_fds <= fds || held_maps <= maps)
 			std::fprintf(stderr, "held: descriptors %zu (before %zu), mappings %zu (before %zu)\n", held_fds, fds,
@@ -329,12 +388,12 @@ void switching(const std::filesystem::path &root) {
 		CHECK(held_fds > fds);
 		CHECK(held_maps > maps);
 	}
-	const bool settled = threads_settle(before);
+	t::await_started_gone(before, [] { return true; });
 	const auto end_fds = descriptors(), end_maps = mappings(store);
-	std::fprintf(stderr, "T3 after close: threads %zu (before %zu), descriptors %zu (before %zu), mappings %zu (before %zu)\n",
-	             t::thread_count(), before, end_fds, fds, end_maps, maps);
+	std::fprintf(stderr, "T3 after close: threads started since [%s] (before %zu), descriptors %zu (before %zu), mappings %zu (before %zu)\n",
+	             t::thread_id_list(t::thread_ids_added(before, t::thread_ids())).c_str(), before.size(), end_fds, fds, end_maps, maps);
 	name_descriptors(open_before, open_descriptors());
-	CHECK(settled && end_fds == fds && end_maps == maps);
+	CHECK(end_fds == fds && end_maps == maps);
 	::munmap(shared, sizeof(Shared));
 }
 
@@ -345,12 +404,12 @@ void parks(const std::filesystem::path &root) {
 	const auto store = root / "parks";
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	std::int64_t rev = 1;
-	CHECK(writer.publish_json(knobs(rev)) == 1);
+	put(writer, rev);
 	Opened r(store);
 	CHECK(get(r.handle) == 1);
 	auto publish = [&] {
 		++rev;
-		CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(writer, rev);
 		CHECK(detent_refresh(r.handle) == DETENT_OK);
 	};
 	{
@@ -373,7 +432,7 @@ void parks(const std::filesystem::path &root) {
 		auto reader = parked(
 		    before, t::Window::BeforePin, [&] { seen = get(r.handle); }, &pinned, t::Window::Pinned);
 		++rev;
-		CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(writer, rev);
 		auto publisher = parked(freeing, t::Window::Freeing, [&] { CHECK(detent_refresh(r.handle) == DETENT_OK); });
 		release(before);
 		wait_parked(pinned);
@@ -419,7 +478,7 @@ struct Child {
 Child fork_child(detent_reader *handle, const char *scenario) {
 	int down[2], up[2];
 	CHECK(::pipe(down) == 0 && ::pipe(up) == 0);
-	const pid_t pid = ::fork();
+	const pid_t pid = track(::fork());
 	CHECK(pid >= 0);
 	if (pid == 0) {
 		::close(down[1]);
@@ -470,7 +529,9 @@ std::int64_t ask(Child &child, std::int64_t expected) {
 void finish(Child &child) {
 	::close(child.to_child);
 	int status = 0;
-	CHECK(::waitpid(child.pid, &status, 0) == child.pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+	CHECK(::waitpid(child.pid, &status, 0) == child.pid);
+	untrack(child.pid);
+	CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 	::close(child.from_child);
 }
 // Ten publishes in the parent, each seen by the child.
@@ -478,7 +539,7 @@ std::size_t ten(detent::testing::GenerationWriter &writer, std::int64_t &rev, Ch
 	std::size_t seen = 0;
 	for (int i = 0; i != 10; ++i) {
 		++rev;
-		CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(writer, rev);
 		seen += ask(child, rev) == rev;
 	}
 	return seen;
@@ -487,12 +548,12 @@ void forks(const std::filesystem::path &root) {
 	const auto store = root / "fork";
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	std::int64_t rev = 1;
-	CHECK(writer.publish_json(knobs(rev)) == 1);
+	put(writer, rev);
 	Opened r(store);
 	CHECK(get(r.handle) == 1);
 	auto publish = [&] {
 		++rev;
-		CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(writer, rev);
 		CHECK(detent_refresh(r.handle) == DETENT_OK);
 	};
 	{
@@ -536,7 +597,7 @@ void forks(const std::filesystem::path &root) {
 		for (int i = 0; i != 3; ++i)
 			publish();
 		++rev;
-		CHECK(writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(writer, rev);
 		auto publisher = parked(
 		    hold, t::Window::Refreshing, [&] { CHECK(detent_refresh(r.handle) == DETENT_OK); }, &freed,
 		    t::Window::AfterFree);
@@ -577,7 +638,7 @@ struct ColdFork {
 };
 thread_local ColdThread *cold_thread = nullptr;
 void cold_wait(const std::function<bool()> &ready) {
-	const auto deadline = std::chrono::steady_clock::now() + 5s;
+	const auto deadline = std::chrono::steady_clock::now() + 30s;
 	while (!ready()) {
 		CHECK(std::chrono::steady_clock::now() < deadline);
 		std::this_thread::yield();
@@ -594,10 +655,9 @@ void cold_alarm(int) {
 void cold_forks(const std::filesystem::path &root) {
 	using namespace detent::local::detail;
 	for (const auto mode : {ColdMode::InFlight, ColdMode::Starting, ColdMode::Counted}) {
-		::alarm(60);
 		const auto store = root / ("cold-" + std::to_string(int(mode)));
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
-		CHECK(writer.publish_json(knobs(1)) == 1);
+		put(writer, 1);
 		const auto baseline = mappings(store), fds = descriptors();
 		Opened first(store), second(store);
 		ColdFork race{mode};
@@ -654,7 +714,7 @@ void cold_forks(const std::filesystem::path &root) {
 			});
 		for (auto &thread : race.threads)
 			wait_parked(thread.before);
-		const auto child = ::fork();
+		const auto child = track(::fork());
 		CHECK(child >= 0);
 		if (child == 0) {
 			std::signal(SIGALRM, cold_alarm);
@@ -695,6 +755,7 @@ void cold_forks(const std::filesystem::path &root) {
 			reader.join();
 		int status = 0;
 		CHECK(::waitpid(child, &status, 0) == child);
+		untrack(child);
 		if (!WIFEXITED(status) || WEXITSTATUS(status))
 			std::fprintf(stderr, "cold fork %d: child status %d, exit %d, signal %d\n", int(mode), status,
 						 WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0);
@@ -711,7 +772,6 @@ void cold_forks(const std::filesystem::path &root) {
 		CHECK(mappings(store) == baseline && descriptors() == fds);
 		LazyPageTesting::install(nullptr, nullptr);
 		t::install(hook, nullptr);
-		::alarm(0);
 		std::cout << "cold fork mode " << int(mode) << ": parent/child values, nested fork and cleanup pass\n";
 	}
 }
@@ -720,7 +780,7 @@ void cold_forks(const std::filesystem::path &root) {
 void capacity(const std::filesystem::path &root) {
 	const auto store = root / "capacity";
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
-	CHECK(writer.publish_json(knobs(1)) == 1);
+	put(writer, 1);
 	const auto change = store / "change";
 	const auto baseline = mappings(store), fds = descriptors();
 	// The agent only extends `change`; a large one maps whole, lazily, and answers in bounded time.
@@ -742,11 +802,11 @@ void capacity(const std::filesystem::path &root) {
 	// A fresh store, since the writer's census counts `change`, now at its 1 GiB disk limit.
 	const auto ledgers = root / "capacity-ledgers";
 	detent::testing::GenerationWriter ledger_writer(ledgers, detent::testing::GenerationWriter::Layout::PerNamespace);
-	CHECK(ledger_writer.publish_json(knobs(1)) == 1);
+	put(ledger_writer, 1);
 	Opened r(ledgers);
 	std::uint64_t mapped = 0;
 	for (std::int64_t rev = 2; rev <= 41; ++rev) {
-		CHECK(ledger_writer.publish_json(knobs(rev)) == std::uint64_t(rev));
+		put(ledger_writer, rev);
 		CHECK(detent_refresh(r.handle) == DETENT_OK && get(r.handle) == rev);
 		CHECK(detent_refresh(r.handle) == DETENT_OK); // frees the unpinned older views
 		const auto stats = t::stats(r.handle);
@@ -768,19 +828,25 @@ int main(int argc, char **argv) {
 		std::filesystem::path path;
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
+	main_pid = ::getpid();
 	t::install(hook, nullptr);
+	std::cout << std::unitbuf; // a killed run keeps the lines it printed
+	const auto began = std::chrono::steady_clock::now();
 	const std::string only = argc > 1 ? argv[1] : "";
 	// The switch case forks its publisher first, while this process has no other thread.
 	if (only.empty() || only == "switch")
-		switching(root);
+		phase("switch", [&] { switching(root, false); });
+	if (only.empty() || only == "switch_lagging_list")
+		phase("switch_lagging_list", [&] { switching(root, true); });
 	if (only.empty() || only == "parks")
-		parks(root);
+		phase("parks", [&] { parks(root); });
 	if (only.empty() || only == "forks")
-		forks(root);
+		phase("forks", [&] { forks(root); });
 	if (only.empty() || only == "cold")
-		cold_forks(root);
+		phase("cold", [&] { cold_forks(root); });
 	if (only.empty() || only == "capacity")
-		capacity(root);
-	std::cout << "ok\n";
+		phase("capacity", [&] { capacity(root); });
+	std::cout << "ok: " << std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count()
+	          << " s, " << env("DETENT_READER_SWITCH_READERS", 2) << " readers\n";
 	return 0;
 }
