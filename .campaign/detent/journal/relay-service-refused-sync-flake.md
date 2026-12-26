@@ -1,6 +1,6 @@
 # relay-service-refused-sync-flake: journal
 
-State: ready for review
+State: waiting on jobs 261226-093333-d807cf 261226-093345-7f3397 261226-093347-00bcfc 261226-093406-fbfe11 261226-093408-4644e8 261226-093410-71b38a 261226-093413-6ec0bc 261226-093415-fe58cc 261226-093417-47a845 261226-093420-4ad3ac 261226-093422-836af4 261226-093425-c555e0 261226-093427-506ad5
 Quest: .campaign/detent/quests/relay-service-refused-sync-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,7 +35,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit the round's jobs (below); then State "waiting on jobs".
+1. When the jobs end: read each log whole; paste `campaign brief`'s table; fill Result. Then done.
 
 ## Blocked on
 
@@ -47,10 +47,10 @@ Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generat
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <jobs> |
-| A2 | <jobs> |
-| A3 | <jobs> |
-| A4 | <jobs> |
+| A1 | fails-without at the mutant (main minus 450fa2ed's 404 line), forced with C_MOVES: 261226-093345-7f3397 |
+| A2 | forced run at the fix (`test_relay_service_c_moves`): 261226-093347-00bcfc; fails-without 261226-093345-7f3397; the check at the quest's :782 (now `mirror["sync_failures"] == 0` after start_c) is unchanged |
+| A3 | 10 strict batches of 5 concurrent plain runs beside `ctest -j8` (service_beside.sh), 50 runs: 261226-093406-fbfe11, 261226-093408-4644e8, 261226-093410-71b38a, 261226-093413-6ec0bc, 261226-093415-fe58cc, 261226-093417-47a845, 261226-093420-4ad3ac, 261226-093422-836af4, 261226-093425-c555e0, 261226-093427-506ad5 |
+| A4 | suite 261226-093333-d807cf (`campaign verify --for A4`); `ci:ci` at landing |
 
 ## Result
 
