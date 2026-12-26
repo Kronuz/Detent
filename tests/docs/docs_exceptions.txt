@@ -14,7 +14,6 @@ source-only error admission_full -- HTTP error name returned by the authority; t
 source-only error body_bound -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error distribution_unavailable -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error internal_error -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
-source-only error invalid_request -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error not_found -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error producer_busy -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API
 source-only error publish_forbidden -- HTTP error name returned by the authority; the reference area quest adds it to the Authority API

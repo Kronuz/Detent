@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the readiness gates the authority component passed; its source GO is recorded in [AUTHORITY_COMPONENT_REVIEW.md](AUTHORITY_COMPONENT_REVIEW.md). Live description: [AUTHORITY_ARCHITECTURE.md](AUTHORITY_ARCHITECTURE.md).
+
 # Authority readiness
 
 This is the next component in the high-effort Architect's Validated Architectural Blueprint. It follows Linux completion qualification and precedes portable local views and fleet distribution. Implementation is in progress; the checks below are acceptance gates rather than claims of production readiness. Review runs once after the full component, with architectural questions handled during implementation.

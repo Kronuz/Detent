@@ -161,28 +161,26 @@ class CommandEncoder {
 	struct Impl;
 	std::unique_ptr<Impl> impl_;
 };
-// Only the canonical decoder can mint this capability. The digest and
-// definition sizes belong to the exact validated content and profile.
+// Only the canonical decoder can mint this capability. The definition sizes
+// belong to the exact validated content and profile.
 class ValidatedCommand {
   public:
 	ValidatedCommand(ValidatedCommand &&other) noexcept
-		: command_(std::move(other.command_)), digest_(other.digest_), limits_(other.limits_),
+		: command_(std::move(other.command_)), limits_(other.limits_),
 		  sizes_(std::move(other.sizes_)), valid_(std::exchange(other.valid_, false)) {}
 	ValidatedCommand &operator=(ValidatedCommand &&) = delete;
 	ValidatedCommand(const ValidatedCommand &) = delete;
 	ValidatedCommand &operator=(const ValidatedCommand &) = delete;
 	const Command &command() const noexcept { return command_; }
-	const Digest &canonical_digest() const noexcept { return digest_; }
 	const Limits &limits() const noexcept { return limits_; }
 	std::size_t definition_bytes(std::size_t mutation) const { return sizes_.at(mutation); }
 
   private:
 	friend class CommandDecoder;
 	friend class CommandApplication;
-	ValidatedCommand(Command command, Digest digest, Limits limits, std::vector<std::size_t> sizes)
-		: command_(std::move(command)), digest_(digest), limits_(limits), sizes_(std::move(sizes)) {}
+	ValidatedCommand(Command command, Limits limits, std::vector<std::size_t> sizes)
+		: command_(std::move(command)), limits_(limits), sizes_(std::move(sizes)) {}
 	Command command_;
-	Digest digest_;
 	Limits limits_;
 	std::vector<std::size_t> sizes_;
 	bool valid_ = true;
@@ -472,8 +470,7 @@ class ImageEncoder {
 	void row();
 };
 // Narrow internal versioned command codec, independent of public wire
-// selection. Encoding sorts mutations and override keys; semantic digest
-// ignores JSON layout.
+// selection. Encoding sorts mutations and override keys.
 std::string encode(const Command &command, Limits limits = {});
 // An administrative entry's payload, distinct from a transaction group's.
 std::string encode(const AdministrativeCommand &command, Limits limits = {});
@@ -486,7 +483,6 @@ Command decode(std::string_view bytes, Limits limits = {});
 // A definition's canonical encoding: the bytes a live size counts beside the key and 16.
 std::string encode_definition(const KnobDef &definition, const Limits &limits = {});
 KnobDef decode_definition(std::string_view bytes, const Limits &limits = {});
-Digest digest(const Command &command, Limits limits = {});
 void validate(const Command &command, Limits limits = {});
 // Canonical application profile shared by batches, snapshots and peer admission.
 std::string semantic_profile(Limits limits = {});

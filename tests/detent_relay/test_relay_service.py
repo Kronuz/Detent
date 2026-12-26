@@ -327,7 +327,12 @@ class Run:
                 "publisher_name": "localhost",
                 "application_limits": {
                     "state_bytes": 8 << 20,
-                    "layout": LAYOUT,
+                    "layout": LAYOUT
+                    | {
+                        "seal_transactions": int(
+                            os.environ.get("RELAY_SERVICE_SEAL_TRANSACTIONS", "3")
+                        )
+                    },
                 },  # files stay under a peer fetch
                 "credentials": [
                     {"token": WRITER, "producer": "writer", "namespaces": NAMES},
@@ -655,6 +660,34 @@ class Run:
             f"last failure: {failed}"
         )
 
+    def sealed_files(self) -> list[dict[str, Any]]:
+        """The authority's files once every write is sealed: a pending write seals at the leader's idle
+        seal (D136) and may roll up what a look before it saw. A probe that fails (a file rolled up
+        between its layouts and its read) counts as not yet settled."""
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                answer = self.probe(self.endpoints()["authority"][0], MIRROR)
+            except AssertionError:
+                time.sleep(0.2)
+                continue
+            if not self.unsealed(answer):
+                return answer["files"]
+            time.sleep(0.2)
+        raise AssertionError("the authority never sealed every write")
+
+    def cut(self) -> None:
+        """Writes until the authority's settled files hold a base, which only a cut makes
+        (history_layout.cc), and a section, which a seal after a roll-up leaves. Whether the churn gets
+        there depends on how many seals it makes: `seal_transactions` writes make one, and seal_after
+        (1 s) seals what a slow write left pending. Each round adds writes, settled before the next look."""
+        for attempt in range(40):
+            if {"base", "section"} <= {file["kind"] for file in self.sealed_files()}:
+                self.log(f"a base and a section after {attempt} more rounds")
+                return
+            self.churn(3, 2 + attempt)
+        raise AssertionError("40 more rounds of writes made no base and section")
+
     def on_disk(self, name: str, answer: dict[str, Any]) -> None:
         """Each file the relay serves is its own durable copy: m-<hash of its name>, these bytes."""
         for file in answer["files"]:
@@ -720,7 +753,9 @@ class Run:
                 check(status == 404, f"{who} answered {prefix}/health with {status}")
                 for route in routes:
                     status, _ = self.call(port, prefix + route, CONTEXT, token)
-                    check(status == 404, f"{who} answered {prefix}{route} with {status}")
+                    check(
+                        status == 404, f"{who} answered {prefix}{route} with {status}"
+                    )
             status, _ = self.call(port, "/health")
             check(status == 200, f"{who} answered /health with {status}")
         # A relay configured as a member does not start.
@@ -965,6 +1000,7 @@ def main() -> int:
             f"relay C failed a sync on a source that refused: {mirror}",
         )
         run.churn(27, 1)  # history the relays follow live
+        run.cut()
         run.log("writes done")
         first = run.converged(run.endpoints() | {"c": (run.relay_ports["c"], READER)})
         kinds = {file["kind"] for file in first["authority"]["files"]}

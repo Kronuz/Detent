@@ -17,7 +17,7 @@ repository=$(cd "$here/../../.." && pwd)
 manager=${1:?usage: lifecycle.sh MANAGER LEG}
 leg=${2:?usage: lifecycle.sh MANAGER LEG}
 LEG="$manager $leg"
-[ "$(id -u)" = 0 ] || fail "setup: run as root"
+[ "$(id -u)" = 0 ] || [ -n "${LIFECYCLE_SOURCE_ONLY:-}" ] || fail "setup: run as root"
 AS_ROOT=1
 BIN=/usr/local/bin
 DETENT=$BIN/detent
@@ -133,24 +133,43 @@ stop() { # DAEMON: the manager's stop, which sends SIGTERM
 	esac || fail "$1: the manager's stop failed"
 }
 
-agent_log_file() { # the agent's log under this manager (systemd: the journal)
-	case $manager in
-	launchd) printf '%s/detent-agent.log' "$LOGS" ;;
-	rcd) printf '%s/agent.log' "$LOGS" ;;
+daemon_log_file() { # DAEMON: its log under this manager (systemd: the journal)
+	case $manager.$1 in
+	launchd.agent) printf '%s/detent-agent.log' "$LOGS" ;;
+	rcd.agent) printf '%s/agent.log' "$LOGS" ;;
+	*.authority) printf '%s/detent-authority.log' "$LOGS" ;;
+	*.relay) printf '%s/relay.log' "$LOGS" ;;
 	esac
 }
 
-log_mark() { # the agent's log size in bytes, where the next start's lines begin
+log_mark() { # DAEMON: its log size in bytes, where the lines written from now on begin
 	local size=0
-	[ "$manager" = systemd ] || [ ! -f "$(agent_log_file)" ] || size=$(wc -c <"$(agent_log_file)")
+	[ "$manager" = systemd ] || [ ! -f "$(daemon_log_file "$1")" ] || size=$(wc -c <"$(daemon_log_file "$1")")
 	printf '%s' $((size))
 }
 
-agent_log() { # PID MARK: what the agent process PID logged (past byte MARK of a log file)
+daemon_log() { # DAEMON PID MARK: what the process PID logged (past byte MARK of a log file)
 	case $manager in
-	systemd) journalctl --no-pager -o cat _PID="$1" ;;
-	*) tail -c +$(($2 + 1)) "$(agent_log_file)" ;;
+	systemd) journalctl --no-pager -o cat _PID="$2" ;;
+	*) tail -c +$(($3 + 1)) "$(daemon_log_file "$1")" ;;
 	esac
+}
+
+drain_line() { # DAEMON: the line it logs once its shutdown ran
+	case $1 in
+	agent) printf 'detent-agent: managed delivery drained' ;;
+	authority) printf 'detent-authority: shutting down' ;;
+	relay) printf 'detent-relay: drained' ;;
+	esac
+}
+
+logged_drain() { daemon_log "$1" "$2" "$3" | grep -qF "$(drain_line "$1")"; } # DAEMON PID MARK
+
+# A daemon that died of SIGTERM's default action exits as fast as one that drained, under every
+# manager: the proof is the daemon's own line.
+check_drained() { # DAEMON PID MARK
+	wait_until 10 "$1: pid $2 logs '$(drain_line "$1")' after SIGTERM" logged_drain "$1" "$2" "$3"
+	pass "$1: pid $2 logged '$(drain_line "$1")'"
 }
 
 rcd_supervisor() { # DAEMON: the daemon(8) supervisor's pidfile
@@ -188,11 +207,13 @@ new_pid() { # DAEMON OLD: the daemon runs with a pid other than OLD
 # the template says (systemd: stays stopped, Restart=on-failure; launchd: KeepAlive starts it again;
 # rc.d: daemon -r starts it again).
 sigterm() { # DAEMON
-	local pid
+	local pid mark
 	pid=$(pid_of "$1")
 	[ -n "$pid" ] || fail "$1: not running before SIGTERM"
+	mark=$(log_mark "$1")
 	kill -TERM "$pid"
 	wait_until "$STOP_SECONDS" "$1: pid $pid exits after SIGTERM" gone "$pid"
+	check_drained "$1" "$pid" "$mark"
 	case $manager in
 	systemd)
 		local state
@@ -383,7 +404,30 @@ check_agent_limits() { # MARK: the running agent's memory-lock limit and its res
 	local pid
 	pid=$(pid_of agent)
 	check_memlock "$pid"
-	check_residency agent_log "$pid" "$1"
+	check_residency daemon_log agent "$pid" "$1"
+}
+
+restarted_by_manager() { # DAEMON: started again on its state, with its directories as before
+	start "$1"
+	await_ready "$1"
+	check_status "$1"
+	check_directories "$1"
+	pass "$1: restarted by the manager on its state"
+}
+
+# SIGKILL: the manager restarts it, and CRASH_MARK, taken once the killed pid is gone, begins the
+# lines only the new process wrote.
+crash_restart() { # DAEMON
+	local pid
+	pid=$(pid_of "$1")
+	kill -KILL "$pid"
+	wait_until "$STOP_SECONDS" "$1: pid $pid exits after SIGKILL" gone "$pid"
+	CRASH_MARK=$(log_mark "$1")
+	wait_until 30 "$1: the manager restarts it after SIGKILL" new_pid "$1" "$pid"
+	await_ready "$1"
+	check_status "$1"
+	check_directories "$1"
+	pass "$1: the manager restarted it after a crash (pid $pid -> $(pid_of "$1"))"
 }
 
 daemon_leg() { # DAEMON
@@ -399,7 +443,7 @@ daemon_leg() { # DAEMON
 	fi
 	[ "$daemon" != agent ] || initialize_agent_store
 
-	mark=$(log_mark)
+	mark=$(log_mark "$daemon")
 	start "$daemon"
 	await_ready "$daemon"
 	check_status "$daemon"
@@ -421,18 +465,9 @@ daemon_leg() { # DAEMON
 	fi
 	pass "$daemon: the manager's stop ended pid $pid"
 
-	start "$daemon"
-	await_ready "$daemon"
-	check_status "$daemon"
-	pass "$daemon: restarted by the manager on its state"
-
-	pid=$(pid_of "$daemon")
-	mark=$(log_mark)
-	kill -KILL "$pid"
-	wait_until 30 "$daemon: the manager restarts it after SIGKILL" new_pid "$daemon" "$pid"
-	await_ready "$daemon"
-	pass "$daemon: the manager restarted it after a crash (pid $pid -> $(pid_of "$daemon"))"
-	[ "$daemon" != agent ] || check_agent_limits "$mark"
+	restarted_by_manager "$daemon"
+	crash_restart "$daemon"
+	[ "$daemon" != agent ] || check_agent_limits "$CRASH_MARK"
 
 	[ "$daemon" = authority ] || shared_runtime "$daemon"
 
@@ -511,6 +546,7 @@ founding_phase() {
 	stop authority
 }
 
+[ -z "${LIFECYCLE_SOURCE_ONLY:-}" ] || return 0 # lifecycle_checks_test.sh sources the functions
 case $leg in
 prepare-runtime) [ "$manager" = launchd ] || fail "setup: prepare-runtime is launchd's"; create_account; prepare_runtime_leg ;;
 agent | authority | relay) daemon_leg "$leg" ;;

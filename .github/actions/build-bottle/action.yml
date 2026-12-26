@@ -1,14 +1,14 @@
 name: Build Homebrew bottle
 description: >
-  Build a detent Homebrew bottle from the checked-out source, run the formula's test, attach the
-  .bottle.tar.gz to the release when publishing, and upload the per-cell bottle JSON as an artifact
-  for the tap-merge step. Expects the repository to be checked out. Modeled on Xapiand's.
+  Build a detent Homebrew bottle from the checked-out source, run the formula's test, upload the
+  .bottle.tar.gz as an artifact when publishing (the attach job puts it on the release) and the
+  per-cell bottle JSON for the tap-merge step. Expects the repository to be checked out. Modeled on Xapiand's.
 
 inputs:
   publish:
     description: >
-      "true" attaches the bottle to the release; anything else builds from the checked-out
-      commit's source archive and attaches nothing.
+      "true" uploads the bottle for the release; anything else builds from the checked-out
+      commit's source archive and uploads none.
     required: false
     default: "true"
   tag:
@@ -78,13 +78,12 @@ runs:
           echo "::endgroup::"
         done
 
-    # The RPM job creates the release too: attach.sh creates it when absent, in either order.
-    - name: Attach bottle to the release
+    - name: Upload the bottle (for the release's attach job)
       if: inputs.publish == 'true'
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: bash "${{ github.action_path }}/attach.sh" "${{ inputs.repository }}" "${{ inputs.tag }}" ./*.bottle.tar.gz
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: bottle-tar-${{ inputs.os }}
+        path: ./*.bottle.tar.gz
 
     - name: Upload bottle JSON (for the DSL merge)
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

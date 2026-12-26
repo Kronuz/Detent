@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): a record of the cpp-btree compact-root work. Detent's tables are `detent::flat_map` ([BTREE_RELEASE_RISK.md](BTREE_RELEASE_RISK.md)); no btree code is in the tree.
+
 # Guarded compact-root growth: validated architectural blueprint
 
 **Date:** 2026-10-22. **Status:** Bounded implementation qualified across three platforms and the publication fault suite; adopted at `19db54c` after 207/207 product tests and seven hosted CI jobs.

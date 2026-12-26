@@ -101,6 +101,7 @@ Each `next` carries the agent's cursor for every namespace it follows (a store's
 | `selected` | The 176-byte `DTSELECT` descriptor naming the active generation, its length, SHA-256 and cursor |
 | `generation-<id>.image` | The generation's root, which references packs, then its 192-byte reader metadata, which lets clients attach without a full scan |
 | `generation-<id>.descriptor` | That generation's own descriptor |
+| `generation-<id>.live` | The live page and byte counts, segment list and override histogram a full recovery would derive from the pages; the cold start reads it instead of walking the packs, and refuses a generation without it |
 | `generation-<id>.lease` | The lock file readers hold so cleanup cannot delete a generation in use |
 | `segment-<id>.pack`, `segment-<id>.owner` | Page packs and their ownership records |
 
@@ -110,7 +111,7 @@ See [the local image format](LOCAL_IMAGE_FORMAT.md).
 
 1. First start: run once with `--initialize-managed` on an empty directory. The first answer is a full copy.
 2. Startup: the agent opens the existing store, recovers the selected generation and its prepared metadata, then reports ready. Recovery has 180 seconds.
-3. Steady state: it asks for updates, publishes each one, and compacts packs every 60 seconds (`compaction_interval_ms`).
+3. Steady state: it asks for updates, publishes each one, and compacts packs every 60 seconds (`compaction_interval_ms`) and scrubs them at `scrub_bytes_per_second` (default 512 KiB; 0 disables).
 4. Restart: it resumes from the cursors of its selected generation. The upstream sends the entries after a cursor its history covers, compacted blocks beyond the ring, and a full copy otherwise.
 5. Upstream down: it keeps the last selection and retries with backoff.
 

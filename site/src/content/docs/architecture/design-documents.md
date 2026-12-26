@@ -47,4 +47,4 @@ gates, measurements and audit findings in more depth than this site.
 | --- | --- |
 | [USAGE.md](https://github.com/Kronuz/Detent/blob/main/docs/USAGE.md) | Deployment scenarios, end to end |
 | [SERVICES.md](https://github.com/Kronuz/Detent/blob/main/docs/SERVICES.md) | Service accounts, directories and supervision |
-| [LOGGING.md](https://github.com/Kronuz/Detent/blob/main/docs/LOGGING.md) | Daemon logging and its measured footprint |
+| [LOGGING.md](https://github.com/Kronuz/Detent/blob/main/docs/LOGGING.md) | Daemon logging: verbosity, colors and service configuration |

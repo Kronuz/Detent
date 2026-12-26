@@ -46,6 +46,7 @@ for sample in detent-authority.json.sample detent-relay.json.sample; do
 done
 pass "configuration files: $(rpm -qc detent | tr '\n' ' ')"
 
+command -v ldd >/dev/null 2>&1 || fail "ldd is missing: the library check cannot run"
 for binary in detent detent-agent detent-authority detent-relay; do
 	[ -x "/usr/bin/$binary" ] || fail "/usr/bin/$binary is missing"
 	if ldd "/usr/bin/$binary" | grep 'not found'; then fail "/usr/bin/$binary has unresolved libraries"; fi

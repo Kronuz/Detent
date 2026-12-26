@@ -50,7 +50,7 @@ on:
       - tests/release/tap/**
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: bottles-${{ github.ref }}
@@ -144,11 +144,37 @@ jobs:
           repository: ${{ github.repository }}
           os: macos-15-x86_64
 
+  # The only job that writes to the repository, and a branch push never runs it: it attaches the
+  # bottles to the release (the RPM job creates it too: attach.sh creates it when absent).
+  attach:
+    name: Attach bottles to the release
+    needs: [bottle, bottle-intel]
+    if: ${{ !cancelled() && needs.bottle.result == 'success' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true')) }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.REF }}
+          sparse-checkout: .github/actions/build-bottle
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: bottle-tar-*
+          merge-multiple: true
+          path: tar
+      - name: Attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/actions/build-bottle/attach.sh "${GITHUB_REPOSITORY}" "${TAG}" tar/*.bottle.tar.gz
+
   publish:
     name: Merge bottles into the tap
-    needs: [bottle, bottle-intel]
+    needs: [bottle, bottle-intel, attach]
     runs-on: macos-15
-    if: ${{ !cancelled() && needs.bottle.result == 'success' }}
+    if: ${{ !cancelled() && needs.bottle.result == 'success' && (needs.attach.result == 'success' || needs.attach.result == 'skipped') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -170,8 +196,15 @@ jobs:
           # The tap's formula comes from packaging/ (the source of truth) with the same injection
           # the build used, so its version matches the bottles' file names.
           cp packaging/homebrew/detent.rb "$FORMULA"
+          # The version is the tree's, project(detent VERSION): a publish's tag must equal it.
+          TREE_VER="$(sed -n 's/^project(detent VERSION \([0-9]*\.[0-9]*\.[0-9]*\) .*/\1/p' CMakeLists.txt)"
+          test -n "$TREE_VER"
           SRC_REF="refs/tags/${TAG}"; VER=""
-          if [ "$PUBLISH" != true ]; then SRC_REF="$(git rev-parse HEAD)"; VER="${TAG#v}"; fi
+          if [ "$PUBLISH" = true ]; then
+            [ "${TAG#v}" = "$TREE_VER" ] || { echo "FAIL bottles: tag $TAG is not project(detent VERSION $TREE_VER)"; exit 1; }
+          else
+            SRC_REF="$(git rev-parse HEAD)"; VER="$TREE_VER"
+          fi
           SRC_URL="https://github.com/${{ github.repository }}/archive/${SRC_REF}.tar.gz"
           SRC_SHA="$(curl -fsSL "$SRC_URL" | shasum -a 256 | cut -d' ' -f1)"
           awk -v u="$SRC_URL" -v s="$SRC_SHA" -v v="$VER" '/^  url /{next} /^  sha256 "/{next} /^  version "/{next} {print} /^  homepage /{print "  url \"" u "\""; print "  sha256 \"" s "\""; if (v != "") print "  version \"" v "\""}' "$FORMULA" > "$FORMULA.tmp" && mv "$FORMULA.tmp" "$FORMULA"

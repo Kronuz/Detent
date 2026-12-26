@@ -6,15 +6,17 @@ set -euo pipefail
 root=$(cd "${1:-$(dirname "$0")/../../..}" && pwd)
 cd "$root"
 files=$(git ls-files tests/release/services packaging .github/workflows/release-services.yml \
-	.github/workflows/bottles.yml .github/workflows/rpm.yml .github/actions/build-bottle)
+	.github/workflows/bottles.yml .github/workflows/rpm.yml .github/actions/build-bottle |
+	grep -v '^tests/release/services/checks_test\.sh$' || true) # its fixtures hold route literals
 [ -n "$files" ] || { echo "FAIL routes: no scripts under $root"; exit 1; }
 status=0
-# A route literal is /vN/ followed by a name; release tags (/v1.10.0/) do not match.
+# A route prefix is /vN closed by a quote or a slash, or ending the line (P=/v2 and "$P/open" split it);
+# release tags (/v1.10.0/) do not match.
 # shellcheck disable=SC2086
 while IFS= read -r hit; do
 	echo "FAIL routes: a route literal outside lib.sh's ROUTES: $hit"
 	status=1
-done < <(grep -nE '/v[0-9]+/[a-z]' $files | grep -vE '^tests/release/services/lib\.sh:[0-9]+:ROUTES=' || true)
+done < <(grep -nE '/v[0-9]+(["'"'"'/]|$)' $files | grep -vE '^tests/release/services/lib\.sh:[0-9]+:ROUTES=' || true)
 count=$(grep -cE '^ROUTES=' tests/release/services/lib.sh || true)
 if [ "$count" != 1 ]; then
 	echo "FAIL routes: lib.sh assigns ROUTES $count times, not once"
