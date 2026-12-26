@@ -71,6 +71,8 @@ Lead, 2026-12-26 (converge, architecture review Detent:5c00f57b): the watchdog b
 not wall time. Round 1's slow-progress half is reversed on purpose; c2a594 is retired as A6
 evidence. N5 (record `published` after the loop when unset) folds in.
 
+Lead, 2026-12-26 (converge): ruling: Architecture review Detent:5c00f57b: test_reader_switch's watchdog bounds stalls, not wall time. One 60 s no-progress window, re-armed by the main thread only at each publish and on each switching-loop pass, ends a hang with a FAIL line; the per-phase budgets, the 4x stress multiplier, switch_budget and the per-step publisher-progress check are deleted. Total time is a measured margin (slowest default run alone and 4 at once <= 450 s of the 900 s TIMEOUT), not a budget. Round 1's slow-progress half is reversed on purpose; c2a594 retired as A6 evidence; N5 folds in. A5/A6 rewritten (Detent:505a978a).; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.

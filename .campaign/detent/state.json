@@ -198,20 +198,26 @@
       }
     },
     "reader-switch-thread-identity": {
-      "at": 1798278864.171509,
+      "at": 1798299012.106028,
       "base": {
-        "design": 0
+        "design": 2
       },
       "decisions": [
         {
           "at": "2026-12-26T03:54:24",
           "was": "converge reader-switch-thread-identity: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-switch-thread-identity --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: The class is a test that can outlive its budget: an unbounded wait, or a load sized for a lone run inside a shared suite. The design that ends it: every wait in test_reader_switch.cc has a deadline that ends in a FAIL line (thread-identity waits at 30 s, the T3 start gate at 120 s, publisher progress at 60 s without a step); the default load is one test's share of a light hold (2 readers), and every phase together finishes inside 300 s; the 16-reader stress stays as the deferred strict soak16. The sites are listed in the journal, each with a test or a mutant.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "5c00f57b5ffb74740338668b1ecc7101b0a3d04d",
+          "at": "2026-12-26T09:30:13",
+          "was": "converge reader-switch-thread-identity: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept reader-switch-thread-identity design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge reader-switch-thread-identity --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/reader-switch-thread-identity-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: Architecture review Detent:5c00f57b: test_reader_switch's watchdog bounds stalls, not wall time. One 60 s no-progress window, re-armed by the main thread only at each publish and on each switching-loop pass, ends a hang with a FAIL line; the per-phase budgets, the 4x stress multiplier, switch_budget and the per-step publisher-progress check are deleted. Total time is a measured margin (slowest default run alone and 4 at once <= 450 s of the 900 s TIMEOUT), not a budget. Round 1's slow-progress half is reversed on purpose; c2a594 retired as A6 evidence; N5 folds in. A5/A6 rewritten (Detent:505a978a).; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 6,
+      "evidence": 8,
       "ruling": {
-        "text": "The class is a test that can outlive its budget: an unbounded wait, or a load sized for a lone run inside a shared suite. The design that ends it: every wait in test_reader_switch.cc has a deadline that ends in a FAIL line (thread-identity waits at 30 s, the T3 start gate at 120 s, publisher progress at 60 s without a step); the default load is one test's share of a light hold (2 readers), and every phase together finishes inside 300 s; the 16-reader stress stays as the deferred strict soak16. The sites are listed in the journal, each with a test or a mutant."
+        "text": "Architecture review Detent:5c00f57b: test_reader_switch's watchdog bounds stalls, not wall time. One 60 s no-progress window, re-armed by the main thread only at each publish and on each switching-loop pass, ends a hang with a FAIL line; the per-phase budgets, the 4x stress multiplier, switch_budget and the per-step publisher-progress check are deleted. Total time is a measured margin (slowest default run alone and 4 at once <= 450 s of the 900 s TIMEOUT), not a budget. Round 1's slow-progress half is reversed on purpose; c2a594 retired as A6 evidence; N5 folds in. A5/A6 rewritten (Detent:505a978a)."
       }
     },
     "voter-read-freshness": {
@@ -63723,7 +63729,7 @@
       "risk": "low",
       "status": "review",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T07:52:45",
+      "updated": "2026-12-26T09:30:13",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
