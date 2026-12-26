@@ -13,6 +13,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   on `IO`: `PosixIOOptions::flush_mode` goes in, `detail::PosixFile::flush_mode()` is internal,
   `IO` has no accessor; journal's `Host` holds `shared_ptr<IO>` (PosixIO, PrefixIO, faultlab's
   `fl::io`, test wrappers) and cannot see it. API designed below; journal side written against it.
+- journal:28c5905: the journal side (host.h gate + PrefixIO forward, test wrappers forward,
+  host_delete_test full sweep from cut 0 / failed_flush in plain / new `flush_by_mode`,
+  sync_mode_test predicate checks, mutant `delete-no-plain-flush` and the stale
+  `delete-keeps-staged` anchor fixed, host-delete.md, sync-mode.md, CHANGELOG). Builds only
+  against the new API: probe 261226-172746-211540 builds it against scratch copies of completion
+  c4d6fab and faultlab b07c702 carrying the proposed patch
+  (.scratch/detent/journal-delete-flush-by-mode/{completion,faultlab}, the patch the lead's task
+  can take verbatim).
 
 ## Next
 
@@ -89,3 +97,6 @@ CI at main journal:32dd4f3 fails (brief: "CI at 32dd4f387bbb: failed"): pre-exis
    `FlushMode`: the mode alone does not answer it (Linux's syncs reach the medium in plain mode),
    and a Host deriving it would copy completion's platform table.
 2. The default is true: an IO that does not answer keeps the flush (safe; only cost).
+3. Pre-existing, fixed in my file set: mutant `delete-keeps-staged`'s anchor no longer matched
+   host.h (its comment gained "; a failed flush keeps it"), so mutants.py refused it.
+4. N7 (the durability re-review's nit) folded into host-delete.md: "A failure in step 2's commit".
