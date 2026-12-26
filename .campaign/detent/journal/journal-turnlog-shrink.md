@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261225-235631-ebff6f 261225-235652-b4b60e 261226-003050-5fb2b1 261226-003000-a46ed3 261226-003058-5c45c0 261226-003101-caf58a 261226-003106-f4e444
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,9 +16,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - msg-1 answered: journal:46c8322 trims Staged::bytes in TurnLog::trim (same halving event and share rule as the other pools; steady turns never reach it). Test bound: after every group left, retained bytes <= 4096 (the log's own state; no pool, byte buffer included, is held). Before numbers (peak 64: 17,440 B; peak 4,096: 1,150,360 B; head-before-msg-1: 3,544 / 265,552) are from the earlier local run; the A/B job numbers replace them below.
 - Local runs (Release, scratch build): base steady_turns_allocate_nothing 0 allocations (8 and 64 groups, 198/186 non-rotating turns), head 0; pools_shrink_as_groups_leave retained after all groups leave: base 17,440 B (peak 64, 29,264 held at peak) and 1,150,360 B (peak 4,096; 1,904,072 at peak); head 3,544 B and 265,552 B. The 4,096 residual was the turn byte buffer; now trimmed (46c8322).
 
-- Suite 261226-001055-41acf7 failed: 15 SIGFPE ("Numerical") = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); fixed at journal:92398ec (guard), test forget_before_any_turn. Fresh-build checks of head vs main for the park_count heap slope (27.37 B/group): 261226-002958-c9c8d4 (head), 261226-003000-a46ed3 (main); slope cause unproven.
+- Suite 261226-003106-f4e444 failed: 15 SIGFPE ("Numerical") = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); fixed at journal:92398ec (guard), test forget_before_any_turn. Fresh-build checks of head vs main for the park_count heap slope (27.37 B/group): 261226-002958-c9c8d4 (head), 261226-003000-a46ed3 (main); slope cause unproven.
 
-- Suite 261226-001055-41acf7 failed: 15 SIGFPE (Numerical) = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); guard at journal:92398ec, test forget_before_any_turn. park_count heap slope 27.37 B/group at 46c8322 is unproven: fresh-build checks at head and main are resubmitted below.
+- Suite 261226-003106-f4e444 failed: 15 SIGFPE (Numerical) = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); guard at journal:92398ec, test forget_before_any_turn. park_count heap slope 27.37 B/group at 46c8322 is unproven: fresh-build checks at head and main are head 261226-003050-5fb2b1, main 261226-003000-a46ed3.
 
 ## Next
 
@@ -39,10 +39,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-001044-ada011 (test at 46c8322), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
-| A2 | 261226-001044-ada011 steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
-| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-001050-24e301 (head) |
-| A4 | suite 261226-001055-41acf7; sanitizers and CI: CI |
+| A1 | 261226-003058-5c45c0 (test at head e59d063), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
+| A2 | 261226-003058-5c45c0 steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
+| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-003101-caf58a (head) |
+| A4 | suite 261226-003106-f4e444; sanitizers and CI: CI |
 | A5 | landed earlier at journal:a2f10bf |
 
 ## Result
