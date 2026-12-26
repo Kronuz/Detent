@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3: A5; the census fix is committed, its jobs run with round 3's)
+State: working (round 3, A5: the relay is done; the authority, the agent and the reporting seam remain, Next 1-4)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -77,18 +77,44 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   detent_cli:config.cc.o. Mutant census_environment_object (Detent:f7c0ba15) puts the door back in
   its own object; it runs `--fails-without` with test_state_census at round 3's head (config.cc
   changes in round 3). Merged main (Detent:8117109f: benchmarks and site only).
+- Round 3, the relay (Detent:09877ac4): `detent_cli::main(argc, argv, configure, run, refuse)`
+  (main.hh): Host::live and Args outside the try as before, `run(configure(host, args))` inside,
+  REFUSE maps what either throws (the relay's usage_error 64, config_error 78, else 1, each
+  "detent-relay: " prefixed). `detent_cli::Answer` (args.hh: help, version, usage) is what a
+  program answers before reading; `detent_cli::answer` prints it. The relay's
+  `process::configure` (parse's body after first_of) returns `variant<Answer, Settings>`; serve
+  takes the Settings. The dumper's relay role binds Settings and HostSettings whole, one
+  structured binding each, lines unchanged. `std::get_if`, not `std::get`, so no
+  bad_variant_access import. main.hh keeps the interim `main(argc, argv, run)` for the agent and
+  the authority until each moves (then it goes). Probe 261226-163152-721222 (build, ctest -R
+  relay|release|state_census|cli|state_door).
 
 ## Next
 
-1. Round 1 increment for `land --upto`: Detent:75ab0175 (the import list, its check, the mutants,
-   the control, test_set's msg-1 fix, the journal). Jobs: see Evidence; CI pushed.
-2. Round 2 (A1, A2 rerun, A3, A4) at Detent:8f2fea7c: jobs in Evidence; CI after the push.
-3. Round 3: A5 run(configure(host, args)), the whole-struct dump, differential.sh as A5's job, and
-   the reporting seam (observe's flag and env reports, kSpellings, kLoggerVariables, the location
-   lists in config.cc): it reshapes the dumper's `inputs` and coverage, as A5's dump does.
-4. For the lead: about 45 mutant patches of landed quests (tests/release/compat/mutants, plus
-   test_set_mutant_name_first, test_set_sources_mutant_path_search and _system_fallback) no longer
-   apply at the head (11 of them also not at main); a rerun gives no verdict (126), never a kill.
+1. The authority: founding (main.cc:366-377) parses again after it founds, so run needs the
+   lookup twice. Plan (a ruling to make, in scope: no behavior change): configure turns Args into
+   a plain `Request` (the checked words: modes, the logging words, the flag values, the
+   ConfigInputs); `process::settings(host, request)` does the file lookup and the merge; run
+   calls it, again after founding. The dumper binds Request and Settings whole.
+2. The agent (main.cc run, both builds): `variant<Answer, ...>` with one struct per mode: detent's
+   get (GetArgs' flags as a Request, Settings, and prepared_reader/publisher/mapping_bytes computed
+   on today's conditions only: the publisher only for a prepared read, review r2 section 4),
+   detent set's exec (the Forwarded words), detent-agent's set (SetArgs), --status, the daemon
+   (managed_run). g_host/g_settings go: run's functions read the struct. Then main.hh's interim
+   form goes.
+3. The reporting seam: observe_inputs and input_observer (json_fields_internal.hh), its calls in
+   logging.cc (kSpellings, kLoggerVariables), detent_cli/config.cc (kConfigVariables,
+   kStateVariables, kRuntimeVariables), agent config.cc's "value" report; the dumper's `observed`
+   and config_dump.py's coverage read the tables' `all` and Variable instead. With
+   kStateVariables gone, config.cc still holds XDG_STATE_HOME through the door's table.
+4. Jobs at the round's head: the suite `--for A2,A3` (`campaign verify`); A1 probes (clang,
+   g++-16); the A2 mutants as `--fails-without` after regenerating x7, x8, x9 (stale at
+   Detent:09877ac4: they patch relay main.cc's old lines) and the getenv/x10 ones if stale;
+   census_environment_object `--fails-without` with test_state_census (regenerate if config.cc
+   moved); A5: a compile probe per struct (a field added without its dump line fails, like
+   tests/detent_cli/args_probe) and differential.sh `--for A5`; then push and CI (A4).
+5. For the lead: about 45 mutant patches of landed quests no longer apply (see round 2's note);
+   a rerun gives 126, never a kill.
 
 ## Blocked on
 
@@ -151,5 +177,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - The test hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) keep std::getenv:
   they are compiled only into the twins, which ship in no image the list checks.
 - The reporting seam moves to round 3 (Next 3), so round 2's coverage and golden stay comparable.
+- test_state_census (D152, outside the set) stays as it is: the environment door moves into
+  config.cc's object, the one it lets spell XDG_STATE_HOME. Stated miss: an object outside
+  config.cc may name Variable::xdg_state_home, which no object check sees (the enum value is an
+  immediate); today only config.cc names the four location variables.
+- A program's answers before it reads (help, version, usage) are configure's result too
+  (`detent_cli::Answer`), so configure stays Args' one reader.
 - Stale mutants regenerated: only those this quest's criteria cite (imports_getenv_outside_owner,
   imports_x7, x8, x9); x10 patches the logger's _deps source and still applies.
