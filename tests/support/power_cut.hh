@@ -44,15 +44,17 @@ inline Files files(const fl::filesystem &state) {
 }
 // A real directory holding exactly `files`, private to its owner as a store requires.
 inline void restore(const std::filesystem::path &root, const Files &files) {
-	std::filesystem::remove_all(root);
-	std::filesystem::create_directories(root);
-	if (::chmod(root.c_str(), 0700) != 0)
-		throw std::runtime_error("power_cut: chmod " + root.string());
-	const auto mask = ::umask(0); // each file is created 0644 whatever the caller's umask
+	const auto mask = ::umask(0); // the directory is created 0700 and each file 0644 whatever the caller's umask
 	struct Restore {
 		mode_t mask;
 		~Restore() { ::umask(mask); }
 	} restore{mask};
+	std::filesystem::remove_all(root);
+	if (::mkdir(root.c_str(), 0700) != 0) {
+		std::filesystem::create_directories(root.parent_path());
+		if (::mkdir(root.c_str(), 0700) != 0)
+			throw std::runtime_error("power_cut: mkdir " + root.string());
+	}
 	for (const auto &[name, bytes] : files) {
 		const auto path = (root / name).string();
 		const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);

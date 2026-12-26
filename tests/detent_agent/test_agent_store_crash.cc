@@ -63,8 +63,8 @@ std::string fingerprint(const std::map<std::string, std::string> &files) {
 	for (const auto &[name, bytes] : files) {
 		if (name.starts_with(".tmp-"))
 			continue;
-		const auto sum = sha(bytes);
-		out.append(name).append(sum.data(), sum.size());
+		const std::uint64_t sizes[] = {name.size(), bytes.size()};
+		out.append(reinterpret_cast<const char *>(sizes), sizeof sizes).append(name).append(bytes);
 	}
 	return out;
 }
