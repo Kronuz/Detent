@@ -38,7 +38,7 @@ door getpwuid_r
 door getpwuid
 door getlogin
 door getlogin_r
-door geteuid detent-agent:detent_agent/main.cc.o detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_agent_store:agent_store.cc.o detent_authority_founding:founding.cc.o detent_authority_service:service_options.cc.o detent_authority_service:service_runtime.cc.o detent_cli:config.cc.o detent_cli_host:host.cc.o detent_delivery_config:configuration.cc.o detent_local_publication:disk_store.cc.o detent_relay_config:configuration.cc.o detent_relay_host:host.cc.o detent_relay_mirror:mirror.cc.o detent_relay_mirror_service:mirror_service.cc.o release_config_dump:release/compat/config_dump.cc.o
+door geteuid detent-agent:detent_agent/main.cc.o detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_agent_store:agent_store.cc.o detent_authority_founding:founding.cc.o detent_authority_service:service_options.cc.o detent_authority_service:service_runtime.cc.o detent_cli:config.cc.o detent_cli_host:host.cc.o detent_delivery_config:configuration.cc.o detent_delivery_coordinator:coordinator.cc.o detent_local_publication:disk_store.cc.o detent_managed_agent:managed_host.cc.o detent_relay_config:configuration.cc.o detent_relay_host:host.cc.o detent_relay_http:service.cc.o detent_relay_mirror:mirror.cc.o detent_relay_mirror:namespace_relay.cc.o detent_relay_mirror_service:http_upstream.cc.o detent_relay_mirror_service:mirror_service.cc.o release_config_dump:release/compat/config_dump.cc.o
 
 # The locale from the environment: a named std::locale or setlocale.
 door setlocale
@@ -79,12 +79,14 @@ door isatty detent_logger@bb4876d80148/logger:logger.cc.o
 
 # Symbols that are no door: the C library, the platform, OpenSSL, the compressors.
 c ___chkstk_darwin
+c __assert_fail
 c __assert_rtn
 c __bzero
 c __cxa_allocate_exception
 c __cxa_atexit
 c __cxa_begin_catch
 c __cxa_end_catch
+c __cxa_finalize
 c __cxa_free_exception
 c __cxa_guard_abort
 c __cxa_guard_acquire
@@ -92,22 +94,49 @@ c __cxa_guard_release
 c __cxa_init_primary_exception
 c __cxa_pure_virtual
 c __cxa_rethrow
+c __cxa_thread_atexit
 c __cxa_throw
 c __dynamic_cast
+c __errno_location
 c __error
+c __fprintf_chk
+c __getauxval
+c __gmon_start__
+c __gttf2
 c __gxx_personality_v0
+c __isoc23_strtol
+c __isoc23_strtoll
+c __isoc23_strtoull
+c __libc_single_threaded
+c __libc_start_main
 c __maskrune
+c __memcpy_chk
+c __memmove_chk
+c __memset_chk
+c __once_proxy
+c __openat_2
+c __popcountdi2
+c __printf_chk
+c __register_atfork
+c __snprintf_chk
+c __sprintf_chk
 c __stack_chk_fail
 c __stack_chk_guard
 c __stderrp
 c __stdoutp
+c __strcat_chk
+c __syslog_chk
+c __tls_get_addr
 c __tolower
 c __toupper
 c __udivti3
 c __umodti3
+c __unordtf2
 c _DefaultRuneLocale
-c _Exit
 c _exit
+c _Exit
+c _ITM_deregisterTMCloneTable
+c _ITM_registerTMCloneTable
 c _tlv_atexit
 c _tlv_bootstrap
 c _Unwind_Resume
@@ -121,12 +150,14 @@ c acl_get_fd_np
 c acl_get_tag_type
 c aio_error
 c aio_return
+c aligned_alloc
 c ASN1_OCTET_STRING_free
 c ASN1_TIME_diff
 c ASN1_TIME_free
 c ASN1_TIME_set
 c atexit
 c atoi
+c bcmp
 c bind
 c BIO_clear_flags
 c BIO_ctrl
@@ -165,6 +196,10 @@ c deflateEnd
 c deflateInit2_
 c dup
 c dup2
+c epoll_create
+c epoll_create1
+c epoll_ctl
+c epoll_wait
 c ERR_clear_error
 c ERR_get_error
 c ERR_lib_error_string
@@ -173,6 +208,7 @@ c ERR_peek_last_error
 c ERR_reason_error_string
 c ERR_set_debug
 c ERR_set_error
+c eventfd
 c EVP_Digest
 c EVP_DigestFinal_ex
 c EVP_DigestInit_ex
@@ -182,13 +218,17 @@ c EVP_MD_CTX_new
 c EVP_PKEY_free
 c EVP_PKEY_Q_keygen
 c EVP_sha256
+c fallocate
 c fchmod
 c fchmodat
 c fclose
 c fcntl
+c fdatasync
+c fdopendir
 c fdopendir$INODE64
 c ferror
 c fflush
+c fgetxattr
 c flock
 c fopen
 c fork
@@ -197,9 +237,15 @@ c fputs
 c fread
 c free
 c freeaddrinfo
+c frexp
+c frexpf
+c frexpl
 c fseek
+c fstat
 c fstat$INODE64
+c fstatat
 c fstatat$INODE64
+c fstatfs
 c fstatfs$INODE64
 c fstatvfs
 c fsync
@@ -209,6 +255,7 @@ c fwrite
 c GENERAL_NAME_free
 c GENERAL_NAMES_free
 c GENERAL_NAMES_new
+c getauxval
 c getpeername
 c getpid
 c getrlimit
@@ -223,12 +270,14 @@ c inflate
 c inflateEnd
 c inflateInit2_
 c ioctl
+c isalnum
 c kevent
 c kill
 c kqueue
 c linkat
 c listen
 c lseek
+c lstat
 c lstat$INODE64
 c mach_absolute_time
 c mach_continuous_time
@@ -243,6 +292,7 @@ c mkdirat
 c mlock
 c mmap
 c munmap
+c nanosleep
 c open
 c openat
 c openlog
@@ -260,7 +310,9 @@ c PEM_write_bio_PrivateKey
 c PEM_write_bio_X509
 c PEM_X509_INFO_read_bio
 c pipe
+c pipe2
 c poll
+c posix_fadvise
 c pread
 c printf
 c pthread_atfork
@@ -268,19 +320,28 @@ c pthread_attr_destroy
 c pthread_attr_init
 c pthread_attr_setstacksize
 c pthread_cond_broadcast
+c pthread_cond_clockwait
 c pthread_cond_destroy
 c pthread_cond_init
 c pthread_cond_signal
+c pthread_cond_timedwait
 c pthread_cond_timedwait_relative_np
 c pthread_cond_wait
+c pthread_condattr_destroy
+c pthread_condattr_init
+c pthread_condattr_setclock
 c pthread_create
 c pthread_equal
+c pthread_getspecific
 c pthread_join
+c pthread_key_create
+c pthread_key_delete
 c pthread_mutex_destroy
 c pthread_mutex_init
 c pthread_mutex_lock
 c pthread_mutex_trylock
 c pthread_mutex_unlock
+c pthread_once
 c pthread_self
 c pthread_setname_np
 c pthread_setspecific
@@ -290,6 +351,7 @@ c pwrite
 c raise
 c RAND_bytes
 c read
+c readdir
 c readdir$INODE64
 c readlinkat
 c realloc
@@ -297,8 +359,10 @@ c recv
 c rename
 c renameat
 c rewind
+c rewinddir
 c rewinddir$INODE64
 c sched_yield
+c select
 c select$1050
 c send
 c sendmsg
@@ -307,9 +371,13 @@ c setsid
 c setsockopt
 c shutdown
 c sigaction
+c sigaddset
+c sigemptyset
+c sigfillset
 c signal
 c snprintf
 c socket
+c sprintf
 c SSL_accept
 c SSL_connect
 c SSL_ctrl
@@ -356,7 +424,10 @@ c SSL_set_read_ahead
 c SSL_shutdown
 c SSL_write
 c SSL_write_ex
+c stat
 c stat$INODE64
+c stderr
+c stdout
 c strcat
 c strchr
 c strcmp
@@ -366,17 +437,26 @@ c strlen
 c strnlen
 c strtoll
 c strtoull
+c sync_file_range
+c syncfs
+c syscall
 c sysconf
 c sysctlbyname
+c syslog
 c syslog$DARWIN_EXTSN
 c time
+c timerfd_create
+c timerfd_settime
 c TLS_client_method
 c TLS_method
 c TLS_server_method
+c tolower
+c toupper
 c umask
 c unlinkat
 c usleep
 c waitpid
+c wmemchr
 c write
 c X509_add_ext
 c X509_check_private_key
@@ -441,14 +521,37 @@ c++ operator delete
 c++ operator delete[]
 c++ operator new
 c++ operator new[]
+c++ std::_Hash_bytes
+c++ std::_Rb_tree_decrement
+c++ std::_Rb_tree_increment
+c++ std::_Rb_tree_insert_and_rebalance
+c++ std::_Rb_tree_rebalance_for_erase
 c++ std::__assoc_sub_state::__execute
 c++ std::__assoc_sub_state::__sub_wait
 c++ std::__assoc_sub_state::set_exception
 c++ std::__assoc_sub_state::wait
+c++ std::__atomic_futex_unsigned_base::_M_futex_notify_all
+c++ std::__atomic_futex_unsigned_base::_M_futex_wait_until
+c++ std::__atomic_futex_unsigned_base::_M_futex_wait_until_steady
+c++ std::__basic_file::~__basic_file
 c++ std::__cxx_atomic_notify_all
+c++ std::__detail::_List_node_base::_M_hook
+c++ std::__detail::_List_node_base::_M_transfer
+c++ std::__detail::_List_node_base::_M_unhook
+c++ std::__detail::_List_node_base::swap
+c++ std::__detail::_Prime_rehash_policy::_M_need_rehash
+c++ std::__exception_ptr::exception_ptr::_M_addref
+c++ std::__exception_ptr::exception_ptr::_M_release
+c++ std::__exception_ptr::exception_ptr::exception_ptr(void*)
+c++ std::__future_base::_Result_base::_Result_base()
+c++ std::__future_base::_Result_base::~_Result_base
+c++ std::__glibcxx_assert_fail
 c++ std::__libcpp_atomic_monitor
 c++ std::__libcpp_atomic_wait
 c++ std::__next_prime
+c++ std::__once_call
+c++ std::__once_callable
+c++ std::__ostream_insert
 c++ std::__shared_count::~__shared_count
 c++ std::__shared_weak_count::__get_deleter
 c++ std::__shared_weak_count::__release_weak
@@ -458,6 +561,15 @@ c++ std::__sort
 c++ std::__thread_local_data
 c++ std::__thread_struct::__thread_struct()
 c++ std::__thread_struct::~__thread_struct
+c++ std::__throw_bad_alloc
+c++ std::__throw_bad_array_new_length
+c++ std::__throw_bad_cast
+c++ std::__throw_bad_function_call
+c++ std::__throw_future_error
+c++ std::__throw_length_error
+c++ std::__throw_logic_error
+c++ std::__throw_out_of_range
+c++ std::__throw_out_of_range_fmt
 c++ std::__throw_system_error
 c++ std::align
 c++ std::bad_alloc::bad_alloc()
@@ -469,14 +581,25 @@ c++ std::bad_cast::~bad_cast
 c++ std::bad_optional_access::~bad_optional_access
 c++ std::bad_weak_ptr::~bad_weak_ptr
 c++ std::basic_filebuf::basic_filebuf()
+c++ std::basic_filebuf::close
 c++ std::basic_filebuf::open
 c++ std::basic_filebuf::~basic_filebuf
+c++ std::basic_ifstream::basic_ifstream(char const*, std::_Ios_Openmode)
+c++ std::basic_ifstream::~basic_ifstream
+c++ std::basic_ios::clear
+c++ std::basic_ios::init
 c++ std::basic_ios::~basic_ios
 c++ std::basic_istream::~basic_istream
+c++ std::basic_ostream::_M_insert
 c++ std::basic_ostream::operator<<
+c++ std::basic_ostream::put
 c++ std::basic_ostream::sentry::sentry(std::basic_ostream&)
 c++ std::basic_ostream::sentry::~sentry
 c++ std::basic_ostream::~basic_ostream
+c++ std::basic_ostringstream::basic_ostringstream()
+c++ std::basic_ostringstream::~basic_ostringstream
+c++ std::basic_string::__grow_by
+c++ std::basic_string::__grow_by_and_replace
 c++ std::basic_string::append
 c++ std::basic_string::erase
 c++ std::basic_string::find
@@ -490,6 +613,7 @@ c++ std::chrono::system_clock::from_time_t
 c++ std::chrono::system_clock::now
 c++ std::chrono::system_clock::to_time_t
 c++ std::condition_variable::__do_timed_wait
+c++ std::condition_variable::condition_variable()
 c++ std::condition_variable::notify_all
 c++ std::condition_variable::notify_one
 c++ std::condition_variable::wait
@@ -497,7 +621,9 @@ c++ std::condition_variable::~condition_variable
 c++ std::cout
 c++ std::ctype::id
 c++ std::current_exception
+c++ std::domain_error::domain_error(char const*)
 c++ std::domain_error::~domain_error
+c++ std::error_category::_M_message
 c++ std::error_category::default_error_condition
 c++ std::error_category::equivalent
 c++ std::error_category::~error_category
@@ -513,32 +639,62 @@ c++ std::filesystem::__create_directory
 c++ std::filesystem::__permissions
 c++ std::filesystem::__status
 c++ std::filesystem::__symlink_status
+c++ std::filesystem::create_directories
+c++ std::filesystem::create_directory
+c++ std::filesystem::path::_List::_Impl_deleter::operator()
+c++ std::filesystem::path::_List::_List()
+c++ std::filesystem::path::_List::_List(std::filesystem::path::_List const&)
+c++ std::filesystem::path::_List::begin
+c++ std::filesystem::path::_List::end
+c++ std::filesystem::path::_M_concat
+c++ std::filesystem::path::_M_split_cmpts
 c++ std::filesystem::path::__compare
 c++ std::filesystem::path::__filename
 c++ std::filesystem::path::__parent_path
 c++ std::filesystem::path::__relative_path
 c++ std::filesystem::path::__root_directory
 c++ std::filesystem::path::begin
+c++ std::filesystem::path::compare
 c++ std::filesystem::path::end
+c++ std::filesystem::path::has_relative_path
+c++ std::filesystem::path::has_root_directory
 c++ std::filesystem::path::iterator::__increment
 c++ std::filesystem::path::lexically_normal
+c++ std::filesystem::path::operator/=
+c++ std::filesystem::path::operator=
+c++ std::filesystem::path::parent_path
+c++ std::filesystem::path::relative_path
+c++ std::filesystem::path::root_directory
+c++ std::filesystem::permissions
+c++ std::filesystem::status
+c++ std::filesystem::symlink_status
 c++ std::future::get
 c++ std::future::~future
 c++ std::future_category
 c++ std::future_error::future_error(std::error_code)
 c++ std::future_error::~future_error
 c++ std::generic_category
+c++ std::invalid_argument::invalid_argument(char const*)
+c++ std::invalid_argument::invalid_argument(std::basic_string const&)
 c++ std::invalid_argument::~invalid_argument
 c++ std::ios_base::__set_badbit_and_consider_rethrow
 c++ std::ios_base::clear
 c++ std::ios_base::getloc
 c++ std::ios_base::imbue
 c++ std::ios_base::init
+c++ std::ios_base::ios_base()
+c++ std::ios_base::~ios_base
+c++ std::ios_base_library_init
+c++ std::length_error::length_error(char const*)
+c++ std::length_error::length_error(std::basic_string const&)
 c++ std::length_error::~length_error
 c++ std::locale::classic
+c++ std::locale::id::_M_id
 c++ std::locale::locale()
 c++ std::locale::locale(std::locale const&)
+c++ std::locale::name
 c++ std::locale::operator=
+c++ std::locale::operator==
 c++ std::locale::use_facet
 c++ std::locale::~locale
 c++ std::logic_error::logic_error(char const*)
@@ -552,16 +708,23 @@ c++ std::mutex::~mutex
 c++ std::nothrow
 c++ std::numpunct::id
 c++ std::operator+
+c++ std::operator<<
+c++ std::out_of_range::out_of_range(char const*)
 c++ std::out_of_range::~out_of_range
+c++ std::overflow_error::overflow_error(char const*)
 c++ std::overflow_error::~overflow_error
 c++ std::pmr::get_default_resource
 c++ std::pmr::memory_resource::~memory_resource
+c++ std::pmr::monotonic_buffer_resource::_M_new_buffer
 c++ std::pmr::new_delete_resource
 c++ std::promise::get_future
 c++ std::promise::promise()
 c++ std::promise::set_exception
 c++ std::promise::set_value
 c++ std::promise::~promise
+c++ std::random_device::_M_fini
+c++ std::random_device::_M_getval
+c++ std::random_device::_M_init
 c++ std::random_device::operator()
 c++ std::random_device::random_device(std::basic_string const&)
 c++ std::random_device::~random_device
@@ -582,12 +745,16 @@ c++ std::system_error::system_error(std::error_code, std::basic_string const&)
 c++ std::system_error::~system_error
 c++ std::terminate
 c++ std::this_thread::sleep_for
+c++ std::thread::_M_start_thread
+c++ std::thread::_State::~_State
 c++ std::thread::detach
 c++ std::thread::join
 c++ std::thread::~thread
 c++ std::to_chars
 c++ std::to_string
+c++ std::use_facet
 c++ typeinfo for std::__assoc_sub_state
+c++ typeinfo for std::__future_base::_Result_base
 c++ typeinfo for std::__shared_weak_count
 c++ typeinfo for std::bad_alloc
 c++ typeinfo for std::bad_array_new_length
@@ -607,6 +774,7 @@ c++ typeinfo for std::overflow_error
 c++ typeinfo for std::pmr::memory_resource
 c++ typeinfo for std::runtime_error
 c++ typeinfo for std::system_error
+c++ typeinfo for std::thread::_State
 c++ typeinfo for void
 c++ vtable for __cxxabiv1::__class_type_info
 c++ vtable for __cxxabiv1::__function_type_info
@@ -615,10 +783,13 @@ c++ vtable for __cxxabiv1::__si_class_type_info
 c++ vtable for __cxxabiv1::__vmi_class_type_info
 c++ vtable for std::__assoc_sub_state
 c++ vtable for std::bad_alloc
+c++ vtable for std::bad_array_new_length
 c++ vtable for std::bad_optional_access
 c++ vtable for std::bad_variant_access
 c++ vtable for std::bad_weak_ptr
+c++ vtable for std::basic_filebuf
 c++ vtable for std::basic_ifstream
+c++ vtable for std::basic_ios
 c++ vtable for std::basic_ostringstream
 c++ vtable for std::basic_streambuf
 c++ vtable for std::basic_stringbuf
