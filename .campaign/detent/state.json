@@ -19466,6 +19466,40 @@
         "todo": "3e079012"
       },
       "text": "to do, critical path first:\ntodo: start canonical-digest-removal (launchable; new): `campaign start canonical-digest-removal`, or park it with a reason\ntodo: start history-batch-descriptors (launchable; new): `campaign start history-batch-descriptors`, or park it with a reason\ntodo: start operator-input-doors (launchable; new): `campaign start operator-input-doors`, or park it with a reason\ntodo: start paged-first-touch-one-shape (launchable; new): `campaign start paged-first-touch-one-shape`, or park it with a reason\ntodo: start relay-service-refused-sync-flake (launchable; new): `campaign start relay-service-refused-sync-flake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:21:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:21:07",
+      "by": "campaign",
+      "closed": "landing notice read; freed quests started or parked on overlaps",
+      "id": "msg-1571",
+      "items": {
+        "canonical-digest-removal": "frees src/detent_authority/state_codec.cc, src/detent_authority/state.hh, src/detent_authority/state.cc, tests/detent_authority/** for canonical-digest-removal",
+        "history-batch-descriptors": "frees src/detent_authority/history.cc, tests/detent_authority/test_descriptor_budget.py, docs/mechanisms/server-composition.md for history-batch-descriptors",
+        "operator-input-doors": "frees src/detent_authority/main.cc, docs/mechanisms/operator-input-freeze.md for operator-input-doors",
+        "paged-first-touch-one-shape": "frees src/detent_authority/history.cc, tests/detent_authority/test_change_history.cc for paged-first-touch-one-shape",
+        "relay-service-refused-sync-flake": "frees src/detent_authority/history*.cc, docs/mechanisms/relay-mirror*.md for relay-service-refused-sync-flake"
+      },
+      "settles": {
+        "start": [
+          "canonical-digest-removal",
+          "history-batch-descriptors",
+          "operator-input-doors",
+          "paged-first-touch-one-shape",
+          "relay-service-refused-sync-flake"
+        ]
+      },
+      "text": "authority-restart-wake-timeout landed: unlocks frees src/detent_authority/state_codec.cc, src/detent_authority/state.hh, src/detent_authority/state.cc, tests/detent_authority/** for canonical-digest-removal; frees src/detent_authority/history.cc, tests/detent_authority/test_descriptor_budget.py, docs/mechanisms/server-composition.md for history-batch-descriptors; frees src/detent_authority/main.cc, docs/mechanisms/operator-input-freeze.md for operator-input-doors; frees src/detent_authority/history.cc, tests/detent_authority/test_change_history.cc for paged-first-touch-one-shape; frees src/detent_authority/history*.cc, docs/mechanisms/relay-mirror*.md for relay-service-refused-sync-flake"
+    },
+    {
+      "at": "2026-12-26T08:28:25",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1572"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
