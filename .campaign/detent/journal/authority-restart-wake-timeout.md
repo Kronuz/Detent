@@ -12,11 +12,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- A1 in progress. The quest's original timeout (2 of 3 ctest -j4 runs, Dec 2) predates authority-restart-wake r1-r5 (landed c664fd54; the test now checks figures, not timing). Today's misses are the lower check: CI logs read whole (scratch: .scratch/detent/authority-restart-wake-timeout/job158.log, job159.log).
+  - macos-arm64 run 51250634186 attempt 1, round 3: stop own 0 ms, storage 155, syncs 208 = all 208 before the stop (journal write's lagged sync after baseline), history 408; deficit 53 ms.
+  - macos-x86_64 job 159551537743 round 0: storage 143, syncs 198 (union less blocks), blocks 544 ms of the 752 ms stop; deficit 55 ms.
+  - Hypothesis: the figure by design leaves out owner lateness past due+2 ms in a slice (runtime StorageWait), the hook counts the whole sync, so a ~50 ms scheduling stall of the owner under CI load fails the lower check. Test: soak under busy loops (strict job) with a diag.
 
 ## Next
 
-1. <step>
+1. Reproduce under hogs (soak.sh), confirm the deficit is owner lateness; then decide fix.
 
 ## Blocked on
 
