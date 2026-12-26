@@ -6,7 +6,8 @@ set -euo pipefail
 root=$(cd "${1:-$(dirname "$0")/../../..}" && pwd)
 cd "$root"
 files=$(git ls-files tests/release/services packaging .github/workflows/release-services.yml \
-	.github/workflows/bottles.yml .github/workflows/rpm.yml .github/actions/build-bottle)
+	.github/workflows/bottles.yml .github/workflows/rpm.yml .github/actions/build-bottle |
+	grep -v '^tests/release/services/checks_test\.sh$' || true) # its fixtures hold route literals
 [ -n "$files" ] || { echo "FAIL routes: no scripts under $root"; exit 1; }
 status=0
 # A route prefix is /vN closed by a quote or a slash, or ending the line (P=/v2 and "$P/open" split it);
