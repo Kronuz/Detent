@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-140652-60574f (A1 fails-without at mutant f000b86f on head, pin c4d6fab), 261226-132008-9aa037 (A4 suite); CI is A1's Linux proof. 261226-132004-b1901b is invalid (built the mutant on the downgraded pin): replaced. Read 60574f's log for restart_wake's own FAIL line before citing it.
+State: ready to land (lead filled Evidence; correctness review waived by the lead for a 35-line change with a fails-without, the suite, x24 and Linux CI)
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,6 +32,15 @@ checked what). A row cites only what proves its criterion: every job it names pa
 or is a fails-without result that still holds; a proof job still running stays in its row, where
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
+
+| Criterion | Evidence |
+|---|---|
+| A1 | 261226-132008-9aa037 (suite: restart_wake passes at the head); fails without: 261226-140652-60574f (mutant Detent:f000b86f drops `io.time_syncs`: restart_wake fails its own check, "published 0 ms of storage for 105 ms of syncs"); Linux io_uring: CI run 51996153493, linux-x86_64-gcc, linux-arm64-gcc, linux-tsan and linux-asan-ubsan pass test_authority_restart_wake, which requires the default pass to use io_uring and the timer to see as many native sync ends as starts |
+| A2 | 261226-131959-ffc7f2 (restart_wake x24 light, 50 ms checks unchanged) |
+| A3 | [artifact] `docs/AUTHORITY_READINESS.md`: "The service times every sync through completion's `SyncTimer`" |
+| A4 | 261226-132008-9aa037 (suite); CI run 51996153493 green but bindings-macos-15, which got no runner (0 steps) |
+
+Examined: 261226-132004-b1901b (invalid: built the mutant on the downgraded completion pin, a compile error); 261226-131616-b771fb (probe, cancelled).
 
 | Criterion | Evidence |
 |---|---|
