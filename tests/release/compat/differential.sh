@@ -4,7 +4,7 @@
 # (differential_vectors.txt, rc5-operator-values correctness r3's): each run's exit code, stdout and
 # stderr, and for detent get's agent start what a stand-in sibling records (its $0, arguments and
 # DETENT_*, PATH, HOME, XDG_*, TMPDIR variables; it exits 3, so nothing waits for it). No vector starts a
-# daemon. Then both dumpers' process.* lines on agent, authority and relay files and environments.
+# daemon; auth-none's service meets its default port held by the harness and ends at bind. Then both dumpers' process.* lines on agent, authority and relay files and environments.
 # Paths are normalized. Exit 1 on any difference or a vacuous part.
 #   campaign job submit --quest operator-input-doors --ref BASE=<commit> -- bash tests/release/compat/differential.sh
 set -uo pipefail
@@ -87,7 +87,9 @@ uid=$(id -u)
 norm() {
 	sed -e "s#$R/launch-[mh]#@L@#g" -e "s#$R/only-[mh]#@O@#g" -e "s#$R/side-[mh]#@D@#g" -e "s#$R/dumproot##g" \
 		-e "s#$R#@R@#g" -e "s#launch-[mh]/#@RL@/#g" -e "s/detent-$uid\$/detent-UID/" -e "s/detent-$uid\([^0-9]\)/detent-UID\1/g" \
-		-e "s/detent-60123\$/detent-UID/" -e "s/detent-60123\([^0-9]\)/detent-UID\1/g"
+		-e "s/detent-60123\$/detent-UID/" -e "s/detent-60123\([^0-9]\)/detent-UID\1/g" \
+		-e 's/[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}\.[0-9]\{3\}/@T@/g' \
+		-e 's/founded authority [0-9a-f]\{32\}/founded authority @ID@/g'
 }
 sub() { # WORD SIDE: the word with the side's directories
 	local w=$1 side=$2
@@ -118,6 +120,18 @@ fresh() { # the per-run directories, empty
 		"$R/home/Library" "$R/home/.config" "$R/home/.local" "$R/record"
 	mkdir -m 0700 "$R/run" "$R/state" "$R/gen" "$R/t1" "$R/t2" "$R/t3"
 }
+# The authority's default port (127.0.0.1:8317) held for section A, so auth-none ends at bind on every
+# host; held already by another process, it is busy either way.
+/usr/bin/perl -MIO::Socket::INET -e 'IO::Socket::INET->new(LocalAddr => "127.0.0.1", LocalPort => 8317,
+	Listen => 1) or exit 0; sleep 3600' </dev/null >/dev/null 2>&1 &
+holder=$!
+trap 'kill "$holder" 2>/dev/null' EXIT
+for _ in $(seq 50); do
+	/usr/bin/perl -MIO::Socket::INET -e 'exit !IO::Socket::INET->new(PeerAddr => "127.0.0.1:8317")' && break
+	sleep 0.1
+done
+/usr/bin/perl -MIO::Socket::INET -e 'exit !IO::Socket::INET->new(PeerAddr => "127.0.0.1:8317")' ||
+	{ echo "SETUP: 127.0.0.1:8317 is not held"; exit 125; }
 status=0 same=0 total=0 launched=0
 : >"$out/head-runs.txt"
 echo "== A. the shipped binaries, main's against the head's"
