@@ -16,6 +16,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
+(Job still queued behind ~22 others after ~20 min; run ended, a fresh agent resumes with `campaign wait 261226-083453-2eead2`. Branch pushed.)
+
 1. campaign wait 261226-083453-2eead2 (suite, A1-A3; includes test_set, test_authority_state, test_authority_service); then write Result and Evidence table.
 
 ## Blocked on
