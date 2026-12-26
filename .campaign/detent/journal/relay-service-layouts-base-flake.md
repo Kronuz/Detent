@@ -1,6 +1,6 @@
 # relay-service-layouts-base-flake: journal
 
-State: ready for review
+State: waiting on jobs 261226-004758-3c8534 261226-004800-690714 261226-004803-13750f 261226-004806-dbc33c 261226-004809-a4119d 261226-004812-05fa50 261226-004814-ef43f2 261226-004817-cd2b7a 261226-004820-1aa081 261226-004823-e4035c 261226-004831-aa950b 261226-004834-de92dd (+ the A2 verify)
 Quest: .campaign/detent/quests/relay-service-layouts-base-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 10 strict batches of 5 plain runs (50 total): 261226-004758-3c8534, -004800-690714, -004803-13750f, -004806-dbc33c, -004809-a4119d, -004812-05fa50, -004814-ef43f2, -004817-cd2b7a, -004820-1aa081, -004823-e4035c; forced timing (seal_transactions 40) fails with run.cut() removed (fails-without) 261226-004831-aa950b, passes at the fix 261226-004834-de92dd |
+| A2 | `campaign verify --for A2` (suite), ci:ci at landing |
 
 ## Result
 
