@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261226-035353-257e28 (A1 primer mutant), 261226-035355-41e62c (open), 261226-035357-491fa2 (end), 261226-035400-2c52b6 (A1 fix), 261226-035402-8a4cce (A2), 261226-035407-856a95 (A5 default run, no env), 261226-035409-b53a43 (A3 suite); diagnostics 876bda feb850 f531e2 9744d5 37c3cd a265dc 760958 aaae3a f705ab 213a83 d956e3
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When jobs end: read each fails-without log (mutant built, assertion failed, not the build; 59c81a/907b9d/7f5ad0 = primer/open/end mutants, 396fad = fix A1, a21988 = A2, 03dcca = suite), fill Evidence.
+1. When jobs end: read each fails-without log (a FAIL reader switch invariant line, not a build error), the A5 run (readers 2, total s < 300) and the suite log (test_reader_switch time); fill Evidence from `campaign brief`.
 
 - Suite 2bd3f2 (f4b78d40): test_reader_switch hit ctest's 900 s; only one T3 line printed (the lagging variant never finished or the old tail). The default run now does switch twice (60 s each) plus the old 281-698 s. Timing probes per phase at main vs head queued; if the lagging variant is the cost or hangs, shorten/fix it. No wait after T3 is unbounded: await_started_gone and leave() end at 30 s with a FAIL line.
 
