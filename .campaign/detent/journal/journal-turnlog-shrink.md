@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261225-235625-19f1e7 261225-235631-ebff6f 261225-235637-550b2e 261225-235652-b4b60e 261225-235700-f3c0dc
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,7 +13,8 @@ One entry (a `-` bullet) per step, newest last; the live part of this journal (S
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
 - Code at journal:244359b (branch quest/detent/journal-turnlog-shrink; mutant commit f3a958a = head with turn_log.h at main, for fails-without): TurnLog::trim scales the stage vector and the spare map nodes by live-group share once groups halve from the sized-for peak (groups_); forward copies released when forwarding is idle; Host::commit frees each slot's orphans_ vector. Doc docs/mechanisms/turn-log-pools.md.
-- Local runs (Release, scratch build): base steady_turns_allocate_nothing 0 allocations (8 and 64 groups, 198/186 non-rotating turns), head 0; pools_shrink_as_groups_leave retained after all groups leave: base 17,440 B (peak 64, 29,264 held at peak) and 1,150,360 B (peak 4,096; 1,904,072 at peak); head 3,544 B and 265,552 B. The head residual at 4,096 is the turn byte buffer (Staged::bytes), not trimmed.
+- msg-1 answered: journal:46c8322 trims Staged::bytes in TurnLog::trim (same halving event and share rule as the other pools; steady turns never reach it). Test bound: after every group left, retained bytes <= 4096 (the log's own state; no pool, byte buffer included, is held). Before numbers (peak 64: 17,440 B; peak 4,096: 1,150,360 B; head-before-msg-1: 3,544 / 265,552) are from the earlier local run; the A/B job numbers replace them below.
+- Local runs (Release, scratch build): base steady_turns_allocate_nothing 0 allocations (8 and 64 groups, 198/186 non-rotating turns), head 0; pools_shrink_as_groups_leave retained after all groups leave: base 17,440 B (peak 64, 29,264 held at peak) and 1,150,360 B (peak 4,096; 1,904,072 at peak); head 3,544 B and 265,552 B. The 4,096 residual was the turn byte buffer; now trimmed (46c8322).
 
 ## Next
 
@@ -49,6 +50,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 - Pools shrink at halving of live groups (sequences_.size()), by share: no per-turn work beyond one compare; evict counts as leaving (an evicted group stages nothing).
-- Staged::bytes (payload-sized, one per log) is not trimmed: bounded by the largest turn, not by group count. Option for the lead: same halving rule on its capacity vs the last turn's size; it would allocate when turn sizes vary.
+- Staged::bytes is trimmed with the other pools (lead msg-1).
 - Host nodes_[slot] (8 B/slot) holds the stored shards, a live need, so it stays; orphans_[slot] is freed after each commit (a later split allocates again). No direct test: the vector is private; Host suites cover the path.
 - A2 steady test excludes turns that rotate a segment (their own sets and maps; A5 covers spares_).
