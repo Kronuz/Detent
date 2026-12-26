@@ -22,6 +22,10 @@ namespace detent_cli {
 // entry is a word the program names in its refusal (`FLAG` then the entry's refusal text).
 enum class Kind { mode, value, refused };
 
+// What a program answers before it reads its inputs: its usage on stdout (exit 0), its version line,
+// or its usage on stderr (exit 2).
+enum class Answer { help, version, usage };
+
 template <class Table> class Args;
 
 // One input of TABLE. Only TABLE constructs one and none is copied: readers know an entry by its

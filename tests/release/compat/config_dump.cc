@@ -47,6 +47,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <variant>
 #include <vector>
 
 namespace {
@@ -312,20 +313,26 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 }
 
 void relay(const std::string &file, const std::vector<std::string> &args) {
-	const auto p = detent::relay::process::parse(dump_host(), words<detent::relay::process::Inputs>(file, args));
-	put("process.config", p.host.configuration);
-	put("process.system", p.system);
-	put("process.daemonize", p.host.detach);
-	put("process.status", p.status);
-	put_logging(p.logging);
-	put("process.runtime_dir", p.runtime_dir);
-	put("process.reactors", p.host.reactors);
-	put("process.max_clients", p.host.max_clients);
-	put("process.max_clients_explicit", p.max_clients_explicit);
-	put("process.max_in_flight", p.host.max_in_flight);
-	put("process.idle_timeout_ms", p.host.idle_timeout);
-	put("process.shutdown_timeout_ms", p.host.shutdown_timeout);
-	const auto o = detent::relay::load_host_options(p.host.configuration);
+	const auto configured = detent::relay::process::configure(dump_host(), words<detent::relay::process::Inputs>(file, args));
+	// One binding per struct: a field without its line does not compile.
+	const auto *settings = std::get_if<detent::relay::process::Settings>(&configured);
+	if (!settings)
+		throw std::runtime_error("the relay answered before reading its inputs");
+	const auto &[host, logging, system, status, max_clients_explicit, runtime_dir] = *settings;
+	const auto &[configuration, detach, reactors, max_clients, max_in_flight, idle_timeout, shutdown_timeout] = host;
+	put("process.config", configuration);
+	put("process.system", system);
+	put("process.daemonize", detach);
+	put("process.status", status);
+	put_logging(logging);
+	put("process.runtime_dir", runtime_dir);
+	put("process.reactors", reactors);
+	put("process.max_clients", max_clients);
+	put("process.max_clients_explicit", max_clients_explicit);
+	put("process.max_in_flight", max_in_flight);
+	put("process.idle_timeout_ms", idle_timeout);
+	put("process.shutdown_timeout_ms", shutdown_timeout);
+	const auto o = detent::relay::load_host_options(configuration);
 	put("endpoint", o.endpoint);
 	put("hostname", o.hostname);
 	put("ca", o.certificate_authority);

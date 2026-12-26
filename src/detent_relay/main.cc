@@ -17,6 +17,7 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <variant>
 #include <vector>
 
 // The process settings, their flags and defaults (HostSettings's; max_clients's is the role's, the
@@ -84,8 +85,14 @@ inline const detent_cli::ConfigSchema &schema() {
 	return fields;
 }
 
-// Flags override the file's process fields.
-inline Settings parse(const detent_cli::Host &machine, detent_cli::Args<Inputs> args) {
+// What run acts on: the answer asked before anything is read, or the settings.
+using Configuration = std::variant<detent_cli::Answer, Settings>;
+
+// The one reader of the relay's Args. The first of --help, -h or --version answers before anything is
+// read; then flags override the file's process fields.
+inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args<Inputs> args) {
+	if (const auto *asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))
+		return asked == &Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
 	auto file = detent_cli::load_config(machine, args.as<detent_cli::ConfigInputs>(), "detent-relay.json", schema(), true);
 	Settings settings;
@@ -170,9 +177,8 @@ const char *kUsage =
 	"(5 s) later, not at the bound. A third flushes and dies.\n"
 	"Flags override the configuration.\n";
 
-int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
-	auto process = detent::relay::process::parse(host, args);
-	auto &settings = process.host;
+int serve(const detent::relay::process::Settings &process) {
+	auto settings = process.host;
 	const bool detach = settings.detach;
 	const auto &directory = process.runtime_dir;
 	const auto pid = directory / "relay.pid";
@@ -213,31 +219,27 @@ int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
 }
 } // namespace
 
-// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
-static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
-
-// The first of --help, -h or --version answers before anything is read.
-static int run(const detent_cli::Host &host, detent_cli::Args<Inputs> args) {
-	if (const auto *asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version})) {
-		if (asked == &Inputs::version)
-			print_version();
-		else
-			std::fputs(kUsage, stdout);
-		return 0;
-	}
-	try {
-		return serve(host, args);
-	} catch (const usage_error &error) {
-		std::fprintf(stderr, "detent-relay: %s\n", error.what());
-		return EX_USAGE;
-	} catch (const detent_cli::config_error &error) {
-		std::fprintf(stderr, "detent-relay: %s\n", error.what());
-		return EX_CONFIG;
-	} catch (const std::exception &error) {
-		std::fprintf(stderr, "detent-relay: %s\n", error.what());
-		return 1;
-	}
+// `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+static std::string version_line() {
+	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
 }
 
-int main(int argc, char **argv) { return detent_cli::main<Inputs>(argc, argv, run); }
+static int run(const detent::relay::process::Configuration &configuration) {
+	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+		return detent_cli::answer(*asked, kUsage, version_line());
+	return serve(*std::get_if<detent::relay::process::Settings>(&configuration));
+}
+
+static int refuse(const std::exception &error) {
+	std::fprintf(stderr, "detent-relay: %s\n", error.what());
+	if (dynamic_cast<const usage_error *>(&error))
+		return EX_USAGE;
+	if (dynamic_cast<const detent_cli::config_error *>(&error))
+		return EX_CONFIG;
+	return 1;
+}
+
+int main(int argc, char **argv) {
+	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+}
 #endif // DETENT_PROCESS_SETTINGS_ONLY
