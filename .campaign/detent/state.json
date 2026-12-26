@@ -19811,6 +19811,21 @@
         "todo": "50e4022c"
       },
       "text": "to do, critical path first:\ntodo: converge journal-turnlog-shrink (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge journal-turnlog-shrink --ruling TEXT`\ntodo: resume set-latency-floor (its journal waits on jobs 261226-160450-cc50ce and 261226-160456-0e90d3, which passed 0 min ago; new): `campaign status set-latency-floor`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:30:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:30:18",
+      "by": "campaign",
+      "closed": "not ready: A1/A2 fails-withouts were cancelled and the suite timed out; fresh contributor resubmits them, suite rerun 8de2a0 at a 90-min bound; review after",
+      "id": "msg-1595",
+      "settles": {
+        "todo": "1166b612"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-lazy-learner-rest (its journal says waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc; then launch its correctness review; new): `campaign set consensus-lazy-learner-rest status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
