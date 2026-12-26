@@ -12,39 +12,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 2 stage A (Detent:7d881bdc): the environment door. detent_cli::Variable (22 values),
-  environment(Variable) (unset and empty both nullopt), name(Variable), in environment.cc; every
-  shipped read but the pinned logger's goes through it; imports.txt names environment.cc as
-  getenv's owner. Probe 261226-152028-aac8b3 (build, the release tests, capacity, set,
-  state_door, default_source): 21/21 passed.
-- Round 2 stage B (Detent:8f2fea7c): Args (docs/mechanisms/operator-input-freeze.md, "Args and the
-  environment door"). Tables: authority's and relay's process::Inputs, AgentInputs, GetInputs,
-  SetInputs (src/detent_agent/config.hh), ConfigInputs; check() keeps each program's value rule,
-  refusal type and unknown-word prefix. detent_cli::main<Table> is each main; detent_cli::exec
-  (args.cc) is execv's one owner. A1 probes: tests/detent_cli/args_probe/args_probes.sh CXX OUT
-  (control runs and refuses --bogus; X1-X4, an entry beside the table and a copied entry fail,
-  each with its first error inside its block). Probe 261226-154927-be6af7: build clean, 26/26
-  tests, all probes PASS on clang and g++-16 (261226-153835-d6e350 and 261226-154244-be5b6c were
-  earlier attempts: -k went to cmake, then two test files to fix).
-- Round 2's suite 6db9e9 failed test_state_census: environment.cc's name table holds
-  XDG_STATE_HOME, which the census lets only config.cc's object hold (probe 261226-162416-d8fe62
-  at the head: "FAIL src/detent_cli/environment.cc ... XDG_STATE_HOME", 138 objects, 1 outside;
-  main 261226-162425-9090ac passed: the branch introduced it). Fix (Detent:7fe202c3): the door's table, name() and
-  environment() move into config.cc, environment.cc goes, imports.txt's getenv owner is
-  detent_cli:config.cc.o. Mutant census_environment_object (Detent:f7c0ba15) puts the door back in
-  its own object; it runs `--fails-without` with test_state_census at round 3's head (config.cc
-  changes in round 3). Merged main (Detent:8117109f: benchmarks and site only).
-- Round 3, the relay (Detent:09877ac4): `detent_cli::main(argc, argv, configure, run, refuse)`
-  (main.hh): Host::live and Args outside the try as before, `run(configure(host, args))` inside,
-  REFUSE maps what either throws (the relay's usage_error 64, config_error 78, else 1, each
-  "detent-relay: " prefixed). `detent_cli::Answer` (args.hh: help, version, usage) is what a
-  program answers before reading; `detent_cli::answer` prints it. The relay's
-  `process::configure` (parse's body after first_of) returns `variant<Answer, Settings>`; serve
-  takes the Settings. The dumper's relay role binds Settings and HostSettings whole, one
-  structured binding each, lines unchanged. `std::get_if`, not `std::get`, so no
-  bad_variant_access import. main.hh keeps the interim `main(argc, argv, run)` for the agent and
-  the authority until each moves (then it goes). Probe 261226-163152-721222 (build, ctest -R
-  relay|release|state_census|cli|state_door).
 - Round 3, the authority (Detent:0da6271e, doc 2e28658f): `process::configure` returns
   `variant<Answer, Configured>`, Configured = {Host, Request, Settings}. Request: Location
   (--config, --system), detach, status, LoggingWords, each value flag's word. `merged(host,
@@ -61,7 +28,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 1. Probe 261226-172747-00fded (the agent at Detent:b93108e2: build, agent/set/get/release/census/
    cli/state_door/authority/relay tests). Then a probe at the head (the seam, Detent:81e95515,
-   mutants 7cd..., doc d14576b1) with test_release_config_effective (the golden: config_path is a
+   mutants Detent:56dec034, doc Detent:d14576b1) with test_release_config_effective (the golden: config_path is a
    field now, printed for every role; a set row with HOME and XDG_CONFIG_HOME unset would now
    print `process.config_path=` where it printed nothing) and binding_probes.py.
 2. Round jobs at the head: suite `--for A2,A3` (`campaign verify`); A1 probes (clang, g++-16); A2
