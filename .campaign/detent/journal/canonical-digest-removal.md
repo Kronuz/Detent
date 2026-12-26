@@ -1,6 +1,6 @@
 # canonical-digest-removal: journal
 
-State: ready for review
+State: waiting on jobs 261226-090927-f68a45
 Quest: .campaign/detent/quests/canonical-digest-removal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
