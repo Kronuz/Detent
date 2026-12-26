@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <completion/posix.h>
 #include <dirent.h>
 #include <faultlab/faultfs.h>
@@ -23,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <vector>
 
@@ -30,6 +32,36 @@ namespace power_cut {
 namespace fl = kronuz::faultlab;
 namespace cio = kronuz::journal;
 using Files = std::map<std::string, std::string>;
+
+// Wall and thread CPU seconds spent in one kind of work, and its calls: a test's progress lines show
+// what a phase waits on (wall above CPU is time off the CPU: a queue for it, or a blocked call).
+struct Spent {
+	double wall = 0, cpu = 0;
+	std::uint64_t calls = 0;
+};
+inline Spent operator-(const Spent &a, const Spent &b) { return {a.wall - b.wall, a.cpu - b.cpu, a.calls - b.calls}; }
+inline double thread_cpu() {
+	struct timespec now{};
+	::clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now);
+	return double(now.tv_sec) + double(now.tv_nsec) * 1e-9;
+}
+class Timed {
+public:
+	explicit Timed(Spent &into) : into_(into), wall_(std::chrono::steady_clock::now()), cpu_(thread_cpu()) {}
+	~Timed() {
+		into_.wall += std::chrono::duration<double>(std::chrono::steady_clock::now() - wall_).count();
+		into_.cpu += thread_cpu() - cpu_;
+		++into_.calls;
+	}
+	Timed(const Timed &) = delete;
+	Timed &operator=(const Timed &) = delete;
+
+private:
+	Spent &into_;
+	std::chrono::steady_clock::time_point wall_;
+	double cpu_;
+};
+inline Spent restoring, scanning; // restore() and Recording's scans of the real directory
 
 inline std::string slurp(const std::filesystem::path &path) {
 	std::ifstream in(path, std::ios::binary);
@@ -44,6 +76,7 @@ inline Files files(const fl::filesystem &state) {
 }
 // A real directory holding exactly `files`, private to its owner as a store requires.
 inline void restore(const std::filesystem::path &root, const Files &files) {
+	const Timed timed(restoring);
 	const auto mask = ::umask(0); // the directory is created 0700 and each file 0644 whatever the caller's umask
 	struct Restore {
 		mode_t mask;
@@ -247,6 +280,7 @@ private:
 	// The model's names and bytes follow the real directory's: a renamed inode is a replace, an added name
 	// a link, a new inode a create, a missing name a remove, and changed bytes a write.
 	void reconcile() {
+		const Timed timed(scanning);
 		std::map<std::string, Id> now;
 		std::map<Id, std::string> bytes;
 		::rewinddir(listing_);

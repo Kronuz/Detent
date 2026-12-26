@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <map>
 #include <set>
+#include <sys/resource.h>
 
 using namespace fixture;
 namespace c = kronuz::io::completion;
@@ -44,6 +45,7 @@ struct Lineage {
 struct Counts {
 	std::size_t cases = 0, distinct = 0, republished = 0, repaired = 0;
 } counts;
+pc::Spent recovering, recording; // a recovery's open, checks and republication; a recorded run (its scans too)
 
 // Publishes `cycle`, falling back to its repair when a reached name holds other bytes (D10), then collects
 // what the new table no longer reaches.
@@ -94,6 +96,7 @@ void recovered(const std::filesystem::path &root, const std::map<std::string, st
 		if (found == g_outcomes.end()) {
 			++counts.distinct;
 			pc::restore(root, files);
+			const pc::Timed timed(recovering);
 			l::AgentStore store(unrecorded(root), {profile});
 			const auto opened = store.table();
 			auto trusted = opened;
@@ -126,6 +129,7 @@ struct Run {
 // Records a store opening `root` (whose files `start` models) and publishing `cycles` in order.
 Run record_run(const std::filesystem::path &root, fl::filesystem start, std::span<const Cycle> cycles,
 			   Lineage lineage) {
+	const pc::Timed timed(recording);
 	l::AgentStoreTesting::install(&pc::hook, nullptr);
 	struct Uninstall {
 		~Uninstall() { l::AgentStoreTesting::install(nullptr, nullptr); }
@@ -251,10 +255,38 @@ int main(int argc, char **argv) {
 		const Files empty{{"owner.lock", ""}};
 		const auto run1 = record_run(root, pc::durable(root, empty), std::span(&first, 1), {});
 		const auto started = std::chrono::steady_clock::now();
+		// Each phase's wall and CPU time, its context switches (voluntary: a blocked call; involuntary: a
+		// preemption), and its share in restores, scans, recoveries and recorded runs.
+		struct Mark {
+			std::chrono::steady_clock::time_point wall;
+			struct rusage usage;
+			pc::Spent restoring, scanning, recovering, recording;
+		};
+		auto mark = [] {
+			Mark now{std::chrono::steady_clock::now(), {}, pc::restoring, pc::scanning, recovering, recording};
+			::getrusage(RUSAGE_SELF, &now.usage);
+			return now;
+		};
+		auto last = mark();
 		auto progress = [&](const char *what, std::size_t events) {
+			const auto now = mark();
 			std::fprintf(stderr, "%s: %zu events, %zu cases, %zu distinct, %.1f s\n", what, events, counts.cases,
-						 counts.distinct,
-						 std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count());
+						 counts.distinct, std::chrono::duration<double>(now.wall - started).count());
+			auto seconds = [](const timeval &t) { return double(t.tv_sec) + double(t.tv_usec) * 1e-6; };
+			auto spent = [](const char *name, const pc::Spent &s) {
+				std::fprintf(stderr, " %s %.1f/%.1f s x%llu", name, s.wall, s.cpu, (unsigned long long)s.calls);
+			};
+			std::fprintf(stderr, "spent %s: wall %.1f s, user %.1f s, sys %.1f s, %ld voluntary, %ld involuntary switches;",
+						 what, std::chrono::duration<double>(now.wall - last.wall).count(),
+						 seconds(now.usage.ru_utime) - seconds(last.usage.ru_utime),
+						 seconds(now.usage.ru_stime) - seconds(last.usage.ru_stime), now.usage.ru_nvcsw - last.usage.ru_nvcsw,
+						 now.usage.ru_nivcsw - last.usage.ru_nivcsw);
+			spent("restore", now.restoring - last.restoring);
+			spent("scan", now.scanning - last.scanning);
+			spent("recover", now.recovering - last.recovering);
+			spent("record", now.recording - last.recording);
+			std::fprintf(stderr, " (wall/cpu)\n");
+			last = now;
 		};
 		matrix(scratch, run1, first, true, "first");
 		progress("first", run1.events.size());

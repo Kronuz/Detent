@@ -2,7 +2,7 @@
 # test_agent_store_crash at main (BASE) or at this commit, beside a running suite.
 #   crash_tail_ab.sh build fix|base       full build; base swaps in main's two test files
 #   crash_tail_ab.sh run fix|base LABEL   5 concurrent runs beside a ctest -j8 suite
-#   crash_tail_ab.sh profile fix|base     one idle run with a 8 s stack sample
+#   crash_tail_ab.sh profile fix|base     one idle run with an 8 s stack sample of the test itself
 set -u
 BASE=e33da1f070a145ff4921edfd8783c8fe1ca0b486
 B=.scratch/build
@@ -33,16 +33,17 @@ if [ "$mode" = profile ]; then
 	out=.scratch/crash-prof-$side
 	rm -rf $out
 	mkdir -p $out
-	/usr/bin/time -p $BIN $out/d >$out/o 2>&1 &
-	pid=$!
-	sleep 6
+	start=$(date +%s)
+	$BIN $out/d >$out/o 2>&1 &
+	pid=$! # the test binary itself, not a wrapper waiting on it
+	sleep 2
 	sample $pid 8 -file $out/sample >/dev/null 2>&1
 	wait $pid
 	echo "== $side one idle run: phase lines, then wall time"
-	grep -E '^(first|catch-up|repair|T7)' $out/o
-	grep -E '^(real|user|sys)' $out/o
+	grep -E '^(first|catch-up|repair|T7|spent)' $out/o
+	echo "real $(($(date +%s) - start)) s"
 	echo "== $side top of stack, share of samples"
-	awk '/Sort by top of stack/{f=1;next} f&&NF{n=$NF; $NF=""; s[NR]=n; l[NR]=$0; t+=n} END{for(i in s) printf "%5.1f%% %s\n", 100*s[i]/t, substr(l[i],1,90)}' $out/sample | sort -rn | head -14
+	awk '/Sort by top of stack/{f=1;next} /^Binary Images/{f=0} f&&NF{n=$NF; $NF=""; s[NR]=n; l[NR]=$0; t+=n} END{for(i in s) printf "%5.1f%% %s\n", 100*s[i]/t, substr(l[i],1,90)}' $out/sample | sort -rn | head -14
 	rm -rf $out/d
 	exit 0
 fi
@@ -69,7 +70,7 @@ fail=0
 for k in 1 2 3 4 5; do
 	x=$(cat $out/x-$k)
 	echo "run $k exit $x real $(awk '/^real/{print $2}' $out/o-$k)"
-	grep -E '^(first|catch-up|repair|T7)' $out/o-$k | sed "s/^/run $k /"
+	grep -E '^(first|catch-up|repair|T7|spent)' $out/o-$k | sed "s/^/run $k /"
 	if [ "$x" = 124 ] && [ "$side" = base ]; then echo "run $k did not finish in 400 s"; continue; fi
 	[ "$x" = 0 ] || fail=1
 	grep -q ' 0 violations' $out/o-$k || fail=1
