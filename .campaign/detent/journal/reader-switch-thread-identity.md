@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261225-233457-b508ba 261225-233508-1e2e7a 261225-233518-f213f4 261225-233529-f4f6af 261225-233540-f6c35e 261225-233553-146726
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
