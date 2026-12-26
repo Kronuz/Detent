@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261226-053122-3bfb1f 261226-053123-ced823 261226-052639-06c322 261226-052642-0f59eb 261226-052645-e2f894 261226-052648-c62208 261226-052651-288d64 261226-052654-0d4cbf 261226-052657-2199f1 261226-052659-a1637f 261226-052702-f469b7 261226-052704-ef2b04
+State: waiting on jobs 261226-052702-f469b7 261226-053123-ced823
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,10 +36,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - The reviewer's probes e211ba and 407dbe (at 8a865ee) were cancelled by the tool when I submitted at eb3274b (superseded; I did not cancel them by hand). Resubmitted the same commands at eb3274b: probes 3bfb1f (inflight, oscillate, forwarding, driver; baseline e8c1ad stays queued at aaa337e) and park_count at 40,000 groups ced823. Branch pushed at eb3274b.
 
+- Round at eb3274b read (lead): suite ef2b04 passed; A1/A2 plain e2f894 passed (after leaving: -616 / -688 B at peaks 64 / 4,096; evict_trims_pools 6,088 / 425,344 B within bounds 14,336 / 659,456; leaves_during_a_turn forget -96/-112, evict 425,784/425,768); fails-without c62208, 288d64, 0d4cbf failed with their FAIL lines; A4 park_count 06c322 passed, park-leak 0f59eb failed; A2 base 2199f1 at pools-at-main: 0 allocations (8 and 64 groups); A3 head a1637f passed.
+- Lead's question, the evict gap in probe 3bfb1f (inflight, 4,096-group peak, 4,095 leave): forget 1,016 B, evict 688,976 B, during or after the turn alike. It is the evicted groups' own state, not a pool. Numbers: evict - forget = 688,976 - 1,016 = 687,960 B at head, and 1,413,264 - 725,304 = 687,960 B at main (e8c1ad): the same at both, so trim frees the same 724,288 B of pools on both paths. 687,960 / 4,095 = 168 B per evicted group = one evicted_ map node (72 B, measured locally: libc++ node for map<uint64_t, Evicted>) + 3 Live (32 B each, static_assert turn_log.h:304) for the 3 live records each probe group wrote. By design: evict keeps the live record positions so retention keeps and forwards them and live() restores the group (turn_log.h:104-116, Evicted :336, restore :145-150); forget frees it (:94-96), which Host::park does once the table holds the group (close_into_table, host.h:480-503). Doc: docs/mechanisms/turn-log-pools.md (paragraph "An evicted group's own state is not a pool"). No code change, no own probe: the cross-check of main and head decides it.
+- Other 3bfb1f cases: forwarding forwarded on no turn (as at e8c1ad), so F3 stays untested there (hunt.md). oscillate: 1 steady (128 KiB payload) + 1 transient group: 8 allocations, 133,568 B per join turn (main 4, 256 B); 64+64: 323 allocations, 161,792 B (main 256, 16,384 B); steady turns between match main (2 vs 1, 65 vs 64: the probe's own payload strings). That is F5's documented cost, once per k <-> 2k cycle, never on a steady turn. driver: 1,539,080 B after a 4,096 peak (main 2,264,072): F2, hunt.md.
+
 ## Next
 
-1. Read the jobs named in State when they end (queue was ~70 deep at 05:30): A4 06c322 plain + 0f59eb mutant (log must show "FAIL: a parked group costs the host no heap"; the plain log's heap line attributes the 273,704 B); A1 c62208, F4 288d64, F1 0d4cbf (each must show a FAIL line); suite ef2b04; probes 3bfb1f vs e8c1ad (F3: head allocating on non-rotating forwarding turns where main does not => blocking) and ced823 (40,000-group park_count: after_busy - last must not grow with parked count).
-2. Paste `campaign brief`'s Evidence table; write the Result. A3's strict latency A/B 9335a3 was untagged (the lead recorded it); the lead has a converge item on this quest.
+1. When f469b7 (A3 retained bytes at main, at d48745c) and ced823 (reviewer's park_count at 40,000 groups: after_busy - last must not grow with the parked count) end, read them whole and add their numbers to Result.
+2. The lead rules the converge item and the design review's F1 (fix journal:eb3274b; confirm F1=0d4cbf, suite ef2b04).
 
 ## Blocked on
 
@@ -56,17 +60,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-010530-aac64a (test at head e59d063), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
-| A2 | 261226-010530-aac64a steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
-| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-010531-eb6363 (head) |
-| A4 | suite 261226-041603-b92379; sanitizers and CI: CI |
-| A5 | landed earlier at journal:a2f10bf |
+| A1 | 261226-052645-e2f894; fails without: 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf |
+| A2 | 261226-052645-e2f894; base at main's pools 261226-052657-2199f1 (0 allocations) |
+| A3 | 261226-052659-a1637f; base 261226-052702-f469b7 (queued); latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
+| A4 | 261226-052704-ef2b04, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
+| A5 | landed at journal:a2f10bf: 261207-035537-c6886e, ci:47814872054 |
+
+Examined, not proof: 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+TurnLog's host-wide pools (stage vector, its byte buffer, spare map nodes) keep the share of live groups once groups halve from the count they were sized for, including leaves during a turn in flight (owed to completed()); the forward-copy vector is released on idle forwarding; Host::commit frees each slot's orphans_ vector. Retained after a peak leaves (a1637f vs main's 4d59da): peak 64, 17,440 B -> -616 B; peak 4,096, 1,150,360 B -> -688 B (net below the base sample: nothing of the peak stays); held at the peak unchanged (29,264 / 1,904,072 B). Steady turns allocate nothing before and after (2199f1, e2f894). Latency within noise (9335a3: shared 46.96 vs 46.43 turns/s/core, -1.1%, ranges overlap). Evicted groups keep 72 B + 32 B per live record until parked, by design (doc above). Docs: docs/mechanisms/turn-log-pools.md. Open: F2 (TurnDriver vectors, ~1.5 MB after a 4,096 peak) and F3 (copies_ per idle turn) in hunt.md.
 
 ## Rulings I made
 
