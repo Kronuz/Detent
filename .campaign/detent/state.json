@@ -24526,6 +24526,45 @@
       "title": "SyncFiles and OrderFiles primitives (namespace S1)",
       "updated": "2026-11-08T15:38:37"
     },
+    "completion-sync-flush-query": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix_sync.h",
+        "include/completion/io.h",
+        "include/completion/posix.h",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [
+        "completion:sync-flush-query"
+      ],
+      "repo": "../completion",
+      "risk": "normal",
+      "status": "planned",
+      "title": "IO says whether its syncs need a device flush",
+      "updated": "2026-12-26T17:28:31"
+    },
     "completion-task-driver": {
       "accepted": {},
       "after": [],
