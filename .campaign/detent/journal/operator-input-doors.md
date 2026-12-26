@@ -65,7 +65,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
    detent set's exec (the Forwarded words), detent-agent's set (SetArgs), --status, the daemon
    (managed_run). g_host/g_settings go: run's functions read the struct (the Host in it, as the
    authority's Configured). Keep the order of refusals (the authority's configure shows how). Then
-   main.hh's interim form goes. Read probe 261226-164632-2d8f84 (the authority) first.
+   main.hh's interim form goes. The authority's probe passed but the stale object (Evidence, A5 row).
 2. The reporting seam: observe_inputs and input_observer (json_fields_internal.hh), its calls in
    logging.cc (kSpellings, kLoggerVariables), detent_cli/config.cc (kConfigVariables,
    kStateVariables, kRuntimeVariables, searched_path), agent config.cc's "value" report; the
@@ -108,7 +108,7 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 | A1 | at Detent:2327590b (pending): 261226-160312-835d73 (clang), 261226-160316-25ae83 (g++-16) |
 | A2 | at Detent:2327590b (pending): suite 261226-160308-6db9e9; fails without, regenerated: 261226-160319-0aa229 (X7), 261226-160322-62faac (X8), 261226-160326-6b8b91 (X9), 261226-160330-f241e7 (X10), 261226-160334-db8477 (getenv outside its owner). Round 1, at Detent:75ab0175: suite 261226-151432-209d68 (passed); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
 | A3 | at Detent:2327590b (pending): suite 261226-160308-6db9e9 (the golden is test_release_config_effective in it); msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d (message_identity, 16 checks fail), 261226-153625-b951e8 (run_raw: 3, set_then_get, no_credential, sibling), 261226-153632-c4f7b1 (finish_raw: planted_state); probe 261226-153520-44700d (the base in the refused slot: 8 checks fail, as relay's suites did) |
-| A5 | round 3; probes (not evidence): 261226-163152-721222 (the relay, at Detent:09877ac4: 42/43) and 261226-164632-2d8f84 (the authority, at Detent:d6d986fa: 104/105), each failing only test_state_census on a stale environment.cc.o left in the slot's build dir (the source went at 7fe202c3); 261226-171432-49fec8 (pending) deletes it and reruns the census; probe differential.sh at round 2 vs main 261226-160336-2d6759 (not evidence); control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
+| A5 | round 3; probes (not evidence): 261226-163152-721222 (the relay, at Detent:09877ac4: 42/43) and 261226-164632-2d8f84 (the authority, at Detent:d6d986fa: 104/105), each failing only test_state_census on a stale environment.cc.o left in the slot's build dir (the source went at 7fe202c3); 261226-171432-49fec8 deleted that one object and the census passed (1/1); probe differential.sh at round 2 vs main 261226-160336-2d6759 (not evidence); control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
 | A4 | CI at the round 1 increment (pushed) |
 
 Cancelled by the tool: 261226-164433-4ff9b5 (the authority probe at 0da6271e, superseded as I committed past it uncited; resubmitted as 2d8f84), 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
