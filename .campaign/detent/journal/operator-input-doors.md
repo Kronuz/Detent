@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review (round 1: the import list)
+State: waiting on jobs 261226-102352-a17dfd 261226-102355-035b2c 261226-102358-a6f871 261226-102400-1da972 261226-102403-be029b 261226-102405-4994cc 261226-102407-c65b6e
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,9 +33,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Round 1's evidence (submitted after this commit): `campaign verify --for A2` (suite) and the
-   five mutants' `--for A2 --fails-without` jobs; the control rerun (probe). Push for CI's Linux
-   and macOS-LLVM census: fold their FAIL `unclassified` lines (and any door owner FAIL) into
+1. Round 1's evidence at Detent:64f2f889 (pushed, CI running): read each job whole when it ends;
+   the control rerun 261226-102407-c65b6e must show A 207 of 207 identical. For CI's Linux and
+   macOS-LLVM census: fold their FAIL `unclassified` lines (and any door owner FAIL) into
    imports.txt until CI is green; for libstdc++ the filesystem doors' spellings are listed already.
 2. Round 2 (file set now complete, tests/detent_authority/CMakeLists.txt included): the plan below,
    once round 1's evidence and CI are in and the control comes out identical.
@@ -73,7 +73,11 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | round 2 |
+| A2 | at Detent:64f2f889, pending: suite 261226-102352-a17dfd; fails-without 261226-102355-035b2c (X7 imports_x7_launch_shell), 261226-102358-a6f871 (X8 imports_x8_config_from_env), 261226-102400-1da972 (X9 imports_x9_setlocale), 261226-102403-be029b (X10 imports_x10_dependency_environ), 261226-102405-4994cc (imports_getenv_outside_owner) |
+| A3 | round 2 |
+| A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence) |
+| A4 | CI at Detent:64f2f889 (pushed) |
 
 ## Result
 
