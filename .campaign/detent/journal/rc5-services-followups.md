@@ -1,6 +1,6 @@
 # rc5-services-followups: journal
 
-State: waiting on jobs 261226-000747-852105 261226-000754-6b79d3 261225-233619-dedf64 (mutant); CI at the pushed head
+State: ready for review
 Quest: .campaign/detent/quests/rc5-services-followups.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 0. CI failed at first push: test_unprefixed_api flagged checks_test.sh's /v2 fixtures; fixed in 13d5e90f (SKIP list in tests/docs/check_unprefixed.py), suite and checks_test resubmitted at the new head, branch pushed again.
 0. At handoff (earlier): checks_test at head job 261225-233611-f83266 done exit 0; mutant job 261225-233619-dedf64 and A4 suite 261225-233626-03f8fa still queued/running. CI runs at pushed head (51903887725 RPM success; Release services 51903887864, CI 51903888267 running; Bottles 51903887739 queued, macOS starved). Check Release services with .scratch/detent/ci-check/ci_run_ok.sh; Bottles rerun at most twice if cancelled for no runner. Then paste campaign brief's table into Evidence and write Result.
 1. Jobs: checks_test at head (A1,A2); fails-without at mutant branch mutant/rc5-followups-reverted (f981217e); suite A4; CI after push (Release services, Bottles, RPM dry runs).
+
+- Release services at 1b110889 failed: check_routes flagged checks_test.sh's own fixtures (route literals); fixed by skipping that file in check_routes.sh. Old mutant dedf64 was invalid (root setup failure); mutant rebuilt on this head as mutant/rc5-followups-reverted-r2. A3: [artifact] workflow lines bottles.yml 52-54 (contents: read), 152-154 (attach job, contents: write, publish only), 199-204 (tree version, tag must equal), rpm.yml likewise; plus Bottles/RPM green at the head.
 
 ## Blocked on
 
