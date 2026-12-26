@@ -22053,6 +22053,8 @@
     "benchmarks-user-paths": {
       "accepted": {},
       "after": [],
+      "base": "ed8cc680eff5db06c29c7d7f44abce3ac2fe4608",
+      "branch": "quest/detent/benchmarks-user-paths",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -22077,9 +22079,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Benchmarks page: set at scale, cold and warm reads per API and detent get",
-      "updated": "2026-12-26T08:52:47"
+      "updated": "2026-12-26T08:53:26",
+      "worktree": "../Detent-wt/detent/benchmarks-user-paths"
     },
     "bound-port-log-race": {
       "accepted": {},
