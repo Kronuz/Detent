@@ -1,6 +1,6 @@
 # canonical-digest-removal: journal
 
-State: ready for review
+State: waiting on jobs 261226-083453-2eead2
 Quest: .campaign/detent/quests/canonical-digest-removal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit suite verify (A1, A3) and test_set same_bytes/diverged_receipt (A2); then write Result.
+1. campaign wait 261226-083453-2eead2 (suite, A1-A3; includes test_set, test_authority_state, test_authority_service); then write Result and Evidence table.
 
 ## Blocked on
 
