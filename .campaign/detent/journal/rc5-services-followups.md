@@ -1,6 +1,6 @@
 # rc5-services-followups: journal
 
-State: ready for review
+State: waiting on jobs 261226-005503-3c0f1c 261226-005505-8f4929 (mutant r2) 261226-005507-1f36ab; CI at pushed head
 Quest: .campaign/detent/quests/rc5-services-followups.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
