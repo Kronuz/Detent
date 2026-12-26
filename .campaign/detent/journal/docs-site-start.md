@@ -1,6 +1,6 @@
 # docs-site-start: journal
 
-State: ready for review
+State: waiting on jobs 261225-233719-dfc5c2 261225-233720-1c7ee9 261225-233721-d8bbb5
 Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
@@ -61,7 +61,7 @@ Audit rows (docs/*.md not `current`), checked at main; "done" means fixed or lab
 
 ## Result
 
-Top-level docs/*.md brought to main: 22 records bannered HISTORY, 1 file deleted, 0 broken relative links (was 25), LOGGING/LOCAL_IMAGE_FORMAT/SCALE_TARGETS/HOW_IT_WORKS/USAGE/ACTORS corrected. Commits on the branch.
+Top-level docs/*.md brought to main: 23 records bannered HISTORY, 1 file deleted, 0 broken relative links (was 25), LOGGING/LOCAL_IMAGE_FORMAT/SCALE_TARGETS/HOW_IT_WORKS/USAGE/ACTORS corrected. Commits on the branch.
 
 ## Rulings I made
 
