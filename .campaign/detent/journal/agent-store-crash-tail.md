@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: ready for review
+State: waiting on jobs 261226-025842-0ddf9d 261226-025845-590fc9 261226-025831-607621
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,7 +20,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Fix: reconcile reads through held descriptors (fstat + pread), names inodes from readdir, one scan per sync event;
   restore uses open/write/close and mkdir 0700 (no chmod/ofstream); fingerprint keys by bytes, no sha. Same events and cases.
   Idle one run: 31 s -> 15 s (CPU 15 s). Counts identical at the fix: 57572 cases, 948 distinct, 131 republished, 53 repairs.
-- Commits 36355dbd, 8d197b24. Jobs: timing at base and fix (24 runs each, 8 concurrent copies x 3 rounds), A3 suite.
+- Commits 36355dbd, 8d197b24. Jobs: timing at base 261226-025842-0ddf9d (f05efb14) and fix 261226-025845-590fc9 (20 runs: 5 concurrent x4, p100 of "real"); A3 suite 261226-025831-607621.
 
 ## Next
 
