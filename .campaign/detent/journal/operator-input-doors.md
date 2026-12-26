@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3: the agent and the seam are done; head probe 261226-173807-a656e1, then the round's jobs, Next 1)
+State: working (round 3: the agent and the seam are done; head probe 261226-175907-2e6abb, then the round's jobs, Next 1)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,6 +31,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
    mutants Detent:56dec034, doc Detent:d14576b1) with test_release_config_effective (the golden: config_path is a
    field now, printed for every role; a set row with HOME and XDG_CONFIG_HOME unset would now
    print `process.config_path=` where it printed nothing) and binding_probes.py.
+   261226-173807-a656e1 (not evidence): the build stopped at test_reader_capacity.cc (load_config's
+   ConfigFile; test_private_config.cc, outside the set, reads it as a Config: load_file split, Detent:ab699e64),
+   so its 34 passes ran stale binaries.
 2. Round jobs at the head: suite `--for A2,A3` (`campaign verify`); A1 probes (clang, g++-16); A2
    mutants `--fails-without` (x7, x8, x9, x10, getenv_outside_owner: test_release_imports);
    census_environment_object `--fails-without` with test_state_census; A5: binding_probes.py
