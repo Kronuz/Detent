@@ -1,0 +1,213 @@
+# differential.sh's vectors: ID|ENVIRONMENT|ARGV. ENVIRONMENT's words are VAR=VALUE (set) or unset:VAR
+# (removed from the base: PATH=/usr/bin:/bin, HOME, XDG_RUNTIME_DIR, XDG_STATE_HOME, TZ=UTC0). In both
+# columns @D@ is the side's binaries, @L@ a detent beside the stand-in detent-agent (it records and
+# exits 3), @O@ a detent alone, @RL@ @L@ relative to the cwd @R@. No vector starts a daemon: the
+# authority and the relay either probe (--status, port 1 is closed) or fail in parse, the agent runs
+# --status or has no managed source, and only @L@ and @O@ reads have one.
+auth-help||@D@/detent-authority --help
+auth-h||@D@/detent-authority -h
+auth-help-late||@D@/detent-authority --status --bogus --help
+auth-none||@D@/detent-authority
+auth-status||@D@/detent-authority --status --port 1
+auth-status-port0||@D@/detent-authority --status --port 0
+auth-port-range||@D@/detent-authority --status --port 65536
+auth-port-negative||@D@/detent-authority --status --port -1
+auth-port-text||@D@/detent-authority --status --port x
+auth-port-missing||@D@/detent-authority --status --port
+auth-port-flag||@D@/detent-authority --status --port --system
+auth-port-equals||@D@/detent-authority --status --port=1
+auth-unknown||@D@/detent-authority --status --bogus
+auth-positional||@D@/detent-authority --status extra --port 1
+auth-status-daemonize||@D@/detent-authority --status --daemonize --port 1
+auth-system-daemonize||@D@/detent-authority --system --daemonize --port 1
+auth-system-status||@D@/detent-authority --system --status --port 1
+auth-reactors-0||@D@/detent-authority --status --port 1 --reactors 0
+auth-reactors-big||@D@/detent-authority --status --port 1 --reactors 65536
+auth-max-clients-0||@D@/detent-authority --status --port 1 --max-clients 0
+auth-max-clients-big||@D@/detent-authority --status --port 1 --max-clients 16777217
+auth-in-flight-big||@D@/detent-authority --status --port 1 --max-in-flight 16777217
+auth-idle-text||@D@/detent-authority --status --port 1 --idle-timeout-ms x
+auth-idle-big||@D@/detent-authority --status --port 1 --idle-timeout-ms 31536000001
+auth-shutdown-0||@D@/detent-authority --status --port 1 --shutdown-timeout-ms 0
+auth-runtime-missing||@D@/detent-authority --status --port 1 --runtime-dir
+auth-runtime||@D@/detent-authority --status --port 1 --runtime-dir @R@/rt
+auth-upstream-ca||@D@/detent-authority --status --port 1 --upstream-ca @R@/absent.pem
+auth-config-missing-value||@D@/detent-authority --status --port 1 --config
+auth-config-flag||@D@/detent-authority --status --config --port 1
+auth-config-absent||@D@/detent-authority --status --port 1 --config @R@/absent.json
+auth-config-bad||@D@/detent-authority --status --port 1 --config @R@/bad.json
+auth-config-unknown||@D@/detent-authority --status --port 1 --config @R@/unknown.json
+auth-config-port||@D@/detent-authority --status --config @R@/auth-port.json
+auth-config-relative||@D@/detent-authority --status --config auth-port.json
+auth-config-twice||@D@/detent-authority --status --config @R@/bad.json --config @R@/auth-port.json
+auth-config-open||@D@/detent-authority --status --port 1 --config @R@/open.json
+auth-env-port|DETENT_AUTHORITY_PORT=1|@D@/detent-authority --status
+auth-env-port-bad|DETENT_AUTHORITY_PORT=x|@D@/detent-authority --status
+auth-env-port-empty|DETENT_AUTHORITY_PORT=|@D@/detent-authority --status --port 1
+auth-env-port-flag|DETENT_AUTHORITY_PORT=x|@D@/detent-authority --status --port 1
+auth-env-port-file|DETENT_AUTHORITY_PORT=x|@D@/detent-authority --status --config @R@/auth-port.json
+auth-env-reactors|DETENT_AUTHORITY_REACTORS=0|@D@/detent-authority --status --port 1
+auth-env-runtime|DETENT_AUTHORITY_RUNTIME_DIR=@R@/rt|@D@/detent-authority --status --port 1
+auth-env-workers|DETENT_AUTHORITY_WORKERS=0|@D@/detent-authority --status --port 1
+auth-xdg-config|XDG_CONFIG_HOME=@R@/xdg|@D@/detent-authority --status --port 1
+auth-xdg-config-relative|XDG_CONFIG_HOME=xdg|@D@/detent-authority --status --port 1
+auth-empty-home|HOME=|@D@/detent-authority --status --port 1
+auth-unset-home|unset:HOME|@D@/detent-authority --status --port 1
+auth-unset-runtime|unset:XDG_RUNTIME_DIR|@D@/detent-authority --status --port 1
+auth-log-level||@D@/detent-authority --status --port 1 --log-level bogus
+auth-log-v||@D@/detent-authority --status --port 1 -vv
+auth-color||@D@/detent-authority --status --port 1 --color bogus
+auth-no-color||@D@/detent-authority --status --port 1 --no-color
+auth-verbosity||@D@/detent-authority --status --port 1 --verbosity 9
+relay-help||@D@/detent-relay --help
+relay-h||@D@/detent-relay -h
+relay-none||@D@/detent-relay
+relay-status-none||@D@/detent-relay --status
+relay-unknown||@D@/detent-relay --status --bogus
+relay-port-flag||@D@/detent-relay --status --port 1
+relay-positional||@D@/detent-relay --status extra
+relay-status-daemonize||@D@/detent-relay --status --daemonize --config @R@/relay-port.json
+relay-system-daemonize||@D@/detent-relay --system --daemonize --config @R@/relay-port.json
+relay-system-status||@D@/detent-relay --system --status
+relay-status||@D@/detent-relay --status --config @R@/relay-port.json
+relay-status-relative||@D@/detent-relay --status --config relay-port.json
+relay-status-noca||@D@/detent-relay --status --config @R@/relay-noca.json
+relay-config-bad||@D@/detent-relay --status --config @R@/bad.json
+relay-config-absent||@D@/detent-relay --status --config @R@/absent.json
+relay-config-missing||@D@/detent-relay --status --config
+relay-config-unknown||@D@/detent-relay --status --config @R@/unknown.json
+relay-config-open||@D@/detent-relay --status --config @R@/open.json
+relay-max-clients-0||@D@/detent-relay --status --config @R@/relay-port.json --max-clients 0
+relay-max-clients-big||@D@/detent-relay --status --config @R@/relay-port.json --max-clients 65537
+relay-in-flight||@D@/detent-relay --status --config @R@/relay-port.json --max-in-flight x
+relay-idle||@D@/detent-relay --status --config @R@/relay-port.json --idle-timeout-ms -1
+relay-shutdown-0||@D@/detent-relay --status --config @R@/relay-port.json --shutdown-timeout-ms 0
+relay-runtime-missing||@D@/detent-relay --status --config @R@/relay-port.json --runtime-dir
+relay-runtime||@D@/detent-relay --status --config @R@/relay-port.json --runtime-dir @R@/rt
+relay-reactors||@D@/detent-relay --status --config @R@/relay-port.json --reactors 2
+relay-xdg-config|XDG_CONFIG_HOME=@R@/xdg|@D@/detent-relay --status
+relay-empty-home|HOME=|@D@/detent-relay --status
+relay-unset-home|unset:HOME|@D@/detent-relay --status --config @R@/relay-port.json
+relay-log-level||@D@/detent-relay --status --config @R@/relay-port.json --log-level bogus
+relay-log-v||@D@/detent-relay --status --config @R@/relay-port.json -v
+relay-no-color||@D@/detent-relay --status --config @R@/relay-port.json --no-color
+agent-help||@D@/detent-agent --help
+agent-h||@D@/detent-agent -h
+agent-help-late||@D@/detent-agent --status --bogus --help
+agent-none||@D@/detent-agent
+agent-daemonize||@D@/detent-agent --daemonize
+agent-system||@D@/detent-agent --system
+agent-system-daemonize||@D@/detent-agent --system --daemonize
+agent-status||@D@/detent-agent --status
+agent-status-daemonize||@D@/detent-agent --status --daemonize
+agent-status-unknown||@D@/detent-agent --status --bogus
+agent-status-positional||@D@/detent-agent --status extra
+agent-status-runtime-missing||@D@/detent-agent --status --runtime-dir
+agent-status-runtime-flag||@D@/detent-agent --status --runtime-dir --system
+agent-status-runtime||@D@/detent-agent --status --runtime-dir @R@/rt
+agent-status-gen||@D@/detent-agent --status --generation-dir @R@/gen
+agent-status-gen-absent||@D@/detent-agent --status --generation-dir @R@/absent
+agent-status-gen-relative||@D@/detent-agent --status --generation-dir gen
+agent-status-managed||@D@/detent-agent --status --managed @R@/m.json
+agent-status-managed-relative||@D@/detent-agent --status --managed m.json
+agent-status-managed-system||@D@/detent-agent --status --managed @R@/m.json --system
+agent-status-system||@D@/detent-agent --status --system
+agent-status-config-bad||@D@/detent-agent --status --config @R@/bad.json
+agent-status-config-unknown||@D@/detent-agent --status --config @R@/unknown.json
+agent-status-config-open||@D@/detent-agent --status --config @R@/open.json
+agent-status-config-managed||@D@/detent-agent --status --config @R@/agent-managed.json
+agent-status-config-process||@D@/detent-agent --status --config @R@/agent-process.json
+agent-status-config-get||@D@/detent-agent --status --config @R@/get.json
+agent-status-config-relative||@D@/detent-agent --status --config agent-managed.json
+agent-status-config-missing||@D@/detent-agent --status --config
+agent-status-validation||@D@/detent-agent --status --generation-dir @R@/gen --reader-validation full
+agent-status-validation-bad||@D@/detent-agent --status --generation-dir @R@/gen --reader-validation bogus
+agent-status-reader-bytes||@D@/detent-agent --status --generation-dir @R@/gen --reader-bytes 0
+agent-status-reader-mapping||@D@/detent-agent --status --generation-dir @R@/gen --reader-mapping-bytes 1
+agent-status-reader-missing||@D@/detent-agent --status --reader-mapping-bytes
+agent-status-publisher||@D@/detent-agent --status --generation-dir @R@/gen --publisher-user nosuchuser
+agent-status-shutdown||@D@/detent-agent --status --shutdown-timeout-ms 0
+agent-status-shutdown-missing||@D@/detent-agent --status --shutdown-timeout-ms
+agent-status-initialize||@D@/detent-agent --status --initialize-managed
+agent-status-quiet||@D@/detent-agent --status --quiet
+agent-status-v||@D@/detent-agent --status -vv
+agent-status-log-level||@D@/detent-agent --status --log-level bogus
+agent-status-verbosity||@D@/detent-agent --status --verbosity 9
+agent-status-color||@D@/detent-agent --status --color bogus
+agent-status-no-color||@D@/detent-agent --status --no-color
+agent-env-runtime|DETENT_RUNTIME_DIR=@R@/rt|@D@/detent-agent --status
+agent-env-gen|DETENT_GENERATION_DIR=@R@/gen|@D@/detent-agent --status
+agent-env-managed|DETENT_MANAGED_CONFIG=@R@/m.json|@D@/detent-agent --status
+agent-env-managed-nostate|DETENT_MANAGED_CONFIG=@R@/m.json unset:XDG_STATE_HOME|@D@/detent-agent --status
+agent-env-managed-nohome|DETENT_MANAGED_CONFIG=@R@/m.json unset:XDG_STATE_HOME unset:HOME|@D@/detent-agent --status
+agent-env-managed-relstate|DETENT_MANAGED_CONFIG=@R@/m.json XDG_STATE_HOME=state|@D@/detent-agent --status
+agent-env-managed-system|DETENT_MANAGED_CONFIG=@R@/m.json|@D@/detent-agent --status --system
+agent-env-mapping|DETENT_READER_MAPPING_BYTES=x DETENT_GENERATION_DIR=@R@/gen|@D@/detent-agent --status
+agent-xdg-config|XDG_CONFIG_HOME=@R@/xdg|@D@/detent-agent --status
+agent-unset-home|unset:HOME|@D@/detent-agent --status
+agent-tmpdir|unset:XDG_RUNTIME_DIR TMPDIR=@R@/t1|@D@/detent-agent --status
+get-none||@D@/detent
+get-help||@D@/detent --help
+get-help-word||@D@/detent help
+get-h||@D@/detent -h
+get-unknown-command||@D@/detent bogus
+get-no-name||@D@/detent get
+get-no-source||@D@/detent get svc:knob
+get-unknown||@D@/detent get svc:knob --bogus
+get-positional||@D@/detent get svc:knob extra
+get-hash-missing||@D@/detent get svc:knob --hash
+get-hash-flag||@D@/detent get svc:knob --hash --system
+get-reader-option||@D@/detent get svc:knob --reader-bytes 5
+get-validation-full||@D@/detent get svc:knob --reader-validation full
+get-validation-prepared||@D@/detent get svc:knob --reader-validation prepared --generation-dir @R@/gen
+get-v||@D@/detent get svc:knob -v
+get-log-level||@D@/detent get svc:knob --log-level debug --generation-dir @R@/gen
+get-daemonize||@D@/detent get svc:knob --daemonize --generation-dir @R@/gen
+get-gen||@D@/detent get svc:knob --generation-dir @R@/gen
+get-gen-default||@D@/detent get svc:knob --generation-dir @R@/gen --default 7
+get-gen-plain||@D@/detent get knob --generation-dir @R@/gen
+get-gen-hash||@D@/detent get svc:knob --generation-dir @R@/gen --hash h --switch s
+get-gen-absent||@D@/detent get svc:knob --generation-dir @R@/absent
+get-publisher-unknown||@D@/detent get svc:knob --generation-dir @R@/gen --publisher-user nosuchuser
+get-publisher-wide||@D@/detent get svc:knob --generation-dir @R@/gen --publisher-user 4294967295
+get-publisher-uid||@D@/detent get svc:knob --generation-dir @R@/gen --publisher-user 4242
+get-publisher-root||@D@/detent get svc:knob --generation-dir @R@/gen --publisher-user root
+get-system||@D@/detent get svc:knob --generation-dir @R@/gen --system
+get-system-publisher||@D@/detent get svc:knob --generation-dir @R@/gen --system --publisher-user 4242
+get-system-default||@D@/detent get svc:knob --generation-dir @R@/gen --system --default 3
+get-mapping-0||@D@/detent get svc:knob --generation-dir @R@/gen --reader-mapping-bytes 0
+get-mapping-env|DETENT_READER_MAPPING_BYTES=x|@D@/detent get svc:knob --generation-dir @R@/gen
+get-config-bad||@D@/detent get svc:knob --config @R@/bad.json
+get-config-unknown||@D@/detent get svc:knob --config @R@/unknown.json
+get-config-process||@D@/detent get svc:knob --config @R@/agent-plain.json --generation-dir @R@/gen
+get-xdg-config|XDG_CONFIG_HOME=@R@/xdg|@D@/detent get svc:knob
+get-unset-home|unset:HOME|@D@/detent get svc:knob --generation-dir @R@/gen
+get-env-gen|DETENT_GENERATION_DIR=@R@/gen|@D@/detent get svc:knob
+launch-sibling||@L@/detent get svc:knob --managed @R@/m.json
+launch-sibling-args||@L@/detent get svc:knob --managed @R@/m.json --hash h --switch s --runtime-dir @R@/rt --publisher-user 4242 --reader-mapping-bytes 4096
+launch-default||@L@/detent get svc:knob --managed @R@/m.json --default 9
+launch-relative||@RL@/detent get svc:knob --managed @R@/m.json
+launch-dot||./@RL@/detent get svc:knob --managed @R@/m.json
+launch-managed-relative||@L@/detent get svc:knob --managed m.json
+launch-path|PATH=@L@:/usr/bin:/bin|detent get svc:knob --managed @R@/m.json
+launch-path-order|PATH=@O@:@L@:/usr/bin:/bin|detent get svc:knob --managed @R@/m.json
+launch-path-missing|PATH=@O@:/usr/bin:/bin|detent get svc:knob --managed @R@/m.json
+launch-alone||@O@/detent get svc:knob --managed @R@/m.json
+launch-env|DETENT_MANAGED_CONFIG=@R@/m.json DETENT_RUNTIME_DIR=@R@/rt DETENT_GENERATION_DIR=@R@/gen|@L@/detent get svc:knob
+launch-env-managed|DETENT_MANAGED_CONFIG=@R@/m.json|@L@/detent get svc:knob
+launch-config||@L@/detent get svc:knob --config @R@/get.json
+launch-config-relative||@L@/detent get svc:knob --config get.json
+launch-config-process||@L@/detent get svc:knob --config @R@/agent-process.json
+launch-system||@L@/detent get svc:knob --managed @R@/m.json --system
+launch-gen||@L@/detent get svc:knob --managed @R@/m.json --generation-dir @R@/gen
+launch-nostate|unset:XDG_STATE_HOME|@L@/detent get svc:knob --managed @R@/m.json
+launch-nohome|unset:XDG_STATE_HOME unset:HOME|@L@/detent get svc:knob --managed @R@/m.json
+launch-tmpdir|unset:XDG_RUNTIME_DIR TMPDIR=@R@/t1|@L@/detent get svc:knob --managed @R@/m.json
+launch-validation||@L@/detent get svc:knob --managed @R@/m.json --reader-validation prepared
+launch-system-flag-env|DETENT_MANAGED_CONFIG=@R@/m.json|@L@/detent get svc:knob --system
+agent-log-consumes||@D@/detent-agent --log-level --status
+agent-verbosity-consumes||@D@/detent-agent --status --verbosity --daemonize
+agent-color-consumes||@D@/detent-agent --color --status
+auth-log-consumes||@D@/detent-authority --status --port 1 --log-level --daemonize
+relay-log-consumes||@D@/detent-relay --status --config @R@/relay-port.json --log-level --daemonize
+get-log-consumes||@D@/detent get svc:knob --generation-dir @R@/gen --log-level --system
