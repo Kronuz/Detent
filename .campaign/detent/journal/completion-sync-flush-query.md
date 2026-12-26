@@ -1,6 +1,6 @@
 # completion-sync-flush-query: journal
 
-State: ready for review
+State: waiting on jobs dc4c10 69f7c6 256777
 Quest: .campaign/detent/quests/completion-sync-flush-query.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1 test, A1 fails-without mutant, A3 verify; wait; fill Evidence and Result.
+1. `campaign wait` the jobs; fix any failure; paste brief's table; fill Result.
 
 ## Blocked on
 
@@ -33,7 +33,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | dc4c10 (test), 69f7c6 (fails-without) |
+| A2 | `CHANGELOG.md`: "syncs_need_device_flush"; `docs/mechanisms/flush-mode.md`: "`syncs_need_device_flush`: when the flush adds anything" |
+| A3 | 256777 (suite); CI after push |
 
 ## Result
 
