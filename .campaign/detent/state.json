@@ -19715,6 +19715,21 @@
         "todo": "2a58026e"
       },
       "text": "to do, critical path first:\ntodo: review operator-input-doors (its journal says waiting on jobs 261226-102352-a17dfd 261226-102355-035b2c 261226-102358-a6f871 261226-102400-1da972 261226-102403-be029b 261226-102405-4994cc 261226-102407-c65b6e; then launch its correctness review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T15:06:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T15:06:02",
+      "by": "campaign",
+      "closed": "consensus-lazy-learner-rest started (fresh contributor, strong/high); split-consensus overlaps it on include/consensus/** and test/** and starts when it lands",
+      "id": "msg-1589",
+      "settles": {
+        "todo": "06428e85"
+      },
+      "text": "to do, critical path first:\ntodo: start consensus-lazy-learner-rest (launchable; new): `campaign start consensus-lazy-learner-rest`, or park it with a reason\ntodo: start split-consensus (launchable; new): `campaign start split-consensus`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
