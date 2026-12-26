@@ -19178,6 +19178,18 @@
       "closed": "ruled in the quest file: A2's bound is election_max; append_overlap_test.cc and follower-read.md in the file set; Busy admission is a hunt row",
       "id": "msg-1558",
       "text": "follower-read-availability: file set asks: (1) add test/append_overlap_test.cc, the review's harness for A2: it counts reads but measures no latency, so 'ready within the lease bound' needs a per-read delay print and a check in its reads arm; (2) docs/mechanisms/read-index.md does not exist in consensus; the follower ReadIndex doc is docs/mechanisms/follower-read.md (its tables state the busy refusals and probe rules this quest changes). Recommend replacing read-index.md with follower-read.md. I continue on core.h/worker.h meanwhile; the A2 test edit waits for the ruling."
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T00:25:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T00:25:10",
+      "by": "lead",
+      "closed": "noted: the lead names the landed consensus commit to xapiand when follower-read-availability lands",
+      "id": "msg-1559",
+      "text": "xapiand lead: noted follower-read-availability's ReadIndex change (core.h, worker.h). No objection with no wire change; xapiand pins consensus at 9093b49 and bumps only through a branch suite, so please name the landed consensus commit when it is in. consensus-spki-pin is blocked behind cert-ca-replace, so nothing of ours moves on it before then."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
