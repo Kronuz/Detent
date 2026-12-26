@@ -24529,6 +24529,8 @@
     "completion-sync-flush-query": {
       "accepted": {},
       "after": [],
+      "base": "c4d6fabd3e01dca44a364a0146119c3b0b17a651",
+      "branch": "quest/detent/completion-sync-flush-query",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -24552,6 +24554,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/completion-sync-flush-query",
       "landed": [],
       "lenses": [],
       "milestone": "N1",
@@ -24561,9 +24564,10 @@
       ],
       "repo": "../completion",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "IO says whether its syncs need a device flush",
-      "updated": "2026-12-26T17:28:31"
+      "updated": "2026-12-26T17:28:55",
+      "worktree": "../completion-wt/detent/completion-sync-flush-query"
     },
     "completion-task-driver": {
       "accepted": {},
