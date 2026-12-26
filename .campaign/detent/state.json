@@ -35902,7 +35902,7 @@
       "branch": "quest/detent/docs-site-start",
       "checks": [
         {
-          "cmd": "cd website && npm ci && npm run build && python3 -I ../tests/docs/check_links.py dist",
+          "cmd": "cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist",
           "level": "light",
           "minutes": 20,
           "name": "site"
@@ -36040,6 +36040,58 @@
         "docs/USAGE.md",
         "docs/VALIDATED_ARCHITECTURE.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-25T23:48:58",
+          "checks": [
+            [
+              {
+                "cmd": "cd website && npm ci && npm run build && python3 -I ../tests/docs/check_links.py dist",
+                "level": "light",
+                "minutes": 20,
+                "name": "site"
+              },
+              {
+                "cmd": "python3 -I tests/docs/check_docs.py",
+                "level": "light",
+                "minutes": 30,
+                "name": "docs"
+              },
+              {
+                "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+                "level": "light",
+                "minutes": 60,
+                "name": "e2e"
+              }
+            ],
+            [
+              {
+                "cmd": "cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist",
+                "level": "light",
+                "minutes": 20,
+                "name": "site"
+              },
+              {
+                "cmd": "python3 -I tests/docs/check_docs.py",
+                "level": "light",
+                "minutes": 30,
+                "name": "docs"
+              },
+              {
+                "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+                "level": "light",
+                "minutes": 60,
+                "name": "e2e"
+              }
+            ]
+          ],
+          "reason": "corrects the site check's directory: the site lives in site/, not website/ (job 261225-233719-dfc5c2 failed with 'cd: website: No such file or directory'); same build and link check as docs.yml:65-66",
+          "voided": [],
+          "weakened": [
+            "gate check site changed"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [],
       "milestone": "N1",
@@ -36056,7 +36108,7 @@
       "risk": "low",
       "status": "active",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-25T23:26:21",
+      "updated": "2026-12-25T23:48:58",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
