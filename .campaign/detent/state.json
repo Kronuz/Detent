@@ -19937,6 +19937,26 @@
         "todo": "352ae1ca"
       },
       "text": "to do, critical path first:\ntodo: land completion-sync-flush-query (nothing keeps it from landing; new): `campaign land completion-sync-flush-query`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:55:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:55:46",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1601",
+      "items": {
+        "faultlab-sync-flush-model": "faultlab-sync-flush-model"
+      },
+      "settles": {
+        "start": [
+          "faultlab-sync-flush-model"
+        ]
+      },
+      "text": "completion-sync-flush-query landed: unlocks faultlab-sync-flush-model"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -38699,6 +38719,8 @@
     "faultlab-sync-flush-model": {
       "accepted": {},
       "after": [],
+      "base": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",
+      "branch": "quest/detent/faultlab-sync-flush-model",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -38723,6 +38745,7 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/faultlab-sync-flush-model",
       "landed": [],
       "lenses": [],
       "milestone": "N1",
@@ -38732,9 +38755,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "faultlab models whether a sync needs a device flush",
-      "updated": "2026-12-26T17:28:34"
+      "updated": "2026-12-26T17:56:15",
+      "worktree": "../faultlab-wt/detent/faultlab-sync-flush-model"
     },
     "first-read-1ms": {
       "accepted": {
