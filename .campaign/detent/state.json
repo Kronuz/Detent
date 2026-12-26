@@ -61188,7 +61188,9 @@
         "packaging/rpm/smoke-test.sh",
         ".github/workflows/bottles.yml",
         ".github/workflows/rpm.yml",
-        ".github/actions/build-bottle/**"
+        ".github/actions/build-bottle/**",
+        ".github/workflows/release-services.yml",
+        "tests/docs/check_unprefixed.py"
       ],
       "history": [
         {
@@ -61227,7 +61229,7 @@
       "risk": "low",
       "status": "active",
       "title": "rc5-services review follow-ups: lifecycle checks that prove drain and re-check, one version source, scoped tokens",
-      "updated": "2026-12-25T23:25:22",
+      "updated": "2026-12-26T00:14:16",
       "worktree": "../Detent-wt/detent/rc5-services-followups"
     },
     "reactor-abortlist-thread": {
