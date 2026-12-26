@@ -64311,7 +64311,10 @@
         "tests/detent_relay/test_relay_service.py",
         "src/detent_relay/mirror_service.cc",
         "src/detent_authority/history*.cc",
-        "docs/mechanisms/relay-mirror*.md"
+        "docs/mechanisms/relay-mirror*.md",
+        "tests/detent_relay/CMakeLists.txt",
+        "tests/detent_relay/mutants/**",
+        "tests/detent_relay/service_beside.sh"
       ],
       "history": [
         {
@@ -64350,7 +64353,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_relay_service: relay C never counts a sync failure on a source that refused",
-      "updated": "2026-12-26T08:26:46",
+      "updated": "2026-12-26T10:14:28",
       "worktree": "../Detent-wt/detent/relay-service-refused-sync-flake"
     },
     "relay-service-test-flake": {
