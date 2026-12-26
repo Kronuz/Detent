@@ -24,6 +24,10 @@ Test code only.
   `tests/detent_reader/thread_count.hh`, in a job.
 - A3 The suite at the head.
 - A4 [ci] CI green at the landed commit.
+- A5 Under a suite, test_reader_switch keeps to one test's share of a light hold: with no
+  DETENT_READER_SWITCH_READERS set, its spinning readers number at most 2 and every phase
+  together finishes inside 300 s; the 16-reader stress run stays, as a deferred strict check.
+  Jobs: the test's wall time at the head inside a ctest -j4 suite run, and the soak at 16.
 
 ## Contracts
 
@@ -35,6 +39,10 @@ design finding D1) as reader-shared-chain-flake lands it. Product code unchanged
 
 - The ruling (campaign converge reader-shared-chain-flake, 2026-12-15, lead): tests wait on
   identities polled to a deadline; no test asserts a single-instant count.
+- Lead (2026-12-26, xapiand msg-1562): test_reader_switch ran at 930% CPU inside a light suite
+  job (16 spinning readers by default) while xapiand's suite timed out three times beside it, and
+  it timed out its own suite (2bd3f2, 900 s). Suites get a small reader count; the stress
+  configuration runs alone as a deferred strict check. No check or case is removed (D152).
 
 ## May land early
 
