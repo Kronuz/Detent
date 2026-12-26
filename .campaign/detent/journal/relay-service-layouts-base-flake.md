@@ -12,7 +12,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Build: .scratch/build in this worktree (detent-authority, detent-relay, test_relay_probe; certs via `ctest -R authority_tls_certificates`). Scratch drivers in .scratch/ (drive.py, loop.sh run main() up to the layouts check).
+- Fix (committed 8070672b, wip): Run.cut() in tests/detent_relay/test_relay_service.py writes 3-write rounds + 1.3 s until the authority's files hold a base (max 40 rounds), called after churn(27,1); knob RELAY_SERVICE_WRITE_PACE (s before each churn write). The check at :971 is unchanged (D152). Full test passes with it (ctest 84 s).
+- Finding: pace 1.2 s (one write per seal) without cut() still makes a base, so that pace does not reproduce; sweeping paces 0/0.4/0.8 x6 at nocut (tests/detent_relay/test_relay_service_nocut.py, untracked scratch copy = test minus run.cut()) to find a forcing run.
 
 ## Next
 
