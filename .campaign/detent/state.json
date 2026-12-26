@@ -19451,6 +19451,21 @@
         "todo": "8ca3ccbe"
       },
       "text": "to do, critical path first:\ntodo: review reader-switch-thread-identity (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set reader-switch-thread-identity status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:21:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:21:23",
+      "by": "campaign",
+      "closed": "started canonical-digest-removal, operator-input-doors, relay-service-refused-sync-flake; history-batch-descriptors and paged-first-touch-one-shape wait on file overlaps (tests/detent_authority/** with canonical-digest-removal; history.cc/mirror.cc with relay-service-refused-sync-flake)",
+      "id": "msg-1572",
+      "settles": {
+        "todo": "3e079012"
+      },
+      "text": "to do, critical path first:\ntodo: start canonical-digest-removal (launchable; new): `campaign start canonical-digest-removal`, or park it with a reason\ntodo: start history-batch-descriptors (launchable; new): `campaign start history-batch-descriptors`, or park it with a reason\ntodo: start operator-input-doors (launchable; new): `campaign start operator-input-doors`, or park it with a reason\ntodo: start paged-first-touch-one-shape (launchable; new): `campaign start paged-first-touch-one-shape`, or park it with a reason\ntodo: start relay-service-refused-sync-flake (launchable; new): `campaign start relay-service-refused-sync-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
