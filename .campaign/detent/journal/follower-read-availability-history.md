@@ -30,3 +30,31 @@ Doing entries trimmed from the journal, oldest first.
   refs/mutants/a2-fix-reverted). Cancelled round-1 a82cef, 8064f0, d0de6b, 5b195b (superseded);
   mutant fails-without jobs kept (code they revert unchanged).
 
+- 2026-12-26 session 3: suite 9a52ce at 5aeff6f failed 2 of 248 (log
+  ~/.scratch/campaign/jobs/261226-021501-9a52ce/a1/log): (1) consensus_consensus, 14 x "source
+  and transfer delays keep periodic contact even when replies are dropped" (consensus_test.cc:1638,
+  snapshot_sender_keepalive_pacing; also CI asan-ubsan and tsan, run 51909967456); (2)
+  consensus_transport_peers late-append "5 ms hog: commits FAILED, slowest 2006 ms" (peers_test.cc:1355;
+  passes on CI's Linux runs). (1)'s cause: the check asserts `!keepalive->read_probe` on a snapshot
+  peer's keepalives with 10 reads pending; the fix's Probe-send row gives every keepalive
+  needed_probe, so the check pins main's design, not a safety property (a same-term answer from
+  any voter confirms leadership; etcd counts heartbeat acks from snapshot-state peers the same way).
+  (2) is a 2 s timing bound under a 5 ms executor hog; the change touches no path without reads.
+  Attribution jobs: consensus_consensus_test at main 6cfe69; late-append x10 at main 37f4b0, at
+  5aeff6f 44ee72. Drafted the strengthened check (uncommitted, consensus_test.cc is outside the file
+  set, Blocked on 1), probe c38688 (unversioned, not evidence).
+
+- msg (lead, Blocked on 1 ruled A plus a non-voter check, Detent:c9659695): consensus:ded49bf
+  replaces the check with values: the same newest probe on each keepalive; a learner's answer
+  echoing it readies no read (D4; the fixture takes an optional learner 4); one voter answer
+  readies all 10. Mutant read-counts-non-voters (read_lease_mutants.py; acknowledged() counts
+  every ack) at consensus:6b26bc2, ref refs/mutants/read-counts-non-voters.
+
+- 2026-12-26 session 4: suite f65deb at ded49bf failed to compile (consensus_test.cc:1720, :1738
+  call `SnapshotSenderFixture::state()`, which lost its no-argument form). consensus:612b25f gives
+  `learner` the default false (the constructor's). Mutant read-counts-non-voters rebuilt on it:
+  consensus:643feab (ref moved). The new head's submit cancelled d55f05 fd374b and the four A2
+  arms; fbe073 (old mutant) cancelled by hand. Late-append: main 37f4b0 0 of 10 failed (slowest
+  194-287 ms), ded49bf e886a7 0 of 10 failed (slowest 194-227 ms); 612b25f changes only
+  consensus_test.cc, outside consensus_transport_peers_test, so e886a7 is the head's twin (ruling 5).
+
