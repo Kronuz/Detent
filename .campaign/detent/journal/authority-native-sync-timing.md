@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: ready for review (79148318: pin stays c4d6fab, which contains c81a601; check_pins 0 mismatches)
+State: waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-132004-b1901b (A1 fails-without at mutant 5dd0a563, pins 9289796 which also has the timer), 261226-132008-9aa037 (A4 suite); pushed, CI is A1's Linux proof
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
