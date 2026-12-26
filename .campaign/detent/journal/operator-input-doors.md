@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-085238-89ce4b 261226-085224-65981b (probes: the macOS import census, the differential control)
+State: waiting on jobs 261226-085942-ceec0f 261226-085224-65981b (probes: the macOS import census, the differential control)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,7 +23,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When 261226-085238-89ce4b ends: its log names build/census.txt in the job's slot checkout
+1. When 261226-085942-ceec0f ends: its log names build/census.txt in the job's slot checkout
    (.scratch/build-imports/census.txt). Write tests/release/imports/imports.txt from its CENSUS
    lines: `c`/`c++` for every symbol but the doors; `door NAME OWNER...` from the REFERENCE lines
    for getenv (today: detent_cli:config.cc.o, detent-agent and detent-reader's
@@ -72,10 +72,10 @@ or is a fails-without result that still holds; a proof job still running stays i
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
 
-Pending probes (not evidence): 261226-085238-89ce4b, the macOS import census from an empty list
+Pending probes (not evidence): 261226-085942-ceec0f, the macOS import census from an empty list
 (~/.scratch/detent/operator-input-doors/census.sh); 261226-085224-65981b, the differential's
 control (tests/release/compat/differential.sh, BASE=main, no code change: must be identical).
-Cancelled by head moves: 261226-084307-eaf114, 261226-085200-449594 (the same census).
+Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 261226-085238-89ce4b (ran an imports.py without --image).
 
 | Criterion | Evidence |
 |---|---|
