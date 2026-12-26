@@ -39,7 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261226-005503-3c0f1c; fails without: 261226-005505-8f4929 |
 | A2 | 261226-005503-3c0f1c; fails without: 261226-005505-8f4929 |
-| A3 | [artifact] `.github/workflows/bottles.yml`: "  contents: read" (top-level permissions, line 53); `.github/workflows/bottles.yml`: "    name: Attach bottles to the release" with "      contents: write" (the attach job, if: publish only, lines 150-154); `.github/workflows/bottles.yml`: "FAIL bottles: tag $TAG is not project(detent VERSION $TREE_VER)" (line 204); `.github/workflows/rpm.yml`: "  contents: read" (line 48) and "    # The only job that writes: a branch push never runs it." (release job, line 275). Dry runs: Bottles 51907080087 and RPM 51907080079 succeeded at 35be21fa; `git diff --stat 35be21fa..HEAD -- .github/workflows .github/actions` is empty, so neither workflow changed up to the head. |
+| A3 | [artifact] `.github/workflows/bottles.yml`: "  contents: read" (top-level permissions, line 53); `.github/workflows/bottles.yml`: "    name: Attach bottles to the release" with "      contents: write" (the attach job, if: publish only, lines 150-154); `.github/workflows/bottles.yml`: "FAIL bottles: tag $TAG is not project(detent VERSION $TREE_VER)" (line 204); `.github/workflows/rpm.yml`: "  contents: read" (line 48) and "    # The only job that writes: a branch push never runs it." (release job, line 275). Dry runs: `ci:Bottles` (51907080087) and `ci:RPM` (51907080079) succeeded at 35be21fa; `git diff --stat 35be21fa..HEAD -- .github/workflows .github/actions` is empty, so neither workflow changed up to the head. |
 | A4 | 261226-005507-1f36ab |
 
 ## Result
