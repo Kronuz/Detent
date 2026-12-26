@@ -67578,15 +67578,7 @@
     "split-consensus": {
       "accepted": {},
       "after": [
-        "consensus-driver-install",
-        "consensus-quiesce-election-stall",
-        "consensus-peers-wake",
-        "consensus-transport-test-flakes",
-        "xapiand:consensus-request-install",
-        "xapiand:split-check-members",
-        "consensus-driver-flow",
-        "consensus-replica-delete",
-        "consensus-transport-budgets"
+        "consensus-lazy-learner-rest"
       ],
       "checks": [
         {
@@ -67639,7 +67631,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-25T23:23:49"
+      "updated": "2026-12-26T15:08:26"
     },
     "split-detent": {
       "accepted": {},
