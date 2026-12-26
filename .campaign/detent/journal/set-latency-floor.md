@@ -12,15 +12,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- A1 probe: benchmarks/set_latency/{interpose.c,build.sh,probe.py}. interpose.c is a DYLD_INSERT_LIBRARIES
+  dylib timestamping flushes, socket I/O and blocking waits in detent and detent-authority on
+  CLOCK_UPTIME_RAW; probe.py runs a plain arm (the benchmark row) and a probed arm, joins both
+  processes' logs per set and tables the phases. Smoke first (light), then the exclusive row.
+- Code read so far: detent set (src/detent_agent/producer.cc) talks to the authority directly, no agent
+  hop; per set it saves S/producer/<cluster> twice (before send, after the answer), each save a
+  F_FULLFSYNC of the file and one of the directory (4 full flushes, ~20 ms each on this host), and
+  opens a fresh TCP+TLS connection (keep_alive false).
 
 ## Next
 
-1. <step>
+1. Smoke job of probe.py at 100k (light), read timeline.txt, then the exclusive A1 row.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
