@@ -15,9 +15,10 @@
 // scheduled, or the whole process stopped); the upper check does not. On every backend each figure is capped at the owner's own syncs plus the jobs' drive time,
 // to 50 ms. A start does not wait for history's writes, which run on their own queue beside it: its
 // check counts history's syncs only when the owner's thread issued them. On Linux a second pass runs the
-// default backend (io_uring), whose jobs' syncs never reach the seam: the bounds and the cap hold there,
-// and it must have used io_uring. FreeBSD's default backend syncs a file with aio_fsync, in the kernel,
-// past the seam too: its hooked pass refuses each aio_fsync (EAGAIN, a full AIO queue's answer), so the
+// default backend (io_uring), whose jobs' syncs run in the kernel and reach the service's timer, not the
+// seam's calls: the bounds and the cap hold there, it must have used io_uring, and the timer must have told
+// each native sync's start and end (a probe on the default seam's timer counts them). FreeBSD's default backend syncs a file with aio_fsync, in the kernel,
+// past the seam's calls too (the timer sees them): its hooked pass refuses each aio_fsync (EAGAIN, a full AIO queue's answer), so the
 // sync runs on the queue's fallback worker through the seam, and must have refused some; its second pass
 // runs aio_fsync and must have run some.
 // In a hooked pass round 0 begins its stop while a write's persist is in storage: its sync (the append's
@@ -440,8 +441,15 @@ int lagging_fdatasync(int fd) {
 	return timed(fd, [&] { return ::fdatasync(fd); });
 }
 #endif
+// Told every sync the service times, by the slot timer: queued syncs (io_uring, aio_fsync) run in the kernel.
+std::atomic<long long> queued_started{0}, queued_ended{0}, native_submitted{0};
+void probe_timer(kronuz::journal::SyncRun run, bool started) noexcept {
+	if (run == kronuz::journal::SyncRun::queued)
+		++(started ? queued_started : queued_ended);
+}
 void lag_syncs() {
 	auto &seam = kronuz::journal::detail::sync_seams.entries[0];
+	seam.timer = &probe_timer;
 	seam.fsync_call = &lagging_fsync;
 #ifdef __APPLE__
 	seam.fcntl_call = &lagging_fcntl;
@@ -763,6 +771,8 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			status = fail(in_round + " started in " + std::to_string(start_ms) + " ms");
 		if (stop_ms - block_ms >= 200)
 			status = fail(in_round + " stopped in " + std::to_string(stop_ms) + " ms, " + std::to_string(block_ms) + " ms of them the owner's blocks");
+		if (!hooked)
+			native_submitted += number(stopped, "io_native_submitted").value_or(0);
 		if (!hooked && stopped.find("\"io_native_available\":true") != std::string::npos &&
 			number(stopped, "io_native_submitted").value_or(0) == 0)
 			status = fail(in_round + " submitted nothing to io_uring, which is available: the pass did not run the default backend");
@@ -810,7 +820,7 @@ int main() {
 	int status = 0;
 #ifdef __linux__
 	status |= restarts("fallback", true); // its worker syncs through the seam
-	status |= restarts("", false);		  // io_uring where the kernel has it: its syncs never reach the seam
+	status |= restarts("", false);		  // io_uring where the kernel has it: its syncs reach the timer, not the calls
 #elif defined(__FreeBSD__)
 	refuse_aio_fsync = true;
 	status |= restarts("", true, "aio-fsync-refused"); // every sync on the fallback worker, through the seam
@@ -820,12 +830,18 @@ int main() {
 		status = fail("the hooked pass refused " + std::to_string(aio_fsyncs_refused.load()) + " aio_fsync and ran " +
 					  std::to_string(aio_fsyncs_run.load()) + ": the seam did not see every sync");
 	aio_fsyncs_refused = aio_fsyncs_run = 0;
-	status |= restarts("", false); // aio_fsync: its syncs never reach the seam
+	status |= restarts("", false); // aio_fsync: its syncs reach the timer, not the calls
 	std::cout << "default: " << aio_fsyncs_run << " aio_fsync run\n";
 	if (aio_fsyncs_run == 0)
 		status = fail("the default pass ran no aio_fsync: it did not run FreeBSD's native syncs");
 #else
 	status |= restarts("", true);
+#endif
+#if defined(__linux__) || defined(__FreeBSD__)
+	std::cout << "native syncs timed: " << queued_started << " started, " << queued_ended << " ended\n";
+	if ((native_submitted != 0 && queued_started == 0) || queued_started != queued_ended)
+		status = fail("the default pass timed " + std::to_string(queued_started.load()) + " native syncs and ended " +
+					  std::to_string(queued_ended.load()) + ": the service's timer did not see the kernel's syncs");
 #endif
 	status |= slot_limit();
 	if (!status)
