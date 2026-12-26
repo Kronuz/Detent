@@ -56598,7 +56598,8 @@
         "tests/detent_agent/test_logging.cc",
         "tests/detent_agent/test_reader_capacity.cc",
         "tests/detent_agent/test_set*",
-        "tests/detent_agent/test_agent_default_source*"
+        "tests/detent_agent/test_agent_default_source*",
+        "tests/detent_authority/CMakeLists.txt"
       ],
       "landed": [],
       "lenses": [
@@ -56615,7 +56616,7 @@
       "risk": "high",
       "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-26T08:47:57",
+      "updated": "2026-12-26T10:02:54",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
