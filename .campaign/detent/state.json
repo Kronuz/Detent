@@ -19670,6 +19670,21 @@
         "todo": "614560c0"
       },
       "text": "to do, critical path first:\ntodo: review authority-native-sync-timing (its journal says waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-140652-60574f (A1 fails-without at mutant f000b86f on head, pin c4d6fab), 261226-132008-9aa037 (A4 suite); CI is A1's Linux proof. 261226-132004-b1901b is invalid (built the mutant on the downgraded pin): replaced. Read 60574f's log for restart_wake's own FAIL line before citing it.; then launch its correctness review; new): `campaign set authority-native-sync-timing status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T14:44:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T14:44:50",
+      "by": "campaign",
+      "closed": "benchmarks-user-paths resumed: a fresh documentation contributor writes the page and the artifact from e60edd/69d286/ed6e85/2ee554; 5M follows agent-start-at-scale",
+      "id": "msg-1585",
+      "settles": {
+        "todo": "84d4bca5"
+      },
+      "text": "to do, critical path first:\ntodo: resume benchmarks-user-paths (its journal waits on jobs 261226-115545-464a79, 261226-115549-e60edd, 261226-115552-69d286, 261226-115555-2dd5a4, 261226-115558-ed6e85, 261226-115602-2ee554, 261226-115605-369d9f, 261226-115607-5ff549 and 261226-115611-c3954c, which ended (done, failed, skipped) 4 min ago; new): `campaign status benchmarks-user-paths`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
