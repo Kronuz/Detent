@@ -51,21 +51,27 @@
       }
     },
     "journal-turnlog-shrink": {
-      "at": 1798283416.674732,
+      "at": 1798323759.921088,
       "base": {
-        "correctness": 0,
-        "design": 0
+        "correctness": 1,
+        "design": 2
       },
       "decisions": [
         {
           "at": "2026-12-26T05:10:17",
           "was": "converge journal-turnlog-shrink: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "7f7776ad2519fcb81d5eec60d8a0c3d74f6b7b8c",
+          "at": "2026-12-26T16:22:42",
+          "was": "converge journal-turnlog-shrink: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: Per the architecture review (Detent:7f7776ad): a turn at a stable group count allocates nothing once warm, on every supported standard library; the bound is 0, never a count measured on one library. Sites: forward_slice's start, whose reader open moved to begin_segment (turn_log.h:468), trim and Nodes::trim (only at a halving), Host::commit's orphans_ swap (off the turn path). Warm-up exclusions: a pool's first growth to a new high, the first read of a segment found at recovery (once per process), live() restores. Cost kept (lead): up to 4 extra descriptors per TurnLog, one per loop (16,384 at 4,096 loops). Proof: forwarding_starts_reuse_copies at 0 on libc++ (1ff137, c1fab6) and libstdc++ (e1414e, a1a122), fails-without 4d9628; CI 52015484751; correctness re-review of 98038f6..32dd4f3.; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 6,
+      "evidence": 12,
       "ruling": {
-        "text": "The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects."
+        "text": "Per the architecture review (Detent:7f7776ad): a turn at a stable group count allocates nothing once warm, on every supported standard library; the bound is 0, never a count measured on one library. Sites: forward_slice's start, whose reader open moved to begin_segment (turn_log.h:468), trim and Nodes::trim (only at a halving), Host::commit's orphans_ swap (off the turn path). Warm-up exclusions: a pool's first growth to a new high, the first read of a segment found at recovery (once per process), live() restores. Cost kept (lead): up to 4 extra descriptors per TurnLog, one per loop (16,384 at 4,096 loops). Proof: forwarding_starts_reuse_copies at 0 on libc++ (1ff137, c1fab6) and libstdc++ (e1414e, a1a122), fails-without 4d9628; CI 52015484751; correctness re-review of 98038f6..32dd4f3."
       }
     },
     "namespace-s6-authority-delete": {
@@ -47284,7 +47290,7 @@
       "risk": "normal",
       "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T15:12:49",
+      "updated": "2026-12-26T16:22:42",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
