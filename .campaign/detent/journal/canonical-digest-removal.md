@@ -1,6 +1,6 @@
 # canonical-digest-removal: journal
 
-State: waiting on jobs 261226-091051-a37090
+State: ready for review
 Quest: .campaign/detent/quests/canonical-digest-removal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,14 +36,23 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | job 261226-091051-a37090 (suite at bda23e0c; grep finds no caller; test_authority_state and test_authority_service pass with encode() byte checks) |
+| A2 | job 261226-091051-a37090 (test_set same_bytes, diverged_receipt) |
+| A3 | job 261226-091051-a37090: 269 of 269 ctest pass |
+| A4 | CI at the landed commit: the lead's (CI run 51966014578 failed at 8ec48a3d on a cancelled bindings-macos-15 job, rerun by the lead) |
+
+First suite job 261226-083453-2eead2 failed to build (bench called digest()); fixed in round 2.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Removed the unread canonical command digest: `digest(Command)`, `ValidatedCommand`'s digest and
+`canonical_digest()`, the decoder's Hash phase (sha, hash_offset, original) and the sha256 include
+(state_codec.cc, state.hh); the bench's digest sample and column (command_work_bench.cc); the
+canonical-hashing mentions in docs/BOUNDED_APPLICATION.md. Tests check `encode()` bytes in place of
+digest equality. Diff against main: 5 files, +20 -54. The receipt digest (D257 body SHA-256) is
+untouched. Suite 269 of 269 (job 261226-091051-a37090). No measurement: removal only, one fewer
+pass over the command bytes per decode; the bench baseline json is left as recorded.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Left benchmarks/command-work-baseline.json as recorded (lead's ruling). Replaced digest-equality test asserts with encode() equality rather than dropping them (D152).
