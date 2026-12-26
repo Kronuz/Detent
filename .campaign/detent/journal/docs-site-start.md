@@ -1,6 +1,6 @@
 # docs-site-start: journal
 
-State: blocked on owner: A6, the rendered Quick-start pages read (the lead sent him the preview)
+State: ready to land: the owner read the rendered pages and ruled "land as is" (A6)
 Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
@@ -11,7 +11,7 @@ Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 ## Next
 
 1. Wait on the site, docs and e2e jobs (A2-A5); fix what they show.
-2. Lead: publishes the area's rendered pages for the owner (A6).
+2. Lead: lands it (A6 met).
 
 ## Blocked on
 
@@ -30,7 +30,7 @@ msg-2 answered: welcome.md:53 `GET /health` is a non-run `text` fence with a sen
 | A3 | 261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
 | A4 | 261226-004531-c65206 (the docs check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
 | A5 | 261226-004531-30ba43 (the site check), 261226-004531-c65206, 261226-004532-f8f3d0, 261226-004531-30ba43 |
-| A6 | pending: the lead publishes the rendered pages for the owner |
+| A6 | [manual] the owner (German), 2026-12-26: read the rendered Quick-start pages from the preview of the site build at the slot; verdict "land docs-site-start as is"; changes, if any, are follow-ups |
 
 Area audit rows (features and quick start; checked at main, source cited):
 
