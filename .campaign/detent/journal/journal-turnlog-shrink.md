@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261226-160433-1ff137 261226-160440-4d9628 261226-160446-a1a122 261226-160451-fe589e 261226-160457-d3ef46 261226-161133-ce91cb 261226-161958-2da3f5
+State: blocked on lead: suite 261226-160457-d3ef46 timed out spare_ring_steady under load, not this round's code (2da3f5); rerun the suite or rule
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -57,10 +57,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Fix round 2 (CI 52009024842 at journal:98038f6: forwarding_starts_reuse_copies failed on every Linux row, libstdc++: 3 per start, 99 elsewhere at retain 1, 64 hot). Cause: a start opens the oldest segment's reader (reader(): readers_ node + File + `segment_name` string). The name is 22 chars: libc++'s small-string buffer holds 22, libstdc++'s 15, so the string is the third allocation. Reproduced locally with g++-16/libstdc++ at 98038f6 (261226-154928-ecb6b0: 24/126/12/93, 99 elsewhere = Linux CI exactly). Class (invariant: a turn that rotates nothing opens no file); sites: reader() on a forwarding start, on a forwarding continuation into a new oldest segment (the 66/99 "elsewhere"), and live() reading an old segment. Fix journal:3b94359: begin_segment keeps the filled segment's writer in readers_ (try_emplace; a reader live() opened stays), so no site opens a segment the log wrote; reclaim releases it as before. Only segments found at recovery open lazily. Probes at 3b94359: libstdc++ 261226-154929-e1414e and libc++ 261226-154930-c1fab6: 0 allocations at starts and 0 elsewhere, all four cases; spare_ring_steady constant (6464 / 6488 B), steady_turns 0. Test journal:32dd4f3 bounds both at 0 (tighter than main's 2/3 per start and 66/99). Mutant mutant/journal-turnlog-shrink/open-reader 8c0419f (head without the retention line).
 - Round at journal:32dd4f3 (pushed; CI run 52015484751). Jobs: A1/A2 plain 1ff137; A2 fails-without at open-reader 8c0419f 4d9628 (must FAIL: 2 per start on libc++); A2 on libstdc++ (g++-16) a1a122; A3 fe589e; suite d3ef46; A4 park_count rerun ce91cb. Brief shows the converge item (6 rounds) from before this round; the lead assigned this round, so it ran. Earlier fails-without (404f34, 9e1b33, acb9da) are at 98038f6's mutants; the tool rules whether they still hold.
 - Lead msg (suite d3ef46 at 32dd4f3: spare_ring_steady Timeout 120.03 s, 1/253). At 98038f6 it passed in bb4f88 at 119.62 s (and 64 s at 8a865ee, f9c3f6): the case sat at its bound before this round. Other cases were slower in d3ef46 too (forwarding_starts 72 -> 111 s, reclamation 53 -> 65 s, steady 15 -> 23 s). Attribution job: 2da3f5, one light job, 3 interleaved pairs 98038f6 vs 32dd4f3, wall seconds and load per run. TIMEOUT unchanged.
+- Round at 32dd4f3 read whole: plain 1ff137 passed (forwarding 0/0 in all four cases; other pool numbers as at 98038f6); fails-without 4d9628 at open-reader FAIL x5 (16/84/8/62 at starts = main's libc++, 66 elsewhere); libstdc++ a1a122 passed (0/0, steady 0, spare_ring 7719..7719 / 7743..7743 B); A3 fe589e passed (-616 / -688 B); park_count ce91cb passed. CI 52015484751 at 32dd4f3: linux-x86_64-gcc, linux-x86_64-clang, linux-arm64-gcc, linux-asan-ubsan, linux-tsan, freebsd-x86_64 success; macOS queued. Suite d3ef46: 252/253, spare_ring_steady Timeout 120.03 s.
+- Timeout attribution 2da3f5 (one light job, interleaved, wall s): 98038f6 17 / 88 / 184, 32dd4f3 18 / 163 / 40 (load 11-24). Both sides cross 120 s and vary 10x within one job: the case is fsync-bound and sat at its bound before this round (119.62 s in bb4f88). Not slowed by this round; TIMEOUT unchanged. The case's own margin is the lead's (it is A5's, landed at a2f10bf).
 
 ## Next
 
-1. Read jobs 1ff137 4d9628 a1a122 fe589e d3ef46 and CI 52015484751 (Linux, FreeBSD) whole; fill Evidence; the lead confirms F7/F3 (line above).
+1. Lead: rerun the suite at 32dd4f3 (or rule on spare_ring_steady's margin), confirm F7/F3, and the converge decision (architect's review).
 
 ## Blocked on
 
@@ -77,13 +79,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-145206-38447f; fails without: 261226-145211-404f34 (F7, zero-only), 261226-145226-acb9da (N2, trim-throws), 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf |
-| A2 | 261226-145206-38447f; fails without: 261226-145217-9e1b33 (F3, idle release); base at main's pools 261226-052657-2199f1, 261226-145234-3b5a0d (forwarding at main's turn_log.h) |
-| A3 | 261226-145231-b24407; base 261226-052702-f469b7; latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
-| A4 | 261226-145237-bb4f88, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
-| A5 | 261226-145237-bb4f88 (suite at journal:98038f6 runs turn_log case spare_ring_steady; first landed at journal:a2f10bf) |
+| A1 | 261226-160433-1ff137; fails without: 261226-145211-404f34 (F7, zero-only), 261226-145226-acb9da (N2, trim-throws), 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf (at earlier heads' mutants; the tool rules whether they hold) |
+| A2 | 261226-160433-1ff137, 261226-160446-a1a122 (libstdc++); fails without: 261226-160440-4d9628 (open-reader), 261226-145217-9e1b33 (F3, idle release); base 261226-052657-2199f1, 261226-145234-3b5a0d |
+| A3 | 261226-160451-fe589e; base 261226-052702-f469b7; latency 261226-034257-9335a3 |
+| A4 | 261226-161133-ce91cb; suite 261226-160457-d3ef46 failed on a load timeout (rerun pending, lead); CI 52015484751 (Linux x4, TSan, FreeBSD green; macOS queued); fails without: 261226-052642-0f59eb |
+| A5 | suite rerun pending (d3ef46 timed out spare_ring_steady; 2da3f5 shows load); spare_ring_steady passes in 261226-160446-a1a122 (libstdc++) |
 
-Examined, not proof: round at 7b33ef7 (df9449 failed on my wrong zero check, 41c97a the same, 71586d 499f33 861048 d96a16; see Doing); reviewer's 0fba3f, fa1018, fefafc, f5bb8d, a7d37f (F7/F3 measurements); 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
+Examined, not proof: 261226-154928-ecb6b0 (libstdc++ at 98038f6, reproduces CI), 261226-154929-e1414e, 261226-154930-c1fab6 (probes at 3b94359), 261226-161958-2da3f5 (timing); round at 7b33ef7 (df9449 failed on my wrong zero check, 41c97a the same, 71586d 499f33 861048 d96a16; see Doing); reviewer's 0fba3f, fa1018, fefafc, f5bb8d, a7d37f (F7/F3 measurements); 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
 ## Result
 
