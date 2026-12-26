@@ -5,7 +5,9 @@ A1: every block, base and section, and every W5/W6 answer (none, another incarna
 head + 1, raw and zstd), is byte-identical at the authority, A and B, and on A's and B's disks,
 also when every other W5 next answers `409 session_busy`; the answer at no cursor, read here
 without HttpUpstream, equals the probe's at every endpoint. Relay C reads past a voter that
-refuses (503) within one sync, and past one that lags behind its mirror to the current one.
+refuses (503) within one sync, and past one that lags behind its mirror to the current one; a
+sync whose voter seals past its first file (404) between its layouts and its file request reads the
+layouts again and counts no failure (RELAY_SERVICE_C_MOVES=1 runs that alone, as `test_relay_service_c_moves`).
 A2: A and B restart, fetch no file their mirror holds, and answer unchanged. At rest the relays
 wait on their upstreams and make no sync (relay-mirror-idle-wake).
 A3: the relays refuse member routes and a `voters` configuration and link no consensus.
@@ -33,6 +35,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +78,8 @@ class Proxy:
     previous answer retires; when `lagging`, it answers every layouts request with the first one it
     forwarded, as a voter cut off from the quorum did before A5; when `closed`, it answers
     everything 503 `not_ready`, as a voter that knows no live leader answers its history routes.
-    `refused` counts the voter's own 503 `not_ready` answers it forwarded."""
+    `refused` counts the voter's own 503 `not_ready` answers it forwarded; `before_file`, once set,
+    runs once before the next file request is forwarded."""
 
     def __init__(
         self,
@@ -86,6 +90,7 @@ class Proxy:
     ) -> None:
         self.busy, self.lagging, self.closed, self.stale = 0, False, False, 0
         self.refused = 0
+        self.before_file: Callable[[bytes], None] | None = None
         self.first: tuple[int, dict[str, str], bytes] | None = None
         nexts = itertools.count()
         proxy = self
@@ -114,6 +119,9 @@ class Proxy:
                         b'{"error":"session_busy"}',
                     )
                     return
+                if self.path == "/history/file" and proxy.before_file:
+                    hook, proxy.before_file = proxy.before_file, None
+                    hook(body)
                 layouts = self.path == "/history/layouts"
                 if layouts and proxy.lagging and proxy.first:
                     proxy.stale += 1
@@ -234,6 +242,8 @@ class Run:
         self.started = time.monotonic()
         self.answers: dict[str, dict[str, Any]] = {}
         self.idle_seal_after = int(os.environ.get("RELAY_SERVICE_IDLE_SEAL_AFTER", "0"))
+        self.moves_c = bool(os.environ.get("RELAY_SERVICE_C_MOVES"))
+        self.moved_c = 0  # the writes that took C's first file away
 
     def diagnosis(self) -> str:
         """Each voter's health and the last probed answers' files, for a failure's log."""
@@ -478,6 +488,8 @@ class Run:
                 time.sleep(2.5)
                 self.resume(leader)
             self.log("before C: " + self.diagnosis())
+            if self.moves_c:
+                lagging.before_file = self.move_on
             self.start_relay("c")
             mirror = self.relay_ready("c")["mirror"]
             self.log("after C: " + self.diagnosis())
@@ -492,6 +504,26 @@ class Run:
             shutil.rmtree(self.directory / "mirror-c")
             shutil.rmtree(self.directory / "relay-run-c", ignore_errors=True)
         raise AssertionError("relay C met a refusing voter in each of 3 attempts")
+
+    def move_on(self, request: bytes) -> None:
+        """The probe (RELAY_SERVICE_C_MOVES): the voter seals past a roll-up between C's layouts and
+        its first file request, as a write landing there does: it writes until the leader answers that
+        file 404 (its layout no longer names it), then lets the request through."""
+        asked = json.loads(request)
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            status, _ = self.call(
+                self.http[self.leader()], "/history/file", asked, MIRROR
+            )
+            if status == 404:
+                self.log(
+                    f"C's first file, {asked['name']}, is gone after {self.moved_c} writes"
+                )
+                return
+            check(status in (200, 503), f"the leader answered {asked} with {status}")
+            self.churn(3, 3 + self.moved_c)
+            self.moved_c += 3
+        raise AssertionError(f"the leader still names {asked}")
 
     def positioned(self) -> None:
         """Waits until the leader's history answers: positions are enabled and seal 0 is cut, so every
@@ -999,6 +1031,10 @@ def main() -> int:
             mirror["sync_failures"] == 0,
             f"relay C failed a sync on a source that refused: {mirror}",
         )
+        if run.moves_c:
+            check(run.moved_c, "relay C's first file never moved")
+            run.log(f"C synced past its file moving: {mirror}")
+            return 0
         run.churn(27, 1)  # history the relays follow live
         run.cut()
         run.log("writes done")

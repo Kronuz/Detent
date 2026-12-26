@@ -77,6 +77,13 @@ if(TARGET detent::relay_mirror_service AND TARGET detent-authority AND TARGET de
       $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> $<TARGET_FILE:test_relay_probe>
       ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
   set_tests_properties(test_relay_service PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 240)
+  # Relay C's first sync only, with the voter's layout moving past C's first file between its layouts and its
+  # file request: the sync reads the layouts again, and counts no failure.
+  add_test(NAME test_relay_service_c_moves
+    COMMAND ${CMAKE_COMMAND} -E env RELAY_SERVICE_C_MOVES=1 ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_service.py
+      $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-relay> $<TARGET_FILE:test_relay_probe>
+      ${PROJECT_BINARY_DIR}/tests/detent_authority/tls-fixture)
+  set_tests_properties(test_relay_service_c_moves PROPERTIES FIXTURES_REQUIRED authority_tls TIMEOUT 120)
   # relay-mirror-idle-wake: at rest a relay's parked next costs the relay no sync and the authority no turns.
   add_test(NAME test_relay_idle
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_relay_idle.py ${PROJECT_BINARY_DIR})
