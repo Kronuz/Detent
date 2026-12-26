@@ -63375,6 +63375,8 @@
     "relay-service-layouts-base-flake": {
       "accepted": {},
       "after": [],
+      "base": "9adc7f489ec74d9d2f96ff922363662d1773ab6c",
+      "branch": "quest/detent/relay-service-layouts-base-flake",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -63394,9 +63396,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service: the layouts sometimes never reach a base (:790)",
-      "updated": "2026-12-25T23:23:48"
+      "updated": "2026-12-25T23:28:01",
+      "worktree": "../Detent-wt/detent/relay-service-layouts-base-flake"
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
