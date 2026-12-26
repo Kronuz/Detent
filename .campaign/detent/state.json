@@ -46597,7 +46597,36 @@
       "worktree": ""
     },
     "journal-turnlog-shrink": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-26T09:08:58",
+          "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "blobs": {
+            "CMakeLists.txt": "100644:a17f9a7c11035e654379392f61c09b98062dc7a9",
+            "docs/mechanisms/turn-log-pools.md": "100644:ac9db7a9db66e692c3b429a7a27215aa8216edfc",
+            "include/journal/host.h": "100644:aa612a5a5863231f8f09afe0517359e3773be151",
+            "include/journal/turn_log.h": "100644:5481fd3fc9f93e682e4fd768315e79f7d3fced15",
+            "test/journal_reopen_test.cc": "100644:ce007d241765053fa77993b23b493cf8b93f3796",
+            "test/turn_log_test.cc": "100644:b903f326e4c009aa1169d666d21ba171c91d4add"
+          },
+          "by": "review",
+          "commit": "11e311178ab910270ba8a46411608c8a2e805b99",
+          "criteria": "178c89c23a6118df",
+          "diffs": {
+            "CMakeLists.txt": "355ae8f62887dcee",
+            "docs/mechanisms/turn-log-pools.md": "5636c498b4cadfdf",
+            "include/journal/host.h": "482a3fc13f9bb7fd",
+            "include/journal/turn_log.h": "e9778c0f7ae739b7",
+            "test/journal_reopen_test.cc": "50a7c9f421697927",
+            "test/turn_log_test.cc": "a4d03f3d297ab41b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "37ae60f84a92a278189c51de7236bee9fdf1ff89",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "journal-found-power-atomic"
       ],
@@ -46675,7 +46704,7 @@
       "risk": "normal",
       "status": "review",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T07:52:57",
+      "updated": "2026-12-26T09:08:58",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
