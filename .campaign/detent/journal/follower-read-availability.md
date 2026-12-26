@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-101820-6e4a95 261226-102030-828bc0 261226-102031-a1e879 261226-102033-573159 261226-102035-a0ad85
+State: waiting on jobs 261226-144450-df5d1c 261226-144452-c89a75
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -54,9 +54,9 @@ F2 (main's exact-token variant of the same hole) closes with site 1's rule.
 
 ## Next
 
-1. Read 6e4a95 (A2 fails-without at bbc86e9: must FAIL a read within election_max) and the CI
-   attribution jobs 828bc0/a1e879 (tsan rotate held x5, branch/main), 573159/a0ad85 (peers x5,
-   branch/main); write the verdict under CI. Then State "ready for review".
+1. Read df5d1c/c89a75 (peers fetch-failures beside load, branch/main). Both pass or both fail:
+   the macOS peers failure is not this branch's (a hunt row beside 102 for the lead); only the
+   branch fails: this quest's defect, find it. Then State "ready for review".
 2. `campaign accept follower-read-availability correctness --confirm F1=<suite be4e5b>` is the
    lead's; F2 and N4 are hunt candidates for the lead (hunt.md rows).
 3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): unproven bearing; no Detent run.
@@ -110,7 +110,9 @@ Round 5 at consensus:db609b5, read whole (session 6):
   - 300-600 checkpoint a1fbea: 126/126 126 107 1150/1250; 116/116 116 115 114/1549;
     138/133 133 128 950/1183 (5 rejected reason 1).
   Every ready read within election_max; leader lease 0 passes lapsed; 0 frames refused.
-  Fails-without 6e4a95 at bbc86e9 (core.h at main on db609b5), pending; 4b189d cancelled.
+  Fails-without 6e4a95 at bbc86e9 (core.h at main on db609b5): "FAIL at least 95% of the
+  followers' reads are ready within election_max: 2 of 138" (138 taken, 2 ready, read delay
+  1745 ms, 0 within l_L; 136 rejected); it replaces the cancelled 4b189d.
 - A3: suite be4e5b (248 of 248 passed); crash models 1fe8c0 (pipeline 1, 200 seeds, 0
   failures), b97a44 (pipeline 4, 200 seeds, 0 failures).
 - Review: 8d9ce2 (reviewer's main twin) done.
@@ -124,13 +126,27 @@ CI at db609b5, run 51950790159 attempt 1 (attempt 2 rerunning the failed jobs):
 - macos-x86_64: consensus_transport_peers fetch-exact "FAIL peers_test.cc:1245 retried fetch:
   error 60 Operation timed out, 0 of 2097152 bytes, after 1634 ms"; passed at main's CI run.
 - macos-arm64: cancelled with no runner and no steps.
-- Local reruns (this host is macOS x86_64): tsan rotate held x5 branch 828bc0, main a1e879;
-  peers RelWithDebInfo x5 branch 573159, main a0ad85 (.scratch/.../ci-repro.sh), pending.
+- Attempt 2 (rerun of the failed jobs): linux-tsan rotate_held-caller and -server failed again
+  (2003 and 2018 of ~14000 echoes not ok); macos-x86_64 consensus_transport_peers failed again
+  in fetch-failures (peers_test.cc:1245, "retried fetch: error 57 Socket is not connected ...
+  after 0 ms"); macos-arm64 passed. Every other job passed both attempts.
+- rotate_held is pre-existing (hunt row 102): consensus_transport_rotate_test includes no
+  core.h or worker.h (host_transport.h -> codec, fetch, hello, links, rpc), and the branch
+  changes only core.h, tests outside it and docs, so its binary builds from main's sources.
+  Local TSan (macOS x86_64, CI flags) x5 failed 5 of 5 at the branch 828bc0 and 5 of 5 at
+  main a1e879, the same A1/A2 lines (a 64 MiB stream outside the rotation fails first: this
+  host's TSan is slower than CI's). Main's own CI: 51857835957 rotate_held-server,
+  51951034013 rotate_stream-both, 51606337709 founding.
+- peers: whole binary x5 at RelWithDebInfo -O2 passed 5 of 5 at the branch 573159 and 5 of 5
+  at main a0ad85. fetch-failures alone, 20 rounds of 4 at once (CI-shape load), branch
+  df5d1c, main c89a75: pending. No earlier consensus CI run failed peers; 612b25f's
+  macos-x86_64 passed it. peers_test.cc notes the macOS x86_64 CI VM stops the process
+  mid-fetch (fetch-alongside-consensus is skipped there for it).
 
 | Criterion | Evidence |
 |---|---|
 | A1 | 970e29 4849eb e12f0a 8fb858 (e6cc82 superseded by 8fb858: lead waives); fails without ac688a 1a8921 a58a80 127399 a0aefa 6f5614 e89dc9 fed25e 8172a4 11cb0f, 910c0b 0eb64a 559b54 220ced |
-| A2 | d47d1d c24954 bde83d a1fbea; fails without pending 6e4a95 |
+| A2 | d47d1d c24954 bde83d a1fbea; fails without 6e4a95 |
 | A3 | be4e5b 1fe8c0 b97a44 |
 
 ## Result
