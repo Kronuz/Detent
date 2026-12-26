@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261225-235631-ebff6f 261225-235652-b4b60e 261226-003050-5fb2b1 261226-003000-a46ed3 261226-010530-aac64a 261226-010531-eb6363 261226-003106-f4e444
+State: waiting on jobs 261225-235631-ebff6f 261226-003050-5fb2b1 261226-010530-aac64a 261226-003106-f4e444 261226-034257-9335a3
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Suite 261226-003106-f4e444 failed: 15 SIGFPE ("Numerical") = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); fixed at journal:92398ec (guard), test forget_before_any_turn. Fresh-build checks of head vs main for the park_count heap slope (27.37 B/group): 261226-002958-c9c8d4 (head), 261226-003000-a46ed3 (main); slope cause unproven.
 
 - Suite 261226-003106-f4e444 failed: 15 SIGFPE (Numerical) = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); guard at journal:92398ec, test forget_before_any_turn. park_count heap slope 27.37 B/group at 46c8322 is unproven: fresh-build checks at head and main are head 261226-003050-5fb2b1, main 261226-003000-a46ed3.
+
+- A3 per-group -2.0% (strict eb6363 vs b4b60e): bench per_group() (bench/turn_bench.cc) writes plain files and io.sync_files; it never touches TurnLog, trim, Host::commit or forwarding, so no code of this quest runs on that row. Interleaved exclusive A/B (5 pairs, main vs head, 64 groups, 20 s) queued: 261226-034257-9335a3; report mean, spread, p50/p99 per side from its log. Fresh-build head heap check 5fb2b1 still queued.
 
 ## Next
 
