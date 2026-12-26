@@ -19436,6 +19436,21 @@
         "todo": "0abe35fa"
       },
       "text": "to do, critical path first:\ntodo: resume authority-restart-wake-timeout (its journal waits on jobs 261226-052456-04cb3e, 261226-052458-1dc09f, 261226-052501-892a5a and 261226-052505-f974bd, which passed 9 min ago; new): `campaign status authority-restart-wake-timeout`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T07:50:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T07:50:16",
+      "by": "campaign",
+      "closed": "design re-reviewer launched for reader-switch-thread-identity (and journal-turnlog-shrink)",
+      "id": "msg-1570",
+      "settles": {
+        "todo": "8ca3ccbe"
+      },
+      "text": "to do, critical path first:\ntodo: review reader-switch-thread-identity (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set reader-switch-thread-identity status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
