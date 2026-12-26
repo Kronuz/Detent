@@ -63995,10 +63995,46 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T14:51:13",
+          "ci_skipped": "CI run 51971303972's only failed test is test_authority_restart_wake on macos-x86_64, authority code this branch does not touch (hunt row Detent:0a55a292); macos-arm64 and bindings-macos-15 got no runner (0 steps)",
+          "commit": "1f6af17dcbae015eff56b918daad123e21258044",
+          "criteria": {
+            "A1": "261226-095340-970c55 (passed at d79857f02226; only 1 merge from main since, none touching its files); fails without: 261226-043058-4a967b, 261226-043100-d2c694, 261226-043103-411671, 261226-095343-e36dae, 261226-095346-ebe8d5, 261226-095349-33b1f7",
+            "A2": "261226-095352-5bdb10 (passed at d79857f02226; only 1 merge from main since, none touching its files)",
+            "A3": "261226-095421-e1dd53 (passed at d79857f02226; only 1 merge from main since, none touching its files)",
+            "A4": "CI waived by --no-ci",
+            "A5": "261226-095421-e1dd53 (passed at d79857f02226; only 1 merge from main since, none touching its files), 261226-140338-8e336d (passed at d79857f02226; only 1 merge from main since, none touching its files)",
+            "A6": "261226-095401-fadb2c (passed at d79857f02226; only 1 merge from main since, none touching its files); fails without: 261226-043113-41ba9d, 261226-095355-53788d, 261226-095358-6596c1, 261226-095408-353f74",
+            "A7": "261226-095410-c55584 (passed at d79857f02226; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "ab2035369def795db6f62ac61641630b4c3de0ce",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-095421-e1dd53",
+              "level": "light",
+              "seconds": 645.7,
+              "state": "done",
+              "what": "reader-switch-thread-identity check suite at ab2035369def"
+            }
+          ],
+          "final": true,
+          "from": "3467bb37e83f56267dcccbe64100ffa58a246ee3",
+          "later": [
+            "261226-145114-c9102e"
+          ],
+          "reason": "",
+          "tested": "1f6af17dcbae015eff56b918daad123e21258044"
+        }
+      ],
       "lenses": [
         "design"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [
         "reader-shared-chain-flake"
@@ -64006,10 +64042,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T14:50:29",
-      "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
+      "updated": "2026-12-26T14:51:21",
+      "worktree": ""
     },
     "reader-test-thread-count": {
       "accepted": {},
