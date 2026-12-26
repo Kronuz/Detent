@@ -19922,6 +19922,21 @@
         "todo": "c8151129"
       },
       "text": "to do, critical path first:\ntodo: answer journal-delete-flush-by-mode (its journal waits on the lead: blocked on lead: completion API (and its faultlab model), below; it asks: **completion API** (a contract: the lead's to order). completion has no query; the smallest API is one predicate, named by the decision the caller makes, whose platform table stays in completion beside `sync_call` (one place):; new): `campaign status journal-delete-flush-by-mode`, answer it (`campaign message journal-delete-flush-by-mode TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:54:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:54:40",
+      "by": "campaign",
+      "closed": "landed",
+      "id": "msg-1600",
+      "settles": {
+        "todo": "352ae1ca"
+      },
+      "text": "to do, critical path first:\ntodo: land completion-sync-flush-query (nothing keeps it from landing; new): `campaign land completion-sync-flush-query`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
