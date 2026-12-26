@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: waiting on jobs 261226-043055-7e9795 (A1 fix), 261226-043058-4a967b 261226-043100-d2c694 261226-043103-411671 (A1 mutants primer/open/end), 261226-043105-00b22e (A2), 261226-043108-c2a594 (A6 probe = design D1), 261226-043110-9142f7 + 261226-043113-41ba9d (A6 stall plain/mutant), 261226-043115-a6477c + 261226-043118-c7dee9 (A6 children killed plain/nokill mutant), 261226-043121-9ba5bd (A7 = design D2), 261226-043123-7ac857 (A5 alone), 261226-043126-146865 (A3/A5 suite)
+State: ready for review
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,6 +22,30 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Review findings: D1 -> A6 probe job 261226-040628-6e43d0 (the reviewer's d1e570 at 64fdc30b was cancelled before it ran; resubmitted at the fix); D2 -> A7 job 261226-040640-461d67. Stale round-1 jobs cancelled (257e28 41e62c 491fa2 2c52b6 856a95 b53a43); 8a4cce replaced by 7ef26c. N4: A5's time inside ctest comes from suite 9d42a9's test_reader_switch line; 7658a6 shows the default run's readers and seconds.
 
 - Suite 9d42a9 (710ed086) failed: `FAIL reader switch: phase switch past 105 s`, ctest 418.98 s. Two causes, fixed at 53bde45a. (1) The watchdog's _Exit left the forked publisher alive; it held the stdout pipe ctest reads until its 120 s go gate/its publishes ended. Now `track`/`untrack` record each forked child (publisher, fork_child, cold child) and every failing exit goes through `die(code)`, which SIGKILLs the tracked children when run in the main process (CHECK, the watchdog, publisher-exited-early); the publisher also exits when `getppid()` changes (go gate and each publish). (2) Sizing: 1000 generations took 95 s (probe 876bda, 16 readers, strict) to 115 s and 324 s (older suite runs) with the publisher paced by CPU and fsyncs, so the 60 s of reading was never the bound; 1000 publishes does not fit 105 s under a loaded -j4 suite. Defaults are now 300 generations / 30 s / 2 readers (a load knob); budget = max(105, SECONDS+45); the "ok"/T3 lines print `published in N s`. CMake ENVIRONMENT for the sanitizer legs sets READERS=16, PUBLISHES=1000, SECONDS=60 (A7 check updated to require the three, and no DETENT_READER_SWITCH_ variable on the plain entry). soak16 must add `DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60` to its command line: lead, please add them to the deferred check. reader.md T3 row updated. Mutants rebased on the new code: primer 6390886b, open 473c23d5, end 4a907b1b, stall 7405f1ad; new nokill (kill and getppid removed) for the child-kill test; script children.py (reads the pipe to EOF like ctest; switch with PUBLISHES=200000; passes only if the phase FAIL line appears and the pipe closes within budget+8 s).
+
+- Round 3 (architecture review Detent:5c00f57b, ruling Detent:1a6fbd23; D3 of the design re-review 2). `phase(name, body)` arms one 60 s window (`alarm`); `step()` re-arms it from the main thread only: in `put(writer, rev)` (every main-thread publish: parks, forks, ten(), cold, capacity, both capacity writers), when the switch store's files appear (the child's first publish), and on each switching-loop pass that sees `ceiling` move or that runs once `done` is set (the SECONDS read window). The handler prints `FAIL reader switch: phase <name>: no progress for 60 s` and `die(1)`s (kills the tracked children). Deleted: the per-phase seconds, the 4x multiplier, `switch_budget`, the publisher-progress CHECK. N5: `published` is set to the loop's elapsed time when `done` came after the last pass. CMakeLists.txt comment and reader.md T3 row: "a 60 s no-progress window per phase"; TIMEOUT alone bounds the run.
+- Class sweep, "a fixed number of seconds for work whose time follows publish throughput" (every fixed wall-clock bound left in test_reader_switch.cc):
+
+| Site | Bound | Now |
+|---|---|---|
+| `phase()` budgets (switch/lagging max(105, SECONDS+45), parks 20, forks 20, cold 40, capacity 10) | phase wall time | deleted: the 60 s no-progress window |
+| `phase()` 4x for READERS > 2 | multiplier | deleted |
+| `switch_budget` | 105 s | deleted |
+| switching loop `CHECK(now - progress_at < 60s)` | publish stall | deleted: a `ceiling` move re-arms the window |
+| store-file wait (`selected`, `change`) 60 s | the child's first publish | deleted: the window; `step()` when they appear |
+| publisher go gate 120 s (child) | parent setup | deleted: the parent's window kills the child (`die`), `getppid()` covers a dead parent |
+| reader last-publish wait 30 s (reader threads) | one refresh after publishing stops | stays: constant work, a step deadline with its line |
+| `await_started_gone`, `ListedThenGone::leave` 30 s | identity waits | stay (A1: they name the ids) |
+| `wait_parked` 30 s | a thread reaching its hook | stays: constant work |
+| `fork_child`/`ask` poll 30 s | the child's refresh of a publish already made | stays: constant work |
+| `cold_wait` 5 s | a thread reaching a hook | 30 s, the value of every other step deadline (a 5 s bound was sized to a quiet host) |
+| cold child `alarm(30)` | the child's constant steps | stays: its own process; the parent's waitpid is under the window |
+| capacity `took < 2s` | open and first read of a 1 GiB `change` | stays: the property under test (lazy mapping); 368-424 us locally, about 5000x margin |
+| read window `seconds`; sleeps 100/250/50/10/5 ms | durations and delays | not bounds |
+
+- Code 70dd3971. Mutants rebuilt on it: primer 89e2096b, open c0b12077, end 302d2418, stall 8220ef5b (7405f1ad's join), switchstall 0479f172 (main thread sleeps after `go`, publisher alive; children.py), nokill 6469cdea (switchstall + die() without the kill + publisher without getppid()). Scripts in ~/.scratch/detent/reader-switch-thread-identity/: stall.sh, budget-inverted.sh (phase-budget.sh inverted), margin.sh (phase-margin.sh plus the whole default run alone and 4 at once; fails on a FAIL line or a whole run > 450 s), children.py (now expects the window's line within 60+15 s), a7.sh.
+- Local switchstall check: `FAIL reader switch: phase switch: no progress for 60 s`, pipe closed after 60.5 s.
+- Local (light, single runs, worktree build): default run passes, `ok: 72.4 s, 2 readers`, T3 `published in 28.8 s` and `28.4 s` (300 generations); stall mutation (7405f1ad's join) at parks: `FAIL reader switch: phase parks: no progress for 60 s`, rc 1 after 61 s.
 
 ## Next
 
