@@ -38882,10 +38882,42 @@
         }
       ],
       "journal": "../Detent-wt/detent/follower-read-availability",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T15:01:28",
+          "ci_skipped": "CI 51950790159's failures say nothing of this branch: TSan rotate_held fails 5/5 at consensus main 9093b49 too (a1e879 vs 828bc0; the rotate test compiles none of core.h, worker.h, driver.h); macos-x86_64 consensus_transport_peers fetch-failures passes 20 rounds x4 at both branch (df5d1c) and main (c89a75); macos-arm64 green on attempt 2",
+          "commit": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "criteria": {
+            "A1": "261226-090106-970e29, 261226-090348-4849eb, 261226-065442-e12f0a, 261226-080112-8fb858, 261226-065525-be4e5b; fails without: 261226-001838-910c0b, 261226-001927-0eb64a, 261226-001939-559b54, 261226-001950-220ced, 261226-001959-11cb0f, 261226-065449-ac688a, 261226-065453-1a8921, 261226-065456-a58a80, 261226-065501-127399, 261226-065506-a0aefa, 261226-065511-6f5614, 261226-065516-e89dc9, 261226-065521-fed25e",
+            "A2": "261226-090408-c24954, 261226-090356-d47d1d, 261226-090404-a1fbea, 261226-090414-bde83d; fails without: 261226-101820-6e4a95",
+            "A3": "261226-065525-be4e5b, 261226-065430-1fe8c0, 261226-065430-b97a44"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-065525-be4e5b",
+              "level": "light",
+              "seconds": 1771.3,
+              "state": "done",
+              "what": "follower-read-availability check suite at db609b52ff31"
+            }
+          ],
+          "final": true,
+          "from": "9093b493aa01aa1711da33f27f4e79b75975088a",
+          "reason": "",
+          "tested": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "waived": {
+            "261226-065445-e6cc82": "e6cc82 failed only its stale-term control, whose answer echoed another start; the reviewer's 8fb858 at the same code supersedes it and passes"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "N1",
       "needs": [
         "consensus-append-answer-overlap"
@@ -38893,9 +38925,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-26T15:00:53",
+      "updated": "2026-12-26T15:02:18",
       "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
