@@ -1,7 +1,7 @@
 // Generation switch under load, injected parks, no threads and fork (reader.md T3, T6, D5, D10).
-// DETENT_READER_SWITCH_SECONDS (default 60), DETENT_READER_SWITCH_PUBLISHES (default 1000) and
-// DETENT_READER_SWITCH_READERS (default 2, one test's share of a suite's light hold) size T3; the
-// 16-reader stress run sets READERS=16 and runs alone.
+// DETENT_READER_SWITCH_SECONDS (default 30), DETENT_READER_SWITCH_PUBLISHES (default 300) and
+// DETENT_READER_SWITCH_READERS (default 2) size T3 to one test's share of a suite's light hold; the
+// sanitizer legs and the soak set 60, 1000 and 16.
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include "testing.hh"
@@ -42,10 +42,34 @@
 namespace t = detent::reader::testing;
 using namespace std::chrono_literals;
 namespace {
+// The forked children of this process: a failing exit kills them, since each holds the stdout and
+// stderr pipe ctest reads and a live child keeps the test running past its failure.
+pid_t main_pid = 0;
+volatile pid_t children[16];
+pid_t track(pid_t pid) {
+	for (auto &slot : children)
+		if (!slot) {
+			slot = pid;
+			break;
+		}
+	return pid;
+}
+void untrack(pid_t pid) {
+	for (auto &slot : children)
+		if (slot == pid)
+			slot = 0;
+}
+[[noreturn]] void die(int code) {
+	if (::getpid() == main_pid)
+		for (auto &slot : children)
+			if (slot > 0)
+				::kill(slot, SIGKILL);
+	std::_Exit(code);
+}
 void check(bool value, int line) {
 	if (!value) {
 		std::cerr << "FAIL reader switch invariant at line " << line << std::endl;
-		std::_Exit(1);
+		die(1);
 	}
 }
 #define CHECK(value) check(value, __LINE__)
@@ -73,7 +97,7 @@ char watchdog_message[96];
 std::size_t watchdog_length = 0;
 void watchdog_fire(int) {
 	(void)!::write(2, watchdog_message, watchdog_length);
-	std::_Exit(1);
+	die(1);
 }
 template <class Body> void phase(const char *name, std::uint64_t seconds, Body body) {
 	seconds *= env("DETENT_READER_SWITCH_READERS", 2) > 2 ? 4 : 1;
@@ -229,14 +253,15 @@ struct Shared {
 };
 void switching(const std::filesystem::path &root, bool lagging_list) {
 	const auto store = root / (lagging_list ? "switch-lagging" : "switch");
-	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 60);
-	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 1000);
+	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 30);
+	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 300);
 	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 2);
 	auto *shared = static_cast<Shared *>(
 	    ::mmap(nullptr, sizeof(Shared), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0));
 	CHECK(shared != MAP_FAILED);
 	new (shared) Shared;
-	const pid_t publisher = ::fork();
+	const pid_t parent = ::getpid();
+	const pid_t publisher = track(::fork());
 	CHECK(publisher >= 0);
 	if (publisher == 0) {
 		{
@@ -245,11 +270,13 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 			if (writer.publish_json(knobs(1)) != 1)
 				std::_Exit(4);
 			for (auto deadline = std::chrono::steady_clock::now() + 120s; !shared->go.load();) {
-				if (std::chrono::steady_clock::now() > deadline)
+				if (std::chrono::steady_clock::now() > deadline || ::getppid() != parent)
 					std::_Exit(3); // the test process is gone
 				std::this_thread::sleep_for(1ms);
 			}
 			for (std::uint64_t rev = 2; rev <= publishes; ++rev) {
+				if (::getppid() != parent)
+					std::_Exit(3);
 				shared->ceiling.store(std::int64_t(rev));
 				if (writer.publish_json(knobs(std::int64_t(rev))) != rev)
 					std::_Exit(5);
@@ -319,15 +346,19 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 		// A publisher that makes no progress for 60 s is stuck: the wait ends there with a FAIL line.
 		auto progress = shared->ceiling.load();
 		auto progress_at = start;
+		double published = -1; // seconds until the publisher finished
 		while (!shared->done.load() || std::chrono::steady_clock::now() - start < std::chrono::seconds(seconds)) {
+			if (published < 0 && shared->done.load())
+				published = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 			if (const auto now = std::chrono::steady_clock::now(); progress != shared->ceiling.load()) {
 				progress = shared->ceiling.load();
 				progress_at = now;
 			} else if (!shared->done.load())
 				CHECK(now - progress_at < 60s);
 			if (!shared->done.load() && ::waitpid(publisher, &status, WNOHANG) == publisher) {
+				untrack(publisher);
 				std::fprintf(stderr, "FAIL reader switch: publisher exited early: status %d\n", status); // never sets `done`
-				std::_Exit(2);
+				die(2);
 			}
 			std::this_thread::sleep_for(10ms);
 		}
@@ -337,11 +368,12 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 			reader.join();
 		monitor.join();
 		CHECK(::waitpid(publisher, &status, 0) == publisher);
+		untrack(publisher);
 		CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 		const auto stats = t::stats(r.handle);
 		std::cout << "T3: " << reader_threads << " readers, " << lookups.load() << " lookup pairs, " << stats.publishes << " view publishes, "
 		          << stats.refused << " refused, " << refreshes.load() << " refreshes (" << unavailable.load() << " unavailable), max live views "
-		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s\n";
+		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s (published in " << published << " s)\n";
 		CHECK(stats.live_views <= 4 && stats.generations >= 1 && stats.generations <= 4);
 		t::await_started_gone(before, [] { return true; });
 		const auto held_fds = descriptors(), held_maps = mappings(store);
@@ -441,7 +473,7 @@ struct Child {
 Child fork_child(detent_reader *handle, const char *scenario) {
 	int down[2], up[2];
 	CHECK(::pipe(down) == 0 && ::pipe(up) == 0);
-	const pid_t pid = ::fork();
+	const pid_t pid = track(::fork());
 	CHECK(pid >= 0);
 	if (pid == 0) {
 		::close(down[1]);
@@ -492,7 +524,9 @@ std::int64_t ask(Child &child, std::int64_t expected) {
 void finish(Child &child) {
 	::close(child.to_child);
 	int status = 0;
-	CHECK(::waitpid(child.pid, &status, 0) == child.pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+	CHECK(::waitpid(child.pid, &status, 0) == child.pid);
+	untrack(child.pid);
+	CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 	::close(child.from_child);
 }
 // Ten publishes in the parent, each seen by the child.
@@ -675,7 +709,7 @@ void cold_forks(const std::filesystem::path &root) {
 			});
 		for (auto &thread : race.threads)
 			wait_parked(thread.before);
-		const auto child = ::fork();
+		const auto child = track(::fork());
 		CHECK(child >= 0);
 		if (child == 0) {
 			std::signal(SIGALRM, cold_alarm);
@@ -716,6 +750,7 @@ void cold_forks(const std::filesystem::path &root) {
 			reader.join();
 		int status = 0;
 		CHECK(::waitpid(child, &status, 0) == child);
+		untrack(child);
 		if (!WIFEXITED(status) || WEXITSTATUS(status))
 			std::fprintf(stderr, "cold fork %d: child status %d, exit %d, signal %d\n", int(mode), status,
 						 WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0);
@@ -788,12 +823,13 @@ int main(int argc, char **argv) {
 		std::filesystem::path path;
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
+	main_pid = ::getpid();
 	t::install(hook, nullptr);
 	std::cout << std::unitbuf; // a killed run keeps the lines it printed
 	const auto began = std::chrono::steady_clock::now();
 	const std::string only = argc > 1 ? argv[1] : "";
 	// The switch case forks its publisher first, while this process has no other thread.
-	const auto switch_budget = env("DETENT_READER_SWITCH_SECONDS", 60) + 45;
+	const auto switch_budget = std::max<std::uint64_t>(105, env("DETENT_READER_SWITCH_SECONDS", 30) + 45);
 	if (only.empty() || only == "switch")
 		phase("switch", switch_budget, [&] { switching(root, false); });
 	if (only.empty() || only == "switch_lagging_list")
