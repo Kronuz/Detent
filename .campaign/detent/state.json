@@ -18341,6 +18341,34 @@
         ]
       },
       "text": "set ninja-only: unlocks ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:23:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:23:34",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1538",
+      "items": {
+        "authority-restart-wake-timeout": "authority-restart-wake-timeout",
+        "detent-multicast-seeds": "detent-multicast-seeds",
+        "docs-site-start": "docs-site-start",
+        "ninja-only": "ninja-only",
+        "paged-first-touch-one-shape": "paged-first-touch-one-shape"
+      },
+      "settles": {
+        "start": [
+          "authority-restart-wake-timeout",
+          "detent-multicast-seeds",
+          "docs-site-start",
+          "ninja-only",
+          "paged-first-touch-one-shape"
+        ]
+      },
+      "text": "set paged-first-touch-one-shape: unlocks paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -57423,16 +57451,11 @@
       "milestone": "M2 Integration (RC-1)",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "RC-1: the remaining required integration and its closure",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:29:10"
+      "updated": "2026-12-25T23:23:35"
     },
     "rc2-client-performance": {
       "accepted": {},
