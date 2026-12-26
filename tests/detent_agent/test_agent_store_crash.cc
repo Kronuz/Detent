@@ -264,10 +264,11 @@ int main(int argc, char **argv) {
 		struct Mark {
 			std::chrono::steady_clock::time_point wall;
 			struct rusage usage;
-			pc::Spent restoring, scanning, cutting, recovering, recording;
+			pc::Spent restoring, scanning, cutting, recovering, recording, reads, unlinks, creates, rewrites;
 		};
 		auto mark = [] {
-			Mark now{std::chrono::steady_clock::now(), {}, pc::restoring, pc::scanning, pc::cutting, recovering, recording};
+			Mark now{std::chrono::steady_clock::now(), {}, pc::restoring, pc::scanning, pc::cutting, recovering, recording,
+					  pc::restore_reads, pc::restore_unlinks, pc::restore_creates, pc::restore_rewrites};
 			::getrusage(RUSAGE_SELF, &now.usage);
 			return now;
 		};
@@ -290,7 +291,12 @@ int main(int argc, char **argv) {
 			spent("cut", now.cutting - last.cutting);
 			spent("recover", now.recovering - last.recovering);
 			spent("record", now.recording - last.recording);
-			std::fprintf(stderr, " (wall/cpu)\n");
+			std::fprintf(stderr, " (wall/cpu); restores:");
+			spent("read", now.reads - last.reads);
+			spent("unlink", now.unlinks - last.unlinks);
+			spent("create", now.creates - last.creates);
+			spent("rewrite", now.rewrites - last.rewrites);
+			std::fprintf(stderr, "\n");
 			last = now;
 		};
 		matrix(scratch, run1, first, true, "first");

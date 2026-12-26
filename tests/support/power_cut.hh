@@ -74,27 +74,20 @@ inline Files files(const fl::filesystem &state) {
 		out[name] = std::string(state.view(name));
 	return out;
 }
-// Writes all of `bytes` to `fd`, or throws naming `path`.
-inline void write_all(int fd, const std::string &bytes, const std::string &path) {
+// Writes `bytes` to `fd` at `offset`, or throws naming `path`.
+inline void write_at(int fd, std::string_view bytes, std::size_t offset, const std::string &path) {
 	for (std::size_t at = 0; at < bytes.size();) {
-		const auto wrote = ::write(fd, bytes.data() + at, bytes.size() - at);
+		const auto wrote = ::pwrite(fd, bytes.data() + at, bytes.size() - at, off_t(offset + at));
 		if (wrote < 0 && errno == EINTR)
 			continue;
-		if (wrote <= 0) {
-			::close(fd);
+		if (wrote <= 0)
 			throw std::runtime_error("power_cut: write " + path);
-		}
 		at += std::size_t(wrote);
 	}
-	if (::close(fd) != 0)
-		throw std::runtime_error("power_cut: write " + path);
 }
-// Whether the file `name` in the directory `dir` holds exactly `bytes`.
-inline bool holds(int dir, const std::string &name, const std::string &bytes) {
-	const int fd = ::openat(dir, name.c_str(), O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
-		return false;
-	std::string out(bytes.size() + 1, '\0'); // one more byte than wanted: a longer file reads it
+// The bytes of the file `fd`, `size` long by its fstat (a longer file reads one byte more).
+inline std::string read_all(int fd, std::size_t size) {
+	std::string out(size + 1, '\0');
 	std::size_t have = 0;
 	for (;;) {
 		const auto got = ::pread(fd, out.data() + have, out.size() - have, off_t(have));
@@ -104,14 +97,17 @@ inline bool holds(int dir, const std::string &name, const std::string &bytes) {
 			break;
 		have += std::size_t(got);
 		if (have == out.size())
-			break;
+			out.resize(out.size() * 2);
 	}
-	::close(fd);
-	return have == bytes.size() && std::string_view(out).substr(0, have) == bytes;
+	out.resize(have);
+	return out;
 }
+// restore()'s work by kind: reading the directory and its files, unlinks, creates, rewrites in place.
+inline Spent restore_reads, restore_unlinks, restore_creates, restore_rewrites;
 // A real directory holding exactly `files`, private to its owner as a store requires: the directory 0700,
-// each name its own regular file 0644. A name already holding its bytes alone is kept and one of other
-// bytes rewritten in place, so a restore over the last one changes only what differs.
+// each name its own regular file 0644. A name already holding its bytes alone is kept, one holding other
+// bytes is rewritten in place where it differs (a size change truncates it), and the rest are unlinked or
+// created, so a restore over the last one changes only what differs.
 inline void restore(const std::filesystem::path &root, const Files &files) {
 	const Timed timed(restoring);
 	const auto mask = ::umask(0); // the directory is created 0700 and each file 0644 whatever the caller's umask
@@ -121,6 +117,7 @@ inline void restore(const std::filesystem::path &root, const Files &files) {
 	} restore{mask};
 	struct stat status{};
 	if (::lstat(root.c_str(), &status) != 0 || !S_ISDIR(status.st_mode) || (status.st_mode & 07777) != 0700) {
+		const Timed unlinks(restore_unlinks);
 		std::filesystem::remove_all(root);
 		std::filesystem::create_directories(root.parent_path());
 		if (::mkdir(root.c_str(), 0700) != 0)
@@ -133,34 +130,56 @@ inline void restore(const std::filesystem::path &root, const Files &files) {
 		int fd;
 		~Close() { ::close(fd); }
 	} close_dir{dir};
-	std::vector<std::string> present; // read whole before any change: a listing does not follow its own unlinks
+	struct Present {
+		std::string name;
+		struct stat status;
+	};
+	std::vector<Present> present; // read whole before any change: a listing does not follow its own unlinks
 	{
+		const Timed reads(restore_reads);
 		DIR *listing = ::fdopendir(::dup(dir));
 		if (!listing)
 			throw std::runtime_error("power_cut: opendir " + root.string());
 		while (const auto *entry = ::readdir(listing))
 			if (std::string_view name = entry->d_name; name != "." && name != "..")
-				present.emplace_back(name);
+				present.push_back({std::string(name), {}});
 		::closedir(listing);
+		for (auto &[name, file] : present)
+			if (::fstatat(dir, name.c_str(), &file, AT_SYMLINK_NOFOLLOW) != 0)
+				throw std::runtime_error("power_cut: lstat " + (root / name).string());
 	}
 	std::set<std::string> kept;
-	for (const auto &name : present) {
+	for (const auto &[name, file] : present) {
 		const auto path = (root / name).string();
-		struct stat file{};
-		if (::fstatat(dir, name.c_str(), &file, AT_SYMLINK_NOFOLLOW) != 0)
-			throw std::runtime_error("power_cut: lstat " + path);
 		const auto wanted = files.find(name);
-		const bool own = S_ISREG(file.st_mode) && file.st_nlink == 1 && (file.st_mode & 07777) == 0644;
-		if (wanted != files.end() && own) {
+		if (wanted != files.end() && S_ISREG(file.st_mode) && file.st_nlink == 1 && (file.st_mode & 07777) == 0644) {
 			kept.insert(name);
-			if (std::uint64_t(file.st_size) == wanted->second.size() && holds(dir, name, wanted->second))
-				continue;
-			const int fd = ::openat(dir, name.c_str(), O_WRONLY | O_TRUNC | O_CLOEXEC);
+			const auto &bytes = wanted->second;
+			const int fd = ::openat(dir, name.c_str(), O_RDWR | O_CLOEXEC);
 			if (fd < 0)
-				throw std::runtime_error("power_cut: write " + path);
-			write_all(fd, wanted->second, path);
+				throw std::runtime_error("power_cut: open " + path);
+			struct Close file_fd{fd};
+			std::string held;
+			{
+				const Timed reads(restore_reads);
+				held = read_all(fd, std::size_t(file.st_size));
+			}
+			if (held == bytes)
+				continue;
+			const Timed rewrites(restore_rewrites);
+			if (held.size() != bytes.size() && ::ftruncate(fd, off_t(bytes.size())) != 0)
+				throw std::runtime_error("power_cut: truncate " + path);
+			std::size_t first = 0;
+			while (first < std::min(held.size(), bytes.size()) && held[first] == bytes[first])
+				++first;
+			std::size_t last = bytes.size();
+			if (held.size() == bytes.size())
+				while (last > first && held[last - 1] == bytes[last - 1])
+					--last;
+			write_at(fd, std::string_view(bytes).substr(first, last - first), first, path);
 			continue;
 		}
+		const Timed unlinks(restore_unlinks);
 		if (S_ISDIR(file.st_mode))
 			std::filesystem::remove_all(path);
 		else if (::unlinkat(dir, name.c_str(), 0) != 0)
@@ -169,11 +188,13 @@ inline void restore(const std::filesystem::path &root, const Files &files) {
 	for (const auto &[name, bytes] : files) {
 		if (kept.contains(name))
 			continue;
+		const Timed creates(restore_creates);
 		const auto path = (root / name).string();
 		const int fd = ::openat(dir, name.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
 		if (fd < 0)
-			throw std::runtime_error("power_cut: write " + path);
-		write_all(fd, bytes, path);
+			throw std::runtime_error("power_cut: create " + path);
+		struct Close file_fd{fd};
+		write_at(fd, bytes, 0, path);
 	}
 }
 // A real directory holding `files`, and its model with every byte and name durable, as a restart finds it.
