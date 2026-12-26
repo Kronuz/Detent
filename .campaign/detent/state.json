@@ -21558,19 +21558,49 @@
         "src/detent_authority/**",
         "docs/mechanisms/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T08:17:26",
+          "ci": {
+            "carried": true,
+            "commit": "2caa83c8f2486eb31d9ceca0d8cab6b3982acc34",
+            "runs": [
+              51940890884
+            ]
+          },
+          "commit": "eb194a91b469d3736dabeb8d5d255b89ee995b39",
+          "criteria": {
+            "A1": "261226-075042-5e6a02; fails without: 261226-003825-2dc665, 261226-052458-1dc09f",
+            "A2": "261226-075042-5e6a02; fails without: 261226-003825-2dc665, 261226-052458-1dc09f, 261226-052501-892a5a, 261226-052505-f974bd",
+            "A3": "`ci:macos-arm64` (the suite check, CI-only) and CI on the pushed branch quest/detent/authority-restart-wake-timeout: run 51940890884 at Detent:2caa83c8, every job green (FreeBSD and headers skipped by the plan)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "2caa83c8f2486eb31d9ceca0d8cab6b3982acc34",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "6ea5b3a932ef616957cd4b34275847826dba4305",
+          "reason": "",
+          "tested": "201a22466827e8d75d9d37761950c846d32ecb62"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-26T07:49:37",
-      "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
+      "updated": "2026-12-26T08:21:07",
+      "worktree": ""
     },
     "authority-spki-pins": {
       "accepted": {
