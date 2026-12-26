@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-132004-b1901b (A1 fails-without at mutant 5dd0a563, pins 9289796 which also has the timer), 261226-132008-9aa037 (A4 suite); pushed, CI is A1's Linux proof
+State: waiting on jobs 261226-131959-ffc7f2 (A2 x24), 261226-140652-60574f (A1 fails-without at mutant f000b86f on head, pin c4d6fab), 261226-132008-9aa037 (A4 suite); CI is A1's Linux proof. 261226-132004-b1901b is invalid (built the mutant on the downgraded pin): replaced. Read 60574f's log for restart_wake's own FAIL line before citing it.
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
