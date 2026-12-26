@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: ready for review
+State: waiting on jobs 261226-052456-04cb3e 261226-052458-1dc09f 261226-052501-892a5a 261226-052505-f974bd, CI on the pushed branch
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,7 +38,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit round 2's evidence; then paste brief's table and Result.
+1. Round 2 jobs at Detent:24fc9470 and its mutants: 261226-052456-04cb3e (x52 strict beside the authority suite, A1+A2), 261226-052458-1dc09f (fails-without at mutant lower, A1+A2), 261226-052501-892a5a (fails-without at mutant probe, F1, 3 of 3), 261226-052505-f974bd (fails-without at mutant r3, F2, 3 of 3); probe 261226-052516-b05918 (reviewer's probe.sh I R1 R2 R3 at the head, numbers only). Then CI on the push (A3), brief's table, Result.
 
 ## Blocked on
 
