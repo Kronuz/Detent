@@ -19421,6 +19421,21 @@
         "todo": "5ee336f5"
       },
       "text": "to do, critical path first:\ntodo: resume relay-service-layouts-base-flake (its journal waits on jobs 261226-041914-a3ffef, 261226-041917-247895, 261226-041921-f29e30, 261226-041924-a79f47, 261226-041927-14b635, 261226-041931-5dd09e, 261226-041935-5e7f9b, 261226-041938-2b131e, 261226-041942-9e0288, 261226-041945-ef060c, 261226-041959-1b1de2, 261226-042002-fbe5dd and 261226-042005-529e09, which passed 1 min ago; new): `campaign status relay-service-layouts-base-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T07:44:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T07:44:46",
+      "by": "campaign",
+      "closed": "the lead resumed the authority contributor by message to fill Evidence",
+      "id": "msg-1569",
+      "settles": {
+        "todo": "0abe35fa"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake-timeout (its journal waits on jobs 261226-052456-04cb3e, 261226-052458-1dc09f, 261226-052501-892a5a and 261226-052505-f974bd, which passed 9 min ago; new): `campaign status authority-restart-wake-timeout`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
