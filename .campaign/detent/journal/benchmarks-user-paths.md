@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: waiting on jobs 261226-144540-22adaf
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,7 +49,7 @@ Nothing.
 | A2 | the four exclusive jobs above, 5 repetitions, medians with ranges |
 | A3 [artifact] | site/src/content/docs/benchmarks.md "What Is Measured": cold = fresh process; cached vs uncached (APFS clone of the store, major faults 7-8 vs 0); no whole-cache purge, says so |
 | A4 [artifact] | site/src/content/docs/benchmarks.md: set tables, read tables per size, warm table, footprint, reproduce; 5M rows stated as not measured |
-| A5 | campaign verify (below) |
+| A5 | suite 261226-144540-22adaf, exit 0, docs rules included |
 
 5M prepare 369d9f failed (detent-agent --daemonize did not return in 120 s); set/read skipped per lead ruling; the page says the rows are not yet measured.
 
