@@ -22237,7 +22237,8 @@
         "src/detent_authority/state.hh",
         "src/detent_authority/state.cc",
         "tests/detent_authority/**",
-        "docs/AUTHORITY_ARCHITECTURE.md"
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "docs/BOUNDED_APPLICATION.md"
       ],
       "history": [
         {
@@ -22276,7 +22277,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Remove the unread canonical command digest",
-      "updated": "2026-12-26T08:23:41",
+      "updated": "2026-12-26T08:47:42",
       "worktree": "../Detent-wt/detent/canonical-digest-removal"
     },
     "ci-asserts-on": {
