@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-001827-a82cef 261226-001838-910c0b 261226-001851-39e656 261226-001904-05c661 261226-001916-4185f3 261226-001927-0eb64a 261226-001939-559b54 261226-001950-220ced 261226-001959-11cb0f 261226-002012-8064f0 261226-002038-d0de6b 261226-002046-5b195b
+State: ready for review
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
