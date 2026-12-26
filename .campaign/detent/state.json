@@ -63988,17 +63988,46 @@
       "files": [
         "tests/detent_relay/test_relay_service.py"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T07:26:00",
+          "ci": {
+            "carried": true,
+            "commit": "cb33e79b7e98fa39940879499e083788541ed17d",
+            "runs": [
+              51933892471
+            ]
+          },
+          "commit": "85e81c18bbae428b76b3649252ed96e7a3dc8941",
+          "criteria": {
+            "A1": "261226-041959-1b1de2 (passed at 0133c9468d06; only 1 merge from main since, none touching its files); fails without: 261226-042002-fbe5dd, 261226-042005-529e09",
+            "A2": "`campaign verify --for A2` (suite), `ci:ci` at landing"
+          },
+          "evidence": [
+            {
+              "check": "native",
+              "ci": "ci:ci",
+              "commit": "cb33e79b7e98fa39940879499e083788541ed17d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "310a90e49b3d3fe298a1ecc26967124d365b5acd",
+          "reason": "",
+          "tested": "69ba82262438b5558323f18c19b73c1c476cf516"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_relay_service: the layouts sometimes never reach a base (:790)",
-      "updated": "2026-12-25T23:28:01",
-      "worktree": "../Detent-wt/detent/relay-service-layouts-base-flake"
+      "updated": "2026-12-26T07:30:32",
+      "worktree": ""
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
