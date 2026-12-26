@@ -36427,7 +36427,6 @@
         "docs/AUTHORITY_READINESS.md",
         "docs/AUTHORITY_SCHEDULING_ARCHITECTURE.md",
         "docs/AUTHORITY_TRANSPORT.md",
-        "docs/BOUNDED_APPLICATION.md",
         "docs/BTREE_COMPACT_ROOT_ARCHITECTURE.md",
         "docs/BTREE_ERASE_ARCHITECTURE.md",
         "docs/BTREE_EXCEPTION_SAFETY_ARCHITECTURE.md",
@@ -36571,7 +36570,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-26T02:24:15",
+      "updated": "2026-12-26T08:47:35",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
