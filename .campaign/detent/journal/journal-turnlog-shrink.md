@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261226-145206-38447f 261226-145211-404f34 261226-145217-9e1b33 261226-145226-acb9da 261226-145231-b24407 261226-145237-bb4f88
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,9 +49,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Round at 7b33ef7 read: F3 fixed, starts allocate exactly main's counts (df9449: 16/8, 84/42, 8/4, 62/31; idle-release 499f33: 56, 318, 24, 186, FAIL x4). F7 df9449 forget 4096->1024/64/1: 475,520 / 41,952 / 1,904 B (bounds 955,280 / 63,472 / 6,608); evict 795,008 / 461,280 / 427,784 B (bounds 1,446,800 / 708,592 / 661,808); during a turn 475,520 / 29,472 / 1,296 B; zero-only 71586d: 9 of 9 FAIL (1,338,824 / 1,162,536 / 1,150,944 B forget). N2 861048 at trim-throws: 6 FAIL (3 trim allocations each in forget and completed). A3 d96a16 passed (-616 / -688 B). Suite 41c97a failed 1/253: my own new check "other non-rotating turns allocate nothing" (66 at retain 1, 64 hot), the same 66 at idle-release, so not this branch's; the zero target was wrong (as the reviewer found for survivors). Dropped it at journal:98038f6 (a check I added this round, never part of A2's evidence; the bounded starts check stays). Attribution: probe at pools-at-main 33361a5 (head with turn_log.h at main) runs the case and prints main's count. Mutants rebuilt on 98038f6.
 
+- Round at journal:98038f6 (mutants: zero-only 0e54826, idle-release 2976feb, trim-throws b163795, pools-at-main 33361a5). Jobs: A1/A2 plain 38447f; F7 fails-without 404f34; F3 fails-without 9e1b33; N2 fails-without acb9da; A3 b24407; probe at main's turn_log.h 3b5a0d (attribution of the 66); suite bb4f88.
+
 ## Next
 
-1. When the six jobs end, read each log whole: df9449 passes with the new cases' numbers; 71586d, 499f33 and 861048 show their FAIL lines; suite 41c97a passes. Record the numbers in Result and the confirm line `F7=<suite> F3=<suite>` for the lead; push the branch.
+1. When the 98038f6 jobs end, read each log whole: df9449 passes with the new cases' numbers; 71586d, 499f33 and 861048 show their FAIL lines; suite 41c97a passes. Record the numbers in Result and the confirm line `F7=<suite> F3=<suite>` for the lead; push the branch.
 
 ## Blocked on
 
