@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: waiting on jobs 261226-160450-cc50ce 261226-160456-0e90d3
+State: ready for review
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,11 +46,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Round 1b: A3 at the head and at its mutant (src/detent path); read logs whole, fill A3; push.
-2. Lead, once operator-input-doors lands, registers A3 in tests/detent_agent/CMakeLists.txt inside
+1. Lead: once operator-input-doors lands, register A3 in tests/detent_agent/CMakeLists.txt inside
    `if(Python3_FOUND)`, after test_set's properties:
    `add_test(NAME test_producer_sync COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_producer_sync.py $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-authority> $<TARGET_FILE:test_set>)`
-   and `set_tests_properties(test_producer_sync PROPERTIES TIMEOUT 120)`.
+   and `set_tests_properties(test_producer_sync PROPERTIES TIMEOUT 120)`; then merge main, A4
+   (`campaign verify`, CI). Main has moved 6 files since the branch; not merged yet, to keep
+   round 1's evidence at its head.
 
 ## Blocked on
 
@@ -68,8 +69,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] docs/mechanisms/set-latency.md: phase table from exclusive row 261226-151231-52aefd at Detent:f6bc2ece (100k knobs, 5 reps, 200 sets); names StateFile::save (producer.cc:226 there), 4 of 6 full flushes, 83 ms |
-| A2 | plain p50 168.2 [166.8, 169.1] (261226-151231-52aefd, Detent:f6bc2ece) -> 131.3 [129.3, 145.4] (261226-152224-c2f887, Detent:1ba43cc9): -36.9 ms; probed 186.8 -> 148.8; named phase (2 full flushes) 41.5 ms less 2 barriers 1.6 ms; fails-without 261226-160456-0e90d3 (pending) at mutant Detent:e44e6192 |
-| A3 | pending: test_producer_sync at Detent:5b2497d6 261226-160450-cc50ce; fails-without 261226-160456-0e90d3 at mutant Detent:e44e6192 (refs/mutants/set-latency-floor-full-file) |
+| A2 | plain p50 168.2 [166.8, 169.1] (261226-151231-52aefd, Detent:f6bc2ece) -> 131.3 [129.3, 145.4] (261226-152224-c2f887, Detent:1ba43cc9): -36.9 ms; probed 186.8 -> 148.8; named phase (2 full flushes) 41.5 ms less 2 barriers 1.6 ms; fails-without 261226-160456-0e90d3 at mutant Detent:e44e6192 (5 FAIL: two full flushes per save) |
+| A3 | test_producer_sync 7 of 7 PASS at Detent:5b2497d6, 261226-160450-cc50ce (each save: barrier file, rename, full directory); fails-without 261226-160456-0e90d3 at mutant Detent:e44e6192: 5 FAIL, the log shows full file + full directory per save |
 | A4 | after operator-input-doors lands and the lead registers A3 |
 
 Examined: 261226-152202-22c7fd and 261226-152209-1f8bfa (A3 at 1ba43cc9 and its mutant) exited 2 at
@@ -78,9 +79,13 @@ Superseded by round 1b at the head that adds the note; their code no longer coun
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+StateFile::save on macOS: F_BARRIERFSYNC on the staged file, rename, one F_FULLFSYNC on S/producer
+(src/detent_agent/producer.cc); Linux fsync + fsync. Per set 6 full flushes -> 4 plus 2 barriers
+(0.78 ms p50 each). Plain p50 at 100k knobs 168.2 ms [166.8, 169.1] -> 131.3 [129.3, 145.4], -36.9 ms
+(-22%), exclusive, 5 reps (52aefd before at f6bc2ece, c2f887 after at 1ba43cc9). Docs:
+docs/mechanisms/set-latency.md (phase table, before/after), docs/mechanisms/producer-state.md (save
+rule per platform). Test: tests/detent_agent/test_producer_sync.py via DETENT_SET_SYNC_LOG. Open:
+the authority's HardState-turn flush (~21 ms, consensus quest), the two-image start (~40 ms).
 
 ## Rulings I made
 
