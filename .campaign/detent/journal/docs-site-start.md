@@ -19,7 +19,7 @@ Nothing. For the lead (other quests' files): `README.md:339` and `site/src/conte
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] the audit-row table below; each fixed claim cites its source |
+| A1 | [artifact] `.campaign/detent/journal/docs-site-start.md` (the audit-row table below, each fixed claim citing its source); the files are `docs/ACTORS.md`, `docs/LOGGING.md`, `docs/LOCAL_IMAGE_FORMAT.md`, `docs/SCALE_TARGETS.md`, `docs/HOW_IT_WORKS.md`, `docs/USAGE.md` and the bannered records |
 | A2 | `e2e` check (no runnable block of docs/*.md; the site pages are unchanged) |
 | A3 | `e2e` check; the audit lists no undocumented feature for docs/*.md |
 | A4 | `docs` check |
