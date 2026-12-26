@@ -33,14 +33,26 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   The 500k restart itself replays an un-checkpointed journal past 30 s: probes now start the
   authority in the foreground and time its restart (authority-side; not this quest's files).
   L_DEBUG compiles out of release: the phase lines are L_INFO (bb949068).
-- Jobs: 261226-144517-e4a8ab (light) prepare 5M + the just-loaded start (at bb949068);
-  261226-144827-5ec293 (exclusive, after it) probe 100k,500k x3 cold starts.
+- 261226-144517-e4a8ab (light, passed): 5M loaded in 964 s; the agent against the just-loaded
+  authority: 13 resets `unavailable`, never framed, preparation timeout at 180.7 s. Authority
+  /health: each session's answer ends with `distribution_export_limits` +1 (13 of 13), ~2 s
+  after the session opens; frames_errors 0, export_expired 0, lease_refusals 0, checkpoint idle.
+  So the authority's frames export throws std::length_error (service_runtime.cc's catch counts
+  export_limits, answers 503 distribution_unavailable, which the agent retries forever).
+  allocators::ResourcePressure (StorageLedger pressure) derives from std::length_error: the
+  candidates are the delivery ledger (delivery_limits.heap_bytes, default 128 MiB; the 5M
+  capacity profile sets only wire_bytes) or a SnapshotEncoder/messagepack bound.
+  FramesExport buffers the whole answer's chunks in the delivery ledger before sending.
+- Diagnosis jobs (light): 261226-151357-1d91f0 500k cold start at delivery heap 8..128 MiB;
+  261226-151359-469c1b 5M cold start (restarted authority) at default and 1 GiB heap.
+  Exclusive probes 261226-144827-5ec293 (100k/500k) and 261226-151208-a32d7e (5M) wait for a
+  quiet machine.
 
 ## Next
 
-1. Read both; then exclusive probe 5M cold starts (one authority restart, 2 reps).
-2. Name the phase that breaks the scaling (just-loaded vs settled authority) and write
-   docs/mechanisms/agent-start-at-scale.md.
+1. Read the diagnosis: the heap a first image needs per knob; whether 5M fits at 1 GiB.
+2. The fix is in the authority's export (not this quest's files) or in the agent's request
+   shape (delivery, mine): decide with numbers; stop and ask the lead if authority.
 
 ## Blocked on
 
