@@ -1,6 +1,6 @@
 # relay-service-layouts-base-flake: journal
 
-State: waiting on jobs 261226-041914-a3ffef 261226-041917-247895 261226-041921-f29e30 261226-041924-a79f47 261226-041927-14b635 261226-041931-5dd09e 261226-041935-5e7f9b 261226-041938-2b131e 261226-041942-9e0288 261226-041945-ef060c 261226-041959-1b1de2 261226-042002-fbe5dd 261226-042005-529e09 (+ the A2 verify)
+State: ready to land (A1 jobs passed and read whole by the lead; A2 is ci:ci at landing)
 Quest: .campaign/detent/quests/relay-service-layouts-base-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,11 +17,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Wait on the jobs in State; paste `campaign brief`'s table; write Result.
+1. Land: merge main, CI green (`ci:ci`), `campaign land`.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -39,9 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+test_relay_service's layouts check no longer flakes on a missing base: `cut()` judges only settled files (`sealed_files()` probes until `Run.unsealed` is empty) and writes 3 more per round until a base and a section show. At 0f32296c, 50 strict plain runs in 10 batches passed (a3ffef .. ef060c), and the forced 40-write-seal run passed (1b1de2). Both fails-without failed on a test: without `run.cut()` (fbe5dd) and with `cut()` looking before the writes settle (529e09). Leaves nothing open. The lead filled this Result and the State from the finished jobs (the contributor had ended).
 
 ## Rulings I made
 
