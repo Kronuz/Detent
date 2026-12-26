@@ -234,6 +234,7 @@ class Run:
         self.started = time.monotonic()
         self.answers: dict[str, dict[str, Any]] = {}
         self.idle_seal_after = int(os.environ.get("RELAY_SERVICE_IDLE_SEAL_AFTER", "0"))
+        self.write_pace = float(os.environ.get("RELAY_SERVICE_WRITE_PACE", "0"))
 
     def diagnosis(self) -> str:
         """Each voter's health and the last probed answers' files, for a failure's log."""
@@ -531,6 +532,7 @@ class Run:
         for step in range(count):
             name = "d" if step % 9 == 4 else NAMES[step % 3]
             self.sequence += 1
+            time.sleep(self.write_pace)  # the probe: a seal per write (seal_after, D136)
             operations = churn_operations(name, step, salt, self.sequence)
             receipt = self.write(
                 "/transactions",
@@ -654,6 +656,19 @@ class Run:
             f"answers never converged; differing: {differing}; unsealed: {unsealed}; "
             f"last failure: {failed}"
         )
+
+    def cut(self) -> None:
+        """Writes until the authority's layouts hold a base, which only a cut makes (history_layout.cc).
+        Whether the churn's seals cut depends on their sizes, which the writes' pace sets: seal_after
+        (1 s, D136) seals what a slow write left pending. Each round adds a seal's worth of writes."""
+        for attempt in range(40):
+            files = self.probe(self.endpoints()["authority"][0], MIRROR)["files"]
+            if any(file["kind"] == "base" for file in files):
+                self.log(f"a cut made a base after {attempt} more rounds")
+                return
+            self.churn(3, 2 + attempt)
+            time.sleep(1.3)
+        raise AssertionError("40 more rounds of writes made no base")
 
     def on_disk(self, name: str, answer: dict[str, Any]) -> None:
         """Each file the relay serves is its own durable copy: m-<hash of its name>, these bytes."""
@@ -965,6 +980,7 @@ def main() -> int:
             f"relay C failed a sync on a source that refused: {mirror}",
         )
         run.churn(27, 1)  # history the relays follow live
+        run.cut()
         run.log("writes done")
         first = run.converged(run.endpoints() | {"c": (run.relay_ports["c"], READER)})
         kinds = {file["kind"] for file in first["authority"]["files"]}
