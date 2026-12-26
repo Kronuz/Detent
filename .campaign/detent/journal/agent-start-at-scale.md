@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: working
+State: blocked on lead: the fix is in the authority's frames export (outside the file set); options below
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,20 +43,52 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   candidates are the delivery ledger (delivery_limits.heap_bytes, default 128 MiB; the 5M
   capacity profile sets only wire_bytes) or a SnapshotEncoder/messagepack bound.
   FramesExport buffers the whole answer's chunks in the delivery ledger before sending.
-- Diagnosis jobs (light): 261226-151357-1d91f0 500k cold start at delivery heap 8..128 MiB;
-  261226-151359-469c1b 5M cold start (restarted authority) at default and 1 GiB heap.
-  Exclusive probes 261226-144827-5ec293 (100k/500k) and 261226-151208-a32d7e (5M) wait for a
-  quiet machine.
+- Diagnosis (light jobs; table and cause in docs/mechanisms/agent-start-at-scale.md):
+  - 261226-151359-469c1b: the restarted 5M authority fails the same way at the default heap
+    (13 export_limits); at delivery heap 1 GiB the cold start is ready in 47.2 s (frames 2.7,
+    build start 10.7, built 42.9, published 46.6). benchmarks-user-paths' manual 14:32 success
+    had `delivery_limits.heap_bytes` 2 GiB in its config: that is why it worked.
+  - 261226-151357-1d91f0, 500k: 8 MiB not admitted; 16 MiB 15 export_limits, never ready;
+    32/64/128 MiB ready (15.2/7.1/21.9 s, publish noisy on the shared machine). A 500k first
+    answer needs 16-32 MiB of delivery heap: 5M needs 160-320 MiB > 128 MiB default.
+  - Cause: FramesExport keeps the whole encoded answer in the delivery ledger before framing
+    (DTDIST01 fragments carry the total length); ResourcePressure is a std::length_error, counted
+    as export_limits, answered 503 distribution_unavailable; the agent retries it forever. The 5M
+    capacity profile raises wire_bytes to 512 MiB but not heap_bytes.
+  - Not the agent: once the heap admits the answer, 5M starts (47 s light). Build is then the
+    largest phase (32 s light vs 2.1-2.5 s at 500k); exclusive numbers pending.
+- Exclusive probes pending (machine busy): 261226-144827-5ec293 (100k/500k x3, default heap),
+  261226-152832-1dbb0a (5M x2, DELIVERY_HEAP=1 GiB; replaced cancelled 261226-151208-a32d7e,
+  which would have timed the known failure).
 
 ## Next
 
-1. Read the diagnosis: the heap a first image needs per knob; whether 5M fits at 1 GiB.
-2. The fix is in the authority's export (not this quest's files) or in the agent's request
-   shape (delivery, mine): decide with numbers; stop and ask the lead if authority.
+1. Lead rules on the fix (Blocked on). Then: fill the doc's table from the exclusive probes.
+2. With the fix: A3 test at a small store under a delivery heap below its answer; A2 exclusive
+   5M probe at the default heap; check build+publish fit 25 s.
 
 ## Blocked on
 
-Nothing.
+Lead: the fix lives in src/detent_authority/frames_export.{hh,cc} (and a test in
+tests/detent_authority), outside this quest's file set; the agent side (detent_delivery,
+managed_host) cannot bound the authority's answer without a protocol change. Options:
+
+1. (Recommended) Two-pass export: FramesExport encodes once to count the body (bytes discarded,
+   checked against wire_bytes), then re-creates the SessionFramesEncoder over the same frozen
+   histories and hands each 64 KiB chunk straight to OwnedFragmentEncoder. One answer's delivery
+   heap becomes O(chunk) instead of O(store); no protocol or image change; cost one extra encode
+   (the 5M export phase is ~2.5 s). A3: an authority test exporting a namespace whose body exceeds
+   the delivery heap (e.g. 100k knobs under 4 MiB) answers, and fails without the fix.
+   Needs the lead to add those files to this quest (or split a quest).
+2. Config: add `delivery_limits.heap_bytes` (~512 MiB) to the 5M capacity profile and
+   docs/CAPACITY_RUNTIME.md. Memory stays O(answer); a default authority still fails past
+   ~2-4M knobs with only "unavailable" in the agent's log. A raised bound, not a mechanism fix.
+3. Either way, worth a follow-up: the agent logs only "unavailable" and retries an answer that
+   fails deterministically; the authority could log the export's refusal reason.
+
+Separate finding for the lead: the authority's restart replays its journal for 45-73 s at 500k
+and 149-168 s at 5M on these stores, past `--daemonize`'s 30 s startup bound (task's run_daemon
+default): `detent-authority --daemonize` cannot restart a 500k store that has not checkpointed.
 
 ## Evidence
 
@@ -69,7 +101,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/mechanisms/agent-start-at-scale.md` (light-job table; exclusive 261226-144827-5ec293, 261226-152832-1dbb0a pending) |
+| A2 | blocked on lead |
+| A3 | blocked on lead |
+| A4 | blocked on lead |
 
 ## Result
 
@@ -79,4 +114,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The probe restarts authorities in the foreground: `--daemonize`'s 30 s bound is the
+  authority's (not this quest's) and the restart replays past it.
+- Phase lines log at info (`start phase frames|build`, managed_host.cc): debug lines compile out
+  of release builds. Two lines per start.
+- Diagnosis ran as light jobs: the cause is a deterministic failure, not a timing; timings for
+  decisions wait for the exclusive probes.
