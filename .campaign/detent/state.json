@@ -21471,7 +21471,61 @@
       "worktree": ""
     },
     "authority-restart-wake-timeout": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T07:49:37",
+          "base": "237af21170972ab1465023d1790cec9654e30f02",
+          "blobs": {
+            "tests/detent_authority/test_restart_wake.cc": "100644:77fa1760371ae48c78d59db7c765b824f425a73e"
+          },
+          "by": "review",
+          "commit": "78a96cf67673605a5d38e55274c91d5d7c1c4628",
+          "criteria": "1f47367abd836a4d",
+          "diffs": {
+            "tests/detent_authority/test_restart_wake.cc": "1054360a44953ce4"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build -j4 -R \"^test_authority_\" -E \"restart_wake\" >suite.log 2>&1 & s=$!; p=\"\"; for w in 1 2 3 4; do (for i in $(seq 13); do ctest --test-dir build -R \"^test_authority_restart_wake$\" --output-on-failure || exit 1; done) & p=\"$p $!\"; done; bad=0; for x in $p; do wait $x || bad=$((bad+1)); done; kill $s 2>/dev/null; echo \"restart_wake ways failed: $bad\"; exit $bad'",
+                  "commit": "24fc94702fb03b58eac67198b2e99bf8172aac48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-052456-04cb3e",
+                  "level": "strict",
+                  "seconds": 202.4,
+                  "state": "done",
+                  "what": "restart_wake x52 (4 ways x 13) beside the authority suite under ctest -j4 (round 2)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build -j4 -R \"^test_authority_\" -E \"restart_wake\" >suite.log 2>&1 & s=$!; p=\"\"; for w in 1 2 3 4; do (for i in $(seq 13); do ctest --test-dir build -R \"^test_authority_restart_wake$\" --output-on-failure || exit 1; done) & p=\"$p $!\"; done; bad=0; for x in $p; do wait $x || bad=$((bad+1)); done; kill $s 2>/dev/null; echo \"restart_wake ways failed: $bad\"; exit $bad'",
+                  "commit": "24fc94702fb03b58eac67198b2e99bf8172aac48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-052456-04cb3e",
+                  "level": "strict",
+                  "seconds": 202.4,
+                  "state": "done",
+                  "what": "restart_wake x52 (4 ways x 13) beside the authority suite under ctest -j4 (round 2)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "64ba9f33dd87b2a3f95f23d7353cd1e32f61d2da",
+          "reviewed": "896e442e38e33d5ceb43d7ee1f151f020df85c3c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "237af21170972ab1465023d1790cec9654e30f02",
       "branch": "quest/detent/authority-restart-wake-timeout",
@@ -21490,7 +21544,9 @@
         "docs/mechanisms/**"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -21498,7 +21554,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-26T05:16:02",
+      "updated": "2026-12-26T07:49:37",
       "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
     },
     "authority-spki-pins": {
