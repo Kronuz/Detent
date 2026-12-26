@@ -36240,12 +36240,18 @@
         "legacy-h",
         "namespace-s3b"
       ],
+      "parked": "2026-12-26T02:24:15",
       "provides": [],
+      "question": "Read the rendered Quick-start pages (preview: cd ~/.scratch/campaign/jobs/slots/detent-docs-site-start/site && npm run preview; /Detent/ welcome basics installation quickstart settings-and-flags rollouts group-overrides): land as is, or what to change?",
+      "reason": "owner",
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "blocked",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-26T00:12:50",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-26T02:24:15",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
