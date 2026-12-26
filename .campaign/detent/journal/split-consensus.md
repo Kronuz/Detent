@@ -1,6 +1,6 @@
 # split-consensus: journal
 
-State: ready for review
+State: waiting on jobs 261226-174826-48cdb1 261226-174828-779f5d 261226-174830-d76b0f 261226-174832-94f1bb, CI
 Quest: .campaign/detent/quests/split-consensus.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,11 +29,11 @@ Nothing yet (see the test-split ruling below for a scope question to the lead).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <pending> |
-| A2 | <pending> |
+| A1 | `docs/dev/splits.md`: "Each flagged file's verdict" (see the Result) |
+| A2 | 261226-174826-48cdb1 (split_check --members, base consensus:dde8c7e), 261226-174832-94f1bb (selfcontained) |
 | A3 | <the lead reads the split> |
-| A4 | <pending> |
-| A5 | <pending> |
+| A4 | CI at consensus:4055424 (pushed; suite gate is CI's macos-arm64, D57) |
+| A5 | 261226-174826-48cdb1, 261226-174828-779f5d (class_sizes), 261226-174830-d76b0f (fnsizes diff) |
 
 ## Result
 
