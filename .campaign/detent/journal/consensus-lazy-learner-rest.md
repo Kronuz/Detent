@@ -1,6 +1,6 @@
 # consensus-lazy-learner-rest: journal
 
-State: waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc
+State: waiting on jobs 261226-163039-924eeb 261226-163044-c19346 261226-163048-bf880a 261226-163053-1a0c97, CI run 52012276383
 Quest: .campaign/detent/quests/consensus-lazy-learner-rest.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read round 1 jobs (A1 248d29, eee420 fw@1a96d84; A2 81d31b, ed7c80 fw@3feda9a, e3c833 fw@1a96d84; A3 69ec8e before@1a96d84, 4b71e7 after; A4 suite e121fc) and branch CI (linux-tsan); paste brief's Evidence table.
+1. Read A1 fw 924eeb, A2 fw c19346 + bf880a (mutants: core.h at db609b5 / 3feda9a on the head), A4 suite 1a0c97 (60 min) and CI run 52012276383 (linux-tsan); paste brief's table.
+
+## Round 1 jobs examined
+
+- Passed at consensus:dde8c7e: A1 261226-153609-248d29 (learner_rest), A2 261226-153623-81d31b (three cases + whole lazy_noop_test), A3 261226-153643-69ec8e (before, strict, at 1a96d84) and 261226-153650-4b71e7 (after, strict, head).
+- Cancelled by the tool: fails-without at commits 1a96d84 / 3feda9a (eee420, ed7c80, e3c833): the head changed their test or core.h; replaced by mutant builds at the head.
+- Timed out: gate suite 261226-153655-e121fc at 30 min (110/248 tests passed, none failed); replaced by 1a0c97 at 60 min.
+- A3: before 600 leader wakes, 0 learner wakes, 1,200 frames per idle minute (leader awake); after 0, 0, 0 (both at rest).
 
 ## Blocked on
 
