@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: ready to land (lead filled Evidence; correctness review waived by the lead for a 35-line change with a fails-without, the suite, x24 and Linux CI)
+State: waiting on jobs 261226-143448-ae089a (A1 at the head); then the lead lands
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,7 +35,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-132008-9aa037 (suite: restart_wake passes at the head); fails without: 261226-140652-60574f (mutant Detent:f000b86f drops `io.time_syncs`: restart_wake fails its own check, "published 0 ms of storage for 105 ms of syncs"); Linux io_uring: CI run 51996153493, linux-x86_64-gcc, linux-arm64-gcc, linux-tsan and linux-asan-ubsan pass test_authority_restart_wake, which requires the default pass to use io_uring and the timer to see as many native sync ends as starts |
+| A1 | 261226-143448-ae089a (restart_wake at the head), 261226-132008-9aa037 (suite); fails without: 261226-140652-60574f (mutant Detent:f000b86f drops `io.time_syncs`: restart_wake fails its own check, "published 0 ms of storage for 105 ms of syncs"); Linux io_uring: CI run 51996153493, linux-x86_64-gcc, linux-arm64-gcc, linux-tsan and linux-asan-ubsan pass test_authority_restart_wake, which requires the default pass to use io_uring and the timer to see as many native sync ends as starts |
 | A2 | 261226-131959-ffc7f2 (restart_wake x24 light, 50 ms checks unchanged) |
 | A3 | [artifact] `docs/AUTHORITY_READINESS.md`: "The service times every sync through completion's `SyncTimer`" |
 | A4 | 261226-132008-9aa037 (suite); CI run 51996153493 green but bindings-macos-15, which got no runner (0 steps) |
