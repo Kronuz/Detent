@@ -85,13 +85,14 @@ bool one_record(const std::filesystem::path &root, const l::StoreTable &table) {
 // What a recovery of the same files (and the same republication) yields: the table it opened. Cuts
 // of different runs that leave the same files recover the same way, so each is opened once.
 std::map<std::string, l::StoreTable> g_outcomes;
-// A power cut left `files`: the store opens, reaches only files that exist and verify, has not reverted
-// the table it served (`served`), and, given `cycle`, publishes it again.
+// A power cut left `files` (whose fingerprint is `print`): the store opens, reaches only files that exist
+// and verify, has not reverted the table it served (`served`), and, given `cycle`, publishes it again.
 void recovered(const std::filesystem::path &root, const std::map<std::string, std::string> &files,
-			   std::uint64_t served, const Cycle *cycle, Lineage lineage, const std::string &where) {
+			   const std::string &print, std::uint64_t served, const Cycle *cycle, const Lineage &lineage,
+			   const std::string &where) {
 	++counts.cases;
 	try {
-		const auto key = fingerprint(files) + (cycle ? "|" + cycle->label : "");
+		const auto key = print + (cycle ? "|" + cycle->label : "");
 		auto found = g_outcomes.find(key);
 		if (found == g_outcomes.end()) {
 			++counts.distinct;
@@ -109,7 +110,8 @@ void recovered(const std::filesystem::path &root, const std::map<std::string, st
 			for (const auto &name : listing(root))
 				check(!name.starts_with(".tmp-"));
 			if (cycle) {
-				publish(store, *cycle, lineage);
+				auto after = lineage;
+				publish(store, *cycle, after);
 				++counts.republished;
 				check(store.failed().empty() && table_verifies(root, store.table()) && one_record(root, store.table()) &&
 					  store.table().sequence == opened.sequence + 1);
@@ -151,12 +153,11 @@ Run record_run(const std::filesystem::path &root, fl::filesystem start, std::spa
 	return {std::move(recording.events), std::move(lineage)};
 }
 // A model's state up to `.tmp-` names, which startup removes unread: what a kill leaves, and what a power
-// cut leaves of it at the extremes.
-std::string state_key(const fl::filesystem &state) {
+// cut leaves of it at the extremes (`cuts`: the fingerprints of every after_power_cut, entries then data).
+std::string state_key(const fl::filesystem &state, const std::vector<std::string> &cuts) {
 	auto key = "kill#" + fingerprint(pc::files(state));
-	for (auto entries : pc::all_entries)
-		for (auto data : {Data::Truncate, Data::Zeros})
-			key += "#" + fingerprint(pc::after_power_cut(state, entries, data));
+	for (const auto &cut : cuts)
+		key += "#" + cut;
 	return key;
 }
 // Power cuts after every event of `run`; for each distinct cut, optionally a recovery that publishes
@@ -167,18 +168,21 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 	// A kill between `change`'s creation and its sizing leaves every name, `change` empty (D59, F1).
 	if (auto files = pc::files(run.events.front().state); !files.contains("change")) {
 		files["change"] = "";
-		recovered(scratch / "cut", files, run.events.front().served, &again, run.lineage,
+		recovered(scratch / "cut", files, fingerprint(files), run.events.front().served, &again, run.lineage,
 				  name + " kill before sizing change");
 	}
 	for (std::size_t i = 0; i < run.events.size(); ++i) {
 		const auto &event = run.events[i];
+		std::vector<std::string> cuts;
+		cuts.reserve(std::size(pc::all_entries) * 2);
 		for (auto entries : pc::all_entries)
 			for (auto data : {Data::Truncate, Data::Zeros}) {
 				const auto files = pc::after_power_cut(event.state, entries, data);
-				const bool first = seen.insert(fingerprint(files)).second;
+				const auto &print = cuts.emplace_back(fingerprint(files));
+				const bool first = seen.insert(print).second;
 				const auto where = name + " power cut after event " + std::to_string(i) + " (" + event.label + ")";
 				const auto root = scratch / "cut";
-				recovered(root, files, event.served, &again, run.lineage, where);
+				recovered(root, files, print, event.served, &again, run.lineage, where);
 				if (!nested || !first)
 					continue;
 				// Restart then republish over the reused names, cut at every step.
@@ -186,12 +190,12 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 				for (std::size_t j = 0; j < inner.events.size(); ++j)
 					for (auto inner_entries : pc::all_entries) {
 						const auto cut = pc::after_power_cut(inner.events[j].state, inner_entries, Data::Zeros);
-						recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
+						recovered(scratch / "inner", cut, fingerprint(cut), inner.events[j].served, nullptr, inner.lineage,
 								  where + ", restart, power cut after event " + std::to_string(j) + " (" +
 									  inner.events[j].label + ")");
 					}
 			}
-		if (!nested || !seen.insert(state_key(event.state)).second)
+		if (!nested || !seen.insert(state_key(event.state, cuts)).second)
 			continue;
 		// A process kill here, then a restart that publishes `again`, cut at every step (D11's startup
 		// barrier syncs no file: an unsynced table renamed before the kill would surface here, N6).
@@ -201,7 +205,7 @@ void matrix(const std::filesystem::path &scratch, const Run &run, const Cycle &a
 		for (std::size_t j = 0; j < inner.events.size(); ++j)
 			for (auto entries : pc::all_entries) {
 				const auto cut = pc::after_power_cut(inner.events[j].state, entries, Data::Zeros);
-				recovered(scratch / "inner", cut, inner.events[j].served, nullptr, inner.lineage,
+				recovered(scratch / "inner", cut, fingerprint(cut), inner.events[j].served, nullptr, inner.lineage,
 						  name + " kill after event " + std::to_string(i) + " (" + event.label +
 							  "), restart, power cut after event " + std::to_string(j) + " (" +
 							  inner.events[j].label + ")");
