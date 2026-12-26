@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: waiting on jobs 261226-025842-0ddf9d 261226-025845-590fc9 261226-025831-607621
+State: ready for review
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,11 +20,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Fix: reconcile reads through held descriptors (fstat + pread), names inodes from readdir, one scan per sync event;
   restore uses open/write/close and mkdir 0700 (no chmod/ofstream); fingerprint keys by bytes, no sha. Same events and cases.
   Idle one run: 31 s -> 15 s (CPU 15 s). Counts identical at the fix: 57572 cases, 948 distinct, 131 republished, 53 repairs.
-- Commits 36355dbd, 8d197b24. Jobs: timing at base 261226-025842-0ddf9d (f05efb14) and fix 261226-025845-590fc9 (20 runs: 5 concurrent x4, p100 of "real"); A3 suite 261226-025831-607621.
+- Commits 36355dbd, 8d197b24. A3 suite 261226-025831-607621 passed (269/269).
+- Round 2: the first A2 jobs (261226-025842-0ddf9d main, 261226-025845-590fc9 fix) ran to exit 0 but quiet invalidated both (CPU speed limit 66%, exit 124): superseded, their numbers are a hint. Redesigned: tests/support/crash_tail_ab.sh runs five concurrent copies beside a real `ctest -j8` of the suite (minus this test and reader_switch), one round per job, 4 jobs per side (labels a-d, 20 runs per side), strict --behavioral (a correctness run with its own p100 <= 300 s assertion at the fix; main is only recorded, a copy not done in 400 s is logged). Main's test files are swapped in by `git show e33da1f0:...` for the base build. A dry run at the fix (light, beside other agents' suites): p100 186 s, counts identical (57572 cases, 948 distinct, 131 republished, 53 repairs, 0 violations). A1: `profile` mode, one idle run with a stack sample, at both sides.
 
 ## Next
 
-1. <step>
+1. When the A1/A2 jobs finish: fill the cause table (phase waits idle vs under suite load, sample shares), paste brief's Evidence table, write Result and docs note.
 
 ## Blocked on
 
