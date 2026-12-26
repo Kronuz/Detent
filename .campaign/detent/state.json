@@ -20401,7 +20401,9 @@
         "benchmarks/agent_start/**",
         "src/detent_agent/managed_host*",
         "src/detent_delivery/**",
-        "tests/detent_delivery/**"
+        "tests/detent_delivery/**",
+        "src/detent_authority/frames_export.*",
+        "tests/detent_authority/test_frames_export_buffers.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -20412,7 +20414,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detent-agent starts in bounded time against a 5M-knob store",
-      "updated": "2026-12-26T14:30:26",
+      "updated": "2026-12-26T15:31:14",
       "worktree": "../Detent-wt/detent/agent-start-at-scale"
     },
     "agent-store-crash-tail": {
