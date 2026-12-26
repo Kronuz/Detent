@@ -26,11 +26,21 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   just-loaded authority, then keep an authority-only store; probe: cold starts on clones, polling
   /health at 0.25 s). The monitor logs `start phase frames|build` at debug (96a23ee9).
 - Stores: ~/.scratch/detent/agent-start-at-scale/stores/{100000,500000,5000000}.
-- Smoke job 261226-143918-975101 (light): prepare 100k+500k, probe both, 1 rep.
+- Smoke job 261226-143918-975101 (light, failed in its probe step): loaded-start 100k 2.28 s,
+  500k 3.92 s (ready); its 500k probe failed: `detent-authority --daemonize` timed out (30 s) on
+  the clone. Cause (probe bug): the founded detent-authority.json names its `directory` by
+  absolute path, so a clone's authority ran on the source store's journal; fixed in clone().
+  The 500k restart itself replays an un-checkpointed journal past 30 s: probes now start the
+  authority in the foreground and time its restart (authority-side; not this quest's files).
+  L_DEBUG compiles out of release: the phase lines are L_INFO (bb949068).
+- Jobs: 261226-144517-e4a8ab (light) prepare 5M + the just-loaded start (at bb949068);
+  261226-144827-5ec293 (exclusive, after it) probe 100k,500k x3 cold starts.
 
 ## Next
 
-1. Read the smoke; then an exclusive job: prepare 5M (loaded start), probe 100k,500k,5M.
+1. Read both; then exclusive probe 5M cold starts (one authority restart, 2 reps).
+2. Name the phase that breaks the scaling (just-loaded vs settled authority) and write
+   docs/mechanisms/agent-start-at-scale.md.
 
 ## Blocked on
 
