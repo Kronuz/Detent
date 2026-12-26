@@ -1,6 +1,6 @@
 # rc5-services-followups: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc5-services-followups.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code done (rc5-services-followups head): lifecycle.sh (check_drained after SIGTERM, restarted_by_manager and crash_restart re-check directories, CRASH_MARK taken after the killed pid is gone, LIFECYCLE_SOURCE_ONLY for the test), check_routes.sh (/vN closed by quote, slash or EOL), smoke-test.sh (ldd presence), bottles.yml (tree version, tag must equal it; contents: read; new `attach` job holds contents: write and runs only on publish; bottle tarballs go through bottle-tar-* artifacts), rpm.yml (contents: read; only `release` writes), action.yml (uploads the tarball instead of attaching). tests/release/services/checks_test.sh runs each check on a violating fixture plus a control; wired into release-services.yml.
 
 ## Next
 
-1. <step>
+1. Jobs: checks_test at head (A1,A2); fails-without at mutant branch mutant/rc5-followups-reverted (f981217e); suite A4; CI after push (Release services, Bottles, RPM dry runs).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing
 
 ## Evidence
 
@@ -43,4 +43,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- N1 proof line per daemon: agent 'managed delivery drained', authority 'shutting down' (its teardown line, after the lifecycle drained), relay 'drained'.
+- N3: the mark is taken after the killed pid is gone (a killed process writes nothing later); a new process logging before the mark would fail the check, never falsely pass.
+- N6: bottle attach moved out of the bottle cells into an `attach` job (artifacts bottle-tar-*), because job permissions cannot depend on an expression; it precedes the tap merge.
