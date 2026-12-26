@@ -56,6 +56,11 @@ or is a fails-without result that still holds; a proof job still running stays i
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
 
+Pending probes (not evidence): 261226-085238-89ce4b, the macOS import census from an empty list
+(~/.scratch/detent/operator-input-doors/census.sh); 261226-085224-65981b, the differential's
+control (tests/release/compat/differential.sh, BASE=main, no code change: must be identical).
+Cancelled by head moves: 261226-084307-eaf114, 261226-085200-449594 (the same census).
+
 | Criterion | Evidence |
 |---|---|
 | <A1> | <from `campaign brief`> |
