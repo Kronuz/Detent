@@ -1,5 +1,7 @@
 // Generation switch under load, injected parks, no threads and fork (reader.md T3, T6, D5, D10).
-// DETENT_READER_SWITCH_SECONDS (default 60) and DETENT_READER_SWITCH_PUBLISHES (default 1000) size T3.
+// DETENT_READER_SWITCH_SECONDS (default 60), DETENT_READER_SWITCH_PUBLISHES (default 1000) and
+// DETENT_READER_SWITCH_READERS (default 2, one test's share of a suite's light hold) size T3; the
+// 16-reader stress run sets READERS=16 and runs alone.
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include "testing.hh"
@@ -197,7 +199,7 @@ struct Opened {
 	~Opened() { detent_close(handle); }
 };
 
-// T3: 16 threads (DETENT_READER_SWITCH_READERS) read while a publisher process writes generations;
+// T3: DETENT_READER_SWITCH_READERS threads read while a publisher process writes generations;
 // values never go backwards and never come from the future, every status is OK, at most four views
 // live, the core starts no thread, and descriptors and mappings return to their pre-open counts after
 // close. The publisher is a child process so this process's threads, descriptors and mappings are
@@ -210,7 +212,7 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 	const auto store = root / (lagging_list ? "switch-lagging" : "switch");
 	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 60);
 	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 1000);
-	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 16);
+	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 2);
 	auto *shared = static_cast<Shared *>(
 	    ::mmap(nullptr, sizeof(Shared), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0));
 	CHECK(shared != MAP_FAILED);
@@ -223,8 +225,11 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 			shared->ceiling = 1;
 			if (writer.publish_json(knobs(1)) != 1)
 				std::_Exit(4);
-			while (!shared->go.load())
+			for (auto deadline = std::chrono::steady_clock::now() + 120s; !shared->go.load();) {
+				if (std::chrono::steady_clock::now() > deadline)
+					std::_Exit(3); // the test process is gone
 				std::this_thread::sleep_for(1ms);
+			}
 			for (std::uint64_t rev = 2; rev <= publishes; ++rev) {
 				shared->ceiling.store(std::int64_t(rev));
 				if (writer.publish_json(knobs(std::int64_t(rev))) != rev)
@@ -292,7 +297,15 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 		const auto start = std::chrono::steady_clock::now();
 		shared->go = true;
 		int status = 0;
+		// A publisher that makes no progress for 60 s is stuck: the wait ends there with a FAIL line.
+		auto progress = shared->ceiling.load();
+		auto progress_at = start;
 		while (!shared->done.load() || std::chrono::steady_clock::now() - start < std::chrono::seconds(seconds)) {
+			if (const auto now = std::chrono::steady_clock::now(); progress != shared->ceiling.load()) {
+				progress = shared->ceiling.load();
+				progress_at = now;
+			} else if (!shared->done.load())
+				CHECK(now - progress_at < 60s);
 			if (!shared->done.load() && ::waitpid(publisher, &status, WNOHANG) == publisher) {
 				std::fprintf(stderr, "publisher exited early: status %d\n", status); // never sets `done`
 				std::_Exit(2);
@@ -307,7 +320,7 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 		CHECK(::waitpid(publisher, &status, 0) == publisher);
 		CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 		const auto stats = t::stats(r.handle);
-		std::cout << "T3: " << lookups.load() << " lookup pairs, " << stats.publishes << " view publishes, "
+		std::cout << "T3: " << reader_threads << " readers, " << lookups.load() << " lookup pairs, " << stats.publishes << " view publishes, "
 		          << stats.refused << " refused, " << refreshes.load() << " refreshes (" << unavailable.load() << " unavailable), max live views "
 		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s\n";
 		CHECK(stats.live_views <= 4 && stats.generations >= 1 && stats.generations <= 4);
@@ -759,6 +772,7 @@ int main(int argc, char **argv) {
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
 	t::install(hook, nullptr);
+	const auto began = std::chrono::steady_clock::now();
 	const std::string only = argc > 1 ? argv[1] : "";
 	// The switch case forks its publisher first, while this process has no other thread.
 	if (only.empty() || only == "switch")
@@ -773,6 +787,7 @@ int main(int argc, char **argv) {
 		cold_forks(root);
 	if (only.empty() || only == "capacity")
 		capacity(root);
-	std::cout << "ok\n";
+	std::cout << "ok: " << std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count()
+	          << " s, " << env("DETENT_READER_SWITCH_READERS", 2) << " readers\n";
 	return 0;
 }
