@@ -5,32 +5,36 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+test_agent_store_crash keeps every case and every check it has (D152) and finishes well inside
+ctest's 900 s timeout when it runs inside a loaded suite. Today its runtime is 74 to 525 s
+across 22 suite runs, and it reaches the 900 s timeout when two suites run at once
+(261223-201930-db32af, 261223-201119-14a434; again 261226-004349-923a44, where its catch-up phase
+alone took 765.5 s), which pushes Detent suites past their time budget; it passes alone
+(261223-213039-6a4edd). hunt.md row 85.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause is tabled per phase (first, first rebuilt, catch-up): what each phase waits on under
+  load (a fixed sleep budget, a crash-loop count, fsyncs, case count) with its measured share, and
+  why the fix removes it: jobs, the journal names them.
+- A2 Every case and check stays (same case and distinct-state counts, or more, per phase, at a
+  fixed seed), and the test's p100 over 20 runs beside a running Detent suite is at most 300 s:
+  jobs at the fix and at main, strict (before and after at named commits).
+- A3 The suite passes at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+- Lead (2026-12-26): opened from hunt.md row 85 after it timed out reader-switch-thread-identity's
+  suite (923a44); fix the test's cost, not ctest's timeout or the suite's budget.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
