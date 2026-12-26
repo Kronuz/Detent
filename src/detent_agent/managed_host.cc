@@ -50,8 +50,24 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 	t::TransferStatus transfers;
 	std::optional<std::tuple<t::BuildStatus, std::uint64_t, std::uint64_t, std::uint64_t>> builds;
 	std::optional<std::chrono::steady_clock::time_point> quorum_open;
+	// The start's phases, each logged once when first seen (docs/mechanisms/agent-start-at-scale.md).
+	const auto started = std::chrono::steady_clock::now();
+	bool framed = false, building = false;
+	auto phase = [&](const char *name) {
+		const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+																					started);
+		L_DEBUG("detent-agent: start phase {} at {} ms", name, elapsed.count());
+	};
 	while (!coordinator->drained()) {
 		const auto state = coordinator->status();
+		if (!framed && state.hash.frame.bytes) {
+			framed = true;
+			phase("frames");
+		}
+		if (!building && state.worker_pending && state.initialized) {
+			building = true;
+			phase("build");
+		}
 		if (!announced && !timed_out && std::chrono::steady_clock::now() >= preparation_deadline) {
 			timed_out = true;
 			coordinator->close();
