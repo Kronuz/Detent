@@ -21436,9 +21436,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-26T02:59:57",
+      "updated": "2026-12-26T05:16:02",
       "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
     },
     "authority-spki-pins": {
