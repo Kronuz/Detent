@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-085942-ceec0f 261226-085224-65981b (probes: the macOS import census, the differential control)
+State: ready for review (round 1: the import list)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,27 +20,25 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   inline namespaces, ABI tags, templates, parameters and return type stripped; constructors keep
   parameters), `door NAME OWNER...`. Probe 261226-084307-eaf114 (unversioned, census.sh in the
   worktree's .scratch) harvests macOS's list from an empty one.
+- The census (261226-085942-ceec0f) named `std::exception_ptr::operator=` as `const`: imports.py's
+  operator pattern took `=(...` as the name. Fixed (OPERATOR: symbolic operators, new/delete,
+  conversions), census rerun locally on the job's build (~/.scratch/detent/operator-input-doors/
+  census2): 355 C, 194 C++ symbols, 52 doors (write_list.py beside it); `check` passes on all five
+  images at Detent:13b94079 (185/461/550/494/367 undefined, 51/108/63/81/55 objects).
+- The control 261226-085224-65981b: auth-none's one mismatch was not a race: the vector starts the
+  authority's service, a host process (cliproxyapi) holds 127.0.0.1:8317 here, so both sides end at
+  bind, printing a fresh authority id and timestamps. differential.sh now holds 8317 itself for
+  section A and normalizes the id and timestamps (auth-none.m/.h of that job compare identical
+  under the new sed). Merged main (canonical-digest-removal: removals only in src).
 
 ## Next
 
-1. When 261226-085942-ceec0f ends: its log names build/census.txt in the job's slot checkout
-   (.scratch/build-imports/census.txt). Write tests/release/imports/imports.txt from its CENSUS
-   lines: `c`/`c++` for every symbol but the doors; `door NAME OWNER...` from the REFERENCE lines
-   for getenv (today: detent_cli:config.cc.o, detent-agent and detent-reader's
-   detent_agent/main.cc.o, detent-authority's detent_authority/main.cc.o, the pinned logger's two
-   objects), execv, fork?, getpwnam_r, geteuid, std::filesystem temp_directory_path/absolute/
-   canonical/current_path, localtime_r, SSL_CTX_set_default_verify_paths, getaddrinfo, isatty...
-   (the review's door families, imports.py's docstring); plus owner-less doors `system`,
-   `setlocale`, `environ` (the mutants rely on them). popen stays unlisted (X7's unclassified).
-2. Round 1's evidence: commit imports.txt, State "ready for review", then
-   `campaign verify operator-input-doors --for A2` (suite) and one `--for A2 --fails-without`
-   job per mutant: `bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch
-   test_release_imports` for P in imports_x7_launch_shell, imports_x8_config_from_env,
-   imports_x9_setlocale, imports_x10_dependency_environ, imports_getenv_outside_owner. Push the
-   branch for CI's Linux and macOS-LLVM census: fold their FAIL `unclassified` lines (the test
-   prints `(raw)` beside each) into the list, CI green on every platform.
-3. Round 2 (file set extended, msg-1573): see the plan below; the authority step waits on
-   tests/detent_authority/CMakeLists.txt.
+1. Round 1's evidence (submitted after this commit): `campaign verify --for A2` (suite) and the
+   five mutants' `--for A2 --fails-without` jobs; the control rerun (probe). Push for CI's Linux
+   and macOS-LLVM census: fold their FAIL `unclassified` lines (and any door owner FAIL) into
+   imports.txt until CI is green; for libstdc++ the filesystem doors' spellings are listed already.
+2. Round 2 (file set now complete, tests/detent_authority/CMakeLists.txt included): the plan below,
+   once round 1's evidence and CI are in and the control comes out identical.
 
 Round 2's plan: first run differential.sh at the base as its control (261226-085224-65981b).
 Today's grammars differ by program and their error order is behavior (vectors auth-help-late,
@@ -56,12 +54,8 @@ entries. Round 3: A5 run(configure(host, args)), the whole-struct dump, differen
 
 ## Blocked on
 
-The lead extended the file set on msg-1573 (Detent:6b221364): src/CMakeLists.txt,
-reader_capacity.cc/.hh, tests/detent_agent/CMakeLists.txt, test_logging.cc,
-test_reader_capacity.cc, test_set*, test_agent_default_source*. Still out:
-tests/detent_authority/CMakeLists.txt (the stop-hooked twin links the authority's main), which
-the lead adds when canonical-digest-removal lands; round 2's authority step waits on it, the rest
-does not.
+Nothing. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
+is in the set since canonical-digest-removal landed.
 
 ## Evidence
 
@@ -72,10 +66,10 @@ or is a fails-without result that still holds; a proof job still running stays i
 `land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
 
-Pending probes (not evidence): 261226-085942-ceec0f, the macOS import census from an empty list
-(~/.scratch/detent/operator-input-doors/census.sh); 261226-085224-65981b, the differential's
-control (tests/release/compat/differential.sh, BASE=main, no code change: must be identical).
-Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 261226-085238-89ce4b (ran an imports.py without --image).
+Probes examined (not evidence): 261226-085942-ceec0f, the macOS census (passed; its names had
+the operator= bug, rerun locally); 261226-085224-65981b, the control (failed: auth-none, see
+Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 261226-085238-89ce4b
+(ran an imports.py without --image).
 
 | Criterion | Evidence |
 |---|---|
@@ -89,4 +83,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Shared libraries the linker map lists (macOS: libssl, libcrypto, liblz4, libzstd dylibs) are no
+  objects of the image: their getenv is the platform's (Q1), and listing them would tie owners to
+  the host's OpenSSL build. The doc's stated misses already said so; imports.py now does it.
+- Doors: the review's families plus owner-less entries for what no object may use (environ,
+  setenv/putenv/unsetenv, _NSGetArgv, exec* but execv, system, getpw* but getpwnam_r, setlocale,
+  a named std::locale, localtime/tzset, gethostbyname, getcwd, realpath). popen stays unlisted
+  (the doc's X7 row). Host reads (sysconf, getrlimit, getpid, fork, sysctlbyname) are `c`.
+- geteuid is a door with its 17 owners today: it names the runtime directory and the publisher.
