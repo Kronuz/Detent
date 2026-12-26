@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261226-140052-df9449 261226-140057-71586d 261226-140102-499f33 261226-140107-861048 261226-140110-d96a16 261226-140041-41c97a
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,10 +45,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - F7 class, invariant: after a halving each pool holds at most twice its live share (TurnLog::trim's share over live groups). Sites: the leave paths that reach trim, forget (:98), evict (:115), completed after leaves in flight (:272); the pools spare_.notes, spare_.bytes, copies_, next_nodes_, index_nodes_ (one `shrink`/`Nodes::trim` each, in trim only). Tests: pools_keep_their_share checks retained bytes per leave path (forget, evict, forget during a turn) at 1024/64/1 survivors of 4,096.
 - F3 class, invariant: a turn at a stable group count allocates nothing main does not (no pool is released outside a halving). Sites: forward_slice's idle release (removed; forwarding_starts_reuse_copies: <= 2 per start = main, 0 on other non-rotating turns), trim and Nodes::trim (only at a halving; steady_turns_allocate_nothing and the same test's 0 elsewhere), Host::commit's orphans_ swap (host.h:584, :616: not on the turn path; orphans exist only after a commit that writes new shards, and a commit allocates its own vectors, so it is outside the class; N4, no test).
 
+- Round at journal:7b33ef7 (mutants rebuilt on it: zero-only 3971275, idle-release a8544b2, trim-throws 38f51c1). Jobs: A1/A2 plain (7 pool cases, 3 new) df9449; F7 fails-without pools_keep_their_share at zero-only 71586d; F3 fails-without forwarding_starts_reuse_copies at idle-release 499f33; N2 fails-without trim_is_best_effort at trim-throws 861048; A3 retained bytes d96a16; suite 41c97a. Iteration jobs 2c19d0 (superseded by my commit) and 398afa (cancelled, replaced by df9449) did not run.
+
 ## Next
 
-1. When f469b7 (A3 retained bytes at main, at d48745c) and ced823 (reviewer's park_count at 40,000 groups: after_busy - last must not grow with the parked count) end, read them whole and add their numbers to Result.
-2. The lead rules the converge item and the design review's F1 (fix journal:eb3274b; confirm F1=0d4cbf, suite ef2b04).
+1. When the six jobs end, read each log whole: df9449 passes with the new cases' numbers; 71586d, 499f33 and 861048 show their FAIL lines; suite 41c97a passes. Record the numbers in Result and the confirm line `F7=<suite> F3=<suite>` for the lead; push the branch.
 
 ## Blocked on
 
