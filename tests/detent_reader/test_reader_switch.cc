@@ -42,7 +42,7 @@ using namespace std::chrono_literals;
 namespace {
 void check(bool value, int line) {
 	if (!value) {
-		std::cerr << "reader switch invariant at line " << line << std::endl;
+		std::cerr << "FAIL reader switch invariant at line " << line << std::endl;
 		std::_Exit(1);
 	}
 }
