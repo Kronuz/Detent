@@ -66,7 +66,7 @@ enum class Scenario { Applied, Unchanged, Conflict, Capacity, Duplicate, Receipt
 constexpr std::array names{"applied",	"unchanged",	 "conflict",		  "capacity",
 						   "duplicate", "receipt_heavy", "maximum_definition"};
 struct Sample {
-	double decode_ms, digest_ms, apply_ms, cleanup_max_ms;
+	double decode_ms, apply_ms, cleanup_max_ms;
 	std::size_t command_bytes;
 };
 Sample run(Scenario scenario, const Command &prototype) {
@@ -99,16 +99,12 @@ Sample run(Scenario scenario, const Command &prototype) {
 		command.sequence = limits.results + 1;
 	}
 	const auto bytes = encode(command, limits);
-	const auto expected_digest = digest(command, limits);
 	Sample sample{};
 	sample.command_bytes = bytes.size();
 	auto start = cpu();
 	auto decoded = decode(bytes, limits);
 	sample.decode_ms = cpu() - start;
 	check(encode(decoded, limits) == bytes, "canonical round trip");
-	start = cpu();
-	check(digest(decoded, limits) == expected_digest, "digest identity");
-	sample.digest_ms = cpu() - start;
 	auto candidate = source;
 	start = cpu();
 	auto result = candidate.apply(source.applied_index() + 1, decoded);
@@ -130,16 +126,16 @@ Sample run(Scenario scenario, const Command &prototype) {
 int main() {
 	try {
 		const auto wide = heavy(128), large = heavy(1);
-		std::puts("scenario,command_bytes,mutations,overrides_per_definition,sample,decode_cpu_ms,digest_cpu_"
-				  "ms,apply_cpu_ms,max_collect_cpu_ms");
+		std::puts("scenario,command_bytes,mutations,overrides_per_definition,sample,decode_cpu_ms,"
+				  "apply_cpu_ms,max_collect_cpu_ms");
 		for (std::size_t scenario = 0; scenario < names.size(); ++scenario) {
 			const auto &command = scenario == 6 ? large : wide;
 			for (unsigned sample = 1; sample <= 5; ++sample) {
 				auto timing = run(static_cast<Scenario>(scenario), command);
-				std::printf("%s,%zu,%zu,%zu,%u,%.6f,%.6f,%.6f,%.6f\n", names[scenario], timing.command_bytes,
+				std::printf("%s,%zu,%zu,%zu,%u,%.6f,%.6f,%.6f\n", names[scenario], timing.command_bytes,
 							command.mutations.size(),
 							command.mutations.front().value->overrides.size(), sample,
-							timing.decode_ms, timing.digest_ms, timing.apply_ms, timing.cleanup_max_ms);
+							timing.decode_ms, timing.apply_ms, timing.cleanup_max_ms);
 			}
 		}
 	} catch (const std::exception &error) {
