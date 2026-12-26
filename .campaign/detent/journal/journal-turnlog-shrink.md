@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: blocked on lead: suite 261226-160457-d3ef46 timed out spare_ring_steady under load, not this round's code (2da3f5); rerun the suite or rule
+State: ready to land (suite 60fe68 passed at 32dd4f3; design APPROVE)
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -82,8 +82,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | 261226-160433-1ff137; fails without: 261226-145211-404f34 (F7, zero-only), 261226-145226-acb9da (N2, trim-throws), 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf (at earlier heads' mutants; the tool rules whether they hold) |
 | A2 | 261226-160433-1ff137, 261226-160446-a1a122 (libstdc++); fails without: 261226-160440-4d9628 (open-reader), 261226-145217-9e1b33 (F3, idle release); base 261226-052657-2199f1, 261226-145234-3b5a0d |
 | A3 | 261226-160451-fe589e; base 261226-052702-f469b7; latency 261226-034257-9335a3 |
-| A4 | 261226-161133-ce91cb; suite 261226-160457-d3ef46 failed on a load timeout (rerun pending, lead); CI 52015484751 (Linux x4, TSan, FreeBSD green; macOS queued); fails without: 261226-052642-0f59eb |
-| A5 | suite rerun pending (d3ef46 timed out spare_ring_steady; 2da3f5 shows load); spare_ring_steady passes in 261226-160446-a1a122 (libstdc++) |
+| A4 | 261226-161133-ce91cb; suite 261226-163818-60fe68 (rerun at the same code; d3ef46 timed out spare_ring_steady under load); CI 52015484751 (Linux x4, TSan, FreeBSD green; macOS queued); fails without: 261226-052642-0f59eb |
+| A5 | suite 261226-163818-60fe68; spare_ring_steady passes in 261226-160446-a1a122 (libstdc++) |
 
 Examined, not proof: 261226-154928-ecb6b0 (libstdc++ at 98038f6, reproduces CI), 261226-154929-e1414e, 261226-154930-c1fab6 (probes at 3b94359), 261226-161958-2da3f5 (timing); round at 7b33ef7 (df9449 failed on my wrong zero check, 41c97a the same, 71586d 499f33 861048 d96a16; see Doing); reviewer's 0fba3f, fa1018, fefafc, f5bb8d, a7d37f (F7/F3 measurements); 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
