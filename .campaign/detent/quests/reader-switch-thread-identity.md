@@ -24,6 +24,22 @@ Test code only.
   `tests/detent_reader/thread_count.hh`, in a job.
 - A3 The suite at the head.
 - A4 [ci] CI green at the landed commit.
+- A5 Under a suite, test_reader_switch keeps to one test's share of a light hold: with no
+  DETENT_READER_SWITCH_READERS set, its spinning readers number at most 2 and every phase
+  together finishes inside 300 s; the 16-reader stress run stays, as a deferred strict check.
+  Jobs: the test's wall time at the head inside a ctest -j4 suite run, and the soak at 16.
+- A6 The 300 s holds per phase, not per step: each phase runs under a watchdog whose handler prints
+  `FAIL <phase>` and exits nonzero, with phase budgets summing to at most 300 s; every join and
+  wait in the test (the joins in parks and forks, the cold-fork parent's alarm, the publisher's
+  early exit) ends at a deadline with a FAIL line. Jobs: the review's probe
+  `.scratch/detent/review-reader-switch-thread-identity-design/phase-budget.sh` (d1e570 at
+  64fdc30b) passing at the fix, plus a fails-without at a mutant that stalls one phase past its budget.
+- A7 Where sanitizers run, T3 keeps docs/design/reader.md's 16 readers: test_reader_switch's ctest
+  entry sets DETENT_READER_SWITCH_READERS=16 when the build's flags carry `-fsanitize=` (the match
+  tests/CMakeLists.txt uses for DETENT_TSAN), and 2 otherwise; reader.md's T3 row names the
+  2-reader suite default and where the 16-reader run lives (the sanitizer legs and soak16). Jobs:
+  `ctest --show-only=json-v1` of a configure with `-fsanitize=address,undefined` showing the
+  variable at 16, and of a plain configure showing it absent; the CI sanitizer legs are A4's.
 
 ## Contracts
 
@@ -35,6 +51,18 @@ design finding D1) as reader-shared-chain-flake lands it. Product code unchanged
 
 - The ruling (campaign converge reader-shared-chain-flake, 2026-12-15, lead): tests wait on
   identities polled to a deadline; no test asserts a single-instant count.
+- Lead (2026-12-26, xapiand msg-1562): test_reader_switch ran at 930% CPU inside a light suite
+  job (16 spinning readers by default) while xapiand's suite timed out three times beside it, and
+  it timed out its own suite (2bd3f2, 900 s). Suites get a small reader count; the stress
+  configuration runs alone as a deferred strict check. No check or case is removed (D152).
+
+Lead, 2026-12-26 (converge): ruling: The class is a test that can outlive its budget: an unbounded wait, or a load sized for a lone run inside a shared suite. The design that ends it: every wait in test_reader_switch.cc has a deadline that ends in a FAIL line (thread-identity waits at 30 s, the T3 start gate at 120 s, publisher progress at 60 s without a step); the default load is one test's share of a light hold (2 readers), and every phase together finishes inside 300 s; the 16-reader stress stays as the deferred strict soak16. The sites are listed in the journal, each with a test or a mutant.; the count resets after a design-lens APPROVE reviewed after it.
+
+- Lead, 2026-12-26 (design review CHANGES at 64fdc30b, reviews/reader-switch-thread-identity-design.md):
+  D1 becomes A6 (a per-phase watchdog, not per-step deadlines); D2 becomes A7 (sanitizer legs keep
+  16 readers, chosen in CMake, as CI's runners are not a shared light hold; reader.md says where
+  each count runs). The file set adds tests/detent_reader/CMakeLists.txt and docs/design/reader.md.
+  soak16 configures with D224's asserts-on flags. Confirms: D1=the A6 probe job, D2=the A7 job.
 
 ## May land early
 
