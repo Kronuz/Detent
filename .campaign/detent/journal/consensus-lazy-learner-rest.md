@@ -1,6 +1,6 @@
 # consensus-lazy-learner-rest: journal
 
-State: waiting on jobs 261226-163025-8de2a0, CI run 52012276383 attempt 2
+State: waiting on CI run 52012276383 attempt 2
 Quest: .campaign/detent/quests/consensus-lazy-learner-rest.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read suite 8de2a0 (90 min, the lead's check) and CI run 52012276383 attempt 2 (failed jobs rerun: linux-tsan, macos-x86_64, macos-arm64); then State ready for review.
+1. Read CI run 52012276383 attempt 2 (failed jobs rerun: linux-tsan, macos-x86_64, macos-arm64); then State ready for review.
 
 ## Round 1 jobs examined
 
@@ -47,7 +47,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | 261226-153609-248d29 (learner_rest passes at the head); fails-without 261226-163039-924eeb (core.h at main db609b5 on the head: 1000 wakes, 2000 frames in 100 election timeouts, exit 1) |
 | A2 | 261226-153623-81d31b (learner_behind, new_learner, noop_at_rest at the head); fails-without 261226-163044-c19346 (learner_behind + new_learner, core.h at db609b5) and 261226-163048-bf880a (noop_at_rest, core.h at 3feda9a: no AppendNoOp wake, 0 frames) |
 | A3 | 261226-153643-69ec8e (before, strict, 1a96d84: 600 leader wakes, 1,200 frames per idle minute) and 261226-153650-4b71e7 (after, strict, head: 0, 0) |
-| A4 | suite 261226-163025-8de2a0 (running, 90 min); CI 52012276383 at dde8c7e: plan, asan-ubsan, freebsd, arm64-gcc, x86_64-clang, x86_64-gcc pass; attempt 1: linux-tsan failed only consensus_transport_rotate_stream-both (F-tsan), macos-x86_64 only groups_fetch-alongside-leader-sync (F-macx), macos-arm64 cancelled with no steps; failed jobs rerun as attempt 2 |
+| A4 | suite 261226-163025-8de2a0 (248/248 passed in 23 min, includes groups_fetch-alongside-leader-sync and transport_rotate_stream-both on macOS arm64); CI 52012276383 at dde8c7e: plan, asan-ubsan, freebsd, arm64-gcc, x86_64-clang, x86_64-gcc pass; attempt 1: linux-tsan failed only consensus_transport_rotate_stream-both (F-tsan), macos-x86_64 only groups_fetch-alongside-leader-sync (F-macx), macos-arm64 cancelled with no steps; failed jobs rerun as attempt 2 |
 
 ## Result
 
