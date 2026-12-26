@@ -42930,7 +42930,8 @@
     "journal-delete-flush-by-mode": {
       "accepted": {},
       "after": [
-        "journal-delete-power-atomic"
+        "completion-sync-flush-query",
+        "faultlab-sync-flush-model"
       ],
       "base": "32dd4f387bbb32bef01c7d236c31202776baaae0",
       "branch": "quest/detent/journal-delete-flush-by-mode",
@@ -42992,7 +42993,7 @@
       "risk": "high",
       "status": "active",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-26T17:16:48",
+      "updated": "2026-12-26T17:28:36",
       "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
