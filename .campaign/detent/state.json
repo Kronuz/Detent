@@ -21157,6 +21157,8 @@
     "authority-restart-wake-timeout": {
       "accepted": {},
       "after": [],
+      "base": "237af21170972ab1465023d1790cec9654e30f02",
+      "branch": "quest/detent/authority-restart-wake-timeout",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -21178,9 +21180,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-25T23:23:30"
+      "updated": "2026-12-25T23:26:33",
+      "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
     },
     "authority-spki-pins": {
       "accepted": {
