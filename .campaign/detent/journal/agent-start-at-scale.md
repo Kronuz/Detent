@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: ready for review
+State: ready for review (A2 rerun at the merged head 24071814)
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
