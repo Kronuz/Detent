@@ -24569,9 +24569,49 @@
         "docs/**",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/completion-sync-flush-query",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T17:55:14",
+          "ci": {
+            "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+            "runs": [
+              52025623776
+            ]
+          },
+          "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "criteria": {
+            "A1": "261226-173324-dc4c10; fails without: 261226-173326-69f7c6",
+            "A2": "`CHANGELOG.md`: \"syncs_need_device_flush\"; `docs/mechanisms/flush-mode.md`: \"`syncs_need_device_flush`: when the flush adds anything\"",
+            "A3": "261226-173328-256777"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-173328-256777",
+              "level": "light",
+              "seconds": 136.2,
+              "state": "done",
+              "what": "completion-sync-flush-query check suite at 202429c55940"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "c4d6fabd3e01dca44a364a0146119c3b0b17a651",
+          "reason": "",
+          "tested": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [],
       "provides": [
@@ -24579,10 +24619,10 @@
       ],
       "repo": "../completion",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "IO says whether its syncs need a device flush",
-      "updated": "2026-12-26T17:28:55",
-      "worktree": "../completion-wt/detent/completion-sync-flush-query"
+      "updated": "2026-12-26T17:55:46",
+      "worktree": ""
     },
     "completion-task-driver": {
       "accepted": {},
