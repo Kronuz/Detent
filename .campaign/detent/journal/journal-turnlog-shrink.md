@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261225-235631-ebff6f 261226-003050-5fb2b1 261226-010530-aac64a 261226-003106-f4e444 261226-034257-9335a3
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,6 +21,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Suite 261226-003106-f4e444 failed: 15 SIGFPE (Numerical) = real bug in 46c8322: trim divided by zero when groups_==0 && groups==0 (forget before any turn); guard at journal:92398ec, test forget_before_any_turn. park_count heap slope 27.37 B/group at 46c8322 is unproven: fresh-build checks at head and main are head 261226-003050-5fb2b1, main 261226-003000-a46ed3.
 
 - A3 per-group -2.0% (strict eb6363 vs b4b60e): bench per_group() (bench/turn_bench.cc) writes plain files and io.sync_files; it never touches TurnLog, trim, Host::commit or forwarding, so no code of this quest runs on that row. Interleaved exclusive A/B (5 pairs, main vs head, 64 groups, 20 s) queued: 261226-034257-9335a3; report mean, spread, p50/p99 per side from its log. Fresh-build head heap check 5fb2b1 still queued.
+
+- A3 interleaved exclusive A/B 9335a3 (5 pairs, 64 groups): shared main 46.96 vs head 46.43 turns/s/core (-1.1%, ranges 43.4-48.2 vs 43.6-48.1), within noise; per-group +1.2%; shared p99 inconclusive (main 32.3 ms avg, 27.1-38.3; head 34.6 ms, 23.5-38.2).
+- Suite f4e444 at e59d063: park_count slope 27.37 B/group = 273,704 B / 10,000 = the turn byte buffer the 192 busy 128 KiB turns size AFTER the parking; at main the first sample held a peak-sized buffer (pools never shrank), at head the pools are freed as groups park, so first is small. Not per-group cost. Fix journal:269885d: `last` sampled right after the parking loop (check unchanged, 1 B/group). No code fix to fail without; the same check at main passes either way. journal_turn_log timeout (120 s): A/B at main vs head 261226-041545-93df01.
 
 ## Next
 
