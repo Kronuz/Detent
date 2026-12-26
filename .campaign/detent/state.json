@@ -51,21 +51,27 @@
       }
     },
     "journal-turnlog-shrink": {
-      "at": 1798283416.674732,
+      "at": 1798323759.921088,
       "base": {
-        "correctness": 0,
-        "design": 0
+        "correctness": 1,
+        "design": 2
       },
       "decisions": [
         {
           "at": "2026-12-26T05:10:17",
           "was": "converge journal-turnlog-shrink: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "7f7776ad2519fcb81d5eec60d8a0c3d74f6b7b8c",
+          "at": "2026-12-26T16:22:42",
+          "was": "converge journal-turnlog-shrink: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: Per the architecture review (Detent:7f7776ad): a turn at a stable group count allocates nothing once warm, on every supported standard library; the bound is 0, never a count measured on one library. Sites: forward_slice's start, whose reader open moved to begin_segment (turn_log.h:468), trim and Nodes::trim (only at a halving), Host::commit's orphans_ swap (off the turn path). Warm-up exclusions: a pool's first growth to a new high, the first read of a segment found at recovery (once per process), live() restores. Cost kept (lead): up to 4 extra descriptors per TurnLog, one per loop (16,384 at 4,096 loops). Proof: forwarding_starts_reuse_copies at 0 on libc++ (1ff137, c1fab6) and libstdc++ (e1414e, a1a122), fails-without 4d9628; CI 52015484751; correctness re-review of 98038f6..32dd4f3.; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 6,
+      "evidence": 12,
       "ruling": {
-        "text": "The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects."
+        "text": "Per the architecture review (Detent:7f7776ad): a turn at a stable group count allocates nothing once warm, on every supported standard library; the bound is 0, never a count measured on one library. Sites: forward_slice's start, whose reader open moved to begin_segment (turn_log.h:468), trim and Nodes::trim (only at a halving), Host::commit's orphans_ swap (off the turn path). Warm-up exclusions: a pool's first growth to a new high, the first read of a segment found at recovery (once per process), live() restores. Cost kept (lead): up to 4 extra descriptors per TurnLog, one per loop (16,384 at 4,096 loops). Proof: forwarding_starts_reuse_copies at 0 on libc++ (1ff137, c1fab6) and libstdc++ (e1414e, a1a122), fails-without 4d9628; CI 52015484751; correctness re-review of 98038f6..32dd4f3."
       }
     },
     "namespace-s6-authority-delete": {
@@ -19760,6 +19766,66 @@
         "todo": "e7a11294"
       },
       "text": "to do, critical path first:\ntodo: answer agent-start-at-scale (its journal waits on the lead: blocked on lead: the fix is in the authority's frames export (outside the file set); options below; it asks: Lead: the fix lives in src/detent_authority/frames_export.{hh,cc} (and a test in tests/detent_authority), outside this quest's file set; the agent side (detent_delivery, managed_host) cannot bound the authority's answer without a protocol change. Options:; new): `campaign status agent-start-at-scale`, answer it (`campaign message agent-start-at-scale TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:09:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:09:34",
+      "by": "campaign",
+      "closed": "converge decided after fix round 2's contributor reports (its libstdc++ and libc++ probes at 3b94359 pass; jobs pending); the ruling names the class: allocation bounds counted per standard library",
+      "id": "msg-1592",
+      "settles": {
+        "todo": "d66d5e19"
+      },
+      "text": "to do, critical path first:\ntodo: converge journal-turnlog-shrink (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge journal-turnlog-shrink --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:14:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:14:22",
+      "by": "campaign",
+      "closed": "architect launched for journal-turnlog-shrink-architecture.md; the converge ruling cites it once committed",
+      "id": "msg-1593",
+      "settles": {
+        "todo": "f7b9f7c7"
+      },
+      "text": "to do, critical path first:\ntodo: converge journal-turnlog-shrink (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge journal-turnlog-shrink --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:19:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:19:50",
+      "by": "campaign",
+      "closed": "converge: architect running for journal-turnlog-shrink-architecture.md; set-latency-floor: its contributor waits on these jobs itself and reports next",
+      "id": "msg-1594",
+      "settles": {
+        "todo": "50e4022c"
+      },
+      "text": "to do, critical path first:\ntodo: converge journal-turnlog-shrink (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge journal-turnlog-shrink --ruling TEXT`\ntodo: resume set-latency-floor (its journal waits on jobs 261226-160450-cc50ce and 261226-160456-0e90d3, which passed 0 min ago; new): `campaign status set-latency-floor`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:30:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:30:18",
+      "by": "campaign",
+      "closed": "not ready: A1/A2 fails-withouts were cancelled and the suite timed out; fresh contributor resubmits them, suite rerun 8de2a0 at a 90-min bound; review after",
+      "id": "msg-1595",
+      "settles": {
+        "todo": "1166b612"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-lazy-learner-rest (its journal says waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc; then launch its correctness review; new): `campaign set consensus-lazy-learner-rest status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -22400,17 +22466,48 @@
         "bindings/rust/benches/**",
         "bindings/rust/Cargo.toml"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T15:54:32",
+          "ci_skipped": "CI 52009027909 at 578e8b1e: every Linux job, TSan, ASan/UBSan, bindings (Ubuntu and macOS 15) green; macos-arm64 and macos-x86_64 got no runner for 2 h (macOS 15 runner starvation); the macOS suite passed locally (22adaf)",
+          "commit": "2d843c9c278fea146574ac9276ffcf84734926c7",
+          "criteria": {
+            "A1": "benchmarks/user-paths-2026-12-26.json: the four SUMMARY objects verbatim, host, job ids, commit 1514a971 (set 100k e60edd, read 100k 69d286, set 500k ed6e85, read 500k 2ee554; prepares 464a79, 2dd5a4)",
+            "A2": "[artifact] `benchmarks/user-paths-2026-12-26.json`: \"1514a97134c13b6a87975f30357fead7735a231e\" (quiet exclusive, 5 repetitions, medians with ranges; jobs e60edd set 100k, 69d286 read 100k, ed6e85 set 500k, 2ee554 read 500k, ids in the file)",
+            "A3": "site/src/content/docs/benchmarks.md \"What Is Measured\": cold = fresh process; cached vs uncached (APFS clone of the store, major faults 7-8 vs 0); no whole-cache purge, says so",
+            "A4": "site/src/content/docs/benchmarks.md: set tables, read tables per size, warm table, footprint, reproduce; 5M rows stated as not measured",
+            "A5": "suite 261226-144540-22adaf, exit 0, docs rules included"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "68d9f6c347c89f371e84f253335c3ba802720b24",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-144540-22adaf",
+              "level": "light",
+              "seconds": 1223.9,
+              "state": "done",
+              "what": "benchmarks-user-paths check suite at 68d9f6c347c8"
+            }
+          ],
+          "final": true,
+          "from": "45f65973de757cb9e106e3948bdb8081a382ee16",
+          "reason": "",
+          "tested": "29af19316785b10e3874a8bf73a8d381a0bd0e61"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Benchmarks page: set at scale, cold and warm reads per API and detent get",
-      "updated": "2026-12-26T08:53:26",
-      "worktree": "../Detent-wt/detent/benchmarks-user-paths"
+      "updated": "2026-12-26T15:54:49",
+      "worktree": ""
     },
     "bound-port-log-race": {
       "accepted": {},
@@ -29008,7 +29105,32 @@
       "worktree": ""
     },
     "consensus-lazy-learner-rest": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T17:06:37",
+          "base": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "blobs": {
+            "CHANGELOG.md": "100644:6f6535db5dd742eb62874dfc862a5093e21076cd",
+            "docs/mechanisms/lazy-noop.md": "100644:1fd6b5a459d228e276781c77d207115e156d1322",
+            "include/consensus/core.h": "100644:384b7401cd73befeb7690f1b762ec276c2caff46",
+            "test/lazy_noop_test.cc": "100644:36e2504c8d4606c894aa5809c88233339b08fff0"
+          },
+          "by": "review",
+          "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "criteria": "f6036c97a1fe7332",
+          "diffs": {
+            "CHANGELOG.md": "fc1facd18544d4e3",
+            "docs/mechanisms/lazy-noop.md": "81875f99e7a26914",
+            "include/consensus/core.h": "d5a9623890bd5ef1",
+            "test/lazy_noop_test.cc": "5848f61678c92f5b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "abd20fa397db973f6f5861e2134ce01399d41537",
+          "reviewed": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-lazy-membership-await"
       ],
@@ -29018,7 +29140,7 @@
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
-          "minutes": 30,
+          "minutes": 90,
           "name": "suite"
         }
       ],
@@ -29057,6 +29179,30 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-26T16:30:17",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "suite's time bound 30 -> 90 min, as follower-read-availability's identical consensus suite: job 261226-153655-e121fc hit 30 min at test 112 of 248 (mutant tests ~300 s each under load); same command, no test changed",
+          "voided": [],
+          "weakened": []
         }
       ],
       "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
@@ -29069,9 +29215,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-26T15:08:07",
+      "updated": "2026-12-26T17:06:37",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
@@ -47206,9 +47352,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T15:12:49",
+      "updated": "2026-12-26T16:37:55",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
