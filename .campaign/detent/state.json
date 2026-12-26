@@ -19569,6 +19569,21 @@
         "todo": "649d6d84"
       },
       "text": "to do, critical path first:\ntodo: review follower-read-availability (its journal says waiting on jobs 261226-065428-337bf8 261226-065428-835e47 261226-065428-40596b 261226-065429-a1d412 261226-065429-43b07e 261226-065429-5892c6 261226-065430-696480 261226-065430-1fe8c0 261226-065430-b97a44 261226-065442-e12f0a 261226-065445-e6cc82 261226-065449-ac688a 261226-065453-1a8921 261226-065456-a58a80 261226-065501-127399 261226-065506-a0aefa 261226-065511-6f5614 261226-065516-e89dc9 261226-065521-fed25e 261226-065525-be4e5b 261226-051322-8172a4 261226-001959-11cb0f 261226-003402-4b189d 261226-062409-8d9ce2; then launch its correctness review; required probes, the last round's Not run: correctness: - A2 arms and A1's remaining jobs (queued): not read; my A2 judgment is of the harness code only. - A leased variant of the cross-start probe (lease_drift on, the reopened leader's TimeoutNow guard): the ack path at core.h:1769 does not depend on `held_`, so I did not build one. - Membership change while a read is pending (a learner's earlier ack counting after promotion): pre-existing at main (main also inserted any source), outside this diff.; new): `campaign set follower-read-availability status=review`\ntodo: resume operator-input-doors (its journal waits on jobs 261226-085942-ceec0f and 261226-085224-65981b, which ended (done, failed) 1 min ago; new): `campaign status operator-input-doors`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T10:47:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T10:47:00",
+      "by": "campaign",
+      "closed": "the 6 rounds are land --merge-main reruns of unchanged evidence (code fixed since a2729b6a), not fix rounds; reported to campaign-v3; decide when reruns 1c0638..a6db17 end",
+      "id": "msg-1578",
+      "settles": {
+        "todo": "06de1ac6"
+      },
+      "text": "to do, critical path first:\ntodo: converge agent-store-crash-tail (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge agent-store-crash-tail --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge agent-store-crash-tail --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
