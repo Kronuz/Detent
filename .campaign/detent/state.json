@@ -63517,9 +63517,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T04:32:10",
+      "updated": "2026-12-26T07:52:45",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
