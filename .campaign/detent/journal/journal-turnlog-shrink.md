@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261226-160433-1ff137 261226-160440-4d9628 261226-160446-a1a122 261226-160451-fe589e 261226-160457-d3ef46
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -55,10 +55,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Confirm line for the lead: `campaign accept journal-turnlog-shrink correctness --confirm F7=261226-145237-bb4f88 F3=261226-145237-bb4f88` (fails-without F7=404f34, F3=9e1b33).
 
 - Fix round 2 (CI 52009024842 at journal:98038f6: forwarding_starts_reuse_copies failed on every Linux row, libstdc++: 3 per start, 99 elsewhere at retain 1, 64 hot). Cause: a start opens the oldest segment's reader (reader(): readers_ node + File + `segment_name` string). The name is 22 chars: libc++'s small-string buffer holds 22, libstdc++'s 15, so the string is the third allocation. Reproduced locally with g++-16/libstdc++ at 98038f6 (261226-154928-ecb6b0: 24/126/12/93, 99 elsewhere = Linux CI exactly). Class (invariant: a turn that rotates nothing opens no file); sites: reader() on a forwarding start, on a forwarding continuation into a new oldest segment (the 66/99 "elsewhere"), and live() reading an old segment. Fix journal:3b94359: begin_segment keeps the filled segment's writer in readers_ (try_emplace; a reader live() opened stays), so no site opens a segment the log wrote; reclaim releases it as before. Only segments found at recovery open lazily. Probes at 3b94359: libstdc++ 261226-154929-e1414e and libc++ 261226-154930-c1fab6: 0 allocations at starts and 0 elsewhere, all four cases; spare_ring_steady constant (6464 / 6488 B), steady_turns 0. Test journal:32dd4f3 bounds both at 0 (tighter than main's 2/3 per start and 66/99). Mutant mutant/journal-turnlog-shrink/open-reader 8c0419f (head without the retention line).
+- Round at journal:32dd4f3 (pushed; CI run 52015484751). Jobs: A1/A2 plain 1ff137; A2 fails-without at open-reader 8c0419f 4d9628 (must FAIL: 2 per start on libc++); A2 on libstdc++ (g++-16) a1a122; A3 fe589e; suite d3ef46. Earlier fails-without (404f34, 9e1b33, acb9da) are at 98038f6's mutants; the tool rules whether they still hold.
 
 ## Next
 
-1. Read this round's jobs and CI on the pushed head; the lead confirms F7/F3 (line above).
+1. Read jobs 1ff137 4d9628 a1a122 fe589e d3ef46 and CI 52015484751 (Linux, FreeBSD) whole; fill Evidence; the lead confirms F7/F3 (line above).
 
 ## Blocked on
 
