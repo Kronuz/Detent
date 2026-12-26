@@ -47,6 +47,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Local switchstall check: `FAIL reader switch: phase switch: no progress for 60 s`, pipe closed after 60.5 s.
 - Local (light, single runs, worktree build): default run passes, `ok: 72.4 s, 2 readers`, T3 `published in 28.8 s` and `28.4 s` (300 generations); stall mutation (7405f1ad's join) at parks: `FAIL reader switch: phase parks: no progress for 60 s`, rc 1 after 61 s.
 
+- Round 3 results (all read whole): A1 fix 970c55 passes (`ok: 30.7 s`, T3 published in 27.1 s); mutants primer e36dae and open ebe8d5 `FAIL ... line 311`, end 33b1f7 `line 391`. A6: stall plain 53788d and TSan at 16 readers 6596c1 print `FAIL reader switch: phase parks: no progress for 60 s`, rc 1 after 60 s and 61 s; budget inverted fadb2c ran to the 330 s kill (rc 124) with no FAIL line; children 3b36a9 pipe closed after 60.5 s, nokill 353f74 pipe still open at 100.7 s (fails as it must). A7 c55584 ok. A2 5bdb10 ok.
+
 ## Next
 
 0. When the jobs end, read each log whole: stall mutant lines `FAIL reader switch: phase parks: no progress for 60 s` and `stall: parks rc=1 after N s` (N about 60, plain and TSan); budget-inverted `progressed to the 330 s kill with no FAIL line`; children `pipe closed=True after ~60 s` (nokill: the pipe stays open, FAIL children); margin's `slowest whole default run N s` (<= 450, else lower DETENT_READER_SWITCH_PUBLISHES and rerun) and the T3 `published in` lines for the rate; A3 suite's test_reader_switch time. Fill Evidence from `campaign brief`, Result with the numbers.
