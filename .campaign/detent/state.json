@@ -21604,17 +21604,47 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T14:55:20",
+          "ci_skipped": "CI run 51996153493 is green but bindings-macos-15, which got no runner (0 steps), the macOS 15 starvation main's CI shows too",
+          "commit": "7322eaa4c5987b03bb3a3a2f379584d507a80219",
+          "criteria": {
+            "A1": "261226-143448-ae089a (passed at ea530329f89c; only 1 merge from main since, none touching its files); fails without: 261226-140652-60574f",
+            "A2": "261226-131959-ffc7f2 (passed at ea530329f89c; only 1 merge from main since, none touching its files)",
+            "A3": "[artifact] `docs/AUTHORITY_READINESS.md`: \"The service times every sync through completion's `SyncTimer`\"",
+            "A4": "261226-132008-9aa037 (passed at ea530329f89c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "91720bc088699e2d55eeb20d01410879e62ea800",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-132008-9aa037",
+              "level": "light",
+              "seconds": 761.0,
+              "state": "done",
+              "what": "authority-native-sync-timing check suite at 91720bc08869"
+            }
+          ],
+          "final": true,
+          "from": "011d92b3b7bf9061fabeb48de7af695f80531917",
+          "reason": "",
+          "tested": "7322eaa4c5987b03bb3a3a2f379584d507a80219"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-26T14:34:09",
-      "worktree": "../Detent-wt/detent/authority-native-sync-timing"
+      "updated": "2026-12-26T14:57:32",
+      "worktree": ""
     },
     "authority-pages-design": {
       "accepted": {},
