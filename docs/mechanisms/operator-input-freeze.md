@@ -282,6 +282,44 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,
 `setlocale`, `SSL_CTX_set_default_verify_paths` (dormant), `getaddrinfo` (no name resolved).
 
+## Import list
+
+The linker holds the environment and the platform's other doors (operator-input-doors, the
+architecture review at Detent:de35bb27, section 3): an object that reads a door imports its symbol,
+however the read is spelled. test_release_imports checks each shipped image (detent, detent-agent,
+detent-authority, detent-relay) and release_config_dump against tests/release/imports/imports.txt:
+
+1. Every symbol the image leaves undefined (`nm -u`; ELF: its dynamic symbols) has a line: `c NAME`
+   or `c++ NAME`, a symbol that is no door, or `door NAME OWNER...`. An unlisted one fails, so a
+   new door is refused by default: the list is the complement of the doors, not a list of them.
+2. Every object in the image (the linker map of the image's own link command, run again by
+   imports.py) that references a door's symbol is one of its owners. A door with no owner may be
+   referenced by none.
+
+Names. A C symbol is its name without the Mach-O underscore or the ELF version. A C++ symbol is
+demangled, without inline namespaces (`__1`, `__cxx11`, `__fs`), ABI tags, template arguments,
+parameters and return type, so libc++ and libstdc++ share most lines; a constructor keeps its
+parameters, so `std::locale::locale(char const*)` (a named locale, which reads the environment)
+is not the default one. An object is `TARGET:OBJECT` (a target's own object), `LIBRARY:MEMBER` (an
+archive member), `DEP@PIN/LIBRARY:MEMBER` for a pinned dependency, with the first 12 digits of its
+revision in cmake/dependencies.json, and `toolchain:FILE` outside the build. A pin bump changes the
+dependency's owner names, so its door lines are read again with it.
+
+The test needs Ninja's link commands and runs where no sanitizer instruments the image (the
+sanitizer's runtime is no shipped image's). `imports.py census` prints the lines a list lacks and,
+per symbol, the objects that reference it: a new platform's or toolchain's symbols are added from it.
+
+| Shape (the review's X7-X10) | What the list refuses | Mutant (test_release_imports) |
+|---|---|---|
+| X7 a launch through the shell | `system` is a door with no owner; `popen` is unlisted | imports_x7_launch_shell |
+| X8 a library reading the environment for the caller | `getenv` referenced by an object outside its owners | imports_x8_config_from_env |
+| X9 the locale from the environment | `setlocale` is a door with no owner | imports_x9_setlocale |
+| X10 a dependency's `environ` scan | `environ` is a door with no owner, in a pinned dependency's object | imports_x10_dependency_environ |
+| a `getenv` outside its owners | the reference's object | imports_getenv_outside_owner |
+
+Stated misses: a second use inside an owner object; a door's symbol reached through `dlsym` (itself
+a door); a read inside a shared library the image loads (Q1).
+
 ## Fixes and what each ends
 
 | Fix | Ends | Proof (job) |

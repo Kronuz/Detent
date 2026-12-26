@@ -6,6 +6,8 @@
 # survives), and 126 with no verdict: the patch does not apply, ctest has no TEST, a target does not
 # build, TEST failed on a setup line (a recorder that does not build, a missing fixture), or it did not
 # run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g (D224).
+# A patch of a pinned dependency's source (paths `_deps/NAME-src/...`) applies in the build directory
+# after the configure that fetches it, and is reverted there.
 #   tests/release/compat/mutant.sh PATCH TEST
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/verdict.sh"
@@ -14,19 +16,34 @@ patch=$1
 name=$2
 build=${RELEASE_MUTANT_BUILD:-.scratch/build-release-mutant}
 python=${PYTHON:-python3}
+dependency= applied=
+grep -q '^+++ b/_deps/' "$patch" && dependency=1
+revert() {
+	[ -n "$applied" ] || return 0
+	if [ -n "$dependency" ]; then patch -s -R -p1 -d "$build" <"$patch"; else git apply -R "$patch"; fi
+}
 no_verdict() {
 	echo "NO VERDICT: $patch by $name: $1"
-	git apply -R "$patch" 2>/dev/null
+	revert 2>/dev/null
 	exit 126
 }
-git apply --check "$patch" && git apply "$patch" || { echo "NO VERDICT: $patch: patch does not apply"; exit 126; }
-git diff --stat
+if [ -z "$dependency" ]; then
+	git apply --check "$patch" && git apply "$patch" || { echo "NO VERDICT: $patch: patch does not apply"; exit 126; }
+	applied=1
+	git diff --stat
+fi
 cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g" \
 	"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g" \
 	-DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang \
 	-DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_AUTHORITY=ON \
 	-DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_EXAMPLES=OFF \
 	-DDETENT_BUILD_TESTS=ON >/dev/null || no_verdict "configure failed"
+if [ -n "$dependency" ]; then
+	patch -s --dry-run -p1 -d "$build" <"$patch" >/dev/null && patch -s -p1 -d "$build" <"$patch" ||
+		{ echo "NO VERDICT: $patch: patch does not apply in $build"; exit 126; }
+	applied=1
+	echo "patched $build: $(grep '^+++ b/' "$patch" | cut -c7- | tr '\n' ' ')"
+fi
 # The targets TEST's command runs: each word under the build directory that names a target (the
 # executable, or a tool a script is given), by name. The listing also holds the fixtures TEST requires
 # (test_release_bindir): TEST is the one by its name. ctest omits the command of an executable not
@@ -51,7 +68,7 @@ cmake --build "$build" -j4 --target $targets >/dev/null || no_verdict "$targets 
 log=$build/mutant-ctest.log
 ctest --test-dir "$build" -R "^$name\$" --output-on-failure --timeout 900 >"$log" 2>&1
 cat "$log"
-git apply -R "$patch"
+revert
 # TEST's result line, then its own output (ctest prints it after that line).
 result=$(grep -E "Test +#[0-9]+: $name " "$log" | tail -n 1)
 own=$(sed -n "/Test  *#[0-9]*: $name /,\$p" "$log" | sed 1d)

@@ -1,0 +1,16 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -200,6 +200,13 @@
+ } // namespace
+ 
+ // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
++// Import-list mutant X7: a launch through the shell.
++#include <cstdlib>
++int import_mutant_launch(const char *words);
++int import_mutant_launch(const char *words) {
++	if (std::FILE *pipe = ::popen(words, "r")) ::pclose(pipe);
++	return std::system(words);
++}
+ static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+ 
+ int main(int argc, char **argv) {

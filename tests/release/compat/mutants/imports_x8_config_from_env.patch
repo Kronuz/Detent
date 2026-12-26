@@ -1,0 +1,17 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -200,6 +200,14 @@
+ } // namespace
+ 
+ // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
++// Import-list mutant X8: own code hands the environment to a library, which builds the variable's name.
++#include <asio/config.hpp>
++#include <asio/io_context.hpp>
++std::size_t import_mutant_config_from_env();
++std::size_t import_mutant_config_from_env() {
++	asio::io_context io{asio::config_from_env{"detent"}};
++	return io.poll();
++}
+ static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+ 
+ int main(int argc, char **argv) {

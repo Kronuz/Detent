@@ -1,0 +1,19 @@
+--- a/src/detent_cli/logging.cc
++++ b/src/detent_cli/logging.cc
+@@ -1,6 +1,7 @@
+ #include "logging.hh"
+ #include "../../include/detent/json_fields_internal.hh" // detent_logging links no detent target
+ #include <algorithm>
++#include <cstdlib>
+ #include <charconv>
+ #include <iterator>
+ #include <stdexcept>
+@@ -22,6 +23,8 @@
+ } // namespace
+ 
+ Settings parse(std::vector<std::string>& args, const detent_cli::Config& config) {
++	// Import-list mutant: a getenv outside its owner objects.
++	if (const char* probe = std::getenv("DETENT_IMPORT_MUTANT"); probe && *probe == '!') args.clear();
+ 	detent::internal::observe_inputs("flag", "logging", kSpellings);
+ 	detent::internal::observe_inputs("env", "logging", kLoggerVariables);
+ 	auto values = config;

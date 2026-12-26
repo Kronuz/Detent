@@ -133,6 +133,26 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
                        ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
 endif()
 
+# The import list (docs/mechanisms/operator-input-freeze.md): every symbol a shipped image or the dumper
+# leaves undefined is classified, and a door's symbol is referenced only by its owner objects. It
+# relinks each image with a map from Ninja's link command; a sanitizer's runtime is no shipped image's.
+string(TOUPPER "${CMAKE_BUILD_TYPE}" release_imports_config)
+set(release_imports_flags "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${release_imports_config}} ${CMAKE_EXE_LINKER_FLAGS}")
+set(release_images)
+foreach(image detent-reader detent-agent detent-authority detent-relay release_config_dump)
+  if(TARGET ${image})
+    list(APPEND release_images --image ${image} $<TARGET_FILE:${image}>)
+  endif()
+endforeach()
+if(Python3_FOUND AND CMAKE_GENERATOR MATCHES "Ninja" AND NOT release_imports_flags MATCHES "-fsanitize")
+  add_test(NAME test_release_imports
+           COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/release/imports/imports.py check
+                   --build ${CMAKE_BINARY_DIR} --source ${PROJECT_SOURCE_DIR}
+                   --list ${PROJECT_SOURCE_DIR}/tests/release/imports/imports.txt
+                   --out ${CMAKE_CURRENT_BINARY_DIR}/imports ${release_images})
+  set_tests_properties(test_release_imports PROPERTIES TIMEOUT 600)
+endif()
+
 # config_dump.py's own checks: a later corpus keeps release 1's table and corpus. With the dumper and the
 # release binaries, the golden check and the launch cases from a symlinked start directory.
 set(release_selftest_with)
