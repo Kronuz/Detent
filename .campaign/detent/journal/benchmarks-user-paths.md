@@ -46,7 +46,7 @@ Nothing.
 | Criterion | Evidence |
 |---|---|
 | A1 [artifact] | benchmarks/user-paths-2026-12-26.json: the four SUMMARY objects verbatim, host, job ids, commit 1514a971 (set 100k e60edd, read 100k 69d286, set 500k ed6e85, read 500k 2ee554; prepares 464a79, 2dd5a4) |
-| A2 | [artifact] `benchmarks/user-paths-2026-12-26.json`: "261226-115549-e60edd" (set 100k), 69d286 (read 100k), ed6e85 (set 500k), 2ee554 (read 500k): quiet exclusive, 5 repetitions, medians with ranges, at Detent:1514a971 |
+| A2 | [artifact] `benchmarks/user-paths-2026-12-26.json`: "1514a97134c13b6a87975f30357fead7735a231e" (quiet exclusive, 5 repetitions, medians with ranges; jobs e60edd set 100k, 69d286 read 100k, ed6e85 set 500k, 2ee554 read 500k, ids in the file) |
 | A3 [artifact] | site/src/content/docs/benchmarks.md "What Is Measured": cold = fresh process; cached vs uncached (APFS clone of the store, major faults 7-8 vs 0); no whole-cache purge, says so |
 | A4 [artifact] | site/src/content/docs/benchmarks.md: set tables, read tables per size, warm table, footprint, reproduce; 5M rows stated as not measured |
 | A5 | suite 261226-144540-22adaf, exit 0, docs rules included |
