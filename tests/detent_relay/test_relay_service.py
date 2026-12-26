@@ -234,7 +234,6 @@ class Run:
         self.started = time.monotonic()
         self.answers: dict[str, dict[str, Any]] = {}
         self.idle_seal_after = int(os.environ.get("RELAY_SERVICE_IDLE_SEAL_AFTER", "0"))
-        self.write_pace = float(os.environ.get("RELAY_SERVICE_WRITE_PACE", "0"))
 
     def diagnosis(self) -> str:
         """Each voter's health and the last probed answers' files, for a failure's log."""
@@ -328,7 +327,12 @@ class Run:
                 "publisher_name": "localhost",
                 "application_limits": {
                     "state_bytes": 8 << 20,
-                    "layout": LAYOUT,
+                    "layout": LAYOUT
+                    | {
+                        "seal_transactions": int(
+                            os.environ.get("RELAY_SERVICE_SEAL_TRANSACTIONS", "3")
+                        )
+                    },
                 },  # files stay under a peer fetch
                 "credentials": [
                     {"token": WRITER, "producer": "writer", "namespaces": NAMES},
@@ -532,7 +536,6 @@ class Run:
         for step in range(count):
             name = "d" if step % 9 == 4 else NAMES[step % 3]
             self.sequence += 1
-            time.sleep(self.write_pace)  # the probe: a seal per write (seal_after, D136)
             operations = churn_operations(name, step, salt, self.sequence)
             receipt = self.write(
                 "/transactions",
@@ -658,17 +661,18 @@ class Run:
         )
 
     def cut(self) -> None:
-        """Writes until the authority's layouts hold a base, which only a cut makes (history_layout.cc).
-        Whether the churn's seals cut depends on their sizes, which the writes' pace sets: seal_after
-        (1 s, D136) seals what a slow write left pending. Each round adds a seal's worth of writes."""
+        """Writes until the authority's files hold a base, which only a cut makes (history_layout.cc),
+        and a section, which a seal after a roll-up leaves. Whether the churn gets there depends on how
+        many seals it makes: `seal_transactions` writes make one, and seal_after (1 s, D136) seals
+        what a slow write left pending. Each round adds a seal, settled before the next look."""
         for attempt in range(40):
             files = self.probe(self.endpoints()["authority"][0], MIRROR)["files"]
-            if any(file["kind"] == "base" for file in files):
-                self.log(f"a cut made a base after {attempt} more rounds")
+            if {"base", "section"} <= {file["kind"] for file in files}:
+                self.log(f"a base and a section after {attempt} more rounds")
                 return
             self.churn(3, 2 + attempt)
             time.sleep(1.3)
-        raise AssertionError("40 more rounds of writes made no base")
+        raise AssertionError("40 more rounds of writes made no base and section")
 
     def on_disk(self, name: str, answer: dict[str, Any]) -> None:
         """Each file the relay serves is its own durable copy: m-<hash of its name>, these bytes."""
@@ -735,7 +739,9 @@ class Run:
                 check(status == 404, f"{who} answered {prefix}/health with {status}")
                 for route in routes:
                     status, _ = self.call(port, prefix + route, CONTEXT, token)
-                    check(status == 404, f"{who} answered {prefix}{route} with {status}")
+                    check(
+                        status == 404, f"{who} answered {prefix}{route} with {status}"
+                    )
             status, _ = self.call(port, "/health")
             check(status == 200, f"{who} answered /health with {status}")
         # A relay configured as a member does not start.
