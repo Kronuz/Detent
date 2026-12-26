@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP = (
     "site/package-lock.json",
     "tests/docs/check_unprefixed.py",
+    "tests/release/services/checks_test.sh",  # its fixtures hold the split prefixes check_routes.sh must flag
     "tests/detent_authority/test_service_mutant_prefix_alias.patch",  # the mutant adds the prefix back
 )
 SESSION_KEYS = r"(profile|session|wait_ms)"

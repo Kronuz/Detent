@@ -21,7 +21,18 @@ None changed.
 
 ## Decisions
 
+- Lead, 2026-12-26 (design review CHANGES at journal:8a865ee, reviews/journal-turnlog-shrink-design.md):
+  the converge ruling's class covers TurnLog's own pools (the stage vector, the spare map nodes,
+  the byte buffer and Staged::bytes), not TurnDriver's queues. F1 blocks: a group that leaves while
+  a turn is staged must still trim its share once the turn completes (a trim owed across stage and
+  completed). Its test is the review's `inflight` probe (forget and evict mid-turn against after it),
+  failing without the fix. F4: evict gets its own value test. F5: the doc's live-share bound states
+  what holds for the byte buffer. F3 blocks only if the forwarding probe shows the head allocating
+  on non-rotating turns where main does not. F2 (TurnDriver keeps its peak queues, at main) is a
+  hunt row, not this quest.
 Lead, 2026-12-02: after journal-found-power-atomic (shared turn_log.h).
+
+Lead, 2026-12-26 (converge): ruling: The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects.; the count resets after a design-lens APPROVE reviewed after it.
 
 ## May land early
 
