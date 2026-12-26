@@ -9,7 +9,8 @@ timed by phase (docs/mechanisms/agent-start-at-scale.md).
   run.py probe ROOT OUT KNOBS,... [REPS]
                                      per size, on a clone of ROOT/KNOBS: starts the authority, then
                                      times a cold agent start REPS times (OUT "-" is $JOB_OUT);
-                                     DELIVERY_HEAP sets the authority's delivery heap bytes
+                                     DELIVERY_HEAP sets the authority's delivery heap bytes;
+                                     BOUND (seconds) fails the probe when a start takes longer
 
 BUILD (the environment variable; default build-as) is the release build build.sh makes. The corpus
 and the load are benchmarks/user_paths' (knob i is `n<i % 100>:k<i>`, a plain integer holding
@@ -555,6 +556,16 @@ def probe(root: Path, out: Path, sizes: list[int], reps: int) -> int:
                 if any(phase in r["phases"] for r in runs)
             },
         }
+    if bound := os.environ.get("BOUND"):  # every start, at every size, ready within BOUND s
+        slow = [
+            r["daemonize_seconds"]
+            for r in results
+            if r["daemonize_seconds"] is None or r["daemonize_seconds"] > float(bound)
+        ]
+        print(
+            f"bound {float(bound):.1f} s: {len(slow)} of {len(results)} starts over it", flush=True
+        )
+        ok = ok and not slow
     document = {"commit": git_commit(), "reps": reps, "sizes": by_size, "runs": results}
     (out / "result.json").write_text(json.dumps(document, indent=1))
     print("SUMMARY " + json.dumps({"ok": ok, "sizes": by_size}), flush=True)
