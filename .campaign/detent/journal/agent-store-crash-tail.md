@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: waiting on jobs 261226-041120-914a12 261226-041124-eec807 261226-041131-8c7517 261226-041134-918e89 261226-041136-44ffdb 261226-041139-1df178 261226-041142-e3eac8 261226-041145-ebe582 261226-041148-064112 261226-041151-c3b53b
+State: working
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,6 +24,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round 2: the first A2 jobs (261226-025842-0ddf9d main, 261226-025845-590fc9 fix) ran to exit 0 but quiet invalidated both (CPU speed limit 66%, exit 124): superseded, their numbers are a hint. Redesigned: tests/support/crash_tail_ab.sh runs five concurrent copies beside a real `ctest -j8` of the suite (minus this test and reader_switch), one round per job, 4 jobs per side (labels a-d, 20 runs per side), strict --behavioral (a correctness run with its own p100 <= 300 s assertion at the fix; main is only recorded, a copy not done in 400 s is logged). Main's test files are swapped in by `git show e33da1f0:...` for the base build. A dry run at the fix (light, beside other agents' suites): p100 186 s, counts identical (57572 cases, 948 distinct, 131 republished, 53 repairs, 0 violations). A1: `profile` mode, one idle run with a stack sample, at both sides.
 - Jobs (all strict behavioral, tagged A1,A2 except profile = A1, at c3b80261): profile fix 261226-041120-914a12, base 261226-041124-eec807; A2 fix a-d 261226-041131-8c7517 -041136-44ffdb -041142-e3eac8 -041148-064112; A2 main a-d 261226-041134-918e89 -041139-1df178 -041145-ebe582 -041151-c3b53b.
 
+- Session 3 (resumed): merged main (9db2fc6e). Jobs read: A2 fix 8c7517 p100 337.84 s, main 918e89 342.79 s (same counts, 0 violations); all 5 runs of a job end within 0.3 s and the slow phase ends at ~331 s in both: the test's progress rate under that load is ~1/25-1/35 of idle until the load lifts. Profile 3843d0 sampled the `time` wrapper (fixed). CI failures at 9f174bdc: bindings-macos-15 only, "job was not acquired by Runner" (infrastructure).
+- 96251d50: per-phase `spent` lines (wall, user, sys, voluntary/involuntary switches; wall/CPU and calls for restore, scan, recover, record). Local idle at 96251d50 (light, beside other agents): restore 5.4 s x1163, scan 2.6 s x18779, recover 2.5 s x948, record 5.4 s x214 (scan included), in-memory model ~5 s, of 18.5 s. Loaded shares: job 261226-070121-c11444 (strict behavioral, 5 runs beside ctest -j8, at 96251d50; its p100 assertion is expected to fail, it is a measurement).
+- fd0c5420: restore keeps names already holding their bytes alone and rewrites/creates/unlinks only the rest (1163 restores: 5.4 s -> 1.6 s locally); fingerprints computed once per cut. Local: 12.9 s, counts identical. test_local_paged_publication_artifacts (other power_cut user) passes locally.
 ## Next
 
 1. When the A1/A2 jobs finish: fill the cause table (phase waits idle vs under suite load, sample shares), paste brief's Evidence table, write Result and docs note.
