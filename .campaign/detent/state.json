@@ -19870,6 +19870,28 @@
         ]
       },
       "text": "journal-turnlog-shrink landed: unlocks frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:15:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:15:15",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1598",
+      "items": {
+        "journal-delete-flush-by-mode": "frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "journal-delete-flush-by-mode",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-lazy-learner-rest landed: unlocks frees include/consensus/**, test/** for split-consensus; frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -42816,6 +42838,8 @@
       "after": [
         "journal-delete-power-atomic"
       ],
+      "base": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+      "branch": "quest/detent/journal-delete-flush-by-mode",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -42862,6 +42886,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/journal-delete-flush-by-mode",
       "landed": [],
       "lenses": [
         "correctness"
@@ -42871,9 +42896,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-25T23:23:58"
+      "updated": "2026-12-26T17:16:48",
+      "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
       "accepted": {
