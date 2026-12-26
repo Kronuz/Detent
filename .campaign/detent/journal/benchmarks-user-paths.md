@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: waiting on jobs 261226-092007-5616ba 261226-092013-ab42fe 261226-092022-316c9b 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc
+State: waiting on jobs 261226-115414-0d32b1 261226-115415-0b3646 261226-115416-1379b6 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,6 +31,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
    prepare (light, setup) 100K 261226-092007-5616ba, 500K 092027-7a7ee1, 5M 092041-ac0e40;
    exclusive A2 set/read 100K 092013-ab42fe / 092022-316c9b, 500K 092034-4c87be / 092039-b86768,
    5M 092046-76e0f5 / 092050-f337fc. Only journal commits until they end.
+   100K set/read failed exit 125 without running (slot moved by an outside job); rerun as
+   261226-115414-0d32b1 (prepare), 115415-0b3646 (set), 115416-1379b6 (read).
 2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
 3. Artifact benchmarks/user-paths-<date>.json, then the page.
 
