@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-001959-11cb0f 261226-003402-4b189d 261226-044648-6cfe69 261226-044649-37f4b0 261226-045337-d55f05 261226-045339-fd374b 261226-045342-fbe073 261226-045344-189e26 261226-045347-58c0f0 261226-045349-5e135d 261226-045352-fa9997 261226-045354-f65deb 261226-045414-e886a7
+State: ready for review
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -53,6 +53,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   echoing it readies no read (D4; the fixture takes an optional learner 4); one voter answer
   readies all 10. Mutant read-counts-non-voters (read_lease_mutants.py; acknowledged() counts
   every ack) at consensus:6b26bc2, ref refs/mutants/read-counts-non-voters.
+- 2026-12-26 session 4: suite f65deb at ded49bf failed to compile (consensus_test.cc:1720, :1738
+  call `SnapshotSenderFixture::state()`, which lost its no-argument form). consensus:612b25f gives
+  `learner` the default false (the constructor's). Mutant read-counts-non-voters rebuilt on it:
+  consensus:643feab (ref moved). The new head's submit cancelled d55f05 fd374b and the four A2
+  arms; fbe073 (old mutant) cancelled by hand. Late-append: main 37f4b0 0 of 10 failed (slowest
+  194-287 ms), ded49bf e886a7 0 of 10 failed (slowest 194-227 ms); 612b25f changes only
+  consensus_test.cc, outside consensus_transport_peers_test, so e886a7 is the head's twin (ruling 5).
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -157,3 +164,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
    it after the fix: at main a ready read took 2413 ms, past election_max.
 4. The Read event refused Busy while persisting is left as is (Blocked on 3): it changes the
    Worker's admission contract.
+5. Late-append's head twin is e886a7 at ded49bf: 612b25f changes only test/consensus_test.cc,
+   which consensus_transport_peers_test does not compile, so a rerun would run the same code.
