@@ -19907,6 +19907,21 @@
         "todo": "6eef0fc0"
       },
       "text": "to do, critical path first:\ntodo: answer journal-turnlog-shrink (its journal waits on the lead: blocked on lead: suite 261226-160457-d3ef46 timed out spare_ring_steady under load, not this round's code (2da3f5); rerun the suite or rule; it asks: Nothing.; new): `campaign status journal-turnlog-shrink`, answer it (`campaign message journal-turnlog-shrink TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:28:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:28:11",
+      "by": "campaign",
+      "closed": "answered journal-delete-flush-by-mode: option (a), two quests opened",
+      "id": "msg-1599",
+      "settles": {
+        "todo": "c8151129"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-delete-flush-by-mode (its journal waits on the lead: blocked on lead: completion API (and its faultlab model), below; it asks: **completion API** (a contract: the lead's to order). completion has no query; the smallest API is one predicate, named by the decision the caller makes, whose platform table stays in completion beside `sync_call` (one place):; new): `campaign status journal-delete-flush-by-mode`, answer it (`campaign message journal-delete-flush-by-mode TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
