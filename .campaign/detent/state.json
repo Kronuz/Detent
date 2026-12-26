@@ -19584,6 +19584,21 @@
         "todo": "06de1ac6"
       },
       "text": "to do, critical path first:\ntodo: converge agent-store-crash-tail (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge agent-store-crash-tail --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge agent-store-crash-tail --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T11:55:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T11:55:35",
+      "by": "campaign",
+      "closed": "contributor cancelled the slot-sharing chain and is reshaping it into self-contained exclusive jobs (branch at 8db3f6e0, journal working)",
+      "id": "msg-1579",
+      "settles": {
+        "todo": "eb3f2b6d"
+      },
+      "text": "to do, critical path first:\ntodo: resume benchmarks-user-paths (its jobs ended: waiting on jobs 261226-115414-0d32b1 261226-115415-0b3646 261226-115416-1379b6 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc; new): `campaign status benchmarks-user-paths`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
