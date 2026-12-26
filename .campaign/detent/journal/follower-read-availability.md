@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: ready for review
+State: waiting on jobs 261226-001959-11cb0f 261226-003402-4b189d 261226-044648-6cfe69 261226-044649-37f4b0 261226-045337-d55f05 261226-045339-fd374b 261226-045342-fbe073 261226-045344-189e26 261226-045347-58c0f0 261226-045349-5e135d 261226-045352-fa9997 261226-045354-f65deb 261226-045414-e886a7
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -75,18 +75,14 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Next
 
-0. Lead rules Blocked on 1. Under A: read probe c38688 (the draft, uncommitted in the code
-   worktree's test/consensus_test.cc: keep it, the probe runs on it), commit it, `campaign verify
-   --for A3`, and a fails-without of consensus_consensus_test at a mutant (the new head with
-   core.h's keepalive at main: `needed_probe` dropped) beside the plain run; 6cfe69 shows main
-   passes the old check. Read 37f4b0/44ee72: late-append failures at main vs
-   head (queue was 44 jobs at 04:50, so beyond 40 min).
-1. Read round 2's jobs whole (Evidence); paste `campaign brief`'s table. A2: per seed, taken,
-   ready, within election_max, within l_L from each job's log into Result.
-2. A mutant that survives: fix its case, new mutant commit, new fails-without job.
-3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): Detent sets lease_drift
-   (service_runtime.cc:952), so its follower reads take this path; whether this fix bears on that
-   failure is unproven (CI-runner only, 0 of 30 locally). No Detent run made.
+1. Read round 3's jobs whole (Evidence); paste `campaign brief`'s table. A2: per seed, taken,
+   ready, within election_max, within l_L from each log into Result. fbe073's log must show
+   "FAIL: a learner's answer echoing the probe confirms no read (D4)".
+2. late-append: 37f4b0 (main) vs e886a7 (ded49bf). If main fails too, it is pre-existing: say so
+   here and `campaign message` the lead (own quest, not this one).
+3. A mutant that survives: fix its case, new mutant commit, new fails-without job.
+4. Detent's test_relay_read_lease stopped() 503 (hunt row 79): whether this fix bears on it is
+   unproven; no Detent run made.
 
 ## Blocked on
 
@@ -104,8 +100,14 @@ for a follow-up quest, left unchanged here.
 
 ## Evidence
 
-Round 2 at consensus:5aeff6f (queued 2026-12-26 00:33-00:34):
-- A1 plain cases (read-answers, read-follower, read-overlap, leader-answers) 261226-003411-0d80cb.
+Round 3 at consensus:ded49bf (queued 04:53-04:54; branch pushed): A1 read cases d55f05;
+consensus_consensus_test fd374b; fails-without read-counts-non-voters (consensus:6b26bc2) fbe073.
+A2 arms at seeds 20261213 1 2: 300 600 189e26, 100 200 58c0f0, 300 600 checkpoint 5e135d, 100 200
+checkpoint fa9997; fails-without 4b189d (consensus:3d5b37b, core.h at main) kept. A3 suite f65deb;
+crash model 556cc7, 1c7cc8 passed at 5aeff6f (core unchanged since). Attribution: main 6cfe69
+(consensus_consensus_test), late-append x10 main 37f4b0, head e886a7 (44ee72 at 5aeff6f was
+cancelled by the tool on the new head's submits). Cancelled superseded: 0d80cb b405c7 a1c07b 3b0be2
+9b60fc c38688.
 - A1 fails-without at each mutant commit (read_lease_mutants.py 1ec1bb3 NAME, queued round 1,
   still count: core.h unchanged since): keepalive-no-probe 910c0b, ack-at-full-step 39e656,
   refusal-unacked 05c661, refusal-any-start 4185f3 (read-answers); reads-wait-persist 0eb64a,
@@ -130,9 +132,9 @@ Round 2 at consensus:5aeff6f (queued 2026-12-26 00:33-00:34):
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: 0d80cb; fails without 910c0b 39e656 05c661 4185f3 0eb64a 559b54 220ced 11cb0f |
-| A2 | pending: b405c7 a1c07b 3b0be2 9b60fc; fails without 4b189d |
-| A3 | pending: a12d30, 556cc7, 1c7cc8 |
+| A1 | pending: d55f05 fd374b; fails without 910c0b 39e656 05c661 4185f3 0eb64a 559b54 220ced (FAIL lines read), 11cb0f fbe073 pending |
+| A2 | pending: 189e26 58c0f0 5e135d fa9997; fails without 4b189d |
+| A3 | pending: f65deb; 556cc7, 1c7cc8 passed |
 
 ## Result
 
