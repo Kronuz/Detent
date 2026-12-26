@@ -64157,6 +64157,8 @@
         "system-failover-port-reuse",
         "relay-mirror-idle-wake"
       ],
+      "base": "a44bd343e146de1bf0afcf065b3e80f308d7a18e",
+      "branch": "quest/detent/relay-service-refused-sync-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -64207,9 +64209,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service: relay C never counts a sync failure on a source that refused",
-      "updated": "2026-12-25T23:24:08"
+      "updated": "2026-12-26T08:26:46",
+      "worktree": "../Detent-wt/detent/relay-service-refused-sync-flake"
     },
     "relay-service-test-flake": {
       "accepted": {
