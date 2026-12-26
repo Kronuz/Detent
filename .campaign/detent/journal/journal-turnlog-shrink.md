@@ -38,12 +38,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs for A1/A2/A4 and the strict turn_bench A/B (A3 latency) submitted; then fold in review.
-
-## Decisions
-
-- lead, 2026-12-26: park_count samples after parking, as the busy turns are not parked groups; same bound (1 B per group); mutant park-leak (job below) fails at the new point. Proof: plain run and mutant run of `journal_journal_test park_count` at the head; the plain log's "host heap ... after parking / after the first 128 KiB busy turn / after the 192 busy turns" line attributes the 273,704 B to the turn buffer.
-- journal_turn_log timeout (not this quest's code): strict 93df01 (exclusive, 2 interleaved runs each): main 35.68 / 35.60 s, head 35.76 / 35.80 s wall, user 0.23-0.29 s: equal, and 99% of the time is full flushes (CPU 0.25 s). Earlier suites at main took 43-117 s for the same test (261216-e69bc8 117 s, 261213-9d6c8e 108 s), so it sat at the 120 s timeout before this quest. Fix at journal:8a865ee: one ctest entry per case (turn_seal/turn_bound precedent) plus journal_turn_log_cases, which checks CMakeLists' list against the test's table. No case or check dropped.
+1. Read the jobs named in State when they end (queue was ~70 deep at 05:30): A4 06c322 plain + 0f59eb mutant (log must show "FAIL: a parked group costs the host no heap"; the plain log's heap line attributes the 273,704 B); A1 c62208, F4 288d64, F1 0d4cbf (each must show a FAIL line); suite ef2b04; probes 3bfb1f vs e8c1ad (F3: head allocating on non-rotating forwarding turns where main does not => blocking) and ced823 (40,000-group park_count: after_busy - last must not grow with parked count).
+2. Paste `campaign brief`'s Evidence table; write the Result. A3's strict latency A/B 9335a3 was untagged (the lead recorded it); the lead has a converge item on this quest.
 
 ## Blocked on
 
