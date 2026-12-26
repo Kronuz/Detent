@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: waiting on jobs 261226-151231-52aefd 261226-152202-22c7fd 261226-152209-1f8bfa 261226-152224-c2f887
+State: ready for review
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,12 +38,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   docs/mechanisms/producer-state.md states the save rule with a platform table.
 - For the consensus quest (lead's ruling 3): the authority's two flushes per commit, Batch 24+340 B
   then HardState 24+34 B, ~21-24 ms each plus 2.6 ms between (smoke 261226-144942-4c8684); the
-  A1 row 261226-151231-52aefd gives the exclusive numbers.
+  A1 row 261226-151231-52aefd gives the exclusive numbers: authority flushes 41.5 ms of a 44.2 ms
+  durable phase (2 F_FULLFSYNC, p50 20.75 ms each), 2.7 ms between them.
+- Results: before 52aefd plain p50 168.2 ms, after c2f887 131.3 ms (-36.9). Per call: F_FULLFSYNC
+  p50 20.75-20.84 ms, F_BARRIERFSYNC 0.78 ms (400 calls). After's connect/admit medians were nan
+  from 1 of 200 sets without a found request read (probe quirk); the note gives the other 199's.
 
 ## Next
 
-1. When A1 row 261226-151231-52aefd ends: write docs/mechanisms/set-latency.md (phase table, the
-   cause, the code lines), its A1 row; read the round-1 jobs whole and fill A2/A3 rows.
+1. Round 1b: A3 at the head and at its mutant (src/detent path); read logs whole, fill A3; push.
 2. Lead, once operator-input-doors lands, registers A3 in tests/detent_agent/CMakeLists.txt inside
    `if(Python3_FOUND)`, after test_set's properties:
    `add_test(NAME test_producer_sync COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_producer_sync.py $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-authority> $<TARGET_FILE:test_set>)`
@@ -64,10 +67,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: exclusive row 261226-151231-52aefd at Detent:f6bc2ece (before); docs/mechanisms/set-latency.md after it |
-| A2 | pending: before 261226-151231-52aefd (Detent:f6bc2ece), after 261226-152224-c2f887 (Detent:1ba43cc9), same probe, exclusive, 5 reps; fails-without 261226-152209-1f8bfa at mutant Detent:1939070a (refs/mutants/set-latency-floor-full-file) |
+| A1 | [artifact] docs/mechanisms/set-latency.md: phase table from exclusive row 261226-151231-52aefd at Detent:f6bc2ece (100k knobs, 5 reps, 200 sets); names StateFile::save (producer.cc:226 there), 4 of 6 full flushes, 83 ms |
+| A2 | plain p50 168.2 [166.8, 169.1] (261226-151231-52aefd, Detent:f6bc2ece) -> 131.3 [129.3, 145.4] (261226-152224-c2f887, Detent:1ba43cc9): -36.9 ms; probed 186.8 -> 148.8; named phase (2 full flushes) 41.5 ms less 2 barriers 1.6 ms; fails-without 261226-152209-1f8bfa (pending) at mutant Detent:1939070a |
 | A3 | pending: test_producer_sync at the fix 261226-152202-22c7fd; fails-without 261226-152209-1f8bfa at the mutant |
 | A4 | after operator-input-doors lands and the lead registers A3 |
+
+Examined: 261226-152202-22c7fd and 261226-152209-1f8bfa (A3 at 1ba43cc9 and its mutant) exited 2 at
+setup, no check ran: the reader target's binary is .scratch/build/src/detent, not detent-reader.
+Superseded by round 1b at the head that adds the note; their code no longer counts.
 
 ## Result
 
