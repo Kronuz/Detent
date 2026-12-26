@@ -1,11 +1,11 @@
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 5f139d0e..ca3d594f 100644
+index 2f021a42..db25376a 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -214,6 +214,13 @@ int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
+@@ -219,6 +219,13 @@ int serve(const detent::relay::process::Settings &process) {
+ }
  } // namespace
  
- // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
 +// Import-list mutant X7: a launch through the shell.
 +#include <cstdlib>
 +int import_mutant_launch(const char *words);
@@ -13,6 +13,6 @@ index 5f139d0e..ca3d594f 100644
 +	if (std::FILE *pipe = ::popen(words, "r")) ::pclose(pipe);
 +	return std::system(words);
 +}
- static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
- 
- // The first of --help, -h or --version answers before anything is read.
+ // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";

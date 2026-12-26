@@ -1,15 +1,15 @@
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 5f139d0e..3acf56b6 100644
+index 2f021a42..380b839a 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -214,6 +214,10 @@ int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
+@@ -219,6 +219,10 @@ int serve(const detent::relay::process::Settings &process) {
+ }
  } // namespace
  
- // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
 +// Import-list mutant X9: the locale taken from the environment.
 +#include <clocale>
 +bool import_mutant_localize();
 +bool import_mutant_localize() { return std::setlocale(LC_ALL, "") != nullptr; }
- static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
- 
- // The first of --help, -h or --version answers before anything is read.
+ // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";

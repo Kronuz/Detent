@@ -1,11 +1,11 @@
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 5f139d0e..2ae18f8d 100644
+index 2f021a42..187f3860 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -214,6 +214,14 @@ int serve(const detent_cli::Host &host, const detent_cli::Args<Inputs> &args) {
+@@ -219,6 +219,14 @@ int serve(const detent::relay::process::Settings &process) {
+ }
  } // namespace
  
- // <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
 +// Import-list mutant X8: own code hands the environment to a library, which builds the variable's name.
 +#include <asio/config.hpp>
 +#include <asio/io_context.hpp>
@@ -14,6 +14,6 @@ index 5f139d0e..2ae18f8d 100644
 +	asio::io_context io{asio::config_from_env{"detent"}};
 +	return io.poll();
 +}
- static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
- 
- // The first of --help, -h or --version answers before anything is read.
+ // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
