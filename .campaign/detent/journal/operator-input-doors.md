@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-151432-209d68 261226-151415-6e6617 261226-151420-b4f778
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,6 +46,21 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   unless their site normalizes, the expectation being message()'s; :594/:759/:794 and the
   "applied" negatives fail unless run() does. Checked, outside the class: test_set_container.sh
   (fixed container paths), test_agent_default_source.sh (anchored or whole-phrase matches).
+- Round 1's increment jobs ended: suite 209d68 passed (270/270), test_set at the head in the slot
+  named "refused" b4f778 passed. The base fails-without 6e6617 was cancelled by the tool: "the
+  code its mutation reverts, or its test, changed by 75ab0175" (the fix is in the test itself, so
+  a revert-the-fix run cannot hold). In its place, one mutant per site, run `--fails-without` at
+  the head (Detent:cbc4ada5): message_identity (every path reaches the checks: the scratch root's
+  "refused"/"applied" fail them), run_raw (run() unnormalized: no_credential, sibling,
+  set_then_get), finish_raw (the held Popen unnormalized: planted_state); and probe 44700d, the
+  base itself in the refused slot (must fail, as relay's 261226-093333-d807cf and
+  261226-121004-56e9ec did).
+- Round 2 stage A (Detent:7d881bdc): the environment door. detent_cli::Variable (22 values),
+  environment(Variable) (unset and empty both nullopt), name(Variable), in environment.cc; every
+  shipped read but the pinned logger's goes through it; imports.txt names environment.cc as
+  getenv's owner. Probe 261226-152028-aac8b3 (build, the release tests, capacity, set,
+  state_door, default_source): 21/21 passed. Stage B (Args per program) is staged in the
+  worktree's .scratch/next and src/detent_cli/args.{hh,cc}, main.hh (uncommitted).
 
 ## Next
 
@@ -89,11 +104,12 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 | Criterion | Evidence |
 |---|---|
 | A1 | round 2 |
-| A2 | at Detent:75ab0175: suite 261226-151432-209d68 (pending); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
-| A3 | at Detent:75ab0175: suite 261226-151432-209d68 (pending); msg-1: test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (pending); fails without at Detent:87274977, same slot: 261226-151415-6e6617 (pending) |
+| A2 | at Detent:75ab0175: suite 261226-151432-209d68 (passed); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
+| A3 | round 2; msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without, per site: see below |
 | A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
 | A4 | CI at the round 1 increment (pushed) |
 
+Cancelled by the tool: 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
 Examined: 261226-102352-a17dfd (suite at Detent:64f2f889, passed; superseded by the list's change),
 CI run 51974915713 (failed: test_release_imports only, folded in).
 
