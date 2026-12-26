@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the Stage 4 blueprint for distribution and immutable local publication, accepted and implemented. It names the removed shared-memory agent, `Client::on_update` and the flat image; live descriptions: [HOW_IT_WORKS.md](HOW_IT_WORKS.md), [LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md).
+
 # Distribution and immutable local publication
 
 **Date:** 2026-10-06.

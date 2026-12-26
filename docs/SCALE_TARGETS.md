@@ -37,14 +37,9 @@ Every number below that isn't marked as measured is an arithmetic projection.
 
 ## Limits: configuration, not constants
 
-Today every capacity limit is a compiled-in default:
+Authority limits are configuration. `application_limits` in `detent-authority.json` sets the keys, namespaces, producers, request, state and image bytes and the result window (defaults in `src/detent_authority/state.hh`, `Limits`: 500,000 keys, 1,024 producers, 4,096 namespaces, 256 MiB image, 256 results per producer). `consensus_limits`, `retained_state`, `journal_limits` and `delivery_limits` bound the log, the recovery envelope, the journal and delivery. Agents and relays carry their own bounds ([Limits](../site/src/content/docs/reference/limits.md)).
 
-| Component | Limits | Configurable? |
-| --- | --- | --- |
-| Authority (`src/detent_authority/state.hh`, `Limits`) | 500,000 keys, 1,024 producers, 4,096 namespaces, 256 MiB image, 256 results per producer | No; `detent-authority.json` has no field. Code ceilings are 1M keys, 65,536 producers and a 1 GiB image |
-| Distribution and image (`detent_distribution/protocol.hh`, `messagepack.hh`, `detent_local/view.hh`) | 500,000 records, 256 MiB | No |
-
-The authority limits are also part of the replicated semantic profile. Recovery rejects a store whose limits changed (`"changed replicated semantic limits"` in `state.cc`), so raising them today means exporting into a new authority.
+The authority limits are part of the replicated semantic profile. Every log entry, group and image records the ten limits it was written under. `keys`, `state_bytes` and `image_bytes` rise at a coordinated restart of every voter ([Raising authority capacity at a restart](mechanisms/authority-capacity-raise.md)); the others never change and no limit falls.
 
 Map operations depend on actual contents, but larger configured limits can also change reservations and preallocation. Measure both rather than assuming that a higher maximum has no cost:
 
@@ -86,7 +81,7 @@ Each step must be possible without downtime and without migrating data. Adding a
 
 Measured at 500,000 knobs (`benchmarks/local-image-measurements.json`): a 14.2 MB wire snapshot and a 41.0 MB local image. Building the image takes 296–304 ms and validating it 84–93 ms. At 1,000,000 knobs that projects to about 28 MB on the wire, an 82 MB image, and about 0.6 s plus 0.2 s per complete rebuild.
 
-Every update still rebuilds and rewrites the complete image on every agent; incremental pages are Stage 5C. At 250,000 agents, one knob change costs the fleet roughly 250,000 × 0.8 s ≈ **55 CPU-hours**. That's a projection, but it's why incremental, page-level publication is a requirement at this scale, not an optimization. Namespace subscriptions shrink it further: an agent should hold only what its applications read.
+The agent publishes a one-knob change as copy-on-write pages ([Dense pages](mechanisms/dense-pages.md)), not a rewrite of the complete image. A full rewrite at 250,000 agents, one knob change costs the fleet roughly 250,000 × 0.8 s ≈ **55 CPU-hours**. That's a projection, but it's why incremental, page-level publication is a requirement at this scale, not an optimization. Namespace subscriptions shrink it further: an agent should hold only what its applications read.
 
 Required:
 
@@ -118,7 +113,7 @@ The 1,024-producer limit is enough to start with. What's required now is that th
 
 ### Agents: 250,000+
 
-Today agents connect directly to the authority. Relays (Stage 5B) have a design GO, and their qualification plan covers "at least 500 same-bundle subscribers".
+Agents connect to the authority directly or through `detent-relay` ([RELAY.md](RELAY.md)), which mirrors a bundle and serves it to agents.
 
 At 250,000 agents and 500 to 5,000 sessions per relay, the fleet needs 50 to 500 edge relays. Cold bootstrap of 250,000 agents at about 28 MB each moves about **7 TB** before compression. A fleet-wide restart has to be paced, not absorbed.
 
@@ -145,7 +140,7 @@ All of the in-process numbers are loop averages from one Intel Mac; no percentil
 Required:
 
 1. **Mapped reader for every language.** Python and Rust bind the reader core's C ABI (`libdetent_reader`), so Python and Rust applications read the mapped image in-process. Document the image and descriptor as a stable reader ABI, so other languages can map it directly.
-2. **No full validation on open.** A reader currently verifies the image checksum and validates every row before its first lookup: 84–93 ms of row validation at 500,000 knobs, projected near 200 ms at 1M plus the checksum. The agent validates once at publication, and readers trust its selection (ownership, link count, mode and lease checks) instead of re-validating. Keep bounds checks on every lookup, so a corrupt image fails safely rather than reading out of range.
+2. **No full validation on open.** A managed reader defaults to `reader_validation: prepared`: it attaches to the publisher-prepared pages instead of validating every row, and `full` validates every row ([Prepared activation](PREPARED_ACTIVATION_ARCHITECTURE.md)): 84–93 ms of row validation at 500,000 knobs, projected near 200 ms at 1M plus the checksum. The agent validates once at publication, and readers trust its selection (ownership, link count, mode and lease checks) instead of re-validating. Keep bounds checks on every lookup, so a corrupt image fails safely rather than reading out of range.
 3. **A sub-millisecond shell path.** Either a resident reader (a client library a long-running process loads once), or a `detent get` startup budget under 1 ms measured cold. Spawning a process is unlikely to reach that, so treat `detent get` as the script interface and make the libraries the latency interface.
 
 ## Measurement plan
@@ -170,10 +165,10 @@ Measure at 1,000,000 knobs, on Linux, macOS and FreeBSD, with release builds. Re
 
 ## Next steps
 
-1. Make limits configurable and raisable online, then qualify the current pipeline at 5M knobs. Follow the [capacity matrix](CAPACITY_QUALIFICATION.md), including 130K as the supplied enterprise scale reference and 10M exploratory trials.
+1. Qualify the current pipeline at 5M knobs. Follow the [capacity matrix](CAPACITY_QUALIFICATION.md), including 130K as the supplied enterprise scale reference and 10M exploratory trials.
 2. Remove full validation on open, and add the Python and Rust mapped readers. These are the read-latency items, and they're independent of the distribution work.
-3. Finish Stage 5B relays with multi-tier support and the 250,000-agent harness.
-4. Stage 5C incremental publication, measured as fleet CPU per one-knob change.
+3. Multi-tier relays and the 250,000-agent harness.
+4. Incremental publication, measured as fleet CPU per one-knob change.
 5. Ingestion tier and policy-based identity, then the replicated throughput qualification.
 6. Voter replacement in `consensus`.
 

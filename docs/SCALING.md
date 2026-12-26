@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the 2026-10-02 preliminary scaling plan, superseded by [VALIDATED_ARCHITECTURE.md](VALIDATED_ARCHITECTURE.md) and [SCALE_TARGETS.md](SCALE_TARGETS.md). It describes the distributor, the 4 MiB shared-memory agent and a `/snapshot` endpoint as current; none exists: the daemons serve `/health` and the routes of their HTTP reference.
+
 # Scaling Detent's control and distribution planes
 
 **Author:** [Germán Méndez Bravo](mailto:german.mb@gmail.com)  

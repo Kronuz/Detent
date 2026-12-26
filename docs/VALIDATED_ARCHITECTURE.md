@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the validated architectural blueprint of October 2026, kept for its reasoning. It names the removed shared-memory agent, the Raft adapter and sibling-repository paths; live descriptions: [HOW_IT_WORKS.md](HOW_IT_WORKS.md), [ACTORS.md](ACTORS.md).
+
 # Validated Architectural Blueprint
 
 **Date:** 2026-10-02
@@ -65,7 +67,7 @@ The committed [baseline results](../benchmarks/scaling-baseline.json) establish 
 
 These are recorded synthetic macOS results, not measurements reproduced during this review. The [benchmark source](../benchmarks/detent_scale_bench.cc) uses uniform namespace sizes and modest override counts; its parity-based construction also makes individual namespaces homogeneous by knob type. It does not exercise skew, large values, large override sets, concurrent ingestion, persistence, or fleet recovery.
 
-The source confirms the expensive operations. [Patch application](../src/detent/json_patch.cc#L118) copies the complete map. [Distributor application](../src/detentd/detentd.cc#L178) serializes, persists, diffs, and compresses complete state under an exclusive lock. [Agent publication](../src/detent_agent/shm_writer.cc#L153) rebuilds the complete image.
+The source confirms the expensive operations. [Patch application](../src/detent/json_patch.cc#L118) copies the complete map. Distributor application serializes, persists, diffs, and compresses complete state under an exclusive lock. Agent publication rebuilds the complete image.
 
 Analytical consequences, before compression and protocol overhead:
 
@@ -109,10 +111,10 @@ The most urgent findings concern safety.
 
 The Raft findings are directly supported by branch arithmetic. They are not observations from executed fault tests.
 
-1. **Phantom replication progress.** [Heartbeat generation](../../Kronuz/cluster/raft.h#L635) sends the actual last log index `n` as `prev_log_index`. A follower computes `entry_index = n + 1` and [reports that as `match_index`](../../Kronuz/cluster/raft.h#L522), including for an empty heartbeat. The leader records it; [the next append immediately invokes commitment](../../Kronuz/cluster/raft.h#L655). Minimal regression: establish a three-node group, deliver heartbeat responses for log end `n`, isolate the leader, then propose entry `n+1`. No node may apply it and no publisher may receive success until an actual majority stores it.
-2. **Insufficient affirmative votes.** [Election code](../../Kronuz/cluster/raft.h#L395) tests quorum over grants plus denials, then `grants > denials`. Detent defines quorum as [strict majority of configured members](../src/detentd/raft_delegate.hh#L77). In five nodes, two grants plus one denial satisfy both conditions. A deterministic schedule can give candidate A votes from A/B and a denial from C, while C subsequently receives C/D/E votes in the same term. The test must assert that A remains a candidate and that two leaders cannot arise in that term.
-3. **Loss of an inherited committed entry.** [Leader append](../../Kronuz/cluster/raft.h#L647) removes an older-term suffix beyond its locally known commit index. Test a three-node history where A replicates entry `x` to B, commits and acknowledges it, then crashes before B learns the commit index. B wins the next election and receives a new command. `x` must survive; B's incomplete commit knowledge does not authorize deleting it.
-4. **Votes cleared within a term.** [Same-term candidate step-down](../../Kronuz/cluster/raft.h#L467) clears `voted_for`; other role transitions also reset it. Test that a node which voted in term `t`, then changes role, cannot grant a different candidate a vote in `t`.
+1. **Phantom replication progress.** Heartbeat generation sends the actual last log index `n` as `prev_log_index`. A follower computes `entry_index = n + 1` and reports that as `match_index`, including for an empty heartbeat. The leader records it; the next append immediately invokes commitment. Minimal regression: establish a three-node group, deliver heartbeat responses for log end `n`, isolate the leader, then propose entry `n+1`. No node may apply it and no publisher may receive success until an actual majority stores it.
+2. **Insufficient affirmative votes.** Election code tests quorum over grants plus denials, then `grants > denials`. Detent defines quorum as strict majority of configured members. In five nodes, two grants plus one denial satisfy both conditions. A deterministic schedule can give candidate A votes from A/B and a denial from C, while C subsequently receives C/D/E votes in the same term. The test must assert that A remains a candidate and that two leaders cannot arise in that term.
+3. **Loss of an inherited committed entry.** Leader append removes an older-term suffix beyond its locally known commit index. Test a three-node history where A replicates entry `x` to B, commits and acknowledges it, then crashes before B learns the commit index. B wins the next election and receives a new command. `x` must survive; B's incomplete commit knowledge does not authorize deleting it.
+4. **Votes cleared within a term.** Same-term candidate step-down clears `voted_for`; other role transitions also reset it. Test that a node which voted in term `t`, then changes role, cannot grant a different candidate a vote in `t`.
 
 These obligations follow the election, log-matching, and commitment rules in the [Raft paper](https://raft.github.io/raft.pdf). Correcting one observed branch is insufficient: the full transition system needs deterministic schedule testing.
 
@@ -191,19 +193,19 @@ Checkpoint publication must write and synchronize immutable content, publish and
 
 Existing `Kronuz/storage` is useful evidence and potential reuse, but is **not an approved Raft WAL**:
 
-1. Its [v2 format rationale](../../Kronuz/storage/ARCHITECTURE.md) assumes atomic 512-byte sector writes for a single mutable header. That is not a portable storage guarantee. SQLite's [hardware assumptions](https://www.sqlite.org/atomiccommit.html) explicitly distinguish advertised atomic-write capabilities from the default case.
-2. Its [async synchronization hook](../../Kronuz/storage/storage.h#L1092) has no completion result. The subsequent data-sync → header-write → header-sync sequence therefore does not establish those completed barriers under an asynchronous hook.
-3. Xapiand's WAL [selects asynchronous synchronization](../../Kronuz/Xapiand/src/database/wal.cc#L68). Its recovery/availability choices cannot silently become Detent's acknowledged-write guarantees.
+1. Its v2 format rationale assumes atomic 512-byte sector writes for a single mutable header. That is not a portable storage guarantee. SQLite's [hardware assumptions](https://www.sqlite.org/atomiccommit.html) explicitly distinguish advertised atomic-write capabilities from the default case.
+2. Its async synchronization hook has no completion result. The subsequent data-sync → header-write → header-sync sequence therefore does not establish those completed barriers under an asynchronous hook.
+3. Xapiand's WAL selects asynchronous synchronization. Its recovery/availability choices cannot silently become Detent's acknowledged-write guarantees.
 4. The default record framing does not itself supply all the integrity properties Detent requires.
 
 Reuse suitable I/O and codec mechanisms, and evaluate immutable checkpoint blobs separately. Do not redesign Xapiand's storage profile merely to land Detent.
 
-`Kronuz/flume` is also a candidate requiring review. Its [receiver](../../Kronuz/flume/flume.h#L199) can accumulate a peer-declared frame indefinitely and decompress without an output cap. Its synchronous sender also needs genuine flow control if adapted to an asynchronous socket queue.
+`Kronuz/flume` is also a candidate requiring review. Its receiver can accumulate a peer-declared frame indefinitely and decompress without an output cap. Its synchronous sender also needs genuine flow control if adapted to an asynchronous socket queue.
 
 For Xapiand compatibility:
 
 1. Preserve legacy public types, delegate seams, and wire encoding while developing strict consensus under an explicit target and protocol version.
-2. Pin reviewed dependency revisions for reproducible integration. [Xapiand currently fetches `cluster` at `main`](../../Kronuz/Xapiand/CMakeLists.txt#L797), so publishing a library change is otherwise an implicit consumer upgrade.
+2. Pin reviewed dependency revisions for reproducible integration. Xapiand currently fetches `cluster` at `main`, so publishing a library change is otherwise an implicit consumer upgrade.
 3. Add deterministic reproductions for the discovered legacy defects, then correct them in individually reviewable changes. Preserving compatibility does **not** mean preserving known unsafe decisions indefinitely.
 4. Distinguish wire compatibility from safety during mixed-version operation. Old peers can still report invalid replication progress or elect incorrectly; a byte-compatible rolling upgrade does not automatically acquire the corrected guarantee.
 5. Gate fixes on legacy election, relinquish, discovery, bootstrap, two/three/five-node, partition, and Xapiand cluster/E2E tests. Include old/new combinations in both leader and follower roles.
@@ -236,7 +238,7 @@ Host-local publication needs a concrete lifetime design:
 7. Preserve live/default/override layering. Deleting a live knob must continue to expose its baked default where that is the existing semantic.
 8. Store optional restart checkpoints in the persistent state directory. Runtime mappings alone are not reboot recovery.
 
-The existing [shared-memory layout](../src/detent_agent/shm_format.hh#L51) documents plain payload races. The [reader](../src/detent_agent/shm_reader.cc#L176) retries indefinitely when publication remains odd. Neither issue should survive the replacement design; WG21's [bytewise atomic-copy proposal](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p0603r0.htm) explains why ordinary seqlock retry does not legalize concurrent plain C++ payload access.
+The existing shared-memory layout documents plain payload races. The reader retries indefinitely when publication remains odd. Neither issue should survive the replacement design; WG21's [bytewise atomic-copy proposal](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p0603r0.htm) explains why ordinary seqlock retry does not legalize concurrent plain C++ payload access.
 
 Keep daemon operation aligned: foreground default, optional `--daemonize`, and read-only `--status`. Status should report process identity plus role-appropriate useful work. For the authority, expose quorum/storage readiness and durable/applied revisions; for the agent, expose published revision, source connectivity, lag, and last publication failure. Apply a deadline to status inspection, and never auto-start from it.
 

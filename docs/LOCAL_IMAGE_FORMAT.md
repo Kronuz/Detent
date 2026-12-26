@@ -35,18 +35,6 @@ The table `selected` (`DTTABLE1`, layout 4, `include/detent_local/store_table.hh
 
 No other layout is read (D43). A read takes the table's layout before any size rule: a whole table of an older layout (its 64-byte header and trailing digest, 96 bytes when empty), or a whole root of an older format whose digest its entry names, is `LayoutRefused`: the agent refuses the store once (`DiskStore::refusal()`), removes `selected`, opens empty and bootstraps a full copy; collection removes the old files no reader holds. A newer layout or format is not this agent's to remove, and a root whose digest differs from its entry's is damage: both fence the store and keep every file.
 
-## Verification and remaining gates
-
-The local layout, view and builder suites cover dynamic images above the former 4 MiB limit, integer extremes, malformed metadata and rows, scope rejection, one-byte work budgets, rollout evaluation, retained view lifetimes, checksum corruption, and exclusive cleanup exclusion while copied views retain a shared lease. The three suites pass on native macOS, Linux and FreeBSD, and under macOS ASan/UBSan. The Linux fixture uses explicit private permissions rather than inheriting a group-writable umask.
-
-Managed agent/SDK refresh integration has Stage 4 component acceptance. Sustained fleet qualification remains open. Exact-base delta/progress construction is now implemented as a library, with qualification recorded below. The complete [Stage 4 acceptance gates](DISTRIBUTION_ARCHITECTURE.md#whole-component-acceptance-gates) still apply; these reader tests do not establish production or fleet readiness.
-
-## Construction measurements
-
-The [local image benchmark](../benchmarks/local_image_bench.cc) forms 500,000 ordered definitions in one namespace: one quarter integers and three quarters booleans with both a global percentage and a per-switch percentage. The [three fresh-process samples](../benchmarks/local-image-measurements.json) produce a 14,233,697-byte wire object and a 41,000,219-byte local image. Image construction takes 296–304 ms over 119,383 budgeted turns; the largest observed turn is 571 µs. Validation takes 84–93 ms. Across 100,000 preconstructed keys permuted through the 125,000 integer records, lookups take 143–145 ms in total.
-
-Peak RSS is 139.6 MB, including the retained wire object, decoded definitions, complete image and prepared query strings. This corpus differs from the codec comparison workload, so its RSS is not a before/after comparison. The benchmark excludes mapping, publication durability and cleanup. It does not establish sustained refresh throughput, tail latency or an aggregate retention budget.
-
 ## Publication
 
 `AgentStore` (`include/detent_local/agent_store.hh`) is the directory's one writer; it holds `owner.lock` exclusively for its life. A cycle stages every file under a `.tmp-` name and links it to its derived name, syncs the owner records and reused names as one group and the payloads as another, writes the new table under a `.tmp-` name, syncs it, renames it over `selected`, syncs the directory and then bumps `change`. A reused name is kept when its bytes verify. `DiskStore` prepares each cycle on the owner and runs it on a worker; the cycle's peak is reserved before it starts and settled against the store's census afterward. A cut at any primitive leaves the table that was acknowledged or the one in flight, never a mix (T7, `tests/detent_agent/test_agent_store_crash.cc`). The wiring is in [status/namespace-s7.md](status/namespace-s7.md), "Wiring".
@@ -54,6 +42,8 @@ Peak RSS is 139.6 MB, including the retained wire object, decoded definitions, c
 `RecoveredGeneration` is minted only by the file reader. It binds the validated view and the table's entry to a retained directory descriptor and its device/inode identity, so a generation copied from another directory cannot substitute for that directory's own.
 
 ## Storage admission foundation
+
+The sections from here to [Leases](#leases) are the dated resource-accounting records of the October 2026 qualification, kept for their mechanisms and measurements.
 
 `distribution::StorageLedger` grants move-only byte tickets before allocation. `PagedStorage` keeps text and future flat rows in stable pages with intrusive metadata, charging each full page (including its header and alignment) until the allocation is freed. Allocation failure rolls back the ticket. Retirement releases one page per call and forbids further allocations once it begins. The concurrent ledger must outlive its pages and outstanding tickets; each page arena remains single-owner.
 
@@ -64,7 +54,7 @@ The storage test covers quota exhaustion before upstream allocation, allocation 
 
 ## Decoded wire ownership and measurements
 
-The unreleased distribution C++ API now exposes `StableRows`, borrowed `string_view` keys/names and `WireDefinition` values. A `WireDefinition` stores the scalar default, rollout percentage and rollout value, and an offset/count range into the owning update's override table; `snapshot.overrides(flag)` or `delta.overrides(flag)` returns a borrowed range. Keep the validated update alive while retaining row, text or override references. Validated updates are move-only, and moving invalidates the source Cursor. Core `KnobDef`, `Client`, authority storage and the serialized wire/image formats are unchanged.
+The distribution C++ API exposes `StableRows`, borrowed `string_view` keys/names and `WireDefinition` values. A `WireDefinition` stores the scalar default, rollout percentage and rollout value, and an offset/count range into the owning update's override table; `snapshot.overrides(flag)` or `delta.overrides(flag)` returns a borrowed range. Keep the validated update alive while retaining row, text or override references. Validated updates are move-only, and moving invalidates the source Cursor. Core `KnobDef`, `Client`, authority storage and the serialized wire/image formats are unchanged.
 
 `Limits::storage_bytes` bounds requested row/text/index page capacity per decoded update (256 MiB by default). Page capacity and allocation hooks are configurable through the same limits. `storage_capacity()` and `peak_storage_capacity()` report admitted capacity. Failed growth fences the decoder; `discard()` invalidates the update immediately and releases pages using byte credits across turns, refunding capacity only after each page is freed. Tests inject allocation failure at every page acquisition in both fixtures, verify retained capacity through moves, and exercise zero and just-insufficient quotas. Decoder, builder and publication suites pass on macOS, Linux and FreeBSD, and under macOS ASan/UBSan.
 
@@ -225,7 +215,7 @@ A prepared paged generation's `generation-<id>.image` is 512 bytes: its 320-byte
 
 The publisher writes `.image` with the generation's other files, before the table names it, and collection removes it with them. Collection takes every `generation-<32 hex>.<suffix>` name as its generation's, so files of a refused older layout go with their generation.
 
-Prepared mode rejects missing metadata and symlinked directory ancestors; clients never perform a complete scan as a substitute. Default activation, upgrade/rollback qualification, collection with unopened dependencies and first-read latency remain acceptance gates in the [fast-client blueprint](FAST_CLIENT_ARCHITECTURE.md).
+Prepared mode rejects missing metadata and symlinked directory ancestors; clients never perform a complete scan as a substitute. The managed reader activates prepared mode by default (`reader_validation: prepared`); the design is in the [fast-client blueprint](FAST_CLIENT_ARCHITECTURE.md).
 
 ## Live record and trusted restart
 

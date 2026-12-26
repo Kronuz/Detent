@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the October 2026 release plan. Release 1 (`v1.0.0`) shipped; what it promises is in [PRODUCTION_CONTRACT.md](PRODUCTION_CONTRACT.md) and what changed in [CHANGELOG.md](../CHANGELOG.md). The classic distributor adoption it lists is removed.
+
 # Initial release qualification
 
 **Updated:** 2026-10-27. **Status:** Stage 6 active. The owner includes the remaining reusable-library extractions before release.

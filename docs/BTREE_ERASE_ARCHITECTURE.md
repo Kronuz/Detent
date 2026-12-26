@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): a design for a container Detent does not use. The model tables are `detent::flat_map` ([BTREE_RELEASE_RISK.md](BTREE_RELEASE_RISK.md), [CONTAINER_SELECTION_ARCHITECTURE.md](CONTAINER_SELECTION_ARCHITECTURE.md)); no btree code is in the tree.
+
 # Btree erase and bounded reclamation: validated architectural blueprint
 
 ## Abstract

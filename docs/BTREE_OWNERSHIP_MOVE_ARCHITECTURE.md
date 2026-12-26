@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): a design for a container Detent does not use. Resolved 2026-10-24 by adopting `detent::flat_map` ([BTREE_RELEASE_RISK.md](BTREE_RELEASE_RISK.md)); no btree code is in the tree.
+
 # Ownership moves: validated architectural blueprint
 
 **Date:** 2026-10-22. **Status:** Reviewed candidate `25f9494` in qualification against `cbc3576`; not adopted.

@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the Stage 5C blueprint for the paged format, implemented. It presents the flat v1 image as a coexisting format; the agent writes one paged format ([LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md), [mechanisms/dense-pages.md](mechanisms/dense-pages.md)).
+
 # Immutable incremental publication
 
 **Date:** 2026-10-11
