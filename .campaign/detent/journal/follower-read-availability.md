@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-144450-df5d1c 261226-144452-c89a75
+State: in review at db609b5
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,6 +16,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   shows test FAIL lines. A2 fails-without resubmitted at bbc86e9 (branch
   mutant/detent/follower-read-availability/core-at-main: db609b5 with core.h at main) 6e4a95.
   CI 51950790159 red: attribution reruns queued (CI below); failed jobs rerun (attempt 2).
+- 2026-12-26 session 6, end: 6e4a95 (A2 fails-without) failed as it should; tsan rotate held
+  828bc0/a1e879 fail 5/5 at branch and main; peers x5 573159/a0ad85 pass 5/5 at both. Lead's
+  message: re-review running at db609b5; State "in review", no code, no new jobs.
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -54,9 +57,10 @@ F2 (main's exact-token variant of the same hole) closes with site 1's rule.
 
 ## Next
 
-1. Read df5d1c/c89a75 (peers fetch-failures beside load, branch/main). Both pass or both fail:
-   the macOS peers failure is not this branch's (a hunt row beside 102 for the lead); only the
-   branch fails: this quest's defect, find it. Then State "ready for review".
+1. The lead's correctness re-review at db609b5: no code changes on the branch until it rules.
+   Still queued, attribution only (no criterion): df5d1c/c89a75 (peers fetch-failures beside
+   load, branch/main). Both pass or both fail: the macOS peers failure is not this branch's
+   (a hunt row beside 102); only the branch fails: this quest's defect.
 2. `campaign accept follower-read-availability correctness --confirm F1=<suite be4e5b>` is the
    lead's; F2 and N4 are hunt candidates for the lead (hunt.md rows).
 3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): unproven bearing; no Detent run.
@@ -78,6 +82,8 @@ for a follow-up quest, left unchanged here.
 - msg-1558: answered by the lead's ruling; applied: harness edit committed with the election_max
   check and l_L report, A2 jobs at 3 seeds per arm, Busy admission untouched.
 - Lead (session 6, item 3): hunt row 102 read; CI failures checked against it (CI below).
+- Lead (session 6, re-review at db609b5): State set "in review at db609b5"; no code
+  changed, no job submitted after it; findings recorded above.
 
 ## Evidence
 
@@ -142,6 +148,9 @@ CI at db609b5, run 51950790159 attempt 1 (attempt 2 rerunning the failed jobs):
   df5d1c, main c89a75: pending. No earlier consensus CI run failed peers; 612b25f's
   macos-x86_64 passed it. peers_test.cc notes the macOS x86_64 CI VM stops the process
   mid-fetch (fetch-alongside-consensus is skipped there for it).
+- Cancelled 07ad77 (branch) and 409a79 (main): they ran fetch-exact, but CI's failing CHECK
+  (peers_test.cc:1245, "frozen peer" then the retried fetch) is in fetch-failures, the
+  scenario after it; df5d1c/c89a75 replace them with fetch-failures.
 
 | Criterion | Evidence |
 |---|---|
