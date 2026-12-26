@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: ready for review (test fix at 896e442e; jobs next)
+State: waiting on jobs 261226-003825-2dc665 261226-003845-365631
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,7 +20,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Jobs: mutant fails-without (A2), 52 runs beside the authority suite (A2), verify (A3). Then one correctness review (or waiver: the change is test-only).
+1. Jobs queued (46 ahead on the worker): 261226-003825-2dc665 (mutant, fails-without, A1+A2), 261226-003845-365631 (x52 strict beside the authority suite, A2). `campaign verify --for A3` queued nothing (A3 is CI: branch pushed, CI on the push). Then paste `campaign brief`'s table, Result, and one correctness review (or waiver: test-only change).
 
 ## Blocked on
 
@@ -31,8 +31,8 @@ Nothing.
 | Criterion | Evidence |
 |---|---|
 | A1 | Doing above (CI logs, injection); mutant job |
-| A2 | <jobs> |
-| A3 | <verify> |
+| A2 | 261226-003845-365631 (x52); 261226-003825-2dc665 (fails-without at refs/mutants/authority-restart-wake-timeout-lower) |
+| A3 | CI on the pushed branch |
 
 ## Result
 
