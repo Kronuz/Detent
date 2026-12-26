@@ -54,9 +54,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round at 98038f6 read whole: plain 38447f passed (0 FAIL; numbers as at 7b33ef7: F3 starts 16/84/8/62 = main's 3b5a0d exactly; the 66 on other non-rotating turns at retain 1, 64 hot is at main too, 3b5a0d, so it is N3's class, main's: for the lead's hunt list with N3). F7 fails-without 404f34: 9 FAIL; F3 9e1b33: 4 FAIL (56/318/24/186); N2 acb9da: 6 FAIL; A3 b24407 passed (-616 / -688 B); suite bb4f88 passed 253/253. Branch pushed at 98038f6.
 - Confirm line for the lead: `campaign accept journal-turnlog-shrink correctness --confirm F7=261226-145237-bb4f88 F3=261226-145237-bb4f88` (fails-without F7=404f34, F3=9e1b33).
 
+- Fix round 2 (CI 52009024842 at journal:98038f6: forwarding_starts_reuse_copies failed on every Linux row, libstdc++: 3 per start, 99 elsewhere at retain 1, 64 hot). Cause: a start opens the oldest segment's reader (reader(): readers_ node + File + `segment_name` string). The name is 22 chars: libc++'s small-string buffer holds 22, libstdc++'s 15, so the string is the third allocation. Reproduced locally with g++-16/libstdc++ at 98038f6 (261226-154928-ecb6b0: 24/126/12/93, 99 elsewhere = Linux CI exactly). Class (invariant: a turn that rotates nothing opens no file); sites: reader() on a forwarding start, on a forwarding continuation into a new oldest segment (the 66/99 "elsewhere"), and live() reading an old segment. Fix journal:3b94359: begin_segment keeps the filled segment's writer in readers_ (try_emplace; a reader live() opened stays), so no site opens a segment the log wrote; reclaim releases it as before. Only segments found at recovery open lazily. Probes at 3b94359: libstdc++ 261226-154929-e1414e and libc++ 261226-154930-c1fab6: 0 allocations at starts and 0 elsewhere, all four cases; spare_ring_steady constant (6464 / 6488 B), steady_turns 0. Test journal:32dd4f3 bounds both at 0 (tighter than main's 2/3 per start and 66/99). Mutant mutant/journal-turnlog-shrink/open-reader 8c0419f (head without the retention line).
+
 ## Next
 
-1. The lead confirms F7/F3 (line above) and runs the next review.
+1. Read this round's jobs and CI on the pushed head; the lead confirms F7/F3 (line above).
 
 ## Blocked on
 
@@ -89,7 +91,8 @@ Main's pools (261226-052702-f469b7, turn_log.h at main): 1,150,360 B still held 
 
 ## Rulings I made
 
-- F3 test bounds starts at main's 2 per start (lead ruling option 1); the non-start non-rotating turns are printed, not bounded: main allocates 66 there too (3b5a0d), N3's class.
+- forwarding_starts_reuse_copies bounds starts and the other non-rotating turns at 0 (fix round 2), not main's libc++ count: main is 2/3 per start (libc++/libstdc++).
+- The filled segment's writer stays open as its reader until reclaim: one descriptor per data segment (retain_segments + 1 by default, 5) instead of the oldest's only; TurnLog is one per host.
 - N2: each pool shrinks in its own try; groups_ takes the new count even after a failed shrink, so completed() never retries a shrink each turn. F6 and N4 left as nits (no change).
 - orphans_ swap (Host::commit) is outside F3's class: not on the turn path.
 
