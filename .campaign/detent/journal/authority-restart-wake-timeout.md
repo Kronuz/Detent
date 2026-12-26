@@ -30,9 +30,9 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-003825-2dc665 (the old lower check fails on the injected 150 ms unrecorded owner stall, which reproduces the CI shape storage 105-146 ms vs syncs 245-305 ms); CI logs job158.log/job159.log cited in Doing (macos-arm64 51250634186 round 3, deficit 53 ms; macos-x86_64 159551537743 round 0, deficit 55 ms) |
+| A1 | 261226-003845-365631 (the fix passes 52 of 52 beside the authority suite) and fails-without 261226-003825-2dc665 (the old lower check fails on the injected 150 ms unrecorded owner stall, which reproduces the CI shape storage 105-146 ms vs syncs 245-305 ms); CI logs job158.log/job159.log cited in Doing (macos-arm64 51250634186 round 3, deficit 53 ms; macos-x86_64 159551537743 round 0, deficit 55 ms) |
 | A2 | 261226-003845-365631 (x52); 261226-003825-2dc665 (fails-without at refs/mutants/authority-restart-wake-timeout-lower) |
-| A3 | ci:Detent CI on the pushed branch quest/detent/authority-restart-wake-timeout; campaign verify --for A3 queued nothing (CI is the check) |
+| A3 | `ci:macos-arm64` (the suite check, CI-only) and CI on the pushed branch quest/detent/authority-restart-wake-timeout |
 
 ## Result
 
