@@ -66,6 +66,25 @@ std::uint64_t env(const char *name, std::uint64_t fallback) {
 	return value && *value ? std::strtoull(value, nullptr, 10) : fallback;
 }
 
+// One phase's budget: past it the process prints `FAIL reader switch: phase <name> past <N> s` and
+// exits, so no join or wait in the phase can run on to ctest's timeout. The budgets of the default
+// phases sum to 300 s; a stress run (more than 2 readers) gets four times each.
+char watchdog_message[96];
+std::size_t watchdog_length = 0;
+void watchdog_fire(int) {
+	(void)!::write(2, watchdog_message, watchdog_length);
+	std::_Exit(1);
+}
+template <class Body> void phase(const char *name, std::uint64_t seconds, Body body) {
+	seconds *= env("DETENT_READER_SWITCH_READERS", 2) > 2 ? 4 : 1;
+	watchdog_length = std::size_t(std::snprintf(watchdog_message, sizeof watchdog_message,
+	                                            "FAIL reader switch: phase %s past %llu s\n", name,
+	                                            static_cast<unsigned long long>(seconds)));
+	std::signal(SIGALRM, watchdog_fire);
+	::alarm(unsigned(seconds));
+	body();
+	::alarm(0);
+}
 // A thread arms one window; the hook parks it there until the test releases it.
 struct Park {
 	std::atomic<int> state{0}; // 0 armed, 1 parked, 2 released
@@ -307,7 +326,7 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 			} else if (!shared->done.load())
 				CHECK(now - progress_at < 60s);
 			if (!shared->done.load() && ::waitpid(publisher, &status, WNOHANG) == publisher) {
-				std::fprintf(stderr, "publisher exited early: status %d\n", status); // never sets `done`
+				std::fprintf(stderr, "FAIL reader switch: publisher exited early: status %d\n", status); // never sets `done`
 				std::_Exit(2);
 			}
 			std::this_thread::sleep_for(10ms);
@@ -597,7 +616,6 @@ void cold_alarm(int) {
 void cold_forks(const std::filesystem::path &root) {
 	using namespace detent::local::detail;
 	for (const auto mode : {ColdMode::InFlight, ColdMode::Starting, ColdMode::Counted}) {
-		::alarm(60);
 		const auto store = root / ("cold-" + std::to_string(int(mode)));
 		detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 		CHECK(writer.publish_json(knobs(1)) == 1);
@@ -714,7 +732,6 @@ void cold_forks(const std::filesystem::path &root) {
 		CHECK(mappings(store) == baseline && descriptors() == fds);
 		LazyPageTesting::install(nullptr, nullptr);
 		t::install(hook, nullptr);
-		::alarm(0);
 		std::cout << "cold fork mode " << int(mode) << ": parent/child values, nested fork and cleanup pass\n";
 	}
 }
@@ -772,21 +789,23 @@ int main(int argc, char **argv) {
 		~Cleanup() { std::filesystem::remove_all(path); }
 	} cleanup{root};
 	t::install(hook, nullptr);
+	std::cout << std::unitbuf; // a killed run keeps the lines it printed
 	const auto began = std::chrono::steady_clock::now();
 	const std::string only = argc > 1 ? argv[1] : "";
 	// The switch case forks its publisher first, while this process has no other thread.
+	const auto switch_budget = env("DETENT_READER_SWITCH_SECONDS", 60) + 45;
 	if (only.empty() || only == "switch")
-		switching(root, false);
+		phase("switch", switch_budget, [&] { switching(root, false); });
 	if (only.empty() || only == "switch_lagging_list")
-		switching(root, true);
+		phase("switch_lagging_list", switch_budget, [&] { switching(root, true); });
 	if (only.empty() || only == "parks")
-		parks(root);
+		phase("parks", 20, [&] { parks(root); });
 	if (only.empty() || only == "forks")
-		forks(root);
+		phase("forks", 20, [&] { forks(root); });
 	if (only.empty() || only == "cold")
-		cold_forks(root);
+		phase("cold", 40, [&] { cold_forks(root); });
 	if (only.empty() || only == "capacity")
-		capacity(root);
+		phase("capacity", 10, [&] { capacity(root); });
 	std::cout << "ok: " << std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count()
 	          << " s, " << env("DETENT_READER_SWITCH_READERS", 2) << " readers\n";
 	return 0;
