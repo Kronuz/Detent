@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: working (journal_turn_log timeout: waiting on strict timing 261226-041545-93df01 and per-case probe 261226-042859-cb9d78)
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,6 +31,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 ## Next
 
 1. Jobs for A1/A2/A4 and the strict turn_bench A/B (A3 latency) submitted; then fold in review.
+
+## Decisions
+
+- lead, 2026-12-26: park_count samples after parking, as the busy turns are not parked groups; same bound (1 B per group); mutant park-leak (job below) fails at the new point. Proof: plain run and mutant run of `journal_journal_test park_count` at the head; the plain log's "host heap ... after parking / after the first 128 KiB busy turn / after the 192 busy turns" line attributes the 273,704 B to the turn buffer.
+- journal_turn_log timeout (not this quest's code): strict 93df01 (exclusive, 2 interleaved runs each): main 35.68 / 35.60 s, head 35.76 / 35.80 s wall, user 0.23-0.29 s: equal, and 99% of the time is full flushes (CPU 0.25 s). Earlier suites at main took 43-117 s for the same test (261216-e69bc8 117 s, 261213-9d6c8e 108 s), so it sat at the 120 s timeout before this quest. Fix at journal:8a865ee: one ctest entry per case (turn_seal/turn_bound precedent) plus journal_turn_log_cases, which checks CMakeLists' list against the test's table. No case or check dropped.
 
 ## Blocked on
 
