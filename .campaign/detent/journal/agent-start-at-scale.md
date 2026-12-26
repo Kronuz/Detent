@@ -65,7 +65,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (bytes discarded, wire bound checked), pass 2 re-creates the encoder over the same frozen
   histories and hands each 64 KiB chunk to the fragment encoder; std::logic_error if the second
   pass is longer or shorter than the count (before the final fragment). The probe gets BOUND
-  (Detent:92a65187). Main merged in.
+  (Detent:92a65187) and a FAIL line (Detent:111a88b5). Main merged in.
 - Iteration 261226-154225-c36ed3 (light, passed): 100,000 knobs, 2,425,982 body bytes through a
   1 MiB ledger, ledger peak 133,232 B (2 fragments + pages); body == encode_session_frames.
   The test's peak bound is now < 3 fragments. (261226-154100-77cefc: cancelled by my own commit.)
