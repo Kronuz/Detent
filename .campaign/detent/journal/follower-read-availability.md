@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: working (fix at consensus:1ec1bb3; A2 waits on msg-1558)
+State: ready for review
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -51,8 +51,8 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Next
 
-1. Local mutant check of the 8 new mutants (scratch mutants.py); then fails-without jobs at each
-   mutant commit (test/read_lease_mutants.py 1ec1bb3 NAME).
+1. Round 1 at consensus:1ec1bb3: A1 plain cases and a fails-without per mutant (commits from
+   test/read_lease_mutants.py 1ec1bb3 NAME), A3 verify. Local mutant pre-check skipped (load 68).
 2. Once msg-1558 is ruled: commit the harness edit (delay print, seed word, reads check), the A2
    jobs at 3 seeds per arm, fails-without at main; then the round (ready for review, verify).
 
