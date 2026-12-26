@@ -35818,6 +35818,8 @@
         "dns-voters",
         "ipv6"
       ],
+      "base": "9b6b703f46beb47b1c979aa14bfb4d47ebf5241d",
+      "branch": "quest/detent/docs-site-start",
       "checks": [
         {
           "cmd": "cd website && npm ci && npm run build && python3 -I ../tests/docs/check_links.py dist",
@@ -35900,9 +35902,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-25T23:23:31"
+      "updated": "2026-12-25T23:25:14",
+      "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
       "accepted": {},
