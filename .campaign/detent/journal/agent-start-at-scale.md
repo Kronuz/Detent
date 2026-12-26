@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: blocked on lead: the fix is in the authority's frames export (outside the file set); options below
+State: working
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -63,32 +63,39 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Lead rules on the fix (Blocked on). Then: fill the doc's table from the exclusive probes.
-2. With the fix: A3 test at a small store under a delivery heap below its answer; A2 exclusive
-   5M probe at the default heap; check build+publish fit 25 s.
+Lead ruled (Detent:e198c293): option 1, the two-pass frames export. File set adds
+src/detent_authority/frames_export.* and tests/detent_authority/test_frames_export_buffers.cc
+(A3 there; no CMakeLists edit needed). Option 2 is not the fix; option 3 and the --daemonize
+restart bound are hunt rows: leave them. This contributor ended at its context budget here.
+
+1. FramesExport two-pass (src/detent_authority/frames_export.{hh,cc}): pass 1 steps a
+   SessionFramesEncoder only to count `total_` (scratch discarded; the `maximum_` check stays);
+   pass 2 constructs a second encoder over the same `requests_` (which borrow `owned_`'s frozen
+   histories, so `owned_.clear()` moves to after pass 2) and hands each sealed 64 KiB chunk
+   straight to `fragments_` (OwnedFragmentEncoder(total_)); `chunks_` holds at most one chunk.
+   Check at pass 2's end that streamed bytes == total_ (throw otherwise). Delivery heap per
+   answer: O(chunk), not O(store). Caller: service_runtime.cc framing loop (~line 1485) uses
+   step/counted/frame_ready/take_frame/done; keep that interface.
+2. A3 test tests/detent_authority/test_frames_export_buffers.cc: a namespace whose encoded body
+   exceeds the delivery ledger (e.g. 100k knobs, ledger a few MiB) answers in full; the counted
+   length equals the streamed body bytes by value (both passes over the same frozen histories).
+   Fixtures: grep FramesExport in tests/detent_authority. `--for A3 --fails-without` on the
+   plain test at a mutant restoring the whole-body buffering.
+3. A2: exclusive probe at the DEFAULT heap (no DELIVERY_HEAP): `campaign job submit --quest
+   agent-start-at-scale --for A2 --level exclusive --minutes 10 --build "benchmarks/agent_start/
+   build.sh build-as" -- /usr/local/bin/python3 -I benchmarks/agent_start/run.py probe
+   ~/.scratch/detent/agent-start-at-scale/stores - 5000000 2` (5M authority restart ~150 s on
+   the shared machine; 100k/500k in a second job), plus `--fails-without` at main.
+   Bound: 5M ready <= 25 s. If build (32 s light) keeps it over, measure exclusive first.
+4. Fill the doc's table from the exclusive probes (261226-144827-5ec293, 261226-152832-1dbb0a
+   and A2's); `campaign verify agent-start-at-scale --for A4` once the round is committed.
 
 ## Blocked on
 
-Lead: the fix lives in src/detent_authority/frames_export.{hh,cc} (and a test in
-tests/detent_authority), outside this quest's file set; the agent side (detent_delivery,
-managed_host) cannot bound the authority's answer without a protocol change. Options:
-
-1. (Recommended) Two-pass export: FramesExport encodes once to count the body (bytes discarded,
-   checked against wire_bytes), then re-creates the SessionFramesEncoder over the same frozen
-   histories and hands each 64 KiB chunk straight to OwnedFragmentEncoder. One answer's delivery
-   heap becomes O(chunk) instead of O(store); no protocol or image change; cost one extra encode
-   (the 5M export phase is ~2.5 s). A3: an authority test exporting a namespace whose body exceeds
-   the delivery heap (e.g. 100k knobs under 4 MiB) answers, and fails without the fix.
-   Needs the lead to add those files to this quest (or split a quest).
-2. Config: add `delivery_limits.heap_bytes` (~512 MiB) to the 5M capacity profile and
-   docs/CAPACITY_RUNTIME.md. Memory stays O(answer); a default authority still fails past
-   ~2-4M knobs with only "unavailable" in the agent's log. A raised bound, not a mechanism fix.
-3. Either way, worth a follow-up: the agent logs only "unavailable" and retries an answer that
-   fails deterministically; the authority could log the export's refusal reason.
-
-Separate finding for the lead: the authority's restart replays its journal for 45-73 s at 500k
-and 149-168 s at 5M on these stores, past `--daemonize`'s 30 s startup bound (task's run_daemon
-default): `detent-authority --daemonize` cannot restart a 500k store that has not checkpointed.
+Nothing. The options as asked: 1 two-pass export (chosen); 2 raise delivery heap_bytes in the
+5M profile (rejected); 3 logging of the deterministic refusal (hunt row). The authority's
+restart replaying 45-73 s at 500k and 149-168 s at 5M, past `--daemonize`'s 30 s bound, is a
+hunt row too.
 
 ## Evidence
 
@@ -102,9 +109,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/mechanisms/agent-start-at-scale.md` (light-job table; exclusive 261226-144827-5ec293, 261226-152832-1dbb0a pending) |
-| A2 | blocked on lead |
-| A3 | blocked on lead |
-| A4 | blocked on lead |
+| A2 | <todo: exclusive 5M default-heap probe after the fix> |
+| A3 | <todo: test_frames_export_buffers + fails-without> |
+| A4 | <todo: campaign verify> |
 
 ## Result
 
