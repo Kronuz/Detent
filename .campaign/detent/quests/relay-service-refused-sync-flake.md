@@ -15,8 +15,9 @@ test's check as strict as it is.
 
 ## Acceptance criteria
 
-- A1 A reproduction at main that fails the check (a job), with the cause named: which file, and why
-  it is gone at the latest seal when the relay asks.
+- A1 A reproduction that fails the check (a job), with the cause named: which file, and why it is
+  gone at the latest seal when the relay asks. Main already retries the moved layout
+  (Detent:450fa2ed), so the reproduction runs at main without that retry.
 - A2 The fix: the reproduction passes; a `--fails-without` job at main; the check at :782 unchanged.
 - A3 50 runs of `test_relay_service` under `ctest -j8` beside the suite's other tests: none fail on
   this check (strict jobs).
@@ -30,6 +31,9 @@ The relay mirror's handling of the authority's history answers; no wire format c
 
 Lead, 2026-11-23: its own quest; port-reuse's main-vs-quest A/B timed out twice, and the failure
 shows on branches that do not touch the relay.
+
+Lead, 2026-12-26: A1 reproduces at main minus Detent:450fa2ed's 404 retry, since main already
+carries the fix (relay-service-test-flake); this quest adds the forced end-to-end pin.
 
 ## May land early
 
