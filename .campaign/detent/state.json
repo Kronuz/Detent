@@ -19848,6 +19848,28 @@
         ]
       },
       "text": "follower-read-availability landed: unlocks frees include/consensus/**, test/*learner* for consensus-lazy-learner-rest; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:14:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:14:08",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1597",
+      "items": {
+        "journal-delete-flush-by-mode": "frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "journal-delete-flush-by-mode",
+          "split-consensus"
+        ]
+      },
+      "text": "journal-turnlog-shrink landed: unlocks frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -29228,18 +29250,48 @@
         }
       ],
       "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T17:15:10",
+          "ci_skipped": "CI 52012276383 attempt 2: linux x3, ASan/UBSan, TSan, FreeBSD green; both macOS jobs still waiting for a hosted runner (starvation)",
+          "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "criteria": {
+            "A1": "261226-153609-248d29; fails without: 261226-163039-924eeb",
+            "A2": "261226-153623-81d31b; fails without: 261226-163044-c19346, 261226-163048-bf880a",
+            "A3": "261226-153650-4b71e7",
+            "A4": "261226-163025-8de2a0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-163025-8de2a0",
+              "level": "light",
+              "seconds": 1369.4,
+              "state": "done",
+              "what": "consensus-lazy-learner-rest check suite at dde8c7ea980b"
+            }
+          ],
+          "final": true,
+          "from": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "reason": "",
+          "tested": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-26T17:06:37",
+      "updated": "2026-12-26T17:15:15",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
