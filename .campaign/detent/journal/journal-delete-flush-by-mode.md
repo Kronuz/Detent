@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: blocked on lead: completion API (and its faultlab model), below
+State: working (journal side against the stated API; final evidence after completion-sync-flush-query and faultlab-sync-flush-model land)
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,6 +33,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
    plain x2), A2 crash cases + fails-without at the mutant, A4 `campaign verify`.
 
 ## Blocked on
+
+Nothing for the lead: msg-1 ruled option (a). The final evidence waits on quests
+completion-sync-flush-query and faultlab-sync-flush-model (this quest is after= both); journal
+then pins both and runs the round.
+
+msg-1 (lead: option (a); completion-sync-flush-query implements the API as written,
+faultlab-sync-flush-model follows; Store::found's founding flush is a hunt row): done. The journal
+side is written against the API at journal:28c5905 and probed against the patch in scratch;
+founding flush left out of this quest.
+
+### The API as proposed (record)
 
 **completion API** (a contract: the lead's to order). completion has no query; the smallest API is
 one predicate, named by the decision the caller makes, whose platform table stays in completion
