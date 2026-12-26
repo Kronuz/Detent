@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: ready for review
+State: waiting on jobs 261226-160450-cc50ce 261226-160456-0e90d3
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,8 +68,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] docs/mechanisms/set-latency.md: phase table from exclusive row 261226-151231-52aefd at Detent:f6bc2ece (100k knobs, 5 reps, 200 sets); names StateFile::save (producer.cc:226 there), 4 of 6 full flushes, 83 ms |
-| A2 | plain p50 168.2 [166.8, 169.1] (261226-151231-52aefd, Detent:f6bc2ece) -> 131.3 [129.3, 145.4] (261226-152224-c2f887, Detent:1ba43cc9): -36.9 ms; probed 186.8 -> 148.8; named phase (2 full flushes) 41.5 ms less 2 barriers 1.6 ms; fails-without 261226-152209-1f8bfa (pending) at mutant Detent:1939070a |
-| A3 | pending: test_producer_sync at the fix 261226-152202-22c7fd; fails-without 261226-152209-1f8bfa at the mutant |
+| A2 | plain p50 168.2 [166.8, 169.1] (261226-151231-52aefd, Detent:f6bc2ece) -> 131.3 [129.3, 145.4] (261226-152224-c2f887, Detent:1ba43cc9): -36.9 ms; probed 186.8 -> 148.8; named phase (2 full flushes) 41.5 ms less 2 barriers 1.6 ms; fails-without 261226-160456-0e90d3 (pending) at mutant Detent:e44e6192 |
+| A3 | pending: test_producer_sync at Detent:5b2497d6 261226-160450-cc50ce; fails-without 261226-160456-0e90d3 at mutant Detent:e44e6192 (refs/mutants/set-latency-floor-full-file) |
 | A4 | after operator-input-doors lands and the lead registers A3 |
 
 Examined: 261226-152202-22c7fd and 261226-152209-1f8bfa (A3 at 1ba43cc9 and its mutant) exited 2 at
