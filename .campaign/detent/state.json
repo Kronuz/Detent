@@ -19539,6 +19539,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1574"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T09:49:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T09:49:02",
+      "by": "campaign",
+      "closed": "contributor resumed to write Result and Evidence; CI rerun in flight",
+      "id": "msg-1576",
+      "settles": {
+        "todo": "e26347cc"
+      },
+      "text": "to do, critical path first:\ntodo: resume canonical-digest-removal (its journal waits on jobs 261226-091051-a37090, which passed 17 min ago; new): `campaign status canonical-digest-removal`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
