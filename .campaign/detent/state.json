@@ -37970,8 +37970,9 @@
         "test/core_*",
         "test/read_*",
         "test/follower_*",
+        "test/append_overlap_test.cc",
         "docs/mechanisms/read-lease.md",
-        "docs/mechanisms/read-index.md",
+        "docs/mechanisms/follower-read.md",
         "CMakeLists.txt"
       ],
       "history": [
@@ -38016,7 +38017,7 @@
       "risk": "high",
       "status": "active",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-25T23:26:46",
+      "updated": "2026-12-26T00:23:57",
       "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
