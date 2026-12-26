@@ -21,7 +21,7 @@ std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::str
 	return host.account(*user);
 }
 
-detent_cli::ConfigFile load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
+detent_cli::ConfigFile load_file(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
 	bool system_fallback) {
 	using enum detent_cli::FieldKind;
 	using Inputs = process::AgentInputs;

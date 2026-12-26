@@ -165,7 +165,7 @@ inline SetSettings load_set(const detent_cli::Host& host, const Args<SetInputs>&
 		}
 	}();
 	detent_cli::ConfigFile file;
-	if (located) file = detent_agent::load_config(host, flags.as<detent_cli::ConfigInputs>(), false);
+	if (located) file = detent_agent::load_file(host, flags.as<detent_cli::ConfigInputs>(), false);
 	set.config_path = file.searched;
 	if (auto named = detent_cli::environment(kProducerVariable))
 		set.credential = std::move(named);
@@ -206,7 +206,7 @@ template <class Table> inline Settings<Table> load(const detent_cli::Host& host,
 	settings.daemonize = args.present(Table::daemonize);
 	settings.status = args.present(Table::status);
 	settings.initialize_managed = args.present(Table::initialize_managed);
-	auto file = detent_agent::load_config(host, args.template as<detent_cli::ConfigInputs>());
+	auto file = detent_agent::load_file(host, args.template as<detent_cli::ConfigInputs>());
 	settings.config = std::move(file.values);
 	settings.config_path = std::move(file.searched);
 #ifndef DETENT_READER

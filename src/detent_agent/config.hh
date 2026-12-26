@@ -26,9 +26,14 @@ inline constexpr char kSystemAccount[] = "_detent";
 #else
 inline constexpr char kSystemAccount[] = "detent";
 #endif
-// detent-agent.json through ARGS' --config and --system.
-detent_cli::ConfigFile load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
+// detent-agent.json through ARGS' --config and --system: its values, the file and where it was looked for.
+detent_cli::ConfigFile load_file(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
 	bool system_fallback = true);
+// load_file's values.
+inline Config load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
+	bool system_fallback = true) {
+	return load_file(host, args, system_fallback).values;
+}
 // --publisher-user or publisher_user (a UID or a name host.account resolves), else host.uid (a system
 // read: kSystemAccount).
 std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::string> user, bool system);
