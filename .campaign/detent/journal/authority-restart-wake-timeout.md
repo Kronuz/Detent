@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: working
+State: ready for review (test fix at 896e442e; jobs next)
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,41 +9,31 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- A1 in progress. The quest's original timeout (2 of 3 ctest -j4 runs, Dec 2) predates authority-restart-wake r1-r5 (landed c664fd54; the test now checks figures, not timing). Today's misses are the lower check: CI logs read whole (scratch: .scratch/detent/authority-restart-wake-timeout/job158.log, job159.log).
-  - macos-arm64 run 51250634186 attempt 1, round 3: stop own 0 ms, storage 155, syncs 208 = all 208 before the stop (journal write's lagged sync after baseline), history 408; deficit 53 ms.
-  - macos-x86_64 job 159551537743 round 0: storage 143, syncs 198 (union less blocks), blocks 544 ms of the 752 ms stop; deficit 55 ms.
-  - Hypothesis: the figure by design leaves out owner lateness past due+2 ms in a slice (runtime StorageWait), the hook counts the whole sync, so a ~50 ms scheduling stall of the owner under CI load fails the lower check. Test: soak under busy loops (strict job) with a diag.
+- A1 cause (test, not product). The Dec 2 timeouts (2 of 3 ctest -j4 runs) predate authority-restart-wake r1-r5 (c664fd54, 60 s ctest timeout; r5 made the slot test skip syncs, 36 s -> 12 s); the test now fails by its checks, not by timing out. Today's three misses are all the lower check (`storage + 50 < syncs`): CI logs read whole (scratch .scratch/detent/authority-restart-wake-timeout/job158.log, job159.log).
+  - macos-arm64 51250634186 attempt 1, round 3: stop own 0 ms, storage 155, syncs 208, all 208 before the stop (the journal write's lagged sync after the baseline): deficit 53 ms.
+  - macos-x86_64 job 159551537743, round 0: storage 143 (a normal figure: 114-126 here), syncs 198 (here 92-109), blocks 544 ms (here 450-470): deficit 55 ms.
+  - Mechanism: the runtime's StorageWait counts a sleeping owner only to each slice's due + 2 ms ("an owner that resumes later ran something else"), so a stretch the owner's thread did not run for any reason (descheduled by the host, not only the test's two recorded blocks) is left out of the figure, while the hook counts the whole sync. Deficit = unrecorded owner stall (the figure keeps only the part of a stall before due + 2 ms per slice). Both CI deficits are 53-55 ms, one stall each.
+  - Not reproduced from the host: 24 + 32 + 32 runs (light, host load 50-100 on 16 CPUs, 4 ways) all passed, deficits (storage - syncs) round 3: -8 to -3, round 0: +10 to +24. The host's stalls stay under 5 ms. Reproduced by injection: a 150 ms owner handler posted at the start of round 3's lagged journal sync and not recorded as a block gives storage 105-146 ms for syncs 245-305 ms (deficit 140-159), exactly the CI shape, and the old check fails on it (mutant job).
+- Fix (test only, 896e442e): `Probe` posts a no-op to the owner's thread every 2 ms and records each that ran 5 ms or more late (`stalls`, blocks included). `synced_ms(..., stalled)` leaves blocks and stalls out (merged, so a block inside a stall is not subtracted twice) for the lower check and for the stop's own time; the upper check, the cap and the wall check keep blocks only (a stall only lowers the figure, never raises it). The 50 ms tolerances are unchanged. Round 3's write now stalls the owner 150 ms unrecorded and asserts the figure ended >= 50 ms under the syncs (stall ran once), so the case runs every time; the round line prints the stalled ms.
+- Mutant refs/mutants/authority-restart-wake-timeout-lower (53adf5f6): the lower check against the syncs without stalls: must fail every run (precondition and the old check coincide).
+- Local at 896e442e: 32 of 32 passed (4 ways x 8, light, load 50+); round 3 stalled 140-159 ms every run, round 0 stalled 0.
 
 ## Next
 
-1. Reproduce under hogs (soak.sh), confirm the deficit is owner lateness; then decide fix.
+1. Jobs: mutant fails-without (A2), 52 runs beside the authority suite (A2), verify (A3). Then one correctness review (or waiver: the change is test-only).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | Doing above (CI logs, injection); mutant job |
+| A2 | <jobs> |
+| A3 | <verify> |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
-
-## Rulings I made
-
-<Decisions inside the quest's scope, so the reviewer can check them.>
+<pending>
