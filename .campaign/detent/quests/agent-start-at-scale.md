@@ -5,32 +5,39 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`detent-agent --daemonize` against an authority holding 5,000,000 knobs returns ready in a bounded
+time that grows no faster than the store. benchmarks-user-paths' prepare (job
+261226-115605-369d9f, at Detent:1514a971) loads 5M knobs in 500 s, then the agent's `--daemonize`
+does not return within 120 s; at 100,000 knobs it returns in 1.56 s and at 500,000 in 2.50 s
+(jobs 261226-115545-464a79, 261226-115555-2dd5a4). The cause is named and fixed at its mechanism.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] The cause: `docs/mechanisms/agent-start-at-scale.md` tables the agent's start
+  phases (connect, first image fetch, verify, map, publish ready) at 100k, 500k and 5M knobs, from
+  a probe job, and names the phase that breaks the scaling and why.
+- A2 The fix: the agent at 5M knobs returns ready within 4x the 500k time per knob scaled
+  linearly (at most 25 s on this host), shown by an exclusive probe job at 100k, 500k and 5M; a
+  `--fails-without` job at main.
+- A3 A test in the suite checks the mechanism by value at a size the suite can afford (the
+  phase's cost per knob or the bound that broke), and fails without the fix.
+- A4 The suite passes and CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None changed: the image format and the delivery protocol stay as they are. A fix that would change
+either stops and asks the lead.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: opened from benchmarks-user-paths' 5M prepare failure. The benchmarks page
+reports 100k and 500k until this lands; the 5M row follows it.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+The probe and the mechanism note (A1).
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+T1 investigation then fix (files above; implementation, strong tier, high effort). Reuse
+benchmarks/user_paths' prepare to build the stores; machine work only through jobs.
