@@ -16,11 +16,13 @@ failed or unexpected answer. The corpus: knob i is `n<i % 100>:k<i>`, a plain in
 
 from __future__ import annotations
 
+import fcntl
 import http.client
 import json
 import os
 import platform
 import queue
+import re
 import resource
 import secrets
 import shutil
@@ -366,6 +368,22 @@ def spawn(command: list[object], env: dict[str, str]) -> tuple[int, str, int, fl
     return child.returncode, out.decode(), usage.ru_majflt, elapsed
 
 
+def flush_floor(directory: Path, count: int = 20) -> float:
+    """Median nanoseconds of one 4 KiB write and F_FULLFSYNC, the full flush the authority's storage uses."""
+    path, samples = directory / "flush-probe", []
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        for n in range(count):
+            start = time.perf_counter_ns()
+            os.pwrite(fd, bytes([n]) * 4096, 0)
+            fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+            samples.append(time.perf_counter_ns() - start)
+    finally:
+        os.close(fd)
+        path.unlink()
+    return statistics.median(samples)
+
+
 def measure_set(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     sandbox = Sandbox(out / "run")
@@ -389,6 +407,7 @@ def measure_set(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]:
 
         one_set()  # the first set also opens detent set's producer session
         floor = [spawn(["/usr/bin/true"], sandbox.env)[3] for _ in range(50)]
+        flush = flush_floor(out)
         per_rep, rate = [], []
         for _ in range(reps):
             start = time.perf_counter()
@@ -421,6 +440,7 @@ def measure_set(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]:
                 "latency_ns_p50": median_range(per_rep),
                 "sequential_sets_per_s": median_range(rate),
                 "spawn_floor_ns_p50": statistics.median(floor),
+                "full_flush_ns_p50": flush,
             },
             "http_api": throughput,
             "authority_rss_kib": rss(sandbox.pid(BUILD / "src/detent-authority", "--status", "--port", sandbox.port)),
@@ -532,6 +552,12 @@ def measure_read(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]
     }
 
 
+def job_id() -> str:
+    """The campaign job's id, from its output directory's path ($JOB_OUT); empty outside a job."""
+    found = re.search(r"\d{6}-\d{6}-[0-9a-f]{6}", os.environ.get("JOB_OUT", ""))
+    return found.group(0) if found else ""
+
+
 def host() -> dict[str, Any]:
     def sysctl(key: str) -> str:
         return subprocess.run(["sysctl", "-n", key], capture_output=True, text=True, check=True).stdout.strip()
@@ -551,8 +577,34 @@ def host() -> dict[str, Any]:
     }
 
 
+def artifact(target: Path, results: list[Path]) -> None:
+    """One artifact from result.json files: the host and build once, each job's result by case and size."""
+    loaded = [json.loads(p.read_text()) for p in results]
+    hosts = {json.dumps(r["host"], sort_keys=True) for r in loaded}
+    commits = {r["commit"] for r in loaded}
+    if len(hosts) != 1 or len(commits) != 1:
+        raise RuntimeError(f"results differ in host or commit: {hosts} {commits}")
+    document = {
+        "benchmark": "user paths: detent set at scale, cold and warm reads per API",
+        "source": "benchmarks/user_paths/run.py",
+        "commit": commits.pop(),
+        "host": loaded[0]["host"],
+        "coordination": "each job under quiet exclusive, one store size per job",
+        "jobs": sorted(r["job"] for r in loaded),
+        "set": {str(r["knobs"]): r for r in loaded if r["case"] == "set"},
+        "read": {str(r["knobs"]): r for r in loaded if r["case"] == "read"},
+    }
+    for case in ("set", "read"):
+        for entry in document[case].values():
+            del entry["host"], entry["commit"]
+    target.write_text(json.dumps(document, indent=1) + "\n")
+
+
 def main() -> None:
     command = sys.argv[1] if len(sys.argv) > 1 else ""
+    if command == "artifact" and len(sys.argv) > 3:
+        artifact(Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]])
+        return
     if command == "prepare" and len(sys.argv) == 4:
         prepare(int(sys.argv[2]), Path(sys.argv[3]).resolve())
         return
@@ -567,7 +619,7 @@ def main() -> None:
             "store_commit": prepared["commit"],
             "prepared": prepared,
             "host": host(),
-            "job": os.environ.get("JOB_ID", ""),
+            "job": job_id(),
             "date": time.strftime("%Y-%m-%d"),
         }
         (out / "result.json").write_text(json.dumps(result, indent=1))

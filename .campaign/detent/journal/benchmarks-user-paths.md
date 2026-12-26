@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,9 +22,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   clone (`cp -cR`) nothing has read (docs/perf/last-mile-reads.md's C3 method, no root), with the
   child's major faults recorded to show it.
 
+- Smoke at 100K under quiet light passed (prepare 16.7 s load + 2.6 s agent; set and read, 1 rep).
+  Loaded-machine smoke numbers, not published: detent set ~213 ms, HTTP 1 producer ~11 tx/s.
+
 ## Next
 
-1. Light smoke at 100K (prepare, set 1 rep, read 1 rep) under quiet light; fix the harness.
+1. Submit prepare (light) per size, then exclusive set/read per size after it.
 2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
 3. Artifact benchmarks/user-paths-<date>.json, then the page.
 

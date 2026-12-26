@@ -9,7 +9,7 @@ cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DDETENT_BUILD_TESTS=
 	-DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_PYTHON=ON \
 	-DPython3_EXECUTABLE="$python" >/dev/null
 grep -Eq '^CMAKE_BUILD_TYPE:[A-Z]+=Release$' "$build/CMakeCache.txt"
-cmake --build "$build" -j4 --target detent detent-agent detent-authority detent_user_paths_read \
+cmake --build "$build" -j4 --target detent-reader detent-agent detent-authority detent_user_paths_read \
 	detent_python detent_reader_shared
 # The bench executable: cargo prints its path; it links the shared libdetent_reader of BUILD.
 bench=$(DETENT_BUILD_DIR=$build CARGO_TARGET_DIR=$build/rust-target cargo bench --offline --no-run \
