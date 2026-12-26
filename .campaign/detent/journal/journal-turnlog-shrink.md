@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: fixing F7, F3, N2
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
