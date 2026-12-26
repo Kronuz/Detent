@@ -228,10 +228,9 @@ that value or is outside by one of four criteria:
 |---|---|---|
 | authority `process::parse` (main.cc:51-61: 14 members, logging's 3: 16 values) | all 16, `process.max_clients_explicit` included | none |
 | relay `process::parse` (main.cc:44-49: 6 fields; `HostSettings`, host.hh:10-16: 7; logging's 3: 14 values) | all 14, `process.max_clients_explicit` included | none |
-| agent `process::load` (main.cc:55-63: 10 members, logging's 3: 12 values) | 11, `process.default_store` included | 4: `config`, which only the namespace reads (`setting`, `load`), whose results are lines |
-| get `process::load` (the DETENT_READER flavor of the same body) | `system`, `managed`, `generation_dir`, `default_store`, `runtime_dir` (the get role) | 4: `daemonize`, `status` and `initialize_managed`, false: check_get_args refuses their flags (main.cc:98-116); `config`, as for the agent |
-| get `process::launch_plan` (main.cc:185-205: `LaunchPlan`'s `program` and `argv`) | none in the dump | 4: both, held whole by launch.sh's record (D5): `argv[0]` is `program`, and the stand-in's `start` line names the file that runs |
-| set `process::load_set` (main.cc: `SetSettings`, 2 fields) | both: `process.system`, `process.credential` (the set role) | none |
+| agent `process::configure`: `Status` and `Daemon` (`host`, `settings`), `Settings<AgentInputs>` (main.cc: 12 members, logging's 3: 14 values) | `config_path` and 10 more, `process.default_store` included | 4: `words` and `config`, which only the namespace reads (`setting`), whose results are lines; `host`, the dumper's own |
+| get `process::configure`: `Get` (`host`, `name`, `settings`, `launch`), `Settings<GetInputs>` (the DETENT_READER flavor of the same body) | `config_path`, `system`, `managed`, `generation_dir`, `default_store`, `runtime_dir` (the get role) | 4: `daemonize`, `status` and `initialize_managed`, false: check_get_args refuses their flags; `words` and `config`, as for the agent; `name` and the read's own words (`--hash`, `--switch`, `--default`), operator.sh's get cases; `launch`, `launch_words`' `Forwarded`, held whole by launch.sh's record (D5): `start` runs it after the agent's path, and the stand-in's `start` line names the file that runs |
+| set `process::configure`: `Produce` (`host`, `name`, `definition`, `settings`), `SetSettings` (4 fields) | `process.system`, `process.credential`, `process.state_dir`, `process.config_path` (the set role) | 4: `name` and `definition`, operator.sh's detent-set.txt |
 | `producer::load_credential`: `Credential` (producer.hh: 9 fields) | `cluster`, `group`, `epoch`, `token`, `address`, `port`, `hostname`, `ca` (the producer role) | 4: `path`, the set role's `process.credential` |
 | agent `process::managed_run` (main.cc:268-273: 6 fields; `ManagedSettings`, config.hh:11-14: 2) | `settings.detach`, `settings.shutdown_timeout`, `default_store` (the agent role) | 4: `configuration`, `directory`, `mode` and `system`, through the managed role's loader call (mutants managed_run_ignores_system, managed_run_ignores_initialize, managed_run_other_directory) |
 | `load_service_options`: `ServiceOptions` (service.hh:36-58), `NodeOptions` (node.hh:13-30), consensus's `FixedConfiguration` and `Timing` (consensus types.h:43-48, :113-123), `PeerOptions`, `Credential` and the limit structs | every field the loader writes, `node.configuration.configuration` as `configuration` included | 1: `requests`, `queued_bytes`, `reply_bytes`, `seal_after`, `timeout`, `waiters`; `Timing`'s `snapshot_timeout`, `quiesce` and `lease_drift`; `storage`'s two scalars beside its three printed pools (the loader writes only the pools); `delivery` but `bytes` and `namespaces`: `string_bytes`, `records`, `overrides_per_definition`, `definition_bytes`, `storage_bytes`, `storage_page_bytes`, `storage_allocate`, `storage_release`, `storage_account`; `consensus`'s `voters` (the loader reads it as a bound), `command_bytes`, `control_entries`, `rpc_bytes`, `rpc_entries`, `reads`, `uncommitted_entries`, `members`; `scheduling`'s `foreground_burst`, `scan_entries`, `async_appends`, `follower_batch_bytes`, `follower_batch_entries`, and `flow`'s `pipeline`, `window_bytes`, `frame_bytes`; PeerOptions but `tls`, `listen`, `addresses`, `pins` and `fetch_bytes`: `incoming_bytes`, `outgoing_bytes`, `queued_messages`, `handshakes`, `pipeline_frames`, `window_bytes`, `deadline`, `resolve_deadline`, `stagger`, `resolver`, `fetches`, `fetch_deadline`; tls::Options' `system_roots` and `strict`, of `peer_tls` and `publisher_tls`. 2: `Credential::grants`, which Service rebuilds from the printed namespaces (service.cc:79); `peers->refused`, `main`'s hook; `peers`' `reader`, `wake` and `clock` and `scheduling.async_storage` (service_runtime.cc:951-975); `application.layout.log_entries` and `.log_bytes`, which node.cc:346-347 fills from the printed consensus limits. 4: `node.configuration.cluster`, which `validate_node_options` refuses unless it equals the printed `context.cluster` (node.cc:93) |
@@ -304,7 +303,14 @@ at Detent:de35bb27, section 3):
    process's one Args and calls `run(configure(host, args))`; each program's `main` is that one line.
    `configure` is the only function that receives the Args; `run` receives only its result: a
    `detent_cli::Answer` (help, version, usage) or the program's settings. The relay's are
-   `process::Settings`. The authority's are `process::Configured`: the host, the `Request` (the
+   `process::Settings`. detent-agent's and detent's are one struct per mode, each with the host,
+   from one `configure` overload per table: `ExecSet` (detent set's words, forwarded to the agent)
+   and `Get` (the knob, `Settings<GetInputs>`, the launch's words); `Produce` (detent-agent set's
+   knob, definition and `SetSettings`), `Status` and `Daemon` (`Settings<AgentInputs>`). A
+   `Settings` holds each value flag's first word, so `setting`, `publisher`, `mapping_bytes`,
+   `prepared_reader` and `managed_run` read the struct, and run calls each where it did before:
+   `--status`' reader limits inside its own refusal, a get's publisher after its no-source refusal.
+   `exec` runs a program with its path as argv[0] and the `Forwarded` words after it. The authority's are `process::Configured`: the host, the `Request` (the
    checked words: location, modes, logging words, each value flag's word) and the settings they
    give. After founding, `run` calls `process::settings(host, request)`, which reads the main file
    the lookup finds then and merges the same words over it. `refuse` maps what either throws to
@@ -317,6 +323,14 @@ at Detent:de35bb27, section 3):
    hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) are compiled only into the twins.
    The import list below holds both doors: `getenv` and `execv` each name their one owner object.
    Mutant census_environment_object (test_state_census) puts the door back in an object of its own.
+
+The test-only input observer reports only a strict loader's key lists (the configuration-key
+channel's holder). The other channels have their own: the logging spellings are
+`LoggingWords::kValues` and `kNoColor`, which `take_logging` matches and `inputs ROLE` lists; the
+pinned logger's variables are its sources' getenv calls, which config_dump.py's coverage reads; each
+location and the configuration path the lookup searched (`ConfigFile::searched`, each program's
+`config_path`) are dump lines. Stated miss: a location function that starts reading another
+`Variable` is no coverage failure; its value is a dump line, and a row names it.
 
 ## Import list
 
@@ -383,7 +397,9 @@ and the shell stand-in (D244). Design r3 N7 and N9 fall with the rules; r3 N11 i
 
 ## Derived values the dump adds
 
-Beside round 1's lines: `process.config_path` (every role), `process.publisher_uid` as the UID the
+Beside round 1's lines: `process.config_path` (every role, each program's `config_path`),
+`process.system_publisher` (`kSystemAccount` when a `--system` read names no publisher user: the
+dumper's own reading of `publisher_uid`'s condition), `process.publisher_uid` as the UID the
 seam resolved (60123, 60124, 60125, or the numeric value given), the managed role's `directory`
 and `open_mode`, the loader's own fields, and its `view_limits.*` copies; the agent role's
 `process.detach` and `process.shutdown_timeout_ms` from `managed_run`, or `process.managed_run` with
