@@ -19892,6 +19892,21 @@
         ]
       },
       "text": "consensus-lazy-learner-rest landed: unlocks frees include/consensus/**, test/** for split-consensus; frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:12:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:12:26",
+      "by": "campaign",
+      "closed": "handled: journal-turnlog-shrink and consensus-lazy-learner-rest landed; split-consensus and journal-delete-flush-by-mode started",
+      "id": "msg-1596",
+      "settles": {
+        "todo": "6eef0fc0"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-turnlog-shrink (its journal waits on the lead: blocked on lead: suite 261226-160457-d3ef46 timed out spare_ring_steady under load, not this round's code (2da3f5); rerun the suite or rule; it asks: Nothing.; new): `campaign status journal-turnlog-shrink`, answer it (`campaign message journal-turnlog-shrink TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
