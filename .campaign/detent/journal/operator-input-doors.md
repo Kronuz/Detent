@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 1: the import list, test-only, the quest's "may land early" increment)
+State: waiting on jobs 261226-085238-89ce4b 261226-085224-65981b (probes: the macOS import census, the differential control)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,20 +23,36 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Write imports.txt from the census (macOS); ctest test_release_imports in tests/CMakeLists.txt
-   (Ninja, no sanitizer); mutants X7-X10 and a getenv outside its owners (dep patch for X10 via
-   mutant.sh under `_deps/`); push for Linux's census, fold its lines.
-2. Round 2 once the lead extends the file set (msg-1573): first port correctness r3's
-   differential.sh and vectors.txt (home .scratch/detent/review-rc5-operator-values-correctness-r3/)
-   into tests/release/compat as A5's differential, run at the base as its control. Then Args:
-   today's grammars differ by program and their error order is behavior (vectors auth-help-late,
-   auth-positional), so Args keeps each idiom, by entry: `present(e)` (has_flag, `--system` for
-   locations), `first(e)`/`last(e)` (arg_value; authority/relay `values[arg]=`), `count(e)` (-v),
-   a logging group matched before the program's group over the words it leaves, per-entry value
-   rule (refuse `-` or `--`), the program's unknown-word message, `refusal()` raised where today's
-   loop throws, `forward(except...)` opaque for get's launch, positionals for get/set. Readers take
-   the program's enum; detent_cli's main builds Args; environment(Entry) is the one getenv.
-3. Round 3: A5 run(configure(host, args)) and the whole-struct dump.
+1. When 261226-085238-89ce4b ends: its log names build/census.txt in the job's slot checkout
+   (.scratch/build-imports/census.txt). Write tests/release/imports/imports.txt from its CENSUS
+   lines: `c`/`c++` for every symbol but the doors; `door NAME OWNER...` from the REFERENCE lines
+   for getenv (today: detent_cli:config.cc.o, detent-agent and detent-reader's
+   detent_agent/main.cc.o, detent-authority's detent_authority/main.cc.o, the pinned logger's two
+   objects), execv, fork?, getpwnam_r, geteuid, std::filesystem temp_directory_path/absolute/
+   canonical/current_path, localtime_r, SSL_CTX_set_default_verify_paths, getaddrinfo, isatty...
+   (the review's door families, imports.py's docstring); plus owner-less doors `system`,
+   `setlocale`, `environ` (the mutants rely on them). popen stays unlisted (X7's unclassified).
+2. Round 1's evidence: commit imports.txt, State "ready for review", then
+   `campaign verify operator-input-doors --for A2` (suite) and one `--for A2 --fails-without`
+   job per mutant: `bash tests/release/compat/mutant.sh tests/release/compat/mutants/P.patch
+   test_release_imports` for P in imports_x7_launch_shell, imports_x8_config_from_env,
+   imports_x9_setlocale, imports_x10_dependency_environ, imports_getenv_outside_owner. Push the
+   branch for CI's Linux and macOS-LLVM census: fold their FAIL `unclassified` lines (the test
+   prints `(raw)` beside each) into the list, CI green on every platform.
+3. Round 2 (file set extended, msg-1573): see the plan below; the authority step waits on
+   tests/detent_authority/CMakeLists.txt.
+
+Round 2's plan: first run differential.sh at the base as its control (261226-085224-65981b).
+Today's grammars differ by program and their error order is behavior (vectors auth-help-late,
+auth-positional), so Args keeps each idiom, by entry: `present(e)` (has_flag, `--system` for
+locations), `first(e)`/`last(e)` (arg_value; authority/relay `values[arg]=`), `count(e)` (-v), a
+logging group matched before the program's group over the words it leaves, a per-entry value
+rule (refuse `-` or `--`), the program's unknown-word message, `refusal()` raised where today's
+loop throws, `forward(except...)` opaque for get's launch, positionals for get/set. Readers take
+the program's enum; detent_cli's main builds Args. The environment door: one closed enum
+`detent_cli::Variable` in detent_cli and `environment(Variable)` in environment.cc (unset and
+empty both nullopt, as every caller reads today); reader_capacity's ten computed names become
+entries. Round 3: A5 run(configure(host, args)), the whole-struct dump, differential.sh as A5's job.
 
 ## Blocked on
 
