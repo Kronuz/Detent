@@ -33,6 +33,8 @@ either stops and asks the lead.
 Lead, 2026-12-26: opened from benchmarks-user-paths' 5M prepare failure. The benchmarks page
 reports 100k and 500k until this lands; the 5M row follows it.
 
+Lead, 2026-12-26: the fix is the two-pass frames export (journal option 1): FramesExport counts the body in a first encode, then streams each chunk to the fragment encoder, so one answer's delivery heap is O(chunk), not O(store). No protocol or image change. The A3 test goes in tests/detent_authority/test_frames_export_buffers.cc (a namespace whose body exceeds the delivery heap answers; it fails without the fix). Raising the capacity profile's heap_bytes is not the fix. The agent retrying a deterministic export refusal with only "unavailable" logged, and the authority's journal replay outlasting `--daemonize`'s 30 s, are hunt rows.
+
 ## May land early
 
 The probe and the mechanism note (A1).
