@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: ready for review
+State: waiting on jobs 261226-075103-226f06 261226-080212-470562 261226-080214-73cd44 261226-080216-b0035d 261226-080218-9c9de1 261226-080220-d25488
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the A1/A2 jobs finish: fill the cause table (phase waits idle vs under suite load, sample shares), paste brief's Evidence table, write Result and docs note.
+1. When the probe 226f06 ends: if its p100 is over 300 s, cancel A2 a-d and look at its spent/primitives lines (main thread vs workers). Else read A2 a-d: p100 over 20 runs, counts (57572 / 948 / 131 / 53), and fill the A1 table from their spent lines beside c11444's; write Result.
 
 ## Blocked on
 
@@ -50,9 +50,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | loaded shares 261226-070121-c11444 (at 96251d50); pending probe 261226-075103-226f06 (at c36b9a6f) |
-| A2 | pending probe 261226-075103-226f06 (at c36b9a6f) |
-| A3 | (to submit) |
+| A1 | before: loaded shares 261226-070121-c11444 (at 96251d50); after: the A2 jobs' spent lines; probe 261226-075103-226f06 (at c36b9a6f) |
+| A2 | fix a-d at c6b36631 (code of c36b9a6f): 261226-080212-470562, 261226-080214-73cd44, 261226-080216-b0035d, 261226-080218-9c9de1; main: 261226-041134-918e89 (p100 342.79 s, same counts) |
+| A3 | suite 261226-080220-d25488 |
 
 ## Result
 
