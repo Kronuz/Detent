@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: waiting on jobs 261226-075103-226f06 261226-080212-470562 261226-080214-73cd44 261226-080216-b0035d 261226-080218-9c9de1 261226-080220-d25488
+State: waiting on jobs 261226-080212-470562 261226-080214-73cd44 261226-080216-b0035d 261226-080218-9c9de1 261226-080220-d25488
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,14 +30,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - 689c075c restore rewrites only differing spans and times reads/unlinks/creates/rewrites; cd2c5c11 times the recorded store's work per primitive label. Local run beside other agents' load: create temporary 12.7 s wall / 0.7 CPU x2483, link 11.0/1.4 x1994, unlink temporary 10.9/0.4 x2377, write temporary 6.5/0.2 x2483, unlink orphan 6.3/0.8 x1077; restore creates 5.5/0.4 x1602, unlinks 1.8/0.1 x335: each change waits 3-5 ms.
 - Jobs at cd2c5c11 (strict behavioral): 261226-074319-fc17d3 one copy beside ctest -j8, 261226-074321-39eb69 five copies: both cancelled by the tool when c36b9a6f moved the head (cited under Doing, not Evidence).
 - c36b9a6f: Workers runs the matrix's recorded restarts and recoveries on 4 threads, each in its own directory; matrix() decides every case on the calling thread; each distinct recovery opens once (first cut with its key), waiting cuts are checked when it ends. Recording::current is thread_local, the store hook is installed once, timers share a mutex. Local (beside other agents): 8.1 s wall (user 11.8, sys 15.2), counts identical. Probe 261226-075103-226f06 (5 copies beside ctest -j8, strict behavioral). Local TSan build (-fsanitize=thread, test and its libraries) ran clean: no reports, counts identical. test_local_paged_publication_artifacts passes.
+- Probe 261226-075103-226f06 at c36b9a6f (5 copies beside ctest -j8, strict behavioral, exit 0): p100 196.21 s over 5 runs (195.8-196.2), counts identical (57572 / 948 / 131 / 53, 0 violations); before at 96251d50 (c11444) p100 336.28 s, main (918e89) 342.79 s. A2 a-d and the A3 suite queued at c6b36631 (same code); branch pushed at b0b88a1b.
 
 ## Next
 
-1. When the probe 226f06 ends: if its p100 is over 300 s, cancel A2 a-d and look at its spent/primitives lines (main thread vs workers). Else read A2 a-d: p100 over 20 runs, counts (57572 / 948 / 131 / 53), and fill the A1 table from their spent lines beside c11444's; write Result.
+1. Read A2 a-d (261226-080212-470562 -080214-73cd44 -080216-b0035d -080218-9c9de1): p100 over the 20 runs <= 300 s and every T7 line 57572 / 948 / 131 / 53; add their phase walls to the A1 table; read the A3 suite 261226-080220-d25488 and CI at b0b88a1b (linux-tsan runs the threads).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -50,16 +51,31 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | before: loaded shares 261226-070121-c11444 (at 96251d50); after: the A2 jobs' spent lines; probe 261226-075103-226f06 (at c36b9a6f) |
+| A1 | before: 261226-070121-c11444 (at 96251d50); after: 261226-075103-226f06 (at c36b9a6f) and the A2 jobs' spent lines; table below |
 | A2 | fix a-d at c6b36631 (code of c36b9a6f): 261226-080212-470562, 261226-080214-73cd44, 261226-080216-b0035d, 261226-080218-9c9de1; main: 261226-041134-918e89 (p100 342.79 s, same counts) |
 | A3 | suite 261226-080220-d25488 |
 
+Other jobs examined: 261226-041120-914a12 and 261226-041124-eec807 (profile, failed: sampled the `time` wrapper), 261226-041131-8c7517 (A2 at c3b80261, p100 337.84 s > 300, failed by design), 261226-043923-3843d0 (idle profile, wrong pid), 261226-070122-211893, -072217-bde7cf, -072218-8b12e3, -074319-fc17d3, -074321-39eb69 (cancelled: superseded). CI at 9f174bdc failed only bindings-macos-15: runner not acquired.
+
+A1, cause per phase (run 1 of each job; wall s, then the work's wall/CPU s summed over threads; CPU is user+sys):
+
+| Phase | before c11444 (96251d50, 1 thread) | after 226f06 (c36b9a6f, 4 threads) |
+|---|---|---|
+| first | 37.7: restore 19.0/3.2, recover 7.4/1.5, record 9.9/2.0 (scans 0.9/0.8) | 43.0: restore 64.1/3.4, recover 51.8/3.1, record 53.5/3.0 |
+| first, rebuilt | 146.5: restore 54.4/1.6, recover 29.3/1.1, record 61.6/2.7 (scans 1.4/1.0) | 30.4: restore 27.3/0.9, recover 26.2/1.4, record 64.0/3.3 |
+| catch-up | 146.2: restore 97.9/4.5, recover 20.7/1.5, record 25.6/2.3 (scans 1.6/1.1) | 99.2: restore 169.7/3.7, recover 105.8/3.0, record 112.7/4.1 |
+| repair | 5.2 (load gone) | 21.8: 22.4 + 18.3 + 35.2 of work |
+| run | 336 s wall, 30.1 s CPU | 196 s wall, 37.8 s CPU |
+
+What each phase waits on: filesystem changes while the suite syncs. Under load each create, unlink, link and write waits 3-30 ms off the CPU (restore 120 calls 54.4 s wall for 1.6 s CPU); reads (scans: readdir, fstat, pread) and the in-memory model do not stretch. Not a fixed sleep (none), not the test's own fsyncs (the seam replaces every one; the store calls no unseamed fsync), not crash-loop processes (the test is one process), not CPU (9% of wall on the CPU). Cases are unchanged. The fix overlaps the waits: 4 threads carry the restarts and recoveries (work/wall 3.9x in `first`), and restore changes only the names that differ (a local `first`: 446 restores make 3808 creates, 705 unlinks and 1438 span rewrites, where each used to unlink and recreate every file).
+
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+test_agent_store_crash keeps its matrix and checks and finishes in 196 s (p100, 5 copies beside ctest -j8, probe 226f06) from 336-343 s at the earlier fix and main; A2's 20 runs pending. Changes (tests/support/power_cut.hh, tests/detent_agent/test_agent_store_crash.cc, tests/support/crash_tail_ab.sh): round 1's cheaper scans and keyed cases (36355dbd, 8d197b24); restore changes only what differs (fd0c5420, 689c075c); per-phase spent lines and per-primitive times printed by the test (96251d50, c0a9e96a, cd2c5c11); Workers runs restarts and recoveries on 4 threads (c36b9a6f). The file set has no docs path, so the how-it-works note is the Workers comment in the test and this journal. Leaves open: each change still waits under a syncing suite; more threads would overlap more.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A2's load stays the previous contributor's: 5 concurrent copies beside `ctest -j8` of the suite (minus this test and reader_switch), one round per job, 4 jobs; stricter than one copy per suite.
+- Workers: 4 threads, fixed (each mostly waits off the CPU; under ctest the test still counts as one slot). Control flow (which cuts, which nested runs, `seen`) stays on the calling thread, so the counts are one thread's; the last check's message is now "a recovery reverted a served table or opened one never published" with its case.
+- restore keeps a name that holds its bytes alone (regular, one link, 0644) and rewrites a differing span in place: the directory a store opens holds the same names, bytes and modes; an unchanged name keeps its inode, which no check reads.
+- The diagnostics (spent and primitives lines) stay in the test's output: they cost two clock reads per timed call.
