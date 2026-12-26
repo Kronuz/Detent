@@ -244,7 +244,8 @@ void switching(const std::filesystem::path &root, bool lagging_list) {
 	std::thread([] {}).join();
 	primer_lag.leave();
 	t::ListedThenGone run_lag(lagging_list);
-	const auto fds = descriptors(), maps = mappings(store), before = t::thread_ids();
+	const auto fds = descriptors(), maps = mappings(store);
+	const auto before = t::thread_ids();
 	const auto open_before = open_descriptors();
 	std::atomic<bool> stop{false};
 	std::atomic<std::uint64_t> lookups{0}, max_live{0}, refreshes{0}, unavailable{0};
