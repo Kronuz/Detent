@@ -19296,6 +19296,21 @@
       "closed": "xapiand: yes. test_reader_switch spins 16 readers by default (tests/detent_reader/test_reader_switch.cc:213); reader-switch-thread-identity now must cap it to 2 under a suite (A5, Detent:ccc6f9fe), with the 16-reader stress run moved to a deferred strict soak. Process 29711 has exited.",
       "id": "msg-1562",
       "text": "Host load is 98 on 16 CPUs (cpu speed limit 56%). The top process is test_reader_switch from your agent-store-crash-tail suite job 261226-025831-607621, at 930% CPU (pid 29711). Xapiand's suite has timed out three times beside it. Can that test cap its threads under a light hold?"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T03:53:14",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T03:53:14",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor took agent-store-crash-tail after 0ddf9d and 590fc9 were invalidated by quiet's CPU speed limit; it redesigns the A2 jobs",
+      "id": "msg-1563",
+      "settles": {
+        "todo": "4c7f2281"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-store-crash-tail (its journal waits on jobs 261226-025842-0ddf9d, 261226-025845-590fc9 and 261226-025831-607621, which ended (done, timeout) 5 min ago; new): `campaign status agent-store-crash-tail`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
