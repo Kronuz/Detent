@@ -51,6 +51,38 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Next
 
+1. Read round 1's jobs whole (Evidence; all queued at load ~68 when this session ended); fill the
+   table from `campaign brief`. A mutant that survives: fix its case, new mutant commit, new job.
+2. Once Blocked on 1-2 are ruled: apply .scratch/detent/follower-read-availability/a2-harness.patch
+   (delay print, `seed:N`, a reads check of >= 95% ready within election_max; not yet built), set
+   its bound per the ruling, commit; A2 jobs: the four reads arms (300 600 / 100 200, with and
+   without checkpoint) at seeds 20261213, 1, 2; fails-without at main (consensus:9093b49 plus the
+   patch, as a commit on main's tree) on 300 600 checkpoint reads; then the round.
+3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): Detent sets lease_drift (service_runtime.cc:952),
+   so its follower reads take this path; whether this fix bears on that failure is unproven
+   (it is CI-runner only, 0 of 30 locally). No Detent run made.
+
+## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
+
+The mechanism: a ReadIndex read needs no storage at any step, yet each step ran only at a full
+step, which a persist holds. The one place that already runs while a Core persists is the lease
+step (`Core::lease_step`, `Core::lease_tick`), which the Worker calls for every frame and Tick it
+cannot step whole; every row moves there. No new slot or state: the only other shape would be a
+second storage-free entry point beside the lease step, two places deciding "steps while busy".
+
+| Row | At main | Fix | Test | Mutant |
+|---|---|---|---|---|
+| Probe send | probe waits for the drive after the persist; keepalives carry none | keepalive carries `needed_probe` | read-answers | keepalive-no-probe |
+| Probe ack | `acknowledge_read` only at the full step; completing answers held (credit_answer not done), keepalive answers done unacked | `credit_answer` acks: success of the term, or any answer of this start | read-answers | ack-at-full-step, refusal-unacked, refusal-any-start |
+| Busy return | `ready_reads` returns while busy (leader answer, follower completion, Applied) | runs except during install; Applied runs it | read-follower, read-answers | reads-wait-persist, applied-waits-persist |
+| Read limit | one answer confirms one read (exact probe, oldest first): 100 reads/s vs ~10 frames/s fill limits.reads -> Busy | ack of p confirms every probe <= p; send the newest | read-overlap | probe-exact |
+| Deadline (class sweep) | `expire_reads` only in drive: 2413 ms > election_max at main | lease_tick expires; next_deadline reports it | read-follower | deadline-waits-persist |
+
+Class: "a read's storage-free step waits for a persist". Sites: the five rows above; the Read
+event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blocked on 2.
+
+## Next
+
 1. Round 1 at consensus:1ec1bb3: A1 plain cases and a fails-without per mutant (commits from
    test/read_lease_mutants.py 1ec1bb3 NAME), A3 verify. Local mutant pre-check skipped (load 68).
 2. Once msg-1558 is ruled: commit the harness edit (delay print, seed word, reads check), the A2
@@ -127,4 +159,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. A refusal answer confirms a read only when it echoes this Core's start: an answer of another
+   start may answer a frame of an earlier incarnation, whose tokens restart, so only its success
+   counts (read-lease.md "Reads while persisting", why each is safe).
+2. ready_reads still skips during an install (the host's state machine is being replaced), not
+   during a persist.
+3. The deadline row (expire while persisting) is in the class sweep, though the harness never hit
+   it after the fix: at main a ready read took 2413 ms, past election_max.
+4. The Read event refused Busy while persisting is left as is (Blocked on 3): it changes the
+   Worker's admission contract.
