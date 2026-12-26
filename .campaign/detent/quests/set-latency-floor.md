@@ -34,6 +34,8 @@ for latency.
 
 Lead, 2026-12-26: opened from benchmarks-user-paths' set rows (the owner asked for set at scale).
 
+Lead, 2026-12-26: the fix is the producer's StateFile::save ordering (F_BARRIERFSYNC on the file before the rename, F_FULLFSYNC on the directory on macOS; Linux unchanged), which keeps each save durable at return. The settle save after the answer stays fully flushed: relaxing it changes the state file's durability rule, which this quest does not trade for latency. The authority's second flush per commit (the HardState turn) is a consensus durability change and gets its own quest in the consensus repository. The A3 test is a new `tests/detent_agent/test_producer_sync*`; its registration in `tests/detent_agent/CMakeLists.txt` follows operator-input-doors' landing (that quest holds the file), hence `after=operator-input-doors`.
+
 ## May land early
 
 The probe and the mechanism note (A1).
