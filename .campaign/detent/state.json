@@ -21558,12 +21558,24 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-26T14:34:09",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk needs suite, CI and the lead's read of the diff (campaign SKILL risk table); the lead read the 35-line change: one slot timer through completion's PosixIO::time_syncs replaces three sync wrappers; fails-without 60574f, suite 9aa037, x24 ffc7f2, Linux CI",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "landed": [],
-      "lenses": [
-        "correctness"
-      ],
+      "lenses": [],
       "milestone": "M5 Release candidate (RC-5)",
       "needs": [],
       "provides": [],
@@ -21571,7 +21583,7 @@
       "risk": "normal",
       "status": "active",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-26T13:09:58",
+      "updated": "2026-12-26T14:34:09",
       "worktree": "../Detent-wt/detent/authority-native-sync-timing"
     },
     "authority-pages-design": {
