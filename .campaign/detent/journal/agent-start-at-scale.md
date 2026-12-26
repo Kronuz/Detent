@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: ready for review
+State: ready for review (round 1, code at Detent:111a88b5)
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
