@@ -63784,7 +63784,30 @@
       "worktree": ""
     },
     "reader-switch-thread-identity": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-26T14:50:29",
+          "base": "0439284842c0e2fa9b2a47689febf4bd26991273",
+          "blobs": {
+            "docs/design/reader.md": "100644:90b348476f4ae4f714c0372c21c2dbfe153df896",
+            "tests/detent_reader/CMakeLists.txt": "100644:a00a0c17560cc7f8a32f86bd2d6eeb7bc7223a37",
+            "tests/detent_reader/test_reader_switch.cc": "100644:8d73d71ce83f1aea0d9e045a897551814a332202"
+          },
+          "by": "review",
+          "commit": "d79857f02226ae2afc49893776243f655037e3b7",
+          "criteria": "4e3354aa4bf2b67b",
+          "diffs": {
+            "docs/design/reader.md": "d97bf7f83fa6de4d",
+            "tests/detent_reader/CMakeLists.txt": "541fad62fcc9cefd",
+            "tests/detent_reader/test_reader_switch.cc": "d331ade6c51237df"
+          },
+          "findings": {},
+          "note": "",
+          "review": "39795b75d8a50b5c475545234c2bdce3cc9bd91d",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "0439284842c0e2fa9b2a47689febf4bd26991273",
       "branch": "quest/detent/reader-switch-thread-identity",
@@ -63985,7 +64008,7 @@
       "risk": "low",
       "status": "review",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T09:30:13",
+      "updated": "2026-12-26T14:50:29",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
