@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the October 2026 capacity qualification. Its boundary tables name components that are removed (the distributor, the shared-memory agent, the flat image). Live limits: [SCALE_TARGETS.md](SCALE_TARGETS.md) and the site's Limits reference.
+
 # Capacity qualification
 
 **Date:** 2026-10-25. **Status:** A candidate completes reduced-topology 5M durable SDK verification. Sustained capacity and the larger topology remain open; no new supported ceiling is declared.

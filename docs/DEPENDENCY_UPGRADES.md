@@ -1,4 +1,4 @@
-# Pending library upgrades
+# Upgrades and library pins
 
 ## Upgrade and rollback
 
@@ -77,6 +77,8 @@ rollback), PREV's servers on HEAD's requests, each loader on the other's configu
 (PREV's restricted to its own keys), the CLI subset and the peer case. At release 1 PREV is the
 candidate commit, so it runs head against head and release 2 inherits a working job. The ctests
 `test_reader_abi` and `test_release_*` run the same checks at one build.
+
+The sections from here on are dated records of dependency passes; the pins themselves are in `cmake/dependencies.json`.
 
 ## The November pin wave, November 24
 
@@ -353,7 +355,7 @@ The original `HASHES_FAMILIES`/FetchContent order design is superseded by the ac
 
 The passing serial 191-test qualification does not resolve those schedules. Capture exact commands, seeds and sanitizer/core diagnostics, reproduce each failure against an immutable unmodified baseline, then isolate pressure lifetime and concurrent startup/teardown paths. Keep fixes separate from dependency adoption. Do not change capacity limits, serialize the failing tests or call a segmentation fault harmless to obtain a green comparison. These findings remain open release-qualification work.
 
-The later macOS x86-64 run 40859403284 fails the snapshot-plan refusal assertion at `Detent:1a7faae`. `Detent:12bad92` isolates that pressure case in a child ledger and separate retirement domain, preserving its refusal, optional-release, rebuild and state-conservation checks. An explicit unrelated parent release reproduces the shared-account failure with a reverting mutant in both resource closures; thirty corrected runs pass per closure. The [evidence](../measurements/snapshot-pressure-20261029/README.md) closes this injected-pressure race, while the earlier uncaught-pressure report and unstacked distribution failure are not attributed to it. Full hosted qualification is pending in run 40896437482.
+The later macOS x86-64 run 40859403284 fails the snapshot-plan refusal assertion at `Detent:1a7faae`. `Detent:12bad92` isolates that pressure case in a child ledger and separate retirement domain, preserving its refusal, optional-release, rebuild and state-conservation checks. An explicit unrelated parent release reproduces the shared-account failure with a reverting mutant in both resource closures; thirty corrected runs pass per closure. The evidence closes this injected-pressure race, while the earlier uncaught-pressure report and unstacked distribution failure are not attributed to it. Full hosted qualification is pending in run 40896437482.
 
 ### Stash task loss and cleanup lifetime
 

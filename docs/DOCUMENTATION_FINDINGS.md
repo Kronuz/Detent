@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the 2026-10-09 findings from building the first documentation site. Its open-item lists name behaviors since removed or fixed; the documentation audit [dev/docs-site-audit.md](dev/docs-site-audit.md) supersedes them.
+
 # Documentation findings and feature gaps
 
 **Date:** 2026-10-09

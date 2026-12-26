@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the blueprint for the distributor's HTTP metadata logging. The distributor and the `http_log` pin are removed, and no access-log code is in `src/`. Live description: [LOGGING.md](LOGGING.md).
+
 # HTTP logging: validated architectural blueprint
 
 ## Abstract

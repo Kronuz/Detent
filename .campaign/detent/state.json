@@ -19569,6 +19569,77 @@
         "todo": "649d6d84"
       },
       "text": "to do, critical path first:\ntodo: review follower-read-availability (its journal says waiting on jobs 261226-065428-337bf8 261226-065428-835e47 261226-065428-40596b 261226-065429-a1d412 261226-065429-43b07e 261226-065429-5892c6 261226-065430-696480 261226-065430-1fe8c0 261226-065430-b97a44 261226-065442-e12f0a 261226-065445-e6cc82 261226-065449-ac688a 261226-065453-1a8921 261226-065456-a58a80 261226-065501-127399 261226-065506-a0aefa 261226-065511-6f5614 261226-065516-e89dc9 261226-065521-fed25e 261226-065525-be4e5b 261226-051322-8172a4 261226-001959-11cb0f 261226-003402-4b189d 261226-062409-8d9ce2; then launch its correctness review; required probes, the last round's Not run: correctness: - A2 arms and A1's remaining jobs (queued): not read; my A2 judgment is of the harness code only. - A leased variant of the cross-start probe (lease_drift on, the reopened leader's TimeoutNow guard): the ack path at core.h:1769 does not depend on `held_`, so I did not build one. - Membership change while a read is pending (a learner's earlier ack counting after promotion): pre-existing at main (main also inserted any source), outside this diff.; new): `campaign set follower-read-availability status=review`\ntodo: resume operator-input-doors (its journal waits on jobs 261226-085942-ceec0f and 261226-085224-65981b, which ended (done, failed) 1 min ago; new): `campaign status operator-input-doors`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T10:47:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T10:47:00",
+      "by": "campaign",
+      "closed": "the 6 rounds are land --merge-main reruns of unchanged evidence (code fixed since a2729b6a), not fix rounds; reported to campaign-v3; decide when reruns 1c0638..a6db17 end",
+      "id": "msg-1578",
+      "settles": {
+        "todo": "06de1ac6"
+      },
+      "text": "to do, critical path first:\ntodo: converge agent-store-crash-tail (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge agent-store-crash-tail --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge agent-store-crash-tail --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T11:55:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T11:55:35",
+      "by": "campaign",
+      "closed": "contributor cancelled the slot-sharing chain and is reshaping it into self-contained exclusive jobs (branch at 8db3f6e0, journal working)",
+      "id": "msg-1579",
+      "settles": {
+        "todo": "eb3f2b6d"
+      },
+      "text": "to do, critical path first:\ntodo: resume benchmarks-user-paths (its jobs ended: waiting on jobs 261226-115414-0d32b1 261226-115415-0b3646 261226-115416-1379b6 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc; new): `campaign status benchmarks-user-paths`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T13:06:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T13:06:11",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1580",
+      "items": {
+        "authority-native-sync-timing": "frees docs/AUTHORITY_READINESS.md for authority-native-sync-timing"
+      },
+      "settles": {
+        "start": [
+          "authority-native-sync-timing"
+        ]
+      },
+      "text": "docs-site-start landed: unlocks frees docs/AUTHORITY_READINESS.md for authority-native-sync-timing"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T13:25:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T13:25:56",
+      "by": "campaign",
+      "closed": "journal-turnlog-shrink: fix round 1 contributor launched for F3/F7, N3 hunt row Detent:5f892c56; relay-service-refused-sync-flake blocked on operator-input-doors' test_set fix",
+      "id": "msg-1582",
+      "settles": {
+        "todo": "3a11c599"
+      },
+      "text": "to do, critical path first:\ntodo: finish journal-turnlog-shrink (nothing moved it for 4 h: ready for review; to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept journal-turnlog-shrink correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): N3: a hunt.md row each; new): `campaign accept journal-turnlog-shrink correctness --confirm FINDING=JOB ...`\ntodo: resume relay-service-refused-sync-flake (its journal waits on jobs 261226-093333-d807cf, 261226-093345-7f3397, 261226-093347-00bcfc, 261226-093406-fbfe11, 261226-093408-4644e8, 261226-093410-71b38a, 261226-093413-6ec0bc, 261226-093415-fe58cc, 261226-093417-47a845, 261226-093420-4ad3ac, 261226-093422-836af4, 261226-093425-c555e0 and 261226-093427-506ad5, which ended (done, failed) 24 min ago; listed 5 min): `campaign status relay-service-refused-sync-flake`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-26T13:20:47",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1581"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -21366,6 +21437,8 @@
       "after": [
         "authority-restart-wake"
       ],
+      "base": "bbcc2d1c4b106b72083d80b96d3e977a27e06054",
+      "branch": "quest/detent/authority-native-sync-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -21433,9 +21506,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-25T23:23:51"
+      "updated": "2026-12-26T13:09:58",
+      "worktree": "../Detent-wt/detent/authority-native-sync-timing"
     },
     "authority-pages-design": {
       "accepted": {},
@@ -36616,8 +36690,96 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T13:05:46",
+          "ci": {
+            "carried": true,
+            "commit": "6f475f998a1434b9f329ffd01d5dbba9ae65eda9",
+            "runs": [
+              51911103914,
+              51911103912,
+              51911103933,
+              51911104321
+            ]
+          },
+          "commit": "8f67da0358dcffd7ac93f2e3fd7d27220b2b6e28",
+          "criteria": {
+            "A1": "[artifact] `.campaign/detent/journal/docs-site-start.md` (the audit-row table below, each fixed claim citing its source); the files are `docs/ACTORS.md`, `docs/LOGGING.md`, `docs/LOCAL_IMAGE_FORMAT.md`, `docs/SCALE_TARGETS.md`, `docs/HOW_IT_WORKS.md`, `docs/USAGE.md` and the bannered records",
+            "A2": "261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A3": "261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A4": "261226-004531-c65206 (the docs check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A5": "261226-004531-30ba43 (the site check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A6": "[manual] the owner (German), 2026-12-26: read the rendered Quick-start pages from the preview of the site build at the slot; verdict \"land docs-site-start as is\"; changes, if any, are follow-ups"
+          },
+          "evidence": [
+            {
+              "cmd": "cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004531-30ba43",
+              "level": "light",
+              "seconds": 33.8,
+              "state": "done",
+              "what": "docs-site-start check site at f87751ad34ad"
+            },
+            {
+              "cmd": "python3 -I tests/docs/check_docs.py",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004531-c65206",
+              "level": "light",
+              "seconds": 8.7,
+              "state": "done",
+              "what": "docs-site-start check docs at f87751ad34ad"
+            },
+            {
+              "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004532-f8f3d0",
+              "level": "light",
+              "seconds": 449.2,
+              "state": "done",
+              "what": "docs-site-start check e2e at f87751ad34ad"
+            }
+          ],
+          "final": true,
+          "from": "f539f0bdfbed8d49ae21ead449d9c0c84eb73195",
+          "reason": "",
+          "tested": "8f67da0358dcffd7ac93f2e3fd7d27220b2b6e28"
+        }
+      ],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T00:04:08",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "8f67da0358dc",
+          "at": "2026-12-26T00:04:08",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling on the fence change: the brew, dnf, git-clone and cmake install blocks may be non-run fences (docs-e2e.md:48), since the packaging e2e proves them (tests/release/services/first-run-e2e.sh for the bottle, packaging/rpm/package-e2e.sh for the RPM); name that proof in a sentence beside each. welcome's GET /health stays a runnable rest block with an assertion: it runs against the authority the quick start starts, so it is not an install step. The index.mdx snippet: make it the same values the asserted settings-and-flags blocks use, and note in the journal that run_e2e.py reads only .md (a hunt row is the lead's)."
+        },
+        {
+          "announced": {
+            "at": "2026-12-26T00:32:23",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "8f67da0358dc",
+          "at": "2026-12-26T00:32:23",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead: accepted. welcome#1 stays in e2e_exceptions.txt pointing at reference/http-api/health#1, which asserts the same GET /health; no authority before the Quick-start. Fill A2-A5 when 426b8c, 2dff33, 76190b end."
+        }
+      ],
       "milestone": "N1",
       "needs": [
         "docs-site-audit",
@@ -36627,19 +36789,13 @@
         "legacy-h",
         "namespace-s3b"
       ],
-      "parked": "2026-12-26T02:24:15",
       "provides": [],
-      "question": "Read the rendered Quick-start pages (preview: cd ~/.scratch/campaign/jobs/slots/detent-docs-site-start/site && npm run preview; /Detent/ welcome basics installation quickstart settings-and-flags rollouts group-overrides): land as is, or what to change?",
-      "reason": "owner",
       "repo": ".",
       "risk": "low",
-      "status": "blocked",
+      "status": "landed",
       "title": "Docs refresh: features and quick start",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-26T10:04:31",
-      "worktree": "../Detent-wt/detent/docs-site-start"
+      "updated": "2026-12-26T13:06:11",
+      "worktree": ""
     },
     "docs-site-usage": {
       "accepted": {},
@@ -46723,9 +46879,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "review",
+      "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T09:08:58",
+      "updated": "2026-12-26T13:24:00",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
@@ -64308,8 +64464,7 @@
     "relay-service-refused-sync-flake": {
       "accepted": {},
       "after": [
-        "system-failover-port-reuse",
-        "relay-mirror-idle-wake"
+        "operator-input-doors"
       ],
       "base": "a44bd343e146de1bf0afcf065b3e80f308d7a18e",
       "branch": "quest/detent/relay-service-refused-sync-flake",
@@ -64363,12 +64518,17 @@
       "lenses": [],
       "milestone": "",
       "needs": [],
+      "parked": "2026-12-26T13:26:11",
       "provides": [],
+      "reason": "its suite's test_set fails on the checkout path holding 'refused' (msg-1 to operator-input-doors); A1-A3 jobs passed",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "blocked",
       "title": "test_relay_service: relay C never counts a sync failure on a source that refused",
-      "updated": "2026-12-26T10:14:28",
+      "until": [
+        "operator-input-doors"
+      ],
+      "updated": "2026-12-26T13:26:11",
       "worktree": "../Detent-wt/detent/relay-service-refused-sync-flake"
     },
     "relay-service-test-flake": {

@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the blueprint for managed reader capacity. The `reader_*` settings it plans are implemented (`src/detent_agent/reader_capacity.cc`); the shared-memory path it mentions is removed. Live description: [USAGE.md](USAGE.md).
+
 # Managed CLI reader capacity
 
 **Status:** Source review and focused native/process qualification passed; real CLI at 1M remains open.

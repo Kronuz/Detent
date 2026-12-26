@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the blueprint for managed prepared-reader activation, implemented: managed reads attach to publisher-prepared pages. The flat v1 compatibility rules below do not apply; see [LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md).
+
 # Managed prepared-reader activation
 
 **Date:** 2026-10-26. **Status:** Validated architectural blueprint; implementation and qualification pending. **Decision:** GO for this bounded component; default activation requires the acceptance checks below.

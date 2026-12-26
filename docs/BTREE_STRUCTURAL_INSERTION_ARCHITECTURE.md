@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): a design for a container Detent does not use. The model-container comparison concluded 2026-10-24 with `detent::flat_map` for all four fields ([CONTAINER_SELECTION_ARCHITECTURE.md](CONTAINER_SELECTION_ARCHITECTURE.md)); no btree code is in the tree.
+
 # Structural insertion: validated architectural blueprint
 
 **Date:** 2026-10-22. **Status:** On hold pending the [model-container comparison](CONTAINER_SELECTION_ARCHITECTURE.md). Ownership qualification does not automatically authorize starting another mutation engine.

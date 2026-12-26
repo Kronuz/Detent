@@ -45,15 +45,17 @@ definition; there is no field-by-field merge.
 ## Snapshot
 
 A snapshot is a complete, immutable, validated map from knob names to
-definitions, stamped with a version number. The agent publishes each accepted
-snapshot as a new immutable generation on disk, and a reader switches to it on
-its next lookup, so no reader ever observes a half-applied change.
+definitions. The agent publishes each accepted snapshot as a new immutable
+generation on disk, and a reader switches to it on its next lookup, so no
+reader ever observes a half-applied change.
 
-## Version
+## Revision
 
-Every published snapshot carries a positive integer `version`, and each
-namespace's generation carries its revision. A reader refuses a revision that
-goes backwards, so reordered, repeated or replayed updates are harmless.
+The authority numbers every transaction with a revision, which `detent set`
+prints as `applied revision=2`. Each namespace's generation carries the
+revision of the last transaction applied to it. A reader never attaches an
+older generation, so reordered, repeated or replayed updates are harmless;
+`Reader::revision(namespace)` reports the one attached.
 
 ## Fallback
 
@@ -65,13 +67,14 @@ that reads the knob.
 Detent never invents a value for a knob it doesn't know. Reading a name that
 the generation doesn't hold returns the caller's fallback, and `lookup` reports
 the status, `MISSING`. A misspelled name is silent unless you check that
-status.
+status. The other statuses (`INVALID_NAME`, `NOT_OPENED`, `SOURCE_FAILURE`,
+`UNAVAILABLE`, `UNTRUSTED`) are in [Errors and Failures](/Detent/reference/errors/).
 :::
 
 ## Source
 
-A source is where live snapshots come from. Readers have one: the managed
-agent's store directory, where `detent-agent` publishes durable immutable
+A source is where live snapshots come from. Readers have exactly one: the
+managed agent's store directory, where `detent-agent` publishes durable immutable
 generations delivered from an authenticated authority. A reader opens the store
 with the uid the agent runs as and maps the generations read-only.
 
@@ -93,4 +96,5 @@ without talking to the network or to the daemon.
 
 A group override lives in a knob's definition and applies when the caller
 passes a matching group, the `switch_value`. It is published like any other
-part of a definition.
+part of a definition; [Group Overrides](/Detent/group-overrides/) covers the
+rules.

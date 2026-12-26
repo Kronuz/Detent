@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the October 2026 source audit. The shared-memory agent, the distributor, `shm_format.hh` and the Raft adapter it audits are removed; entries record their conditions when written. Live descriptions: [ACTORS.md](ACTORS.md), [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+
 # Source audit, October 2026
 
 This review covers the owned C++ client, JSON schema and patch handling, agent lifecycle and shared-memory layout, HTTP polling, distributor persistence and HTTP routes, Raft adapter, Python and Rust bindings, and build/test wiring. Dependency implementations are inspected where their contracts affect owned code; this is not a full audit of every fetched dependency.
