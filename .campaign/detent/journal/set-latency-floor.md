@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: working
+State: waiting on jobs 261226-151231-52aefd
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,7 +34,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Nothing.
+Lead (messaged 2026-12-26): the fix's file set (src/detent_agent/producer.cc,
+docs/mechanisms/producer-state.md, tests/detent_agent/{test_set.py,CMakeLists.txt}); ruling (a) settle
+save ordered-only (recommend yes); (b) consensus HardState-in-Batch-turn as its own quest (recommend).
 
 ## Evidence
 
