@@ -28965,7 +28965,7 @@
       "after": [
         "consensus-lazy-membership-await"
       ],
-      "base": "dacab0368eebbde2e9936fa8c0f7502a1384c686",
+      "base": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
       "branch": "quest/detent/consensus-lazy-learner-rest",
       "checks": [
         {
@@ -29022,9 +29022,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-16T13:51:58",
+      "updated": "2026-12-26T15:08:07",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
