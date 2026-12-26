@@ -8,7 +8,8 @@ timed by phase (docs/mechanisms/agent-start-at-scale.md).
                                      authority serves cold starts
   run.py probe ROOT OUT KNOBS,... [REPS]
                                      per size, on a clone of ROOT/KNOBS: starts the authority, then
-                                     times a cold agent start REPS times (OUT "-" is $JOB_OUT)
+                                     times a cold agent start REPS times (OUT "-" is $JOB_OUT);
+                                     DELIVERY_HEAP sets the authority's delivery heap bytes
 
 BUILD (the environment variable; default build-as) is the release build build.sh makes. The corpus
 and the load are benchmarks/user_paths' (knob i is `n<i % 100>:k<i>`, a plain integer holding
@@ -520,6 +521,11 @@ def probe(root: Path, out: Path, sizes: list[int], reps: int) -> int:
             raise RuntimeError(f"{root / str(knobs)} is not prepared")
         sandbox = Sandbox(out / "work" / str(knobs))
         clone(root / str(knobs), sandbox.root)
+        if heap := os.environ.get("DELIVERY_HEAP"):  # the authority's delivery_limits.heap_bytes
+            edit(
+                sandbox.founded / "detent-authority.json",
+                lambda d: d.setdefault("delivery_limits", {}).update(heap_bytes=int(heap)),
+            )
         restart = sandbox.authority()
         print(f"{knobs}: authority ready in {restart:.2f} s", flush=True)
         try:
