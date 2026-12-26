@@ -19894,6 +19894,8 @@
     "agent-store-crash-tail": {
       "accepted": {},
       "after": [],
+      "base": "e33da1f070a145ff4921edfd8783c8fe1ca0b486",
+      "branch": "quest/detent/agent-store-crash-tail",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -19915,9 +19917,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_agent_store_crash finishes in bounded time under a loaded suite",
-      "updated": "2026-12-26T02:16:04"
+      "updated": "2026-12-26T02:16:28",
+      "worktree": "../Detent-wt/detent/agent-store-crash-tail"
     },
     "api-unprefixed": {
       "accepted": {
