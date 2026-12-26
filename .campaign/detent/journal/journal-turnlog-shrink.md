@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261226-145206-38447f 261226-145211-404f34 261226-145217-9e1b33 261226-145226-acb9da 261226-145231-b24407 261226-145237-bb4f88
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -51,9 +51,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Round at journal:98038f6 (mutants: zero-only 0e54826, idle-release 2976feb, trim-throws b163795, pools-at-main 33361a5). Jobs: A1/A2 plain 38447f; F7 fails-without 404f34; F3 fails-without 9e1b33; N2 fails-without acb9da; A3 b24407; probe at main's turn_log.h 3b5a0d (attribution of the 66); suite bb4f88.
 
+- Round at 98038f6 read whole: plain 38447f passed (0 FAIL; numbers as at 7b33ef7: F3 starts 16/84/8/62 = main's 3b5a0d exactly; the 66 on other non-rotating turns at retain 1, 64 hot is at main too, 3b5a0d, so it is N3's class, main's: for the lead's hunt list with N3). F7 fails-without 404f34: 9 FAIL; F3 9e1b33: 4 FAIL (56/318/24/186); N2 acb9da: 6 FAIL; A3 b24407 passed (-616 / -688 B); suite bb4f88 passed 253/253. Branch pushed at 98038f6.
+- Confirm line for the lead: `campaign accept journal-turnlog-shrink correctness --confirm F7=261226-145237-bb4f88 F3=261226-145237-bb4f88` (fails-without F7=404f34, F3=9e1b33).
+
 ## Next
 
-1. When the 98038f6 jobs end, read each log whole: df9449 passes with the new cases' numbers; 71586d, 499f33 and 861048 show their FAIL lines; suite 41c97a passes. Record the numbers in Result and the confirm line `F7=<suite> F3=<suite>` for the lead; push the branch.
+1. The lead confirms F7/F3 (line above) and runs the next review.
 
 ## Blocked on
 
@@ -70,21 +73,25 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-052645-e2f894; fails without: 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf |
-| A2 | 261226-052645-e2f894; base at main's pools 261226-052657-2199f1 (0 allocations) |
-| A3 | 261226-052659-a1637f; base 261226-052702-f469b7 (queued); latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
-| A4 | 261226-052704-ef2b04, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
-| A5 | 261226-052704-ef2b04 (suite at journal:eb3274b runs turn_log case spare_ring_steady; first landed at journal:a2f10bf) |
+| A1 | 261226-145206-38447f; fails without: 261226-145211-404f34 (F7, zero-only), 261226-145226-acb9da (N2, trim-throws), 261226-052648-c62208, 261226-052651-288d64, 261226-052654-0d4cbf |
+| A2 | 261226-145206-38447f; fails without: 261226-145217-9e1b33 (F3, idle release); base at main's pools 261226-052657-2199f1, 261226-145234-3b5a0d (forwarding at main's turn_log.h) |
+| A3 | 261226-145231-b24407; base 261226-052702-f469b7; latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
+| A4 | 261226-145237-bb4f88, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
+| A5 | 261226-145237-bb4f88 (suite at journal:98038f6 runs turn_log case spare_ring_steady; first landed at journal:a2f10bf) |
 
-Examined, not proof: 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
+Examined, not proof: round at 7b33ef7 (df9449 failed on my wrong zero check, 41c97a the same, 71586d 499f33 861048 d96a16; see Doing); reviewer's 0fba3f, fa1018, fefafc, f5bb8d, a7d37f (F7/F3 measurements); 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
 ## Result
 
-TurnLog's host-wide pools (stage vector, its byte buffer, spare map nodes) keep the share of live groups once groups halve from the count they were sized for, including leaves during a turn in flight (owed to completed()); the forward-copy vector is released on idle forwarding; Host::commit frees each slot's orphans_ vector. Retained after a peak leaves (a1637f vs main's 4d59da): peak 64, 17,440 B -> -616 B; peak 4,096, 1,150,360 B -> -688 B (net below the base sample: nothing of the peak stays); held at the peak unchanged (29,264 / 1,904,072 B). Steady turns allocate nothing before and after (2199f1, e2f894). Latency within noise (9335a3: shared 46.96 vs 46.43 turns/s/core, -1.1%, ranges overlap). Evicted groups keep 72 B + 32 B per live record until parked, by design (doc above). Docs: docs/mechanisms/turn-log-pools.md. Open: F2 (TurnDriver vectors, ~1.5 MB after a 4,096 peak) and F3 (copies_ per idle turn) in hunt.md.
+TurnLog's host-wide pools (stage vector, its byte buffer, spare map nodes) keep the share of live groups once groups halve from the count they were sized for, including leaves during a turn in flight (owed to completed()); the forward-copy vector is trimmed by the same share rule (it keeps its capacity between forwarding runs: a start allocates 16/84/8/62 over 8/42/4/31 starts, main's counts, against 56/318/24/186 with the idle release); a shrink is best-effort and trim noexcept (forget/evict/completed never throw after taking effect); with survivors, 4096 -> 1024/64/1 retains 475,520 / 41,952 / 1,904 B (never-peaked x2 + 4 KiB: 955,280 / 63,472 / 6,608; zero-only mutant 1,338,824 / 1,162,536 / 1,150,944 B); Host::commit frees each slot's orphans_ vector. Retained after a peak leaves (a1637f vs main's 4d59da): peak 64, 17,440 B -> -616 B; peak 4,096, 1,150,360 B -> -688 B (net below the base sample: nothing of the peak stays); held at the peak unchanged (29,264 / 1,904,072 B). Steady turns allocate nothing before and after (2199f1, e2f894). Latency within noise (9335a3: shared 46.96 vs 46.43 turns/s/core, -1.1%, ranges overlap). Evicted groups keep 72 B + 32 B per live record until parked, by design (doc above). Docs: docs/mechanisms/turn-log-pools.md. Open: F2 (TurnDriver vectors, ~1.5 MB after a 4,096 peak) in hunt.md; N3 (main: 2 allocations per forwarding start, and 66 on other non-rotating turns at retain 1, 64 hot) is the lead's hunt row.
 
 Main's pools (261226-052702-f469b7, turn_log.h at main): 1,150,360 B still held after 4,096 groups left (peak 1,904,072 B), failing the bound the head meets. Park count at 40,000 groups (261226-053123-ced823, 261226-075607-3c33dd): 0 failures; after_busy - last 197,080 B at 40,000 groups vs 271,128 B at 20,000, so it does not grow with the parked count.
 
 ## Rulings I made
+
+- F3 test bounds starts at main's 2 per start (lead ruling option 1); the non-start non-rotating turns are printed, not bounded: main allocates 66 there too (3b5a0d), N3's class.
+- N2: each pool shrinks in its own try; groups_ takes the new count even after a failed shrink, so completed() never retries a shrink each turn. F6 and N4 left as nits (no change).
+- orphans_ swap (Host::commit) is outside F3's class: not on the turn path.
 
 - Pools shrink at halving of live groups (sequences_.size()), by share: no per-turn work beyond one compare; evict counts as leaving (an evicted group stages nothing).
 - Staged::bytes is trimmed with the other pools (lead msg-1).
