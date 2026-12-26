@@ -90,17 +90,17 @@ int main(int argc, char **argv) {
 	refused(load);
 	write("{\"publisher_user\":\"root\"}");
 	assert(load().at("--publisher-user") == "root");
-	ReaderCapacity prepared([](const auto &, const char *) { return std::nullopt; }, true);
+	ReaderCapacity prepared([](const auto &) { return std::nullopt; }, true);
 	assert(prepared.limits().records == detent::local::ViewLimits::prepared().records);
-	ReaderCapacity defaults([](const auto &, const char *) { return std::optional<std::string>{}; });
+	ReaderCapacity defaults([](const auto &) { return std::optional<std::string>{}; });
 	assert(defaults.limits().records == 500000 && !defaults.limits().retirement_domain);
 	write(R"({"reader_records":5000000,"reader_heap_bytes":3221225472,"reader_mapping_bytes":3221225472})");
 	const auto config = load();
 	assert(config.at("--reader-heap-bytes") == "3221225472");
 	std::shared_ptr<detent::distribution::StorageLedger> heap, mapping;
 	{
-		ReaderCapacity capacity([&](const auto &flag, const char *) -> std::optional<std::string> {
-			const auto found = config.find(flag);
+		ReaderCapacity capacity([&](const auto &limit) -> std::optional<std::string> {
+			const auto found = config.find(std::string(limit.flag));
 			return found == config.end() ? std::nullopt : std::optional(found->second);
 		});
 		assert(capacity.limits().records == 5000000);
@@ -144,8 +144,8 @@ int main(int argc, char **argv) {
 	assert(load().at("--verbosity") == "1");
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {
-			ReaderCapacity capacity([&](const auto &flag, const char *) -> std::optional<std::string> {
-				return flag == "--reader-records" ? std::optional<std::string>(value) : std::nullopt;
+			ReaderCapacity capacity([&](const auto &limit) -> std::optional<std::string> {
+				return limit.flag == "--reader-records" ? std::optional<std::string>(value) : std::nullopt;
 			});
 		});
 	std::filesystem::remove_all(root);

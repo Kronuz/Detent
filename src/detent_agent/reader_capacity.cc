@@ -9,27 +9,18 @@
 
 namespace detent_agent {
 bool is_reader_option(std::string_view flag) {
-	if (!flag.starts_with("--reader-")) return false;
-	const auto suffix = flag.substr(9);
-	return std::any_of(std::begin(reader_fields), std::end(reader_fields), [&](auto field) {
-		std::string option(field);
-		std::replace(option.begin(), option.end(), '_', '-');
-		return suffix == option;
-	});
+	return std::any_of(std::begin(reader_limits), std::end(reader_limits), [&](const auto &limit) { return limit.flag == flag; });
 }
 ReaderCapacity::ReaderCapacity(const Setting &setting, bool prepared)
 	: limits_(prepared ? detent::local::ViewLimits::prepared() : detent::local::ViewLimits{}) {
-	std::array<std::optional<std::uint64_t>, std::size(reader_fields)> values;
+	std::array<std::optional<std::uint64_t>, std::size(reader_limits)> values;
 	bool configured = false;
 	for (std::size_t i = 0; i != values.size(); ++i) {
-		std::string suffix(reader_fields[i]), env = "DETENT_READER_" + suffix;
-		std::transform(env.begin(), env.end(), env.begin(), [](unsigned char c) { return std::toupper(c); });
-		std::replace(suffix.begin(), suffix.end(), '_', '-');
-		if (auto text = setting("--reader-" + suffix, env.c_str())) {
+		if (auto text = setting(reader_limits[i])) {
 			std::uint64_t value = 0;
 			const auto [end, error] = std::from_chars(text->data(), text->data() + text->size(), value);
 			if (error != std::errc{} || end != text->data() + text->size() || (!value && i != 2))
-				throw std::invalid_argument("invalid reader capacity: " + suffix);
+				throw std::invalid_argument("invalid reader capacity: " + std::string(reader_limits[i].flag.substr(9)));
 			values[i] = value;
 			configured = true;
 		}

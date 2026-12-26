@@ -8,6 +8,7 @@
 // DETENT_PROCESS_SETTINGS_ONLY keeps only detent::authority::process, for A4's configuration dumper
 // (tests/release/compat/config_dump.cc).
 #include "../detent_cli/config.hh"
+#include "../detent_cli/environment.hh"
 #include "../detent_cli/logging.hh"
 
 #include <algorithm>
@@ -69,10 +70,10 @@ struct Settings {
 inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status"};
 inline constexpr std::string_view kValueFlags[]{"--config", "--port", "--reactors", "--runtime-dir", "--max-clients",
 	"--max-in-flight", "--idle-timeout-ms", "--shutdown-timeout-ms", "--upstream-ca"};
-inline constexpr std::pair<const char*, const char*> kVariables[]{
-	{"--runtime-dir", "DETENT_AUTHORITY_RUNTIME_DIR"},
-	{"--port", "DETENT_AUTHORITY_PORT"},
-	{"--reactors", "DETENT_AUTHORITY_REACTORS"},
+inline constexpr std::pair<const char*, detent_cli::Variable> kVariables[]{
+	{"--runtime-dir", detent_cli::Variable::authority_runtime_dir},
+	{"--port", detent_cli::Variable::authority_port},
+	{"--reactors", detent_cli::Variable::authority_reactors},
 };
 inline const detent_cli::ConfigSchema& schema() {
 	using enum detent_cli::FieldKind;
@@ -102,7 +103,7 @@ inline Settings parse(const detent_cli::Host& host, std::vector<std::string> arg
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args, values);
 	for (const auto& [flag, env] : kVariables) {
-		if (const char* value = std::getenv(env); value && *value) values[flag] = value;
+		if (auto value = detent_cli::environment(env)) values[flag] = std::move(*value);
 	}
 	bool* const modes[]{&settings.system, &settings.detach, &settings.status};
 	static_assert(sizeof modes / sizeof *modes == std::size(kModeFlags));

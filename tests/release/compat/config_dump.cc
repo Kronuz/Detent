@@ -454,7 +454,9 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.reader_validation", prepared ? "prepared" : "full");
 	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
 	const detent_agent::ReaderCapacity capacity(
-		[&](const std::string &flag, const char *env) { return detent_agent::process::setting(p, args, flag, env); },
+		[&](const detent_agent::ReaderLimit &limit) {
+			return detent_agent::process::setting(p, args, std::string(limit.flag), limit.variable);
+		},
 		prepared);
 	const auto &limits = capacity.limits();
 	put("process.reader.bytes", limits.bytes);
@@ -527,31 +529,26 @@ int inputs(const std::string &role) {
 		namespace p = detent::authority::process;
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 		for (const auto &[flag, variable] : p::kVariables)
-			std::cout << "env " << variable << '\n';
+			std::cout << "env " << detent_cli::name(variable) << '\n';
 	} else if (role == "relay") {
 		namespace p = detent::relay::process;
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
 	} else if (role == "set") {
-		std::cout << "flag --system\nflag --config\nenv " << detent_agent::process::kProducerVariable << '\n';
+		std::cout << "flag --system\nflag --config\nenv " << detent_cli::name(detent_agent::process::kProducerVariable) << '\n';
 	} else if (role == "agent" || role == "get") {
 		namespace p = detent_agent::process;
 		for (const auto &[flag, variable] : p::kVariables)
-			std::cout << "env " << variable << '\n';
+			std::cout << "env " << detent_cli::name(variable) << '\n';
 		if (role == "get") {
 			std::cout << "flag --system\n";
 			list("flag", p::kGetValueFlags);
-			std::cout << "env " << p::kGetMappingBytes.second << '\n';
+			std::cout << "env " << detent_cli::name(p::kGetMappingBytes.second) << '\n';
 			std::cout << "env PATH\n"; // execvp's lookup of the agent it starts: operator.sh's launch record
 			return 0;
 		}
 		list("flag", p::kModeFlags), list("flag", p::kValueFlags);
-		for (const auto field : detent_agent::reader_fields) { // ReaderCapacity's names for each field
-			std::string flag = "--reader-" + std::string(field), variable = "DETENT_READER_" + std::string(field);
-			std::replace(flag.begin(), flag.end(), '_', '-');
-			std::transform(variable.begin(), variable.end(), variable.begin(),
-						   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-			std::cout << "flag " << flag << "\nenv " << variable << '\n';
-		}
+		for (const auto &limit : detent_agent::reader_limits)
+			std::cout << "flag " << limit.flag << "\nenv " << detent_cli::name(limit.variable) << '\n';
 	} else
 		return 2;
 	return 0;

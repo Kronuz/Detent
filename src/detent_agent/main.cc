@@ -5,6 +5,7 @@
 // DETENT_PROCESS_SETTINGS_ONLY keeps only detent_agent::process, for A4's configuration dumper
 // (tests/release/compat/config_dump.cc).
 #include "../detent_cli/config.hh"
+#include "../detent_cli/environment.hh"
 #include "config.hh"
 #include "reader_capacity.hh"
 #ifndef DETENT_READER
@@ -42,15 +43,16 @@ namespace detent_agent::process {
 inline constexpr std::string_view kModeFlags[]{"--system", "--daemonize", "--status", "--initialize-managed", "--quiet"};
 inline constexpr std::string_view kValueFlags[]{"--config", "--runtime-dir", "--managed", "--generation-dir",
 	"--publisher-user", "--reader-validation", "--shutdown-timeout-ms"};
-inline constexpr std::pair<const char*, const char*> kVariables[]{
-	{"--runtime-dir", "DETENT_RUNTIME_DIR"},
-	{"--managed", "DETENT_MANAGED_CONFIG"},
-	{"--generation-dir", "DETENT_GENERATION_DIR"},
+inline constexpr std::pair<const char*, detent_cli::Variable> kVariables[]{
+	{"--runtime-dir", detent_cli::Variable::runtime_dir},
+	{"--managed", detent_cli::Variable::managed_config},
+	{"--generation-dir", detent_cli::Variable::generation_dir},
 };
 // detent get's: --system, these flags with a value, the variables above and its mapped-byte cap's.
 inline constexpr std::string_view kGetValueFlags[]{"--hash", "--switch", "--default", "--config", "--runtime-dir",
 	"--managed", "--generation-dir", "--publisher-user", "--reader-validation", "--reader-mapping-bytes"};
-inline constexpr std::pair<const char*, const char*> kGetMappingBytes{"--reader-mapping-bytes", "DETENT_READER_MAPPING_BYTES"};
+inline constexpr std::pair<const char*, detent_cli::Variable> kGetMappingBytes{"--reader-mapping-bytes",
+	detent_cli::Variable::reader_mapping_bytes};
 
 struct Settings {
 	bool system = false, daemonize = false, status = false, initialize_managed = false;
@@ -76,9 +78,9 @@ inline bool has_flag(const std::vector<std::string>& args, const std::string& fl
 
 // A flag, else the environment variable ENV, else the file's value.
 inline std::optional<std::string> setting(const Settings& settings, const std::vector<std::string>& args,
-										  const std::string& flag, const char* env) {
+										  const std::string& flag, std::optional<detent_cli::Variable> env) {
 	if (auto value = arg_value(args, flag)) return value;
-	if (env) if (const char* value = std::getenv(env); value && *value) return value;
+	if (env) if (auto value = detent_cli::environment(*env)) return value;
 	if (auto it = settings.config.find(flag); it != settings.config.end()) return it->second;
 	return std::nullopt;
 }
@@ -168,7 +170,8 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, 
 // detent set NAME DEFINITION's (D5), with --system and --config PATH before or after them. Its
 // credential is DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else
 // S/founded/producer.json; no flag names it.
-inline constexpr char kProducerVariable[] = "DETENT_PRODUCER_CONFIG", kProducerKey[] = "producer_path";
+inline constexpr auto kProducerVariable = detent_cli::Variable::producer_config;
+inline constexpr char kProducerKey[] = "producer_path";
 // The services' account: _detent on Apple, detent elsewhere (config.cc's system publisher).
 #ifdef __APPLE__
 inline constexpr char kSystemAccount[] = "_detent";
@@ -220,8 +223,8 @@ inline SetSettings load_set(const detent_cli::Host& host, const std::vector<std:
 	}();
 	Config file;
 	if (located) file = detent_agent::load_config(host, flags, false);
-	if (const char* named = std::getenv(kProducerVariable); named && *named)
-		set.credential = named;
+	if (auto named = detent_cli::environment(kProducerVariable))
+		set.credential = std::move(named);
 	else if (const auto key = file.find(kProducerKey); key != file.end())
 		set.credential = key->second;
 	set.state = detent_cli::locate_state_dir(host, set.system);
@@ -236,7 +239,8 @@ inline std::string no_credential(const SetSettings& set) {
 	const auto& state = set.state;
 	std::string message = "no producer credential: none in " +
 						  (state.empty() ? std::string("the state directory's ") + detent_cli::kFounded : (state / detent_cli::kFounded).string()) +
-						  "/" + detent_cli::kFoundedProducer + ", " + kProducerKey + " in detent-agent.json or " + kProducerVariable;
+						  "/" + detent_cli::kFoundedProducer + ", " + kProducerKey + " in detent-agent.json or " +
+						  std::string(detent_cli::name(kProducerVariable));
 	if (set.system)
 		message += std::string("; the system authority's founded credential is its account's: run sudo -u ") + kSystemAccount +
 				   " detent set --system NAME DEFINITION";
@@ -277,7 +281,7 @@ inline std::filesystem::path runtime_dir(const detent_cli::Host& host, const Set
 }
 
 inline bool prepared_reader(const Settings& settings, const std::vector<std::string>& args) {
-	const auto validation = setting(settings, args, "--reader-validation", nullptr).value_or("prepared");
+	const auto validation = setting(settings, args, "--reader-validation", std::nullopt).value_or("prepared");
 	if (validation != "prepared" && validation != "full")
 		throw std::invalid_argument("reader validation must be prepared or full");
 	return validation == "prepared";
@@ -286,7 +290,7 @@ inline bool prepared_reader(const Settings& settings, const std::vector<std::str
 // Unset: ManagedSettings's default.
 inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings& settings,
 																 const std::vector<std::string>& args) {
-	const auto timeout = setting(settings, args, "--shutdown-timeout-ms", nullptr);
+	const auto timeout = setting(settings, args, "--shutdown-timeout-ms", std::nullopt);
 	if (!timeout) return std::nullopt;
 	std::uint64_t milliseconds = 0;
 	const auto [end, error] = std::from_chars(timeout->data(), timeout->data() + timeout->size(), milliseconds);
@@ -299,7 +303,7 @@ inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings&
 // The publisher a managed read trusts: --publisher-user or publisher_user, else this user (a system
 // read: the service account).
 inline std::uint32_t publisher(const detent_cli::Host& host, const Settings& settings, const std::vector<std::string>& args) {
-	return detent_agent::publisher_uid(host, setting(settings, args, "--publisher-user", nullptr), settings.system);
+	return detent_agent::publisher_uid(host, setting(settings, args, "--publisher-user", std::nullopt), settings.system);
 }
 
 // detent get's byte cap on the reader's mapped packs and bitmaps: --reader-mapping-bytes, its
@@ -454,8 +458,8 @@ std::filesystem::path runtime_dir() { return detent_agent::process::runtime_dir(
 
 std::filesystem::path pid_path() { return runtime_dir() / "agent.pid"; }
 
-std::optional<std::string> setting(const std::vector<std::string>& args, const std::string& flag, const char* env) {
-	return detent_agent::process::setting(g_settings, args, flag, env);
+std::optional<std::string> setting(const std::vector<std::string>& args, const detent_agent::ReaderLimit& limit) {
+	return detent_agent::process::setting(g_settings, args, std::string(limit.flag), limit.variable);
 }
 
 #ifndef DETENT_READER
@@ -493,7 +497,7 @@ int cmd_status(const std::vector<std::string> &args) {
 	if (g_settings.generation_dir) {
 		try {
 			const bool prepared = prepared_reader(args);
-			detent_agent::ReaderCapacity capacity([&](const auto &flag, const char *env) { return setting(args, flag, env); }, prepared);
+			detent_agent::ReaderCapacity capacity([&](const auto &limit) { return setting(args, limit); }, prepared);
 			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*g_settings.generation_dir)) {
 				detent::local::GenerationReader reader(*g_settings.generation_dir, capacity.limits(), std::nullopt,
 					prepared ? std::optional(detent_agent::process::publisher(g_host, g_settings, args)) : std::nullopt,

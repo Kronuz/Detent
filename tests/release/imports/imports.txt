@@ -3,8 +3,9 @@
 # objects that may reference it, none for a door no object may use. Add lines from `imports.py
 # census`; a new door, or an owner, is a reviewed edit.
 
-# The environment: read only through getenv's owners; nothing writes it or scans it.
-door getenv detent-agent:detent_agent/main.cc.o detent-authority:detent_authority/main.cc.o detent-reader:detent_agent/main.cc.o detent_cli:config.cc.o detent_logger@bb4876d80148/logger:logger.cc.o detent_logger@bb4876d80148/logger:logger_timestamp.cc.o release_config_dump:release/compat/config_dump.cc.o
+# The environment: read only through detent_cli's environment door (and the pinned logger's and the
+# dumper's own); nothing writes it or scans it.
+door getenv detent_cli:environment.cc.o detent_logger@bb4876d80148/logger:logger.cc.o detent_logger@bb4876d80148/logger:logger_timestamp.cc.o release_config_dump:release/compat/config_dump.cc.o
 door secure_getenv
 door environ
 door __environ

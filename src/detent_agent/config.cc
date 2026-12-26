@@ -46,12 +46,9 @@ Config load_config(const detent_cli::Host& host, const std::vector<std::string>&
 											{"publisher_user", {"--publisher-user", StringOrUint64}},
 											{"reader_validation", {"--reader-validation", String}},
 										};
-	for (auto field : reader_fields) {
-		std::string suffix(field);
-		std::replace(suffix.begin(), suffix.end(), '_', '-');
-		schema.emplace("reader_" + std::string(field), detent_cli::ConfigField{
-			"--reader-" + suffix, field == "overrides" ? NonnegativeUint64 : PositiveUint64});
-	}
+	for (const auto& limit : reader_limits)
+		schema.emplace(limit.key, detent_cli::ConfigField{std::string(limit.flag),
+			limit.variable == detent_cli::Variable::reader_overrides ? NonnegativeUint64 : PositiveUint64});
 	auto file = detent_cli::load_config(host, args, "detent-agent.json", schema, false, system_fallback);
 	auto& settings = file.values;
 	return std::move(settings);

@@ -1,4 +1,5 @@
 #include "config.hh"
+#include "environment.hh"
 
 #include "detent/config_trust_internal.hh"
 #include "detent/json_fields_internal.hh"
@@ -9,7 +10,6 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
 #include <filesystem>
@@ -33,14 +33,14 @@ constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP
 
 std::filesystem::path user_config_dir() {
 	detent::internal::observe_inputs("env", "config location", kConfigVariables);
-	if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
-		return std::filesystem::path(xdg) / "detent";
+	if (const auto xdg = environment(Variable::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
+		return std::filesystem::path(*xdg) / "detent";
 	}
-	if (const char* home = std::getenv("HOME"); home && *home) {
+	if (const auto home = environment(Variable::home)) {
 #ifdef __APPLE__
-		return std::filesystem::path(home) / "Library" / "Application Support" / "Detent";
+		return std::filesystem::path(*home) / "Library" / "Application Support" / "Detent";
 #else
-		return std::filesystem::path(home) / ".config" / "detent";
+		return std::filesystem::path(*home) / ".config" / "detent";
 #endif
 	}
 	throw std::runtime_error("cannot locate user config directory: HOME is unset");
@@ -55,8 +55,8 @@ std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 #endif
 	}
 	detent::internal::observe_inputs("env", "runtime location", kRuntimeVariables);
-	if (const char* xdg = std::getenv("XDG_RUNTIME_DIR"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
-		return std::filesystem::path(xdg) / "detent";
+	if (const auto xdg = environment(Variable::xdg_runtime_dir); xdg && std::filesystem::path(*xdg).is_absolute()) {
+		return std::filesystem::path(*xdg) / "detent";
 	}
 	// A private per-user temporary directory is the portable fallback when
 	// no session manager supplies XDG_RUNTIME_DIR. Honor TMPDIR on all OSes.
@@ -72,14 +72,14 @@ std::filesystem::path locate_state_dir(const Host& host, bool system) {
 #endif
 	}
 	detent::internal::observe_inputs("env", "state location", kStateVariables);
-	if (const char* xdg = std::getenv("XDG_STATE_HOME"); xdg && *xdg && std::filesystem::path(xdg).is_absolute()) {
-		return std::filesystem::path(xdg) / "detent";
+	if (const auto xdg = environment(Variable::xdg_state_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
+		return std::filesystem::path(*xdg) / "detent";
 	}
-	if (const char* home = std::getenv("HOME"); home && *home) {
+	if (const auto home = environment(Variable::home)) {
 #ifdef __APPLE__
-		return std::filesystem::path(home) / "Library" / "Application Support" / "Detent" / "state";
+		return std::filesystem::path(*home) / "Library" / "Application Support" / "Detent" / "state";
 #else
-		return std::filesystem::path(home) / ".local" / "state" / "detent";
+		return std::filesystem::path(*home) / ".local" / "state" / "detent";
 #endif
 	}
 	return {};
@@ -242,9 +242,9 @@ std::filesystem::path searched_path(const Host& host, const std::vector<std::str
 } // namespace
 
 namespace {
-struct RemovedOption { std::string_view program, flag, field, env, reason; };
+struct RemovedOption { std::string_view program, flag, field; Variable env; std::string_view reason; };
 constexpr RemovedOption kRemoved[] = {
-	{"detent-authority", "--workers", "workers", "DETENT_AUTHORITY_WORKERS", "requests run on the reactor loops (--reactors sets their count)"},
+	{"detent-authority", "--workers", "workers", Variable::authority_workers, "requests run on the reactor loops (--reactors sets their count)"},
 };
 } // namespace
 
@@ -253,8 +253,8 @@ void reject_removed_options(const std::string& program, const std::vector<std::s
 		if (removed.program != program) continue;
 		for (const auto& arg : args)
 			if (arg == removed.flag) throw std::runtime_error(std::string(removed.flag) + " was removed: " + std::string(removed.reason));
-		if (const char* value = std::getenv(std::string(removed.env).c_str()); value && *value)
-			throw std::runtime_error(std::string(removed.env) + " was removed: " + std::string(removed.reason));
+		if (environment(removed.env))
+			throw std::runtime_error(std::string(name(removed.env)) + " was removed: " + std::string(removed.reason));
 	}
 }
 
