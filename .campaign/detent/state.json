@@ -46530,9 +46530,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T05:10:17",
+      "updated": "2026-12-26T07:52:57",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
