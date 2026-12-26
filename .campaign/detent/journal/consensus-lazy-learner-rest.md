@@ -12,15 +12,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Cause (core.h `leader_at_rest`): `log_term(last_index()) != hard_.term` refuses rest to a lazy leader, which holds no entry of its term by design. Fix: accept it when `noop_deferred_` (commit == last is already required).
+- Class (a lazy leader at rest is a new reachable state): every event that grows a resting leader's log must wake it, since `drive` returns at rest. Sites: Propose, ChangeMembership, Repair (wakes() in step), staged proposals (only via Propose), AppendNoOp (did not wake: `handle(AppendNoOp)` now wakes after placing). Tests per site: learner_behind (Propose), new_learner (ChangeMembership), noop_at_rest (AppendNoOp).
+- Tests in test/lazy_noop_test.cc: Cluster (deadline-driven clock: wakes = ticks at next_deadline), learner_rest (A1), learner_behind + new_learner + noop_at_rest (A2), idle_wakes probe (A3).
+- Commit plan: C1 tests only (before; A1 fails-without), C2 leader_at_rest (noop_at_rest fails-without here), C3 AppendNoOp wake + docs + CHANGELOG.
 
 ## Next
 
-1. <step>
+1. Compile probe 261226-151542-23333e (unversioned, test-only tree); then C1/C2/C3.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
