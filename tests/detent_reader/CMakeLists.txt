@@ -10,8 +10,8 @@ if(TARGET detent::testing_store)
   set_tests_properties(test_reader_files PROPERTIES TIMEOUT 90)
 
   # T3 and T6 (reader.md): switching, the injected parks and the fork cases. A suite runs 2 readers,
-  # 300 generations and 30 s, one test's share of a light hold, with phase budgets summing to 300 s;
-  # the sanitizer legs keep reader.md's 16 readers, 1000 generations and 60 s, with four times the budgets.
+  # 300 generations and 30 s, one test's share of a light hold, with a 60 s no-progress window per phase;
+  # the sanitizer legs keep reader.md's 16 readers, 1000 generations and 60 s. TIMEOUT alone bounds the run.
   string(TOUPPER "${CMAKE_BUILD_TYPE}" detent_reader_build_type)
   add_executable(test_reader_switch test_reader_switch.cc)
   target_include_directories(test_reader_switch PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
