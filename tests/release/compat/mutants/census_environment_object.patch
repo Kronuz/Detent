@@ -12,7 +12,7 @@ index 87419ea4..a2c20843 100644
  # daemon.hh re-exports task's process.hh (header-only); detent/version.h names the release in --version.
  target_link_libraries(detent_cli PUBLIC task::task detent::version)
 diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
-index 9bf740c8..80bec03e 100644
+index f43c2cf4..5a888f76 100644
 --- a/src/detent_cli/config.cc
 +++ b/src/detent_cli/config.cc
 @@ -9,13 +9,10 @@
@@ -55,9 +55,9 @@ index 9bf740c8..80bec03e 100644
 -	return std::string(value);
 -}
 -
- namespace {
- // The variables each location reads (A4's dumper lists them through the input observer).
- constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
+ std::filesystem::path user_config_dir() {
+ 	if (const auto xdg = environment(Variable::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
+ 		return std::filesystem::path(*xdg) / "detent";
 diff --git a/src/detent_cli/environment.cc b/src/detent_cli/environment.cc
 new file mode 100644
 index 00000000..987c6aa9

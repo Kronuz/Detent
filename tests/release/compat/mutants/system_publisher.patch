@@ -1,16 +1,16 @@
-diff --git a/src/detent_agent/config.cc b/src/detent_agent/config.cc
-index 431d6792..d7c8a6b3 100644
---- a/src/detent_agent/config.cc
-+++ b/src/detent_agent/config.cc
-@@ -12,9 +12,9 @@ std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::str
- 	if (!user && !system) return host.uid;
- 	if (!user) {
+diff --git a/src/detent_agent/config.hh b/src/detent_agent/config.hh
+index 3da4076e..3bf966e8 100644
+--- a/src/detent_agent/config.hh
++++ b/src/detent_agent/config.hh
+@@ -22,9 +22,9 @@ using detent_cli::user_config_dir;
+ using detent_cli::default_runtime_dir;
+ // The services' account: _detent on Apple, detent elsewhere.
  #ifdef __APPLE__
--		user = "_detent";
-+		user = "_detentd";
+-inline constexpr char kSystemAccount[] = "_detent";
++inline constexpr char kSystemAccount[] = "_detentd";
  #else
--		user = "detent";
-+		user = "detentd";
+-inline constexpr char kSystemAccount[] = "detent";
++inline constexpr char kSystemAccount[] = "detentd";
  #endif
- 		const std::string_view account[]{*user};
- 		detent::internal::observe_inputs("value", "system publisher", account);
+ // detent-agent.json through ARGS' --config and --system.
+ detent_cli::ConfigFile load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
