@@ -19826,6 +19826,28 @@
         "todo": "1166b612"
       },
       "text": "to do, critical path first:\ntodo: review consensus-lazy-learner-rest (its journal says waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc; then launch its correctness review; new): `campaign set consensus-lazy-learner-rest status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T15:02:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T15:02:18",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1588",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, test/*learner* for consensus-lazy-learner-rest",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "split-consensus"
+        ]
+      },
+      "text": "follower-read-availability landed: unlocks frees include/consensus/**, test/*learner* for consensus-lazy-learner-rest; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47341,21 +47363,68 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-turnlog-shrink",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T17:13:52",
+          "ci_skipped": "CI 52015484751 green on every job but macos-arm64, which no hosted runner acquired after 39 min (runner starvation); macos-x86_64 passed",
+          "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "criteria": {
+            "A1": "261226-160433-1ff137, 261226-163818-60fe68; fails without: 261226-052654-0d4cbf, 261226-140057-71586d, 261226-140107-861048, 261226-145211-404f34, 261226-145226-acb9da",
+            "A2": "261226-160433-1ff137, 261226-160446-a1a122; fails without: 261226-140102-499f33, 261226-145217-9e1b33, 261226-160440-4d9628",
+            "A3": "261226-160451-fe589e",
+            "A4": "261226-163818-60fe68, 261226-161133-ce91cb; fails without: 261226-052642-0f59eb",
+            "A5": "261226-163818-60fe68"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-163818-60fe68",
+              "level": "light",
+              "seconds": 168.7,
+              "state": "done",
+              "what": "journal-turnlog-shrink check suite at 32dd4f387bbb"
+            }
+          ],
+          "final": true,
+          "from": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "reason": "",
+          "tested": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "waived": {
+            "261226-160457-d3ef46": "spare_ring_steady load timeout; the same suite at the same code passed as 60fe68"
+          }
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T00:02:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "32dd4f387bbb",
+          "at": "2026-12-26T00:02:36",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling on the open questions: (1) include Staged::bytes in TurnLog::trim. A1 bounds retained bytes by the live need, not the peak, and 265,552 B left after a 4,096-group peak is the peak's payload. trim runs only at the halving event, never on the steady path, so shrinking the byte buffer there (to the live groups' share, or to the next turn's size) costs A2 nothing; varying turn sizes at a stable group count never reach it. State the bound in the test and keep the 64 and 4,096 numbers before and after in the journal. (2) Host::nodes_ stays; orphans_ covered by CI and the host suites is accepted, no test seam added for a private vector."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T17:13:31",
-      "worktree": "../journal-wt/detent/journal-turnlog-shrink"
+      "updated": "2026-12-26T17:14:08",
+      "worktree": ""
     },
     "json-field-errors": {
       "accepted": {},
