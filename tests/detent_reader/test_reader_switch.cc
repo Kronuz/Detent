@@ -107,16 +107,6 @@ std::int64_t get(detent_reader *h) {
 	CHECK_OK(detent_get(h, S("t:rev"), {nullptr, 0}, {nullptr, 0}, -1, &out));
 	return out;
 }
-// Joined threads can stay listed briefly while the kernel finishes their exit; a thread the core
-// started never leaves, so waiting for the count to settle keeps the check exact.
-bool threads_settle(std::size_t expected) {
-	for (auto deadline = std::chrono::steady_clock::now() + 5s; t::thread_count() != expected;) {
-		if (std::chrono::steady_clock::now() >= deadline)
-			return false;
-		std::this_thread::sleep_for(1ms);
-	}
-	return true;
-}
 std::size_t descriptors() {
 	std::size_t count = 0;
 	for (int fd = 0; fd != 4096; ++fd)
@@ -216,8 +206,8 @@ struct Shared {
 	std::atomic<std::int64_t> ceiling{0}; // set before each publish: no reader may see more
 	std::atomic<bool> go{false}, done{false};
 };
-void switching(const std::filesystem::path &root) {
-	const auto store = root / "switch";
+void switching(const std::filesystem::path &root, bool lagging_list) {
+	const auto store = root / (lagging_list ? "switch-lagging" : "switch");
 	const auto seconds = env("DETENT_READER_SWITCH_SECONDS", 60);
 	const auto publishes = env("DETENT_READER_SWITCH_PUBLISHES", 1000);
 	const auto reader_threads = env("DETENT_READER_SWITCH_READERS", 16);
@@ -248,21 +238,20 @@ void switching(const std::filesystem::path &root) {
 	     !std::filesystem::exists(store / "selected") || !std::filesystem::exists(store / "change");)
 		CHECK(std::chrono::steady_clock::now() < deadline);
 	std::this_thread::sleep_for(100ms);
-	// A sanitizer runtime starts its own thread on the first pthread_create; the primer counts it.
-	// A joined thread stays listed until it exits, so wait for the count without the primer.
-	std::size_t primed = 0;
-	std::thread([&] { primed = t::thread_count() - 1; }).join();
-	if (!threads_settle(primed)) {
-		std::fprintf(stderr, "primer still listed after 5 s: threads %zu (expected %zu)\n", t::thread_count(), primed);
-		CHECK(false);
-	}
-	const auto fds = descriptors(), maps = mappings(store), before = t::thread_count();
+	// A sanitizer runtime starts its own thread on the first pthread_create; the primer starts it, so
+	// `before` lists it. A joined primer the kernel still lists leaves `before` later, which changes nothing.
+	t::ListedThenGone primer_lag(lagging_list);
+	std::thread([] {}).join();
+	primer_lag.leave();
+	t::ListedThenGone run_lag(lagging_list);
+	const auto fds = descriptors(), maps = mappings(store), before = t::thread_ids();
 	const auto open_before = open_descriptors();
 	std::atomic<bool> stop{false};
 	std::atomic<std::uint64_t> lookups{0}, max_live{0}, refreshes{0}, unavailable{0};
 	{
 		Opened r(store);
-		CHECK(t::thread_count() == before);
+		run_lag.leave();
+		CHECK(!t::threads_started_since(before)); // a started thread never leaves: no wait
 		std::vector<std::thread> readers;
 		for (std::uint64_t i = 0; i != reader_threads; ++i)
 			readers.emplace_back([&] {
@@ -321,7 +310,7 @@ void switching(const std::filesystem::path &root) {
 		          << stats.refused << " refused, " << refreshes.load() << " refreshes (" << unavailable.load() << " unavailable), max live views "
 		          << max_live.load() << ", " << publishes << " generations in " << elapsed << " s\n";
 		CHECK(stats.live_views <= 4 && stats.generations >= 1 && stats.generations <= 4);
-		CHECK(threads_settle(before));
+		t::await_started_gone(before, [] { return true; });
 		const auto held_fds = descriptors(), held_maps = mappings(store);
 		if (held_fds <= fds || held_maps <= maps)
 			std::fprintf(stderr, "held: descriptors %zu (before %zu), mappings %zu (before %zu)\n", held_fds, fds,
@@ -329,12 +318,12 @@ void switching(const std::filesystem::path &root) {
 		CHECK(held_fds > fds);
 		CHECK(held_maps > maps);
 	}
-	const bool settled = threads_settle(before);
+	t::await_started_gone(before, [] { return true; });
 	const auto end_fds = descriptors(), end_maps = mappings(store);
-	std::fprintf(stderr, "T3 after close: threads %zu (before %zu), descriptors %zu (before %zu), mappings %zu (before %zu)\n",
-	             t::thread_count(), before, end_fds, fds, end_maps, maps);
+	std::fprintf(stderr, "T3 after close: threads started since [%s] (before %zu), descriptors %zu (before %zu), mappings %zu (before %zu)\n",
+	             t::thread_id_list(t::thread_ids_added(before, t::thread_ids())).c_str(), before.size(), end_fds, fds, end_maps, maps);
 	name_descriptors(open_before, open_descriptors());
-	CHECK(settled && end_fds == fds && end_maps == maps);
+	CHECK(end_fds == fds && end_maps == maps);
 	::munmap(shared, sizeof(Shared));
 }
 
@@ -772,7 +761,9 @@ int main(int argc, char **argv) {
 	const std::string only = argc > 1 ? argv[1] : "";
 	// The switch case forks its publisher first, while this process has no other thread.
 	if (only.empty() || only == "switch")
-		switching(root);
+		switching(root, false);
+	if (only.empty() || only == "switch_lagging_list")
+		switching(root, true);
 	if (only.empty() || only == "parks")
 		parks(root);
 	if (only.empty() || only == "forks")
