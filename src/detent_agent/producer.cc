@@ -63,25 +63,60 @@ Clock::duration deadline() {
 	if (const char* text = std::getenv("DETENT_SET_DEADLINE_MS")) return std::chrono::milliseconds(std::atoll(text));
 	return kDeadline;
 }
+// DETENT_SET_SYNC_LOG=PATH appends one line per sync call or rename that succeeded: "CALL TARGET".
+void log_sync(const char* call, const char* target) {
+	if (const char* path = std::getenv("DETENT_SET_SYNC_LOG"))
+		if (std::FILE* out = std::fopen(path, "a")) {
+			std::fprintf(out, "%s %s\n", call, target);
+			std::fclose(out);
+		}
+}
 #else
 void stop_at(const char*) {}
 void hold_at(const char*) {}
 Clock::duration deadline() { return kDeadline; }
+void log_sync(const char*, const char*) {}
 #endif
 
 [[noreturn]] void system_failure(const std::string& what) {
 	throw std::system_error(errno, std::generic_category(), what);
 }
 
-// fsync, a full one on macOS (F_FULLFSYNC), as founding's PosixIO syncs.
-int synchronize(int descriptor) {
-#ifdef __APPLE__
-	if (!::fcntl(descriptor, F_FULLFSYNC)) return 0;
-#endif
+int plain_sync(int descriptor, const char* target) {
 	int result;
 	do result = ::fsync(descriptor);
 	while (result && errno == EINTR);
+	if (!result) log_sync("fsync", target);
 	return result;
+}
+
+// Durable at return: fsync, a full one on macOS (F_FULLFSYNC), as founding's PosixIO syncs.
+int synchronize(int descriptor, const char* target) {
+#ifdef __APPLE__
+	if (!::fcntl(descriptor, F_FULLFSYNC)) {
+		log_sync("full", target);
+		return 0;
+	}
+#endif
+	return plain_sync(descriptor, target);
+}
+
+// Ordered ahead of every later write: F_BARRIERFSYNC on macOS, the full flush where the filesystem
+// lacks it (completion's PosixIO barrier); fsync elsewhere, which is durable.
+int order(int descriptor, const char* target) {
+#ifdef __APPLE__
+	int result;
+	do result = ::fcntl(descriptor, F_BARRIERFSYNC);
+	while (result < 0 && errno == EINTR);
+	if (result >= 0) {
+		log_sync("barrier", target);
+		return 0;
+	}
+	if (errno != ENOTSUP && errno != EOPNOTSUPP && errno != ENOTTY) return result;
+	return synchronize(descriptor, target);
+#else
+	return plain_sync(descriptor, target);
+#endif
 }
 
 struct Descriptor {
@@ -223,8 +258,11 @@ class StateFile {
 			if (count < 0) system_failure("write producer state " + path_.string());
 			offset += static_cast<std::size_t>(count);
 		}
-		if (synchronize(file.value) || ::renameat(directory_, staged.c_str(), directory_, name_.c_str()) || synchronize(directory_))
+		// The file ordered ahead of the rename, then one flush of the directory makes both durable.
+		if (order(file.value, "file") || ::renameat(directory_, staged.c_str(), directory_, name_.c_str()))
 			system_failure("save producer state " + path_.string());
+		log_sync("rename", "file");
+		if (synchronize(directory_, "directory")) system_failure("save producer state " + path_.string());
 		file_ = std::move(file);
 	}
 
@@ -252,7 +290,8 @@ Descriptor producer_directory(const detent::local::ProvisionedDirectory& state, 
 	if (::fstat(directory.value, &status)) system_failure("inspect " + path.string());
 	if (status.st_uid != ::geteuid() || (status.st_mode & 022))
 		throw std::runtime_error(path.string() + " must be the caller's own with no group or other write");
-	if (created && (synchronize(directory.value) || synchronize(parent))) system_failure("synchronize " + path.string());
+	if (created && (synchronize(directory.value, "directory") || synchronize(parent, "parent")))
+		system_failure("synchronize " + path.string());
 	return directory;
 }
 

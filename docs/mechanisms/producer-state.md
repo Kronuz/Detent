@@ -45,9 +45,21 @@ consumed), `open` (an open in flight: `expected_generation`, `nonce`) and `reque
 in flight: `sequence`, `body`, the exact bytes sent).
 
 One `detent set` at a time holds the file under `flock(LOCK_EX)`. A save writes `<cluster>.new`,
-locks it, syncs it, renames it over the name and syncs `S/producer`, then keeps the new descriptor;
-a waiter that locked the replaced inode sees the name moved and opens again, so the lock follows
-the name. A kill or power loss leaves the old file or the new one, whole.
+locks it, orders it ahead of the rename, renames it over the name and syncs `S/producer` durably,
+then keeps the new descriptor; a waiter that locked the replaced inode sees the name moved and opens
+again, so the lock follows the name. Each save is durable when it returns, and a kill or power loss
+leaves the old file or the new one, whole.
+
+| Platform | The file, before the rename | `S/producer`, after it | Device flushes per save |
+|---|---|---|---|
+| macOS | `F_BARRIERFSYNC` (`F_FULLFSYNC` where the filesystem lacks it) | `F_FULLFSYNC` | 1 |
+| Linux, elsewhere | `fsync` | `fsync` | |
+
+On macOS the barrier puts the file's data on the device ahead of the rename, and the directory's
+full flush drains the device cache, the file's data with it: completion's `OrderFiles` order. A
+`detent set` saves twice with a session (the request before it is sent, the settled answer after),
+so it issues two device flushes of its own; ctest `test_producer_sync` checks each save's calls
+(the test-only twin's `DETENT_SET_SYNC_LOG`).
 
 ## The bound
 

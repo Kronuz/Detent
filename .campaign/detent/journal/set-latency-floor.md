@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: waiting on jobs 261226-151231-52aefd
+State: ready for review
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,17 +26,32 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   HardState 24+34 B; consensus applies only through durable_.commit_index, core.h:2056-2062) = 44 ms
   + 2.6 between. Startup: detent 20 ms then exec'd detent-agent 35 ms before its first write. Admit
   7 ms (owner's 1 ms polls), TLS+request 3.4 ms, answer 1.6 ms. No timer or batching window.
+- Cause (recorded for the lead's ruling): ~150 ms is six serialized device flushes of ~21 ms:
+  StateFile::save (producer.cc:226) runs twice per set, each F_FULLFSYNC of the file and of
+  S/producer (4); the authority's Batch turn and HardState turn each a full flush (2).
+- Fix round 1 (lead's ruling, quest Decisions at Detent:3d20322f): on macOS a save orders the file
+  with F_BARRIERFSYNC (F_FULLFSYNC where unsupported, as completion's PosixIO barrier), renames,
+  then F_FULLFSYNC on S/producer: 6 flushes -> 4 per set, expected ~-42 ms. Linux fsync + fsync.
+  Test-only DETENT_SET_SYNC_LOG (DETENT_SET_HOOK) logs each sync call and rename;
+  tests/detent_agent/test_producer_sync.py asserts the exact sequence per save (first set: dir
+  create + 4 saves; with a session: 2 saves; kill at persisted: 1 complete save; rerun: 3).
+  docs/mechanisms/producer-state.md states the save rule with a platform table.
+- For the consensus quest (lead's ruling 3): the authority's two flushes per commit, Batch 24+340 B
+  then HardState 24+34 B, ~21-24 ms each plus 2.6 ms between (smoke 261226-144942-4c8684); the
+  A1 row 261226-151231-52aefd gives the exclusive numbers.
 
 ## Next
 
-1. Exclusive A1 row of probe.py at 100k, 5 reps; then write docs/mechanisms/set-latency.md and message
-   the lead with the fix paths.
+1. When A1 row 261226-151231-52aefd ends: write docs/mechanisms/set-latency.md (phase table, the
+   cause, the code lines), its A1 row; read the round-1 jobs whole and fill A2/A3 rows.
+2. Lead, once operator-input-doors lands, registers A3 in tests/detent_agent/CMakeLists.txt inside
+   `if(Python3_FOUND)`, after test_set's properties:
+   `add_test(NAME test_producer_sync COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_producer_sync.py $<TARGET_FILE:detent-reader> $<TARGET_FILE:detent-authority> $<TARGET_FILE:test_set>)`
+   and `set_tests_properties(test_producer_sync PROPERTIES TIMEOUT 120)`.
 
 ## Blocked on
 
-Lead (messaged 2026-12-26): the fix's file set (src/detent_agent/producer.cc,
-docs/mechanisms/producer-state.md, tests/detent_agent/{test_set.py,CMakeLists.txt}); ruling (a) settle
-save ordered-only (recommend yes); (b) consensus HardState-in-Batch-turn as its own quest (recommend).
+Nothing: the lead ruled the file set and (a)/(b) in the quest's Decisions (Detent:3d20322f).
 
 ## Evidence
 
@@ -59,4 +74,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The barrier falls back to F_FULLFSYNC only on ENOTSUP/EOPNOTSUPP/ENOTTY, any other error fails the
+  save (completion posix_sync.h's barrier rule); the existing F_FULLFSYNC -> fsync fallback stays.
+- S/producer's creation syncs (directory, parent) stay full: once per host, not per set.
+- A3's test reuses test_set.py's Case by import (no copy of the fixture); the mutant for its
+  fails-without is a commit under refs/mutants/ reverting the file's barrier to the full flush.
