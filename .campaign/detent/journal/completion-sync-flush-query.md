@@ -1,6 +1,6 @@
 # completion-sync-flush-query: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/completion-sync-flush-query.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code committed (completion:202429c): syncs_need_device_flush in posix_sync.h, IO virtual (default true), PosixIO override, forwarded in test wrappers image_close_test/create_into_test, test device_flush_query + static_asserts in sync_primitives_test table_rows, test/query_mutant.sh, flush-mode.md section, CHANGELOG 2026-12-26.
 
 ## Next
 
-1. <step>
+1. Submit A1 test, A1 fails-without mutant, A3 verify; wait; fill Evidence and Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. API text taken verbatim from journal-delete-flush-by-mode's "completion API"; no name differed (FlushMode, SyncPlatform, host_sync_platform, sync_calls_.mode exist as assumed).
+2. Only wrappers that forward flush_device forward the query: test/image_close_test.cc and create_into_test.cc (no library wrapper exists; map_test's stub IO has a no-op flush_device and keeps the default).
+3. The fails-without mutant is test/query_mutant.sh (PosixIO answers the opposite), since a mutant of the constexpr table would fail to compile instead of failing a test.
