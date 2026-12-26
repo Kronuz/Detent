@@ -16,6 +16,7 @@ probe logs under OUT/probe. OUT "-" is $JOB_OUT. BUILD (default build-sl) is bui
 
 from __future__ import annotations
 
+import fcntl
 import http.client
 import json
 import os
@@ -309,7 +310,7 @@ def symbolize(frames: list[tuple[str, ...]], cache: dict[tuple[str, ...], str]) 
     return names[:5]
 
 
-FLUSHES = ("fullfsync", "barrierfsync", "fsync", "fdatasync")
+DEVICE = ("fullfsync", "barrierfsync")  # the calls that reach the drive on macOS; fsync stops at its cache
 SOCKET_IO = ("read", "write", "readv", "writev", "recvmsg", "sendmsg", "recv", "send", "recvfrom", "sendto")
 
 
@@ -324,7 +325,7 @@ def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list
     write; that write; the CLI's next flush (its settle save); the CLI's exit."""
     spawned, exited = set_span
     ms = lambda a, b: (b - a) / 1e6
-    cli_flushes = [e for e in cli if e["kind"] in FLUSHES]
+    cli_flushes = [e for e in cli if e["kind"] in DEVICE]
     connect = next(e for e in cli if e["kind"] == "connect")
     exec_ = next((e for e in cli if e["kind"] == "exec"), cli[0])
     before = [e for e in cli_flushes if e["end"] <= connect["start"]]
@@ -335,7 +336,7 @@ def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list
     io = [e for e in window if e["fd"] == fd and e["kind"] in SOCKET_IO and e["result"] > 0]
     reads = [e for e in io if e["kind"] in ("read", "readv", "recvmsg", "recv", "recvfrom")]
     writes = [e for e in io if e not in reads]
-    a_flushes = [e for e in window if e["kind"] in FLUSHES]
+    a_flushes = [e for e in window if e.get("turn")]
     response = next(
         (w for w in writes if a_flushes and w["start"] >= a_flushes[0]["end"]), writes[-1] if writes else None
     )
@@ -358,6 +359,11 @@ def phases(set_span: tuple[int, int], cli: list[dict[str, Any]], authority: list
         "durable_flush": ms(first_flush["start"], last_flush["end"]) if first_flush else float("nan"),
         "authority_flushes": len(flushes_before_answer),
         "authority_flush_busy": sum(ms(e["start"], e["end"]) for e in flushes_before_answer),
+        "authority_between_flushes": (
+            ms(first_flush["start"], last_flush["end"]) - sum(ms(e["start"], e["end"]) for e in flushes_before_answer)
+            if first_flush
+            else float("nan")
+        ),
         "answer": ms(last_flush["end"], response["start"]) if last_flush and response else float("nan"),
         "answer_to_cli": ms(response["start"], settle["start"]) if response and settle else float("nan"),
         "cli_settle_and_exit": ms(settle["start"], exited) if settle else float("nan"),
@@ -400,6 +406,49 @@ def timeline(
     return [r for _, r in rows]
 
 
+def flush_ns(directory: Path, command: int, count: int = 20) -> float:
+    """Median ns of one 4 KiB pwrite and COMMAND (F_FULLFSYNC 51, F_BARRIERFSYNC 85) in DIRECTORY."""
+    path, samples = directory / "flush-probe", []
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        for n in range(count):
+            start = clock()
+            os.pwrite(fd, bytes([n]) * 4096, 0)
+            fcntl.fcntl(fd, command)
+            samples.append(clock() - start)
+    finally:
+        os.close(fd)
+        path.unlink()
+    return statistics.median(samples)
+
+
+def floors(out: Path, sandbox: Sandbox, detent: Path) -> dict[str, float]:
+    """What a set cannot go below: a spawn, the CLI's start to its first check (a NAME without a
+    namespace, refused after the credential is read, before any write or connection), and one flush."""
+
+    def refused(command: list[object]) -> int:
+        start = clock()
+        done = subprocess.run([str(c) for c in command], env=sandbox.env, capture_output=True, check=False)
+        if done.returncode != 1 or b"NAMESPACE:KEY" not in done.stderr:
+            raise RuntimeError(f"{command[:2]}: {done.returncode} {done.stderr[-300:]!r}")
+        return clock() - start
+
+    true_ns = []
+    for _ in range(30):
+        start = clock()
+        subprocess.run(["/usr/bin/true"], check=True)
+        true_ns.append(clock() - start)
+    return {
+        "spawn_ns": statistics.median(true_ns),
+        "detent_set_start_ns": statistics.median(refused([detent, "set", "bare", "{}"]) for _ in range(30)),
+        "detent_agent_set_start_ns": statistics.median(
+            refused([detent.parent / "detent-agent", "set", "bare", "{}"]) for _ in range(30)
+        ),
+        "full_flush_ns": flush_ns(out, 51),
+        "barrier_flush_ns": flush_ns(out, 85),
+    }
+
+
 def measure(knobs: int, stores: Path, out: Path, reps: int) -> dict[str, Any]:
     prepared = prepare(knobs, stores)
     sandbox = Sandbox(out / "run")
@@ -423,7 +472,7 @@ def measure(knobs: int, stores: Path, out: Path, reps: int) -> dict[str, Any]:
             raise RuntimeError(f"detent set: {stdout!r}")
         return start, end
 
-    arms: dict[str, Any] = {}
+    arms: dict[str, Any] = {"floors": floors(out, sandbox, detent)}
     spans: list[tuple[int, int]] = []
     for arm, env in (("plain", sandbox.env), ("probed", probed_env)):
         sandbox.authority(env)
@@ -454,6 +503,10 @@ def measure(knobs: int, stores: Path, out: Path, reps: int) -> dict[str, Any]:
     # The interposer's files: the authority's is the daemonized child's (the --daemonize parent exits).
     authority_logs = [p for p in logs.glob("detent-authority.*.log") if any("accept" in line for line in p.open())]
     authority = sorted((e for p in authority_logs for e in parse(p)), key=lambda e: e["start"])
+    cache: dict[tuple[str, ...], str] = {}
+    for e in authority:  # the journal's turn barriers (the consensus log), not history's syncs
+        if e["kind"] in DEVICE:
+            e["turn"] = any("sync_data_files" in f for f in symbolize(e["frames"], cache))
     # One set is one pid: detent, then the detent-agent it execs (producer-state.md, D252).
     by_pid: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for p in [*logs.glob("detent.*.log"), *logs.glob("detent-agent.*.log")]:
@@ -468,7 +521,6 @@ def measure(knobs: int, stores: Path, out: Path, reps: int) -> dict[str, Any]:
     table = [phases(span, cli, authority) for span, cli in by_span]
     summary = {k: statistics.median(row[k] for row in table) for k in table[0]}
     ranges = {k: [min(row[k] for row in table), max(row[k] for row in table)] for k in table[0]}
-    cache: dict[tuple[str, ...], str] = {}
     middle = sorted(range(len(table)), key=lambda n: table[n]["total"])[len(table) // 2]
     typical = timeline(by_span[middle][0], by_span[middle][1], authority, cache)
     (out / "phases.jsonl").write_text("".join(json.dumps(row) + "\n" for row in table))

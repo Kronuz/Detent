@@ -20,10 +20,17 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   hop; per set it saves S/producer/<cluster> twice (before send, after the answer), each save a
   F_FULLFSYNC of the file and one of the directory (4 full flushes, ~20 ms each on this host), and
   opens a fresh TCP+TLS connection (keep_alive false).
+- Smoke 261226-144942-4c8684 (light, 1 rep, probe at 4c8684's commit): plain p50 196 ms, probed 231.
+  Six serialized device flushes per set, ~21 ms each: CLI StateFile::save (producer.cc:226) x2 saves x
+  (file F_FULLFSYNC + dir F_FULLFSYNC) = 88 ms; authority journal turns x2 (Batch 24+340 B, then
+  HardState 24+34 B; consensus applies only through durable_.commit_index, core.h:2056-2062) = 44 ms
+  + 2.6 between. Startup: detent 20 ms then exec'd detent-agent 35 ms before its first write. Admit
+  7 ms (owner's 1 ms polls), TLS+request 3.4 ms, answer 1.6 ms. No timer or batching window.
 
 ## Next
 
-1. Smoke job of probe.py at 100k (light), read timeline.txt, then the exclusive A1 row.
+1. Exclusive A1 row of probe.py at 100k, 5 reps; then write docs/mechanisms/set-latency.md and message
+   the lead with the fix paths.
 
 ## Blocked on
 
