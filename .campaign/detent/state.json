@@ -22357,17 +22357,52 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T10:02:32",
+          "ci": {
+            "commit": "bda23e0cadf14fefd3cc4b90600c6f9bffc742d7",
+            "runs": [
+              51966014578
+            ]
+          },
+          "commit": "1e44f3a52eee0c62e1dbb9c6f8e12c63d8385710",
+          "criteria": {
+            "A1": "261226-091051-a37090",
+            "A2": "261226-091051-a37090",
+            "A3": "261226-091051-a37090",
+            "A4": "CI green at bda23e0cadf1"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "bda23e0cadf14fefd3cc4b90600c6f9bffc742d7",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-091051-a37090",
+              "level": "light",
+              "seconds": 1261.2,
+              "state": "done",
+              "what": "canonical-digest-removal check suite at bda23e0cadf1"
+            }
+          ],
+          "final": true,
+          "from": "161e6261a6ec414a1ff6180b74f4e1efc10f4684",
+          "reason": "",
+          "tested": "d839a3934b09952bca9fd370e2aa727d4dcbf227"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Remove the unread canonical command digest",
-      "updated": "2026-12-26T09:08:35",
-      "worktree": "../Detent-wt/detent/canonical-digest-removal"
+      "updated": "2026-12-26T10:02:37",
+      "worktree": ""
     },
     "ci-asserts-on": {
       "accepted": {},
