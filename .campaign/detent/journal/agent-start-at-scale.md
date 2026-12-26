@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: waiting on jobs 261226-160439-70e098 261226-160444-7d75c1 261226-160505-1941bd 261226-160511-6e738f
+State: waiting on jobs 261226-160439-70e098 261226-160444-7d75c1
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -100,9 +100,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/mechanisms/agent-start-at-scale.md` (light-job table; exclusive 261226-144827-5ec293, 261226-152832-1dbb0a pending) |
-| A2 | 261226-160439-70e098 (exclusive 5M x2, BOUND=25), 261226-160444-7d75c1 (exclusive 100k/500k x3), after smoke 261226-160435-a8ca84 (passed: 100k ready 5.48 s, authority restart 8.94 s, light); fails-without 261226-160505-1941bd at mutant 3931b97e |
+| A2 | 261226-160439-70e098 (exclusive 5M x2, BOUND=25), 261226-160444-7d75c1 (exclusive 100k/500k x3), after smoke 261226-160435-a8ca84 (passed: 100k ready 5.48 s, authority restart 8.94 s, light); fails-without 261226-160505-1941bd at mutant 3931b97e (held: main's export, 5M, default heap: authority restart 164.3 s, agent not ready, returned at 182.1 s, FAIL) |
 | A3 | 261226-160418-c7b4f7 (passed: 100k knobs, 2,425,982 B body through a 1 MiB ledger, peak 133,232 B, body == encode_session_frames); fails-without 261226-160432-0330c3 at mutant 976e29cc (held: the test fails with `byte account pressure`, the 5M failure's ResourcePressure) |
-| A4 | suite 261226-160511-6e738f; CI on push |
+| A4 | suite 261226-160511-6e738f (passed, 269 of 269 at 14675ea6; later commits journal-only); CI at 443fb971 on push |
 
 Other jobs: 261226-154225-c36ed3 (iteration, passed: 100k knobs, 2,425,982 body bytes, 1 MiB
 ledger, peak 133,232 B); 261226-154100-77cefc (cancelled by my commit).
