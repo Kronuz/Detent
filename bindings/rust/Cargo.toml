@@ -10,3 +10,8 @@ path = "src/lib.rs"
 
 [dev-dependencies]
 serde_json = "1"
+
+# User-path reads (benchmarks/user_paths/run.py): an executable, not a test-framework benchmark.
+[[bench]]
+name = "user_paths"
+harness = false

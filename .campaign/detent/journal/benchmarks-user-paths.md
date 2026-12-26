@@ -12,15 +12,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Harness written, not yet run: benchmarks/user_paths/{run.py,build.sh,read_probe.cc,read_probe.py},
+  bindings/rust/benches/user_paths.rs ([[bench]] harness=false), target detent_user_paths_read.
+  Store per size: a founded authority (Quick-start path, sandboxed HOME/XDG_*) in
+  ~/.scratch/detent/benchmarks-user-paths/stores/<N>, loaded through the HTTP API (64 added producer
+  credentials, 128 ops/tx), the agent's generation published, both stopped. 5M uses
+  tests/detent_system/presets/capacity-5000000.json (authority keys 500,000 by default).
+  Cold has two states: fresh process with the store in the page cache, and fresh process on an APFS
+  clone (`cp -cR`) nothing has read (docs/perf/last-mile-reads.md's C3 method, no root), with the
+  child's major faults recorded to show it.
 
 ## Next
 
-1. <step>
+1. Light smoke at 100K (prepare, set 1 rep, read 1 rep) under quiet light; fix the harness.
+2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
+3. Artifact benchmarks/user-paths-<date>.json, then the page.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
