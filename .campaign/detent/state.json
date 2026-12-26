@@ -38047,7 +38047,7 @@
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
-          "minutes": 30,
+          "minutes": 90,
           "name": "suite"
         }
       ],
@@ -38089,6 +38089,30 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-26T02:14:52",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "time budget only, 30 to 90 minutes: suite 261226-003423-a12d30 hit its 30-minute deadline at test 104 of 248 under load 50-100 (no failure); command, level and per-test timeout unchanged",
+          "voided": [],
+          "weakened": []
         }
       ],
       "journal": "../Detent-wt/detent/follower-read-availability",
@@ -38105,7 +38129,7 @@
       "risk": "high",
       "status": "active",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-26T00:23:57",
+      "updated": "2026-12-26T02:14:52",
       "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
