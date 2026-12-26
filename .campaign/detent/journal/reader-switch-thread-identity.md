@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261226-095340-970c55 (A1 fix), 261226-095343-e36dae 261226-095346-ebe8d5 261226-095349-33b1f7 (A1 mutants primer/open/end), 261226-095352-5bdb10 (A2, done), 261226-095355-53788d + 261226-095358-6596c1 (A6 stall mutant plain/TSan 16 readers), 261226-095401-fadb2c (A6 budget inverted), 261226-095404-3b36a9 + 261226-095408-353f74 (A6 children switchstall/nokill), 261226-095410-c55584 (A7), 261226-095413-eccfe0 + 261226-095430-747e33 (A5 margin, two moments), 261226-095421-e1dd53 (A3 suite)
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,14 +49,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-0. Design confirms: D1 = 261226-043108-c2a594, D2 = 261226-043121-9ba5bd (`campaign accept reader-switch-thread-identity design --confirm D1=... D2=...`). The children job (a6477c plain at head, c7dee9 at mutant nokill, `children.py`) shows the watchdog FAIL ends the test with its pipe closed within 105+8 s; read its "children: pipe closed ... after N s" line. Suite job's test_reader_switch line and 7ac857's "ok: N s" give the A5 times; record the sizing numbers (publishes per second, `published in N s` lines) in Result.
-1. When jobs end: read each fails-without log (a FAIL reader switch invariant line, not a build error), the A5 run (readers 2, total s < 300) and the suite log (test_reader_switch time); fill Evidence from `campaign brief`.
-
-- Suite 2bd3f2 (f4b78d40): test_reader_switch hit ctest's 900 s; only one T3 line printed (the lagging variant never finished or the old tail). The default run now does switch twice (60 s each) plus the old 281-698 s. Timing probes per phase at main vs head queued; if the lagging variant is the cost or hangs, shorten/fix it. No wait after T3 is unbounded: await_started_gone and leave() end at 30 s with a FAIL line.
+0. When the jobs end, read each log whole: stall mutant lines `FAIL reader switch: phase parks: no progress for 60 s` and `stall: parks rc=1 after N s` (N about 60, plain and TSan); budget-inverted `progressed to the 330 s kill with no FAIL line`; children `pipe closed=True after ~60 s` (nokill: the pipe stays open, FAIL children); margin's `slowest whole default run N s` (<= 450, else lower DETENT_READER_SWITCH_PUBLISHES and rerun) and the T3 `published in` lines for the rate; A3 suite's test_reader_switch time. Fill Evidence from `campaign brief`, Result with the numbers.
+1. Design confirms for the lead: D2 = 261226-073953-5472ea (a7.sh passed at a4734976; N6, not 9ba5bd, whose a7.sh had the plain-configure bug) and at this head 261226-095410-c55584; D3 = the budget-inverted job fadb2c with margin eccfe0. c2a594 is retired as A6 evidence (ruling).
+2. soak16 (A5's deferred strict 16-reader check) is the lead's; it needs DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60 on its command line.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -79,4 +78,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Round 3: the window re-arms also when the switch store's files appear (the child's first publish): progress by the ruling's own measure, and without it the setup before the first `ceiling` move ran on the phase-start arm.
+- The go gate's 120 s and the store-file wait's 60 s are deleted, not kept beside the window: the parent's window kills the child, getppid() covers a dead parent; one stall bound per main-thread wait.
+- cold_wait 5 s -> 30 s, the value of every other step deadline; reader last-publish, wait_parked, fork poll, cold child alarm and capacity's `took < 2s` stay (constant work, or the property under test). Table in Doing.
+- children.py keeps a check that the window kills the publisher (A6 "kills the tracked children"), at a switchstall mutant, with nokill as its fails-without.
