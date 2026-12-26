@@ -36646,8 +36646,96 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T13:05:46",
+          "ci": {
+            "carried": true,
+            "commit": "6f475f998a1434b9f329ffd01d5dbba9ae65eda9",
+            "runs": [
+              51911103914,
+              51911103912,
+              51911103933,
+              51911104321
+            ]
+          },
+          "commit": "8f67da0358dcffd7ac93f2e3fd7d27220b2b6e28",
+          "criteria": {
+            "A1": "[artifact] `.campaign/detent/journal/docs-site-start.md` (the audit-row table below, each fixed claim citing its source); the files are `docs/ACTORS.md`, `docs/LOGGING.md`, `docs/LOCAL_IMAGE_FORMAT.md`, `docs/SCALE_TARGETS.md`, `docs/HOW_IT_WORKS.md`, `docs/USAGE.md` and the bannered records",
+            "A2": "261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A3": "261226-004532-f8f3d0 (the e2e check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A4": "261226-004531-c65206 (the docs check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A5": "261226-004531-30ba43 (the site check), 261226-004531-c65206 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004532-f8f3d0 (passed at 36d0f704f393; only 1 merge from main since, none touching its files), 261226-004531-30ba43 (passed at 36d0f704f393; only 1 merge from main since, none touching its files)",
+            "A6": "[manual] the owner (German), 2026-12-26: read the rendered Quick-start pages from the preview of the site build at the slot; verdict \"land docs-site-start as is\"; changes, if any, are follow-ups"
+          },
+          "evidence": [
+            {
+              "cmd": "cd site && npm ci && npm run build && cd .. && python3 -I tests/docs/check_links.py site/dist",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004531-30ba43",
+              "level": "light",
+              "seconds": 33.8,
+              "state": "done",
+              "what": "docs-site-start check site at f87751ad34ad"
+            },
+            {
+              "cmd": "python3 -I tests/docs/check_docs.py",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004531-c65206",
+              "level": "light",
+              "seconds": 8.7,
+              "state": "done",
+              "what": "docs-site-start check docs at f87751ad34ad"
+            },
+            {
+              "cmd": "python3 -I tests/docs/run_e2e.py --fresh-build",
+              "commit": "f87751ad34adc06444d169a25efb87ab1c6673dc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-004532-f8f3d0",
+              "level": "light",
+              "seconds": 449.2,
+              "state": "done",
+              "what": "docs-site-start check e2e at f87751ad34ad"
+            }
+          ],
+          "final": true,
+          "from": "f539f0bdfbed8d49ae21ead449d9c0c84eb73195",
+          "reason": "",
+          "tested": "8f67da0358dcffd7ac93f2e3fd7d27220b2b6e28"
+        }
+      ],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T00:04:08",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "8f67da0358dc",
+          "at": "2026-12-26T00:04:08",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling on the fence change: the brew, dnf, git-clone and cmake install blocks may be non-run fences (docs-e2e.md:48), since the packaging e2e proves them (tests/release/services/first-run-e2e.sh for the bottle, packaging/rpm/package-e2e.sh for the RPM); name that proof in a sentence beside each. welcome's GET /health stays a runnable rest block with an assertion: it runs against the authority the quick start starts, so it is not an install step. The index.mdx snippet: make it the same values the asserted settings-and-flags blocks use, and note in the journal that run_e2e.py reads only .md (a hunt row is the lead's)."
+        },
+        {
+          "announced": {
+            "at": "2026-12-26T00:32:23",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "8f67da0358dc",
+          "at": "2026-12-26T00:32:23",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "Lead: accepted. welcome#1 stays in e2e_exceptions.txt pointing at reference/http-api/health#1, which asserts the same GET /health; no authority before the Quick-start. Fill A2-A5 when 426b8c, 2dff33, 76190b end."
+        }
+      ],
       "milestone": "N1",
       "needs": [
         "docs-site-audit",
@@ -36660,10 +36748,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-26T13:04:53",
-      "worktree": "../Detent-wt/detent/docs-site-start"
+      "updated": "2026-12-26T13:06:11",
+      "worktree": ""
     },
     "docs-site-usage": {
       "accepted": {},
