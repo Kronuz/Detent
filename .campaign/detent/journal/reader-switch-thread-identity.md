@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261226-043055-7e9795 (A1 fix), 261226-043058-4a967b 261226-043100-d2c694 261226-043103-411671 (A1 mutants primer/open/end), 261226-043105-00b22e (A2), 261226-043108-c2a594 (A6 probe = design D1), 261226-043110-9142f7 + 261226-043113-41ba9d (A6 stall plain/mutant), 261226-043115-a6477c + 261226-043118-c7dee9 (A6 children killed plain/nokill mutant), 261226-043121-9ba5bd (A7 = design D2), 261226-043123-7ac857 (A5 alone), 261226-043126-146865 (A3/A5 suite)
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,6 +25,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
+0. Design confirms: D1 = 261226-043108-c2a594, D2 = 261226-043121-9ba5bd (`campaign accept reader-switch-thread-identity design --confirm D1=... D2=...`). The children job (a6477c plain at head, c7dee9 at mutant nokill, `children.py`) shows the watchdog FAIL ends the test with its pipe closed within 105+8 s; read its "children: pipe closed ... after N s" line. Suite job's test_reader_switch line and 7ac857's "ok: N s" give the A5 times; record the sizing numbers (publishes per second, `published in N s` lines) in Result.
 1. When jobs end: read each fails-without log (a FAIL reader switch invariant line, not a build error), the A5 run (readers 2, total s < 300) and the suite log (test_reader_switch time); fill Evidence from `campaign brief`.
 
 - Suite 2bd3f2 (f4b78d40): test_reader_switch hit ctest's 900 s; only one T3 line printed (the lagging variant never finished or the old tail). The default run now does switch twice (60 s each) plus the old 281-698 s. Timing probes per phase at main vs head queued; if the lagging variant is the cost or hangs, shorten/fix it. No wait after T3 is unbounded: await_started_gone and leave() end at 30 s with a FAIL line.
