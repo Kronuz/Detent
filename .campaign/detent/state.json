@@ -38622,6 +38622,46 @@
       "updated": "2026-12-08T12:53:25",
       "worktree": ""
     },
+    "faultlab-sync-flush-model": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [
+        "completion:sync-flush-query"
+      ],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [
+        "completion-sync-flush-query"
+      ],
+      "provides": [],
+      "repo": "../faultlab",
+      "risk": "normal",
+      "status": "planned",
+      "title": "faultlab models whether a sync needs a device flush",
+      "updated": "2026-12-26T17:28:34"
+    },
     "first-read-1ms": {
       "accepted": {
         "correctness": {
