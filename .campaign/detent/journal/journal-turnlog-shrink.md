@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261226-052639-06c322 261226-052642-0f59eb 261226-052645-e2f894 261226-052648-c62208 261226-052651-288d64 261226-052654-0d4cbf 261226-052657-2199f1 261226-052659-a1637f 261226-052702-f469b7 261226-052704-ef2b04
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,6 +31,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round at journal:8a865ee (mutants rebuilt on it: park-leak ec54557, pools-at-main aaa337e): A4 park_count plain 632a2b + mutant 3ab3cd (must show "FAIL: a parked group costs the host no heap"); A1/A2 plain f22782; A1 mutant 4d59da (done: FAIL x2, held 29,264 / 1,904,072 B, after leaving 17,440 / 1,150,360 B at main's pools); A2 at main's pools 48a20a (base 0); suite f9c3f6 (journal_turn_log is now journal_turn_log_<case>, per-case times in its log). `campaign verify` printed a converge notice (6 rounds): the lead rules.
 
 - Design review CHANGES at 8a865ee: F1 fixed at journal:eb3274b (invariant: a leave trims its share whether or not a turn is in flight; `trim` returns while `staged_` is set and keeps groups_, so completed() trims what the leaves owe; sites where groups_ changes: only trim(), called from forget :98, evict :115, completed :272; sequences_ grows at recovery, advance :136, restore :148, completed, which never lower the count). F1 tests: leaves_during_a_turn (forget and evict during a turn vs after). F4: evict_trims_pools. F5: doc item 3 states the byte buffer's bound. F3: read e211ba/e8c1ad (reviewer's, at 8a865ee) when they end. Mutants on eb3274b: park-leak 6402d1c, pools-at-main d48745c, trim-in-flight de1efee (head minus the F1 line). Cancelled my superseded jobs at 8a865ee (632a2b 3ab3cd f22782 48a20a e49631 fb1a1a); f9c3f6 suite at 8a865ee passed 248/248 (per-case times: spare_ring_steady 64 s, reclamation 43 s, steady_turns_allocate_nothing 29 s, round_trip 12 s; all under 120).
+
+- Round at eb3274b, jobs: A4 park_count plain 06c322, mutant park-leak 0f59eb; A1/A2 plain (pools, steady, evict, in-flight) e2f894; A1 fails-without pools-at-main c62208; F4 confirmation (evict_trims_pools at pools-at-main) 288d64; F1 confirmation (leaves_during_a_turn at trim-in-flight) 0d4cbf; A2 base 2199f1; A3 retained bytes head a1637f, main f469b7; suite ef2b04. F3: reviewer's e211ba vs e8c1ad.
 
 ## Next
 
