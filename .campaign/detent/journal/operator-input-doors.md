@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,26 +59,28 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   environment(Variable) (unset and empty both nullopt), name(Variable), in environment.cc; every
   shipped read but the pinned logger's goes through it; imports.txt names environment.cc as
   getenv's owner. Probe 261226-152028-aac8b3 (build, the release tests, capacity, set,
-  state_door, default_source): 21/21 passed. Stage B (Args per program) is staged in the
-  worktree's .scratch/next and src/detent_cli/args.{hh,cc}, main.hh (uncommitted).
+  state_door, default_source): 21/21 passed.
+- Round 2 stage B (Detent:8f2fea7c): Args (docs/mechanisms/operator-input-freeze.md, "Args and the
+  environment door"). Tables: authority's and relay's process::Inputs, AgentInputs, GetInputs,
+  SetInputs (src/detent_agent/config.hh), ConfigInputs; check() keeps each program's value rule,
+  refusal type and unknown-word prefix. detent_cli::main<Table> is each main; detent_cli::exec
+  (args.cc) is execv's one owner. A1 probes: tests/detent_cli/args_probe/args_probes.sh CXX OUT
+  (control runs and refuses --bogus; X1-X4, an entry beside the table and a copied entry fail,
+  each with its first error inside its block). Probe 261226-154927-be6af7: build clean, 26/26
+  tests, all probes PASS on clang and g++-16 (261226-153835-d6e350 and 261226-154244-be5b6c were
+  earlier attempts: -k went to cmake, then two test files to fix).
 
 ## Next
 
 1. Round 1 increment for `land --upto`: Detent:75ab0175 (the import list, its check, the mutants,
    the control, test_set's msg-1 fix, the journal). Jobs: see Evidence; CI pushed.
-2. Round 2 (A1, A3): the plan below, then the suite and the golden at its head.
-
-Round 2's plan: first run differential.sh at the base as its control (261226-085224-65981b).
-Today's grammars differ by program and their error order is behavior (vectors auth-help-late,
-auth-positional), so Args keeps each idiom, by entry: `present(e)` (has_flag, `--system` for
-locations), `first(e)`/`last(e)` (arg_value; authority/relay `values[arg]=`), `count(e)` (-v), a
-logging group matched before the program's group over the words it leaves, a per-entry value
-rule (refuse `-` or `--`), the program's unknown-word message, `refusal()` raised where today's
-loop throws, `forward(except...)` opaque for get's launch, positionals for get/set. Readers take
-the program's enum; detent_cli's main builds Args. The environment door: one closed enum
-`detent_cli::Variable` in detent_cli and `environment(Variable)` in environment.cc (unset and
-empty both nullopt, as every caller reads today); reader_capacity's ten computed names become
-entries. Round 3: A5 run(configure(host, args)), the whole-struct dump, differential.sh as A5's job.
+2. Round 2 (A1, A2 rerun, A3, A4) at Detent:8f2fea7c: jobs in Evidence; CI after the push.
+3. Round 3: A5 run(configure(host, args)), the whole-struct dump, differential.sh as A5's job, and
+   the reporting seam (observe's flag and env reports, kSpellings, kLoggerVariables, the location
+   lists in config.cc): it reshapes the dumper's `inputs` and coverage, as A5's dump does.
+4. For the lead: about 45 mutant patches of landed quests (tests/release/compat/mutants, plus
+   test_set_mutant_name_first, test_set_sources_mutant_path_search and _system_fallback) no longer
+   apply at the head (11 of them also not at main); a rerun gives no verdict (126), never a kill.
 
 ## Blocked on
 
@@ -129,3 +131,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   a named std::locale, localtime/tzset, gethostbyname, getcwd, realpath). popen stays unlisted
   (the doc's X7 row). Host reads (sysconf, getrlimit, getpid, fork, sysctlbyname) are `c`.
 - geteuid is a door with its 17 owners today: it names the runtime directory and the publisher.
+- msg-1's proof is three per-site mutants run `--fails-without` at the head plus a probe of the base
+  in the slot named "refused"; the tool cancels a fails-without at the base, since its fix is in
+  the test it runs.
+- The agent's tables live in src/detent_agent/config.hh: inputs.hh is outside the file set, and
+  D2's "lost" option had rejected a separate header anyway.
+- Args has public constructors from words (a vector, a braced list): building Args reads nothing;
+  the dumper, tests and test_private_config.cc (outside the set) build them. Forwarded compares to
+  a vector for tests; detent_cli::exec is its only other reader.
+- The reader limits are AgentInputs::reader (key, entry, variable); reader_limits is gone.
+- The test hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) keep std::getenv:
+  they are compiled only into the twins, which ship in no image the list checks.
+- The reporting seam moves to round 3 (Next 3), so round 2's coverage and golden stay comparable.
+- Stale mutants regenerated: only those this quest's criteria cite (imports_getenv_outside_owner,
+  imports_x7, x8, x9); x10 patches the logger's _deps source and still applies.
