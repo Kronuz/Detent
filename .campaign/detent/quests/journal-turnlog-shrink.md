@@ -23,6 +23,8 @@ None changed.
 
 Lead, 2026-12-02: after journal-found-power-atomic (shared turn_log.h).
 
+Lead, 2026-12-26 (converge): ruling: The class is TurnLog::trim's share arithmetic over live groups. Every host-wide pool (the stage vector, the spare map nodes, Staged::bytes) is trimmed by one rule: the live-group share, taken when groups halve from the sized peak. Zero live groups, including a host that never ran a turn, is a defined case that keeps at most the log's own state (4096 B), with no division by a count that can be zero. Steady turns allocate nothing. Each pool site has a value-checking test (pools_shrink_as_groups_leave, forget_before_any_turn, steady_turns_allocate_nothing). A heap measurement across the shrink samples only the phase it claims (park_count after parking, proven by the park-leak mutant). The rest of the rounds were evidence plumbing (bench --build, sample point, a load timeout at main's speed), not code defects.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 - A5 landed first, alone, at journal:a2f10bf for Xapiand's strata-refound-build pin (msg-848).
