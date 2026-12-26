@@ -44,6 +44,8 @@ design finding D1) as reader-shared-chain-flake lands it. Product code unchanged
   it timed out its own suite (2bd3f2, 900 s). Suites get a small reader count; the stress
   configuration runs alone as a deferred strict check. No check or case is removed (D152).
 
+Lead, 2026-12-26 (converge): ruling: The class is a test that can outlive its budget: an unbounded wait, or a load sized for a lone run inside a shared suite. The design that ends it: every wait in test_reader_switch.cc has a deadline that ends in a FAIL line (thread-identity waits at 30 s, the T3 start gate at 120 s, publisher progress at 60 s without a step); the default load is one test's share of a light hold (2 readers), and every phase together finishes inside 300 s; the 16-reader stress stays as the deferred strict soak16. The sites are listed in the journal, each with a test or a mutant.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
