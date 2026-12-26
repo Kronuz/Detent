@@ -286,8 +286,10 @@ def agent_counts(sandbox: Sandbox) -> int:
 
 def prepare(knobs: int, root: Path) -> None:
     sandbox = Sandbox(root / str(knobs))
-    if sandbox.root.exists():
-        raise RuntimeError(f"{sandbox.root} exists")
+    if (sandbox.root / "prepared.json").exists():  # a finished store is kept: a rerun measures the same one
+        print("SUMMARY " + (sandbox.root / "prepared.json").read_text().replace("\n", ""), flush=True)
+        return
+    shutil.rmtree(sandbox.root, ignore_errors=True)  # an unfinished one starts over
     sandbox.make()
     marks: dict[str, Any] = {"knobs": knobs, "commit": git_commit()}
     sandbox.authority()  # founds
