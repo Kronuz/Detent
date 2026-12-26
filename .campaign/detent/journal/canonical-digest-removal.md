@@ -1,6 +1,6 @@
 # canonical-digest-removal: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/canonical-digest-removal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Removed digest(Command), ValidatedCommand digest/canonical_digest(), the decoder's Hash phase and sha256 include (state_codec.cc, state.hh); tests check encode() bytes instead; docs/BOUNDED_APPLICATION.md updated. Code at the commit before this journal commit.
 
 ## Next
 
-1. <step>
+1. Submit suite verify (A1, A3) and test_set same_bytes/diverged_receipt (A2); then write Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
