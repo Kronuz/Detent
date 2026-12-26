@@ -29,7 +29,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round 2's suite 6db9e9 failed test_state_census: environment.cc's name table holds
   XDG_STATE_HOME, which the census lets only config.cc's object hold (probe 261226-162416-d8fe62
   at the head: "FAIL src/detent_cli/environment.cc ... XDG_STATE_HOME", 138 objects, 1 outside;
-  main 261226-162425-9090ac, the control). Fix (Detent:7fe202c3): the door's table, name() and
+  main 261226-162425-9090ac passed: the branch introduced it). Fix (Detent:7fe202c3): the door's table, name() and
   environment() move into config.cc, environment.cc goes, imports.txt's getenv owner is
   detent_cli:config.cc.o. Mutant census_environment_object (Detent:f7c0ba15) puts the door back in
   its own object; it runs `--fails-without` with test_state_census at round 3's head (config.cc
