@@ -1,4 +1,4 @@
-> Status: CURRENT (2026-11-04) End-to-end guide to how Detent delivers and reads knobs, checked against `main` at `Detent:5475baf` and the ledgers in [status/](status/). Workstream: how-it-works.
+> Status: CURRENT (2026-12-25) End-to-end guide to how Detent delivers and reads knobs, checked against `main` after release 1 (`v1.0.0`) and the ledgers in [status/](status/).
 
 # How Detent works
 
@@ -13,13 +13,11 @@ This page follows that path in seven steps: the actors, the store on disk, the t
 | Authority, relay, managed agent | On `main` | [ACTORS.md](ACTORS.md) |
 | The agent store: packs, `.image`, `.live`, `.lease`, the `selected` table, `change` | On `main`; until step S6 the table has one entry, named after the configured scope, which holds every namespace | [status/namespace-s7.md](status/namespace-s7.md) "Wiring", [change-file.md](mechanisms/change-file.md), [trusted-restart.md](mechanisms/trusted-restart.md) |
 | Trusted restart, first-touch checks, the paced scrub | On `main` (namespace step S3) | [status/namespace-s3.md](status/namespace-s3.md) |
-| Damaged-pack repair | In progress (step S3b) | [status/namespace-s3.md](status/namespace-s3.md), "Blocked on" |
+| Damaged-pack repair | On `main` (step S3b) | [trusted-restart.md](mechanisms/trusted-restart.md), "Repair of a damaged pack" |
 | `libdetent_reader`, the lock-free reader core, and `Reader` in C++, Python and Rust | Built (reader steps S6, S8, S9) | [design/reader.md](design/reader.md), [design/client-local-source.md](design/client-local-source.md), [status/reader-s5-s6.md](status/reader-s5-s6.md) |
 | One table entry and one `change` slot per namespace | Designed (namespace delivery D8, step S6) | [design/namespace-delivery.md](design/namespace-delivery.md) |
 | Compacted blocks of history | Designed (namespace delivery D6, `Detent:814b605`), not built | [design/namespace-delivery.md](design/namespace-delivery.md) |
 | `detent-image` and seeded stores | Designed (namespace delivery D9, step S9), not built | [design/namespace-delivery.md](design/namespace-delivery.md) |
-| Removal of the unmanaged agent and its shared-memory copy | Removed (legacy wave 2, step G) | [status/legacy-wave2.md](status/legacy-wave2.md) |
-| Removal of the legacy C++ client and its file, poll and local sources | Removed (legacy wave 2, step H) | [status/legacy-wave2.md](status/legacy-wave2.md) |
 
 ## 1. The actors
 
@@ -150,7 +148,7 @@ An image owned by another account is not adopted, and the agent reports `seed_ow
 
 ## 7. Restart and integrity
 
-![Restart hashes no pack; first touch and the scrub find damage; repair is S3b](../diagrams/16_how_restart.png)
+![Restart hashes no pack; first touch and the scrub find damage; repair publishes a fresh generation](../diagrams/16_how_restart.png)
 
 **A generation is verified once, by the build that writes it** ([trusted-restart.md](mechanisms/trusted-restart.md)). After that, nothing rehashes it wholesale.
 
@@ -162,7 +160,7 @@ An image owned by another account is not adopted, and the agent reports `seed_ow
 
 **The scrub.** A task on the agent's owner loop hashes whole packs against their owner records, paced at `scrub_bytes_per_second`: 524,288 by default, 0 disables it ([LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md)). It catches damage on pages nobody reads, and in the padding between pages, which no page digest covers. A damaged pack shows up in the coordinator status, as a warning in the agent's log, and in the relay's `/health` (`scrub_damaged_packs`, `scrub_source_failure`).
 
-**Repair is in progress** (step S3b). The design fails only the damaged namespace, asks upstream for a full copy, publishes a fresh generation under new names that share no damaged pack, and lets the store's collection remove the damaged packs (D10.3). Today, reads of damaged pages fail, the scrub reports the pack, and the operator bootstraps a fresh store.
+**Repair.** A damaged page found by first touch or the scrub requests a repair. The coordinator keeps running and readers keep serving what they can read; it asks upstream for a full copy, publishes a fresh generation under new names that share no damaged pack, and lets the store's collection remove the damaged packs (D10.3, [trusted-restart.md](mechanisms/trusted-restart.md)). A page that fails before the repair returns `SourceFailure`, never a wrong value.
 
 **Limits.** A page checked before it was damaged stays checked for the life of its mapping. Trust ends at the store's own files: an account that can write the store can forge them.
 

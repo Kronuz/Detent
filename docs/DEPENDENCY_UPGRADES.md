@@ -1,4 +1,4 @@
-# Pending library upgrades
+# Upgrades and library pins
 
 ## Upgrade and rollback
 
@@ -77,6 +77,8 @@ rollback), PREV's servers on HEAD's requests, each loader on the other's configu
 (PREV's restricted to its own keys), the CLI subset and the peer case. At release 1 PREV is the
 candidate commit, so it runs head against head and release 2 inherits a working job. The ctests
 `test_reader_abi` and `test_release_*` run the same checks at one build.
+
+The sections from here on are dated records of dependency passes; the pins themselves are in `cmake/dependencies.json`.
 
 ## The November pin wave, November 24
 
