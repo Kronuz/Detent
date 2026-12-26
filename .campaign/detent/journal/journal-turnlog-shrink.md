@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261225-235631-ebff6f 261225-235652-b4b60e 261226-001044-ada011 261226-001050-24e301 261226-001055-41acf7
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,10 +35,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | jobs 235625-19f1e7 (test), 235631-ebff6f (fails-without at f3a958a) |
-| A2 | 235625-19f1e7 steady_turns_allocate_nothing: 0 allocations before and after |
-| A3 | retained bytes in Doing; turn_bench strict A/B 235652-b4b60e (main) vs 235700-f3c0dc (head) |
-| A4 | suite 235637-550b2e; sanitizers and CI: CI |
+| A1 | 261226-001044-ada011 (test at 46c8322), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
+| A2 | 261226-001044-ada011 steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
+| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-001050-24e301 (head) |
+| A4 | suite 261226-001055-41acf7; sanitizers and CI: CI |
 | A5 | landed earlier at journal:a2f10bf |
 
 ## Result
