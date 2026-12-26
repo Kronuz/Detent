@@ -65,7 +65,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261226-052645-e2f894; base at main's pools 261226-052657-2199f1 (0 allocations) |
 | A3 | 261226-052659-a1637f; base 261226-052702-f469b7 (queued); latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
 | A4 | 261226-052704-ef2b04, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
-| A5 | 261226-052704-ef2b04 (suite at journal:eb3274b runs turn_log case spare_ring_steady; first landed at journal:a2f10bf, `ci:47814872054`) |
+| A5 | 261226-052704-ef2b04 (suite at journal:eb3274b runs turn_log case spare_ring_steady; first landed at journal:a2f10bf) |
 
 Examined, not proof: 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
