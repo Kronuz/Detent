@@ -94,3 +94,7 @@ add_executable(detent_resource_ownership_bench resource_ownership_bench.cc)
 target_link_libraries(detent_resource_ownership_bench PRIVATE detent::resources)
 add_executable(detent_resource_retirement_bench resource_retirement_bench.cc)
 target_link_libraries(detent_resource_retirement_bench PRIVATE detent::resources)
+
+# User-path reads through the public C API (benchmarks/user_paths/run.py, the Benchmarks page).
+add_executable(detent_user_paths_read user_paths/read_probe.cc)
+target_link_libraries(detent_user_paths_read PRIVATE detent::reader)
