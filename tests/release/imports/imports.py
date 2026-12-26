@@ -27,6 +27,11 @@ from pathlib import Path
 
 DARWIN = sys.platform == "darwin"
 INLINE = re.compile(r"\b(__1|__cxx11|__fs|_V2|__cxxabiv1_inline)::")
+# An operator's name: the symbolic ones (longest first), new and delete, a conversion's type.
+OPERATOR = re.compile(
+    r"operator\s*(?:<<=|>>=|<=>|->\*|<<|>>|<=|>=|==|!=|&&|\|\||\+\+|--|[-+*/%^&|]=|->|\(\)|\[\]"
+    r"|(?:new|delete)(?:\[\]|\b)|\"\"\s*\w+|[-+*/%^&|~!=<>,]|(?=[\s\w])\s*[\w:]+)"
+)
 
 
 class Setup(Exception):
@@ -48,15 +53,11 @@ def strip_brackets(text: str) -> str:
     """TEXT without template arguments and parameter lists; `operator<<` and its kin keep theirs."""
     out, depth, i = [], 0, 0
     while i < len(text):
-        if text.startswith("operator", i) and depth == 0:
-            match = re.match(
-                r"operator\s*(<<=|>>=|<=>|<<|>>|<=|>=|->\*|->|\(\)|\[\]|[<>]|new\[\]|delete\[\]|new|delete|[\w:]+|\S+)",
-                text[i:],
-            )
-            if match:
-                out.append(match.group(0))
-                i += len(match.group(0))
-                continue
+        match = OPERATOR.match(text, i) if depth == 0 else None
+        if match and not (i and (text[i - 1].isalnum() or text[i - 1] == "_")):
+            out.append(match.group(0))
+            i = match.end()
+            continue
         c = text[i]
         if c in "<(":
             depth += 1
@@ -171,7 +172,9 @@ def map_objects(map_file: Path) -> list[str]:
                 objects.append(entry.group(1))
         return objects
     seen: set[str] = set()
-    for match in re.finditer(r"^(?:LOAD (\S+\.(?:o|obj))|(\S+\.a\([^)\s]+\)))$", text, re.M):
+    for match in re.finditer(
+        r"^(?:LOAD (\S+\.(?:o|obj))|(\S+\.a\([^)\s]+\)))$", text, re.MULTILINE
+    ):
         seen.add(match.group(1) or match.group(2))
     for match in re.finditer(r"\s(\S+\.(?:o|obj)|\S+\.a\([^)\s]+\)):\(", text):  # lld
         seen.add(match.group(1))
@@ -189,16 +192,22 @@ class Pins:
         return f"{dependency}@{self.revision[dependency]}"
 
 
-def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str]:
-    """(the list's name of an object, its file, its archive member or "") for a map entry."""
+SHARED = re.compile(r"\.(dylib|so)(\.\d+)*$|\.tbd$")
+
+
+def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str] | None:
+    """(the list's name of an object, its file, its archive member or "") for a map entry; None
+    for a shared library outside the build, whose reads are the platform's (Q1)."""
     archive = re.match(r"^(.*\.a)(?:\[\d+\])?\((.+)\)$", entry)
     path, member = (archive.group(1), archive.group(2)) if archive else (entry, "")
     file = Path(path) if Path(path).is_absolute() else build / path
     try:
         relative = str(file.resolve().relative_to(build.resolve()))
     except ValueError:
+        if not member and SHARED.search(file.name):
+            return None
         return f"toolchain:{file.name}{f'({member})' if member else ''}", file, member
-    if re.search(r"\.(dylib|so)(\.\d+)*$|\.tbd$", relative):
+    if SHARED.search(relative):
         raise Setup(
             f"{relative} is a shared library of the build: its objects are outside the image's map"
         )
@@ -275,7 +284,10 @@ class Check:
         imported = set(imports.values())
         owners = self.listed.owners
         for entry in entries:
-            key, path, member = object_key(self.build, entry, self.pins)
+            named = object_key(self.build, entry, self.pins)
+            if named is None:
+                continue
+            key, path, member = named
             if path not in self.archives:
                 self.archives[path] = undefined(path)
             for name in self.names(self.archives[path].get(member, set())).values():

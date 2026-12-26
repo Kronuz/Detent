@@ -1,0 +1,631 @@
+# The import list (docs/mechanisms/operator-input-freeze.md, "Import list"), read by imports.py:
+# `c NAME` and `c++ NAME` are symbols that are no door; `door NAME OWNER...` is a door and the
+# objects that may reference it, none for a door no object may use. Add lines from `imports.py
+# census`; a new door, or an owner, is a reviewed edit.
+
+# The environment: read only through getenv's owners; nothing writes it or scans it.
+door getenv detent-agent:detent_agent/main.cc.o detent-authority:detent_authority/main.cc.o detent-reader:detent_agent/main.cc.o detent_cli:config.cc.o detent_logger@bb4876d80148/logger:logger.cc.o detent_logger@bb4876d80148/logger:logger_timestamp.cc.o release_config_dump:release/compat/config_dump.cc.o
+door secure_getenv
+door environ
+door __environ
+door _NSGetEnviron
+door setenv
+door putenv
+door unsetenv
+door clearenv
+
+# argv outside main's parameters.
+door _NSGetArgv
+door _NSGetArgc
+
+# A launch: the sibling's exec and where it is found; no shell (popen stays unlisted).
+door execv detent-reader:detent_agent/main.cc.o
+door execve
+door execvp
+door execvpe
+door execl
+door execle
+door execlp
+door posix_spawn
+door posix_spawnp
+door system
+door _NSGetExecutablePath detent-reader:detent_agent/main.cc.o
+
+# The user database and the effective user.
+door getpwnam_r detent_cli_host:host.cc.o
+door getpwnam
+door getpwuid_r
+door getpwuid
+door getlogin
+door getlogin_r
+door geteuid detent-agent:detent_agent/main.cc.o detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_agent_store:agent_store.cc.o detent_authority_founding:founding.cc.o detent_authority_service:service_options.cc.o detent_authority_service:service_runtime.cc.o detent_cli:config.cc.o detent_cli_host:host.cc.o detent_delivery_config:configuration.cc.o detent_local_publication:disk_store.cc.o detent_relay_config:configuration.cc.o detent_relay_host:host.cc.o detent_relay_mirror:mirror.cc.o detent_relay_mirror_service:mirror_service.cc.o release_config_dump:release/compat/config_dump.cc.o
+
+# The locale from the environment: a named std::locale or setlocale.
+door setlocale
+door newlocale
+door std::locale::locale(char const*)
+door std::locale::locale(std::basic_string const&)
+
+# The time zone.
+door localtime_r detent_logger@bb4876d80148/logger:logger_timestamp.cc.o
+door localtime
+door tzset
+
+# TLS trust from the platform's default paths.
+door SSL_CTX_set_default_verify_paths detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_authority_service:service_runtime.cc.o detent_delivery_config:configuration.cc.o detent_relay_config:configuration.cc.o
+
+# The resolver.
+door getaddrinfo detent_authority_service:service_options.cc.o
+door gethostbyname
+
+# Code loaded by name.
+door dlopen detent_authority_founding:founding.cc.o detent_authority_service:service_runtime.cc.o detent_local_publication:disk_store.cc.o detent_relay_mirror_service:mirror_service.cc.o
+door dlsym detent_authority_founding:founding.cc.o detent_authority_service:service_runtime.cc.o detent_local_publication:disk_store.cc.o detent_relay_mirror_service:mirror_service.cc.o
+
+# The working directory and the temporary directory (libc++, then libstdc++ spellings).
+door std::filesystem::__absolute detent_authority_founding:founding.cc.o detent_cli:config.cc.o detent_relay_config:configuration.cc.o
+door std::filesystem::__canonical detent-reader:detent_agent/main.cc.o
+door std::filesystem::__current_path detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
+door std::filesystem::__temp_directory_path detent_cli:config.cc.o
+door std::filesystem::absolute detent_authority_founding:founding.cc.o detent_cli:config.cc.o detent_relay_config:configuration.cc.o
+door std::filesystem::canonical detent-reader:detent_agent/main.cc.o
+door std::filesystem::current_path detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
+door std::filesystem::temp_directory_path detent_cli:config.cc.o
+door getcwd
+door realpath
+
+# The terminal.
+door isatty detent_logger@bb4876d80148/logger:logger.cc.o
+
+# Symbols that are no door: the C library, the platform, OpenSSL, the compressors.
+c ___chkstk_darwin
+c __assert_rtn
+c __bzero
+c __cxa_allocate_exception
+c __cxa_atexit
+c __cxa_begin_catch
+c __cxa_end_catch
+c __cxa_free_exception
+c __cxa_guard_abort
+c __cxa_guard_acquire
+c __cxa_guard_release
+c __cxa_init_primary_exception
+c __cxa_pure_virtual
+c __cxa_rethrow
+c __cxa_throw
+c __dynamic_cast
+c __error
+c __gxx_personality_v0
+c __maskrune
+c __stack_chk_fail
+c __stack_chk_guard
+c __stderrp
+c __stdoutp
+c __tolower
+c __toupper
+c __udivti3
+c __umodti3
+c _DefaultRuneLocale
+c _Exit
+c _exit
+c _tlv_atexit
+c _tlv_bootstrap
+c _Unwind_Resume
+c a2i_GENERAL_NAME
+c a2i_IPADDRESS
+c abort
+c accept
+c acl_free
+c acl_get_entry
+c acl_get_fd_np
+c acl_get_tag_type
+c aio_error
+c aio_return
+c ASN1_OCTET_STRING_free
+c ASN1_TIME_diff
+c ASN1_TIME_free
+c ASN1_TIME_set
+c atexit
+c atoi
+c bind
+c BIO_clear_flags
+c BIO_ctrl
+c BIO_ctrl_pending
+c BIO_free
+c BIO_get_data
+c BIO_get_new_index
+c BIO_meth_new
+c BIO_meth_set_create
+c BIO_meth_set_ctrl
+c BIO_meth_set_read_ex
+c BIO_meth_set_write_ex
+c BIO_new
+c BIO_new_bio_pair
+c BIO_new_mem_buf
+c BIO_read
+c BIO_s_mem
+c BIO_set_data
+c BIO_set_flags
+c BIO_set_init
+c BIO_write
+c BN_bin2bn
+c BN_free
+c BN_to_ASN1_INTEGER
+c chmod
+c clock_gettime
+c close
+c closedir
+c closelog
+c connect
+c CRYPTO_free
+c CRYPTO_get_ex_new_index
+c CRYPTO_memcmp
+c deflate
+c deflateEnd
+c deflateInit2_
+c dup
+c dup2
+c ERR_clear_error
+c ERR_get_error
+c ERR_lib_error_string
+c ERR_new
+c ERR_peek_last_error
+c ERR_reason_error_string
+c ERR_set_debug
+c ERR_set_error
+c EVP_Digest
+c EVP_DigestFinal_ex
+c EVP_DigestInit_ex
+c EVP_DigestUpdate
+c EVP_MD_CTX_free
+c EVP_MD_CTX_new
+c EVP_PKEY_free
+c EVP_PKEY_Q_keygen
+c EVP_sha256
+c fchmod
+c fchmodat
+c fclose
+c fcntl
+c fdopendir$INODE64
+c ferror
+c fflush
+c flock
+c fopen
+c fork
+c fprintf
+c fputs
+c fread
+c free
+c freeaddrinfo
+c fseek
+c fstat$INODE64
+c fstatat$INODE64
+c fstatfs$INODE64
+c fstatvfs
+c fsync
+c ftell
+c ftruncate
+c fwrite
+c GENERAL_NAME_free
+c GENERAL_NAMES_free
+c GENERAL_NAMES_new
+c getpeername
+c getpid
+c getrlimit
+c getsockname
+c getsockopt
+c i2d_PUBKEY
+c if_indextoname
+c if_nametoindex
+c inet_ntop
+c inet_pton
+c inflate
+c inflateEnd
+c inflateInit2_
+c ioctl
+c kevent
+c kill
+c kqueue
+c linkat
+c listen
+c lseek
+c lstat$INODE64
+c mach_absolute_time
+c mach_continuous_time
+c mach_timebase_info
+c malloc
+c memchr
+c memcmp
+c memcpy
+c memmove
+c memset
+c mkdirat
+c mlock
+c mmap
+c munmap
+c open
+c openat
+c openlog
+c OPENSSL_cleanse
+c OPENSSL_sk_num
+c OPENSSL_sk_pop_free
+c OPENSSL_sk_push
+c OPENSSL_sk_value
+c pause
+c PEM_def_callback
+c PEM_read_bio_PrivateKey
+c PEM_read_bio_X509
+c PEM_read_bio_X509_AUX
+c PEM_write_bio_PrivateKey
+c PEM_write_bio_X509
+c PEM_X509_INFO_read_bio
+c pipe
+c poll
+c pread
+c printf
+c pthread_atfork
+c pthread_attr_destroy
+c pthread_attr_init
+c pthread_attr_setstacksize
+c pthread_cond_broadcast
+c pthread_cond_destroy
+c pthread_cond_init
+c pthread_cond_signal
+c pthread_cond_timedwait_relative_np
+c pthread_cond_wait
+c pthread_create
+c pthread_equal
+c pthread_join
+c pthread_mutex_destroy
+c pthread_mutex_init
+c pthread_mutex_lock
+c pthread_mutex_trylock
+c pthread_mutex_unlock
+c pthread_self
+c pthread_setname_np
+c pthread_setspecific
+c pthread_sigmask
+c puts
+c pwrite
+c raise
+c RAND_bytes
+c read
+c readdir$INODE64
+c readlinkat
+c realloc
+c recv
+c rename
+c renameat
+c rewind
+c rewinddir$INODE64
+c sched_yield
+c select$1050
+c send
+c sendmsg
+c setrlimit
+c setsid
+c setsockopt
+c shutdown
+c sigaction
+c signal
+c snprintf
+c socket
+c SSL_accept
+c SSL_connect
+c SSL_ctrl
+c SSL_CTX_check_private_key
+c SSL_CTX_ctrl
+c SSL_CTX_free
+c SSL_CTX_get0_certificate
+c SSL_CTX_get0_privatekey
+c SSL_CTX_get_cert_store
+c SSL_CTX_get_default_passwd_cb
+c SSL_CTX_get_default_passwd_cb_userdata
+c SSL_CTX_get_ex_data
+c SSL_CTX_get_verify_callback
+c SSL_CTX_get_verify_mode
+c SSL_CTX_new
+c SSL_CTX_set_cipher_list
+c SSL_CTX_set_default_passwd_cb_userdata
+c SSL_CTX_set_ex_data
+c SSL_CTX_set_max_early_data
+c SSL_CTX_set_num_tickets
+c SSL_CTX_set_options
+c SSL_CTX_set_verify
+c SSL_CTX_use_certificate
+c SSL_CTX_use_PrivateKey
+c SSL_do_handshake
+c SSL_free
+c SSL_get0_param
+c SSL_get1_peer_certificate
+c SSL_get_error
+c SSL_get_ex_data
+c SSL_get_rbio
+c SSL_get_shutdown
+c SSL_get_verify_mode
+c SSL_get_verify_result
+c SSL_has_pending
+c SSL_new
+c SSL_read
+c SSL_read_ex
+c SSL_set_accept_state
+c SSL_set_bio
+c SSL_set_connect_state
+c SSL_set_ex_data
+c SSL_set_read_ahead
+c SSL_shutdown
+c SSL_write
+c SSL_write_ex
+c stat$INODE64
+c strcat
+c strchr
+c strcmp
+c strerror
+c strerror_r
+c strlen
+c strnlen
+c strtoll
+c strtoull
+c sysconf
+c sysctlbyname
+c syslog$DARWIN_EXTSN
+c time
+c TLS_client_method
+c TLS_method
+c TLS_server_method
+c umask
+c unlinkat
+c usleep
+c waitpid
+c write
+c X509_add_ext
+c X509_check_private_key
+c X509_check_purpose
+c X509_CRL_free
+c X509_digest
+c X509_EXTENSION_free
+c X509_free
+c X509_get0_notAfter
+c X509_get0_pubkey
+c X509_get_serialNumber
+c X509_get_subject_name
+c X509_getm_notAfter
+c X509_getm_notBefore
+c X509_gmtime_adj
+c X509_INFO_free
+c X509_NAME_add_entry_by_txt
+c X509_NAME_free
+c X509_NAME_new
+c X509_new
+c X509_OBJECT_get0_X509
+c X509_set_issuer_name
+c X509_set_pubkey
+c X509_set_subject_name
+c X509_set_version
+c X509_sign
+c X509_STORE_add_cert
+c X509_STORE_add_crl
+c X509_STORE_get0_objects
+c X509_time_adj_ex
+c X509_VERIFY_PARAM_set1_host
+c X509_VERIFY_PARAM_set1_ip_asc
+c X509V3_EXT_conf_nid
+c X509V3_EXT_i2d
+c X509V3_set_ctx
+c ZSTD_CCtx_reset
+c ZSTD_CCtx_setCParams
+c ZSTD_compress
+c ZSTD_compress2
+c ZSTD_compressBound
+c ZSTD_compressCCtx
+c ZSTD_createCCtx
+c ZSTD_createDCtx
+c ZSTD_decompress
+c ZSTD_decompressDCtx
+c ZSTD_estimateCCtxSize_usingCParams
+c ZSTD_estimateDCtxSize
+c ZSTD_freeCCtx
+c ZSTD_freeDCtx
+c ZSTD_getCParams
+c ZSTD_getErrorCode
+c ZSTD_getErrorName
+c ZSTD_getFrameContentSize
+c ZSTD_initStaticCCtx
+c ZSTD_initStaticDCtx
+c ZSTD_isError
+
+# The C++ runtime.
+c++ VTT for std::basic_ifstream
+c++ VTT for std::basic_ostringstream
+c++ operator delete
+c++ operator delete[]
+c++ operator new
+c++ operator new[]
+c++ std::__assoc_sub_state::__execute
+c++ std::__assoc_sub_state::__sub_wait
+c++ std::__assoc_sub_state::set_exception
+c++ std::__assoc_sub_state::wait
+c++ std::__cxx_atomic_notify_all
+c++ std::__libcpp_atomic_monitor
+c++ std::__libcpp_atomic_wait
+c++ std::__next_prime
+c++ std::__shared_count::~__shared_count
+c++ std::__shared_weak_count::__get_deleter
+c++ std::__shared_weak_count::__release_weak
+c++ std::__shared_weak_count::lock
+c++ std::__shared_weak_count::~__shared_weak_count
+c++ std::__sort
+c++ std::__thread_local_data
+c++ std::__thread_struct::__thread_struct()
+c++ std::__thread_struct::~__thread_struct
+c++ std::__throw_system_error
+c++ std::align
+c++ std::bad_alloc::bad_alloc()
+c++ std::bad_alloc::~bad_alloc
+c++ std::bad_array_new_length::bad_array_new_length()
+c++ std::bad_array_new_length::~bad_array_new_length
+c++ std::bad_cast::bad_cast()
+c++ std::bad_cast::~bad_cast
+c++ std::bad_optional_access::~bad_optional_access
+c++ std::bad_weak_ptr::~bad_weak_ptr
+c++ std::basic_filebuf::basic_filebuf()
+c++ std::basic_filebuf::open
+c++ std::basic_filebuf::~basic_filebuf
+c++ std::basic_ios::~basic_ios
+c++ std::basic_istream::~basic_istream
+c++ std::basic_ostream::operator<<
+c++ std::basic_ostream::sentry::sentry(std::basic_ostream&)
+c++ std::basic_ostream::sentry::~sentry
+c++ std::basic_ostream::~basic_ostream
+c++ std::basic_string::append
+c++ std::basic_string::erase
+c++ std::basic_string::find
+c++ std::basic_string::insert
+c++ std::basic_string::operator=
+c++ std::basic_string::push_back
+c++ std::basic_string::~basic_string
+c++ std::cerr
+c++ std::chrono::steady_clock::now
+c++ std::chrono::system_clock::from_time_t
+c++ std::chrono::system_clock::now
+c++ std::chrono::system_clock::to_time_t
+c++ std::condition_variable::__do_timed_wait
+c++ std::condition_variable::notify_all
+c++ std::condition_variable::notify_one
+c++ std::condition_variable::wait
+c++ std::condition_variable::~condition_variable
+c++ std::cout
+c++ std::ctype::id
+c++ std::current_exception
+c++ std::domain_error::~domain_error
+c++ std::error_category::default_error_condition
+c++ std::error_category::equivalent
+c++ std::error_category::~error_category
+c++ std::error_code::message
+c++ std::exception::what
+c++ std::exception::~exception
+c++ std::exception_ptr::__from_native_exception_pointer
+c++ std::exception_ptr::exception_ptr(std::exception_ptr const&)
+c++ std::exception_ptr::operator=
+c++ std::exception_ptr::~exception_ptr
+c++ std::filesystem::__create_directories
+c++ std::filesystem::__create_directory
+c++ std::filesystem::__permissions
+c++ std::filesystem::__status
+c++ std::filesystem::__symlink_status
+c++ std::filesystem::path::__compare
+c++ std::filesystem::path::__filename
+c++ std::filesystem::path::__parent_path
+c++ std::filesystem::path::__relative_path
+c++ std::filesystem::path::__root_directory
+c++ std::filesystem::path::begin
+c++ std::filesystem::path::end
+c++ std::filesystem::path::iterator::__increment
+c++ std::filesystem::path::lexically_normal
+c++ std::future::get
+c++ std::future::~future
+c++ std::future_category
+c++ std::future_error::future_error(std::error_code)
+c++ std::future_error::~future_error
+c++ std::generic_category
+c++ std::invalid_argument::~invalid_argument
+c++ std::ios_base::__set_badbit_and_consider_rethrow
+c++ std::ios_base::clear
+c++ std::ios_base::getloc
+c++ std::ios_base::imbue
+c++ std::ios_base::init
+c++ std::length_error::~length_error
+c++ std::locale::classic
+c++ std::locale::locale()
+c++ std::locale::locale(std::locale const&)
+c++ std::locale::operator=
+c++ std::locale::use_facet
+c++ std::locale::~locale
+c++ std::logic_error::logic_error(char const*)
+c++ std::logic_error::logic_error(std::basic_string const&)
+c++ std::logic_error::logic_error(std::logic_error const&)
+c++ std::logic_error::what
+c++ std::logic_error::~logic_error
+c++ std::mutex::lock
+c++ std::mutex::unlock
+c++ std::mutex::~mutex
+c++ std::nothrow
+c++ std::numpunct::id
+c++ std::operator+
+c++ std::out_of_range::~out_of_range
+c++ std::overflow_error::~overflow_error
+c++ std::pmr::get_default_resource
+c++ std::pmr::memory_resource::~memory_resource
+c++ std::pmr::new_delete_resource
+c++ std::promise::get_future
+c++ std::promise::promise()
+c++ std::promise::set_exception
+c++ std::promise::set_value
+c++ std::promise::~promise
+c++ std::random_device::operator()
+c++ std::random_device::random_device(std::basic_string const&)
+c++ std::random_device::~random_device
+c++ std::rethrow_exception
+c++ std::runtime_error::runtime_error(char const*)
+c++ std::runtime_error::runtime_error(std::basic_string const&)
+c++ std::runtime_error::runtime_error(std::runtime_error const&)
+c++ std::runtime_error::what
+c++ std::runtime_error::~runtime_error
+c++ std::shared_future::~shared_future
+c++ std::system_category
+c++ std::system_error::system_error(int, std::error_category const&)
+c++ std::system_error::system_error(int, std::error_category const&, char const*)
+c++ std::system_error::system_error(int, std::error_category const&, std::basic_string const&)
+c++ std::system_error::system_error(std::error_code)
+c++ std::system_error::system_error(std::error_code, char const*)
+c++ std::system_error::system_error(std::error_code, std::basic_string const&)
+c++ std::system_error::~system_error
+c++ std::terminate
+c++ std::this_thread::sleep_for
+c++ std::thread::detach
+c++ std::thread::join
+c++ std::thread::~thread
+c++ std::to_chars
+c++ std::to_string
+c++ typeinfo for std::__assoc_sub_state
+c++ typeinfo for std::__shared_weak_count
+c++ typeinfo for std::bad_alloc
+c++ typeinfo for std::bad_array_new_length
+c++ typeinfo for std::bad_cast
+c++ typeinfo for std::bad_optional_access
+c++ typeinfo for std::bad_variant_access
+c++ typeinfo for std::bad_weak_ptr
+c++ typeinfo for std::domain_error
+c++ typeinfo for std::error_category
+c++ typeinfo for std::exception
+c++ typeinfo for std::future_error
+c++ typeinfo for std::invalid_argument
+c++ typeinfo for std::length_error
+c++ typeinfo for std::logic_error
+c++ typeinfo for std::out_of_range
+c++ typeinfo for std::overflow_error
+c++ typeinfo for std::pmr::memory_resource
+c++ typeinfo for std::runtime_error
+c++ typeinfo for std::system_error
+c++ typeinfo for void
+c++ vtable for __cxxabiv1::__class_type_info
+c++ vtable for __cxxabiv1::__function_type_info
+c++ vtable for __cxxabiv1::__pointer_type_info
+c++ vtable for __cxxabiv1::__si_class_type_info
+c++ vtable for __cxxabiv1::__vmi_class_type_info
+c++ vtable for std::__assoc_sub_state
+c++ vtable for std::bad_alloc
+c++ vtable for std::bad_optional_access
+c++ vtable for std::bad_variant_access
+c++ vtable for std::bad_weak_ptr
+c++ vtable for std::basic_ifstream
+c++ vtable for std::basic_ostringstream
+c++ vtable for std::basic_streambuf
+c++ vtable for std::basic_stringbuf
+c++ vtable for std::domain_error
+c++ vtable for std::future_error
+c++ vtable for std::invalid_argument
+c++ vtable for std::length_error
+c++ vtable for std::out_of_range
+c++ vtable for std::overflow_error
+c++ vtable for std::system_error

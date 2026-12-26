@@ -302,8 +302,10 @@ parameters and return type, so libc++ and libstdc++ share most lines; a construc
 parameters, so `std::locale::locale(char const*)` (a named locale, which reads the environment)
 is not the default one. An object is `TARGET:OBJECT` (a target's own object), `LIBRARY:MEMBER` (an
 archive member), `DEP@PIN/LIBRARY:MEMBER` for a pinned dependency, with the first 12 digits of its
-revision in cmake/dependencies.json, and `toolchain:FILE` outside the build. A pin bump changes the
-dependency's owner names, so its door lines are read again with it.
+revision in cmake/dependencies.json, and `toolchain:FILE` outside the build. A shared library the
+image loads is no object of it: its reads are the platform's (Q1). A pin bump changes the
+dependency's owner names, so its door lines are read again with it. An operator's name keeps its
+symbol (`std::locale::operator=`).
 
 The test needs Ninja's link commands and runs where no sanitizer instruments the image (the
 sanitizer's runtime is no shipped image's). `imports.py census` prints the lines a list lacks and,
