@@ -28,7 +28,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - fd0c5420: restore keeps names already holding their bytes alone and rewrites/creates/unlinks only the rest (1163 restores: 5.4 s -> 1.6 s locally); fingerprints computed once per cut. Local: 12.9 s, counts identical. test_local_paged_publication_artifacts (other power_cut user) passes locally. Measurements at fd0c5420 (strict behavioral): loaded 261226-072217-bde7cf, idle profile 261226-072218-8b12e3 (both cancelled, superseded by cd2c5c11's).
 - Loaded shares at 96251d50, job 261226-070121-c11444 (5 runs beside ctest -j8, p100 336.28 s, counts identical): per run restore ~172 s wall / 10.7 s CPU, record ~94 / 9.1 (scans 4.6 / 3.6 of it), recover ~58 / 4.7, cut (model) small; the repair phase (load gone) 5.2 s. Reads (scans: readdir, fstat, pread) do not stretch; every mutating filesystem call does (restore 120 calls 54 s wall, 1.6 s CPU in `first, rebuilt`). The test waits off the CPU on filesystem changes while the suite syncs, not on CPU, sleeps or its own fsyncs (none: the seam replaces them; the store calls no unseamed fsync).
 - 689c075c restore rewrites only differing spans and times reads/unlinks/creates/rewrites; cd2c5c11 times the recorded store's work per primitive label. Local run beside other agents' load: create temporary 12.7 s wall / 0.7 CPU x2483, link 11.0/1.4 x1994, unlink temporary 10.9/0.4 x2377, write temporary 6.5/0.2 x2483, unlink orphan 6.3/0.8 x1077; restore creates 5.5/0.4 x1602, unlinks 1.8/0.1 x335: each change waits 3-5 ms.
-- Jobs at cd2c5c11 (strict behavioral): 261226-074319-fc17d3 one copy beside ctest -j8 (is the wait latency, which threads could overlap, or contention among copies?); 261226-074321-39eb69 five copies, per-op and per-primitive shares.
+- Jobs at cd2c5c11 (strict behavioral): 261226-074319-fc17d3 one copy beside ctest -j8, 261226-074321-39eb69 five copies: both cancelled by the tool when c36b9a6f moved the head (cited under Doing, not Evidence).
+- c36b9a6f: Workers runs the matrix's recorded restarts and recoveries on 4 threads, each in its own directory; matrix() decides every case on the calling thread; each distinct recovery opens once (first cut with its key), waiting cuts are checked when it ends. Recording::current is thread_local, the store hook is installed once, timers share a mutex. Local (beside other agents): 8.1 s wall (user 11.8, sys 15.2), counts identical. Probe 261226-075103-226f06 (5 copies beside ctest -j8, strict behavioral). Local TSan build/run of the test pending.
 
 ## Next
 
@@ -49,7 +50,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | loaded shares 261226-070121-c11444 (at 96251d50); pending probe 261226-075103-226f06 (at c36b9a6f) |
+| A2 | pending probe 261226-075103-226f06 (at c36b9a6f) |
+| A3 | (to submit) |
 
 ## Result
 
