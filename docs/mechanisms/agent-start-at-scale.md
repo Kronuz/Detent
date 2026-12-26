@@ -1,12 +1,13 @@
 # Agent start at scale
 
 `detent-agent --daemonize` returns once its managed store is ready: every followed namespace published,
-or answered by the source (C4). Against an authority holding 5,000,000 knobs at the defaults, it never
-gets there. The authority holds a session's whole answer in its delivery ledger before it sends the
-first byte, and a cold agent's first answer, a full copy of every namespace, needs more than the
-ledger's default 128 MiB. The export fails with `ResourcePressure`, the authority answers 503
-`distribution_unavailable`, and the agent asks again for the same answer until its 180 s preparation
-bound.
+or answered by the source (C4). The authority's frames export streams a session's answer in two passes
+over the same frozen histories, so one answer holds a chunk of the delivery ledger, not the body
+([The export](#the-export)). Before it did, the export held the whole answer in the ledger before
+the first byte went out; a cold agent's first answer at 5,000,000 knobs, a full copy of every
+namespace, needed more than the ledger's default 128 MiB, the export failed with `ResourcePressure`,
+the authority answered 503 `distribution_unavailable`, and the agent asked again for the same answer
+until its 180 s preparation bound.
 
 ## The phases
 
@@ -51,10 +52,10 @@ Jobs: 261226-143918-975101 (100k, 500k just loaded), 261226-144517-e4a8ab (5M ju
 
 The export. A 500k first answer needs between 16 and 32 MiB of delivery heap, 34 to 67 bytes a knob,
 so a 5M one needs 160 to 320 MiB: past the 128 MiB default at roughly 2 to 4M knobs, whatever the
-authority's age. `FramesExport` (`src/detent_authority/frames_export.cc`) encodes the body into
-64 KiB chunks it keeps in the delivery ledger, because the DTDIST01 fragments it sends carry the
-body's total length, known only once the body is encoded. The memory one answer takes therefore grows
-with the store, under a bound that does not. The 5M capacity profile
+authority's age. The single-pass `FramesExport` encoded the body into 64 KiB chunks it kept in the
+delivery ledger, because the DTDIST01 fragments it sends carry the body's total length, known only
+once the body is encoded. The memory one answer took therefore grew with the store, under a bound
+that does not. The 5M capacity profile
 (`tests/detent_system/presets/capacity-5000000.json`, `docs/CAPACITY_RUNTIME.md`) raises
 `wire_bytes` to 512 MiB but leaves `heap_bytes` at the default, so the answer the wire bound admits
 does not fit the heap that must hold it.
@@ -64,6 +65,23 @@ backoff and the answer fails the same way each time.
 
 With the heap lifted (1 GiB), the 5M start completes in 47 s on the shared machine; the build is its
 largest phase (32 s, against 2.1 to 2.5 s at 500k), then the receive (8 s).
+
+## The export
+
+`FramesExport` (`src/detent_authority/frames_export.cc`) answers one session:
+
+1. Count: a `SessionFramesEncoder` over the session's frozen histories encodes the body in bounded
+   steps; the bytes are counted against the wire bound (`std::length_error` past it) and discarded.
+2. Stream: a second encoder over the same frozen histories encodes the body again; each 64 KiB chunk
+   goes straight to the DTDIST01 fragment encoder, whose header carries the counted length. A chunk
+   that would carry the stream past the count, or an end short of it, throws `std::logic_error`
+   (`distribution_frames_errors`) before the final fragment goes out.
+
+The histories are frozen once per answer (`plan_frames`), so both passes read the same roots and
+the counted length is the streamed length. The ledger holds the chunk being filled and the fragment
+in flight; the body is encoded twice, so the export's CPU doubles while its memory stops growing with
+the store. `tests/detent_authority/test_frames_export_buffers.cc` answers 100,000 knobs through a
+1 MiB ledger and checks the streamed body against `encode_session_frames`, byte for byte.
 
 ## Other costs seen
 

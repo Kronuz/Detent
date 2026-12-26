@@ -150,7 +150,7 @@ void large_namespace(std::uint64_t knobs, std::size_t ledger_bytes) {
 	frames.finish();
 	check(sink.records == knobs);
 	const auto peak = delivery->peak();
-	check(peak <= 8 * d::fragment_bytes);
+	check(peak < 3 * d::fragment_bytes); // the chunk being filled and the fragment in flight
 	std::cout << "frames export: " << knobs << " knobs, " << body.size() << " body bytes through a " << ledger_bytes
 			  << "-byte ledger, peak " << peak << '\n';
 }

@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -61,34 +61,21 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   261226-152832-1dbb0a (5M x2, DELIVERY_HEAP=1 GiB; replaced cancelled 261226-151208-a32d7e,
   which would have timed the known failure).
 
+- Fix (round 1, resumed contributor): two-pass FramesExport (Detent:a3022643): pass 1 counts
+  (bytes discarded, wire bound checked), pass 2 re-creates the encoder over the same frozen
+  histories and hands each 64 KiB chunk to the fragment encoder; std::logic_error if the second
+  pass is longer or shorter than the count (before the final fragment). The probe gets BOUND
+  (Detent:92a65187). Main merged in.
+- Iteration 261226-154225-c36ed3 (light, passed): 100,000 knobs, 2,425,982 body bytes through a
+  1 MiB ledger, ledger peak 133,232 B (2 fragments + pages); body == encode_session_frames.
+  The test's peak bound is now < 3 fragments. (261226-154100-77cefc: cancelled by my own commit.)
+
 ## Next
 
-Lead ruled (Detent:e198c293): option 1, the two-pass frames export. File set adds
-src/detent_authority/frames_export.* and tests/detent_authority/test_frames_export_buffers.cc
-(A3 there; no CMakeLists edit needed). Option 2 is not the fix; option 3 and the --daemonize
-restart bound are hunt rows: leave them. This contributor ended at its context budget here.
-
-1. FramesExport two-pass (src/detent_authority/frames_export.{hh,cc}): pass 1 steps a
-   SessionFramesEncoder only to count `total_` (scratch discarded; the `maximum_` check stays);
-   pass 2 constructs a second encoder over the same `requests_` (which borrow `owned_`'s frozen
-   histories, so `owned_.clear()` moves to after pass 2) and hands each sealed 64 KiB chunk
-   straight to `fragments_` (OwnedFragmentEncoder(total_)); `chunks_` holds at most one chunk.
-   Check at pass 2's end that streamed bytes == total_ (throw otherwise). Delivery heap per
-   answer: O(chunk), not O(store). Caller: service_runtime.cc framing loop (~line 1485) uses
-   step/counted/frame_ready/take_frame/done; keep that interface.
-2. A3 test tests/detent_authority/test_frames_export_buffers.cc: a namespace whose encoded body
-   exceeds the delivery ledger (e.g. 100k knobs, ledger a few MiB) answers in full; the counted
-   length equals the streamed body bytes by value (both passes over the same frozen histories).
-   Fixtures: grep FramesExport in tests/detent_authority. `--for A3 --fails-without` on the
-   plain test at a mutant restoring the whole-body buffering.
-3. A2: exclusive probe at the DEFAULT heap (no DELIVERY_HEAP): `campaign job submit --quest
-   agent-start-at-scale --for A2 --level exclusive --minutes 10 --build "benchmarks/agent_start/
-   build.sh build-as" -- /usr/local/bin/python3 -I benchmarks/agent_start/run.py probe
-   ~/.scratch/detent/agent-start-at-scale/stores - 5000000 2` (5M authority restart ~150 s on
-   the shared machine; 100k/500k in a second job), plus `--fails-without` at main.
-   Bound: 5M ready <= 25 s. If build (32 s light) keeps it over, measure exclusive first.
-4. Fill the doc's table from the exclusive probes (261226-144827-5ec293, 261226-152832-1dbb0a
-   and A2's); `campaign verify agent-start-at-scale --for A4` once the round is committed.
+1. Jobs: A3 plain test + fails-without at the mutant (head with frames_export.* from main);
+   A2 smoke (light 100k) then exclusive 5M x2 and 100k/500k x3 at the default heap, BOUND=25 on
+   5M; A2 fails-without at main; A4 verify. Ids under Evidence.
+2. Fill the doc's table from the exclusive probes; if 5M misses 25 s, report phases to the lead.
 
 ## Blocked on
 
