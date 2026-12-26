@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: ready for review
+State: waiting on jobs 261226-091718-a7b33c 261226-091719-aa88f8 261226-091722-63b811 261226-091911-3514dd 261226-091917-451a9e 261226-091922-8c9694 261226-091927-d11eb0 261226-091935-028194 261226-091941-ad9073
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,7 +28,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 ## Next
 
 1. Prepare jobs (light, setup only): 261226-091718-a7b33c (100K), 261226-091719-aa88f8 (500K),
-   261226-091722-63b811 (5M), at Detent:20d10f4e. Exclusive set/read per size after each (10-minute cap).
+   261226-091722-63b811 (5M), at Detent:20d10f4e. Exclusive (A2) at Detent:2ae17eb6 code: set/read 100K 261226-091911-3514dd / 091917-451a9e,
+   500K 091922-8c9694 / 091927-d11eb0, 5M 091935-028194 / 091941-ad9073.
 2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
 3. Artifact benchmarks/user-paths-<date>.json, then the page.
 
