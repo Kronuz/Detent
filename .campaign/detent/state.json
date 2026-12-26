@@ -61534,17 +61534,53 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T05:57:39",
+          "ci": {
+            "commit": "7e5d3c7ec2aa491e7ee989fb4bdbadfee8785bda",
+            "runs": [
+              51937540059,
+              51932369287
+            ]
+          },
+          "commit": "d73946761965d953024c2a507834827c17d9f180",
+          "criteria": {
+            "A1": "261226-005503-3c0f1c; fails without: 261225-233619-dedf64, 261226-005505-8f4929",
+            "A2": "261226-005503-3c0f1c; fails without: 261225-233619-dedf64, 261226-005505-8f4929",
+            "A3": "[artifact] `.github/workflows/bottles.yml`: \"  contents: read\" (top-level permissions, line 53); `.github/workflows/bottles.yml`: \"    name: Attach bottles to the release\" with \"      contents: write\" (the attach job, if: publish only, lines 150-154); `.github/workflows/bottles.yml`: \"FAIL bottles: tag $TAG is not project(detent VERSION $TREE_VER)\" (line 204); `.github/workflows/rpm.yml`: \"  contents: read\" (line 48) and \"    # The only job that writes: a branch push never runs it.\" (release job, line 275). Dry runs: `ci:Bottles` (51907080087) and `ci:RPM` (51907080079) succeeded at 35be21fa; `git diff --stat 35be21fa..HEAD -- .github/workflows .github/actions` is empty, so neither workflow changed up to the head.",
+            "A4": "261226-005507-1f36ab"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "a568591386cc07ccc813260659aa8c7e8e18525d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-005507-1f36ab",
+              "level": "light",
+              "seconds": 1364.0,
+              "state": "done",
+              "what": "rc5-services-followups check suite at a568591386cc"
+            }
+          ],
+          "final": true,
+          "from": "929076cc77eaf1bbddbd8062a970e6f9ad18b177",
+          "reason": "",
+          "tested": "7e5d3c7ec2aa491e7ee989fb4bdbadfee8785bda"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "rc5-services review follow-ups: lifecycle checks that prove drain and re-check, one version source, scoped tokens",
-      "updated": "2026-12-26T02:16:54",
-      "worktree": "../Detent-wt/detent/rc5-services-followups"
+      "updated": "2026-12-26T05:57:47",
+      "worktree": ""
     },
     "reactor-abortlist-thread": {
       "accepted": {},
