@@ -18915,6 +18915,62 @@
         ]
       },
       "text": "set legacy-h-lifecycle-docs: unlocks legacy-h-lifecycle-docs; journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:24:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:24:02",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1552",
+      "items": {
+        "authority-native-sync-timing": "authority-native-sync-timing",
+        "authority-restart-wake-timeout": "authority-restart-wake-timeout",
+        "detent-multicast-seeds": "detent-multicast-seeds",
+        "detent-on-drivers": "detent-on-drivers",
+        "docs-site-start": "docs-site-start",
+        "history-batch-descriptors": "history-batch-descriptors",
+        "journal-delete-flush-by-mode": "journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "journal-turnlog-shrink",
+        "legacy-h-lifecycle-docs": "legacy-h-lifecycle-docs",
+        "legacy-i": "legacy-i",
+        "ninja-only": "ninja-only",
+        "paged-first-touch-one-shape": "paged-first-touch-one-shape",
+        "rc1-integration": "rc1-integration",
+        "rc2-client-performance": "rc2-client-performance",
+        "rc3-sustained-capacity": "rc3-sustained-capacity",
+        "rc4-restoration": "rc4-restoration",
+        "reader-s7-s9": "reader-s7-s9",
+        "relay-service-layouts-base-flake": "relay-service-layouts-base-flake",
+        "split-consensus": "split-consensus"
+      },
+      "settles": {
+        "start": [
+          "authority-native-sync-timing",
+          "authority-restart-wake-timeout",
+          "detent-multicast-seeds",
+          "detent-on-drivers",
+          "docs-site-start",
+          "history-batch-descriptors",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "legacy-h-lifecycle-docs",
+          "legacy-i",
+          "ninja-only",
+          "paged-first-touch-one-shape",
+          "rc1-integration",
+          "rc2-client-performance",
+          "rc3-sustained-capacity",
+          "rc4-restoration",
+          "reader-s7-s9",
+          "relay-service-layouts-base-flake",
+          "split-consensus"
+        ]
+      },
+      "text": "set legacy-i: unlocks legacy-i; legacy-h-lifecycle-docs; journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -49094,16 +49150,11 @@
         "resource-adoption"
       ],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "planned",
       "title": "EX-3: the bounded MessagePack lexer in msgpack",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-16T04:31:46"
+      "updated": "2026-12-25T23:24:04"
     },
     "multi-voter-idle-wake": {
       "accepted": {
