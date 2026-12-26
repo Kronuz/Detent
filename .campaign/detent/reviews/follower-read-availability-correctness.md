@@ -43,13 +43,18 @@ a new quest or a hunt row, not a CHANGES.
 - Across starts it is not (F1). Probes, from
   `.scratch/detent/review-follower-read-availability-correctness/` (`probe.sh` injects
   `cross_start.inc` into a fresh checkout's test/lazy_noop_test.cc and runs its two cases):
-  - 261226-062408-7a8229 at 612b25f: `review-cross-start` (F1; expected to FAIL "an answer to the
-    previous start's frame confirms no read of the reopened start") and `review-stale-term` (the
-    lead's ruling's stale-term value check, which consensus_test.cc:1638-1646 does not make;
-    expected to pass).
-  - 261226-062409-8d9ce2 at main 9093b49: the same cases; expected to pass `review-cross-start`
-    (main acks only an exact token match), unless the printed old probe equals the new read's.
-  Both were queued behind ~40 jobs when I ended; rerun with the same script on a fix.
+  - 261226-074440-8a05c1 at 612b25f (7a8229 was cancelled when the head moved): `review-cross-start`
+    FAILs: "probe: term 1, held answers 1, old probe 44, W at 4, read 500 READY at 2" and "FAIL an
+    answer to the previous start's frame confirms no read of the reopened start (stale read below W
+    at 4)". F1 confirmed: a linearizable read returns index 2 after W committed at 4.
+    `review-stale-term` (the ruling's stale-term check, which consensus_test.cc:1638-1646 does not
+    make) passes.
+  - 261226-062409-8d9ce2 at main 9093b49: both pass, "read 500 pending" (main acks an exact token
+    match only; old probe 44 did not collide).
+  - At the fix head db609b5: 261226-065445-e6cc82 passes `review-cross-start` ("read 500 pending")
+    but FAILed `review-stale-term`'s control. That was my probe's fault, not the fix's: its
+    fabricated answers carried no `start`, which the fix rightly refuses. The control now echoes
+    the frame's start. Rerun 261226-080112-8fb858 at db609b5 passes both cases (exit 0).
 - A2's harness (append_overlap_test.cc:326-375): delay is taken-to-ReadReady in simulated time; the
   denominator is every read the follower's Worker accepted, including those rejected or never ready,
   and the drain after the window lets late reads finish; seeds 20261213, 1, 2 seed the persist
@@ -64,9 +69,9 @@ a new quest or a hunt row, not a CHANGES.
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | A success from an earlier start of the same term confirms a read of the reopened start. A leader that reopens its closed term (`reopen`, core.h:413; `lead()` at Start, core.h:869) is a new Core whose token counter restarts (`next_token_ = 0`, core.h:2118). `credit_answer` acks every success of the term whatever its start (core.h:1769) and `acknowledge_read` now confirms every read whose probe is at or below the echoed one (core.h:1835), so any delayed success to the previous start's frame (probe p_old) confirms every new read with probe <= p_old, which are the reopened start's first reads. That answer may predate the read; meanwhile the other voters may elect term T+1 and commit W, and the reopened leader returns ReadReady below W: a stale linearizable read. read-lease.md "Why each is safe" argues "a success answers a frame of the term, so of this leadership", which a same-term reopen breaks, and the next sentence concedes other starts' tokens restart. | core.h:1769, :1835, :2118, :869; probe 261226-062408-7a8229 (`review-cross-start`), main twin 261226-062409-8d9ce2 | Ack only an answer echoing this start, success or refusal: `if (response.start == start_) { acknowledge_read(...); }` (one rule, the refusal rule already there; tests that fabricate answers without `start` then pass it). Alternatively keep the success leg but compare probes only within this start. Test: `review-cross-start` (or its read_lease_test equivalent) in the suite, with a mutant restoring `response.success ||`, fails-without. | a read's ack proves leadership after its admission | |
+| F1 | yes | defect | this branch | A success from an earlier start of the same term confirms a read of the reopened start. A leader that reopens its closed term (`reopen`, core.h:413; `lead()` at Start, core.h:869) is a new Core whose token counter restarts (`next_token_ = 0`, core.h:2118). `credit_answer` acks every success of the term whatever its start (core.h:1769) and `acknowledge_read` now confirms every read whose probe is at or below the echoed one (core.h:1835), so any delayed success to the previous start's frame (probe p_old) confirms every new read with probe <= p_old, which are the reopened start's first reads. That answer may predate the read; meanwhile the other voters may elect term T+1 and commit W, and the reopened leader returns ReadReady below W: a stale linearizable read. read-lease.md "Why each is safe" argues "a success answers a frame of the term, so of this leadership", which a same-term reopen breaks, and the next sentence concedes other starts' tokens restart. | core.h:1769, :1835, :2118, :869; probe 261226-074440-8a05c1 FAILs (`review-cross-start`, read READY at 2 below W at 4); main twin 261226-062409-8d9ce2 passes | Ack only an answer echoing this start, success or refusal: `if (response.start == start_) { acknowledge_read(...); }` (one rule, the refusal rule already there; tests that fabricate answers without `start` then pass it). Alternatively keep the success leg but compare probes only within this start. Test: `review-cross-start` (or its read_lease_test equivalent) in the suite, with a mutant restoring `response.success ||`, fails-without. | a read's ack proves leadership after its admission | |
 | F2 | no | defect | main | The same hole at main, narrower: main acks a success of another start on an exact token match (`read.probe == probe` in `receive_answer`'s unprompted-success branch). Closed by F1's fix; a hunt row if F1 is fixed otherwise. | main core.h `acknowledge_read`; probe 261226-062409-8d9ce2 prints both probes | F1's fix | a read's ack proves leadership after its admission | |
-| N1 | no | gap | this branch | The lead's ruling asked the keepalive check for "a learner, or a stale term" making no read ready; consensus_test.cc:1644 checks only the learner. The gate is the callers' term check (core.h:375, :1782), unchanged here. | consensus_test.cc:1638-1646; probe `review-stale-term` in 7a8229 | Add the stale-term answer to the test. | | |
+| N1 | no | gap | this branch | The lead's ruling asked the keepalive check for "a learner, or a stale term" making no read ready; consensus_test.cc:1644 checks only the learner. The gate is the callers' term check (core.h:375, :1782), unchanged here. | consensus_test.cc:1638-1646; probe `review-stale-term` passes in 8a05c1 | Add the stale-term answer to the test. | | |
 | N2 | no | gap | this branch | A2's 95% counts reads the follower's Worker took; reads refused Busy while the follower persists (the follow-up, msg-1558) are not printed, so "9 taken" at 300-600 ms hides how many were asked. Print attempts beside taken. Small n: 95% at 9 reads means 9 of 9. | append_overlap_test.cc:328-331, :365 | Print attempts. | | |
 | N3 | no | gap | this branch | Two changed sites have no mutant: lease_step's `ready_reads` (core.h:377) and `next_deadline`'s busy `forwarded_deadline()` (core.h:434). read-answers' "answered Ready at once" and read-follower's next_deadline check do check them by value. | core.h:377, :434; test/read_lease_mutants.py | Optional mutants. | | |
 | N4 | no | gap | main | CI red at 612b25f on transport tests only (tsan founding, rotate_held-server, rotate_stream-both; macos-x86_64 connection read_slowly); rotate_held-server also fails on main. Not this lens's, but the land gate needs it attributed or rerun. | CI run 51939712483 vs 51857835957 | Rerun the failed jobs. | | |
@@ -74,10 +79,6 @@ a new quest or a hunt row, not a CHANGES.
 
 ## Not run
 
-- F1's probe and its main twin were queued when I ended (7a8229, 8d9ce2); the finding stands on
-  core.h:1769/:1835/:2118/:869 either way. If 7a8229 does not FAIL "an answer to the previous start's
-  frame confirms no read", read its `probe:` setup lines first: a failed setup check (no reopen, no
-  later-term leader, read 500 refused) means the probe did not reach the scenario, not that F1 is wrong.
 - A2 arms and A1's remaining jobs (queued): not read; my A2 judgment is of the harness code only.
 - A leased variant of the cross-start probe (lease_drift on, the reopened leader's TimeoutNow guard):
   the ack path at core.h:1769 does not depend on `held_`, so I did not build one.

@@ -19406,6 +19406,112 @@
         "todo": "d3963077"
       },
       "text": "to do, critical path first:\ntodo: land rc5-services-followups (nothing keeps it from landing; new): `campaign land rc5-services-followups`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T06:57:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T06:57:47",
+      "by": "campaign",
+      "closed": "lead filled the journal from the finished jobs (Detent:0133c946); land waits on the CI rerun 51933892471",
+      "id": "msg-1568",
+      "settles": {
+        "todo": "5ee336f5"
+      },
+      "text": "to do, critical path first:\ntodo: resume relay-service-layouts-base-flake (its journal waits on jobs 261226-041914-a3ffef, 261226-041917-247895, 261226-041921-f29e30, 261226-041924-a79f47, 261226-041927-14b635, 261226-041931-5dd09e, 261226-041935-5e7f9b, 261226-041938-2b131e, 261226-041942-9e0288, 261226-041945-ef060c, 261226-041959-1b1de2, 261226-042002-fbe5dd and 261226-042005-529e09, which passed 1 min ago; new): `campaign status relay-service-layouts-base-flake`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T07:44:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T07:44:46",
+      "by": "campaign",
+      "closed": "the lead resumed the authority contributor by message to fill Evidence",
+      "id": "msg-1569",
+      "settles": {
+        "todo": "0abe35fa"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake-timeout (its journal waits on jobs 261226-052456-04cb3e, 261226-052458-1dc09f, 261226-052501-892a5a and 261226-052505-f974bd, which passed 9 min ago; new): `campaign status authority-restart-wake-timeout`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T07:50:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T07:50:16",
+      "by": "campaign",
+      "closed": "design re-reviewer launched for reader-switch-thread-identity (and journal-turnlog-shrink)",
+      "id": "msg-1570",
+      "settles": {
+        "todo": "8ca3ccbe"
+      },
+      "text": "to do, critical path first:\ntodo: review reader-switch-thread-identity (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set reader-switch-thread-identity status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:21:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:21:23",
+      "by": "campaign",
+      "closed": "started canonical-digest-removal, operator-input-doors, relay-service-refused-sync-flake; history-batch-descriptors and paged-first-touch-one-shape wait on file overlaps (tests/detent_authority/** with canonical-digest-removal; history.cc/mirror.cc with relay-service-refused-sync-flake)",
+      "id": "msg-1572",
+      "settles": {
+        "todo": "3e079012"
+      },
+      "text": "to do, critical path first:\ntodo: start canonical-digest-removal (launchable; new): `campaign start canonical-digest-removal`, or park it with a reason\ntodo: start history-batch-descriptors (launchable; new): `campaign start history-batch-descriptors`, or park it with a reason\ntodo: start operator-input-doors (launchable; new): `campaign start operator-input-doors`, or park it with a reason\ntodo: start paged-first-touch-one-shape (launchable; new): `campaign start paged-first-touch-one-shape`, or park it with a reason\ntodo: start relay-service-refused-sync-flake (launchable; new): `campaign start relay-service-refused-sync-flake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:21:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:21:07",
+      "by": "campaign",
+      "closed": "landing notice read; freed quests started or parked on overlaps",
+      "id": "msg-1571",
+      "items": {
+        "canonical-digest-removal": "frees src/detent_authority/state_codec.cc, src/detent_authority/state.hh, src/detent_authority/state.cc, tests/detent_authority/** for canonical-digest-removal",
+        "history-batch-descriptors": "frees src/detent_authority/history.cc, tests/detent_authority/test_descriptor_budget.py, docs/mechanisms/server-composition.md for history-batch-descriptors",
+        "operator-input-doors": "frees src/detent_authority/main.cc, docs/mechanisms/operator-input-freeze.md for operator-input-doors",
+        "paged-first-touch-one-shape": "frees src/detent_authority/history.cc, tests/detent_authority/test_change_history.cc for paged-first-touch-one-shape",
+        "relay-service-refused-sync-flake": "frees src/detent_authority/history*.cc, docs/mechanisms/relay-mirror*.md for relay-service-refused-sync-flake"
+      },
+      "settles": {
+        "start": [
+          "canonical-digest-removal",
+          "history-batch-descriptors",
+          "operator-input-doors",
+          "paged-first-touch-one-shape",
+          "relay-service-refused-sync-flake"
+        ]
+      },
+      "text": "authority-restart-wake-timeout landed: unlocks frees src/detent_authority/state_codec.cc, src/detent_authority/state.hh, src/detent_authority/state.cc, tests/detent_authority/** for canonical-digest-removal; frees src/detent_authority/history.cc, tests/detent_authority/test_descriptor_budget.py, docs/mechanisms/server-composition.md for history-batch-descriptors; frees src/detent_authority/main.cc, docs/mechanisms/operator-input-freeze.md for operator-input-doors; frees src/detent_authority/history.cc, tests/detent_authority/test_change_history.cc for paged-first-touch-one-shape; frees src/detent_authority/history*.cc, docs/mechanisms/relay-mirror*.md for relay-service-refused-sync-flake"
+    },
+    {
+      "at": "2026-12-26T08:28:25",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1572"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T08:39:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T08:39:53",
+      "by": "operator-input-doors",
+      "closed": "lead widened operator-input-doors files (Detent:6b221364); tests/detent_authority/CMakeLists.txt waits until canonical-digest-removal lands",
+      "id": "msg-1573",
+      "text": "operator-input-doors needs its file set extended before the Args/environment round (round 1, the import list, fits today's set): (1) src/CMakeLists.txt: detent_cli gains environment.cc, args.cc and the one main.cc, the four programs stop defining main; (2) src/detent_agent/reader_capacity.cc and .hh: its ten --reader-* flags and DETENT_READER_* variables are built from pieces (\"--reader-\" + suffix, toupper), X4's shape, and become entries of the agent's table; (3) tests/detent_agent/** and tests/detent_authority/CMakeLists.txt: test_logging, test_reader_capacity, test_set_sources, test_agent_default_source, test_set and the stop-hooked twin call the changed parse/ReaderCapacity APIs and link the shared main. Not needed: managed_host.cc and producer.cc (their getenv test hooks compile only into test twins, which no import list covers). Recommendation: extend with those three. I continue round 1 meanwhile."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -21441,7 +21547,61 @@
       "worktree": ""
     },
     "authority-restart-wake-timeout": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T07:49:37",
+          "base": "237af21170972ab1465023d1790cec9654e30f02",
+          "blobs": {
+            "tests/detent_authority/test_restart_wake.cc": "100644:77fa1760371ae48c78d59db7c765b824f425a73e"
+          },
+          "by": "review",
+          "commit": "78a96cf67673605a5d38e55274c91d5d7c1c4628",
+          "criteria": "1f47367abd836a4d",
+          "diffs": {
+            "tests/detent_authority/test_restart_wake.cc": "1054360a44953ce4"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build -j4 -R \"^test_authority_\" -E \"restart_wake\" >suite.log 2>&1 & s=$!; p=\"\"; for w in 1 2 3 4; do (for i in $(seq 13); do ctest --test-dir build -R \"^test_authority_restart_wake$\" --output-on-failure || exit 1; done) & p=\"$p $!\"; done; bad=0; for x in $p; do wait $x || bad=$((bad+1)); done; kill $s 2>/dev/null; echo \"restart_wake ways failed: $bad\"; exit $bad'",
+                  "commit": "24fc94702fb03b58eac67198b2e99bf8172aac48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-052456-04cb3e",
+                  "level": "strict",
+                  "seconds": 202.4,
+                  "state": "done",
+                  "what": "restart_wake x52 (4 ways x 13) beside the authority suite under ctest -j4 (round 2)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'ctest --test-dir build -j4 -R \"^test_authority_\" -E \"restart_wake\" >suite.log 2>&1 & s=$!; p=\"\"; for w in 1 2 3 4; do (for i in $(seq 13); do ctest --test-dir build -R \"^test_authority_restart_wake$\" --output-on-failure || exit 1; done) & p=\"$p $!\"; done; bad=0; for x in $p; do wait $x || bad=$((bad+1)); done; kill $s 2>/dev/null; echo \"restart_wake ways failed: $bad\"; exit $bad'",
+                  "commit": "24fc94702fb03b58eac67198b2e99bf8172aac48",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-052456-04cb3e",
+                  "level": "strict",
+                  "seconds": 202.4,
+                  "state": "done",
+                  "what": "restart_wake x52 (4 ways x 13) beside the authority suite under ctest -j4 (round 2)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "64ba9f33dd87b2a3f95f23d7353cd1e32f61d2da",
+          "reviewed": "896e442e38e33d5ceb43d7ee1f151f020df85c3c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "237af21170972ab1465023d1790cec9654e30f02",
       "branch": "quest/detent/authority-restart-wake-timeout",
@@ -21459,17 +21619,49 @@
         "src/detent_authority/**",
         "docs/mechanisms/**"
       ],
-      "landed": [],
-      "lenses": [],
+      "landed": [
+        {
+          "at": "2026-12-26T08:17:26",
+          "ci": {
+            "carried": true,
+            "commit": "2caa83c8f2486eb31d9ceca0d8cab6b3982acc34",
+            "runs": [
+              51940890884
+            ]
+          },
+          "commit": "eb194a91b469d3736dabeb8d5d255b89ee995b39",
+          "criteria": {
+            "A1": "261226-075042-5e6a02; fails without: 261226-003825-2dc665, 261226-052458-1dc09f",
+            "A2": "261226-075042-5e6a02; fails without: 261226-003825-2dc665, 261226-052458-1dc09f, 261226-052501-892a5a, 261226-052505-f974bd",
+            "A3": "`ci:macos-arm64` (the suite check, CI-only) and CI on the pushed branch quest/detent/authority-restart-wake-timeout: run 51940890884 at Detent:2caa83c8, every job green (FreeBSD and headers skipped by the plan)"
+          },
+          "evidence": [
+            {
+              "check": "suite",
+              "ci": "ci:macos-arm64",
+              "commit": "2caa83c8f2486eb31d9ceca0d8cab6b3982acc34",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "6ea5b3a932ef616957cd4b34275847826dba4305",
+          "reason": "",
+          "tested": "201a22466827e8d75d9d37761950c846d32ecb62"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-26T05:16:02",
-      "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
+      "updated": "2026-12-26T08:21:07",
+      "worktree": ""
     },
     "authority-spki-pins": {
       "accepted": {
@@ -21858,6 +22050,40 @@
       "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
+    "benchmarks-user-paths": {
+      "accepted": {},
+      "after": [],
+      "base": "ed8cc680eff5db06c29c7d7f44abce3ac2fe4608",
+      "branch": "quest/detent/benchmarks-user-paths",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/benchmarks.md",
+        "benchmarks/user_paths/**",
+        "benchmarks/CMakeLists.txt",
+        "benchmarks/user-paths-*.json",
+        "bindings/rust/benches/**",
+        "bindings/rust/Cargo.toml"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "active",
+      "title": "Benchmarks page: set at scale, cold and warm reads per API and detent get",
+      "updated": "2026-12-26T08:53:26",
+      "worktree": "../Detent-wt/detent/benchmarks-user-paths"
+    },
     "bound-port-log-race": {
       "accepted": {},
       "after": [],
@@ -22041,6 +22267,8 @@
       "after": [
         "cli-set"
       ],
+      "base": "871a81c44699cb2796e8be8470df9286aa9aa286",
+      "branch": "quest/detent/canonical-digest-removal",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -22055,7 +22283,9 @@
         "src/detent_authority/state.hh",
         "src/detent_authority/state.cc",
         "tests/detent_authority/**",
-        "docs/AUTHORITY_ARCHITECTURE.md"
+        "docs/AUTHORITY_ARCHITECTURE.md",
+        "docs/BOUNDED_APPLICATION.md",
+        "benchmarks/command_work_bench.cc"
       ],
       "history": [
         {
@@ -22092,9 +22322,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Remove the unread canonical command digest",
-      "updated": "2026-12-23T13:26:10"
+      "updated": "2026-12-26T09:08:35",
+      "worktree": "../Detent-wt/detent/canonical-digest-removal"
     },
     "ci-asserts-on": {
       "accepted": {},
@@ -36209,7 +36440,6 @@
         "site/src/content/docs/architecture.md",
         "site/src/content/docs/architecture/**",
         "site/src/content/docs/about.md",
-        "site/src/content/docs/benchmarks.md",
         "site/src/content/docs/reference/configuration.md",
         "site/src/content/docs/reference/limits.md",
         "site/src/content/docs/reference.md",
@@ -36244,7 +36474,6 @@
         "docs/AUTHORITY_READINESS.md",
         "docs/AUTHORITY_SCHEDULING_ARCHITECTURE.md",
         "docs/AUTHORITY_TRANSPORT.md",
-        "docs/BOUNDED_APPLICATION.md",
         "docs/BTREE_COMPACT_ROOT_ARCHITECTURE.md",
         "docs/BTREE_ERASE_ARCHITECTURE.md",
         "docs/BTREE_EXCEPTION_SAFETY_ARCHITECTURE.md",
@@ -36388,7 +36617,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-26T02:24:15",
+      "updated": "2026-12-26T08:52:41",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
@@ -46368,7 +46597,36 @@
       "worktree": ""
     },
     "journal-turnlog-shrink": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-26T09:08:58",
+          "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "blobs": {
+            "CMakeLists.txt": "100644:a17f9a7c11035e654379392f61c09b98062dc7a9",
+            "docs/mechanisms/turn-log-pools.md": "100644:ac9db7a9db66e692c3b429a7a27215aa8216edfc",
+            "include/journal/host.h": "100644:aa612a5a5863231f8f09afe0517359e3773be151",
+            "include/journal/turn_log.h": "100644:5481fd3fc9f93e682e4fd768315e79f7d3fced15",
+            "test/journal_reopen_test.cc": "100644:ce007d241765053fa77993b23b493cf8b93f3796",
+            "test/turn_log_test.cc": "100644:b903f326e4c009aa1169d666d21ba171c91d4add"
+          },
+          "by": "review",
+          "commit": "11e311178ab910270ba8a46411608c8a2e805b99",
+          "criteria": "178c89c23a6118df",
+          "diffs": {
+            "CMakeLists.txt": "355ae8f62887dcee",
+            "docs/mechanisms/turn-log-pools.md": "5636c498b4cadfdf",
+            "include/journal/host.h": "482a3fc13f9bb7fd",
+            "include/journal/turn_log.h": "e9778c0f7ae739b7",
+            "test/journal_reopen_test.cc": "50a7c9f421697927",
+            "test/turn_log_test.cc": "a4d03f3d297ab41b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "37ae60f84a92a278189c51de7236bee9fdf1ff89",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "journal-found-power-atomic"
       ],
@@ -46444,9 +46702,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T05:10:17",
+      "updated": "2026-12-26T09:08:58",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
@@ -56233,6 +56491,8 @@
     "operator-input-doors": {
       "accepted": {},
       "after": [],
+      "base": "271f454d4731a21f153e3f3403b0ff105fb07e92",
+      "branch": "quest/detent/operator-input-doors",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -56253,7 +56513,15 @@
         "tests/detent_cli/**",
         "tests/release/**",
         "tests/CMakeLists.txt",
-        "docs/mechanisms/operator-input-freeze.md"
+        "docs/mechanisms/operator-input-freeze.md",
+        "src/CMakeLists.txt",
+        "src/detent_agent/reader_capacity.cc",
+        "src/detent_agent/reader_capacity.hh",
+        "tests/detent_agent/CMakeLists.txt",
+        "tests/detent_agent/test_logging.cc",
+        "tests/detent_agent/test_reader_capacity.cc",
+        "tests/detent_agent/test_set*",
+        "tests/detent_agent/test_agent_default_source*"
       ],
       "landed": [],
       "lenses": [
@@ -56268,9 +56536,10 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-21T21:05:29"
+      "updated": "2026-12-26T08:47:57",
+      "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
       "accepted": {},
@@ -63431,9 +63700,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T04:32:10",
+      "updated": "2026-12-26T07:52:45",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
@@ -63973,17 +64242,46 @@
       "files": [
         "tests/detent_relay/test_relay_service.py"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T07:26:00",
+          "ci": {
+            "carried": true,
+            "commit": "cb33e79b7e98fa39940879499e083788541ed17d",
+            "runs": [
+              51933892471
+            ]
+          },
+          "commit": "85e81c18bbae428b76b3649252ed96e7a3dc8941",
+          "criteria": {
+            "A1": "261226-041959-1b1de2 (passed at 0133c9468d06; only 1 merge from main since, none touching its files); fails without: 261226-042002-fbe5dd, 261226-042005-529e09",
+            "A2": "`campaign verify --for A2` (suite), `ci:ci` at landing"
+          },
+          "evidence": [
+            {
+              "check": "native",
+              "ci": "ci:ci",
+              "commit": "cb33e79b7e98fa39940879499e083788541ed17d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "310a90e49b3d3fe298a1ecc26967124d365b5acd",
+          "reason": "",
+          "tested": "69ba82262438b5558323f18c19b73c1c476cf516"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_relay_service: the layouts sometimes never reach a base (:790)",
-      "updated": "2026-12-25T23:28:01",
-      "worktree": "../Detent-wt/detent/relay-service-layouts-base-flake"
+      "updated": "2026-12-26T07:30:32",
+      "worktree": ""
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
@@ -63991,6 +64289,8 @@
         "system-failover-port-reuse",
         "relay-mirror-idle-wake"
       ],
+      "base": "a44bd343e146de1bf0afcf065b3e80f308d7a18e",
+      "branch": "quest/detent/relay-service-refused-sync-flake",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -64041,9 +64341,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service: relay C never counts a sync failure on a source that refused",
-      "updated": "2026-12-25T23:24:08"
+      "updated": "2026-12-26T08:26:46",
+      "worktree": "../Detent-wt/detent/relay-service-refused-sync-flake"
     },
     "relay-service-test-flake": {
       "accepted": {
