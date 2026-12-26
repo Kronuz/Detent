@@ -2,10 +2,10 @@
 symbol is referenced only by its owner objects (docs/mechanisms/operator-input-freeze.md, "Import
 list").
 
-imports.py check  --build B --source S --list LIST --out DIR IMAGE=FILE...
-imports.py census --build B --source S --list LIST --out DIR IMAGE=FILE...
+imports.py check  --build B --source S --list LIST --out DIR --image TARGET FILE...
+imports.py census --build B --source S --list LIST --out DIR --image TARGET FILE...
 
-For each IMAGE (a target of the Ninja build B, FILE its linked file) the image's link command runs
+For each image (TARGET of the Ninja build B, FILE its linked file) the image's link command runs
 again into DIR with a linker map, which names the objects in the image (own objects, archive
 members, pinned dependencies' objects, the toolchain's). `nm` gives the symbols the image leaves
 undefined and those each object references. check prints a FAIL line per unclassified symbol and
@@ -310,17 +310,18 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--list", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("images", nargs="+")
+    parser.add_argument(
+        "--image", nargs=2, action="append", required=True, metavar=("TARGET", "FILE")
+    )
     options = parser.parse_args()
     try:
         out = options.out.resolve()
         out.mkdir(parents=True, exist_ok=True)
         check = Check(options.build.resolve(), out, List(options.list), Pins(options.source))
         failures = 0
-        for image in options.images:
-            target, _, file = image.partition("=")
-            if not file or not Path(file).is_file():
-                raise Setup(f"no linked file for {image}")
+        for target, file in options.image:
+            if not Path(file).is_file():
+                raise Setup(f"no linked file {file} for {target}")
             failures += check.image(target, Path(file))
     except Setup as error:
         print(f"FAIL imports: setup: {error}")
