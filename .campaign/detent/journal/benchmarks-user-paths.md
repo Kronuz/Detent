@@ -27,7 +27,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit prepare (light) per size, then exclusive set/read per size after it.
+1. Prepare jobs (light, setup only): 261226-091718-a7b33c (100K), 261226-091719-aa88f8 (500K),
+   261226-091722-63b811 (5M), at Detent:20d10f4e. Exclusive set/read per size after each (10-minute cap).
 2. Prepare jobs (light) per size; exclusive set and read jobs per size (`--after` the prepare).
 3. Artifact benchmarks/user-paths-<date>.json, then the page.
 
