@@ -19745,6 +19745,21 @@
         "todo": "725ca816"
       },
       "text": "to do, critical path first:\ntodo: review journal-turnlog-shrink (its journal says ready for review; then launch its correctness and design review; required probes, the last round's Not run: correctness: - No sanitizer or platform runs of my own (CI's; green at 11e3111). - N2 at the Host level was not probed: whether a loop failed by a trim's bad_alloc reopens cleanly. - I did not identify the 2 allocations main makes per forwarding start (N3). - F3's fix is the next round's required probe: `run.sh forwarding` at the fix, compared with main's a7d37f. F7's fix needs `mutant.sh` to fail at the fixed head, or its survivors case added to the suite.; design: - 261226-075607-3c33dd (park_count's after-busy heap at 40,000 groups) was queued. The verdict waits on it. If it fails, the park_count window misses a per-group cost (the ruling's park_count site), and that is blocking. - 261226-053123-ced823 (predecessor's) was still queued. Its exit covers only the slope check. - F3 still lacks a probe that forwards. Neither 3bfb1f nor e8c1ad forwarded on any turn. - 261226-052702-f469b7 (A3 at main) is done, exit 0. Its log shows 17,440 B and 1,150,360 B retained at main, the A3 baseline. - No sanitizer or platform runs (CI's). CI at 11e3111 is queued (docs only); the code's CI at eb3274b is green.; new): `campaign set journal-turnlog-shrink status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T15:32:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T15:32:10",
+      "by": "campaign",
+      "closed": "answered: option 1 (two-pass streaming frames export), files widened, ruling in the quest file (Detent:e198c293) and sent to the contributor",
+      "id": "msg-1591",
+      "settles": {
+        "todo": "e7a11294"
+      },
+      "text": "to do, critical path first:\ntodo: answer agent-start-at-scale (its journal waits on the lead: blocked on lead: the fix is in the authority's frames export (outside the file set); options below; it asks: Lead: the fix lives in src/detent_authority/frames_export.{hh,cc} (and a test in tests/detent_authority), outside this quest's file set; the agent side (detent_delivery, managed_host) cannot bound the authority's answer without a protocol change. Options:; new): `campaign status agent-start-at-scale`, answer it (`campaign message agent-start-at-scale TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
