@@ -18809,6 +18809,58 @@
         ]
       },
       "text": "set journal-delete-flush-by-mode: unlocks journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:23:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:23:59",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1550",
+      "items": {
+        "authority-native-sync-timing": "authority-native-sync-timing",
+        "authority-restart-wake-timeout": "authority-restart-wake-timeout",
+        "detent-multicast-seeds": "detent-multicast-seeds",
+        "detent-on-drivers": "detent-on-drivers",
+        "docs-site-start": "docs-site-start",
+        "history-batch-descriptors": "history-batch-descriptors",
+        "journal-delete-flush-by-mode": "journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "journal-turnlog-shrink",
+        "ninja-only": "ninja-only",
+        "paged-first-touch-one-shape": "paged-first-touch-one-shape",
+        "rc1-integration": "rc1-integration",
+        "rc2-client-performance": "rc2-client-performance",
+        "rc3-sustained-capacity": "rc3-sustained-capacity",
+        "rc4-restoration": "rc4-restoration",
+        "reader-s7-s9": "reader-s7-s9",
+        "relay-service-layouts-base-flake": "relay-service-layouts-base-flake",
+        "split-consensus": "split-consensus"
+      },
+      "settles": {
+        "start": [
+          "authority-native-sync-timing",
+          "authority-restart-wake-timeout",
+          "detent-multicast-seeds",
+          "detent-on-drivers",
+          "docs-site-start",
+          "history-batch-descriptors",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "ninja-only",
+          "paged-first-touch-one-shape",
+          "rc1-integration",
+          "rc2-client-performance",
+          "rc3-sustained-capacity",
+          "rc4-restoration",
+          "reader-s7-s9",
+          "relay-service-layouts-base-flake",
+          "split-consensus"
+        ]
+      },
+      "text": "set journal-turnlog-shrink: unlocks journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47481,16 +47533,11 @@
         "legacy-h"
       ],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": ".",
       "risk": "low",
-      "status": "blocked",
+      "status": "planned",
       "title": "D7 lists every per-namespace transition, slot-reuse pages and D155 pages say what the code does",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-16T04:31:31"
+      "updated": "2026-12-25T23:24:00"
     },
     "legacy-i": {
       "accepted": {},
