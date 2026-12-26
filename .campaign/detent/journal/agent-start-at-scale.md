@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: waiting on jobs 261226-160439-70e098 261226-160444-7d75c1
+State: ready for review
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -72,11 +72,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the jobs end: fill the doc's light table's sibling (exclusive, default heap, after the
-   fix) from 261226-160439-70e098 (5M x2) and 261226-160444-7d75c1 (100k/500k x3), with the
-   A1 exclusive probes 261226-144827-5ec293, 261226-152832-1dbb0a (old code, 1 GiB heap).
-2. If 5M misses 25 s: report its phases to the lead (build dominated 32 s light at 1 GiB) and
-   stop; do not optimize the build without the lead.
+1. Review and land: all four rows are filled. The branch lags main by 9 files: the lead merges main
+   (`campaign land agent-start-at-scale --merge-main`) and decides whether the exclusive rows need a rerun.
+2. Open: the 5M build and verify phase (8.3 s of 12.4) is the largest remaining step; not optimized.
 3. Mutant refs: mutant/agent-start-at-scale/single-pass (976e29cc, A3) and
    mutant/agent-start-at-scale/single-pass-probe (3931b97e, A2): the head with
    frames_export.* from main.
@@ -99,19 +97,23 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/mechanisms/agent-start-at-scale.md` (light-job table; exclusive 261226-144827-5ec293, 261226-152832-1dbb0a pending) |
-| A2 | 261226-160439-70e098 (exclusive 5M x2, BOUND=25), 261226-160444-7d75c1 (exclusive 100k/500k x3), after smoke 261226-160435-a8ca84 (passed: 100k ready 5.48 s, authority restart 8.94 s, light); fails-without 261226-160505-1941bd at mutant 3931b97e (held: main's export, 5M, default heap: authority restart 164.3 s, agent not ready, returned at 182.1 s, FAIL) |
+| A1 | `docs/mechanisms/agent-start-at-scale.md`, "Start time with the two-pass export" (exclusive 261226-160444-7d75c1, 261226-160439-70e098 at Detent:14675ea6): "Ten times the knobs from 500k to 5M cost 7.0 times the start"; the cause section names the export (single pass held the whole answer in the delivery ledger, past 128 MiB at 5M) from light jobs 261226-143918-975101, 261226-144517-e4a8ab, 261226-151357-1d91f0, 261226-151359-469c1b. Superseded, not evidence: 261226-144827-5ec293 (ran other code), 261226-152832-1dbb0a (timeout), 261226-151208-a32d7e (cancelled) |
+| A2 | 261226-160439-70e098 (exclusive 5M x2, BOUND=25: 0 of 2 over, median 12.37 s, range 12.09-12.65), 261226-160444-7d75c1 (exclusive 100k/500k x3: 0.79 s [0.77, 0.79], 1.76 s [1.74, 1.76]), after smoke 261226-160435-a8ca84 (passed: 100k ready 5.48 s, authority restart 8.94 s, light); fails-without 261226-160505-1941bd at mutant 3931b97e (held: main's export, 5M, default heap: authority restart 164.3 s, agent not ready, returned at 182.1 s, FAIL) |
 | A3 | 261226-160418-c7b4f7 (passed: 100k knobs, 2,425,982 B body through a 1 MiB ledger, peak 133,232 B, body == encode_session_frames); fails-without 261226-160432-0330c3 at mutant 976e29cc (held: the test fails with `byte account pressure`, the 5M failure's ResourcePressure) |
-| A4 | suite 261226-160511-6e738f (passed, 269 of 269 at 14675ea6; later commits journal-only); CI at 443fb971 on push |
+| A4 | suite 261226-160511-6e738f (passed, 269 of 269 at 14675ea6; later commits journal-only); CI on the pushed head |
 
 Other jobs: 261226-154225-c36ed3 (iteration, passed: 100k knobs, 2,425,982 body bytes, 1 MiB
 ledger, peak 133,232 B); 261226-154100-77cefc (cancelled by my commit).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Two-pass FramesExport (Detent:a3022643, Detent:00b88c80): one answer holds a chunk of the delivery
+ledger, not the body. A cold agent start at 5M knobs, default heap: median 12.37 s (12.09-12.65, 2
+starts, BOUND 25 s), against 1.76 s at 500k and 0.79 s at 100k (exclusive 261226-160439-70e098,
+261226-160444-7d75c1, at Detent:14675ea6); main's export fails the same start (261226-160505-1941bd).
+The cause and the numbers are in `docs/mechanisms/agent-start-at-scale.md`. The Benchmarks page can
+take 5M rows: the start is bounded. Open: the build and verify phase; the authority's restart replay
+past `--daemonize`'s 30 s (hunt row).
 
 ## Rulings I made
 

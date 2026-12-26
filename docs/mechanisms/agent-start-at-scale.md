@@ -9,6 +9,9 @@ namespace, needed more than the ledger's default 128 MiB, the export failed with
 the authority answered 503 `distribution_unavailable`, and the agent asked again for the same answer
 until its 180 s preparation bound.
 
+At 5,000,000 knobs a cold start is ready in 12.4 s, against 1.76 s at 500,000 and 0.79 s at 100,000
+([Start time](#start-time-with-the-two-pass-export)).
+
 ## The phases
 
 The probe is `benchmarks/agent_start/run.py`: `prepare` loads user_paths' corpus (knob i is
@@ -30,7 +33,31 @@ The authority's `/health`, polled during the start, counts each failed export in
 (`src/detent_authority/service_runtime.cc`). `allocators::ResourcePressure`, which a `StorageLedger`
 throws at its bound, derives from `std::length_error`.
 
-Light jobs, one run each (the machine was shared, so publish times swing by seconds):
+## Start time with the two-pass export
+
+Exclusive probe jobs on the code at Detent:14675ea6 (later commits change no code), default
+delivery heap (128 MiB), a cold agent against a restarted authority, BOUND 25 s. Seconds since the
+spawn, median of the starts; the phases are cumulative:
+
+| Knobs | Starts | Ready, s | Range | open | frames | build | built | published |
+|---|---|---|---|---|---|---|---|---|
+| 100,000 | 3 | 0.79 | 0.77 to 0.79 | 0.07 | 0.11 | 0.15 | 0.34 | 0.73 |
+| 500,000 | 3 | 1.76 | 1.74 to 1.76 | 0.07 | 0.20 | 0.43 | 1.28 | 1.67 |
+| 5,000,000 | 2 | 12.37 | 12.09 to 12.65 | 0.08 | 0.93 | 2.98 | 11.25 | 12.16 |
+
+Jobs: 261226-160444-7d75c1 (100k and 500k, 6 starts, 0 over the bound), 261226-160439-70e098 (5M,
+2 starts, 0 over the bound; the authority took 49.3 s to be ready before each start).
+
+Ten times the knobs from 500k to 5M cost 7.0 times the start. The first answer arrives in 0.93 s at
+5M (0.20 s at 500k); the build and verify phase, one records full copy per namespace on the single
+worker, is the largest step: 8.3 s of the 12.4 (0.85 s of 1.76 at 500k), growing linearly with the
+store. With the export of main (single pass) the same 5M start at the default heap fails: the
+authority is ready after 164 s, the agent never is, and `--daemonize` returns at 182.1 s with its
+sessions reset `unavailable` (job 261226-160505-1941bd, run at a mutant of this branch with main's `frames_export.*`).
+
+## The cause, from the light jobs before the fix
+
+Light jobs before the fix, one run each (the machine was shared, so publish times swing by seconds):
 
 | Knobs | Authority | Delivery heap | Ready, s | open | frames | build | built | published |
 |---|---|---|---|---|---|---|---|---|
@@ -48,7 +75,7 @@ Light jobs, one run each (the machine was shared, so publish times swing by seco
 Jobs: 261226-143918-975101 (100k, 500k just loaded), 261226-144517-e4a8ab (5M just loaded),
 261226-151357-1d91f0 (the 500k heap sweep), 261226-151359-469c1b (5M restarted, 128 MiB and 1 GiB).
 
-## The phase that breaks the scaling
+### The phase that breaks the scaling
 
 The export. A 500k first answer needs between 16 and 32 MiB of delivery heap, 34 to 67 bytes a knob,
 so a 5M one needs 160 to 320 MiB: past the 128 MiB default at roughly 2 to 4M knobs, whatever the
