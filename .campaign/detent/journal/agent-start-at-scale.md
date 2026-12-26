@@ -1,6 +1,6 @@
 # agent-start-at-scale: journal
 
-State: ready for review (round 1, code at Detent:111a88b5)
+State: waiting on jobs 261226-160418-c7b4f7 261226-160432-0330c3 261226-160435-a8ca84 261226-160439-70e098 261226-160444-7d75c1 261226-160505-1941bd 261226-160511-6e738f
 Quest: .campaign/detent/quests/agent-start-at-scale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -72,10 +72,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs: A3 plain test + fails-without at the mutant (head with frames_export.* from main);
-   A2 smoke (light 100k) then exclusive 5M x2 and 100k/500k x3 at the default heap, BOUND=25 on
-   5M; A2 fails-without at main; A4 verify. Ids under Evidence.
-2. Fill the doc's table from the exclusive probes; if 5M misses 25 s, report phases to the lead.
+1. When the jobs end: fill the doc's light table's sibling (exclusive, default heap, after the
+   fix) from 261226-160439-70e098 (5M x2) and 261226-160444-7d75c1 (100k/500k x3), with the
+   A1 exclusive probes 261226-144827-5ec293, 261226-152832-1dbb0a (old code, 1 GiB heap).
+2. If 5M misses 25 s: report its phases to the lead (build dominated 32 s light at 1 GiB) and
+   stop; do not optimize the build without the lead.
+3. Mutant refs: mutant/agent-start-at-scale/single-pass (976e29cc, A3) and
+   mutant/agent-start-at-scale/single-pass-probe (3931b97e, A2): the head with
+   frames_export.* from main.
 
 ## Blocked on
 
@@ -96,9 +100,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/mechanisms/agent-start-at-scale.md` (light-job table; exclusive 261226-144827-5ec293, 261226-152832-1dbb0a pending) |
-| A2 | <todo: exclusive 5M default-heap probe after the fix> |
-| A3 | <todo: test_frames_export_buffers + fails-without> |
-| A4 | <todo: campaign verify> |
+| A2 | 261226-160439-70e098 (exclusive 5M x2, BOUND=25), 261226-160444-7d75c1 (exclusive 100k/500k x3), after smoke 261226-160435-a8ca84; fails-without 261226-160505-1941bd at mutant 3931b97e |
+| A3 | 261226-160418-c7b4f7 (test_authority_frames_export_buffers); fails-without 261226-160432-0330c3 at mutant 976e29cc |
+| A4 | suite 261226-160511-6e738f; CI on push |
+
+Other jobs: 261226-154225-c36ed3 (iteration, passed: 100k knobs, 2,425,982 body bytes, 1 MiB
+ledger, peak 133,232 B); 261226-154100-77cefc (cancelled by my commit).
 
 ## Result
 
@@ -107,6 +114,14 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- A3's fixture is ring-only: 100,000 knobs written after an empty seal, frozen by
+  AuthorityHistory::freeze with no layout files, so the test links only authority_export (its
+  registered target) and needs no cluster. The body (2.4 MB) is over twice the 1 MiB ledger.
+- A second pass longer or shorter than the count throws std::logic_error (counted as
+  frames_errors, 503), like ReadReplyEncoder's "read capture changed during encoding".
+- A2's fails-without runs at a mutant (head with main's frames_export.*), not at main: main has
+  no benchmarks/agent_start.
 
 - The probe restarts authorities in the foreground: `--daemonize`'s 30 s bound is the
   authority's (not this quest's) and the restart replays past it.
