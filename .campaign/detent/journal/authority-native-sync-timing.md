@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: working
+State: working (probe 261226-131616-b771fb builds and runs restart_wake at 0a2929f5)
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 0a2929f5: slot_timer<Slot,Queue> replaces slot_fsync/fcntl/fdatasync (service_runtime.cc); run==call on the owner's thread = owner sync, else job_sync(Queue); it chains to the default seam's timer (the test's probe, as default_seam() calls chain to the test's calls). completion pinned at main head 9289796 (contains c81a601). AUTHORITY_READINESS.md: one rule. restart_wake: probe_timer counts queued start/end; the default pass must see >0 and equal counts when io_uring/aio ran.
+- Mutant (drops time_syncs): 5dd0a563 on branch mutant/authority-native-sync-timing-drop.
 
 ## Next
 
-1. <step>
+1. Read the probe; then State "ready for review", submit A2 (x24 light), A1 fails-without at 5dd0a563, verify --for A4; push; CI is A1's Linux proof.
+2. Pin-check (tools/check_pins.py) FAILS: journal, consensus, faultlab at their pins declare completion c4d6fab. See Blocked on.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Lead: pin-check (CI job) fails with completion at 9289796: the manifest's journal (9e507b4), consensus and faultlab declare completion c4d6fab, and the check never loosens (D152). Those libraries need a revision declaring a completion at or after c81a601, then manifest bumps (outside my files). Options: (a) lead bumps those three libraries' completion pins in their repos and I move their manifest pins here; (b) land after a pin-wave quest. Recommend (a). Note: completion main does not contain c4d6fab (diverged line), so the move is not a fast-forward of the old pin.
 
 ## Evidence
 
