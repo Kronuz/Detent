@@ -1,0 +1,13 @@
+diff --git a/tests/detent_agent/test_set.py b/tests/detent_agent/test_set.py
+index 7fee3494..8bd10511 100644
+--- a/tests/detent_agent/test_set.py
++++ b/tests/detent_agent/test_set.py
+@@ -63,8 +63,6 @@ def service_account() -> str:
+ def message(text: str) -> str:
+     """TEXT with each path the run chose (the scratch root, the programs' directories) named by its
+     role, so a check reads only the words the program wrote, never a word of the checkout's path."""
+-    for path, name in roots:
+-        text = text.replace(path, name)
+     return text
+ 
+ 

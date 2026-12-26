@@ -1,0 +1,12 @@
+diff --git a/tests/detent_agent/test_set.py b/tests/detent_agent/test_set.py
+index 7fee3494..8455c219 100644
+--- a/tests/detent_agent/test_set.py
++++ b/tests/detent_agent/test_set.py
+@@ -71,7 +71,6 @@ def message(text: str) -> str:
+ def run(argv: list[str], env: dict[str, str], timeout: float) -> subprocess.CompletedProcess[str]:
+     """ARGV's exit and its output as message() reads it: every check's one way to run a program."""
+     result = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=timeout)
+-    result.stdout, result.stderr = message(result.stdout), message(result.stderr)
+     return result
+ 
+ 
