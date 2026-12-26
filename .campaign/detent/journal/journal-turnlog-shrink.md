@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261226-052702-f469b7 261226-053123-ced823
+State: ready for review
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -65,13 +65,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261226-052645-e2f894; base at main's pools 261226-052657-2199f1 (0 allocations) |
 | A3 | 261226-052659-a1637f; base 261226-052702-f469b7 (queued); latency 261226-034257-9335a3 (exclusive A/B, recorded by the lead) |
 | A4 | 261226-052704-ef2b04, 261226-052639-06c322; fails without: 261226-052642-0f59eb; sanitizers and CI: CI on the pushed branch |
-| A5 | landed at journal:a2f10bf: 261207-035537-c6886e, ci:47814872054 |
+| A5 | 261226-052704-ef2b04 (suite at journal:eb3274b runs turn_log case spare_ring_steady; first landed at journal:a2f10bf, `ci:47814872054`) |
 
 Examined, not proof: 261226-053122-3bfb1f (reviewer's probes at eb3274b, exit 1 on its driver case only: F2, main's), 261226-051710-e8c1ad (baseline at aaa337e), 261226-053123-ced823 (reviewer's park_count at 40,000 groups, queued). Earlier failures and cancellations are in Doing.
 
 ## Result
 
 TurnLog's host-wide pools (stage vector, its byte buffer, spare map nodes) keep the share of live groups once groups halve from the count they were sized for, including leaves during a turn in flight (owed to completed()); the forward-copy vector is released on idle forwarding; Host::commit frees each slot's orphans_ vector. Retained after a peak leaves (a1637f vs main's 4d59da): peak 64, 17,440 B -> -616 B; peak 4,096, 1,150,360 B -> -688 B (net below the base sample: nothing of the peak stays); held at the peak unchanged (29,264 / 1,904,072 B). Steady turns allocate nothing before and after (2199f1, e2f894). Latency within noise (9335a3: shared 46.96 vs 46.43 turns/s/core, -1.1%, ranges overlap). Evicted groups keep 72 B + 32 B per live record until parked, by design (doc above). Docs: docs/mechanisms/turn-log-pools.md. Open: F2 (TurnDriver vectors, ~1.5 MB after a 4,096 peak) and F3 (copies_ per idle turn) in hunt.md.
+
+Main's pools (261226-052702-f469b7, turn_log.h at main): 1,150,360 B still held after 4,096 groups left (peak 1,904,072 B), failing the bound the head meets. Park count at 40,000 groups (261226-053123-ced823, 261226-075607-3c33dd): 0 failures; after_busy - last 197,080 B at 40,000 groups vs 271,128 B at 20,000, so it does not grow with the parked count.
 
 ## Rulings I made
 
