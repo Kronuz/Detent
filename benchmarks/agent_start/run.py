@@ -365,6 +365,10 @@ def log_lines(path: Path, offset: int, spawned: float) -> list[tuple[float, str]
 def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
     """Spawns `detent-agent --daemonize`, timing its return and phases while polling the authority."""
     offset = sandbox.log.stat().st_size if sandbox.log.exists() else 0
+    authority_log = (
+        sandbox.home / "run" / "detent" / f"detent-authority-{sandbox.port}.log"
+    )
+    authority_offset = authority_log.stat().st_size if authority_log.exists() else 0
     samples: list[dict[str, Any]] = []
     done = threading.Event()
 
@@ -391,8 +395,6 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
         agent = sandbox.run(
             BUILD / "src/detent-agent",
             "--daemonize",
-            "--log-level",
-            "debug",
             timeout=START_LIMIT,
         )
         returned: float | None = time.perf_counter() - begun
@@ -404,6 +406,11 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
     done.set()
     poller.join()
     lines = log_lines(sandbox.log, offset, spawned) if sandbox.log.exists() else []
+    authority = (
+        log_lines(authority_log, authority_offset, spawned)
+        if authority_log.exists()
+        else []
+    )
     phases: dict[str, float] = {}
     for phase, pattern in PHASES:
         for at, text in lines:
@@ -432,6 +439,7 @@ def agent_start(sandbox: Sandbox, knobs: int) -> dict[str, Any]:
             for at, text in lines
             if "managed publication of response" not in text
         ][:200],
+        "authority_log": [[at, text] for at, text in authority][:200],
         "health": samples,
     }
 

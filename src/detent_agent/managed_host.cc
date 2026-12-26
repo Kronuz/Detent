@@ -56,7 +56,7 @@ task::task<void> monitor(task::asio_scheduler &scheduler, std::shared_ptr<t::Coo
 	auto phase = [&](const char *name) {
 		const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
 																					started);
-		L_DEBUG("detent-agent: start phase {} at {} ms", name, elapsed.count());
+		L_INFO("detent-agent: start phase {} at {} ms", name, elapsed.count());
 	};
 	while (!coordinator->drained()) {
 		const auto state = coordinator->status();
