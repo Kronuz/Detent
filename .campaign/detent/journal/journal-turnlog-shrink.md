@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: waiting on jobs 261225-235631-ebff6f 261225-235652-b4b60e 261226-003050-5fb2b1 261226-003000-a46ed3 261226-003058-5c45c0 261226-003101-caf58a 261226-003106-f4e444
+State: waiting on jobs 261225-235631-ebff6f 261225-235652-b4b60e 261226-003050-5fb2b1 261226-003000-a46ed3 261226-010530-aac64a 261226-010531-eb6363 261226-003106-f4e444
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,9 +39,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-003058-5c45c0 (test at head e59d063), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
-| A2 | 261226-003058-5c45c0 steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
-| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-003101-caf58a (head) |
+| A1 | 261226-010530-aac64a (test at head e59d063), 261225-235631-ebff6f (fails-without at f3a958a; its log has the before bytes) |
+| A2 | 261226-010530-aac64a steady_turns_allocate_nothing (0 allocations; base 0 from the local run) |
+| A3 | retained bytes in Doing; turn_bench strict A/B b4b60e (main) vs 261226-010531-eb6363 (head) |
 | A4 | suite 261226-003106-f4e444; sanitizers and CI: CI |
 | A5 | landed earlier at journal:a2f10bf |
 
