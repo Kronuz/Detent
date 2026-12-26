@@ -36038,7 +36038,10 @@
         "docs/STAGE6_ARCHITECTURE.md",
         "docs/STORAGE_BARRIER_ARCHITECTURE.md",
         "docs/USAGE.md",
-        "docs/VALIDATED_ARCHITECTURE.md"
+        "docs/VALIDATED_ARCHITECTURE.md",
+        "tests/docs/e2e_exceptions.txt",
+        "tests/docs/docs_exceptions.txt",
+        "tests/docs/rule_exceptions.txt"
       ],
       "history": [
         {
@@ -36108,7 +36111,7 @@
       "risk": "low",
       "status": "active",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-25T23:48:58",
+      "updated": "2026-12-26T00:12:50",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
