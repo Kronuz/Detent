@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-050836-275df5 261226-051308-fc57a9 261226-051314-65df8a 261226-051322-8172a4 261226-051327-1838f3 261226-051333-ca25db 261226-051354-1288b8 261226-051358-e13381 261226-051408-2388b7 261226-051409-f4a0a6 261226-051412-d5ea22 261226-001959-11cb0f 261226-003402-4b189d
+State: ready for review
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,6 +37,18 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   arms; fbe073 (old mutant) cancelled by hand. Late-append: main 37f4b0 0 of 10 failed (slowest
   194-287 ms), ded49bf e886a7 0 of 10 failed (slowest 194-227 ms); 612b25f changes only
   consensus_test.cc, outside consensus_transport_peers_test, so e886a7 is the head's twin (ruling 5).
+- 2026-12-26 session 5 (fix round 1, correctness review CHANGES at 612b25f): consensus:db609b5.
+  F1: `credit_answer` acks a probe on one rule, `response.start == start_` (success or refusal;
+  the term is the callers'). Test `follower_read_test reopen` (the reviewer's cross-start probe in
+  the suite: Host gained checkpoint + reopen), read-answers "a success echoing another start
+  confirms nothing (F1)". Local: all pass; mutant success-any-start (c69d200, restores
+  `response.success ||`) fails reopen "an answer to probe 86 of the previous start confirms no
+  read of the reopened start: ready at 3, below W at 5" and read-answers. consensus_test's
+  compacted_replication pinned "a compacted refusal contributes no read quorum"; under the one
+  rule it confirms (ruling 6), check rewritten by value. N1 stale-term check added; N2 prints
+  reads asked; N3 mutants lease-step-unready, busy-deadline-unarmed; four mutants whose search
+  text no longer matched rebuilt (busy-no-deadline had been broken since 1ec1bb3). All eight
+  mutants fail their case locally (.scratch/follower-read-availability/mutants.sh, not evidence).
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -49,13 +61,29 @@ second storage-free entry point beside the lease step, two places deciding "step
 | Row | At main | Fix | Test | Mutant |
 |---|---|---|---|---|
 | Probe send | probe waits for the drive after the persist; keepalives carry none | keepalive carries `needed_probe` | read-answers | keepalive-no-probe |
-| Probe ack | `acknowledge_read` only at the full step; completing answers held (credit_answer not done), keepalive answers done unacked | `credit_answer` acks: success of the term, or any answer of this start | read-answers | ack-at-full-step, refusal-unacked, refusal-any-start |
+| Probe ack | `acknowledge_read` only at the full step; completing answers held (credit_answer not done), keepalive answers done unacked | `credit_answer` acks an answer of the term echoing this start, success or refusal (F1) | read-answers, reopen | ack-at-full-step, refusal-unacked, refusal-any-start, success-any-start |
 | Busy return | `ready_reads` returns while busy (leader answer, follower completion, Applied) | runs except during install; Applied runs it | read-follower, read-answers | reads-wait-persist, applied-waits-persist |
 | Read limit | one answer confirms one read (exact probe, oldest first): 100 reads/s vs ~10 frames/s fill limits.reads -> Busy | ack of p confirms every probe <= p; send the newest | read-overlap | probe-exact |
 | Deadline (class sweep) | `expire_reads` only in drive: 2413 ms > election_max at main | lease_tick expires; next_deadline reports it | read-follower | deadline-waits-persist |
 
 Class: "a read's storage-free step waits for a persist". Sites: the five rows above; the Read
 event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blocked on 2.
+
+## F1 class sweep (V5)
+
+Class: "a read's or lease's credit comes only from an answer to a frame of this start, in this
+term". Sites that credit an answer toward a read or a lease:
+
+| Site | Identity checked | Value test | Mutant |
+|---|---|---|---|
+| Leader read ack, `credit_answer` -> `acknowledge_read` (core.h:1771) | term (callers) + start; was term + success alone (F1) | follower_read `reopen`; read_lease `read-answers` (success and refusal of another start) | success-any-start, refusal-any-start |
+| Leader lease credit, `credit_answer` `ours` -> `echo`, `credit` anchor | term + start (held_, start_) | read_lease `identity` "an answer naming another start credits nothing" | token-alone |
+| Follower grant, `take_grant` ring match | (rpc, start) in the ring, current leader and term | read_lease `grants` "a grant naming another start's rpc adds nothing", "an rpc answered under another start" | (none named; value checks) |
+| Follower forwarded read answer, `receive_message(ReadIndexResponse)` | start + token + leader + term | follower_read `restart`, `identity` | start-ignored, any-peer, any-term |
+| Leader forwarded read (`ReadIndexRequest` -> `admit_read`) | answered through site 1; response echoes the follower's (start, token) | follower_read `identity` | |
+| `answered_` (CheckQuorum, hand-off target) | term alone | not a read or lease credit: a stale answer only delays a step-down; reads and leases go through sites 1-2 | |
+
+F2 (main's exact-token variant of the same hole) closes with site 1's rule.
 
 ## Next
 
@@ -79,6 +107,9 @@ for a follow-up quest, left unchanged here.
 
 ## Messages
 
+- Lead (session 5): plain A1/A2 at 612b25f cancelled; resubmitted at db609b5 (Evidence).
+  a1a342 cancelled by the tool; F1's fails-without is success-any-start at the fix head, the
+  reviewer's probe.sh at the fix head the plain confirm: done.
 - msg-1558: answered by the lead's ruling; applied: harness edit committed with the election_max
   check and l_L report, A2 jobs at 3 seeds per arm, Busy admission untouched.
 
@@ -131,6 +162,15 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+6. One rule for read acks, success or refusal: `response.start == start_` (the lead's direction
+   for F1). Without leases a refusal of this start now confirms too (before, only with leases);
+   compacted_replication's check, which pinned the opposite, now checks it by value. With nonce 0
+   every start echoes 0 and starts are not told apart (as at main, F2); the contract (types.h)
+   says the host never gives 0, and read-lease.md says so.
+7. The F1 test lives in follower_read_test.cc (in the file set), not the reviewer's
+   lazy_noop_test.cc injection (outside it); the reviewer's probe script runs at the fix head as
+   the plain F1 confirm.
 
 1. A refusal answer confirms a read only when it echoes this Core's start: an answer of another
    start may answer a frame of an earlier incarnation, whose tokens restart, so only its success
