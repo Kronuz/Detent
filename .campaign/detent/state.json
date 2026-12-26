@@ -67947,6 +67947,8 @@
       "after": [
         "consensus-lazy-learner-rest"
       ],
+      "base": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+      "branch": "quest/detent/split-consensus",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -67989,6 +67991,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/split-consensus",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -67996,9 +67999,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-26T15:08:26"
+      "updated": "2026-12-26T17:16:45",
+      "worktree": "../consensus-wt/detent/split-consensus"
     },
     "split-detent": {
       "accepted": {},
