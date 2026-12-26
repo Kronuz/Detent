@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3: the agent and the seam are done; probe 261226-172747-00fded, then the round's jobs, Next 1)
+State: working (round 3: the agent and the seam are done; head probe 261226-173807-a656e1, then the round's jobs, Next 1)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,7 +26,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Probe 261226-172747-00fded (the agent at Detent:b93108e2: build, agent/set/get/release/census/
+1. Probe 261226-172747-00fded passed 119/119 (the agent at Detent:b93108e2: build, agent/set/get/release/census/
    cli/state_door/authority/relay tests). Then a probe at the head (the seam, Detent:81e95515,
    mutants Detent:56dec034, doc Detent:d14576b1) with test_release_config_effective (the golden: config_path is a
    field now, printed for every role; a set row with HOME and XDG_CONFIG_HOME unset would now
