@@ -18,18 +18,12 @@ namespace detent::internal {
 inline constexpr std::size_t field_name_cap = 64;
 inline constexpr std::size_t field_list_cap = 128;
 
-// A test-only seam (A4's dumper, tests/release/compat/config_dump.cc): each parser reports the list
-// it runs on, `kind` "key", "flag" or "env" under `scope`, with the names present, and "value" for a
-// default it chose. Null in every binary: one pointer test per parse.
+// A test-only seam (A4's dumper, tests/release/compat/config_dump.cc): each strict loader reports the
+// keys it accepts, `kind` "key" under `scope`, with the keys present. Null in every binary: one pointer
+// test per parse.
 using InputObserver = void (*)(std::string_view kind, std::string_view scope,
 							   std::span<const std::string_view> accepted, std::span<const std::string_view> present);
 inline InputObserver input_observer = nullptr;
-
-inline void observe_inputs(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
-						   std::span<const std::string_view> present = {}) {
-	if (input_observer) [[unlikely]]
-		input_observer(kind, scope, accepted, present);
-}
 
 // `name` in quotes: `"` and `\` backslash-escaped, control bytes as `\xNN`, at most 64 bytes then `...`.
 [[nodiscard]] inline std::string quoted_field(std::string_view name) {

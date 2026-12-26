@@ -17,11 +17,11 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
           each exclusion (as one, or as a row naming its input) and each key of each corpus file; a
           minimal/ file keeps exactly PREV's keys
 Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
-(KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists or
-the parsers report (input_observer), each leaf key of the corpus and each key a loader's list accepts,
-or exclude it with a reason; an exclusion must name such an input. `check` and `record` also match each
-daemon's logging variable list to the getenv calls in LOGGER_SOURCES (the pinned logger's and term_color's
-source directories, os.pathsep-separated). Dumps run with TZ=UTC0 unless a row sets it.
+(KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists from
+the programs' tables (`inputs ROLE`), each daemon's logging variable (`check` and `record`: the getenv
+calls in LOGGER_SOURCES, the pinned logger's and term_color's source directories, os.pathsep-separated),
+each leaf key of the corpus and each key a strict loader's list accepts (input_observer), or exclude it
+with a reason; an exclusion must name such an input. Dumps run with TZ=UTC0 unless a row sets it.
 """
 
 from __future__ import annotations
@@ -70,6 +70,7 @@ LOADER_OF = {
     "detent-agent-pool.json": "agent",
 }
 KEYED = {"process.system_publisher": "SYSTEM_PUBLISHER"}
+DAEMONS = ("authority", "relay", "agent")  # the roles that run the pinned logger
 KEY_ROLE = {"get": "agent", "set": "agent"}  # whose corpus a role's key exclusions name
 ABSENT = "<absent>"
 Lines = dict[str, str]
@@ -320,13 +321,13 @@ def template(path: Path) -> Any:
     return json.loads(re.sub(r"(?<!\")@[A-Z0-9_]+@(?!\")", "0", path.read_text(encoding="utf-8")))
 
 
-def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str]) -> int:
-    """The table against the parsers' own lists: `inputs ROLE` and what each run's parsers reported."""
+def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str],
+             logger: set[str]) -> int:
+    """The table against the programs' own lists: `inputs ROLE`, the logger's reads and the loaders' keys."""
     covered = 0
     listed: dict[str, set[tuple[str, str]]] = {}
     for role in ("authority", "relay", "agent", "get", "set"):
-        listed[role] = dumper.inputs(role) | {(kind, name) for kind, _, accepted, _ in dumper.observed.get(role, [])
-                                               if kind in ("flag", "env") for name in accepted}
+        listed[role] = dumper.inputs(role) | ({("env", name) for name in logger} if role in DAEMONS else set())
         named = {f for row in rows if row.role == role for f in flags_of(row)}
         for kind, name in sorted(listed[role]):
             if (kind, name) not in named and (role, kind, name) not in excluded:
@@ -381,17 +382,6 @@ def logger_reads() -> set[str]:
     if not read:
         raise SystemExit(f"FAIL config-effective: setup: no getenv call in LOGGER_SOURCES {os.pathsep.join(map(str, sources))}")
     return read
-
-
-def logger_environment(dumper: Dumper, read: set[str]) -> None:
-    """Each daemon's `env logging` list against the getenv calls of the pinned logger's sources."""
-    for role in ("authority", "relay", "agent"):
-        listed = {name for kind, scope, accepted, _ in dumper.observed.get(role, [])
-                  if kind == "env" and scope == "logging" for name in accepted}
-        for name in sorted(read - listed):
-            fail(f"coverage: the pinned logger reads {name}, which {role}'s logging list does not name")
-        for name in sorted(listed - read):
-            fail(f"coverage: {role}'s logging list names {name}, which the pinned logger does not read")
 
 
 def carry(prev: Path, head: Path) -> None:
@@ -478,9 +468,7 @@ def main(argv: list[str]) -> int:
                 continue
             check_row_changes(row, dump, now)
             out += [f"row/{row.id}: {k}={v}" for k, v in row_lines(row, dump, now[row.base]).items()]
-        covered = coverage(dumper, Path(corpus), rows, excluded)
-        if mode == "record":
-            logger_environment(dumper, logger)
+        covered = coverage(dumper, Path(corpus), rows, excluded, logger)
         if failures:
             print("\n".join(failures))
             return 1
@@ -533,9 +521,7 @@ def main(argv: list[str]) -> int:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: dropped (was {value})")
             elif dump[key] != value:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: {value} became {dump[key]}")
-    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded)
-    if mode == "check":
-        logger_environment(dumper, logger)
+    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded, logger)
     if failures:
         print("\n".join(failures))
         return 1

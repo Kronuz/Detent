@@ -47,17 +47,7 @@ std::optional<std::string> environment(Variable variable) {
 	return std::string(value);
 }
 
-namespace {
-// The variables each location reads (A4's dumper lists them through the input observer).
-constexpr std::string_view kConfigVariables[]{"XDG_CONFIG_HOME", "HOME"};
-constexpr std::string_view kStateVariables[]{"XDG_STATE_HOME", "HOME"};
-// XDG_RUNTIME_DIR, then std::filesystem::temp_directory_path's order (libc++ and libstdc++).
-constexpr std::string_view kRuntimeVariables[]{"XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP", "TEMPDIR"};
-
-} // namespace
-
 std::filesystem::path user_config_dir() {
-	detent::internal::observe_inputs("env", "config location", kConfigVariables);
 	if (const auto xdg = environment(Variable::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
@@ -79,7 +69,6 @@ std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 		return host.root / "var/run/detent";
 #endif
 	}
-	detent::internal::observe_inputs("env", "runtime location", kRuntimeVariables);
 	if (const auto xdg = environment(Variable::xdg_runtime_dir); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
@@ -96,7 +85,6 @@ std::filesystem::path locate_state_dir(const Host& host, bool system) {
 		return host.root / "var/db/detent";
 #endif
 	}
-	detent::internal::observe_inputs("env", "state location", kStateVariables);
 	if (const auto xdg = environment(Variable::xdg_state_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
@@ -251,15 +239,6 @@ std::filesystem::path config_path(const Host& host, const Location& where, const
 	return path;
 }
 
-std::filesystem::path searched_path(const Host& host, const Location& where, const std::string& filename,
-	bool& explicit_path, bool system_fallback) {
-	auto path = config_path(host, where, filename, explicit_path, system_fallback);
-	const std::string text = path.string();
-	const std::string_view searched[]{text};
-	detent::internal::observe_inputs("value", "config path", searched);
-	return path;
-}
-
 } // namespace
 
 namespace {
@@ -288,8 +267,8 @@ Location location(const Args<ConfigInputs>& args) {
 ConfigFile load_config(const Host& host, const Location& where, const std::string& filename,
 	const ConfigSchema& schema, bool role_fields, bool system_fallback) {
 	bool explicit_path = false;
-	auto path = searched_path(host, where, filename, explicit_path, system_fallback);
-	if (!explicit_path && !std::filesystem::exists(path)) return {};
+	auto path = config_path(host, where, filename, explicit_path, system_fallback);
+	if (!explicit_path && !std::filesystem::exists(path)) return {{}, {}, path};
 	auto fail = [&](const std::string& message) -> void {
 		throw std::runtime_error("config " + path.string() + ": " + message);
 	};
@@ -347,7 +326,7 @@ ConfigFile load_config(const Host& host, const Location& where, const std::strin
 		}
 		settings.emplace(flag, std::move(value));
 	}
-	return {std::move(settings), std::filesystem::absolute(path)};
+	return {std::move(settings), std::filesystem::absolute(path), path};
 }
 
 } // namespace detent_cli

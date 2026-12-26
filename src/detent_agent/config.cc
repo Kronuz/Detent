@@ -1,5 +1,4 @@
 #include "config.hh"
-#include "detent/json_fields_internal.hh"
 
 #include <algorithm>
 #include <charconv>
@@ -9,15 +8,7 @@ namespace detent_agent {
 
 std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::string> user, bool system) {
 	if (!user && !system) return host.uid;
-	if (!user) {
-#ifdef __APPLE__
-		user = "_detent";
-#else
-		user = "detent";
-#endif
-		const std::string_view account[]{*user};
-		detent::internal::observe_inputs("value", "system publisher", account);
-	}
+	if (!user) user = kSystemAccount;
 	if (user->empty() || user->size() > 255 || user->find('\0') != std::string::npos)
 		throw std::invalid_argument("invalid publisher user");
 	if (std::all_of(user->begin(), user->end(), [](unsigned char c) { return c >= '0' && c <= '9'; })) {
@@ -30,7 +21,7 @@ std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::str
 	return host.account(*user);
 }
 
-Config load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
+detent_cli::ConfigFile load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
 	bool system_fallback) {
 	using enum detent_cli::FieldKind;
 	using Inputs = process::AgentInputs;
@@ -50,9 +41,7 @@ Config load_config(const detent_cli::Host& host, const detent_cli::Args<detent_c
 	for (const auto& limit : Inputs::reader)
 		schema.emplace(limit.key, detent_cli::ConfigField{flag(limit.entry),
 			&limit.entry == &Inputs::reader_overrides ? NonnegativeUint64 : PositiveUint64});
-	auto file = detent_cli::load_config(host, detent_cli::location(args), "detent-agent.json", schema, false, system_fallback);
-	auto& settings = file.values;
-	return std::move(settings);
+	return detent_cli::load_config(host, detent_cli::location(args), "detent-agent.json", schema, false, system_fallback);
 }
 
 } // namespace detent_agent

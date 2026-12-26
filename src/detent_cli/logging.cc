@@ -1,22 +1,10 @@
 #include "logging.hh"
-#include "../../include/detent/json_fields_internal.hh" // detent_logging links no detent target
 #include <algorithm>
 #include <charconv>
 #include <stdexcept>
 
 namespace detent_logging {
-namespace {
-// The spellings Args::take_logging matches, through the -v clamp. The observer lists them.
-constexpr std::string_view kSpellings[]{"--log-level", "--log-level=", "--verbosity", "--verbosity=", "--color",
-	"--color=", "--no-color", "-v", "-vv", "-vvv"};
-// The environment the pinned logger reads: term_color's NO_COLOR, COLORTERM and TERM, the timestamp's
-// TZ, iTerm2 detection's TERM_PROGRAM and LC_TERMINAL. The release tests match it to their getenv calls.
-constexpr std::string_view kLoggerVariables[]{"NO_COLOR", "COLORTERM", "TERM", "TZ", "TERM_PROGRAM", "LC_TERMINAL"};
-} // namespace
-
 Settings parse(const detent_cli::LoggingWords& words, const detent_cli::Config& config) {
-	detent::internal::observe_inputs("flag", "logging", kSpellings);
-	detent::internal::observe_inputs("env", "logging", kLoggerVariables);
 	auto values = config;
 	for (const auto& [flag, value] : words.values) values[flag] = value;
 	const unsigned verbose = words.verbose;

@@ -22,7 +22,9 @@ using Config = std::map<std::string, std::string>;
 enum class FieldKind { String, Path, PositiveInt, NonnegativeInt, PositiveUint64, NonnegativeUint64, StringOrUint64 };
 struct ConfigField { std::string flag; FieldKind kind; };
 using ConfigSchema = std::map<std::string, ConfigField>;
-struct ConfigFile { Config values; std::filesystem::path path; };
+// A main file's values by flag, the file read (empty: none) and where the lookup looked (empty: no
+// location, a user file only when none is found).
+struct ConfigFile { Config values; std::filesystem::path path, searched; };
 
 std::filesystem::path user_config_dir();
 // The system locations are under host.root; the per-user runtime leaf is `detent-<host.uid>`.

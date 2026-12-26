@@ -52,6 +52,7 @@ template <class Table> struct Settings {
 	bool system = false, daemonize = false, status = false, initialize_managed = false;
 	Config words;  // each value flag's first word, by flag
 	Config config; // detent-agent.json's values, by flag
+	std::filesystem::path config_path; // where the lookup looked for it
 #ifndef DETENT_READER
 	detent_logging::Settings logging;
 #endif
@@ -127,12 +128,6 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, 
 // S/founded/producer.json; no flag names it.
 inline constexpr auto kProducerVariable = detent_cli::Variable::producer_config;
 inline constexpr char kProducerKey[] = "producer_path";
-// The services' account: _detent on Apple, detent elsewhere (config.cc's system publisher).
-#ifdef __APPLE__
-inline constexpr char kSystemAccount[] = "_detent";
-#else
-inline constexpr char kSystemAccount[] = "detent";
-#endif
 
 struct SetArgs {
 	std::string name, definition;
@@ -153,9 +148,10 @@ struct SetSettings {
 	bool system = false;
 	std::optional<std::string> credential; // none: no source names one
 	std::filesystem::path state;		   // S, where the founded credential is looked for; empty: not located
+	std::filesystem::path config_path;	   // where detent-agent.json was looked for; empty: not located
 };
 
-// FLAGS are check_set_args's. Never reads S as root (R1): cmd_set refuses root before it. A user
+// FLAGS are check_set_args's. Never reads S as root (R1): configure refuses root before it. A user
 // configuration directory that cannot be located (HOME and XDG_CONFIG_HOME unset) holds no
 // detent-agent.json, so the refusal names the three sources, not the environment.
 inline SetSettings load_set(const detent_cli::Host& host, const Args<SetInputs>& flags) {
@@ -168,11 +164,12 @@ inline SetSettings load_set(const detent_cli::Host& host, const Args<SetInputs>&
 			return false;
 		}
 	}();
-	Config file;
+	detent_cli::ConfigFile file;
 	if (located) file = detent_agent::load_config(host, flags.as<detent_cli::ConfigInputs>(), false);
+	set.config_path = file.searched;
 	if (auto named = detent_cli::environment(kProducerVariable))
 		set.credential = std::move(named);
-	else if (const auto key = file.find(kProducerKey); key != file.end())
+	else if (const auto key = file.values.find(kProducerKey); key != file.values.end())
 		set.credential = key->second;
 	set.state = detent_cli::locate_state_dir(host, set.system);
 	if (!set.credential) set.credential = founded_file(host, set.system, detent_cli::kFoundedProducer);
@@ -209,7 +206,9 @@ template <class Table> inline Settings<Table> load(const detent_cli::Host& host,
 	settings.daemonize = args.present(Table::daemonize);
 	settings.status = args.present(Table::status);
 	settings.initialize_managed = args.present(Table::initialize_managed);
-	settings.config = detent_agent::load_config(host, args.template as<detent_cli::ConfigInputs>());
+	auto file = detent_agent::load_config(host, args.template as<detent_cli::ConfigInputs>());
+	settings.config = std::move(file.values);
+	settings.config_path = std::move(file.searched);
 #ifndef DETENT_READER
 	settings.logging = detent_logging::parse(args.take_logging(), settings.config);
 #endif

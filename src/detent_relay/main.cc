@@ -47,6 +47,7 @@ struct Settings {
 	detent_logging::Settings logging;
 	bool system = false, status = false, max_clients_explicit = false;
 	std::filesystem::path runtime_dir;
+	std::filesystem::path config_path; // where the lookup looked for the file
 };
 
 // detent-relay's inputs besides the logging group's: the words its Args reads (`all`, which the dumper
@@ -132,6 +133,7 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
 	if (file.path.empty())
 		throw usage_error("no relay configuration: pass --config FILE or create detent-relay.json");
 	host.configuration = file.path;
+	settings.config_path = file.searched;
 	const auto runtime = value(Inputs::runtime_dir);
 	settings.runtime_dir = runtime ? std::filesystem::path(*runtime) : detent_cli::default_runtime_dir(machine, settings.system);
 	return settings;

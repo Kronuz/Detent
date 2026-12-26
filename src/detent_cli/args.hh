@@ -47,9 +47,10 @@ template <class Table> class Entry {
 	std::string_view refusal_;
 };
 
-// The logging group's words, as detent_logging::parse reads them: the last value of `--log-level`,
-// `--verbosity` and `--color` (`--no-color` is color `never`), by flag, and the `-v` count.
+// The logging group's words, as detent_logging::parse reads them: the last value of each of kValues
+// by flag (kNoColor is `--color never`), and the `-v` count. Args::take_logging matches these spellings.
 struct LoggingWords {
+	static constexpr std::string_view kValues[]{"--log-level", "--verbosity", "--color"}, kNoColor = "--no-color";
 	std::map<std::string, std::string> values;
 	unsigned verbose = 0;
 };
@@ -138,10 +139,10 @@ template <class Table> class Args {
 	template <class Other> Args<Other> as() const { return Args<Other>(words_); }
 
 	// Removes the logging group's words: `-v`, `-vv`... (one level each v, two at most),
-	// `--no-color`, and `--log-level`, `--verbosity`, `--color` as `FLAG VALUE` or `FLAG=VALUE`.
+	// LoggingWords::kNoColor, and each of LoggingWords::kValues as `FLAG VALUE` or `FLAG=VALUE`.
 	// Throws std::invalid_argument(`FLAG requires a value`) when no word follows or it starts with `-`.
 	LoggingWords take_logging() {
-		static constexpr std::string_view value_flags[]{"--log-level", "--verbosity", "--color"};
+		const auto& value_flags = LoggingWords::kValues;
 		LoggingWords logging;
 		std::vector<std::string> remaining;
 		for (std::size_t i = 0; i < words_.size(); ++i) {
@@ -151,7 +152,7 @@ template <class Table> class Args {
 			const bool value_flag = std::find(std::begin(value_flags), std::end(value_flags), stem) != std::end(value_flags);
 			if (word.size() >= 2 && word[0] == '-' && word.find_first_not_of('v', 1) == std::string::npos) {
 				logging.verbose = std::min<unsigned>(2, logging.verbose + std::min<std::size_t>(2, word.size() - 1));
-			} else if (word == "--no-color") {
+			} else if (word == LoggingWords::kNoColor) {
 				logging.values["--color"] = "never";
 			} else if (value_flag && equal == std::string::npos) {
 				if (++i >= words_.size() || words_[i].starts_with('-')) throw std::invalid_argument(word + " requires a value");

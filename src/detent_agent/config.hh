@@ -20,11 +20,17 @@ struct ManagedSettings {
 using detent_cli::Config;
 using detent_cli::user_config_dir;
 using detent_cli::default_runtime_dir;
+// The services' account: _detent on Apple, detent elsewhere.
+#ifdef __APPLE__
+inline constexpr char kSystemAccount[] = "_detent";
+#else
+inline constexpr char kSystemAccount[] = "detent";
+#endif
 // detent-agent.json through ARGS' --config and --system.
-Config load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
+detent_cli::ConfigFile load_config(const detent_cli::Host& host, const detent_cli::Args<detent_cli::ConfigInputs>& args,
 	bool system_fallback = true);
 // --publisher-user or publisher_user (a UID or a name host.account resolves), else host.uid (a system
-// read: the service account).
+// read: kSystemAccount).
 std::uint32_t publisher_uid(const detent_cli::Host& host, std::optional<std::string> user, bool system);
 
 } // namespace detent_agent

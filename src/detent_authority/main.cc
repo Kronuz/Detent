@@ -65,6 +65,7 @@ struct Request {
 // The words over DETENT_AUTHORITY_* variables over the main file's process fields.
 struct Settings {
 	std::filesystem::path configuration; // empty: none found
+	std::filesystem::path config_path;	 // where the lookup looked for it
 	detent_logging::Settings logging;
 	unsigned short port = detent_cli::kDefaultPort;
 	std::size_t reactors = kDefaultReactors, max_clients = kDefaultMaxClients, max_in_flight = kDefaultMaxInFlight;
@@ -138,6 +139,7 @@ inline Settings merged(const detent_cli::Host& host, const Request& request, det
 	detent_logging::Settings logging) {
 	Settings settings;
 	settings.configuration = file.path;
+	settings.config_path = file.searched;
 	settings.logging = std::move(logging);
 	auto values = std::move(file.values);
 	for (const auto& [entry, env] : kVariables) {
