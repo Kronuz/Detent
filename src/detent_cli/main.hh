@@ -27,12 +27,6 @@ int main(int argc, char** argv, Configuration (*configure)(const Host&, Args<Tab
 	}
 }
 
-// Round 3's interim form for the agent and the authority until each is run(configure(host, args)):
-// RUN gets the live host and the program's Args.
-template <class Table> int main(int argc, char** argv, int (*run)(const Host&, Args<Table>)) {
-	return run(Host::live(argv[0]), Args<Table>(std::vector<std::string>(argv + 1, argv + argc)));
-}
-
 // ASKED's answer: USAGE on stdout or stderr, or VERSION_LINE on stdout; its exit status.
 inline int answer(Answer asked, const char* usage, const std::string& version_line) {
 	switch (asked) {

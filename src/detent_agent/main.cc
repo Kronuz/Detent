@@ -33,6 +33,7 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <variant>
 #include <vector>
 
 // The process settings, their flags, environment variables and defaults: the binary's and the dumper's.
@@ -46,8 +47,10 @@ template <class Table> inline constexpr std::pair<const detent_cli::Entry<Table>
 	{&Table::generation_dir, detent_cli::Variable::generation_dir},
 };
 
-struct Settings {
+// The settings a program's words give: TABLE's, detent-agent's or detent get's.
+template <class Table> struct Settings {
 	bool system = false, daemonize = false, status = false, initialize_managed = false;
+	Config words;  // each value flag's first word, by flag
 	Config config; // detent-agent.json's values, by flag
 #ifndef DETENT_READER
 	detent_logging::Settings logging;
@@ -56,11 +59,18 @@ struct Settings {
 	bool default_store = false; // generation_dir is the agent's own store, none named (D4, B9)
 };
 
-// A flag, else the environment variable ENV, else the file's value.
+// ENTRY's first word.
 template <class Table>
-inline std::optional<std::string> setting(const Settings& settings, const Args<Table>& args,
-										  const detent_cli::Entry<Table>& entry, std::optional<detent_cli::Variable> env) {
-	if (auto value = args.first(entry)) return value;
+inline std::optional<std::string> word(const Settings<Table>& settings, const detent_cli::Entry<Table>& entry) {
+	if (auto it = settings.words.find(std::string(entry.flag())); it != settings.words.end()) return it->second;
+	return std::nullopt;
+}
+
+// ENTRY's word, else the environment variable ENV, else the file's value.
+template <class Table>
+inline std::optional<std::string> setting(const Settings<Table>& settings, const detent_cli::Entry<Table>& entry,
+										  std::optional<detent_cli::Variable> env) {
+	if (auto value = word(settings, entry)) return value;
 	if (env) if (auto value = detent_cli::environment(*env)) return value;
 	if (auto it = settings.config.find(std::string(entry.flag())); it != settings.config.end()) return it->second;
 	return std::nullopt;
@@ -193,8 +203,8 @@ inline std::filesystem::path agent_store(const detent_cli::Host& host, bool syst
 
 // Reads the file and the environment; removes the logging flags from ARGS (detent-agent's, or detent
 // get's: TABLE).
-template <class Table> inline Settings load(const detent_cli::Host& host, Args<Table>& args) {
-	Settings settings;
+template <class Table> inline Settings<Table> load(const detent_cli::Host& host, Args<Table>& args) {
+	Settings<Table> settings;
 	settings.system = args.present(Table::system);
 	settings.daemonize = args.present(Table::daemonize);
 	settings.status = args.present(Table::status);
@@ -203,32 +213,35 @@ template <class Table> inline Settings load(const detent_cli::Host& host, Args<T
 #ifndef DETENT_READER
 	settings.logging = detent_logging::parse(args.take_logging(), settings.config);
 #endif
+	for (const auto* entry : Table::all)
+		if (entry->kind() == detent_cli::Kind::value)
+			if (auto value = args.first(*entry)) settings.words.emplace(entry->flag(), std::move(*value));
 	std::optional<std::string>* const targets[]{&settings.runtime_dir, &settings.managed, &settings.generation_dir};
 	static_assert(sizeof targets / sizeof *targets == std::size(kVariables<Table>));
 	for (std::size_t i = 0; i != std::size(targets); ++i)
-		*targets[i] = setting(settings, args, *kVariables<Table>[i].first, kVariables<Table>[i].second);
+		*targets[i] = setting(settings, *kVariables<Table>[i].first, kVariables<Table>[i].second);
 	if (!settings.managed && !settings.generation_dir) settings.managed = founded_managed(host, settings.system);
 	settings.default_store = !settings.generation_dir && (settings.managed || settings.system);
 	if (settings.default_store) settings.generation_dir = agent_store(host, settings.system).string();
 	return settings;
 }
 
-inline std::filesystem::path runtime_dir(const detent_cli::Host& host, const Settings& settings) {
+template <class Table>
+inline std::filesystem::path runtime_dir(const detent_cli::Host& host, const Settings<Table>& settings) {
 	if (settings.runtime_dir) return *settings.runtime_dir;
 	return detent_agent::default_runtime_dir(host, settings.system);
 }
 
-template <class Table> inline bool prepared_reader(const Settings& settings, const Args<Table>& args) {
-	const auto validation = setting(settings, args, Table::reader_validation, std::nullopt).value_or("prepared");
+inline bool prepared_reader(const Settings<AgentInputs>& settings) {
+	const auto validation = setting(settings, AgentInputs::reader_validation, std::nullopt).value_or("prepared");
 	if (validation != "prepared" && validation != "full")
 		throw std::invalid_argument("reader validation must be prepared or full");
 	return validation == "prepared";
 }
 
 // Unset: ManagedSettings's default.
-inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings& settings,
-																 const Args<AgentInputs>& args) {
-	const auto timeout = setting(settings, args, AgentInputs::shutdown_timeout_ms, std::nullopt);
+inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings<AgentInputs>& settings) {
+	const auto timeout = setting(settings, AgentInputs::shutdown_timeout_ms, std::nullopt);
 	if (!timeout) return std::nullopt;
 	std::uint64_t milliseconds = 0;
 	const auto [end, error] = std::from_chars(timeout->data(), timeout->data() + timeout->size(), milliseconds);
@@ -241,14 +254,14 @@ inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings&
 // The publisher a managed read trusts: --publisher-user or publisher_user, else this user (a system
 // read: the service account).
 template <class Table>
-inline std::uint32_t publisher(const detent_cli::Host& host, const Settings& settings, const Args<Table>& args) {
-	return detent_agent::publisher_uid(host, setting(settings, args, Table::publisher_user, std::nullopt), settings.system);
+inline std::uint32_t publisher(const detent_cli::Host& host, const Settings<Table>& settings) {
+	return detent_agent::publisher_uid(host, setting(settings, Table::publisher_user, std::nullopt), settings.system);
 }
 
 // detent get's byte cap on the reader's mapped packs and bitmaps: --reader-mapping-bytes, its
 // variable or reader_mapping_bytes in the config; 0 (unset) is the core's 512 MiB.
-template <class Table> inline std::uint64_t mapping_bytes(const Settings& settings, const Args<Table>& args) {
-	const auto text = setting(settings, args, Table::reader_mapping_bytes, detent_cli::Variable::reader_mapping_bytes);
+template <class Table> inline std::uint64_t mapping_bytes(const Settings<Table>& settings) {
+	const auto text = setting(settings, Table::reader_mapping_bytes, detent_cli::Variable::reader_mapping_bytes);
 	if (!text)
 		return 0;
 	std::uint64_t value = 0;
@@ -258,26 +271,20 @@ template <class Table> inline std::uint64_t mapping_bytes(const Settings& settin
 	return value;
 }
 
-// The agent detent get starts (D5, D261): AGENT, the detent-agent beside detent; get's arguments without
-// the read's own (--hash, --switch, --default and their values) follow `--daemonize --quiet`.
-struct LaunchPlan {
-	std::string program;
-	detent_cli::Forwarded argv;
-};
-
-inline LaunchPlan launch_plan(const std::string& agent, const Args<GetInputs>& flags) {
-	return {agent, flags.forward({agent, "--daemonize", "--quiet"},
-				 {&GetInputs::hash, &GetInputs::switch_value, &GetInputs::default_value})};
+// The words of the agent detent get starts (D5, D261) after its path: `--daemonize --quiet`, then get's
+// arguments without the read's own (--hash, --switch, --default and their values).
+inline detent_cli::Forwarded launch_words(const Args<GetInputs>& flags) {
+	return flags.forward({"--daemonize", "--quiet"}, {&GetInputs::hash, &GetInputs::switch_value, &GetInputs::default_value});
 }
 
-// Runs PLAN in a child that inherits this process's environment and waits for it to exit 0.
-inline void start(const LaunchPlan& plan) {
+// Runs AGENT with WORDS in a child that inherits this process's environment and waits for it to exit 0.
+inline void start(const std::string& agent, const detent_cli::Forwarded& words) {
 	auto child = ::fork();
 	if (child < 0)
 		throw std::runtime_error("cannot launch detent-agent");
 	if (child == 0) {
-		detent_cli::exec(plan.program, plan.argv);
-		std::fprintf(stderr, "detent: cannot execute %s: %s\n", plan.program.c_str(), std::strerror(errno));
+		detent_cli::exec(agent, words);
+		std::fprintf(stderr, "detent: cannot execute %s: %s\n", agent.c_str(), std::strerror(errno));
 		_exit(127);
 	}
 	int status = 0;
@@ -291,10 +298,10 @@ inline void start(const LaunchPlan& plan) {
 
 #ifndef DETENT_READER
 // The daemon's settings: detach and the shutdown timeout.
-inline ManagedSettings managed_settings(const Settings& settings, const Args<AgentInputs>& args) {
+inline ManagedSettings managed_settings(const Settings<AgentInputs>& settings) {
 	ManagedSettings daemon;
 	daemon.detach = settings.daemonize;
-	if (const auto timeout = shutdown_timeout(settings, args))
+	if (const auto timeout = shutdown_timeout(settings))
 		daemon.shutdown_timeout = *timeout;
 	return daemon;
 }
@@ -309,15 +316,89 @@ struct ManagedRun {
 	ManagedSettings settings;
 };
 
-inline ManagedRun managed_run(const Settings& settings, const Args<AgentInputs>& args) {
+inline ManagedRun managed_run(const Settings<AgentInputs>& settings) {
 	if (!settings.managed)
 		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or set managed_path");
 	return {*settings.managed, *settings.generation_dir,
 			settings.initialize_managed ? detent::local::StoreOpenMode::FreshEmpty
 										: detent::local::StoreOpenMode::ExistingManaged,
-			settings.system, settings.default_store, managed_settings(settings, args)};
+			settings.system, settings.default_store, managed_settings(settings)};
 }
 #endif
+
+// What each program's run receives (docs/mechanisms/operator-input-freeze.md, "Args"): one struct per
+// mode, each with the host it runs on. detent's: set runs as the detent-agent beside detent (D252)
+// with these words after its path.
+struct ExecSet {
+	detent_cli::Forwarded words;
+};
+// detent get NAME: the knob, the settings get's words give and the words of the agent a read starts.
+struct Get {
+	detent_cli::Host host;
+	std::string name;
+	Settings<GetInputs> settings;
+	detent_cli::Forwarded launch;
+};
+using DetentConfiguration = std::variant<detent_cli::Answer, ExecSet, Get>;
+
+// detent-agent's: set, detent set's producer mode (D5): the knob, its definition and its credential.
+struct Produce {
+	detent_cli::Host host;
+	std::string name, definition;
+	SetSettings settings;
+};
+// --status: the pid file's lock and the generations the settings name.
+struct Status {
+	detent_cli::Host host;
+	Settings<AgentInputs> settings;
+};
+// The daemon: run_managed with managed_run(settings).
+struct Daemon {
+	detent_cli::Host host;
+	Settings<AgentInputs> settings;
+};
+using AgentConfiguration = std::variant<detent_cli::Answer, Produce, Status, Daemon>;
+
+// The one reader of detent's Args: no words, or a command with none after it, is usage on stderr; help
+// and version answer; set forwards its words untouched; get checks its words, then load reads.
+inline DetentConfiguration configure(const detent_cli::Host& host, Args<GetInputs> words) {
+	if (words.empty()) return detent_cli::Answer::usage;
+	const auto* command = words.command({&GetInputs::help, &GetInputs::short_help, &GetInputs::help_word,
+		&GetInputs::version, &GetInputs::get, &GetInputs::set});
+	if (command == &GetInputs::help || command == &GetInputs::short_help || command == &GetInputs::help_word)
+		return detent_cli::Answer::help;
+	if (command == &GetInputs::version) return detent_cli::Answer::version;
+	if (!command) words.unknown_command("unknown command: ");
+	auto args = *words.after(*command);
+	if (args.empty()) return detent_cli::Answer::usage;
+	if (command == &GetInputs::set) return ExecSet{args.forward({"set"})};
+	auto get = check_get_args(args);
+	auto settings = load(host, get.flags);
+	return Get{host, std::move(get.name), std::move(settings), launch_words(get.flags)};
+}
+
+// The one reader of detent-agent's Args. set's words go to its own table: they are checked, root is
+// refused before any read in S (R1), then load_set reads. Otherwise --help, -h, then --version answer;
+// then load reads (the file, the logging words, the environment), every word is checked, and the modes
+// refuse their conflicts.
+inline AgentConfiguration configure(const detent_cli::Host& host, Args<AgentInputs> args) {
+	if (const auto producer = args.after(AgentInputs::set)) {
+		auto words = check_set_args(producer->as<SetInputs>());
+		if (host.uid == 0) throw std::runtime_error(detent_cli::kRootRemedy);
+		auto settings = load_set(host, words.flags);
+		return Produce{host, std::move(words.name), std::move(words.definition), std::move(settings)};
+	}
+	if (args.present(AgentInputs::help) || args.present(AgentInputs::short_help)) return detent_cli::Answer::help;
+	if (args.present(AgentInputs::version)) return detent_cli::Answer::version;
+	auto settings = load(host, args);
+	check_args(args);
+	if (settings.status) {
+		if (settings.daemonize) throw std::runtime_error("--status and --daemonize are mutually exclusive");
+		return Status{host, std::move(settings)};
+	}
+	if (settings.system && settings.daemonize) throw std::runtime_error("system services must run in the foreground");
+	return Daemon{host, std::move(settings)};
+}
 } // namespace detent_agent::process
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
@@ -376,39 +457,26 @@ namespace {
 using namespace std::chrono_literals;
 
 using detent_agent::process::AgentInputs;
-using detent_agent::process::Args;
 using detent_agent::process::GetInputs;
 
-detent_agent::process::Settings g_settings;
-detent_cli::Host g_host;
-
-std::filesystem::path runtime_dir() { return detent_agent::process::runtime_dir(g_host, g_settings); }
-
-std::filesystem::path pid_path() { return runtime_dir() / "agent.pid"; }
-
 #ifndef DETENT_READER
-std::optional<std::string> setting(const Args<AgentInputs>& args, const detent_agent::ReaderLimit& limit) {
-	return detent_agent::process::setting(g_settings, args, limit.entry, limit.variable);
+std::filesystem::path pid_path(const detent_cli::Host &host, const detent_agent::process::Settings<AgentInputs> &settings) {
+	return detent_agent::process::runtime_dir(host, settings) / "agent.pid";
 }
 
-bool prepared_reader(const Args<AgentInputs> &args) { return detent_agent::process::prepared_reader(g_settings, args); }
-#endif
-
-std::optional<pid_t> locked_pid() { return detent_cli::locked_pid(pid_path()); }
-
-#ifndef DETENT_READER
-int run_agent(const Args<AgentInputs> &args) {
-	if (g_settings.system && g_settings.daemonize) throw std::runtime_error("system services must run in the foreground");
-	const auto run = detent_agent::process::managed_run(g_settings, args);
+int run_agent(const detent_agent::process::Daemon &daemon) {
+	const auto &settings = daemon.settings;
+	const auto run = detent_agent::process::managed_run(settings);
 #ifdef DETENT_WITH_MANAGED_AGENT
 	return detent_cli::run_daemon(
-		run.settings.detach, runtime_dir() / "agent.log", [&](const detent_cli::Ready &ready) {
-			detent_cli::ProcessLock lock(pid_path(), g_settings.system);
+		run.settings.detach, detent_agent::process::runtime_dir(daemon.host, settings) / "agent.log",
+		[&](const detent_cli::Ready &ready) {
+			detent_cli::ProcessLock lock(pid_path(daemon.host, settings), settings.system);
 			if (!lock.acquired())
 				return 0;
 			task::stop_signals signals; // the first thread after the fork; SIGINT and SIGTERM stop
-			detent_logging::Session logging(g_settings.logging);
-			return detent_agent::run_managed(g_host, run.configuration, run.directory, run.mode, run.system,
+			detent_logging::Session logging(settings.logging);
+			return detent_agent::run_managed(daemon.host, run.configuration, run.directory, run.mode, run.system,
 											 run.default_store, run.settings, ready, signals);
 		}, detent_agent::managed_startup_timeout);
 #else
@@ -416,19 +484,24 @@ int run_agent(const Args<AgentInputs> &args) {
 #endif
 }
 
-int cmd_status(const Args<AgentInputs> &args) {
-	auto pid = locked_pid();
+int cmd_status(const detent_agent::process::Status &status) {
+	const auto &settings = status.settings;
+	auto pid = detent_cli::locked_pid(pid_path(status.host, settings));
 	if (pid)
 		std::printf("running (pid %d)\n", *pid);
 	else
 		std::printf("not running\n");
-	if (g_settings.generation_dir) {
+	if (settings.generation_dir) {
 		try {
-			const bool prepared = prepared_reader(args);
-			detent_agent::ReaderCapacity capacity([&](const auto &limit) { return setting(args, limit); }, prepared);
-			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*g_settings.generation_dir)) {
-				detent::local::GenerationReader reader(*g_settings.generation_dir, capacity.limits(), std::nullopt,
-					prepared ? std::optional(detent_agent::process::publisher(g_host, g_settings, args)) : std::nullopt,
+			const bool prepared = detent_agent::process::prepared_reader(settings);
+			detent_agent::ReaderCapacity capacity(
+				[&](const detent_agent::ReaderLimit &limit) {
+					return detent_agent::process::setting(settings, limit.entry, limit.variable);
+				},
+				prepared);
+			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*settings.generation_dir)) {
+				detent::local::GenerationReader reader(*settings.generation_dir, capacity.limits(), std::nullopt,
+					prepared ? std::optional(detent_agent::process::publisher(status.host, settings)) : std::nullopt,
 					name);
 				reader.refresh();
 				auto view = reader.read_view();
@@ -477,19 +550,20 @@ std::string sibling_agent() { return (own_executable().parent_path() / "detent-a
 // generation is present and `--managed` names an agent, a user read starts it and waits for the first
 // one. A failed lookup is an error, or the per-read `--default`, unless the store failed verification or
 // trust.
-int cmd_get(const detent_agent::process::GetArgs &get) {
-	if (!g_settings.generation_dir)
+int cmd_get(const detent_agent::process::Get &get) {
+	const auto &settings = get.settings;
+	if (!settings.generation_dir)
 		throw std::runtime_error("no source configured; pass --managed PRIVATE_CONFIG or --generation-dir PATH");
-	const auto &args = get.flags;
-	const auto fallback = args.first(GetInputs::default_value);
+	using detent_agent::process::word;
+	const auto fallback = word(settings, GetInputs::default_value);
 	const auto &name = get.name;
 	const auto colon = name.find(':');
 	std::vector<std::string_view> namespaces;
 	if (colon != std::string::npos)
 		namespaces.push_back(std::string_view(name).substr(0, colon));
-	const detent::Reader reader(*g_settings.generation_dir, detent_agent::process::publisher(g_host, g_settings, args), namespaces,
-								detent_agent::process::mapping_bytes(g_settings, args));
-	const auto hash = args.first(GetInputs::hash), switch_value = args.first(GetInputs::switch_value);
+	const detent::Reader reader(*settings.generation_dir, detent_agent::process::publisher(get.host, settings), namespaces,
+								detent_agent::process::mapping_bytes(settings));
+	const auto hash = word(settings, GetInputs::hash), switch_value = word(settings, GetInputs::switch_value);
 	auto read = [&] {
 		auto view = [](const std::optional<std::string> &text) -> std::optional<std::string_view> {
 			if (text) return std::string_view(*text);
@@ -499,9 +573,9 @@ int cmd_get(const detent_agent::process::GetArgs &get) {
 	};
 	auto found = read();
 	// A durable selected generation remains useful with the daemon stopped.
-	if (found.status == DETENT_UNAVAILABLE && !g_settings.system && g_settings.managed) {
+	if (found.status == DETENT_UNAVAILABLE && !settings.system && settings.managed) {
 		try {
-			detent_agent::process::start(detent_agent::process::launch_plan(sibling_agent(), args));
+			detent_agent::process::start(sibling_agent(), get.launch);
 			const auto deadline = std::chrono::steady_clock::now() + detent_agent::managed_startup_timeout;
 			while ((found = (reader.refresh(), read())).status == DETENT_UNAVAILABLE &&
 				   std::chrono::steady_clock::now() < deadline)
@@ -527,25 +601,22 @@ int cmd_get(const detent_agent::process::GetArgs &get) {
 
 // detent set (D5, D252): runs as the detent-agent beside this executable, whose producer mode holds
 // the HTTPS client, so detent links no TLS. Returns only by throwing, naming the agent it could not run.
-[[noreturn]] void exec_set(const Args<GetInputs> &args) {
+[[noreturn]] void exec_set(const detent_agent::process::ExecSet &set) {
 	const auto agent = sibling_agent();
-	detent_cli::exec(agent, args.forward({agent, "set"}));
+	detent_cli::exec(agent, set.words);
 	throw std::runtime_error("set runs in the detent-agent beside detent: cannot execute " + agent + ": " +
 							 std::strerror(errno));
 }
 #else
-// detent-agent set, detent set's producer mode (D5): publishes one knob definition. Root creates
-// nothing and gets R1's line, before any read in S.
-int cmd_set(const Args<AgentInputs> &args) {
-	const auto words = detent_agent::process::check_set_args(args.as<detent_agent::process::SetInputs>());
-	if (g_host.uid == 0)
-		throw std::runtime_error(detent_cli::kRootRemedy);
-	const auto settings = detent_agent::process::load_set(g_host, words.flags);
+// detent-agent set, detent set's producer mode (D5): publishes one knob definition (configure refused
+// root before any read in S).
+int cmd_set(const detent_agent::process::Produce &produce) {
+	const auto &settings = produce.settings;
 	if (!settings.credential)
 		throw std::runtime_error(detent_agent::process::no_credential(settings));
 #ifdef DETENT_WITH_PRODUCER
 	const auto credential = detent_agent::producer::load_credential(*settings.credential);
-	return detent_agent::producer::set(g_host, settings.system, credential, words.name, words.definition);
+	return detent_agent::producer::set(produce.host, settings.system, credential, produce.name, produce.definition);
 #else
 	throw std::runtime_error("producer support is disabled in this build");
 #endif
@@ -622,65 +693,40 @@ const char *kUsage =
 
 } // namespace
 
-// <binary> <MAJOR.MINOR.PATCH> (<commit>): the commit is detent_version()'s, after its "+".
-static void print_version() { std::printf("%s " DETENT_VERSION_STRING " (%s)\n", kBinary, std::strchr(detent_version(), '+') + 1); }
+// `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+static std::string version_line() {
+	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
+}
 
-namespace {
 #ifdef DETENT_READER
 using Inputs = GetInputs;
+using Configuration = detent_agent::process::DetentConfiguration;
 // detent COMMAND ARGS...: get or set; help and version as the command.
-int run(const detent_cli::Host &host, Args<GetInputs> words) {
-	g_host = host;
-	if (words.empty()) { std::fprintf(stderr, "%s", kUsage); return 2; }
-	const auto *command = words.command({&GetInputs::help, &GetInputs::short_help, &GetInputs::help_word,
-		&GetInputs::version, &GetInputs::get, &GetInputs::set});
-	if (command == &GetInputs::help || command == &GetInputs::short_help || command == &GetInputs::help_word) {
-		std::fputs(kUsage, stdout);
-		return 0;
-	}
-	if (command == &GetInputs::version) { print_version(); return 0; }
-	try {
-		if (!command) words.unknown_command("unknown command: ");
-		auto args = *words.after(*command);
-		if (args.empty()) {
-			std::fputs(kUsage, stderr);
-			return 2;
-		}
-		if (command == &GetInputs::set) exec_set(args);
-		auto get = detent_agent::process::check_get_args(args);
-		g_settings = detent_agent::process::load(g_host, get.flags);
-		return cmd_get(get);
-	} catch (const std::exception& e) {
-		std::fprintf(stderr, "detent: %s\n", e.what());
-		return 1;
-	}
+static int run(const Configuration &configuration) {
+	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+		return detent_cli::answer(*asked, kUsage, version_line());
+	if (const auto *set = std::get_if<detent_agent::process::ExecSet>(&configuration)) exec_set(*set);
+	return cmd_get(*std::get_if<detent_agent::process::Get>(&configuration));
 }
 #else
 using Inputs = AgentInputs;
+using Configuration = detent_agent::process::AgentConfiguration;
 // detent-agent [ARGS...], or detent-agent set ARGS... (detent set's mode, D252).
-int run(const detent_cli::Host &host, Args<AgentInputs> args) {
-	g_host = host;
-	const auto producer = args.after(AgentInputs::set);
-	if (!producer) {
-		if (args.present(AgentInputs::help) || args.present(AgentInputs::short_help)) { std::fputs(kUsage, stdout); return 0; }
-		if (args.present(AgentInputs::version)) { print_version(); return 0; }
-	}
-	try {
-		if (producer) return cmd_set(*producer);
-		g_settings = detent_agent::process::load(g_host, args);
-		detent_agent::process::check_args(args);
-		if (g_settings.status) {
-			if (g_settings.daemonize) throw std::runtime_error("--status and --daemonize are mutually exclusive");
-			return cmd_status(args);
-		}
-		return run_agent(args);
-	} catch (const std::exception& e) {
-		std::fprintf(stderr, "detent: %s\n", e.what());
-		return 1;
-	}
+static int run(const Configuration &configuration) {
+	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+		return detent_cli::answer(*asked, kUsage, version_line());
+	if (const auto *produce = std::get_if<detent_agent::process::Produce>(&configuration)) return cmd_set(*produce);
+	if (const auto *status = std::get_if<detent_agent::process::Status>(&configuration)) return cmd_status(*status);
+	return run_agent(*std::get_if<detent_agent::process::Daemon>(&configuration));
 }
 #endif
-} // namespace
 
-int main(int argc, char** argv) { return detent_cli::main<Inputs>(argc, argv, run); }
+static int refuse(const std::exception &error) {
+	std::fprintf(stderr, "detent: %s\n", error.what());
+	return 1;
+}
+
+int main(int argc, char **argv) {
+	return detent_cli::main<Inputs>(argc, argv, detent_agent::process::configure, run, refuse);
+}
 #endif // DETENT_PROCESS_SETTINGS_ONLY

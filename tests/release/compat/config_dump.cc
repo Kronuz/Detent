@@ -9,10 +9,10 @@
 // names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
 // config_dump.py (cross_version.sh).
 //   release_config_dump authority|relay|agent|get|set|managed|producer FILE|- [ARGS...]   (- passes no --config)
-// managed: detent-agent's arguments (`- --managed FILE` as an operator names the file), through the
-// function detent-agent's run_agent calls (process::managed_run), into the managed loader. producer:
-// detent set's arguments, the credential DETENT_PRODUCER_CONFIG names (as an operator names it),
-// through process::load_set, cmd_set's own call, into the credential loader.
+// managed: detent-agent's arguments (`- --managed FILE` as an operator names the file), through its
+// configure and the function its run_agent calls (process::managed_run), into the managed loader.
+// producer: detent set's arguments, the credential DETENT_PRODUCER_CONFIG names (as an operator names
+// it), through detent-agent set's configure into the credential loader, cmd_set's own call.
 //   release_config_dump inputs authority|relay|agent|get|set
 // service.hh comes first: node.hh's SHA256 member must precede OpenSSL's SHA256 function.
 #include "detent_authority/service.hh"
@@ -387,13 +387,27 @@ void relay(const std::string &file, const std::vector<std::string> &args) {
 	}
 }
 
-// The managed loader as detent-agent runs it: its arguments parsed by process::load and handed on by
+// detent-agent's settings: configure's --status or daemon mode, each struct bound whole (the host is
+// the dumper's own). One binding per struct: a field without its line does not compile.
+const detent_agent::process::Settings<detent_agent::process::AgentInputs> &
+agent_settings(const detent_agent::process::AgentConfiguration &configured) {
+	if (const auto *status = std::get_if<detent_agent::process::Status>(&configured)) {
+		const auto &[host, settings] = *status;
+		return settings;
+	}
+	if (const auto *daemon = std::get_if<detent_agent::process::Daemon>(&configured)) {
+		const auto &[host, settings] = *daemon;
+		return settings;
+	}
+	throw std::runtime_error("detent-agent answered before reading its inputs");
+}
+
+// The managed loader as detent-agent runs it: its arguments through configure, handed on by
 // process::managed_run, run_agent's own call.
 void managed(const std::string &file, const std::vector<std::string> &extra) {
-	auto args = words<detent_agent::process::AgentInputs>(file, extra);
-	const auto p = detent_agent::process::load(dump_host(), args);
-	detent_agent::process::check_args(args);
-	const auto run = detent_agent::process::managed_run(p, args);
+	const auto configured =
+		detent_agent::process::configure(dump_host(), words<detent_agent::process::AgentInputs>(file, extra));
+	const auto run = detent_agent::process::managed_run(agent_settings(configured));
 	const auto o = detent::delivery::load_managed_options(run.configuration, run.directory, run.mode, run.system);
 	const auto &c = o.coordinator;
 	put("directory", c.directory);
@@ -455,37 +469,39 @@ std::string reader_owners(const detent::local::ViewLimits &limits) {
 }
 
 void agent(const std::string &file, const std::vector<std::string> &extra) {
-	auto args = words<detent_agent::process::AgentInputs>(file, extra);
 	const auto host = dump_host();
-	const auto p = detent_agent::process::load(host, args);
-	detent_agent::process::check_args(args);
-	put("process.system", p.system);
-	put("process.daemonize", p.daemonize);
-	put("process.status", p.status);
-	put("process.initialize_managed", p.initialize_managed);
-	put_logging(p.logging);
+	const auto configured = detent_agent::process::configure(host, words<detent_agent::process::AgentInputs>(file, extra));
+	const auto &p = agent_settings(configured);
+	// The words and the file's values are held by the settings they give, each a line below.
+	const auto &[system, daemonize, status, initialize_managed, request, values, logging, runtime_dir, managed,
+				 generation_dir, default_store] = p;
+	put("process.system", system);
+	put("process.daemonize", daemonize);
+	put("process.status", status);
+	put("process.initialize_managed", initialize_managed);
+	put_logging(logging);
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
-	put("process.managed", p.managed);
-	put("process.generation_dir", p.generation_dir);
-	put("process.default_store", p.default_store);
+	put("process.managed", managed);
+	put("process.generation_dir", generation_dir);
+	put("process.default_store", default_store);
 	// What run_agent hands run_managed. Without a managed source main refuses here, and the role prints
 	// that refusal in place of the three lines; any other refusal fails the row, as main fails.
 	try {
-		const auto run = detent_agent::process::managed_run(p, args);
+		const auto run = detent_agent::process::managed_run(p);
 		put("process.detach", run.settings.detach);
 		put("process.shutdown_timeout_ms", run.settings.shutdown_timeout);
 		put("process.managed_run.default_store", run.default_store);
 	} catch (const std::runtime_error &refused) {
-		if (p.managed)
+		if (managed)
 			throw;
 		put("process.managed_run", std::string("refused: ") + refused.what());
 	}
-	const bool prepared = detent_agent::process::prepared_reader(p, args);
+	const bool prepared = detent_agent::process::prepared_reader(p);
 	put("process.reader_validation", prepared ? "prepared" : "full");
-	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
+	put("process.publisher_uid", detent_agent::process::publisher(host, p));
 	const detent_agent::ReaderCapacity capacity(
 		[&](const detent_agent::ReaderLimit &limit) {
-			return detent_agent::process::setting(p, args, limit.entry, limit.variable);
+			return detent_agent::process::setting(p, limit.entry, limit.variable);
 		},
 		prepared);
 	const auto &limits = capacity.limits();
@@ -504,39 +520,54 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put("process.reader.owners", reader_owners(limits));
 }
 
-// detent get's settings: its arguments after a knob name, checked as detent checks them.
+// detent get's settings: `get`, a knob name and its arguments through detent's configure. The launch's
+// words are launch.sh's record (D5); the name and the read's own words are operator.sh's get cases.
 void get(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
-	words.insert(words.begin(), "svc:feature");
-	auto args = detent_agent::process::check_get_args(detent_cli::Args<detent_agent::process::GetInputs>(words)).flags;
+	words.insert(words.begin(), {"get", "svc:feature"});
 	const auto host = dump_host();
-	const auto p = detent_agent::process::load(host, args);
-	put("process.system", p.system);
+	const auto configured = detent_agent::process::configure(host, detent_cli::Args<detent_agent::process::GetInputs>(words));
+	const auto *read = std::get_if<detent_agent::process::Get>(&configured);
+	if (!read)
+		throw std::runtime_error("detent answered before reading its inputs");
+	const auto &[read_host, name, p, launch] = *read;
+	const auto &[system, daemonize, status, initialize_managed, request, values, logging, runtime_dir, managed,
+				 generation_dir, default_store] = p;
+	put("process.system", system);
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
-	put("process.managed", p.managed);
-	put("process.generation_dir", p.generation_dir);
-	put("process.default_store", p.default_store);
-	put("process.publisher_uid", detent_agent::process::publisher(host, p, args));
-	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p, args));
+	put("process.managed", managed);
+	put("process.generation_dir", generation_dir);
+	put("process.default_store", default_store);
+	put("process.publisher_uid", detent_agent::process::publisher(host, p));
+	put("process.mapping_bytes", detent_agent::process::mapping_bytes(p));
 }
 
-// detent set's flags: its arguments after a knob name and a definition, checked as detent set checks them.
-detent_cli::Args<detent_agent::process::SetInputs> set_arguments(const std::string &file,
-																 const std::vector<std::string> &extra) {
+// detent set's settings: `set`, a knob name, a definition and its arguments through detent-agent's
+// configure, whose set mode detent set runs.
+const detent_agent::process::SetSettings &produce_settings(const detent_agent::process::AgentConfiguration &configured) {
+	const auto *produce = std::get_if<detent_agent::process::Produce>(&configured);
+	if (!produce)
+		throw std::runtime_error("detent-agent set answered before reading its inputs");
+	const auto &[host, name, definition, settings] = *produce;
+	return settings;
+}
+detent_agent::process::AgentConfiguration set_configured(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
-	words.insert(words.begin(), {"svc:feature", "{\"default\":1}"});
-	return detent_agent::process::check_set_args(detent_cli::Args<detent_agent::process::SetInputs>(words)).flags;
+	words.insert(words.begin(), {"set", "svc:feature", "{\"default\":1}"});
+	return detent_agent::process::configure(dump_host(), detent_cli::Args<detent_agent::process::AgentInputs>(words));
 }
 void set_settings(const std::string &file, const std::vector<std::string> &extra) {
-	const auto p = detent_agent::process::load_set(dump_host(), set_arguments(file, extra));
-	put("process.system", p.system);
-	put("process.credential", p.credential);
-	put("process.state_dir", p.state);
+	const auto configured = set_configured(file, extra);
+	const auto &[system, credential, state] = produce_settings(configured);
+	put("process.system", system);
+	put("process.credential", credential);
+	put("process.state_dir", state);
 }
 
-// The credential loader as detent set runs it: the credential load_set finds, read by load_credential.
+// The credential loader as detent set runs it: the credential configure finds, read by load_credential.
 void producer(const std::string &file, const std::vector<std::string> &extra) {
-	const auto p = detent_agent::process::load_set(dump_host(), set_arguments(file, extra));
+	const auto configured = set_configured(file, extra);
+	const auto &p = produce_settings(configured);
 	if (!p.credential)
 		throw std::runtime_error(detent_agent::process::no_credential(p));
 	const auto c = detent_agent::producer::load_credential(*p.credential);

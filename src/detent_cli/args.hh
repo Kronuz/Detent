@@ -54,8 +54,8 @@ struct LoggingWords {
 	unsigned verbose = 0;
 };
 
-// The argv of a program this one executes (a launch, detent set's agent): only detent_cli::exec
-// reads it, and a test compares it whole.
+// The words after argv[0] of a program this one executes (a launch, detent set's agent): only
+// detent_cli::exec reads them, and a test compares them whole.
 class Forwarded {
   public:
 	friend bool operator==(const Forwarded& forwarded, const std::vector<std::string>& words) {
@@ -69,8 +69,8 @@ class Forwarded {
 	std::vector<std::string> words_;
 };
 
-// Replaces this process with PROGRAM and ARGV (execv: no PATH search). Returns only on failure: -1,
-// errno set.
+// Replaces this process with PROGRAM, its argv PROGRAM then ARGV (execv: no PATH search). Returns only
+// on failure: -1, errno set.
 int exec(const std::string& program, const Forwarded& argv);
 
 // TABLE provides `all` (its entries), `Refusal` (what check() throws), `kValueRule` (a word starting
