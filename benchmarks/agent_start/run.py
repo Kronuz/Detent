@@ -569,6 +569,8 @@ def probe(root: Path, out: Path, sizes: list[int], reps: int) -> int:
     document = {"commit": git_commit(), "reps": reps, "sizes": by_size, "runs": results}
     (out / "result.json").write_text(json.dumps(document, indent=1))
     print("SUMMARY " + json.dumps({"ok": ok, "sizes": by_size}), flush=True)
+    if not ok:
+        print("FAIL agent start: a start failed or missed BOUND", flush=True)
     return 0 if ok else 1
 
 
