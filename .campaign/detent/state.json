@@ -19343,6 +19343,21 @@
         "todo": "565c010c"
       },
       "text": "to do, critical path first:\ntodo: answer follower-read-availability (its journal waits on the lead: blocked on lead: test/consensus_test.cc joins the file set (Blocked on 1); jobs pending 261226-044648-6cfe69 261226-044649-37f4b0 261226-044650-44ee72 261226-044847-c38688 261226-001959-11cb0f 261226-003337-b405c7 261226-003348-a1c07b 261226-003353-3b0be2 261226-003357-9b60fc 261226-003402-4b189d 261226-003411-0d80cb; it asks: 1. test/consensus_test.cc:1638 (snapshot_sender_keepalive_pacing) pins main's probe-free keepalive; it is outside the file set. Options: (A, recommended) add consensus_test.cc to the file set and replace `!keepalive->read_probe` with value checks: the snapshot peer's keepalives carry the pending re\u2026; new): `campaign status follower-read-availability`, answer it (`campaign message follower-read-availability TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T04:56:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T04:56:30",
+      "by": "campaign",
+      "closed": "Bottles 51932366460 failed only on a cancelled macos-26 leg (runner starvation); fresh dry dispatch 51937540059 at 7e5d3c7e is watched; land on its result",
+      "id": "msg-1565",
+      "settles": {
+        "todo": "2a9cdd22"
+      },
+      "text": "to do, critical path first:\ntodo: finish rc5-services-followups (nothing moved it for 2 h: ready for review; to land: CI at 7e5d3c7ec2aa: failed: Bottles (failure) (--no-ci REASON to land without it); new): `campaign status rc5-services-followups`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
