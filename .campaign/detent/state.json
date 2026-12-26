@@ -36405,7 +36405,6 @@
         "site/src/content/docs/architecture.md",
         "site/src/content/docs/architecture/**",
         "site/src/content/docs/about.md",
-        "site/src/content/docs/benchmarks.md",
         "site/src/content/docs/reference/configuration.md",
         "site/src/content/docs/reference/limits.md",
         "site/src/content/docs/reference.md",
@@ -36583,7 +36582,7 @@
       "until": [
         "owner"
       ],
-      "updated": "2026-12-26T08:47:35",
+      "updated": "2026-12-26T08:52:41",
       "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
