@@ -47022,6 +47022,69 @@
     },
     "journal-turnlog-shrink": {
       "accepted": {
+        "correctness": {
+          "at": "2026-12-26T15:12:49",
+          "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "blobs": {
+            "CMakeLists.txt": "100644:8509a695170206f04f6cef85a2aeae048dcad1a6",
+            "docs/mechanisms/turn-log-pools.md": "100644:9b80cb9d3bc8f23be093e01cbd550de9921426e1",
+            "include/journal/host.h": "100644:aa612a5a5863231f8f09afe0517359e3773be151",
+            "include/journal/turn_log.h": "100644:7b7b0e41f9b9303cbff96ae8ad356bfa15ec8e24",
+            "test/journal_reopen_test.cc": "100644:ce007d241765053fa77993b23b493cf8b93f3796",
+            "test/turn_log_test.cc": "100644:21b58fac910a643d8771abc6ba12ea27e1426cd5"
+          },
+          "by": "review",
+          "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+          "criteria": "178c89c23a6118df",
+          "diffs": {
+            "CMakeLists.txt": "85a4fedbac753de6",
+            "docs/mechanisms/turn-log-pools.md": "3297560360f8ea55",
+            "include/journal/host.h": "482a3fc13f9bb7fd",
+            "include/journal/turn_log.h": "8b22ec242e2b8ae6",
+            "test/journal_reopen_test.cc": "50a7c9f421697927",
+            "test/turn_log_test.cc": "23eddcbefebd3207"
+          },
+          "findings": {
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn_log_test pools_keep_their_share && ./journal_turn_log_test forwarding_starts_reuse_copies && ./journal_turn_log_test trim_is_best_effort && ./journal_turn_log_test pools_shrink_as_groups_leave && ./journal_turn_log_test steady_turns_allocate_nothing && ./journal_turn_log_test evict_trims_pools && ./journal_turn_log_test leaves_during_a_turn'",
+                  "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-145206-38447f",
+                  "level": "light",
+                  "seconds": 41.2,
+                  "state": "done",
+                  "what": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn at 98038f6f4c4b"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F7": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                  "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-145237-bb4f88",
+                  "level": "light",
+                  "seconds": 211.2,
+                  "state": "done",
+                  "what": "journal-turnlog-shrink check suite at 98038f6f4c4b"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "f06f592c1936d4a2ea76c57fbb871efbaa1217d1",
+          "reviewed": "11e311178ab910270ba8a46411608c8a2e805b99",
+          "verdict": "CHANGES"
+        },
         "design": {
           "at": "2026-12-26T09:08:58",
           "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
@@ -47128,7 +47191,7 @@
       "risk": "normal",
       "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T13:24:00",
+      "updated": "2026-12-26T15:12:49",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
