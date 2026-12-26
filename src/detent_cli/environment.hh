@@ -7,8 +7,8 @@
 namespace detent_cli {
 
 // Every environment variable Detent's own code reads (docs/mechanisms/operator-input-freeze.md,
-// "Environment door"). A variable outside this enum has no reader: environment.cc's object is the
-// only one of a shipped image that imports getenv (tests/release/imports/imports.txt).
+// "Environment door"). A variable outside this enum has no reader: config.cc's object, which defines
+// these, is the only one of a shipped image that imports getenv (tests/release/imports/imports.txt).
 enum class Variable {
 	xdg_config_home, home, xdg_state_home, xdg_runtime_dir,
 	authority_runtime_dir, authority_port, authority_reactors, authority_workers,

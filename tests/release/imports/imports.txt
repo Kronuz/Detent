@@ -5,7 +5,7 @@
 
 # The environment: read only through detent_cli's environment door (and the pinned logger's and the
 # dumper's own); nothing writes it or scans it.
-door getenv detent_cli:environment.cc.o detent_logger@bb4876d80148/logger:logger.cc.o detent_logger@bb4876d80148/logger:logger_timestamp.cc.o release_config_dump:release/compat/config_dump.cc.o
+door getenv detent_cli:config.cc.o detent_logger@bb4876d80148/logger:logger.cc.o detent_logger@bb4876d80148/logger:logger_timestamp.cc.o release_config_dump:release/compat/config_dump.cc.o
 door secure_getenv
 door environ
 door __environ

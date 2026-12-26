@@ -302,7 +302,8 @@ at Detent:de35bb27, section 3):
    positionals), and `forward` (another program's argv, a `Forwarded` only `detent_cli::exec` reads).
 4. `detent_cli::main<Table>(argc, argv, run)` (src/detent_cli/main.hh) builds the process's one
    Args; each program's `main` is that one line.
-5. `detent_cli::environment(Variable)` (environment.cc) reads the closed enum `Variable`; unset and
+5. `detent_cli::environment(Variable)` (environment.hh, defined in config.cc, the state door's object,
+   the one test_state_census lets spell `XDG_STATE_HOME`) reads the closed enum `Variable`; unset and
    empty both answer none, and `name(Variable)` spells it. It is getenv's one owner among the shipped
    images' own objects; the pinned logger's reads are its own (listed at their pin), and the test
    hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) are compiled only into the twins.
