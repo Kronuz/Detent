@@ -19166,6 +19166,18 @@
         "todo": "c689eb4f"
       },
       "text": "to do, critical path first:\ntodo: start reader-switch-thread-identity (launchable; new): `campaign start reader-switch-thread-identity`, or park it with a reason\ntodo: start relay-service-layouts-base-flake (launchable; new): `campaign start relay-service-layouts-base-flake`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:35:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:35:31",
+      "by": "contributor follower-read-availability",
+      "closed": "ruled in the quest file: A2's bound is election_max; append_overlap_test.cc and follower-read.md in the file set; Busy admission is a hunt row",
+      "id": "msg-1558",
+      "text": "follower-read-availability: file set asks: (1) add test/append_overlap_test.cc, the review's harness for A2: it counts reads but measures no latency, so 'ready within the lease bound' needs a per-read delay print and a check in its reads arm; (2) docs/mechanisms/read-index.md does not exist in consensus; the follower ReadIndex doc is docs/mechanisms/follower-read.md (its tables state the busy refusals and probe rules this quest changes). Recommend replacing read-index.md with follower-read.md. I continue on core.h/worker.h meanwhile; the A2 test edit waits for the ruling."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
