@@ -1,6 +1,6 @@
 # rc5-services-followups: journal
 
-State: waiting on jobs 261226-005503-3c0f1c 261226-005505-8f4929 (mutant r2) 261226-005507-1f36ab; CI at pushed head
+State: ready for review
 Quest: .campaign/detent/quests/rc5-services-followups.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,7 +37,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261226-005503-3c0f1c; fails without: 261226-005505-8f4929 |
+| A2 | 261226-005503-3c0f1c; fails without: 261226-005505-8f4929 |
+| A3 | [artifact] `.github/workflows/bottles.yml`: "  contents: read" (top-level permissions, line 53); `.github/workflows/bottles.yml`: "    name: Attach bottles to the release" with "      contents: write" (the attach job, if: publish only, lines 150-154); `.github/workflows/bottles.yml`: "[ \"${TAG#v}\" = \"$TREE_VER\" ] || { echo \"FAIL bottles: tag $TAG is not project(detent VERSION $TREE_VER)\"; exit 1; }" (line 204); `.github/workflows/rpm.yml`: "  contents: read" (line 48) and "    # The only job that writes: a branch push never runs it." (release job, line 275). Dry runs: Bottles 51907080087 and RPM 51907080079 succeeded at 35be21fa; `git diff --stat 35be21fa..HEAD -- .github/workflows .github/actions` is empty, so neither workflow changed up to the head. |
+| A4 | 261226-005507-1f36ab |
 
 ## Result
 
