@@ -334,6 +334,12 @@ int main(int argc, char **argv) {
 		std::fprintf(stderr, "test_agent_store_crash: %s\n", error.what());
 		return 1;
 	}
+	std::vector<std::pair<std::string, pc::Spent>> by_wall(pc::primitives.begin(), pc::primitives.end());
+	std::sort(by_wall.begin(), by_wall.end(), [](const auto &a, const auto &b) { return a.second.wall > b.second.wall; });
+	std::fprintf(stderr, "primitives (recorded store work before each label, wall/cpu):");
+	for (const auto &[label, spent] : by_wall)
+		std::fprintf(stderr, " %s %.1f/%.1f s x%llu;", label.c_str(), spent.wall, spent.cpu, (unsigned long long)spent.calls);
+	std::fprintf(stderr, "\n");
 	std::fprintf(stderr, "T7: %zu cases (%zu distinct cuts), %zu republished, %zu repairs, 0 violations\n",
 				 counts.cases, counts.distinct, counts.republished, counts.repaired);
 	std::filesystem::remove_all(scratch);

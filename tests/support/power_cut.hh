@@ -62,6 +62,8 @@ private:
 	double cpu_;
 };
 inline Spent restoring, scanning, cutting; // restore(), Recording's scans of the real directory, after_power_cut()
+// A recorded store's work before each primitive's label (fsyncs and device flushes by kind), wall and CPU.
+inline std::map<std::string, Spent> primitives;
 
 inline std::string slurp(const std::filesystem::path &path) {
 	std::ifstream in(path, std::ios::binary);
@@ -297,15 +299,19 @@ public:
 
 	// Brings the model level with the real directory and records an event.
 	void note(std::string label, bool reconciled = false) {
-		if (!reconciled)
+		if (!reconciled) {
+			arrived(label);
 			reconcile();
+		}
 		trace.push_back(label);
 		events.push_back({std::move(label), fs_.snapshot(), served});
+		since_ = {std::chrono::steady_clock::now(), thread_cpu()};
 	}
 	// The model now, for a run's end.
 	fl::filesystem snapshot() { return fs_.snapshot(); }
 
 	int fsynced(int fd) {
+		arrived("fsync");
 		struct stat status{};
 		if (::fstat(fd, &status) != 0)
 			throw std::runtime_error("power_cut: fstat");
@@ -341,6 +347,7 @@ public:
 	int flushed(int command) {
 		if (command != F_FULLFSYNC && command != F_BARRIERFSYNC)
 			throw std::logic_error("power_cut: unexpected fcntl");
+		arrived("device flush");
 		reconcile();
 		for (const auto &id : staged_)
 			if (const auto node = nodes_.find(id); node != nodes_.end())
@@ -363,6 +370,13 @@ private:
 		std::string bytes; // what the model holds
 	};
 	static Key key(const struct stat &status) { return {status.st_dev, status.st_ino}; }
+	// Charges the store's work since the last event to the primitive `label` ends.
+	void arrived(const std::string &label) const {
+		auto &into = primitives[label];
+		into.wall += std::chrono::duration<double>(std::chrono::steady_clock::now() - since_.wall).count();
+		into.cpu += thread_cpu() - since_.cpu;
+		++into.calls;
+	}
 	std::uint64_t life(const Key &inode) const {
 		const auto at = lives_.find(inode);
 		return at == lives_.end() ? 0 : at->second;
@@ -520,6 +534,10 @@ private:
 	std::map<Id, Node> nodes_;
 	std::map<Key, std::uint64_t> lives_;
 	std::uint64_t life_ = 0;
+	struct {
+		std::chrono::steady_clock::time_point wall;
+		double cpu;
+	} since_{std::chrono::steady_clock::now(), thread_cpu()};
 #ifdef __APPLE__
 	std::set<Id> staged_;
 	bool directory_staged_ = false;
