@@ -22050,6 +22050,37 @@
       "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
+    "benchmarks-user-paths": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/benchmarks.md",
+        "benchmarks/user_paths/**",
+        "benchmarks/CMakeLists.txt",
+        "benchmarks/user-paths-*.json",
+        "bindings/rust/benches/**",
+        "bindings/rust/Cargo.toml"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Benchmarks page: set at scale, cold and warm reads per API and detent get",
+      "updated": "2026-12-26T08:52:47"
+    },
     "bound-port-log-race": {
       "accepted": {},
       "after": [],
