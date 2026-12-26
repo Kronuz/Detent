@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: ready for review
+State: waiting on jobs 261226-001838-910c0b 261226-001851-39e656 261226-001904-05c661 261226-001916-4185f3 261226-001927-0eb64a 261226-001939-559b54 261226-001950-220ced 261226-001959-11cb0f 261226-003337-b405c7 261226-003348-a1c07b 261226-003353-3b0be2 261226-003357-9b60fc 261226-003402-4b189d 261226-003411-0d80cb 261226-003415-556cc7 261226-003419-1c7cc8 261226-003423-a12d30
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -29,6 +29,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   108/158. Each row is needed.
 - Fix v2 adds the deadline site (lease_tick expires reads; next_deadline reports it busy).
   Tests: read_lease_test read-answers, read-follower, read-overlap; mutants in read_lease_mutants.py.
+- 2026-12-26 session 2: harness consensus:62dd5a6 (a2-harness.patch: delay print, seed:N, the
+  95%-within-election_max check, the l_L share); local build, four arms at seed 20261213 all pass,
+  numbers as fix v2. Docs consensus:5aeff6f (follower-read.md, read-lease.md). Fix-reverted
+  mutant consensus:3d5b37b (5aeff6f's parent 62dd5a6 with core.h at main, ref
+  refs/mutants/a2-fix-reverted). Cancelled round-1 a82cef, 8064f0, d0de6b, 5b195b (superseded);
+  mutant fails-without jobs kept (code they revert unchanged).
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -51,10 +57,9 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Next
 
-1. A2 harness (a2-harness.patch, applied in the worktree, msg-1558 ruled): build, run the four
-   reads arms locally, commit. Then A2 jobs: four arms x seeds 20261213, 1, 2; fails-without at
-   main (main's tree plus the harness commit) on 300 600 checkpoint reads.
-2. The harness commit changes the code hash: cancel round-1 jobs it supersedes, rerun A1/A3.
+1. Read round 2's jobs whole (Evidence); paste `campaign brief`'s table. A2: per seed, taken,
+   ready, within election_max, within l_L from each job's log into Result.
+2. A mutant that survives: fix its case, new mutant commit, new fails-without job.
 3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): Detent sets lease_drift
    (service_runtime.cc:952), so its follower reads take this path; whether this fix bears on that
    failure is unproven (CI-runner only, 0 of 30 locally). No Detent run made.
@@ -73,21 +78,26 @@ for a follow-up quest, left unchanged here.
 
 ## Evidence
 
-Round 1 at consensus:1ec1bb3 (queued 2026-12-26 00:18-00:20, load ~68):
-- A1 plain cases (read-answers, read-follower, read-overlap, leader-answers) 261226-001827-a82cef.
-- A1 fails-without at each mutant commit (read_lease_mutants.py 1ec1bb3 NAME): keepalive-no-probe
-  910c0b, ack-at-full-step 39e656, refusal-unacked 05c661, refusal-any-start 4185f3 (read-answers);
-  reads-wait-persist 0eb64a, applied-waits-persist 559b54, deadline-waits-persist 220ced
-  (read-follower); probe-exact 11cb0f (read-overlap). All 261226-0019xx.
-- A3 suite 261226-002012-8064f0; crash model R11 (review r5's run_core.sh) pipeline 1
-  261226-002038-d0de6b, pipeline 4 261226-002046-5b195b.
-- A2: waits on Blocked on 1-2.
+Round 2 at consensus:5aeff6f (queued 2026-12-26 00:33-00:34):
+- A1 plain cases (read-answers, read-follower, read-overlap, leader-answers) 261226-003411-0d80cb.
+- A1 fails-without at each mutant commit (read_lease_mutants.py 1ec1bb3 NAME, queued round 1,
+  still count: core.h unchanged since): keepalive-no-probe 910c0b, ack-at-full-step 39e656,
+  refusal-unacked 05c661, refusal-any-start 4185f3 (read-answers); reads-wait-persist 0eb64a,
+  applied-waits-persist 559b54, deadline-waits-persist 220ced (read-follower); probe-exact 11cb0f
+  (read-overlap). All 261226-0019xx / 0018xx.
+- A2 arms, each at seeds 20261213 1 2: 300 600 reads 261226-003337-b405c7, 100 200 reads
+  261226-003348-a1c07b, 300 600 checkpoint reads 261226-003353-3b0be2, 100 200 checkpoint reads
+  261226-003357-9b60fc; fails-without at consensus:3d5b37b (core.h at main) 261226-003402-4b189d.
+- A3 suite 261226-003423-a12d30; crash model R11 (review r5's run_core.sh) pipeline 1
+  261226-003415-556cc7, pipeline 4 261226-003419-1c7cc8.
+- Local (not evidence), seed 20261213: 300 600 9/9 ready (p95 1389, l_L 6), 100 200 47/47 (l_L
+  47), 300 600 checkpoint 126/126 (p95 1150, l_L 107), 100 200 checkpoint 165/165 (l_L 165).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: a82cef; fails without 910c0b 39e656 05c661 4185f3 0eb64a 559b54 220ced 11cb0f |
-| A2 | Blocked on 1-2 |
-| A3 | pending: 8064f0, d0de6b, 5b195b |
+| A1 | pending: 0d80cb; fails without 910c0b 39e656 05c661 4185f3 0eb64a 559b54 220ced 11cb0f |
+| A2 | pending: b405c7 a1c07b 3b0be2 9b60fc; fails without 4b189d |
+| A3 | pending: a12d30, 556cc7, 1c7cc8 |
 
 ## Result
 
