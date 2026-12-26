@@ -50,7 +50,7 @@ laid out and formatted.
 
 Examples of HTTP calls to the durable authority look like this:
 
-```text
+```rest
 GET /health
 ```
 

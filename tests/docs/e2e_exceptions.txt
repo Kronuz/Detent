@@ -3,6 +3,7 @@
 # a listed block that has an assertion block or does not exist, so area quests delete a line when
 # they make the example runnable and assert it.
 next#1 -- stops the daemons the later reference pages query and removes the state directory; the runner stops its own at the end of the run
+welcome#1 -- the authority does not exist until the Quick-start; reference/http-api/health#1 runs the same request
 benchmarks#1 -- needs the benchmark build, which the runner leaves out
 guides/shell-and-agent#1 -- example values (max_results 25, user-42 true) differ from the state the Quick-start pages leave
 guides/shell-and-agent#2 -- a shell fragment that calls run_new_path, which is undefined

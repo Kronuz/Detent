@@ -13,6 +13,8 @@ it from source with CMake.
 brew install Kronuz/tap/detent
 ```
 
+The release pipeline checks this install by running `tests/release/services/first-run-e2e.sh` against the installed package.
+
 That installs `detent-authority`, `detent-agent`, `detent-relay` and `detent`, plus the launchd service
 templates under `$(brew --prefix)/share/detent/`. To track `main` instead of the
 release, use `brew install --HEAD Kronuz/tap/detent`.
@@ -27,6 +29,8 @@ against glibc 2.28 with OpenSSL, lz4 and zstd linked statically:
 ```bash
 sudo dnf install ./detent-<version>-1.x86_64.rpm
 ```
+
+The release pipeline checks the RPM by installing it and running `packaging/rpm/package-e2e.sh` and `tests/release/services/first-run-e2e.sh`.
 
 It installs the four binaries under `/usr`, the systemd units for the agent,
 authority and relay, and `/etc/detent` with the authority's and relay's
@@ -73,6 +77,8 @@ cd Detent
 cmake -B build
 cmake --build build -j
 ```
+
+The docs end-to-end run (`tests/docs/run_e2e.py`) builds the checkout with `cmake` the same way before it runs the examples.
 
 An unset build type is a Release build. That produces, under `build/src/`:
 

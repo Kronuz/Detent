@@ -15,7 +15,9 @@ Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Blocked on
 
-Nothing. For the lead's veto: the install-from-package and clone-and-build blocks (brew, dnf, git clone, cmake) cannot run against the checkout, so their fence is `bash` (highlighted, not run) rather than `sh` with an exception line; the welcome `GET /health` example is a `text` fence for the same reason (the authority exists only after the Quick-start; reference/http-api/health asserts it).
+Nothing.
+
+msg-1 (fence ruling) answered: install blocks (brew, dnf, git clone, cmake) are `bash` fences, each followed by a sentence naming its proof: site/src/content/docs/installation.md:16 (brew, first-run-e2e.sh), :33 (dnf, package-e2e.sh + first-run-e2e.sh), :81 (clone and cmake, run_e2e.py builds the checkout); quickstart.md:24, :34, :48 the same. welcome.md:53 `GET /health` is a `rest` fence (runnable by the reader's curl button); the e2e cannot assert it because the authority exists only after the Quick-start (it precedes it in sidebar order), so tests/docs/e2e_exceptions.txt:6 lists welcome#1 pointing at reference/http-api/health#1, which asserts the same request. index.mdx:38-41 values (checkout:new_path 1 then 0) match the asserted settings-and-flags.md:50-69 blocks. For the lead's veto: welcome#1 stays an exception, since asserting it needs an authority before the Quick-start.
 
 ## Evidence
 
