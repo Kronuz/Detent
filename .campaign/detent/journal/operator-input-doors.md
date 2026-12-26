@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-102352-a17dfd 261226-102355-035b2c 261226-102358-a6f871 261226-102400-1da972 261226-102403-be029b 261226-102405-4994cc 261226-102407-c65b6e
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,15 +30,28 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   bind, printing a fresh authority id and timestamps. differential.sh now holds 8317 itself for
   section A and normalizes the id and timestamps (auth-none.m/.h of that job compare identical
   under the new sed). Merged main (canonical-digest-removal: removals only in src).
+- Round 1's jobs at Detent:64f2f889 ended: suite a17dfd passed; the five mutants 035b2c, a6f871,
+  1da972, be029b, 4994cc each failed as they should (exit 1); the control c65b6e passed (section A
+  identical). CI at Detent:64f2f889 (run 51974915713) failed only test_release_imports, the
+  branch's own: Linux gcc/clang/arm64 and macOS x86_64 named 171 symbols the arm64 census lacked,
+  and gcc's builds reference geteuid from five more objects. Folded in (Detent:7773ae1c); macOS
+  arm64 was cancelled with 0 steps (runner starvation).
+- msg-1 (Detent:57ac9fc5): test_set.py's checks read the case root's path. Class: a check reads only
+  the words the program wrote, never a path the run chose. Sites: Case.run and sibling's three
+  bare runs (now run()), planted_state's held Popen (now finish()), the four expectations naming a
+  path (:202 set_then_get, :299 no_credential, :337 planted_state, :1154 sibling, now message()).
+  message() replaces the scratch root with SCRATCH and the programs' directories with BIN; the
+  root is named `set.refused.applied.*`, so any check that still reads a path fails on every run.
+  Per-site value tests: the exact checks at :299 (run), :337 (finish), :1154 (sibling's run) fail
+  unless their site normalizes, the expectation being message()'s; :594/:759/:794 and the
+  "applied" negatives fail unless run() does. Checked, outside the class: test_set_container.sh
+  (fixed container paths), test_agent_default_source.sh (anchored or whole-phrase matches).
 
 ## Next
 
-1. Round 1's evidence at Detent:64f2f889 (pushed, CI running): read each job whole when it ends;
-   the control rerun 261226-102407-c65b6e must show A 207 of 207 identical. For CI's Linux and
-   macOS-LLVM census: fold their FAIL `unclassified` lines (and any door owner FAIL) into
-   imports.txt until CI is green; for libstdc++ the filesystem doors' spellings are listed already.
-2. Round 2 (file set now complete, tests/detent_authority/CMakeLists.txt included): the plan below,
-   once round 1's evidence and CI are in and the control comes out identical.
+1. Round 1 increment: Detent:7773ae1c (the import list, its check, the mutants, the control,
+   test_set's msg-1 fix), journal at the State commit after it. Jobs: see Evidence; CI pushed.
+2. Round 2 (A1, A3): the plan below, then the suite and the golden at its head.
 
 Round 2's plan: first run differential.sh at the base as its control (261226-085224-65981b).
 Today's grammars differ by program and their error order is behavior (vectors auth-help-late,
@@ -54,7 +67,9 @@ entries. Round 3: A5 run(configure(host, args)), the whole-struct dump, differen
 
 ## Blocked on
 
-Nothing. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
+Nothing. msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5
+(Doing, msg-1 entry); its fails-without from a checkout named "refused" at the base and the run
+at the head in the same slot are in Evidence. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
 is in the set since canonical-digest-removal landed.
 
 ## Evidence
@@ -74,10 +89,13 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 | Criterion | Evidence |
 |---|---|
 | A1 | round 2 |
-| A2 | at Detent:64f2f889, pending: suite 261226-102352-a17dfd; fails-without 261226-102355-035b2c (X7 imports_x7_launch_shell), 261226-102358-a6f871 (X8 imports_x8_config_from_env), 261226-102400-1da972 (X9 imports_x9_setlocale), 261226-102403-be029b (X10 imports_x10_dependency_environ), 261226-102405-4994cc (imports_getenv_outside_owner) |
-| A3 | round 2 |
-| A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence) |
-| A4 | CI at Detent:64f2f889 (pushed) |
+| A2 | at Detent:7773ae1c: suite (pending); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
+| A3 | at Detent:7773ae1c: suite (pending); msg-1: test_set in a "refused" slot (pending), fails without at Detent:87274977 (pending) |
+| A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
+| A4 | CI at the round 1 increment (pushed) |
+
+Examined: 261226-102352-a17dfd (suite at Detent:64f2f889, passed; superseded by the list's change),
+CI run 51974915713 (failed: test_release_imports only, folded in).
 
 ## Result
 
