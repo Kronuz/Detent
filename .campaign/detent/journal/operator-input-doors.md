@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261226-160308-6db9e9 261226-160312-835d73 261226-160316-25ae83 261226-160319-0aa229 261226-160322-62faac 261226-160326-6b8b91 261226-160330-f241e7 261226-160334-db8477
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -105,10 +105,10 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 
 | Criterion | Evidence |
 |---|---|
-| A1 | round 2 |
-| A2 | at Detent:75ab0175: suite 261226-151432-209d68 (passed); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
-| A3 | round 2; msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d (message_identity, 16 checks fail), 261226-153625-b951e8 (run_raw: 3, set_then_get, no_credential, sibling), 261226-153632-c4f7b1 (finish_raw: planted_state); probe 261226-153520-44700d (the base in the refused slot: 8 checks fail, as relay's suites did) |
-| A5 | round 3; control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
+| A1 | at Detent:2327590b (pending): 261226-160312-835d73 (clang), 261226-160316-25ae83 (g++-16) |
+| A2 | at Detent:2327590b (pending): suite 261226-160308-6db9e9; fails without, regenerated: 261226-160319-0aa229 (X7), 261226-160322-62faac (X8), 261226-160326-6b8b91 (X9), 261226-160330-f241e7 (X10), 261226-160334-db8477 (getenv outside its owner). Round 1, at Detent:75ab0175: suite 261226-151432-209d68 (passed); fails without (hold until imports.py changes): 261226-102355-035b2c (X7), 261226-102358-a6f871 (X8), 261226-102400-1da972 (X9), 261226-102403-be029b (X10), 261226-102405-4994cc (getenv outside its owner) |
+| A3 | at Detent:2327590b (pending): suite 261226-160308-6db9e9 (the golden is test_release_config_effective in it); msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d (message_identity, 16 checks fail), 261226-153625-b951e8 (run_raw: 3, set_then_get, no_credential, sibling), 261226-153632-c4f7b1 (finish_raw: planted_state); probe 261226-153520-44700d (the base in the refused slot: 8 checks fail, as relay's suites did) |
+| A5 | round 3; probe differential.sh at round 2 vs main 261226-160336-2d6759 (not evidence); control probe 261226-102407-c65b6e (BASE=main, not evidence, passed) |
 | A4 | CI at the round 1 increment (pushed) |
 
 Cancelled by the tool: 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
