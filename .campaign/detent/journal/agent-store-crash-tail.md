@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Cause (A1, local profile; idle 28-31 s total, same test spent 765 s in catch-up under load): no sleeps, no
+  fsyncs (sync calls are replaced by the model); the test is syscall-bound on the real directory and scales with
+  contention. Phases idle (s): first 6.4, first rebuilt 6.2, catch-up 9.2, repair 6.7; loaded (job 261226-004349-923a44): 197.5, 87.1, 480.9.
+  Sampled share at base (14.5k samples): Recording::reconcile 47% (a full directory scan with lstat + open/read/close of every file
+  at every event, twice per fsync event), restore 18%, after_power_cut 12%, fingerprint (sha256 of every file per case) 4%.
+- Fix: reconcile reads through held descriptors (fstat + pread), names inodes from readdir, one scan per sync event;
+  restore uses open/write/close and mkdir 0700 (no chmod/ofstream); fingerprint keys by bytes, no sha. Same events and cases.
+  Idle one run: 31 s -> 15 s (CPU 15 s). Counts identical at the fix: 57572 cases, 948 distinct, 131 republished, 53 repairs.
+- Commits 36355dbd, 8d197b24. Jobs: timing at base and fix (24 runs each, 8 concurrent copies x 3 rounds), A3 suite.
 
 ## Next
 
