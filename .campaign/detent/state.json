@@ -46079,6 +46079,7 @@
       "consumes": [],
       "files": [
         "include/journal/turn_log.h",
+        "include/journal/host.h",
         "test/turn_log_test.cc",
         "test/turn_log_pool_test.cc",
         "docs/**",
@@ -46137,7 +46138,7 @@
       "risk": "normal",
       "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-25T23:26:41",
+      "updated": "2026-12-26T00:11:40",
       "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
