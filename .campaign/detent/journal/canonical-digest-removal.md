@@ -1,6 +1,6 @@
 # canonical-digest-removal: journal
 
-State: waiting on jobs 261226-090927-f68a45
+State: waiting on jobs 261226-091051-a37090
 Quest: .campaign/detent/quests/canonical-digest-removal.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 2: first suite job 261226-083453-2eead2 failed to build (benchmarks/command_work_bench.cc called digest()); lead added the file to the set; bench sample, check and column removed, baseline json left as recorded; git grep sweep of examples/bindings/benchmarks/bench/tools/include found no other caller.
+- Round 2 (repeated --for took only the last; resubmitted as --for A1,A2,A3): first suite job 261226-083453-2eead2 failed to build (benchmarks/command_work_bench.cc called digest()); lead added the file to the set; bench sample, check and column removed, baseline json left as recorded; git grep sweep of examples/bindings/benchmarks/bench/tools/include found no other caller.
 - Removed digest(Command), ValidatedCommand digest/canonical_digest(), the decoder's Hash phase and sha256 include (state_codec.cc, state.hh); tests check encode() bytes instead; docs/BOUNDED_APPLICATION.md updated. Code at the commit before this journal commit.
 
 ## Next
