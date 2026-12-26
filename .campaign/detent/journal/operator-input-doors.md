@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working
+State: working (round 1: the import list, test-only, the quest's "may land early" increment)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,30 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1, the import list (A2's linker half): tests/release/imports/imports.py relinks each image
+  (`ninja -t commands TARGET`, last line) into the build's imports/ with a linker map (ld64
+  `-map`, GNU ld/lld `-Map`), names each object in it (`TARGET:OBJECT`, `LIB:MEMBER`, a pinned
+  dependency's as `DEP@PIN12/LIB:MEMBER`, `toolchain:` outside the build), and checks the image's
+  `nm -u` (ELF `-D`) against tests/release/imports/imports.txt: `c NAME`, `c++ NAME` (demangled,
+  inline namespaces, ABI tags, templates, parameters and return type stripped; constructors keep
+  parameters), `door NAME OWNER...`. Probe 261226-084307-eaf114 (unversioned, census.sh in the
+  worktree's .scratch) harvests macOS's list from an empty one.
 
 ## Next
 
-1. <step>
+1. Write imports.txt from the census (macOS); ctest test_release_imports in tests/CMakeLists.txt
+   (Ninja, no sanitizer); mutants X7-X10 and a getenv outside its owners (dep patch for X10 via
+   mutant.sh under `_deps/`); push for Linux's census, fold its lines.
+2. Round 2 once the lead extends the file set (msg-1573 to the lead): Args, environment(Entry),
+   detent_cli's one main; A1 probes; A3 golden.
+3. Round 3: A5 run(configure(host, args)) and the whole-struct dump; the differential in tests/release.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+The lead: the file set (msg-1573). Round 2 needs src/CMakeLists.txt (detent_cli's new sources, the
+programs' main), src/detent_agent/reader_capacity.cc/.hh (its flags and variables are built from
+pieces, X4's shape) and tests/detent_agent/**, tests/detent_authority/CMakeLists.txt (tests of the
+changed APIs, the stop-hooked twin). Round 1 is inside today's set.
 
 ## Evidence
 
