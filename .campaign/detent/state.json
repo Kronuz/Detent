@@ -63136,7 +63136,9 @@
       ],
       "consumes": [],
       "files": [
-        "tests/detent_reader/test_reader_switch.cc"
+        "tests/detent_reader/test_reader_switch.cc",
+        "tests/detent_reader/CMakeLists.txt",
+        "docs/design/reader.md"
       ],
       "history": [
         {
@@ -63234,7 +63236,7 @@
       "risk": "low",
       "status": "active",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T03:54:24",
+      "updated": "2026-12-26T04:02:48",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
