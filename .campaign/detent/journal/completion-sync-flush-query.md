@@ -1,6 +1,6 @@
 # completion-sync-flush-query: journal
 
-State: waiting on jobs dc4c10 69f7c6 256777
+State: ready for review
 Quest: .campaign/detent/quests/completion-sync-flush-query.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
+- All three criteria met per campaign status; CI runs on the pushed branch.
 - Code committed (completion:202429c): syncs_need_device_flush in posix_sync.h, IO virtual (default true), PosixIO override, forwarded in test wrappers image_close_test/create_into_test, test device_flush_query + static_asserts in sync_primitives_test table_rows, test/query_mutant.sh, flush-mode.md section, CHANGELOG 2026-12-26.
 
 ## Next
 
-1. `campaign wait` the jobs; fix any failure; paste brief's table; fill Result.
+1. Lead: land once CI at the head is green.
 
 ## Blocked on
 
@@ -33,15 +34,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | dc4c10 (test), 69f7c6 (fails-without) |
+| A1 | 261226-173324-dc4c10 (test passes); fails without: 261226-173326-69f7c6 ("failed: PosixIO answers syncs_need_device_flush by its mode") |
 | A2 | `CHANGELOG.md`: "syncs_need_device_flush"; `docs/mechanisms/flush-mode.md`: "`syncs_need_device_flush`: when the flush adds anything" |
-| A3 | 256777 (suite); CI after push |
+| A3 | 261226-173328-256777 (suite, 29 of 29); CI running on the pushed branch (CI's) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+completion gains `syncs_need_device_flush(FlushMode, SyncPlatform = host)` (posix_sync.h, true for macOS plain only) and `virtual bool IO::syncs_need_device_flush() const noexcept` (default true; PosixIO answers by its mode; test wrappers forward). Docs: docs/mechanisms/flush-mode.md section `syncs_need_device_flush`; CHANGELOG 2026-12-26. Test: static_asserts and device_flush_query in test/sync_primitives_test.cc; mutant test/query_mutant.sh. Open: the Linux/FreeBSD rows are the table's, not device-measured. The default-true of an IO that does not override is untested (no minimal IO in the suite).
 
 ## Rulings I made
 
