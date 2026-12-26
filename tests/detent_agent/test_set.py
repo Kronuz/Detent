@@ -38,6 +38,7 @@ detent = Path()
 authority = Path()
 twin = Path()
 scratch = Path()
+roots: list[tuple[str, str]] = []
 failures: list[str] = []
 
 
@@ -57,6 +58,27 @@ def service_account() -> str:
     if found is None:
         raise SystemExit("setup: the packaged detent-agent service names no account")
     return found[1]
+
+
+def message(text: str) -> str:
+    """TEXT with each path the run chose (the scratch root, the programs' directories) named by its
+    role, so a check reads only the words the program wrote, never a word of the checkout's path."""
+    for path, name in roots:
+        text = text.replace(path, name)
+    return text
+
+
+def run(argv: list[str], env: dict[str, str], timeout: float) -> subprocess.CompletedProcess[str]:
+    """ARGV's exit and its output as message() reads it: every check's one way to run a program."""
+    result = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=timeout)
+    result.stdout, result.stderr = message(result.stdout), message(result.stderr)
+    return result
+
+
+def finish(process: subprocess.Popen[str], timeout: float) -> tuple[str, str]:
+    """A started PROCESS's output as message() reads it, once it exits."""
+    out, err = process.communicate(timeout=timeout)
+    return message(out), message(err)
 
 
 def check(name: str, condition: bool, detail: object = "") -> None:
@@ -101,8 +123,7 @@ class Case:
             timeout: float = 120) -> subprocess.CompletedProcess[str]:
         environment = self.env | (env or {})
         environment = {k: v for k, v in environment.items() if v is not None}
-        return subprocess.run([str(program or detent), *args], env=environment, capture_output=True, text=True,
-                              timeout=timeout)
+        return run([str(program or detent), *args], environment, timeout)
 
     def found(self) -> None:
         """Founds and starts the authority; gives the founded credentials this case's port."""
@@ -199,7 +220,7 @@ def set_then_get() -> None:
         check("set then get reads 25", (got.returncode, got.stdout) == (0, "25\n"), got)
         between = case.run("set", "search:max_results", "--config", str(case.root / "absent.json"), '{"default":25}')
         check("set with a flag between its name and definition reads that flag",
-              between.returncode == 1 and str(case.root / "absent.json") in between.stderr, between)
+              between.returncode == 1 and message(str(case.root / "absent.json")) in between.stderr, between)
         again = case.run("set", "search:max_results", '{"default":25}')
         check("the same definition again: no_change, the session reused",
               (again.returncode, again.stdout) == (0, "no_change revision=1\n"), again)
@@ -296,7 +317,7 @@ def no_credential() -> None:
         case.state.chmod(0o000)
         before = snapshot(case.home)
         closed = case.run("set", "svc:k", '{"default":1}')
-        want = f"detent: no producer credential: none in {case.founded}/producer.json, {SOURCES}\n"
+        want = message(f"detent: no producer credential: none in {case.founded}/producer.json, {SOURCES}\n")
         check("S at 0000: exit 1 naming the three sources, nothing written",
               (closed.returncode, closed.stderr) == (1, want) and snapshot(case.home) == before, closed)
         missing = case.run("set", "svc:k", '{"default":1}', env={"DETENT_PRODUCER_CONFIG": str(case.root / "absent.json")})
@@ -333,8 +354,9 @@ def planted_state() -> None:
         planted.chmod(0o777)
         before = snapshot(planted)
         hold.touch()
-        out, err = held.communicate(timeout=60)
-        want = f"detent: state directory {planted} is not the caller's own: group- or other-writable (mode 0777)\n"
+        out, err = finish(held, 60)
+        want = message(f"detent: state directory {planted} is not the caller's own: group- or other-writable "
+                       "(mode 0777)\n")
         check("planted S at D5's creation: exit 1 naming S, S entry for entry as before",
               (held.returncode, err) == (1, want) and snapshot(planted) == before, (held.returncode, out, err))
         named = case.run("set", "svc:k", '{"default":1}', env={"DETENT_PRODUCER_CONFIG": str(credential)})
@@ -1149,15 +1171,14 @@ def sibling() -> None:
     (linked / "detent").symlink_to(detent)
     env = {"PATH": f"{decoys}:/usr/bin:/bin"}
     args = ["set", "svc:k", '{"default":1}']
-    alone = subprocess.run([str(lonely / "detent"), *args], env=env, capture_output=True, text=True, timeout=60)
-    want = ("detent: set runs in the detent-agent beside detent: cannot execute "
-            f"{os.path.realpath(lonely)}/detent-agent: No such file or directory\n")
+    alone = run([str(lonely / "detent"), *args], env, 60)
+    want = message("detent: set runs in the detent-agent beside detent: cannot execute "
+                   f"{os.path.realpath(lonely)}/detent-agent: No such file or directory\n")
     check("no detent-agent beside detent: exit 1 naming it", (alone.returncode, alone.stderr) == (1, want), alone)
-    through = subprocess.run([str(linked / "detent"), *args], env=env, capture_output=True, text=True, timeout=60)
+    through = run([str(linked / "detent"), *args], env, 60)
     check("detent through a link beside a decoy runs the agent beside its own executable",
           (through.returncode, through.stderr) == (1, UNLOCATED), through)
-    looked = subprocess.run(["detent", *args], env={"PATH": f"{linked}:{decoys}:/usr/bin:/bin"},
-                            capture_output=True, text=True, timeout=60)
+    looked = run(["detent", *args], {"PATH": f"{linked}:{decoys}:/usr/bin:/bin"}, 60)
     check("detent found on PATH runs the agent beside its own executable, not PATH's",
           (looked.returncode, looked.stderr) == (1, UNLOCATED), looked)
 
@@ -1170,7 +1191,10 @@ def main() -> int:
             print(f"setup: {program} is missing")
             return 2
     Path(".scratch").mkdir(exist_ok=True)
-    scratch = Path(tempfile.mkdtemp(prefix="set.", dir=".scratch")).resolve()
+    # The root names the words the checks look for, so a check that reads a path fails on every run.
+    scratch = Path(tempfile.mkdtemp(prefix="set.refused.applied.", dir=".scratch")).resolve()
+    chosen = {str(scratch): "SCRATCH"} | {str(program.parent): "BIN" for program in (detent, authority, twin)}
+    roots[:] = sorted(chosen.items(), key=lambda item: -len(item[0]))
     try:
         tests = (set_then_get, kill_retry, no_credential, planted_state, outcomes, answers, refusals, bound, lowered,
                  diverged_receipt, kept_carried, same_bytes, remedy, renamed, lost_reopens, copy_joins, sibling)
