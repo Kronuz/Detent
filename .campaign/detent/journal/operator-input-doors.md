@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3, A5: the relay and the authority are done; the agent and the reporting seam remain, Next 1-3)
+State: working (round 3: the agent and the seam are done; probe 261226-172747-00fded, then the round's jobs, Next 1)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,28 +59,22 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. The agent (main.cc run, both builds): `variant<Answer, ...>` with one struct per mode: detent's
-   get (GetArgs' flags as a Request, Settings, and prepared_reader/publisher/mapping_bytes computed
-   on today's conditions only: the publisher only for a prepared read, review r2 section 4),
-   detent set's exec (the Forwarded words), detent-agent's set (SetArgs), --status, the daemon
-   (managed_run). g_host/g_settings go: run's functions read the struct (the Host in it, as the
-   authority's Configured). Keep the order of refusals (the authority's configure shows how). Then
-   main.hh's interim form goes. The authority's probe passed but the stale object (Evidence, A5 row).
-2. The reporting seam: observe_inputs and input_observer (json_fields_internal.hh), its calls in
-   logging.cc (kSpellings, kLoggerVariables), detent_cli/config.cc (kConfigVariables,
-   kStateVariables, kRuntimeVariables, searched_path), agent config.cc's "value" report; the
-   dumper's `observed` and config_dump.py's coverage read the tables' `all` and Variable instead.
-   With kStateVariables gone, config.cc still holds XDG_STATE_HOME through the door's table.
-3. Jobs at the round's head: the suite `--for A2,A3` (`campaign verify`); A1 probes (clang,
-   g++-16); the A2 mutants as `--fails-without` (x7, x8, x9 regenerated at Detent:6d77bbab; check
-   each still applies, `git apply --check`, after the agent and the seam) and getenv/x10;
-   census_environment_object `--fails-without` with test_state_census (applies at 6d77bbab;
-   regenerate if config.cc moves); A5: a compile probe per struct (a field added without its dump
-   line fails, like tests/detent_cli/args_probe: relay Settings/HostSettings, authority Request,
-   Location, LoggingWords, Settings, the agent's) and differential.sh `--for A5`; then push and CI (A4).
-4. For the lead: about 45 mutant patches of landed quests no longer apply (see round 2's note);
-   a rerun gives 126, never a kill. tests/detent_authority/test_founding_mutant_parse_lookup.patch
-   (outside the set) is one: it names run(host, vector) and process::parse.
+1. Probe 261226-172747-00fded (the agent at Detent:b93108e2: build, agent/set/get/release/census/
+   cli/state_door/authority/relay tests). Then a probe at the head (the seam, Detent:81e95515,
+   mutants 7cd..., doc d14576b1) with test_release_config_effective (the golden: config_path is a
+   field now, printed for every role; a set row with HOME and XDG_CONFIG_HOME unset would now
+   print `process.config_path=` where it printed nothing) and binding_probes.py.
+2. Round jobs at the head: suite `--for A2,A3` (`campaign verify`); A1 probes (clang, g++-16); A2
+   mutants `--fails-without` (x7, x8, x9, x10, getenv_outside_owner: test_release_imports);
+   census_environment_object `--fails-without` with test_state_census; A5: binding_probes.py
+   (configure with CMAKE_EXPORT_COMPILE_COMMANDS=ON, build release_config_dump, run it) and
+   differential.sh, `--for A5`. Then push (`GH_TOKEN=$(gh auth token --user Kronuz) git push`), CI (A4).
+3. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
+   gives 126, never a kill. tests/detent_authority/test_founding_mutant_parse_lookup.patch (outside
+   the set) is one: it names run(host, vector) and process::parse. Of release/compat's, this round
+   regenerated census_environment_object, imports_getenv_outside_owner, system_publisher and
+   logging_flag_added; get_*/launch_*/managed_run_*/start_* name the old g_settings, launch_plan
+   and vector shapes and stay stale.
 
 ## Blocked on
 
@@ -122,6 +116,30 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- The agent (Detent:b93108e2): one `configure` overload per table, `DetentConfiguration` (Answer,
+  ExecSet, Get) and `AgentConfiguration` (Answer, Produce, Status, Daemon); Settings is
+  `Settings<Table>` and holds each value flag's first word (`Args::first`'s answer, after the
+  logging words go, as setting() read it). Refusals keep their order: set's checks and root, then
+  help/version, load, check, --status with --daemonize, --system with --daemonize, all in
+  configure; no source (`managed_run`, the get's) and the reader limits stay in run, where they
+  were, so the dumper still prints a row without a source and --status still prints its pid line
+  before a limit's refusal. A get's publisher and mapping bytes were the Reader's two arguments
+  (unspecified order); run evaluates them as before.
+- `exec(program, words)` runs PROGRAM with argv PROGRAM then WORDS, so configure builds the launch's
+  and set's `Forwarded` before run knows the agent's path; LaunchPlan goes (`launch_words`, `start(agent,
+  words)`); test_set_sources checks the words without argv[0].
+- The dumper binds `words` and `config` but prints neither: each is read only by `setting()`, whose
+  results are lines, and printing words would break row get/--reader-validation (KEYS `-`).
+  ExecSet is no dump role's result (detent set's words reach the agent's set mode, which the set
+  role runs).
+- The seam (Detent:81e95515): the observer keeps the key lists (the review's configuration-key
+  holder); the flag, env and value reports go. Logging spellings are LoggingWords' table, listed
+  by `inputs ROLE`; the logger's variables come from LOGGER_SOURCES' getenv calls into coverage
+  (logger_environment goes with the hand list it checked); location variables are held by their
+  dump lines (the review's "Locations: values"), a stated miss in the doc. config_path is a field
+  (ConfigFile::searched); process.system_publisher is the dumper's reading of publisher_uid's
+  condition with kSystemAccount, now in config.hh once (it was in config.cc and main.cc).
 
 - Shared libraries the linker map lists (macOS: libssl, libcrypto, liblz4, libzstd dylibs) are no
   objects of the image: their getenv is the platform's (Q1), and listing them would tie owners to
