@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: blocked on lead: test/consensus_test.cc joins the file set (Blocked on 1); jobs pending 261226-044648-6cfe69 261226-044649-37f4b0 261226-044650-44ee72 261226-044847-c38688 261226-001959-11cb0f 261226-003337-b405c7 261226-003348-a1c07b 261226-003353-3b0be2 261226-003357-9b60fc 261226-003402-4b189d 261226-003411-0d80cb
+State: ready for review
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,6 +48,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   Attribution jobs: consensus_consensus_test at main 6cfe69; late-append x10 at main 37f4b0, at
   5aeff6f 44ee72. Drafted the strengthened check (uncommitted, consensus_test.cc is outside the file
   set, Blocked on 1), probe c38688 (unversioned, not evidence).
+- msg (lead, Blocked on 1 ruled A plus a non-voter check, Detent:c9659695): consensus:ded49bf
+  replaces the check with values: the same newest probe on each keepalive; a learner's answer
+  echoing it readies no read (D4; the fixture takes an optional learner 4); one voter answer
+  readies all 10. Mutant read-counts-non-voters (read_lease_mutants.py; acknowledged() counts
+  every ack) at consensus:6b26bc2, ref refs/mutants/read-counts-non-voters.
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -85,15 +90,7 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Blocked on
 
-1. test/consensus_test.cc:1638 (snapshot_sender_keepalive_pacing) pins main's probe-free
-   keepalive; it is outside the file set. Options: (A, recommended) add consensus_test.cc to the
-   file set and replace `!keepalive->read_probe` with value checks: the snapshot peer's keepalives
-   carry the pending reads' newest probe (the same one while replies drop), and one answer makes all
-   10 reads ReadReady (drafted uncommitted in the worktree; a strengthening, D152); (B) strip the
-   probe from snapshot-contact keepalives (replicate's snapshot path), restoring the check: a
-   special case of the one keepalive shape that delays reads on a snapshot peer until its install,
-   with no safety gain. Code jobs at 5aeff6f (A1 0d80cb, A2 b405c7 a1c07b 3b0be2 9b60fc 4b189d)
-   may stand under A (a test-only commit; the tool decides), go stale under B.
+None. 1 (consensus_test.cc's keepalive check) ruled A plus the non-voter check (Detent:c9659695).
 
 Earlier: msg-1558 ruled (quest Decisions, Detent:9eb47034): (1) the bound is the read's deadline,
 election_max; each arm 3 runs at 3 seeds, the share within l_L reported; (2) append_overlap_test.cc
