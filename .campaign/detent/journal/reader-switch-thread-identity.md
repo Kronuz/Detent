@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: waiting on jobs 261226-040658-f28bcd 261226-040703-bb318b 261226-040709-64e6b4 (A1 mutants primer/open/end), 261226-040714-9e388b (A1 fix), 261226-040625-7ef26c (A2), 261226-040628-6e43d0 (A6 probe phase-budget.sh), 261226-040632-0102e0 (A6 stall mutant), 261226-040636-9a89e0 (A6 plain parks), 261226-040640-461d67 (A7), 261226-040645-7658a6 (A5), 261226-040650-9d42a9 (A3 suite)
+State: ready for review
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,6 +20,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - A7 (D2): tests/detent_reader/CMakeLists.txt sets ENVIRONMENT DETENT_READER_SWITCH_READERS=16 and TIMEOUT 1500 when CMAKE_CXX_FLAGS (+ build-type flags) match `fsanitize=`, else TIMEOUT 900 and no variable. reader.md T3 row names the 2-reader suite default and the sanitizer legs/soak16. Check script ~/.scratch/detent/reader-switch-thread-identity/a7.sh (two configures, `ctest --show-only=json-v1`). Mutants primer/open/end re-cherry-picked on 047de0f4. Soak16 at 16 readers gets 4x budgets (switch 420 s).
 
 - Review findings: D1 -> A6 probe job 261226-040628-6e43d0 (the reviewer's d1e570 at 64fdc30b was cancelled before it ran; resubmitted at the fix); D2 -> A7 job 261226-040640-461d67. Stale round-1 jobs cancelled (257e28 41e62c 491fa2 2c52b6 856a95 b53a43); 8a4cce replaced by 7ef26c. N4: A5's time inside ctest comes from suite 9d42a9's test_reader_switch line; 7658a6 shows the default run's readers and seconds.
+
+- Suite 9d42a9 (710ed086) failed: `FAIL reader switch: phase switch past 105 s`, ctest 418.98 s. Two causes, fixed at 53bde45a. (1) The watchdog's _Exit left the forked publisher alive; it held the stdout pipe ctest reads until its 120 s go gate/its publishes ended. Now `track`/`untrack` record each forked child (publisher, fork_child, cold child) and every failing exit goes through `die(code)`, which SIGKILLs the tracked children when run in the main process (CHECK, the watchdog, publisher-exited-early); the publisher also exits when `getppid()` changes (go gate and each publish). (2) Sizing: 1000 generations took 95 s (probe 876bda, 16 readers, strict) to 115 s and 324 s (older suite runs) with the publisher paced by CPU and fsyncs, so the 60 s of reading was never the bound; 1000 publishes does not fit 105 s under a loaded -j4 suite. Defaults are now 300 generations / 30 s / 2 readers (a load knob); budget = max(105, SECONDS+45); the "ok"/T3 lines print `published in N s`. CMake ENVIRONMENT for the sanitizer legs sets READERS=16, PUBLISHES=1000, SECONDS=60 (A7 check updated to require the three, and no DETENT_READER_SWITCH_ variable on the plain entry). soak16 must add `DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60` to its command line: lead, please add them to the deferred check. reader.md T3 row updated. Mutants rebased on the new code: primer 6390886b, open 473c23d5, end 4a907b1b, stall 7405f1ad; new nokill (kill and getppid removed) for the child-kill test; script children.py (reads the pipe to EOF like ctest; switch with PUBLISHES=200000; passes only if the phase FAIL line appears and the pipe closes within budget+8 s).
 
 ## Next
 
