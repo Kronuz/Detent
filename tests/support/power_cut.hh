@@ -20,6 +20,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -45,10 +46,12 @@ inline double thread_cpu() {
 	::clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now);
 	return double(now.tv_sec) + double(now.tv_nsec) * 1e-9;
 }
+inline std::mutex spent_mutex; // every Spent's, for threads that time their work into one
 class Timed {
 public:
 	explicit Timed(Spent &into) : into_(into), wall_(std::chrono::steady_clock::now()), cpu_(thread_cpu()) {}
 	~Timed() {
+		const std::lock_guard lock(spent_mutex);
 		into_.wall += std::chrono::duration<double>(std::chrono::steady_clock::now() - wall_).count();
 		into_.cpu += thread_cpu() - cpu_;
 		++into_.calls;
@@ -246,14 +249,15 @@ struct Event {
 };
 
 // Records one store's run over the real directory `root`, whose files `start` models. Only one is
-// alive at a time; the store's sync calls (attach) and primitives (hook) report to it.
+// alive on a thread at a time; the sync calls (attach) and primitives (hook) of a store on that thread
+// report to it.
 class Recording {
 public:
 	// `length_only` names the files whose words never decide a recovery: the model keeps their length.
 	Recording(std::filesystem::path root, fl::filesystem start, std::set<std::string> length_only = {})
 		: root_(std::move(root)), fs_(std::move(start)), io_(fs_), length_only_(std::move(length_only)) {
 		if (current)
-			throw std::logic_error("power_cut: one recording at a time");
+			throw std::logic_error("power_cut: one recording at a time on a thread");
 		struct stat status{};
 		if (::stat(root_.c_str(), &status) != 0)
 			throw std::runtime_error("power_cut: stat " + root_.string());
@@ -295,7 +299,7 @@ public:
 	std::vector<std::string> trace; // every label, and the name of each fsynced file just before its label
 	Seam seam;
 	std::uint64_t served = 0;
-	inline static Recording *current = nullptr;
+	inline static thread_local Recording *current = nullptr; // the one alive on this thread
 
 	// Brings the model level with the real directory and records an event.
 	void note(std::string label, bool reconciled = false) {
@@ -372,6 +376,7 @@ private:
 	static Key key(const struct stat &status) { return {status.st_dev, status.st_ino}; }
 	// Charges the store's work since the last event to the primitive `label` ends.
 	void arrived(const std::string &label) const {
+		const std::lock_guard lock(spent_mutex);
 		auto &into = primitives[label];
 		into.wall += std::chrono::duration<double>(std::chrono::steady_clock::now() - since_.wall).count();
 		into.cpu += thread_cpu() - since_.cpu;
