@@ -12,7 +12,6 @@
 #include <limits>
 #include <map>
 #include <set>
-#include <sha256.h>
 #include <stdexcept>
 
 namespace detent::authority {
@@ -177,14 +176,6 @@ Command decode(std::string_view bytes, Limits l) {
 	r.end();
 	validate(c, l);
 	return c;
-}
-Digest digest(const Command &c, Limits l) {
-	auto bytes = encode(c, l);
-	SHA256 sha;
-	sha.add(bytes.data(), bytes.size());
-	Digest result{};
-	sha.getHash(result.data());
-	return result;
 }
 
 struct CommandEncoder::Impl {
@@ -377,21 +368,19 @@ bool CommandEncoder::discard(CommandWorkBudget &budget) {
 }
 
 struct CommandDecoder::Impl {
-	enum class Phase { Header, Mutation, Overrides, Hash, Complete };
-	std::string_view original;
+	enum class Phase { Header, Mutation, Overrides, Complete };
 	Reader reader;
 	Limits limits;
 	std::optional<Context> expected_context;
 	Command command;
 	Mutation pending;
 	std::vector<std::size_t> sizes;
-	std::size_t count = 0, overrides = 0, definition_start = 0, hash_offset = 0;
+	std::size_t count = 0, overrides = 0, definition_start = 0;
 	std::string previous_group;
-	SHA256 sha;
 	Phase phase = Phase::Header;
 	bool failed = false, consumed = false, pending_drained = false;
 	Impl(std::string_view bytes, Limits profile, std::optional<Context> context)
-		: original(bytes), reader{bytes}, limits(profile), expected_context(context) {
+		: reader{bytes}, limits(profile), expected_context(context) {
 		require(bytes.size() <= limits.request_bytes, "command byte bound");
 		require(limits.mutations && limits.mutations <= 4096 && limits.overrides <= 4096 &&
 					limits.request_bytes <= 16 * 1024 * 1024,
@@ -464,7 +453,7 @@ struct CommandDecoder::Impl {
 			case Phase::Mutation:
 				if (command.mutations.size() == count) {
 					reader.end();
-					phase = Phase::Hash;
+					phase = Phase::Complete;
 					break;
 				}
 				if (!claim(budget, 1024))
@@ -508,16 +497,6 @@ struct CommandDecoder::Impl {
 				if (!--overrides)
 					finish_mutation();
 				break;
-			case Phase::Hash: {
-				auto bytes = std::min(budget.bytes, original.size() - hash_offset);
-				if (!bytes)
-					return;
-				sha.add(original.data() + hash_offset, bytes);
-				hash_offset += bytes;
-				budget.bytes -= bytes;
-				if (hash_offset == original.size())
-					phase = Phase::Complete;
-			} break;
 			case Phase::Complete:
 				break;
 			}
@@ -542,10 +521,8 @@ bool CommandDecoder::done() const noexcept {
 }
 ValidatedCommand CommandDecoder::take() {
 	require(done(), "incomplete command decoder");
-	Digest result{};
-	impl_->sha.getHash(result.data());
 	impl_->consumed = true;
-	return {std::move(impl_->command), result, impl_->limits, std::move(impl_->sizes)};
+	return {std::move(impl_->command), impl_->limits, std::move(impl_->sizes)};
 }
 bool CommandDecoder::discard(CommandWorkBudget &budget) {
 	if (!impl_)

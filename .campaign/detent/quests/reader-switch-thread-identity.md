@@ -25,15 +25,18 @@ Test code only.
 - A3 The suite at the head.
 - A4 [ci] CI green at the landed commit.
 - A5 Under a suite, test_reader_switch keeps to one test's share of a light hold: with no
-  DETENT_READER_SWITCH_READERS set, its spinning readers number at most 2 and every phase
-  together finishes inside 300 s; the 16-reader stress run stays, as a deferred strict check.
-  Jobs: the test's wall time at the head inside a ctest -j4 suite run, and the soak at 16.
-- A6 The 300 s holds per phase, not per step: each phase runs under a watchdog whose handler prints
-  `FAIL <phase>` and exits nonzero, with phase budgets summing to at most 300 s; every join and
-  wait in the test (the joins in parks and forks, the cold-fork parent's alarm, the publisher's
-  early exit) ends at a deadline with a FAIL line. Jobs: the review's probe
-  `.scratch/detent/review-reader-switch-thread-identity-design/phase-budget.sh` (d1e570 at
-  64fdc30b) passing at the fix, plus a fails-without at a mutant that stalls one phase past its budget.
+  DETENT_READER_SWITCH_READERS set, its spinning readers number at most 2; the default run's slowest
+  measured total, alone and 4 at once under light holds on the shared host, is at most half of its
+  ctest TIMEOUT (450 s of 900 s), else the suite publish default is lowered. The 16-reader stress run
+  stays, as a deferred strict check. Jobs: the review's
+  `.scratch/detent/review-reader-switch-thread-identity-design-2/phase-margin.sh` at the head,
+  reading the T3 `published in` lines, and the soak at 16.
+- A6 A hang ends with a FAIL line and a slow run does not fail: one no-progress window of 60 s,
+  re-armed by the main thread only (at each publish and on each switching-loop pass, `done` set or
+  not), prints `FAIL <phase>`, kills the tracked children and exits nonzero; no per-phase wall-clock
+  budget, stress multiplier or per-step publisher-progress check remains. Jobs: a fails-without at
+  the stall mutant (7405f1ad's stall) printing the FAIL line within the window, plain and under TSan,
+  and phase-budget.sh inverted (200,000 publishes: no FAIL line before 330 s) passing at the head.
 - A7 Where sanitizers run, T3 keeps docs/design/reader.md's 16 readers: test_reader_switch's ctest
   entry sets DETENT_READER_SWITCH_READERS=16 when the build's flags carry `-fsanitize=` (the match
   tests/CMakeLists.txt uses for DETENT_TSAN), and 2 otherwise; reader.md's T3 row names the
@@ -63,6 +66,12 @@ Lead, 2026-12-26 (converge): ruling: The class is a test that can outlive its bu
   16 readers, chosen in CMake, as CI's runners are not a shared light hold; reader.md says where
   each count runs). The file set adds tests/detent_reader/CMakeLists.txt and docs/design/reader.md.
   soak16 configures with D224's asserts-on flags. Confirms: D1=the A6 probe job, D2=the A7 job.
+
+Lead, 2026-12-26 (converge, architecture review Detent:5c00f57b): the watchdog bounds stalls,
+not wall time. Round 1's slow-progress half is reversed on purpose; c2a594 is retired as A6
+evidence. N5 (record `published` after the loop when unset) folds in.
+
+Lead, 2026-12-26 (converge): ruling: Architecture review Detent:5c00f57b: test_reader_switch's watchdog bounds stalls, not wall time. One 60 s no-progress window, re-armed by the main thread only at each publish and on each switching-loop pass, ends a hang with a FAIL line; the per-phase budgets, the 4x stress multiplier, switch_budget and the per-step publisher-progress check are deleted. Total time is a measured margin (slowest default run alone and 4 at once <= 450 s of the 900 s TIMEOUT), not a budget. Round 1's slow-progress half is reversed on purpose; c2a594 retired as A6 evidence; N5 folds in. A5/A6 rewritten (Detent:505a978a).; the count resets after a design-lens APPROVE reviewed after it.
 
 ## May land early
 
