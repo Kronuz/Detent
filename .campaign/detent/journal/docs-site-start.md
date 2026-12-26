@@ -19,6 +19,8 @@ Nothing.
 
 msg-1 (fence ruling) answered: install blocks (brew, dnf, git clone, cmake) are `bash` fences, each followed by a sentence naming its proof: site/src/content/docs/installation.md:16 (brew, first-run-e2e.sh), :33 (dnf, package-e2e.sh + first-run-e2e.sh), :81 (clone and cmake, run_e2e.py builds the checkout); quickstart.md:24, :34, :48 the same. welcome.md:53 `GET /health` is a `rest` fence (runnable by the reader's curl button); the e2e cannot assert it because the authority exists only after the Quick-start (it precedes it in sidebar order), so tests/docs/e2e_exceptions.txt:6 lists welcome#1 pointing at reference/http-api/health#1, which asserts the same request. index.mdx:38-41 values (checkout:new_path 1 then 0) match the asserted settings-and-flags.md:50-69 blocks. For the lead's veto: welcome#1 stays an exception, since asserting it needs an authority before the Quick-start.
 
+msg-2 answered: welcome.md:53 `GET /health` is a non-run `text` fence with a sentence (welcome.md:56) saying reference/http-api/health#1 runs and asserts the same request; welcome#1 is deleted from tests/docs/e2e_exceptions.txt, so no area entry remains. A6 row set to pending.
+
 ## Evidence
 
 | Criterion | Evidence |
@@ -28,7 +30,7 @@ msg-1 (fence ruling) answered: install blocks (brew, dnf, git clone, cmake) are 
 | A3 | `e2e` check; the audit lists no undocumented feature for docs/*.md |
 | A4 | `docs` check |
 | A5 | `site` check; `docs/*.md` relative links all resolve (script run, 0 broken) |
-| A6 | [manual] the owner reads the rendered docs/*.md; the lead publishes them |
+| A6 | pending: the lead publishes the rendered pages for the owner |
 
 Area audit rows (features and quick start; checked at main, source cited):
 

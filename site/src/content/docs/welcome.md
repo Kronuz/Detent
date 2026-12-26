@@ -50,9 +50,11 @@ laid out and formatted.
 
 Examples of HTTP calls to the durable authority look like this:
 
-```rest
+```text
 GET /health
 ```
+
+[Health](/Detent/reference/http-api/health/) runs and asserts this same request against a live authority.
 
 The [reference](/Detent/reference/http-api/) renders each one with a
 copy-to-clipboard button for the equivalent _curl_ command, aimed at
