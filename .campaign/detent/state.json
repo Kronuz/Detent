@@ -45995,6 +45995,8 @@
       "after": [
         "journal-found-power-atomic"
       ],
+      "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+      "branch": "quest/detent/journal-turnlog-shrink",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -46052,6 +46054,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/journal-turnlog-shrink",
       "landed": [],
       "lenses": [
         "correctness"
@@ -46061,9 +46064,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-25T23:23:59"
+      "updated": "2026-12-25T23:26:41",
+      "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
       "accepted": {},
