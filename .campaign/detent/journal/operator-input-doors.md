@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-160308-6db9e9 261226-160312-835d73 261226-160316-25ae83 261226-160319-0aa229 261226-160322-62faac 261226-160326-6b8b91 261226-160330-f241e7 261226-160334-db8477
+State: working (round 3: A5; the census fix is committed, its jobs run with round 3's)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -69,6 +69,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   each with its first error inside its block). Probe 261226-154927-be6af7: build clean, 26/26
   tests, all probes PASS on clang and g++-16 (261226-153835-d6e350 and 261226-154244-be5b6c were
   earlier attempts: -k went to cmake, then two test files to fix).
+- Round 2's suite 6db9e9 failed test_state_census: environment.cc's name table holds
+  XDG_STATE_HOME, which the census lets only config.cc's object hold (probe 261226-162416-d8fe62
+  at the head: "FAIL src/detent_cli/environment.cc ... XDG_STATE_HOME", 138 objects, 1 outside;
+  main 261226-162425-9090ac, the control). Fix (Detent:7fe202c3): the door's table, name() and
+  environment() move into config.cc, environment.cc goes, imports.txt's getenv owner is
+  detent_cli:config.cc.o. Mutant census_environment_object (Detent:f7c0ba15) puts the door back in
+  its own object; it runs `--fails-without` with test_state_census at round 3's head (config.cc
+  changes in round 3). Merged main (Detent:8117109f: benchmarks and site only).
 
 ## Next
 
