@@ -19089,6 +19089,83 @@
         ]
       },
       "text": "set namespace-s9-s10: unlocks namespace-s9-s10; msgpack-adoption; legacy-i; legacy-h-lifecycle-docs; journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:24:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:24:08",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1555",
+      "items": {
+        "authority-native-sync-timing": "authority-native-sync-timing",
+        "authority-restart-wake-timeout": "authority-restart-wake-timeout",
+        "detent-multicast-seeds": "detent-multicast-seeds",
+        "detent-on-drivers": "detent-on-drivers",
+        "docs-site-start": "docs-site-start",
+        "history-batch-descriptors": "history-batch-descriptors",
+        "journal-delete-flush-by-mode": "journal-delete-flush-by-mode",
+        "journal-turnlog-shrink": "journal-turnlog-shrink",
+        "legacy-h-lifecycle-docs": "legacy-h-lifecycle-docs",
+        "legacy-i": "legacy-i",
+        "msgpack-adoption": "msgpack-adoption",
+        "namespace-s9-s10": "namespace-s9-s10",
+        "ninja-only": "ninja-only",
+        "paged-first-touch-one-shape": "paged-first-touch-one-shape",
+        "rc1-integration": "rc1-integration",
+        "rc2-client-performance": "rc2-client-performance",
+        "rc3-sustained-capacity": "rc3-sustained-capacity",
+        "rc4-restoration": "rc4-restoration",
+        "reader-s7-s9": "reader-s7-s9",
+        "relay-service-layouts-base-flake": "relay-service-layouts-base-flake",
+        "relay-service-refused-sync-flake": "relay-service-refused-sync-flake",
+        "split-consensus": "split-consensus"
+      },
+      "settles": {
+        "start": [
+          "authority-native-sync-timing",
+          "authority-restart-wake-timeout",
+          "detent-multicast-seeds",
+          "detent-on-drivers",
+          "docs-site-start",
+          "history-batch-descriptors",
+          "journal-delete-flush-by-mode",
+          "journal-turnlog-shrink",
+          "legacy-h-lifecycle-docs",
+          "legacy-i",
+          "msgpack-adoption",
+          "namespace-s9-s10",
+          "ninja-only",
+          "paged-first-touch-one-shape",
+          "rc1-integration",
+          "rc2-client-performance",
+          "rc3-sustained-capacity",
+          "rc4-restoration",
+          "reader-s7-s9",
+          "relay-service-layouts-base-flake",
+          "relay-service-refused-sync-flake",
+          "split-consensus"
+        ]
+      },
+      "text": "set relay-service-refused-sync-flake: unlocks relay-service-refused-sync-flake; namespace-s9-s10; msgpack-adoption; legacy-i; legacy-h-lifecycle-docs; journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:27:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:27:14",
+      "by": "campaign",
+      "closed": "both started with contributors",
+      "id": "msg-1557",
+      "settles": {
+        "todo": "c689eb4f"
+      },
+      "text": "to do, critical path first:\ntodo: start reader-switch-thread-identity (launchable; new): `campaign start reader-switch-thread-identity`, or park it with a reason\ntodo: start relay-service-layouts-base-flake (launchable; new): `campaign start relay-service-layouts-base-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -21095,6 +21172,8 @@
     "authority-restart-wake-timeout": {
       "accepted": {},
       "after": [],
+      "base": "237af21170972ab1465023d1790cec9654e30f02",
+      "branch": "quest/detent/authority-restart-wake-timeout",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -21116,9 +21195,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "updated": "2026-12-25T23:23:30"
+      "updated": "2026-12-25T23:26:33",
+      "worktree": "../Detent-wt/detent/authority-restart-wake-timeout"
     },
     "authority-spki-pins": {
       "accepted": {
@@ -35818,6 +35898,8 @@
         "dns-voters",
         "ipv6"
       ],
+      "base": "9b6b703f46beb47b1c979aa14bfb4d47ebf5241d",
+      "branch": "quest/detent/docs-site-start",
       "checks": [
         {
           "cmd": "cd website && npm ci && npm run build && python3 -I ../tests/docs/check_links.py dist",
@@ -35880,11 +35962,83 @@
         "site/src/content/docs/contributing.md",
         "site/src/content/docs/copyright.md",
         "site/src/content/docs/tests/**",
-        "docs/*.md",
         "site/astro.config.mjs",
         "site/src/content/docs/guides.md",
         "site/src/content/docs/guides/**",
-        "site/src/content/docs/operations/**"
+        "site/src/content/docs/operations/**",
+        "docs/ACTORS.md",
+        "docs/ASYNC_AUTHORITY_ARCHITECTURE.md",
+        "docs/AUDIT.md",
+        "docs/AUTHORITY_COMPONENT_REVIEW.md",
+        "docs/AUTHORITY_READINESS.md",
+        "docs/AUTHORITY_SCHEDULING_ARCHITECTURE.md",
+        "docs/AUTHORITY_TRANSPORT.md",
+        "docs/BOUNDED_APPLICATION.md",
+        "docs/BTREE_COMPACT_ROOT_ARCHITECTURE.md",
+        "docs/BTREE_ERASE_ARCHITECTURE.md",
+        "docs/BTREE_EXCEPTION_SAFETY_ARCHITECTURE.md",
+        "docs/BTREE_NONFULL_INSERTION_ARCHITECTURE.md",
+        "docs/BTREE_OWNERSHIP_MOVE_ARCHITECTURE.md",
+        "docs/BTREE_RELEASE_RISK.md",
+        "docs/BTREE_STRUCTURAL_INSERTION_ARCHITECTURE.md",
+        "docs/CAPACITY_QUALIFICATION.md",
+        "docs/CAPACITY_RUNTIME.md",
+        "docs/CHECKPOINT_POLICY.md",
+        "docs/COMPLETION_ALLOCATION_ARCHITECTURE.md",
+        "docs/CONSOLIDATION_RESPONSE.md",
+        "docs/CONTAINER_SELECTION_ARCHITECTURE.md",
+        "docs/CONTAINER_SELECTION_REPORT.md",
+        "docs/DELIVERY_INTEGRATION_ARCHITECTURE.md",
+        "docs/DEPENDENCIES.md",
+        "docs/DEPENDENCY_UPGRADES.md",
+        "docs/DISK_LIFECYCLE_ARCHITECTURE.md",
+        "docs/DISK_STORE_INTEGRATION.md",
+        "docs/DISTRIBUTION_ARCHITECTURE.md",
+        "docs/DISTRIBUTION_CODEC.md",
+        "docs/DOCUMENTATION_FINDINGS.md",
+        "docs/EXTRACTION_CHECKLIST.md",
+        "docs/FAST_CLIENT_ARCHITECTURE.md",
+        "docs/FLEET_QUALIFICATION.md",
+        "docs/FLEET_QUALIFICATION_ARCHITECTURE.md",
+        "docs/HOW_IT_WORKS.md",
+        "docs/HTTP_CLIENT_EXTRACTION_ARCHITECTURE.md",
+        "docs/HTTP_LOGGING_ARCHITECTURE.md",
+        "docs/IMPLEMENTATION.md",
+        "docs/INCREMENTAL_PUBLICATION_ARCHITECTURE.md",
+        "docs/LIBRARY_ADOPTION_ARCHITECTURE.md",
+        "docs/LIBRARY_BOUNDARIES.md",
+        "docs/LINUX_COMPLETION.md",
+        "docs/LOCAL_IMAGE_FORMAT.md",
+        "docs/LOGGING.md",
+        "docs/MANAGED_FAILOVER_ARCHITECTURE.md",
+        "docs/MSGPACK_EXTRACTION_ARCHITECTURE.md",
+        "docs/ONLINE_CAPACITY_ARCHITECTURE.md",
+        "docs/PAGED_DELIVERY_REVIEW.md",
+        "docs/PERSISTENT_MAP_EXTRACTION_ARCHITECTURE.md",
+        "docs/PERSISTENT_TRANSPORT_ARCHITECTURE.md",
+        "docs/PLAN.md",
+        "docs/PREPARED_ACTIVATION_ARCHITECTURE.md",
+        "docs/PREPARED_PACK_ACCESS_ARCHITECTURE.md",
+        "docs/PRODUCTION_CONTRACT.md",
+        "docs/READER_CAPACITY_ARCHITECTURE.md",
+        "docs/READER_CAPSULE_ARCHITECTURE.md",
+        "docs/RECOVERY_RECLAMATION_ARCHITECTURE.md",
+        "docs/RELAY.md",
+        "docs/RELAY_ARCHITECTURE.md",
+        "docs/RELEASE_PLAN.md",
+        "docs/RESOURCE_EXTRACTION_ARCHITECTURE.md",
+        "docs/RESTORE_ARCHITECTURE.md",
+        "docs/RETAINED_STATE_ARCHITECTURE.md",
+        "docs/SCALE_TARGETS.md",
+        "docs/SCALING.md",
+        "docs/SERVICES.md",
+        "docs/SHARED_LIBRARY_DECISIONS.md",
+        "docs/SHARED_MEMORY_PADDING.md",
+        "docs/SNAPSHOT_TRANSFER_ARCHITECTURE.md",
+        "docs/STAGE6_ARCHITECTURE.md",
+        "docs/STORAGE_BARRIER_ARCHITECTURE.md",
+        "docs/USAGE.md",
+        "docs/VALIDATED_ARCHITECTURE.md"
       ],
       "landed": [],
       "lenses": [],
@@ -35900,9 +36054,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Docs refresh: features and quick start",
-      "updated": "2026-12-25T23:23:31"
+      "updated": "2026-12-25T23:26:21",
+      "worktree": "../Detent-wt/detent/docs-site-start"
     },
     "docs-site-usage": {
       "accepted": {},
@@ -37743,6 +37898,8 @@
     "follower-read-availability": {
       "accepted": {},
       "after": [],
+      "base": "9093b493aa01aa1711da33f27f4e79b75975088a",
+      "branch": "quest/detent/follower-read-availability",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -37790,6 +37947,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/follower-read-availability",
       "landed": [],
       "lenses": [
         "correctness"
@@ -37801,9 +37959,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-16T05:10:24"
+      "updated": "2026-12-25T23:26:46",
+      "worktree": "../consensus-wt/detent/follower-read-availability"
     },
     "frames-next-slot-flake": {
       "accepted": {},
@@ -45855,6 +46014,8 @@
       "after": [
         "journal-found-power-atomic"
       ],
+      "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+      "branch": "quest/detent/journal-turnlog-shrink",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -45912,6 +46073,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/journal-turnlog-shrink",
       "landed": [],
       "lenses": [
         "correctness"
@@ -45921,9 +46083,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-25T23:23:59"
+      "updated": "2026-12-25T23:26:41",
+      "worktree": "../journal-wt/detent/journal-turnlog-shrink"
     },
     "json-field-errors": {
       "accepted": {},
@@ -60953,6 +61116,8 @@
     "rc5-services-followups": {
       "accepted": {},
       "after": [],
+      "base": "ba4fad526b654bde69718492a9ea74d8acf854fb",
+      "branch": "quest/detent/rc5-services-followups",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -61004,9 +61169,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "rc5-services review follow-ups: lifecycle checks that prove drain and re-check, one version source, scoped tokens",
-      "updated": "2026-12-16T04:32:12"
+      "updated": "2026-12-25T23:25:22",
+      "worktree": "../Detent-wt/detent/rc5-services-followups"
     },
     "reactor-abortlist-thread": {
       "accepted": {},
@@ -62645,6 +62811,8 @@
     "reader-switch-thread-identity": {
       "accepted": {},
       "after": [],
+      "base": "0439284842c0e2fa9b2a47689febf4bd26991273",
+      "branch": "quest/detent/reader-switch-thread-identity",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -62694,9 +62862,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-16T04:32:20"
+      "updated": "2026-12-25T23:27:52",
+      "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
       "accepted": {},
@@ -63221,6 +63390,8 @@
     "relay-service-layouts-base-flake": {
       "accepted": {},
       "after": [],
+      "base": "9adc7f489ec74d9d2f96ff922363662d1773ab6c",
+      "branch": "quest/detent/relay-service-layouts-base-flake",
       "checks": [
         {
           "cmd": "ci:ci",
@@ -63240,9 +63411,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_service: the layouts sometimes never reach a base (:790)",
-      "updated": "2026-12-25T23:23:48"
+      "updated": "2026-12-25T23:28:01",
+      "worktree": "../Detent-wt/detent/relay-service-layouts-base-flake"
     },
     "relay-service-refused-sync-flake": {
       "accepted": {},
