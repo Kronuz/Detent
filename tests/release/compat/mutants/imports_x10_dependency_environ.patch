@@ -1,0 +1,18 @@
+--- a/_deps/detent_logger-src/logger_timestamp.cc
++++ b/_deps/detent_logger-src/logger_timestamp.cc
+@@ -32,6 +32,15 @@
+ #include <cstring>         // for std::strlen, std::memcmp, std::memcpy
+ #include <ctime>           // for localtime_r, std::tm
+ 
++// Import-list mutant X10: an environment scan, as a dependency's source might add.
++extern char** environ;
++int import_mutant_scan();
++int import_mutant_scan() {
++	int found = 0;
++	for (char** entry = environ; *entry; ++entry) found += (*entry)[0] == 'L';
++	return found;
++}
++
+ // Grey ramp for the timestamp gradient. default_timestamp() picks among these per digit group.
+ namespace {
+ constexpr auto kGrey60 = rgb(60, 60, 60);
