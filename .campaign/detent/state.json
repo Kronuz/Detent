@@ -67594,7 +67594,9 @@
     },
     "set-latency-floor": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "operator-input-doors"
+      ],
       "base": "cf40d939fb76451e2778d8c7fe6e2b407ff110b7",
       "branch": "quest/detent/set-latency-floor",
       "checks": [
@@ -67622,7 +67624,7 @@
       "risk": "normal",
       "status": "active",
       "title": "detent set's ~150 ms fixed cost per transaction is found and removed",
-      "updated": "2026-12-26T15:14:18",
+      "updated": "2026-12-26T15:14:23",
       "worktree": "../Detent-wt/detent/set-latency-floor"
     },
     "sha256-avx2": {
