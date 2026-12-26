@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: working; fresh contributor: read probe 261226-131616-b771fb (queued behind other quests when I ended), then continue Next (probe 261226-131616-b771fb builds and runs restart_wake at 0a2929f5)
+State: ready for review (79148318: pin stays c4d6fab, which contains c81a601; check_pins 0 mismatches)
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,7 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Lead: pin-check (CI job) fails with completion at 9289796: the manifest's journal (9e507b4), consensus and faultlab declare completion c4d6fab, and the check never loosens (D152). Those libraries need a revision declaring a completion at or after c81a601, then manifest bumps (outside my files). Options: (a) lead bumps those three libraries' completion pins in their repos and I move their manifest pins here; (b) land after a pin-wave quest. Recommend (a). Note: completion main does not contain c4d6fab (diverged line), so the move is not a fast-forward of the old pin.
+Resolved (lead): pin stays c4d6fab; pin-check passes. Was: pin-check (CI job) fails with completion at 9289796: the manifest's journal (9e507b4), consensus and faultlab declare completion c4d6fab, and the check never loosens (D152). Those libraries need a revision declaring a completion at or after c81a601, then manifest bumps (outside my files). Options: (a) lead bumps those three libraries' completion pins in their repos and I move their manifest pins here; (b) land after a pin-wave quest. Recommend (a). Note: completion main does not contain c4d6fab (diverged line), so the move is not a fast-forward of the old pin.
 
 ## Evidence
 
