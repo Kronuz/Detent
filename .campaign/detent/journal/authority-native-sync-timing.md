@@ -1,6 +1,6 @@
 # authority-native-sync-timing: journal
 
-State: working (probe 261226-131616-b771fb builds and runs restart_wake at 0a2929f5)
+State: working; fresh contributor: read probe 261226-131616-b771fb (queued behind other quests when I ended), then continue Next (probe 261226-131616-b771fb builds and runs restart_wake at 0a2929f5)
 Quest: .campaign/detent/quests/authority-native-sync-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
