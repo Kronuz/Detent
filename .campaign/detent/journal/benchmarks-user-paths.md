@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: waiting on jobs 261226-115414-0d32b1 261226-115415-0b3646 261226-115416-1379b6 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc
+State: working
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
