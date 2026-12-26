@@ -89,3 +89,4 @@ Risk answers (file:line at 8a865ee):
 - Host-level reachability of F1 (a Host loop closing or settling groups while its driver's turn is
   in flight) was not run. The TurnLog API allows it, which is enough.
 - No sanitizer or platform runs; those are CI's, and no CI run exists at 8a865ee.
+- After this review was handed back, e211ba, 407dbe, 632a2b and 3ab3cd were cancelled before they ran, while e8c1ad stayed queued. None of them reported. Rerun F1's probe at the fixed head with `run.sh inflight` (same scripts).
