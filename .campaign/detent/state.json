@@ -20279,16 +20279,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "question": "D193: held until the release ships; start it before?",
-      "reason": "after release (D193)",
       "repo": ".",
       "risk": "normal",
-      "status": "blocked",
+      "status": "planned",
       "title": "test_authority_restart_wake times out on main under a parallel suite",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-09T01:28:39"
+      "updated": "2026-12-25T23:23:30"
     },
     "authority-spki-pins": {
       "accepted": {
