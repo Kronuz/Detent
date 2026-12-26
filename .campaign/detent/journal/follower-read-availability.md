@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-065428-337bf8 261226-065428-835e47 261226-065428-40596b 261226-065429-a1d412 261226-065429-43b07e 261226-065429-5892c6 261226-065430-696480 261226-065430-1fe8c0 261226-065430-b97a44 261226-065442-e12f0a 261226-065445-e6cc82 261226-065449-ac688a 261226-065453-1a8921 261226-065456-a58a80 261226-065501-127399 261226-065506-a0aefa 261226-065511-6f5614 261226-065516-e89dc9 261226-065521-fed25e 261226-065525-be4e5b 261226-051322-8172a4 261226-001959-11cb0f 261226-003402-4b189d 261226-062409-8d9ce2
+State: waiting on jobs 261226-101820-6e4a95 261226-102030-828bc0 261226-102031-a1e879 261226-102033-573159 261226-102035-a0ad85
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,18 +12,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- 2026-12-26 session 5 (fix round 1, correctness review CHANGES at 612b25f): consensus:db609b5.
-  F1: `credit_answer` acks a probe on one rule, `response.start == start_` (success or refusal;
-  the term is the callers'). Test `follower_read_test reopen` (the reviewer's cross-start probe in
-  the suite: Host gained checkpoint + reopen), read-answers "a success echoing another start
-  confirms nothing (F1)". Local: all pass; mutant success-any-start (c69d200, restores
-  `response.success ||`) fails reopen "an answer to probe 86 of the previous start confirms no
-  read of the reopened start: ready at 3, below W at 5" and read-answers. consensus_test's
-  compacted_replication pinned "a compacted refusal contributes no read quorum"; under the one
-  rule it confirms (ruling 6), check rewritten by value. N1 stale-term check added; N2 prints
-  reads asked; N3 mutants lease-step-unready, busy-deadline-unarmed; four mutants whose search
-  text no longer matched rebuilt (busy-no-deadline had been broken since 1ec1bb3). All eight
-  mutants fail their case locally (.scratch/follower-read-availability/mutants.sh, not evidence).
+- 2026-12-26 session 6: round 5's jobs read whole (Evidence); all pass, every fails-without
+  shows test FAIL lines. A2 fails-without resubmitted at bbc86e9 (branch
+  mutant/detent/follower-read-availability/core-at-main: db609b5 with core.h at main) 6e4a95.
+  CI 51950790159 red: attribution reruns queued (CI below); failed jobs rerun (attempt 2).
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -62,14 +54,12 @@ F2 (main's exact-token variant of the same hole) closes with site 1's rule.
 
 ## Next
 
-1. Read round 5's jobs whole (Evidence). ac688a's log must show "FAIL an answer to probe ... of
-   the previous start confirms no read of the reopened start"; e6cc82 (probe.sh) must pass
-   review-cross-start and review-stale-term; 8d9ce2 (reviewer's main twin) read for F2's probes.
-   A2: per seed, asked/taken/ready, within election_max, within l_L into Result.
-2. Then `campaign accept follower-read-availability correctness --confirm F1=<suite be4e5b>`
-   is the lead's; F2 and N4 are hunt candidates for the lead (hunt.md rows).
-3. A mutant that survives: fix its case, new mutant commit, new fails-without job.
-4. Detent's test_relay_read_lease stopped() 503 (hunt row 79): unproven bearing; no Detent run.
+1. Read 6e4a95 (A2 fails-without at bbc86e9: must FAIL a read within election_max) and the CI
+   attribution jobs 828bc0/a1e879 (tsan rotate held x5, branch/main), 573159/a0ad85 (peers x5,
+   branch/main); write the verdict under CI. Then State "ready for review".
+2. `campaign accept follower-read-availability correctness --confirm F1=<suite be4e5b>` is the
+   lead's; F2 and N4 are hunt candidates for the lead (hunt.md rows).
+3. Detent's test_relay_read_lease stopped() 503 (hunt row 79): unproven bearing; no Detent run.
 
 ## Blocked on
 
@@ -87,34 +77,61 @@ for a follow-up quest, left unchanged here.
   reviewer's probe.sh at the fix head the plain confirm: done.
 - msg-1558: answered by the lead's ruling; applied: harness edit committed with the election_max
   check and l_L report, A2 jobs at 3 seeds per arm, Busy admission untouched.
+- Lead (session 6, item 3): hunt row 102 read; CI failures checked against it (CI below).
 
 ## Evidence
 
-Round 5 at consensus:db609b5 (fix round 1; queued 06:54-06:55):
-- A1: read cases 835e47 (read-answers read-follower read-overlap leader-answers);
-  consensus_consensus_test 40596b (N1 stale term, learner, compacted refusal); follower_read all
-  e12f0a (F1 `reopen`); F1 confirm, the reviewer's probe.sh plain at the fix head, e6cc82.
-  Fails-without at mutants on db609b5: success-any-start c69d200 reopen ac688a, read-answers
-  1a8921 (F1); lease-step-unready 199dfba a58a80, busy-deadline-unarmed f601b7e 127399 (N3);
-  refusal-unacked 3d549b5 a0aefa, ack-at-full-step 32b402c 6f5614, refusal-any-start fda14cd
-  e89dc9, busy-no-deadline 5365832 fed25e (search text rebuilt). Kept: probe-exact 11cb0f,
-  read-counts-non-voters 8172a4 (643feab); round-1 FAIL lines still count for keepalive-no-probe
-  910c0b, reads-wait-persist 0eb64a, applied-waits-persist 559b54, deadline-waits-persist 220ced
-  (their lines unchanged).
-- A2 arms at seeds 20261213 1 2: 300 600 a1d412, 100 200 43b07e, 300 600 checkpoint 5892c6,
-  100 200 checkpoint 696480; fails-without 4b189d (consensus:3d5b37b, core.h at main) kept.
-- A3: suite be4e5b (campaign verify --for A1); crash model 1fe8c0 (pipeline 1), b97a44 (4).
-- Compile check (rerun with the slot) 337bf8.
-- Review probes: 7a8229 and a1a342 (at 612b25f) cancelled by the tool when the head moved; F1's
-  failing evidence is ac688a. Main twin 8d9ce2 queued (the reviewer's).
-- Superseded at 612b25f: fc57a9 65df8a 1838f3 ca25db 1288b8 e13381 (cancelled by the lead);
-  d5ea22 2388b7 f4a0a6 passed there. Earlier rounds: journal history.
+Round 5 at consensus:db609b5, read whole (session 6):
+- A1 plain: read cases 970e29 (read-answers, read-follower, read-overlap, leader-answers ok);
+  consensus_consensus_test 4849eb (40017 checks, 0 failures); follower_read all e12f0a (reopen
+  ok, randomized 30 seeds 4855 reads); compile 337bf8/a6777e. 835e47 and 40596b (exit 125, the
+  slot) were superseded by 970e29 and 4849eb.
+- F1 confirm: the reviewer's corrected probe 8fb858 at db609b5 passed (review-cross-start,
+  review-stale-term with the control echoing the start). e6cc82 (my run of the first probe.sh)
+  failed only its stale-term control ("FAIL probe control: the same answer in the term confirms
+  it": the control echoed another start, which db609b5 rightly refuses); 8fb858 supersedes it,
+  the lead waives e6cc82 at landing.
+- A1 fails-without (each a test FAIL line, exit 1): ac688a success-any-start "FAIL an answer to
+  probe 86 of the previous start confirms no read of the reopened start: ready at 3, below W at
+  5"; 1a8921 "FAIL a success echoing another start confirms nothing (F1)"; a58a80
+  lease-step-unready "FAIL read 78: admitted at the lease step, done"; 127399
+  busy-deadline-unarmed "FAIL read 902's deadline is the next while entry 2 persists:
+  18446744073709551615"; a0aefa refusal-unacked, 6f5614 ack-at-full-step "FAIL a refusal of its
+  own start ... confirms the read"; e89dc9 refusal-any-start "FAIL a refusal echoing another
+  start confirms nothing"; fed25e busy-no-deadline "FAIL 1 sends a granting keepalive each
+  heartbeat while it persists: 0"; 8172a4 read-counts-non-voters "FAIL: a learner's answer
+  echoing the probe confirms no read (D4)"; 11cb0f probe-exact "FAIL read 901 completes within
+  120 ms: 135". Round-1 lines still count: 910c0b 0eb64a 559b54 220ced.
+- A2 at seeds 20261213 1 2 (taken/ready, within election_max, within l_L, read p95/max ms):
+  - 100-200 d47d1d: 47/47 47 47 509/628; 43/43 43 43 453/580; 51/51 51 51 501/612.
+  - 300-600 c24954: 9/9 9 6 1389/1389; 12/12 12 11 1077/1077; 10/10 10 8 1495/1495.
+  - 100-200 checkpoint bde83d: 165/165 165 165 573/767; 149/149 149 146 538/1669;
+    157/157 157 154 493/1447.
+  - 300-600 checkpoint a1fbea: 126/126 126 107 1150/1250; 116/116 116 115 114/1549;
+    138/133 133 128 950/1183 (5 rejected reason 1).
+  Every ready read within election_max; leader lease 0 passes lapsed; 0 frames refused.
+  Fails-without 6e4a95 at bbc86e9 (core.h at main on db609b5), pending; 4b189d cancelled.
+- A3: suite be4e5b (248 of 248 passed); crash models 1fe8c0 (pipeline 1, 200 seeds, 0
+  failures), b97a44 (pipeline 4, 200 seeds, 0 failures).
+- Review: 8d9ce2 (reviewer's main twin) done.
+
+CI at db609b5, run 51950790159 attempt 1 (attempt 2 rerunning the failed jobs):
+- linux-tsan: rotate_held-caller and -server failed, "A1: every echo, before and during the
+  drain, at each end, is answered ok: FAILED" (657 and 2331 of ~14550 echoes not ok, p99 5 s
+  outside the rotation). Main 9093b49's CI 51857835957 linux-tsan failed rotate_held-server the
+  same way (2268 of 14139 echoes not ok, the same A1 line): hunt row 102. rotate_test runs HostTransport echoes
+  (rpc_hosts.h); no Core steps in it.
+- macos-x86_64: consensus_transport_peers fetch-exact "FAIL peers_test.cc:1245 retried fetch:
+  error 60 Operation timed out, 0 of 2097152 bytes, after 1634 ms"; passed at main's CI run.
+- macos-arm64: cancelled with no runner and no steps.
+- Local reruns (this host is macOS x86_64): tsan rotate held x5 branch 828bc0, main a1e879;
+  peers RelWithDebInfo x5 branch 573159, main a0ad85 (.scratch/.../ci-repro.sh), pending.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: 835e47 40596b e12f0a e6cc82; fails without ac688a 1a8921 a58a80 127399 a0aefa 6f5614 e89dc9 fed25e 11cb0f 8172a4, 910c0b 0eb64a 559b54 220ced (FAIL lines read) |
-| A2 | pending: a1d412 43b07e 5892c6 696480; fails without 4b189d |
-| A3 | pending: be4e5b 1fe8c0 b97a44 |
+| A1 | 970e29 4849eb e12f0a 8fb858 (e6cc82 superseded by 8fb858: lead waives); fails without ac688a 1a8921 a58a80 127399 a0aefa 6f5614 e89dc9 fed25e 8172a4 11cb0f, 910c0b 0eb64a 559b54 220ced |
+| A2 | d47d1d c24954 bde83d a1fbea; fails without pending 6e4a95 |
+| A3 | be4e5b 1fe8c0 b97a44 |
 
 ## Result
 

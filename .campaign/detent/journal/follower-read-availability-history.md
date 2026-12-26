@@ -58,3 +58,16 @@ Doing entries trimmed from the journal, oldest first.
   194-287 ms), ded49bf e886a7 0 of 10 failed (slowest 194-227 ms); 612b25f changes only
   consensus_test.cc, outside consensus_transport_peers_test, so e886a7 is the head's twin (ruling 5).
 
+- 2026-12-26 session 5 (fix round 1, correctness review CHANGES at 612b25f): consensus:db609b5.
+  F1: `credit_answer` acks a probe on one rule, `response.start == start_` (success or refusal;
+  the term is the callers'). Test `follower_read_test reopen` (the reviewer's cross-start probe in
+  the suite: Host gained checkpoint + reopen), read-answers "a success echoing another start
+  confirms nothing (F1)". Local: all pass; mutant success-any-start (c69d200, restores
+  `response.success ||`) fails reopen "an answer to probe 86 of the previous start confirms no
+  read of the reopened start: ready at 3, below W at 5" and read-answers. consensus_test's
+  compacted_replication pinned "a compacted refusal contributes no read quorum"; under the one
+  rule it confirms (ruling 6), check rewritten by value. N1 stale-term check added; N2 prints
+  reads asked; N3 mutants lease-step-unready, busy-deadline-unarmed; four mutants whose search
+  text no longer matched rebuilt (busy-no-deadline had been broken since 1ec1bb3). All eight
+  mutants fail their case locally (.scratch/follower-read-availability/mutants.sh, not evidence).
+
