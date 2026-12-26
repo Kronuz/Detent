@@ -19376,6 +19376,21 @@
         "todo": "2a9cdd22"
       },
       "text": "to do, critical path first:\ntodo: finish rc5-services-followups (nothing moved it for 2 h: ready for review; to land: CI at 7e5d3c7ec2aa: failed: Bottles (failure) (--no-ci REASON to land without it); new): `campaign status rc5-services-followups`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T05:17:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T05:17:41",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor folds in correctness review CHANGES (F1, F2; Detent:5d1f5c2b)",
+      "id": "msg-1566",
+      "settles": {
+        "todo": "c7789904"
+      },
+      "text": "to do, critical path first:\ntodo: resume authority-restart-wake-timeout (its journal waits on jobs 261226-003825-2dc665 and 261226-003845-365631, which passed 2 h ago; new): `campaign status authority-restart-wake-timeout`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
