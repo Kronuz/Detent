@@ -63127,7 +63127,7 @@
           "name": "suite"
         },
         {
-          "cmd": "cmake -S . -B .scratch/build-soak -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build-soak --target test_reader_switch -j4 && DETENT_READER_SWITCH_READERS=16 .scratch/build-soak/tests/detent_reader/test_reader_switch",
+          "cmd": "cmake -S . -B .scratch/build-soak -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build-soak --target test_reader_switch -j4 && DETENT_READER_SWITCH_READERS=16 DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60 .scratch/build-soak/tests/detent_reader/test_reader_switch",
           "later": true,
           "level": "strict",
           "minutes": 10,
@@ -63261,6 +63261,46 @@
           "weakened": [
             "deferred check soak16 changed"
           ]
+        },
+        {
+          "at": "2026-12-26T04:32:10",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "cmake -S . -B .scratch/build-soak -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build-soak --target test_reader_switch -j4 && DETENT_READER_SWITCH_READERS=16 .scratch/build-soak/tests/detent_reader/test_reader_switch",
+                "later": true,
+                "level": "strict",
+                "minutes": 10,
+                "name": "soak16"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "cmake -S . -B .scratch/build-soak -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build-soak --target test_reader_switch -j4 && DETENT_READER_SWITCH_READERS=16 DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60 .scratch/build-soak/tests/detent_reader/test_reader_switch",
+                "later": true,
+                "level": "strict",
+                "minutes": 10,
+                "name": "soak16"
+              }
+            ]
+          ],
+          "reason": "a strengthening: soak16 keeps the full T3 load (1000 publishes, 60 s, 16 readers) now that the suite default is 300 publishes and 30 s",
+          "voided": [],
+          "weakened": [
+            "deferred check soak16 changed"
+          ]
         }
       ],
       "landed": [],
@@ -63276,7 +63316,7 @@
       "risk": "low",
       "status": "active",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T04:03:05",
+      "updated": "2026-12-26T04:32:10",
       "worktree": "../Detent-wt/detent/reader-switch-thread-identity"
     },
     "reader-test-thread-count": {
