@@ -72,9 +72,9 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 0. Lead rules Blocked on 1. Under A: read probe c38688 (the draft, uncommitted in the code
    worktree's test/consensus_test.cc: keep it, the probe runs on it), commit it, `campaign verify
-   --for A3`, plus a fails-without of that consensus_test case at main is not possible (main
-   fails the new check by design: probe 0), so the plain case at the head and 6cfe69 (main
-   passes the old check) are its evidence. Read 37f4b0/44ee72: late-append failures at main vs
+   --for A3`, and a fails-without of consensus_consensus_test at a mutant (the new head with
+   core.h's keepalive at main: `needed_probe` dropped) beside the plain run; 6cfe69 shows main
+   passes the old check. Read 37f4b0/44ee72: late-append failures at main vs
    head (queue was 44 jobs at 04:50, so beyond 40 min).
 1. Read round 2's jobs whole (Evidence); paste `campaign brief`'s table. A2: per seed, taken,
    ready, within election_max, within l_L from each job's log into Result.
