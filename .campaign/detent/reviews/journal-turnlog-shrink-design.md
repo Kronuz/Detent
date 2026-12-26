@@ -94,3 +94,98 @@ Risk answers (file:line at 8a865ee):
   - `driver` held 2,264,072 B after a 4,096-group peak left (34,448 B after a peak of 64). At main, TurnLog alone holds 1,150,360 B (job 4d59da), so the driver's own vectors hold about 1.1 MB, which supports F2.
   - `inflight` held 725,304 B (forget) and 1,413,264 B (evict) whether the groups left during the turn or after it. With no trim, the two cases match by construction, so this is only the baseline the head arm is compared against.
   - The `forwarding` case forwarded on none of its turns, so it does not test F3. A probe for F3 needs a workload that forwards: longer-lived records across more than retain_segments segments.
+
+## Round 2
+
+Commit: 11e311178ab9
+Verdict: APPROVE pending 261226-075607-3c33dd
+Date: 2026-12-26
+
+Re-review of the fix range 8a865ee..11e3111: eb3274b is the code (a single line, turn_log.h:325, plus
+two tests) and 11e3111 is docs only. Class: TurnLog::trim's share over live groups. It holds when
+every pool (the stage vector, Staged::bytes, the next and index spare nodes) keeps the live-group
+share once groups halve, through forget and evict, idle or in flight. Zero live groups keeps at most
+4096 B, and steady turns allocate nothing.
+
+## Evidence I relied on
+
+All jobs ran at eb3274b, the code of 11e3111: 11e3111 changes only docs/mechanisms/turn-log-pools.md.
+
+- Suite 261226-052704-ef2b04 passed. It includes `journal_turn_log_leaves_during_a_turn` and
+  `journal_turn_log_evict_trims_pools`, which CMakeLists.txt adds as cases.
+- A1/A2 261226-052645-e2f894 passed:
+  - After every group left: -616 B and -688 B at peaks of 64 and 4,096.
+  - evict_trims_pools: 6,088 B and 425,344 B, within bounds of 14,336 B and 659,456 B.
+  - leaves_during_a_turn: forget -96/-112 B, evict 425,784/425,768 B (after the turn, then during it).
+  - Steady turns: 0 allocations.
+- Fails-without jobs, all three failing as intended:
+  - 261226-052654-0d4cbf (F1): trim-in-flight is the head minus line 325. It prints "forgets/evicts
+    during a turn trim the pools as after it" FAIL.
+  - 261226-052651-288d64 (F4): evict_trims_pools fails at pools-at-main.
+  - 261226-052648-c62208 (A1).
+- A2 at main's pools, 261226-052657-2199f1: 0 allocations, matching the head.
+- CI run 51941272528 at eb3274b: success. Run 51956602454 at 11e3111 (docs only) is queued.
+- Reviewer probe 261226-053122-3bfb1f at eb3274b against baseline 261226-051710-e8c1ad at aaa337e
+  (turn_log.h at main), read whole:
+  - inflight forget: 1,016 B both during and after the turn (main 725,304 B).
+  - inflight evict: 688,976 B both during and after (main 1,413,264 B).
+  - Its only failure is the `driver` case, which is F2 (Introduced main, hunt.md:101).
+
+## What I checked myself
+
+Scripts are in `.scratch/detent/review-journal-turnlog-shrink-design-2/`.
+
+1. The trim's lifecycle, every state and event, at 11e3111 (file:line):
+
+   | State \ event | forget/evict (:98, :115) | stage (:183) | completed (:251) | failed() (:275) | live()/keep() (:141, :124) |
+   |---|---|---|---|---|---|
+   | idle | trims now when groups halve | moves spare_ into the turn | throws | resets nothing in flight | grows sequences_ without trimming; the next trim raises groups_ by max (:328) |
+   | in flight | `trim` returns, groups_ unchanged (:325): the leave is owed | throws | puts spare_ back, then trim (:272) sees the halving | frees the turn's buffers with staged_; a later leave trims the nodes | as idle; a restore before completion cancels the owed trim, which is right |
+   | failed | trims (staged_ is empty) | throws | throws | — | — |
+
+   Only `trim` writes groups_ (:328, :333). Pools grow only in stage (notes, bytes, next nodes) and
+   in note (index nodes), and each of those is followed by a `completed` trim. No owed trim is lost.
+   A turn's own groups cannot leave mid-flight (:89, :105).
+2. The 168 B per evicted group claim holds:
+   - `evict` keeps one `evicted_` node, map<uint64_t, Evicted>: 32 B of tree links plus 8 B of key
+     plus `Evicted` {8 B, vector} at :336, so 72 B.
+   - It also reserves `live` to the group's live count (:107), 32 B per `Live` (static_assert :304).
+     The probe's groups each hold 3 Batch records, so 72 + 96 = 168 B.
+   - 4,095 x 168 = 687,960 B, which is evict minus forget at both the head and main.
+   - evict_trims_pools (Batch, Batch, Checkpoint, so 1 live record, 104 B) shows 425,344 B, about
+     4,096 x 104 = 425,984 B.
+   - `forget` frees the node (:94-96), and Host::park calls it after the table commit (host.h:503).
+   - The doc's paragraph and its line references match the code.
+3. Steady turns: line 325 adds no work. completed's trim on a stable count is the same
+   compare-and-return as before.
+4. Probe 261226-075607-3c33dd (`park_busy.sh`, queued) settles the open half of the predecessor's
+   407dbe/ced823 question. It runs park_count at 40,000 parked groups and fails if
+   `after_busy - last` exceeds 06c322's +271,128 B at 20,000 by more than 1 B per added group. That
+   would be a per-group cost outside the parking window. ced823 runs the same test, but its exit
+   checks only the parking-window slope.
+
+## Findings
+
+| ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
+|---|---|---|---|---|---|---|---|---|
+| F1 | no | defect | this branch | Closed. `trim` returns while a turn is staged and keeps groups_ (turn_log.h:325), so `completed` trims what the leaves owe. Both forget and evict are tested during and after a turn. | leaves_during_a_turn; ef2b04, e2f894; fails without 0d4cbf; probe 3bfb1f (1,016 B both ways for forget, matching for evict) | done | TurnLog::trim's share over live groups | "" |
+| F4 | no | gap | this branch | Closed: evict_trims_pools checks the evict path by value at peaks of 64 and 4,096. | e2f894; fails without 288d64 | done | TurnLog::trim's share over live groups | "" |
+| F5 | no | nit | this branch | Closed: doc item 3 states the bound per pool. The byte buffer's measured cost is in N1. | docs/mechanisms/turn-log-pools.md:17-21 | done | TurnLog::trim's share over live groups | "" |
+| F6 | no | nit | this branch | evict_trims_pools allows 160 B per group, but an evicted group with one live record keeps 104 B (72 + 32). At 4,096 groups the 229,376 B of slack would hide a 4,096-note stage vector that went untrimmed (48 B x 4,096 = 196,608 B, turn_log.h:534) if a change ever trimmed it on the forget path only. `trim` is a single function today, so nothing escapes now. | test/turn_log_test.cc evict_trims_pools `bound` | Bound at `peak * (72 + 32) + 4096`, the doc's own figure. | TurnLog::trim's share over live groups | "" |
+| N1 | no | nit | this branch | The byte buffer follows payload, not groups, so a k ↔ 2k oscillation regrows it on every cycle. With 1 steady 128 KiB group and 1 transient group that is every turn: 133,568 B and 8 allocations per join turn (main: 256 B and 4), plus 1 allocation on the turn after (main 0). At 64 + 64 it is 161,792 B against 16,384 B. This is documented and never hits a stable count, so A2 holds. Owner's call: (a) keep it; (b) trim `Staged::bytes` only at zero groups or against a recent-max payload; (c) trim only when the halving leaves fewer than, say, 8 groups' worth. | 3bfb1f vs e8c1ad `oscillate` | owner's call | TurnLog::trim's share over live groups | "" |
+
+F2 (TurnDriver's peak vectors, hunt.md:101, Introduced main) and F3 (copies_ on idle turns,
+hunt.md:103) are outside the narrowed ruling and stay hunt rows. 3bfb1f's `driver` failure is F2:
+after a 4,096-group peak the driver holds 1,539,080 B at the head and 2,264,072 B at main.
+
+## Not run
+
+- 261226-075607-3c33dd (park_count's after-busy heap at 40,000 groups) was queued. The verdict waits
+  on it. If it fails, the park_count window misses a per-group cost (the ruling's park_count site),
+  and that is blocking.
+- 261226-053123-ced823 (predecessor's) was still queued. Its exit covers only the slope check.
+- F3 still lacks a probe that forwards. Neither 3bfb1f nor e8c1ad forwarded on any turn.
+- 261226-052702-f469b7 (A3 at main) is done, exit 0. Its log shows 17,440 B and 1,150,360 B
+  retained at main, the A3 baseline.
+- No sanitizer or platform runs (CI's). CI at 11e3111 is queued (docs only); the code's CI at
+  eb3274b is green.
