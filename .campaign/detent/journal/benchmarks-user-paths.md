@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: waiting on jobs 261226-115545-464a79 261226-115549-e60edd 261226-115552-69d286 261226-115555-2dd5a4 261226-115558-ed6e85 261226-115602-2ee554 261226-115605-369d9f 261226-115607-5ff549 261226-115611-c3954c
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,23 +43,26 @@ Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 [artifact] | benchmarks/user-paths-2026-12-26.json: the four SUMMARY objects verbatim, host, job ids, commit 1514a971 (set 100k e60edd, read 100k 69d286, set 500k ed6e85, read 500k 2ee554; prepares 464a79, 2dd5a4) |
+| A2 | the four exclusive jobs above, 5 repetitions, medians with ranges |
+| A3 [artifact] | site/src/content/docs/benchmarks.md "What Is Measured": cold = fresh process; cached vs uncached (APFS clone of the store, major faults 7-8 vs 0); no whole-cache purge, says so |
+| A4 [artifact] | site/src/content/docs/benchmarks.md: set tables, read tables per size, warm table, footprint, reproduce; 5M rows stated as not measured |
+| A5 | campaign verify (below) |
+
+5M prepare 369d9f failed (detent-agent --daemonize did not return in 120 s); set/read skipped per lead ruling; the page says the rows are not yet measured.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Written: benchmarks/user-paths-2026-12-26.json, site/src/content/docs/benchmarks.md (rewritten; the old
+hash, scale and whole-snapshot tables and the unverified footprint table are removed).
 
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+- Discarded the uncommitted foreground-start change to benchmarks/user_paths/run.py (the 5M attempt): the measured
+  harness is commit 1514a971 and the page's Reproduce must match it. Saved as ~/.scratch/detent/bup-doc/foreground-5m.patch
+  for agent-start-at-scale.
+- Dropped the old footprint table (binary size, idle RSS): not remeasured at main, so not asserted.
