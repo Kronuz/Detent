@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: waiting on jobs 261226-052456-04cb3e 261226-052458-1dc09f 261226-052501-892a5a 261226-052505-f974bd, CI on the pushed branch
+State: ready to land
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,7 +38,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Round 2 jobs at Detent:24fc9470 and its mutants: 261226-052456-04cb3e (x52 strict beside the authority suite, A1+A2), 261226-052458-1dc09f (fails-without at mutant lower, A1+A2), 261226-052501-892a5a (fails-without at mutant probe, F1, 3 of 3), 261226-052505-f974bd (fails-without at mutant r3, F2, 3 of 3); probe 261226-052516-b05918 (reviewer's probe.sh I R1 R2 R3 at the head, numbers only). Then CI on the push (A3), brief's table, Result.
+1. Nothing: the lead lands (main moved 10 files outside the file set since the branch; merge is the lead's `--merge-main`).
+
+## Findings confirmed (for `campaign accept authority-restart-wake-timeout correctness`)
+
+- F1: plain at the head 261226-052456-04cb3e (52 of 52 with the process stop in round 3); fails-without 261226-052501-892a5a at mutant probe Detent:56f0c704, 3 of 3: "round 3's probe recorded 0 ms of a 150 ms owner stall by a process stop" plus the lower check (401-606 ms storage for 554-766 ms of syncs).
+- F2: plain at the head 261226-052456-04cb3e; fails-without 261226-052505-f974bd at mutant r3 Detent:2c03ca81, 3 of 3: round 3 "published 40-46 ms of storage for 396-433 ms of syncs in its stop less the owner's stalls".
+- N1: the messages above print both figures. N2: not done (optional).
 
 ## Blocked on
 
@@ -48,10 +54,16 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261226-003845-365631 (the fix passes 52 of 52 beside the authority suite) and fails-without 261226-003825-2dc665 (the old lower check fails on the injected 150 ms unrecorded owner stall, which reproduces the CI shape storage 105-146 ms vs syncs 245-305 ms); CI logs job158.log/job159.log cited in Doing (macos-arm64 51250634186 round 3, deficit 53 ms; macos-x86_64 159551537743 round 0, deficit 55 ms) |
-| A2 | 261226-003845-365631 (x52); 261226-003825-2dc665 (fails-without at refs/mutants/authority-restart-wake-timeout-lower) |
-| A3 | `ci:macos-arm64` (the suite check, CI-only) and CI on the pushed branch quest/detent/authority-restart-wake-timeout |
+| A1 | 261226-052456-04cb3e; fails without: 261226-003825-2dc665, 261226-052458-1dc09f |
+| A2 | 261226-052456-04cb3e; fails without: 261226-003825-2dc665, 261226-052458-1dc09f, 261226-052501-892a5a, 261226-052505-f974bd |
+| A3 | `ci:macos-arm64` (the suite check, CI-only) and CI on the pushed branch quest/detent/authority-restart-wake-timeout: run 51940890884 at Detent:2caa83c8, every job green (FreeBSD and headers skipped by the plan) |
+
+Probe 261226-052516-b05918 (reviewer's probe.sh at Detent:24fc9470): I 32 of 32 passed beside the authority suite; round 3 recorded 2 stalls every run (longest 150-202 ms), margin storage - reached -2 to -10 ms, owner's own syncs 0 ms; round 0 margin +13 to +23 (pre-existing over-exclusion by the blocks). R1, R2, R3 each fail 3 of 3.
 
 ## Result
 
-<pending>
+Cause (A1): test, not product. The runtime counts a sleeping owner only to each 10 ms slice's due + 2 ms, so a stretch the owner did not run (host stall) is left out of the published storage figure while the sync hook counts the whole sync; CI's deficits were 53 and 55 ms, one stall each.
+
+Fix (test only, tests/detent_authority/test_restart_wake.cc, Detent:896e442e and Detent:81f4a1ad): the lower check and the stop's own time leave out the owner's stalls, measured by a self-rearming 2 ms timer on the owner's loop (records [expiry, ran] when 5 ms or more late, so a whole-process stop is seen). Round 3 injects a 150 ms process stop (SIGSTOP from a helper forked before any thread) and a 150 ms posted handler, each on a write of its own, and checks the probe recorded each (all but 10 ms); its first write's 100 ms delayed journal sync is unstalled, so the lower check covers it whole. Tolerances unchanged; upper check, cap and wall check unchanged.
+
+Numbers: x52 under ctest -j4 beside the authority suite, 52 of 52 (04cb3e). The probe accounts the stalls to -2..-10 ms of the runtime's figure (32 runs). Mutants: posted probe 3 of 3 fail (0 ms of the stop recorded), runtime undercount R3 3 of 3 fail (40-46 ms of storage for 396-433 ms), old lower check fails (396 vs 671 ms).
