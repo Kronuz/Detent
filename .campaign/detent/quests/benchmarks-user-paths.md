@@ -27,9 +27,9 @@ benchmark source and the raw artifact. A reader can rerun every number from the 
   builds one store per size and runs every case above; a raw artifact
   `benchmarks/user-paths-<date>.json` records machine, OS, build type, commit, store size, cold
   and warm cases per API, repetitions, medians and ranges.
-- A2 Every published number comes from `quiet exclusive` jobs (each under 30 minutes; split by
-  size), at least five repetitions per case, medians with ranges; the jobs' ids are in the
-  artifact and the journal.
+- A2 [artifact] Every published number comes from `quiet exclusive` jobs (each under 30 minutes;
+  split by size), at least five repetitions per case, medians with ranges, at one named commit;
+  the jobs' ids are in the artifact (`benchmarks/user-paths-<date>.json`) and the journal.
 - A3 [artifact] "Cold" is defined on the page by what it includes and by the file-cache state.
   If this machine cannot drop the page cache unprivileged, the page says the file cache was warm
   and cold means a fresh process. Never call a warm-cache run cold-cache.
@@ -44,6 +44,10 @@ None: benchmarks and a docs page. The harness uses the public C reader API, the 
 APIs and the `detent` CLI as a user would.
 
 ## Decisions
+
+Lead, 2026-12-26: A2 is an artifact criterion. Published numbers are measured at one named commit
+(Detent:1514a971) and cited with their job ids; a merge of main before landing does not rerun them.
+
 
 Owner, 2026-12-26: the page shows set-at-scale and per-API cold and warm read costs, `detent get`
 included, factual and present tense.

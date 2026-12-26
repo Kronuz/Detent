@@ -17,29 +17,35 @@ continue in the same shell.
 
 ### Using Homebrew under macOS
 
-```sh
+```bash
 brew install Kronuz/tap/detent
 ```
+
+The release pipeline checks this install by running `tests/release/services/first-run-e2e.sh` against the installed package.
 
 ### Using the RPM under Linux
 
 Each release attaches a portable RPM per architecture:
 
-```sh
+```bash
 sudo dnf install ./detent-<version>-1.x86_64.rpm
 ```
+
+The release pipeline checks the RPM by installing it and running `packaging/rpm/package-e2e.sh` and `tests/release/services/first-run-e2e.sh`.
 
 ### Building from Source
 
 Without a package, build the programs from a clone and put them on your `PATH`:
 
-```sh
+```bash
 git clone https://github.com/Kronuz/Detent.git
 cd Detent
 cmake -B build -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF
 cmake --build build -j 4
 export PATH="$PWD/build/src:$PATH"
 ```
+
+The docs end-to-end run (`tests/docs/run_e2e.py`) builds the checkout with `cmake` the same way before it runs the examples.
 
 The [Installation](/Detent/installation/) section covers compiler requirements,
 build options and platform notes.

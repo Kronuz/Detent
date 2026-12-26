@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the 2026-10-14 review of paged delivery, written when a flat image was the default writer. The agent writes one paged format ([LOCAL_IMAGE_FORMAT.md](LOCAL_IMAGE_FORMAT.md)).
+
 # Validated Architectural Blueprint: paged delivery completion
 
 **Date:** 2026-10-14
