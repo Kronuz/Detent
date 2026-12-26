@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: waiting on jobs 261226-001838-910c0b 261226-001851-39e656 261226-001904-05c661 261226-001916-4185f3 261226-001927-0eb64a 261226-001939-559b54 261226-001950-220ced 261226-001959-11cb0f 261226-003337-b405c7 261226-003348-a1c07b 261226-003353-3b0be2 261226-003357-9b60fc 261226-003402-4b189d 261226-003411-0d80cb 261226-003415-556cc7 261226-003419-1c7cc8 261226-003423-a12d30
+State: blocked on lead: test/consensus_test.cc joins the file set (Blocked on 1); jobs pending 261226-044648-6cfe69 261226-044649-37f4b0 261226-044650-44ee72 261226-044847-c38688 261226-001959-11cb0f 261226-003337-b405c7 261226-003348-a1c07b 261226-003353-3b0be2 261226-003357-9b60fc 261226-003402-4b189d 261226-003411-0d80cb
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,6 +35,19 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   mutant consensus:3d5b37b (5aeff6f's parent 62dd5a6 with core.h at main, ref
   refs/mutants/a2-fix-reverted). Cancelled round-1 a82cef, 8064f0, d0de6b, 5b195b (superseded);
   mutant fails-without jobs kept (code they revert unchanged).
+- 2026-12-26 session 3: suite 9a52ce at 5aeff6f failed 2 of 248 (log
+  ~/.scratch/campaign/jobs/261226-021501-9a52ce/a1/log): (1) consensus_consensus, 14 x "source
+  and transfer delays keep periodic contact even when replies are dropped" (consensus_test.cc:1638,
+  snapshot_sender_keepalive_pacing; also CI asan-ubsan and tsan, run 51909967456); (2)
+  consensus_transport_peers late-append "5 ms hog: commits FAILED, slowest 2006 ms" (peers_test.cc:1355;
+  passes on CI's Linux runs). (1)'s cause: the check asserts `!keepalive->read_probe` on a snapshot
+  peer's keepalives with 10 reads pending; the fix's Probe-send row gives every keepalive
+  needed_probe, so the check pins main's design, not a safety property (a same-term answer from
+  any voter confirms leadership; etcd counts heartbeat acks from snapshot-state peers the same way).
+  (2) is a 2 s timing bound under a 5 ms executor hog; the change touches no path without reads.
+  Attribution jobs: consensus_consensus_test at main 6cfe69; late-append x10 at main 37f4b0, at
+  5aeff6f 44ee72. Drafted the strengthened check (uncommitted, consensus_test.cc is outside the file
+  set, Blocked on 1), probe c38688 (unversioned, not evidence).
 
 ## A1: the cause, per path (docs/mechanisms/read-lease.md "Reads while persisting")
 
@@ -57,6 +70,12 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Next
 
+0. Lead rules Blocked on 1. Under A: read probe c38688 (the draft, uncommitted in the code
+   worktree's test/consensus_test.cc: keep it, the probe runs on it), commit it, `campaign verify
+   --for A3`, plus a fails-without of that consensus_test case at main is not possible (main
+   fails the new check by design: probe 0), so the plain case at the head and 6cfe69 (main
+   passes the old check) are its evidence. Read 37f4b0/44ee72: late-append failures at main vs
+   head (queue was 44 jobs at 04:50, so beyond 40 min).
 1. Read round 2's jobs whole (Evidence); paste `campaign brief`'s table. A2: per seed, taken,
    ready, within election_max, within l_L from each job's log into Result.
 2. A mutant that survives: fix its case, new mutant commit, new fails-without job.
@@ -66,7 +85,17 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Blocked on
 
-None. msg-1558 ruled (quest Decisions, Detent:9eb47034): (1) the bound is the read's deadline,
+1. test/consensus_test.cc:1638 (snapshot_sender_keepalive_pacing) pins main's probe-free
+   keepalive; it is outside the file set. Options: (A, recommended) add consensus_test.cc to the
+   file set and replace `!keepalive->read_probe` with value checks: the snapshot peer's keepalives
+   carry the pending reads' newest probe (the same one while replies drop), and one answer makes all
+   10 reads ReadReady (drafted uncommitted in the worktree; a strengthening, D152); (B) strip the
+   probe from snapshot-contact keepalives (replicate's snapshot path), restoring the check: a
+   special case of the one keepalive shape that delays reads on a snapshot peer until its install,
+   with no safety gain. Code jobs at 5aeff6f (A1 0d80cb, A2 b405c7 a1c07b 3b0be2 9b60fc 4b189d)
+   may stand under A (a test-only commit; the tool decides), go stale under B.
+
+Earlier: msg-1558 ruled (quest Decisions, Detent:9eb47034): (1) the bound is the read's deadline,
 election_max; each arm 3 runs at 3 seeds, the share within l_L reported; (2) append_overlap_test.cc
 and follower-read.md joined the file set; (3) the Read refused Busy while persisting is a hunt row
 for a follow-up quest, left unchanged here.
@@ -85,6 +114,15 @@ Round 2 at consensus:5aeff6f (queued 2026-12-26 00:33-00:34):
   refusal-unacked 05c661, refusal-any-start 4185f3 (read-answers); reads-wait-persist 0eb64a,
   applied-waits-persist 559b54, deadline-waits-persist 220ced (read-follower); probe-exact 11cb0f
   (read-overlap). All 261226-0019xx / 0018xx.
+  Read whole (session 3), each exit 1 with FAIL lines of the target case, no build error:
+  910c0b "a keepalive sent while 1 persists carries the read's probe: 0" (Probe send);
+  39e656 "its success confirms the later read at the lease step" (Probe ack); 05c661 "a refusal
+  of its own start ... confirms the read" (Probe ack, refusal); 4185f3 "a refusal echoing another
+  start confirms nothing" (Probe ack, ruling 1); 0eb64a "the Applied of 1, while entry 2
+  persists, completes read 900" and "read 901 ... completes at once" (Busy return); 559b54 "the
+  Applied of 1 ... completes read 900" (Busy return, Applied); 220ced "read 902 is refused
+  NotLeader at its send plus election_max, still persisting" (Deadline). 11cb0f (Read limit)
+  still queued.
 - A2 arms, each at seeds 20261213 1 2: 300 600 reads 261226-003337-b405c7, 100 200 reads
   261226-003348-a1c07b, 300 600 checkpoint reads 261226-003353-3b0be2, 100 200 checkpoint reads
   261226-003357-9b60fc; fails-without at consensus:3d5b37b (core.h at main) 261226-003402-4b189d.
@@ -100,6 +138,10 @@ Round 2 at consensus:5aeff6f (queued 2026-12-26 00:33-00:34):
 | A3 | pending: a12d30, 556cc7, 1c7cc8 |
 
 ## Result
+
+Contract: consensus:rpc-lane is unchanged (worker.h, rpc-lane.md untouched; wire format the
+same). Core's behavior a peer sees: every keepalive, a snapshot peer's included, carries
+`read_probe` (the newest unanswered), and any same-term success or own-start answer confirms reads.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
