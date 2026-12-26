@@ -260,14 +260,14 @@ int main(int argc, char **argv) {
 		const auto run1 = record_run(root, pc::durable(root, empty), std::span(&first, 1), {});
 		const auto started = std::chrono::steady_clock::now();
 		// Each phase's wall and CPU time, its context switches (voluntary: a blocked call; involuntary: a
-		// preemption), and its share in restores, scans, recoveries and recorded runs.
+		// preemption), and its share in restores, scans, modelled cuts, recoveries and recorded runs.
 		struct Mark {
 			std::chrono::steady_clock::time_point wall;
 			struct rusage usage;
-			pc::Spent restoring, scanning, recovering, recording;
+			pc::Spent restoring, scanning, cutting, recovering, recording;
 		};
 		auto mark = [] {
-			Mark now{std::chrono::steady_clock::now(), {}, pc::restoring, pc::scanning, recovering, recording};
+			Mark now{std::chrono::steady_clock::now(), {}, pc::restoring, pc::scanning, pc::cutting, recovering, recording};
 			::getrusage(RUSAGE_SELF, &now.usage);
 			return now;
 		};
@@ -287,6 +287,7 @@ int main(int argc, char **argv) {
 						 now.usage.ru_nivcsw - last.usage.ru_nivcsw);
 			spent("restore", now.restoring - last.restoring);
 			spent("scan", now.scanning - last.scanning);
+			spent("cut", now.cutting - last.cutting);
 			spent("recover", now.recovering - last.recovering);
 			spent("record", now.recording - last.recording);
 			std::fprintf(stderr, " (wall/cpu)\n");

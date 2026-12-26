@@ -61,7 +61,7 @@ private:
 	std::chrono::steady_clock::time_point wall_;
 	double cpu_;
 };
-inline Spent restoring, scanning; // restore() and Recording's scans of the real directory
+inline Spent restoring, scanning, cutting; // restore(), Recording's scans of the real directory, after_power_cut()
 
 inline std::string slurp(const std::filesystem::path &path) {
 	std::ifstream in(path, std::ios::binary);
@@ -193,6 +193,7 @@ inline constexpr Entries all_entries[] = {Entries::Durable, Entries::All, Entrie
 // disk first) holding only durable bytes (cut short, or zero-filled to their current size). Not modeled:
 // a macOS file fsynced but not yet device-flushed is forgotten by a kill restart (stricter than the disk).
 inline Files after_power_cut(const fl::filesystem &state, Entries entries, Data data) {
+	const Timed timed(cutting);
 	auto copy = state.snapshot();
 	copy.crash(0, {.names = entries == Entries::Durable ? fl::name_pick::durable : fl::name_pick::all,
 				   .size = data == Data::Zeros ? fl::size_pick::current : fl::size_pick::durable,
