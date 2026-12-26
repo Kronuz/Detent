@@ -19151,6 +19151,21 @@
         ]
       },
       "text": "set relay-service-refused-sync-flake: unlocks relay-service-refused-sync-flake; namespace-s9-s10; msgpack-adoption; legacy-i; legacy-h-lifecycle-docs; journal-turnlog-shrink; journal-delete-flush-by-mode; history-batch-descriptors; detent-on-drivers; authority-native-sync-timing; split-consensus; relay-service-layouts-base-flake; reader-s7-s9; rc4-restoration; rc3-sustained-capacity; rc2-client-performance; rc1-integration; paged-first-touch-one-shape; ninja-only; docs-site-start; detent-multicast-seeds; authority-restart-wake-timeout"
+    },
+    {
+      "announced": {
+        "at": "2026-12-25T23:27:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-25T23:27:14",
+      "by": "campaign",
+      "closed": "both started with contributors",
+      "id": "msg-1557",
+      "settles": {
+        "todo": "c689eb4f"
+      },
+      "text": "to do, critical path first:\ntodo: start reader-switch-thread-identity (launchable; new): `campaign start reader-switch-thread-identity`, or park it with a reason\ntodo: start relay-service-layouts-base-flake (launchable; new): `campaign start relay-service-layouts-base-flake`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
