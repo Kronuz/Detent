@@ -1,6 +1,6 @@
 # rc5-services-followups: journal
 
-State: ready for review
+State: waiting on jobs 261225-233611-f83266 261225-233619-dedf64 261225-233626-03f8fa (A4 suite); CI runs after the push
 Quest: .campaign/detent/quests/rc5-services-followups.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
