@@ -22400,17 +22400,48 @@
         "bindings/rust/benches/**",
         "bindings/rust/Cargo.toml"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T15:54:32",
+          "ci_skipped": "CI 52009027909 at 578e8b1e: every Linux job, TSan, ASan/UBSan, bindings (Ubuntu and macOS 15) green; macos-arm64 and macos-x86_64 got no runner for 2 h (macOS 15 runner starvation); the macOS suite passed locally (22adaf)",
+          "commit": "2d843c9c278fea146574ac9276ffcf84734926c7",
+          "criteria": {
+            "A1": "benchmarks/user-paths-2026-12-26.json: the four SUMMARY objects verbatim, host, job ids, commit 1514a971 (set 100k e60edd, read 100k 69d286, set 500k ed6e85, read 500k 2ee554; prepares 464a79, 2dd5a4)",
+            "A2": "[artifact] `benchmarks/user-paths-2026-12-26.json`: \"1514a97134c13b6a87975f30357fead7735a231e\" (quiet exclusive, 5 repetitions, medians with ranges; jobs e60edd set 100k, 69d286 read 100k, ed6e85 set 500k, 2ee554 read 500k, ids in the file)",
+            "A3": "site/src/content/docs/benchmarks.md \"What Is Measured\": cold = fresh process; cached vs uncached (APFS clone of the store, major faults 7-8 vs 0); no whole-cache purge, says so",
+            "A4": "site/src/content/docs/benchmarks.md: set tables, read tables per size, warm table, footprint, reproduce; 5M rows stated as not measured",
+            "A5": "suite 261226-144540-22adaf, exit 0, docs rules included"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "68d9f6c347c89f371e84f253335c3ba802720b24",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-144540-22adaf",
+              "level": "light",
+              "seconds": 1223.9,
+              "state": "done",
+              "what": "benchmarks-user-paths check suite at 68d9f6c347c8"
+            }
+          ],
+          "final": true,
+          "from": "45f65973de757cb9e106e3948bdb8081a382ee16",
+          "reason": "",
+          "tested": "29af19316785b10e3874a8bf73a8d381a0bd0e61"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Benchmarks page: set at scale, cold and warm reads per API and detent get",
-      "updated": "2026-12-26T08:53:26",
-      "worktree": "../Detent-wt/detent/benchmarks-user-paths"
+      "updated": "2026-12-26T15:54:49",
+      "worktree": ""
     },
     "bound-port-log-race": {
       "accepted": {},
