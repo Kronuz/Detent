@@ -1,6 +1,6 @@
 # set-latency-floor: journal
 
-State: ready for review
+State: waiting on jobs 261226-151231-52aefd 261226-152202-22c7fd 261226-152209-1f8bfa 261226-152224-c2f887
 Quest: .campaign/detent/quests/set-latency-floor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -64,7 +64,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending: exclusive row 261226-151231-52aefd at Detent:f6bc2ece (before); docs/mechanisms/set-latency.md after it |
+| A2 | pending: before 261226-151231-52aefd (Detent:f6bc2ece), after 261226-152224-c2f887 (Detent:1ba43cc9), same probe, exclusive, 5 reps; fails-without 261226-152209-1f8bfa at mutant Detent:1939070a (refs/mutants/set-latency-floor-full-file) |
+| A3 | pending: test_producer_sync at the fix 261226-152202-22c7fd; fails-without 261226-152209-1f8bfa at the mutant |
+| A4 | after operator-input-doors lands and the lead registers A3 |
 
 ## Result
 
