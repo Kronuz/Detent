@@ -22172,6 +22172,8 @@
       "after": [
         "cli-set"
       ],
+      "base": "871a81c44699cb2796e8be8470df9286aa9aa286",
+      "branch": "quest/detent/canonical-digest-removal",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -22223,9 +22225,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Remove the unread canonical command digest",
-      "updated": "2026-12-23T13:26:10"
+      "updated": "2026-12-26T08:23:41",
+      "worktree": "../Detent-wt/detent/canonical-digest-removal"
     },
     "ci-asserts-on": {
       "accepted": {},
