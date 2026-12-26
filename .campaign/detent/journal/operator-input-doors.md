@@ -26,9 +26,17 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 1. Write imports.txt from the census (macOS); ctest test_release_imports in tests/CMakeLists.txt
    (Ninja, no sanitizer); mutants X7-X10 and a getenv outside its owners (dep patch for X10 via
    mutant.sh under `_deps/`); push for Linux's census, fold its lines.
-2. Round 2 once the lead extends the file set (msg-1573 to the lead): Args, environment(Entry),
-   detent_cli's one main; A1 probes; A3 golden.
-3. Round 3: A5 run(configure(host, args)) and the whole-struct dump; the differential in tests/release.
+2. Round 2 once the lead extends the file set (msg-1573): first port correctness r3's
+   differential.sh and vectors.txt (home .scratch/detent/review-rc5-operator-values-correctness-r3/)
+   into tests/release/compat as A5's differential, run at the base as its control. Then Args:
+   today's grammars differ by program and their error order is behavior (vectors auth-help-late,
+   auth-positional), so Args keeps each idiom, by entry: `present(e)` (has_flag, `--system` for
+   locations), `first(e)`/`last(e)` (arg_value; authority/relay `values[arg]=`), `count(e)` (-v),
+   a logging group matched before the program's group over the words it leaves, per-entry value
+   rule (refuse `-` or `--`), the program's unknown-word message, `refusal()` raised where today's
+   loop throws, `forward(except...)` opaque for get's launch, positionals for get/set. Readers take
+   the program's enum; detent_cli's main builds Args; environment(Entry) is the one getenv.
+3. Round 3: A5 run(configure(host, args)) and the whole-struct dump.
 
 ## Blocked on
 
