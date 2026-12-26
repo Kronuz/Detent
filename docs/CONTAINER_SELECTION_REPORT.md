@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the container-selection report. The selection landed 2026-10-24 and `detent::flat_map` holds all four fields ([CONTAINER_SELECTION_ARCHITECTURE.md](CONTAINER_SELECTION_ARCHITECTURE.md)). The shared-memory comparisons, the `detent-reader` target and `test_agent_http` it names are removed.
+
 # Model container selection: report
 
 **Date:** 2026-10-24. **Branch:** `track/container-selection` (base `main` at `80d4071`).

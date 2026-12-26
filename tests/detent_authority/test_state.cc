@@ -492,7 +492,6 @@ void command_continuations() {
 	auto validated = decoder.take();
 	assert(!decoder.done() && throws([&] { decoder.take(); }));
 	assert(encode(validated.command(), limits) == bytes);
-	assert(validated.canonical_digest() == digest(command, limits));
 	assert(validated.limits() == limits);
 	std::size_t expected_bytes = 26; // default, presence, percentage, rollout value, override count
 	for (const auto &[key, value] : definition.overrides)
@@ -517,7 +516,6 @@ void command_continuations() {
 			if (accepts) {
 				auto value = cursor.take();
 				assert(encode(value.command()) == corrupt);
-				assert(value.canonical_digest() == digest(decode(corrupt)));
 			} else {
 				assert(throws([&] { cursor.step(insufficient); }));
 				bool drained = false;
@@ -547,7 +545,7 @@ void command_continuations() {
 	auto moved = std::move(pending);
 	assert(!pending.done() && pending.discard(first));
 	assert(drive(moved) > 16);
-	assert(moved.take().canonical_digest() == digest(command, limits));
+	assert(encode(moved.take().command(), limits) == bytes);
 	for (auto [mutations, overrides, padding] : {std::tuple{128u, 31u, 47u}, std::tuple{1u, 256u, 46u}}) {
 		KnobDef large;
 		large.rollout_value = 1;
@@ -561,7 +559,6 @@ void command_continuations() {
 		CommandDecoder cursor(canonical);
 		assert(drive(cursor) > 16);
 		auto completed = cursor.take();
-		assert(completed.canonical_digest() == digest(maximum));
 		assert(encode(completed.command()) == canonical);
 		if (mutations == 128)
 			assert(canonical.size() > Limits{}.request_bytes * 98 / 100);
@@ -697,7 +694,7 @@ void semantics() {
 	auto capture = state;
 	auto reordered = first;
 	std::reverse(reordered.mutations.begin(), reordered.mutations.end());
-	assert(digest(reordered, limits) == digest(first, limits));
+	assert(encode(reordered, limits) == encode(first, limits));
 	assert(apply(reordered) == result && state.revision() == 1);
 	auto conflict_identity = first;
 	conflict_identity.mutations[0].value = KnobDef{9};
@@ -1061,7 +1058,7 @@ void restart_raise() {
 	auto fitted = replay(roomy, 5, encode_batch({wide(4, 'c')}, roomier));
 	assert(fitted.results.front().status == Status::Applied && fitted.state.size() == 3);
 	// A3: a retry of the pre-raise sequence, now proposed under the raised limits, returns its receipt.
-	assert(digest(full, old) == digest(full, raised));
+	assert(encode(full, old) == encode(full, raised));
 	auto retried = replay(replayed, 4, encode_batch({full}, raised));
 	assert(retried.results.front() == expected[2] && retried.state.size() == 2);
 	// New groups carry the raised limits and grow past the old ceiling.

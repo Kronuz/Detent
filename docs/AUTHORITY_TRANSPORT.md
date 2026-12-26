@@ -1,8 +1,10 @@
+> Status: HISTORY (2026-12-25): the October 2026 record of the authority's peer transport and HTTPS adapter, kept for its encodings and limits. Live description: [AUTHORITY_ARCHITECTURE.md](AUTHORITY_ARCHITECTURE.md).
+
 # Authority transport implementation
 
 **Status:** Bounded peer listeners, authenticated control/bulk lanes, HTTPS and fixed-voter configuration are implemented under the [validated service blueprint](ASYNC_AUTHORITY_ARCHITECTURE.md). Three-process failure and scale acceptance remain open.
 
-The transport code lives in `src/detent_authority/transport/`. It depends on the strict consensus types and OpenSSL 3.0 or later, without modifying the legacy cluster protocol or existing durable encodings. The optional authority build links these primitives through `detent_authority_transport`; the daemon selects HTTPS when `publisher_tls` is configured. Replicated configuration requires HTTPS and peer mutual TLS; the existing single-voter loopback profile remains available.
+The peer transport is the `consensus::transport` target of the pinned `consensus` library; `src/detent_authority/transport/` holds the HTTPS client header, and the authority links both as `detent_authority_transport` (`src/detent_authority/CMakeLists.txt`). It depends on the strict consensus types and OpenSSL 3.0 or later, without modifying the legacy cluster protocol or existing durable encodings. The optional authority build links these primitives through `detent_authority_transport`; the daemon selects HTTPS when `publisher_tls` is configured. Replicated configuration requires HTTPS and peer mutual TLS; the existing single-voter loopback profile remains available.
 
 ## Admission and encoding
 
@@ -28,7 +30,7 @@ The transport tests use real TLS records over both OpenSSL BIO pairs and asynchr
 
 The four transport suites and certificate fixture pass natively (3.70 seconds) and under ASan/UBSan (4.03 seconds) with OpenSSL 4.0.3. Directly compiled authentication and asynchronous pipe tests also pass with OpenSSL 3.6.5. The full application build succeeds; a broader selection passes 23 of 24 suites, with the TCP diff-cache test unable to connect to its local server. Existing authority state, both Node/cluster scheduling profiles, service and process-recovery tests pass. These results do not replace the complete-component acceptance gates.
 
-The real TCP test remains registered as `test_authority_transport_tls`. After restoring session permissions, it passes over real loopback TCP (2.76 seconds including certificate setup). Authenticated three-process failure/scale tests remain unqualified until service integration is complete. The earlier permission-limited run could not bind TCP and could not connect to the diff-cache server; those failures do not qualify network behavior.
+The real TCP tests are `test_authority_transport_peers` and `test_authority_transport_https` (`tests/detent_authority/CMakeLists.txt`). After restoring session permissions, it passes over real loopback TCP (2.76 seconds including certificate setup). Authenticated three-process failure/scale tests remain unqualified until service integration is complete. The earlier permission-limited run could not bind TCP and could not connect to the diff-cache server; those failures do not qualify network behavior.
 
 The peer runtime now supplies bounded incoming handshakes, per-voter control/bulk lanes, deterministic lower-ID dial ownership, authenticated reconnect generations, retained Worker admission and SnapshotChannel dispatch. Shutdown closes pending connects and active streams, then retains the runtime until original operations are reaped. The optional shared HTTP TLS adapter retains one owned plaintext read across deferred reply writes and returns a pipelined byte to the parser. Incremental consensus CPU work and other-platform native qualification remain separate open gates. Review the complete service after these gates pass; this module is not Stage 4 completion.
 

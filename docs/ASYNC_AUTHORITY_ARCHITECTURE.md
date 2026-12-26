@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the blueprint for the authenticated authority service. That service runs as `detent-authority` and `detentd` ([ACTORS.md](ACTORS.md), [AUTHORITY_ARCHITECTURE.md](AUTHORITY_ARCHITECTURE.md)); the Worker API, the deferred HTTP reply capability and the library commits named below are removed or superseded. The text below is kept for its reasoning.
+
 # Authenticated authority with completion-based IO
 
 **Status:** Validated Architectural Blueprint, Architect GO for autonomous implementation as one complete component. Review follows the completed component, with correction rounds as needed. The bounded application/runtime component has source GO; final qualification is recorded in [AUTHORITY_ARCHITECTURE.md](AUTHORITY_ARCHITECTURE.md).

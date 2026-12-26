@@ -205,30 +205,21 @@ class LeaseClock {
 	std::uint64_t origin_ = read();
 };
 std::array<std::atomic<StorageWait *>, sync_slots> sync_sinks{};
-template <std::size_t Slot, StorageWait::Queue Queue> int slot_fsync(int fd) noexcept {
-	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fsync_call(fd); });
+// A slot's timer, told each sync's start and end by completion on every backend: the owner's own
+// blocking call on its thread, or a job's (a worker's call, a native queued sync) while the owner sleeps.
+template <std::size_t Slot, StorageWait::Queue Queue> void slot_timer(kronuz::journal::SyncRun run, bool started) noexcept {
+	StorageWait *wait = sync_sinks[Slot].load(std::memory_order_acquire);
+	if (!wait)
+		return;
+	if (run == kronuz::journal::SyncRun::call && wait == owner_storage)
+		wait->sync(started);
+	else
+		wait->job_sync(Queue, started);
+	if (const auto next = default_seam().timer) // the default seam's timer, a test's probe
+		next(run, started);
 }
-#ifdef __APPLE__
-template <std::size_t Slot, StorageWait::Queue Queue> int slot_fcntl(int fd, int command) noexcept {
-	if (command != F_FULLFSYNC && command != F_BARRIERFSYNC)
-		return default_seam().fcntl_call(fd, command);
-	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fcntl_call(fd, command); });
-}
-#endif
-#ifdef __linux__
-template <std::size_t Slot, StorageWait::Queue Queue> int slot_fdatasync(int fd) noexcept {
-	return time_sync(sync_sinks[Slot].load(std::memory_order_acquire), Queue, [&] { return default_seam().fdatasync_call(fd); });
-}
-int default_writeback(int fd) noexcept { return default_seam().writeback_call(fd); }
-#endif
 template <std::size_t Slot, StorageWait::Queue Queue> void slot_syncs(kronuz::journal::PosixIO &io) {
-#ifdef __APPLE__
-	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fcntl<Slot, Queue>);
-#elif defined(__linux__)
-	io.replace_sync_calls(&slot_fsync<Slot, Queue>, &slot_fdatasync<Slot, Queue>, &default_writeback);
-#else
-	io.replace_sync_calls(&slot_fsync<Slot, Queue>);
-#endif
+	io.time_syncs(&slot_timer<Slot, Queue>);
 }
 template <StorageWait::Queue Queue, std::size_t... Slots>
 constexpr std::array<void (*)(kronuz::journal::PosixIO &), sizeof...(Slots)> slot_tables(std::index_sequence<Slots...>) {

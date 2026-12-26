@@ -1,3 +1,5 @@
+> Status: HISTORY (2026-12-25): the 2026-10-27 restart index of the library extraction. Extraction and adoption ran as campaign quests; the pins are in `cmake/dependencies.json` and [DEPENDENCIES.md](DEPENDENCIES.md).
+
 # Reusable-library extraction checklist
 
 **Updated:** 2026-10-27. This is the restart index for extraction work. The historical audit is [LIBRARY_BOUNDARIES.md](LIBRARY_BOUNDARIES.md); its original inventory and test counts are not current completion claims. Extraction and consumer adoption are separate gates.

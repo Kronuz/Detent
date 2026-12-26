@@ -128,3 +128,21 @@ Overrides and rollouts work the same for every knob. A batch size of 25 that
 the `beta` group sees as 7 and 10% of callers see as 50 is
 `{"default": 25, "rollout_pct": 10, "rollout_value": 50, "overrides": {"beta": 7}}`.
 :::
+
+---
+
+## Valid Overrides
+
+An override is an integer that forces the group's value, or an object whose only
+member is `rollout_pct`, an integer from 0 to 100. A definition holds at most
+256 overrides (see [Limits](/Detent/reference/limits/)). The authority refuses
+one that breaks these rules whole, so the knob keeps its definition:
+
+```sh
+detent set payments:new_processor '{"default":0,"overrides":{"beta":{"rollout_pct":101}}}'
+```
+
+<!-- e2e:begin
+exit: 1
+stderr-contains: refused: HTTP 400
+e2e:end -->

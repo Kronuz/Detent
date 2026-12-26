@@ -1,7 +1,7 @@
 # follower-read-availability review: correctness
 
-Commit: 612b25f77a0d
-Verdict: CHANGES
+Commit: db609b52ff31
+Verdict: APPROVE
 Date: 2026-12-26
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
@@ -12,75 +12,106 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
+Re-review of 612b25f..db609b5 for round 1's F1 (at 612b25f77a0d, CHANGES), with ReadIndex
+confirmation reviewed as a whole mechanism.
+
 ## Evidence I relied on
 
-- Suite 261226-051412-d5ea22 at 612b25f (exit 0) and crash model 261226-051408-2388b7,
-  261226-051409-f4a0a6 (exit 0): A3's suite and crash model; not rerun.
-- A1 fails-without logs, read whole for their FAIL lines (each a mutant on 1ec1bb3; core.h and
-  read_lease_test.cc are unchanged since, so they still count): 910c0b keepalive-no-probe, 39e656
-  ack-at-full-step, 05c661 refusal-unacked, 4185f3 refusal-any-start (read-answers); 0eb64a
-  reads-wait-persist, 559b54 applied-waits-persist, 220ced deadline-waits-persist (read-follower).
-  Each FAILs the value check of its row.
-- Still queued, not relied on: fc57a9, 65df8a, 8172a4 (read-counts-non-voters at consensus:643feab;
-  I checked the mutant's diff is the one-line `acknowledged()` change and that the learner check at
-  consensus_test.cc:1644 must fail on it: the learner's ack plus the leader's own makes the quorum of
-  2), 11cb0f, 1838f3, ca25db, 1288b8, e13381, 4b189d.
+- Suite 261226-065525-be4e5b at db609b5: 248 of 248, `consensus_follower_read` (with `reopen`)
+  passed. Crash models 1fe8c0, b97a44 (exit 0). Not rerun.
+- F1 fails-without, logs read for their FAIL lines: 261226-065449-ac688a and 261226-065453-1a8921
+  run mutant consensus:c69d200c9d29, which is db609b5 with only `response.success ||` restored at
+  core.h:1770 (checked by diff). ac688a: "FAIL an answer to probe 86 of the previous start
+  confirms no read of the reopened start: ready at 3, below W at 5"; 1a8921: "FAIL a success
+  echoing another start confirms nothing (F1)". N3's mutants: a58a80 lease-step-unready "FAIL read
+  78: admitted at the lease step, done"; 127399 busy-deadline-unarmed "FAIL read 902's deadline ...
+  18446744073709551615".
+- My round-1 probe at the fix head, 261226-080112-8fb858: `review-cross-start` and
+  `review-stale-term` pass.
+- A2: d47d1d, c24954, bde83d, a1fbea at db609b5, logs read. Every arm and seed has at least 95% of
+  taken reads ready within election_max. The lowest is 300-600 checkpoint seed 2 at 133 of 138;
+  its other 5 were refused NotLeader at their deadline, not answered late. The A2 fails-without
+  261226-101820-6e4a95 runs at bbc86e9 (db609b5 with main's core.h) and FAILs as it must: "2 of
+  138".
 
 ## What I checked myself
 
-- core.h diff, every changed site: `credit_answer`'s new ack (core.h:1769), `acknowledge_read`'s
-  `<=` (core.h:1835), `needed_probe` newest (core.h:768), keepalive probe (core.h:1999),
-  `ready_reads` guard (core.h:2087), lease_step's `ready_reads` (core.h:377), Applied (core.h:1131),
-  `lease_tick`'s `expire_reads` (core.h:894), `next_deadline` while busy (core.h:434), and the
-  Worker's consumers (worker.h:955-966 lease_step only with `lease_drift`; worker.h:628/641 busy
-  Ticks; worker.h:932 action-count bound 2·reads + 5·members + 16 + batch_entries, which a lease
-  step's ReadReady/ReadIndexResponse per read and a lease_tick's Reject per forwarded read fit).
-- Within one start the rule is sound: probes are `token()` at admission (core.h:1290), monotonic
-  within a Core; a frame carries a probe of a read already admitted; `read.term == hard_.term` and
-  the callers' `response.term == hard_.term` (core.h:375, :1782) exclude stale terms; a held answer
-  re-stepped re-inserts into a `std::set` (no double count) and reaches only reads admitted before
-  its frame left; learners get probe 0 (`is_voter`, core.h:771) and are not counted (core.h:777).
-- Across starts it is not (F1). Probes, from
-  `.scratch/detent/review-follower-read-availability-correctness/` (`probe.sh` injects
-  `cross_start.inc` into a fresh checkout's test/lazy_noop_test.cc and runs its two cases):
-  - 261226-074440-8a05c1 at 612b25f (7a8229 was cancelled when the head moved): `review-cross-start`
-    FAILs: "probe: term 1, held answers 1, old probe 44, W at 4, read 500 READY at 2" and "FAIL an
-    answer to the previous start's frame confirms no read of the reopened start (stale read below W
-    at 4)". F1 confirmed: a linearizable read returns index 2 after W committed at 4.
-    `review-stale-term` (the ruling's stale-term check, which consensus_test.cc:1638-1646 does not
-    make) passes.
-  - 261226-062409-8d9ce2 at main 9093b49: both pass, "read 500 pending" (main acks an exact token
-    match only; old probe 44 did not collide).
-  - At the fix head db609b5: 261226-065445-e6cc82 passes `review-cross-start` ("read 500 pending")
-    but FAILed `review-stale-term`'s control. That was my probe's fault, not the fix's: its
-    fabricated answers carried no `start`, which the fix rightly refuses. The control now echoes
-    the frame's start. Rerun 261226-080112-8fb858 at db609b5 passes both cases (exit 0).
-- A2's harness (append_overlap_test.cc:326-375): delay is taken-to-ReadReady in simulated time; the
-  denominator is every read the follower's Worker accepted, including those rejected or never ready,
-  and the drain after the window lets late reads finish; seeds 20261213, 1, 2 seed the persist
-  latency draw (distinct runs); l_L = 978 is printed beside it. Honest for reads taken (N2).
-- Busy admission (risk 3): `handle(Read)` (core.h:1276) and the Worker's plan are unchanged; the
-  leader's `limits.reads` refusal (core.h:1289) is unchanged; only completion is earlier.
-- CI at 612b25f: failed. linux-tsan: consensus_transport_founding, _rotate_held-server (also fails
-  on main's run 51857835957), _rotate_stream-both; macos-x86_64: transport_connection
-  `read_slowly` assert (connection_test.cc:1095). All transport tests; none touch reads. Unattributed (N4).
+- **F1 closure.** The class is "a read's ack proves leadership after its admission". I checked
+  each site in the journal's F1 sweep against the code:
+  - `acknowledge_read`'s only caller is now `credit_answer` (core.h:1770). Its gate is
+    `response.start == start_`, and both callers require `response.term == hard_.term`
+    (core.h:375, :1783).
+  - Every AppendResponse a follower sends echoes `request.start`: `respond` (core.h:1398), the
+    lease step's `answer` (core.h:1421) and the stale-term refusal (core.h:1665). The one that does
+    not is the wake answer (core.h:715), and it carries probe 0, which acks nothing
+    (core.h:1835).
+  - The codec carries `start` (transport/codec.h:119, :241).
+  - The Driver draws a nonzero 64-bit nonce per start (driver.h:972-975).
+  - Lease credit (`ours`), `take_grant` and the follower's `ReadIndexResponse` check
+    (core.h:1641) are unchanged and keep their tests.
+- **Risk 1: stale, reordered or duplicated answers.**
+  - A stale answer from an earlier term of this start is refused at the follower's term. It
+    passes the term check, but its probe is below every read of the current term, because tokens
+    rise within a start.
+  - A reordered answer carries a smaller probe and confirms fewer reads.
+  - A duplicated answer re-inserts into a `std::set`.
+  - A learner's ack is not counted (core.h:777).
+  - A refusal of this start now confirms without leases as well (it used to need `held_`). That is
+    sound: a same-term refusal comes from a follower that took the frame's term after the probe
+    was taken. compacted_replication (consensus_test.cc:882) checks it by value.
+  - At the follower: the start, token, leader and term checks are unchanged, and `restart` and
+    `identity` cover them.
+- **Risk 2: no read below its floor.** No oracle in the suite checks read indices on the busy
+  lease-step paths. driver_simulation runs with `lease_drift` 0 (driver_simulation.cc:109), so
+  `lease_step` returns at once (core.h:369). simulation_test steps Cores directly. My probe
+  `index_oracle.sh` adds a check to append_overlap_test's `reads` arms: each read records the
+  highest index applied on any node when it was taken, and a ReadReady below that fails.
+  - 261226-145010-4fe8fc at db609b5: 4 arms x 3 seeds, 0 stale of 1,152 reads checked. 1,148 sat
+    exactly at the floor, so the oracle is tight.
+  - Control 261226-145012-a08812 (`MUTANT=1`: forwarded reads admitted one below the commit
+    index): FAILs in every arm, with 274 STALE lines.
+  - Leader-local reads (PROBE_LEADER_READS): 0 taken. A persisting leader refuses Read Busy
+    (core.h:1277), as the quest leaves it.
+- **Risk 3: every exit from the pending state.**
+  - Step-down refuses every read (core.h:811).
+  - Fencing drops them (core.h:799), but fencing is terminal and that is pre-existing.
+  - The Driver closes no group while a call waits (driver.h:325). A forwarded read that a closing
+    or reopened leader drops expires at the follower `send + election_max` later (core.h:1466).
+    `lease_tick` now runs that expiry while the follower persists.
+  - During a transfer, reads stay pending until the T+1 frame steps the old leader down. Any
+    quorum confirmed before then answered at T after admission.
+  - Snapshot peers' keepalives carry the probe (core.h:2000), and their answers ack through the
+    same gate.
+- **Risk 4: CI attribution.**
+  - TSan rotate_held-caller and -server fail 5 of 5 at the branch (828bc0: 17 to 1,997 of about
+    14k echoes not ok) and 5 of 5 at main 9093b49 (a1e879), with the same A1 and A2 lines.
+  - consensus_transport_rotate_test is rotate_test.cc plus rpc_hosts.h. I traced its 21-header
+    include closure and it contains no core.h, worker.h or driver.h. The branch changes only
+    core.h among headers.
+  - The release peers runs pass 5 of 5 at both commits (573159, a0ad85), so the macos-x86_64
+    peers failure is not reproduced.
+  - None of these failures says anything about this branch's code.
+
+Scripts: `.scratch/detent/review-follower-read-availability-correctness/` (`probe.sh` +
+`cross_start.inc` round 1; `index_oracle.sh` round 2, `MUTANT=1` its control).
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | A success from an earlier start of the same term confirms a read of the reopened start. A leader that reopens its closed term (`reopen`, core.h:413; `lead()` at Start, core.h:869) is a new Core whose token counter restarts (`next_token_ = 0`, core.h:2118). `credit_answer` acks every success of the term whatever its start (core.h:1769) and `acknowledge_read` now confirms every read whose probe is at or below the echoed one (core.h:1835), so any delayed success to the previous start's frame (probe p_old) confirms every new read with probe <= p_old, which are the reopened start's first reads. That answer may predate the read; meanwhile the other voters may elect term T+1 and commit W, and the reopened leader returns ReadReady below W: a stale linearizable read. read-lease.md "Why each is safe" argues "a success answers a frame of the term, so of this leadership", which a same-term reopen breaks, and the next sentence concedes other starts' tokens restart. | core.h:1769, :1835, :2118, :869; probe 261226-074440-8a05c1 FAILs (`review-cross-start`, read READY at 2 below W at 4); main twin 261226-062409-8d9ce2 passes | Ack only an answer echoing this start, success or refusal: `if (response.start == start_) { acknowledge_read(...); }` (one rule, the refusal rule already there; tests that fabricate answers without `start` then pass it). Alternatively keep the success leg but compare probes only within this start. Test: `review-cross-start` (or its read_lease_test equivalent) in the suite, with a mutant restoring `response.success ||`, fails-without. | a read's ack proves leadership after its admission | |
-| F2 | no | defect | main | The same hole at main, narrower: main acks a success of another start on an exact token match (`read.probe == probe` in `receive_answer`'s unprompted-success branch). Closed by F1's fix; a hunt row if F1 is fixed otherwise. | main core.h `acknowledge_read`; probe 261226-062409-8d9ce2 prints both probes | F1's fix | a read's ack proves leadership after its admission | |
-| N1 | no | gap | this branch | The lead's ruling asked the keepalive check for "a learner, or a stale term" making no read ready; consensus_test.cc:1644 checks only the learner. The gate is the callers' term check (core.h:375, :1782), unchanged here. | consensus_test.cc:1638-1646; probe `review-stale-term` passes in 8a05c1 | Add the stale-term answer to the test. | | |
-| N2 | no | gap | this branch | A2's 95% counts reads the follower's Worker took; reads refused Busy while the follower persists (the follow-up, msg-1558) are not printed, so "9 taken" at 300-600 ms hides how many were asked. Print attempts beside taken. Small n: 95% at 9 reads means 9 of 9. | append_overlap_test.cc:328-331, :365 | Print attempts. | | |
-| N3 | no | gap | this branch | Two changed sites have no mutant: lease_step's `ready_reads` (core.h:377) and `next_deadline`'s busy `forwarded_deadline()` (core.h:434). read-answers' "answered Ready at once" and read-follower's next_deadline check do check them by value. | core.h:377, :434; test/read_lease_mutants.py | Optional mutants. | | |
-| N4 | no | gap | main | CI red at 612b25f on transport tests only (tsan founding, rotate_held-server, rotate_stream-both; macos-x86_64 connection read_slowly); rotate_held-server also fails on main. Not this lens's, but the land gate needs it attributed or rerun. | CI run 51939712483 vs 51857835957 | Rerun the failed jobs. | | |
-| N5 | no | nit | this branch | "Reads while persisting" holds only with leases: the Worker calls `lease_step` only when `lease_drift` (worker.h:955); without leases a busy leader still holds answers (D15). The section sits in read-lease.md, but one clause saying so would stop a reader assuming it for unleased groups. | worker.h:955-966 | One clause in read-lease.md. | | |
+| F1 | no | defect | this branch | Closed. A read is acked only by an answer echoing this start (core.h:1770); a same-term reopen's earlier start confirms nothing. | suite be4e5b (`reopen`); fails-without ac688a, 1a8921 at mutant c69d200; probe 8fb858 | done | a read's ack proves leadership after its admission | |
+| F2 | no | defect | main | Closed with F1. Main's exact-token variant has the same gate. | core.h:1770; 8fb858 | done | a read's ack proves leadership after its admission | |
+| N6 | no | gap | this branch | With `Start{0}`, every answer matches `start_` (0 == 0). The `<=` ack then lets a reopened leader's reads be confirmed by its previous start's answers, a wider hole than main's exact-match one. The host contract forbids 0 (types.h:210), and the Driver never gives it (driver.h:975). The Core accepts it silently: it refuses follower reads without a nonce (core.h:1451) but not leader reads (core.h:1277) or a reopen (core.h:406). | file:line | Options: refuse leader reads, or a reopen, without a nonce; or keep it as the contract. | a read's ack proves leadership after its admission | |
+| N7 | no | gap | this branch | No suite oracle checks read indices on the busy lease-step paths this branch opens. The A2 harness checks only delay, and driver_simulation runs without leases. | driver_simulation.cc:109; core.h:369; probe 4fe8fc (0 stale) and control a08812 (FAIL) | Optional: fold `index_oracle.sh`'s check into append_overlap_test's `reads` arms. | | |
+| N8 | no | gap | this branch | A2's denominator is reads taken. With attempts now printed (N2), the 300-600 ms arms take 9 to 12 of 1,000 attempted, and the 100-200 ms arms 43 to 51. The rest are refused at the Worker while it persists: the lead's follow-up row (msg-1558), outside this quest. | d47d1d, c24954 logs | none here | | |
+| N4 | no | gap | main | CI at db609b5 is red only on transport tests that never compile core.h. They fail the same way at main (TSan rotate_held) or do not reproduce (peers). The land gate needs `--no-ci` with this attribution, or green reruns. | 828bc0, a1e879, 573159, a0ad85; rotate_test include closure | lead's call | | |
 
 ## Not run
 
-- A2 arms and A1's remaining jobs (queued): not read; my A2 judgment is of the harness code only.
-- A leased variant of the cross-start probe (lease_drift on, the reopened leader's TimeoutNow guard):
-  the ack path at core.h:1769 does not depend on `held_`, so I did not build one.
-- Membership change while a read is pending (a learner's earlier ack counting after promotion):
-  pre-existing at main (main also inserted any source), outside this diff.
+- Leader-local reads under the busy paths: the harness's leader takes none (refused Busy). The
+  Applied-while-busy completion of a leader read is covered by read-follower and read-answers by
+  value, not by the oracle.
+- Membership change while a read is pending: a learner's earlier ack counting after promotion.
+  Pre-existing at main and outside this diff (round 1).
+- A probe of N6 (nonce 0 plus reopen). It needs a host that breaks the contract; the case is
+  argued from file:line only.

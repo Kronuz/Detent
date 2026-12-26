@@ -106,6 +106,35 @@ A read *without* a hash value skips the rollout entirely and returns the knob's
 
 ---
 
+## A Refused Definition
+
+`rollout_pct` is an integer from 0 to 100, and `rollout_value` an integer. The
+authority validates every definition before it commits, so one that breaks the
+rules is refused whole and the knob keeps the definition in force:
+
+```sh
+detent set payments:new_processor '{"default":0,"rollout_pct":150,"rollout_value":1}'
+```
+
+<!-- e2e:begin
+exit: 1
+stderr-contains: refused: HTTP 400
+e2e:end -->
+
+The refusal is HTTP 400 with `"error":"invalid_request"` and a `detail`, and
+`detent set` exits 1. The ramp above still serves 100%:
+
+```sh
+detent get payments:new_processor --hash user-1
+# 1
+```
+
+<!-- e2e:begin
+stdout: 1
+e2e:end -->
+
+---
+
 ## Finish or Roll Back
 
 To finish the rollout for every caller, hashed or not, publish the knob with
