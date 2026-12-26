@@ -9,38 +9,63 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 (consensus worktree, base consensus:dde8c7e): step 1 of SPLITTING's class restructure on
+  Core, Worker, Driver, HostTransport (outline.py maps in each commit message, scratch copies in
+  Detent/.scratch/detent/split-consensus/*.map) and on test/simulation_test.cc's Simulation
+  (1,012-line body, found by docs/dev/class_sizes.py; its definitions stay in the same TU). Mutant
+  tables retargeted by a scratch tool (Detent/.scratch/detent/split-consensus/tools/
+  mutant_retarget.py). docs/dev/splits.md: the verdicts and layout. Probe build 261226-173416-faf4d8.
 
 ## Next
 
-1. <step>
+1. Read the probe build; fix compile errors in the commit of their class (fixup), if any.
+2. Commit State "ready for review"; submit A2 (split_check), A5 (split_check --members, class_sizes,
+   fnsizes_diff), selfcontained probe; `campaign verify --for A4`; push for CI.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet (see the test-split ruling below for a scope question to the lead).
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | <pending> |
+| A2 | <pending> |
+| A3 | <the lead reads the split> |
+| A4 | <pending> |
+| A5 | <pending> |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+<pending>
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Pieces are named with the header's name as prefix (core_lease.h, transport/host_transport_rpc.h),
+  as the repository already does (checkpoint_encoder.h, snapshot_channel.h). One-line definitions
+  stay in the class (`keep-one-line: yes`). Every multi-line definition moves.
+- A piece under ~100 lines joined its neighbor: Worker's checkpoint members (72) went into
+  worker_checkpoint.h with the maintenance that stores them; worker_close.h (92) stays its own.
+- Outside the file set (include/**, test/**, CMakeLists.txt), all a consequence of the moves:
+  docs/dev/ (splits.md, fnsizes_diff.sh, class_sizes.py; splits.md the lead named) and
+  tools/mutants.sh, whose Core mutants now apply to the one Core header holding each search
+  (`mutants.sh --check`: all 17 apply). Without it the mutant suite stops applying.
+- Mutant tables follow the bodies: 176 edits retargeted to their piece with the indentation the move
+  removed; driver_mutants closed-table-only's recover edit takes the definition's new head;
+  faultfs_mutants takes a list of edits (store-fence-unnamed's two matches now sit in two pieces).
+  driver_mutants.py check: all 45 apply. Pre-existing at main (not mine, reported): 10 mutant edits
+  already do not apply at consensus:dde8c7e (mutant_commit stuck-ignores-drain, stuck-never-fails,
+  refuse-newest, no-hand-off, rpc-no-drain, data-unbounded, control-unbounded; admission_mutants
+  redial-at-deadline, remove-keeps-links; faultfs checkpoint-drops-suffix).
+- test/simulation_test.cc's Simulation lives in an anonymous namespace of one TU, so its definitions
+  move right after the class in the same file, grouped under a comment line per mechanism, keeping
+  `inline`. split_check warns on each of its 51 ("moved to a source file, no longer inline"): the
+  definitions keep `inline` and the anonymous namespace, so linkage is unchanged; fnsizes covers
+  inlining.
+- SPLITTING's "a split waits until no open branch edits the file": checked 2026-12-26, no open
+  consensus branch is ahead of main on any flagged file.
+- Test files: verdicts in docs/dev/splits.md. Three are multi-mechanism suites marked "to split"
+  (groups_test 3,874, worker_test 3,281, consensus_test 2,150); their split is not in round 1.
+  Lead: land round 1 and take those three as a follow-up quest (recommended), or extend this quest
+  with a round 2.
