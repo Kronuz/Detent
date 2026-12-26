@@ -20322,10 +20322,9 @@
       "files": [
         "docs/mechanisms/agent-start*.md",
         "benchmarks/agent_start/**",
-        "src/detent_agent/delivery*",
-        "src/detent_agent/store*",
-        "src/detent_agent/image*",
-        "src/detent_delivery/**"
+        "src/detent_agent/managed_host*",
+        "src/detent_delivery/**",
+        "tests/detent_delivery/**"
       ],
       "landed": [],
       "lenses": [],
@@ -20336,7 +20335,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "detent-agent starts in bounded time against a 5M-knob store",
-      "updated": "2026-12-26T14:29:43"
+      "updated": "2026-12-26T14:30:04"
     },
     "agent-store-crash-tail": {
       "accepted": {},
