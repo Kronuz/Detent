@@ -40,10 +40,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-The lead: the file set (msg-1573). Round 2 needs src/CMakeLists.txt (detent_cli's new sources, the
-programs' main), src/detent_agent/reader_capacity.cc/.hh (its flags and variables are built from
-pieces, X4's shape) and tests/detent_agent/**, tests/detent_authority/CMakeLists.txt (tests of the
-changed APIs, the stop-hooked twin). Round 1 is inside today's set.
+The lead extended the file set on msg-1573 (Detent:6b221364): src/CMakeLists.txt,
+reader_capacity.cc/.hh, tests/detent_agent/CMakeLists.txt, test_logging.cc,
+test_reader_capacity.cc, test_set*, test_agent_default_source*. Still out:
+tests/detent_authority/CMakeLists.txt (the stop-hooked twin links the authority's main), which
+the lead adds when canonical-digest-removal lands; round 2's authority step waits on it, the rest
+does not.
 
 ## Evidence
 
