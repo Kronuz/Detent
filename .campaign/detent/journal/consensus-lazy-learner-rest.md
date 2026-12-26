@@ -1,6 +1,6 @@
 # consensus-lazy-learner-rest: journal
 
-State: waiting on jobs 261226-163039-924eeb 261226-163044-c19346 261226-163048-bf880a 261226-163053-1a0c97, CI run 52012276383
+State: waiting on jobs 261226-163025-8de2a0, CI run 52012276383
 Quest: .campaign/detent/quests/consensus-lazy-learner-rest.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,13 +19,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read A1 fw 924eeb, A2 fw c19346 + bf880a (mutants: core.h at db609b5 / 3feda9a on the head), A4 suite 1a0c97 (60 min) and CI run 52012276383 (linux-tsan); paste brief's table.
+1. Read suite 8de2a0 (90 min, the lead's check) and CI run 52012276383 (macos pending); once the run ends, rerun its failed linux-tsan job (pre-existing flake, see Findings); then State ready for review.
 
 ## Round 1 jobs examined
 
 - Passed at consensus:dde8c7e: A1 261226-153609-248d29 (learner_rest), A2 261226-153623-81d31b (three cases + whole lazy_noop_test), A3 261226-153643-69ec8e (before, strict, at 1a96d84) and 261226-153650-4b71e7 (after, strict, head).
 - Cancelled by the tool: fails-without at commits 1a96d84 / 3feda9a (eee420, ed7c80, e3c833): the head changed their test or core.h; replaced by mutant builds at the head.
-- Timed out: gate suite 261226-153655-e121fc at 30 min (110/248 tests passed, none failed); replaced by 1a0c97 at 60 min.
+- Timed out: gate suite 261226-153655-e121fc at 30 min (110/248 tests passed, none failed). Its 60-min replacement 261226-163053-1a0c97 cancelled (duplicate of the lead's 90-min check 8de2a0).
+- Probes 261226-153254-9789c7 and 261226-153334-efba1b failed in their build (the probe patch script), not the test; 261226-153350-1109ae's cmd ended `; true`. None is a flake of learner_rest: the test runs on a synthetic deadline clock, single-threaded, so 924eeb's failure is deterministic.
 - A3: before 600 leader wakes, 0 learner wakes, 1,200 frames per idle minute (leader awake); after 0, 0, 0 (both at rest).
 
 ## Blocked on
@@ -43,7 +44,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261226-153609-248d29 (learner_rest passes at the head); fails-without 261226-163039-924eeb (core.h at main db609b5 on the head: 1000 wakes, 2000 frames in 100 election timeouts, exit 1) |
+| A2 | 261226-153623-81d31b (learner_behind, new_learner, noop_at_rest at the head); fails-without 261226-163044-c19346 (learner_behind + new_learner, core.h at db609b5) and 261226-163048-bf880a (noop_at_rest, core.h at 3feda9a: no AppendNoOp wake, 0 frames) |
+| A3 | 261226-153643-69ec8e (before, strict, 1a96d84: 600 leader wakes, 1,200 frames per idle minute) and 261226-153650-4b71e7 (after, strict, head: 0, 0) |
+| A4 | suite 261226-163025-8de2a0 (running, 90 min); CI 52012276383 at dde8c7e: plan, asan-ubsan, freebsd, arm64-gcc, x86_64-clang, x86_64-gcc pass; macos pending; linux-tsan failed only consensus_transport_rotate_stream-both, pre-existing (below) |
 
 ## Result
 
@@ -54,6 +58,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Findings for the lead
 
 - F-pre (pre-existing at consensus main db609b5, not fixed: follower rest is quiescence.md's, outside this file set): a follower whose last frame commits a Configuration entry stays awake, since its rest compares `committed_membership()` (the durable commit, not yet advanced) with the membership in force, and no frame follows once the leader rests. Learners: awake with no timer (harmless; new_learner shows it). Voters: their election timer runs and they elect. Probe job 261226-153416-587fdc at db609b5: three voters at rest commit a limits change; leader rests, followers 2 and 3 awake, term MOVED within ten election timeouts. Probe 261226-153350-1109ae at 1a96d84 (main's core): a learner after its change's commit is awake with no deadline. Recommend a follow-up quest (e.g. rest against membership_at(the commit this frame carries), or re-check rest when the commit persists).
+
+- F-tsan (pre-existing, not this quest's): CI linux-tsan fails consensus_transport_rotate_stream-both ("the old link closed gracefully: no link failed or dead" and "each end established the next"). Same two assertions fail on main 9093b49's CI 51951034013 (job 160622796093); hunt.md row "consensus transport tests fail in CI" is open. This quest touches only core.h's rest and the AppendNoOp handler.
 
 ## Rulings I made
 
