@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: waiting on jobs 261226-095340-970c55 (A1 fix), 261226-095343-e36dae 261226-095346-ebe8d5 261226-095349-33b1f7 (A1 mutants primer/open/end), 261226-095352-5bdb10 (A2, done), 261226-095355-53788d + 261226-095358-6596c1 (A6 stall mutant plain/TSan 16 readers), 261226-095401-fadb2c (A6 budget inverted), 261226-095404-3b36a9 + 261226-095408-353f74 (A6 children switchstall/nokill), 261226-095410-c55584 (A7), 261226-095413-eccfe0 + 261226-095430-747e33 (A5 margin, two moments), 261226-095421-e1dd53 (A3 suite)
+State: ready for review (round 3 evidence in: every criterion but A4 met; design-lens re-review of the ruling's code is the lead's)
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,11 +49,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Round 3 results (all read whole): A1 fix 970c55 passes (`ok: 30.7 s`, T3 published in 27.1 s); mutants primer e36dae and open ebe8d5 `FAIL ... line 311`, end 33b1f7 `line 391`. A6: stall plain 53788d and TSan at 16 readers 6596c1 print `FAIL reader switch: phase parks: no progress for 60 s`, rc 1 after 60 s and 61 s; budget inverted fadb2c ran to the 330 s kill (rc 124) with no FAIL line; children 3b36a9 pipe closed after 60.5 s, nokill 353f74 pipe still open at 100.7 s (fails as it must). A7 c55584 ok. A2 5bdb10 ok.
 
+- Margins (A5): eccfe0 at a busy moment (load 23-37): phases alone switch 129 s, switch_lagging_list 130 s, the rest 2-6 s; 4 at once switch 215-221 s; whole default run alone 175 s, 4 at once 360-361 s; pass. 8e336d at a quieter one (load 8-15): switch 58/69 s alone, 124-125 s x4; whole run alone 84 s, 4 at once 253-261 s; pass. No FAIL line in any run. Margin 2's first try 747e33 did not run (slot moved, exit 125); my `job rerun` of it also reran eccfe0 (4dcf8b) and chained 3e3c67 after it: both cancelled, resubmitted as 8e336d. Suite e1dd53: 269/269, test_reader_switch 149.4 s.
+- CI at ab203536 (run 51971303972): only macos-x86_64 failed, test_authority_restart_wake (outside the file set); the run at 3233713a failed the same leg in test_authority_history_ranges and test_authority_restart_wake. Lead's, judged after merge-main (architecture review section 4).
+
 ## Next
 
-0. When the jobs end, read each log whole: stall mutant lines `FAIL reader switch: phase parks: no progress for 60 s` and `stall: parks rc=1 after N s` (N about 60, plain and TSan); budget-inverted `progressed to the 330 s kill with no FAIL line`; children `pipe closed=True after ~60 s` (nokill: the pipe stays open, FAIL children); margin's `slowest whole default run N s` (<= 450, else lower DETENT_READER_SWITCH_PUBLISHES and rerun) and the T3 `published in` lines for the rate; A3 suite's test_reader_switch time. Fill Evidence from `campaign brief`, Result with the numbers.
-1. Design confirms for the lead: D2 = 261226-073953-5472ea (a7.sh passed at a4734976; N6, not 9ba5bd, whose a7.sh had the plain-configure bug) and at this head 261226-095410-c55584; D3 = the budget-inverted job fadb2c with margin eccfe0. c2a594 is retired as A6 evidence (ruling).
-2. soak16 (A5's deferred strict 16-reader check) is the lead's; it needs DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60 on its command line.
+0. Lead: design-lens review of round 3 (code 70dd3971); confirms D2 = 261226-073953-5472ea at a4734976 (N6) and 261226-095410-c55584 at this head; D3 = 261226-095401-fadb2c (budget inverted) with margins 261226-095413-eccfe0 and 261226-140338-8e336d. soak16 needs DETENT_READER_SWITCH_PUBLISHES=1000 DETENT_READER_SWITCH_SECONDS=60.
+1. A4 after the lead's merge-main; the macos-x86_64 authority failures predate this round.
 
 ## Blocked on
 
@@ -70,13 +72,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261226-095340-970c55; fails without: 261226-095343-e36dae, 261226-095346-ebe8d5, 261226-095349-33b1f7 (and round 2's 261226-043058-4a967b, 261226-043100-d2c694, 261226-043103-411671) |
+| A2 | 261226-095352-5bdb10 |
+| A3 | 261226-095421-e1dd53 |
+| A4 | <CI at 5e7f1d257cd6: failed: CI (failure)>: macos-x86_64 test_authority_restart_wake, outside the file set; after merge-main |
+| A5 | 261226-095421-e1dd53, 261226-095413-eccfe0, 261226-140338-8e336d; soak16 deferred (lead) |
+| A6 | 261226-095401-fadb2c, 261226-095404-3b36a9; fails without: 261226-095355-53788d, 261226-095358-6596c1, 261226-095408-353f74 (and 261226-043113-41ba9d) |
+| A7 | 261226-095410-c55584 |
+
+Examined: 261226-095430-747e33 (did not run: slot moved), 261226-140323-4dcf8b and 261226-140323-3e3c67 (cancelled, duplicates of my rerun); round 2's 261226-043115-a6477c (children.py killpg bug, superseded by 3b36a9/353f74), 261226-043121-9ba5bd (a7.sh plain-configure bug; 5472ea is its passing rerun), 261226-075722-9867a3 (the review's probe at round 2: the budgets it refuted are gone). c2a594 retired by the ruling.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+test_reader_switch waits on thread identities (A1, round 1) and its watchdog bounds stalls, not phases (round 3, code 70dd3971): one 60 s window per phase, re-armed by the main thread at each publish (`put`), at the switch store's first publish and on each switching-loop pass that sees `ceiling` move or runs after `done`; a stall prints `FAIL reader switch: phase <name>: no progress for 60 s` and kills the forked children. Deleted: per-phase budgets, the 4x multiplier, switch_budget, the publisher-progress check, the store-file 60 s and go-gate 120 s. Numbers: the stall mutant fails at 60 s plain and 61 s under TSan at 16 readers; a progressing 200,000-publish switch runs to the 330 s kill with no FAIL line; the watchdog closes ctest's pipe 60.5 s into a stall (nokill: still open at 100.7 s). Margin to the 900 s TIMEOUT: slowest whole default run 361 s, 4 at once at load 23-37 (175 s alone); 261 s 4 at once at load 8-15 (84 s alone); T3's 300 publishes take 27 s locally, 58-72 s alone and 140-182 s 4 at once on the shared host (0.09-0.6 s per publish). Docs: docs/design/reader.md T3 row, tests/detent_reader/CMakeLists.txt comment. Open: A4 (macos-x86_64 authority tests), soak16.
 
 ## Rulings I made
 
