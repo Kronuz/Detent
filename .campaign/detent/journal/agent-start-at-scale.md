@@ -12,15 +12,29 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Investigation (A1). Prior evidence, read from benchmarks-user-paths' 5M sandbox
+  (~/.scratch/detent/benchmarks-user-paths/stores/5000000, not mine; read only):
+  - job 261226-115605-369d9f: load ended ~14:24:21; the agent (14:24:50 on) got 14 resets
+    `distribution session reset: unavailable` (one `not_leader`) over 3 min and never a first
+    image: the authority that just loaded 5M knobs answers 503 to the agent's sessions.
+  - a later manual restart (14:32, authority restarted on the same state): the agent was ready in
+    29.1 s from its first log line: build (records_full_copy, 267 MB hashed) 22.8 s, publication
+    sync 6.0 s. 500k: build 1.35 s, sync 0.62 s; 100k: 0.35 s, 0.64 s.
+  - so two costs: (a) the just-loaded authority refusing sessions (the 120 s failure); (b) the
+    cold start against a settled 5M authority ~29 s, over A2's 25 s.
+- Probe: benchmarks/agent_start/{build.sh,run.py} (prepare: load + time the start against the
+  just-loaded authority, then keep an authority-only store; probe: cold starts on clones, polling
+  /health at 0.25 s). The monitor logs `start phase frames|build` at debug (96a23ee9).
+- Stores: ~/.scratch/detent/agent-start-at-scale/stores/{100000,500000,5000000}.
+- Smoke job 261226-143918-975101 (light): prepare 100k+500k, probe both, 1 rep.
 
 ## Next
 
-1. <step>
+1. Read the smoke; then an exclusive job: prepare 5M (loaded start), probe 100k,500k,5M.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
