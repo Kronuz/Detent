@@ -1,6 +1,6 @@
 # reader-switch-thread-identity: journal
 
-State: ready for review
+State: waiting on jobs 261226-040658-f28bcd 261226-040703-bb318b 261226-040709-64e6b4 (A1 mutants primer/open/end), 261226-040714-9e388b (A1 fix), 261226-040625-7ef26c (A2), 261226-040628-6e43d0 (A6 probe phase-budget.sh), 261226-040632-0102e0 (A6 stall mutant), 261226-040636-9a89e0 (A6 plain parks), 261226-040640-461d67 (A7), 261226-040645-7658a6 (A5), 261226-040650-9d42a9 (A3 suite)
 Quest: .campaign/detent/quests/reader-switch-thread-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Design review CHANGES (D1, D2, N1; N2/N3 folded in), fix 047de0f4. Class (A6): a test that can outlive its budget. Mechanism: `phase(name, seconds, body)` in test_reader_switch.cc arms alarm() with a handler that writes `FAIL reader switch: phase NAME past N s` and `_Exit(1)`s; budgets switch 105 (seconds+45), switch_lagging_list 105, parks 20, forks 20, cold 40, capacity 10 = 300 s; a stress run (READERS > 2) gets 4x each. It replaces cold_forks' bare alarm(60) (N3); the publisher's early exit prints `FAIL reader switch: publisher exited early` (N1); stdout is unbuffered (N2). Sites, all under their phase's watchdog, each still with its own step deadline where it had one: switch/lagging: store-file wait 60 s, publisher go gate 120 s, reader last-publish 30 s, publisher progress 60 s, await_started_gone 30 s, ListedThenGone::leave 30 s, reader/monitor joins, waitpid; parks: joins (orig :367 :386 :388 :408), wait_parked 30 s; forks: joins (:512 :526 :547 :559), fork_child/ask 30 s; cold: cold_wait 5 s, joins, child alarm(30); capacity: `took < 2 s`. Each phase's test is the mutant stall (`mutant/detent/reader-switch-thread-identity-stall`: a never-returning join at the head of parks, runs `parks`, must print `FAIL reader switch: phase parks past 20 s`) and the review's probe phase-budget.sh (switch with 200000 publishes) for the switch phases; the other phases share the one `phase` function, so one value-checking mutant covers the mechanism.
 - A7 (D2): tests/detent_reader/CMakeLists.txt sets ENVIRONMENT DETENT_READER_SWITCH_READERS=16 and TIMEOUT 1500 when CMAKE_CXX_FLAGS (+ build-type flags) match `fsanitize=`, else TIMEOUT 900 and no variable. reader.md T3 row names the 2-reader suite default and the sanitizer legs/soak16. Check script ~/.scratch/detent/reader-switch-thread-identity/a7.sh (two configures, `ctest --show-only=json-v1`). Mutants primer/open/end re-cherry-picked on 047de0f4. Soak16 at 16 readers gets 4x budgets (switch 420 s).
+
+- Review findings: D1 -> A6 probe job 261226-040628-6e43d0 (the reviewer's d1e570 at 64fdc30b was cancelled before it ran; resubmitted at the fix); D2 -> A7 job 261226-040640-461d67. Stale round-1 jobs cancelled (257e28 41e62c 491fa2 2c52b6 856a95 b53a43); 8a4cce replaced by 7ef26c. N4: A5's time inside ctest comes from suite 9d42a9's test_reader_switch line; 7658a6 shows the default run's readers and seconds.
 
 ## Next
 
