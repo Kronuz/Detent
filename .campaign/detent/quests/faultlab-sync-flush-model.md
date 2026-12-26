@@ -5,32 +5,24 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+faultlab's simulated filesystem answers `syncs_need_device_flush()` from its own persistence model,
+so a journal test running on `fl::io` takes the no-flush path in full mode exactly where the real
+`PosixIO` would.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `filesystem::syncs_need_device_flush()` is `!persists(call_at(sync_site::file), platform_)` under its lock and `io::syncs_need_device_flush()` forwards to it; a test checks its answer equals completion's `syncs_need_device_flush` for every mode and platform, with a fails-without at a mutant.
+- A2 [artifact] A CHANGELOG line: `CHANGELOG.md`: "syncs_need_device_flush"
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Consumes `completion:sync-flush-query` (completion-sync-flush-query).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: option (a), see completion-sync-flush-query.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: the query is public API.

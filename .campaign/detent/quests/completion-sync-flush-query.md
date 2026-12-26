@@ -5,32 +5,30 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+completion answers whether a sync in a given flush mode may leave its writes only in the drive's
+cache, so they survive a power loss only after `flush_device()`: true for macOS plain, false for
+macOS full (F_FULLFSYNC), Linux and elsewhere. The platform table lives once, beside `sync_call` in
+`posix_sync.h`; `IO` exposes it as a virtual query that defaults to true (a caller that skips the
+flush on false never skips one it needs), and `PosixIO` answers by its mode.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `syncs_need_device_flush(FlushMode, SyncPlatform)` holds the table for every mode and platform, checked by static_asserts, and `PosixIO` in each mode answers that function: a test in the suite, with a fails-without at a mutant that answers false for macOS plain.
+- A2 [artifact] completion's flush-mode docs carry the query's row and the CHANGELOG a line: `CHANGELOG.md`: "syncs_need_device_flush"
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides `completion:sync-flush-query`:
+`constexpr bool syncs_need_device_flush(FlushMode mode, SyncPlatform platform = host_sync_platform) noexcept`
+in `include/completion/posix_sync.h`, and `virtual bool IO::syncs_need_device_flush() const noexcept`
+(default true; `PosixIO` overrides by its sync mode; a wrapper IO forwards). The exact text is in
+journal-delete-flush-by-mode's journal, "Blocked on".
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: option (a) of journal-delete-flush-by-mode's journal: completion owns the predicate and its table; faultlab models it (faultlab-sync-flush-model); a HostOptions field was rejected (the mode would be chosen twice).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None: the query is public API.
