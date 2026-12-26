@@ -1,6 +1,6 @@
 # authority-restart-wake-timeout: journal
 
-State: ready to land
+State: ready for review (lead: main merged at db1e7b9c; A1/A2 rerun of 04cb3e at the merged head)
 Quest: .campaign/detent/quests/authority-restart-wake-timeout.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
