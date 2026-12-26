@@ -2,18 +2,7 @@
 # and ```rest blocks from 1. run_e2e.py fails on a block that is neither asserted nor listed, and on
 # a listed block that has an assertion block or does not exist, so area quests delete a line when
 # they make the example runnable and assert it.
-welcome#1 -- the authority does not exist until the Quick-start; reference/http-api/health#1 runs the same request
-quickstart#1 -- brew install of the released package; the runner uses its own build
-quickstart#2 -- dnf install of a released RPM; the runner uses its own build
-quickstart#3 -- clones from GitHub and builds; the runner builds this checkout instead
 next#1 -- stops the daemons the later reference pages query and removes the state directory; the runner stops its own at the end of the run
-installation#1 -- brew install of the released package
-installation#2 -- dnf install of a released RPM
-installation#3 -- clones from GitHub
-installation#4 -- configures a build with a sibling reactor checkout that the sandbox lacks
-installation#5 -- a second full configure of the build the runner already made
-installation#6 -- runs the test suite, which the runner's build leaves out
-installation#7 -- installs under /usr/local
 benchmarks#1 -- needs the benchmark build, which the runner leaves out
 guides/shell-and-agent#1 -- example values (max_results 25, user-42 true) differ from the state the Quick-start pages leave
 guides/shell-and-agent#2 -- a shell fragment that calls run_new_path, which is undefined

@@ -83,7 +83,7 @@ Directory trust refuses a store with a group- or world-writable ancestor, so kee
 
 ## What the repository contains
 
-The client implements the [knob model](docs/design/knob-model.md), and a distribution layer carries it to hosts:
+The reader implements the [knob model](docs/design/knob-model.md), and a distribution layer carries it to hosts:
 
 - `detent`: the knob model, schema validation and rollout hashing.
 - `libdetent_reader`: the reader core and its C ABI, wrapped by `detent::Reader`.
@@ -91,43 +91,15 @@ The client implements the [knob model](docs/design/knob-model.md), and a distrib
 - `detent-agent`: host-local managed agent that publishes immutable generations for non-C++ readers.
 - Python and Rust bindings over the reader core's C ABI.
 
-The wire format remains `schema_version: 1`. Full snapshots, PATCH payloads, and diff responses all validate through the same schema machinery.
-
-## Dependency graph
-
-```text
-detent
-  |-- atomic-shared-ptr
-  |-- sha256 (+ endian)
-  |-- char-classify
-  |-- strict-stox
-  `-- random
-
-detent-agent (exe)
-  |-- detent::delivery_config   # managed delivery over TLS
-  `-- detent
-```
-
-`detent` has no networking dependencies. `detent-authority` pulls the HTTP framework plus `consensus` for durable Raft. `detent-agent` links the managed delivery libraries; `detent get` links only the local reader.
+Publishers write through the authority's `POST /transactions`; each operation replaces one knob's whole definition, and `null` deletes it. Agents receive the binary delivery protocol, and `schema_version: 1` is the grammar of a snapshot file, such as the one `detent::testing::Store` publishes.
 
 ## Dependencies
 
-All dependencies are fetched with CMake `FetchContent`.
+`detent`, the knob model, links `atomic-shared-ptr`, `sha256`, `char-classify`, `strict-stox`, `flat-map` and `random`, and has no networking dependency. `detent-authority` adds the HTTP framework and `consensus` for durable Raft; `detent-agent` links the managed delivery libraries; `detent get` links only the local reader.
 
-| Library | Role |
-|---|---|
-| [`atomic-shared-ptr`](https://github.com/Kronuz/atomic-shared-ptr) | Snapshot publication |
-| [`sha256`](https://github.com/Kronuz/sha256) (+ `endian`) | Stable rollout-bucket hash |
-| [`char-classify`](https://github.com/Kronuz/char-classify) | Knob-name validation |
-| [`strict-stox`](https://github.com/Kronuz/strict-stox) | Strict integer parsing |
-| [`random`](https://github.com/Kronuz/random) | Full-jitter reconnect backoff |
-| [`compressors`](https://github.com/Kronuz/compressors) | zstd/gzip: distribution frame codecs |
-| [RapidJSON](https://github.com/Tencent/rapidjson) | Strict JSON parsing |
-| [`http`](https://github.com/Kronuz/http) (+ `reactor`, `http-parser`, `radix-router`) | `detent-authority`'s HTTP service |
-| [`consensus`](https://github.com/Kronuz/consensus) | `detent-authority`'s durable Raft, with journal and completion I/O |
-| standalone Asio | Pulled transitively by `http` and `consensus` |
+CMake fetches the dependencies with `FetchContent` at the immutable revisions in [`cmake/dependencies.json`](cmake/dependencies.json), 35 entries of which each profile populates the ones it needs. OpenSSL 3.0 or newer is found on the system, and LZ4 and Zstandard come from the system when it has them. [Reproducible dependency sources](docs/DEPENDENCIES.md) explains the pins, and the [Dependencies](site/src/content/docs/architecture/dependencies.md) page lists each library and its role.
 
-RapidJSON runs in strict mode here. Unknown fields and malformed snapshots are rejected rather than partially applied. It is pinned to upstream commit `24b5e7a8b27f42fa16b96fc70aade9106cf7102f`; the older 1.1.0 release contains a `GenericStringRef` assignment operator that fails to compile with Clang 23.
+RapidJSON runs in strict mode: unknown fields and malformed snapshots are rejected rather than partially applied. It is pinned to upstream commit `24b5e7a8b27f42fa16b96fc70aade9106cf7102f`, which compiles with Clang 23.
 
 ## Layout
 
@@ -140,6 +112,7 @@ include/
   detent_local/        Immutable views and durable generations
   detent_delivery/     TLS client and publication coordinator
   detent_transport/    TLS configuration
+  detent_testing/      Test store that publishes real generations
 
 src/
   detent/              Model and schema implementation
@@ -152,12 +125,17 @@ src/
   detent_local/        Image building and persistence
   detent_delivery/     Session transport and coordinator
   detent_cli/          Shared configuration, logging and daemon lifecycle
+  detent_testing/      Test store implementation
 
 tests/                 Matching component suites
-examples/
-benchmarks/
-diagrams/
-bindings/
+examples/              The reader demo
+benchmarks/            Standalone benchmarks and recorded baselines
+bindings/              Python and Rust over the reader's C ABI
+cmake/                 Version, dependency pins and build helpers
+packaging/             Service templates, Homebrew formula and RPM tooling
+tools/                 Repository checks
+site/                  The documentation site
+diagrams/              Diagram sources
 ```
 
 ## What the source modules build
@@ -187,7 +165,7 @@ Managed agents write paged generations, one store entry per namespace, for incre
 |---|---|---|---|
 | `detent_demo` | `examples/demo.cc` | `detent::reader` | Opens a `Reader` over an agent's store and reads with fallbacks |
 | `detent-authority` | `src/detent_authority/main.cc` | `detent_authority_service` -> authority, `http::http`, `consensus::consensus` | Durable authority daemon |
-| `detent-relay` | `src/detent_relay/main.cc` | Relay host, private configuration and bounded TLS distribution | Optional durable fan-out daemon; Stage 5B qualification |
+| `detent-relay` | `src/detent_relay/main.cc` | Relay host, private configuration and bounded TLS distribution | Optional durable fan-out daemon, built with `-DDETENT_BUILD_RELAY=ON` |
 | `detent-agent` | `src/detent_agent/main.cc` | CLI and managed delivery libraries | Host-local managed agent |
 | `detent` | `src/detent_agent/main.cc` | CLI and local reader libraries | Host-local `get` reader |
 | `test_*` (`tests/detent/`, `tests/detent_reader/`) | `tests/detent/*.cc`, `tests/detent_reader/*.cc` | `detent`, `detent::reader` | Model and reader correctness suites |
@@ -205,19 +183,7 @@ ctest --test-dir build --output-on-failure
 ./build/examples/detent_demo STORE_DIR AGENT_UID
 ```
 
-`DETENT_BUILD_AUTHORITY` defaults to `ON`. Set `-DDETENT_BUILD_AUTHORITY=OFF` to skip `detent-authority` and its HTTP and consensus dependency chain. `DETENT_BUILD_PYTHON` and `DETENT_BUILD_RUST` default to `OFF`.
-
-### Binary size
-
-Measured on macOS/arm64 for `detent-agent`:
-
-| Build | Size |
-|---|---|
-| Unset `CMAKE_BUILD_TYPE` | 1.15 MB |
-| `Release` | 295 KB |
-| `Release` + `strip -x` | 242 KB |
-
-Most of the difference comes from RapidJSON and ordinary C++ runtime support.
+`DETENT_BUILD_AUTHORITY` defaults to `ON`. Set `-DDETENT_BUILD_AUTHORITY=OFF` to skip `detent-authority` and its HTTP and consensus dependency chain. `DETENT_BUILD_RELAY`, `DETENT_BUILD_PYTHON`, `DETENT_BUILD_RUST`, `DETENT_INSTALL_TESTING` and `DETENT_READ_COUNTERS` default to `OFF`; an unset `CMAKE_BUILD_TYPE` builds Release. The [Installation](site/src/content/docs/installation.md) page lists every option.
 
 ### Running detent-authority
 
@@ -294,13 +260,7 @@ CTest registers component and process tests for the enabled build profiles. Use 
 
 ## Benchmarks
 
-Benchmarks in `benchmarks/` build by default. Measured output on one 14-core arm64 development machine:
-
-| Benchmark | What it measures | Command | Result |
-|---|---|---|---|
-| `detent_hash_bench` | `stable_bucket()` only | `detent_hash_bench 5000000` | 5.05M calls/sec (198.2 ns/call) |
-
-`reader_bench` measures warm lookups through `libdetent_reader`; its usage is in the header of `benchmarks/reader_bench.cc`.
+Benchmarks in `benchmarks/` build by default, and the recorded baselines sit beside them as JSON. `reader_bench` measures warm lookups through `libdetent_reader`, `detent_hash_bench` measures `stable_bucket()`, and `detent_scale_bench` a synthetic 100,000-knob baseline; each prints its usage in the header of its source. The [Benchmarks](site/src/content/docs/benchmarks.md) page carries the numbers.
 
 ### Security boundary
 
@@ -316,10 +276,9 @@ Within one authority group, transactions commit in a single replicated log and t
 |---|---|---|
 | Correctness (reader) | **Proven** | Golden hash vectors, the reader core, generation switches under threads, and the shared scenario table in C++, Python and Rust |
 | Correctness (host-local agent) | **Proven** | Managed-process and system suites: delivery, restart, failover and reads |
-| Linux sanitizer coverage | **Proven on Linux** | ASan/UBSan and TSan run clean across the full suite (multiple stress repetitions) |
+| Sanitizer coverage | **In CI** | Linux ASan/UBSan with LeakSanitizer and TSan configurations run the suite; see `.github/workflows/ci.yml` |
+| Soak and long-run stability | **Recorded** | [Reader soak and sanitizer gate](docs/measurements/reader-s6-soak-20261107/README.md) |
 | Real network conditions | **Not done** | Current measurements are loopback-only |
-| Soak/long-run stability | **Not done** | No multi-hour or multi-day validation documented |
-
 
 System-wide deployment: see [System services](docs/SERVICES.md) for service accounts, directory ownership, supervision, and logging on Linux, FreeBSD, and macOS.
 
@@ -334,11 +293,11 @@ An override is an integer that forces the group's value, or an object containing
 "rollout_pct": 10, "rollout_value": 1
 ```
 
-A matching group rollout replaces the knob-wide rollout percentage and uses the same hash bucket: a caller inside it gets `rollout_value`, and a caller outside it gets the default. Without a hash, it returns the knob's default. Unknown groups use the knob-wide rollout. Integer overrides force their value. The behavior is shared by the reader core, the language bindings, and `detent get`. PATCH replaces a complete knob definition, including all its groups.
+A matching group rollout replaces the knob-wide rollout percentage and uses the same hash bucket: a caller inside it gets `rollout_value`, and a caller outside it gets the default. Without a hash, it returns the knob's default. Unknown groups use the knob-wide rollout. Integer overrides force their value. The behavior is shared by the reader core, the language bindings, and `detent get`. A transaction operation replaces a complete knob definition, including all its groups.
 
-Daemon diagnostics: see [Logging](docs/LOGGING.md) for verbosity, terminal colors, service configuration, and measured footprint. The logger is linked only into daemon executables.
+Daemon diagnostics: see [Logging](docs/LOGGING.md) for verbosity, terminal colors and service configuration. The logger is linked only into daemon executables.
 
-Large-state architecture and implementation gates: see the [Validated Architectural Blueprint](docs/VALIDATED_ARCHITECTURE.md) and [Scaling Detent](docs/SCALING.md), including the measured 100,000/500,000-knob baseline and the Xapiand compatibility plan. The blueprint is a source-reviewed, conditional architecture approval; consensus correctness, durability, and fleet capacity still require the specified validation gates.
+Large-state architecture and implementation gates: see the [Validated Architectural Blueprint](docs/VALIDATED_ARCHITECTURE.md) and [Scaling Detent](docs/SCALING.md), whose preliminary plan is superseded by [Scale targets](docs/SCALE_TARGETS.md). The blueprint is a source-reviewed, conditional architecture approval; consensus correctness, durability, and fleet capacity still require the specified validation gates.
 
 The [production operating contract](docs/PRODUCTION_CONTRACT.md) states topology, retry retention, staleness, restore and upgrade boundaries. Current work and reproduced regression evidence are tracked in the [implementation record](docs/IMPLEMENTATION.md).
 

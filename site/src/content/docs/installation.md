@@ -9,7 +9,7 @@ it from source with CMake.
 
 ## Homebrew
 
-```sh
+```bash
 brew install Kronuz/tap/detent
 ```
 
@@ -24,7 +24,7 @@ release, use `brew install --HEAD Kronuz/tap/detent`.
 Each release attaches a portable RPM per architecture (x86_64 and aarch64), built
 against glibc 2.28 with OpenSSL, lz4 and zstd linked statically:
 
-```sh
+```bash
 sudo dnf install ./detent-<version>-1.x86_64.rpm
 ```
 
@@ -39,16 +39,21 @@ system account and starts no unit: configure first, then
 ## Requirements
 
 1. **A C++20 compiler and standard library** that provide `std::jthread` and
-   stop tokens. Configuration checks this before building. libc++ 20 and newer,
-   recent libstdc++, and Apple Clang 17 all work.
+   stop tokens. Configuration checks this before building. libc++ 20 and newer
+   and recent libstdc++ provide them. The libc++ 19 that ships with the macOS
+   SDK before macOS 26 hides them: configure with
+   `-DCMAKE_CXX_FLAGS=-fexperimental-library`, as the Homebrew formula does.
 2. **CMake 3.24** or newer.
-3. **Git and network access** on the first configure; every dependency is
-   fetched with CMake `FetchContent`.
-4. **OpenSSL 3.0** or newer for the managed agent and the durable authority.
+3. **Git and network access** on the first configure: the dependencies are
+   fetched with CMake `FetchContent` at the revisions in
+   `cmake/dependencies.json`, except LZ4 and Zstandard, which the system
+   provides when it can.
+4. **OpenSSL 3.0** or newer, found on the system, for the managed agent and
+   the durable authority.
 5. For the integration tests only: Python 3, Bash, curl, and the `openssl`
    command-line tool on `PATH`. The running daemons don't need them.
 
-Detent is developed and qualified on **macOS**, **Linux** and **FreeBSD**.
+Detent builds on **macOS**, **Linux** and **FreeBSD**; CI covers macOS and Linux.
 
 :::hint[FreeBSD with base libc++ 19]{.caution}
 libc++ 19 hides `std::jthread` behind its experimental library. Configure with
@@ -62,20 +67,21 @@ FreeBSD base system, so install it before running the tests.
 
 ## Building
 
-```sh
+```bash
 git clone https://github.com/Kronuz/Detent.git
 cd Detent
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake -B build
 cmake --build build -j
 ```
 
-That produces, under `build/src/`:
+An unset build type is a Release build. That produces, under `build/src/`:
 
 | Binary | What it is |
 | --- | --- |
 | `detent-authority` | The durable authority daemon |
 | `detent-agent` | The host-local agent daemon |
-| `detent` | The shell reader: `detent get NAME` |
+| `detent` | The shell reader and publisher: `detent get NAME`, `detent set NAME JSON` |
+| `detent-relay` | The optional relay daemon, with `-DDETENT_BUILD_RELAY=ON` |
 
 You also get the static libraries, examples in `build/examples/`, benchmarks in
 `build/benchmarks/`, and the test suite.
@@ -84,7 +90,7 @@ You also get the static libraries, examples in `build/examples/`, benchmarks in
 To develop Detent and one of its sibling libraries together, point CMake at a
 local checkout instead of the fetched copy:
 
-```sh
+```bash
 cmake -B build -DFETCHCONTENT_SOURCE_DIR_REACTOR=$PWD/../reactor
 ```
 
@@ -97,17 +103,20 @@ The variable name is the dependency's `FetchContent` name in upper case, such as
 | Option | Default | Effect |
 | --- | --- | --- |
 | `DETENT_BUILD_MANAGED_AGENT` | `ON` | Build managed (authority) delivery support into `detent-agent` |
+| `DETENT_BUILD_RELAY` | `OFF` | Build `detent-relay`, the optional relay daemon |
 | `DETENT_BUILD_AUTHORITY` | `ON` | Build `detent-authority`, the durable authority daemon, with its HTTP, reactor and consensus dependencies |
 | `DETENT_BUILD_TESTS` | `ON` | Build the test suite |
 | `DETENT_BUILD_EXAMPLES` | `ON` | Build `detent_demo` |
 | `DETENT_BUILD_BENCHMARKS` | `ON` | Build the benchmarks |
 | `DETENT_BUILD_PYTHON` | `OFF` | Build the Python binding, a C extension over `libdetent_reader` (needs Python 3 development headers) |
 | `DETENT_BUILD_RUST` | `OFF` | Build the Rust binding over `libdetent_reader` (needs `cargo` and `rustc`) |
+| `DETENT_INSTALL_TESTING` | `OFF` | Build the shared `libdetent_reader` and `libdetent_testing` for `cmake --install --component development` |
+| `DETENT_READ_COUNTERS` | `OFF` | Count the first-read and lookup work of the reader, for diagnosis |
 
 A reader-only build, for an application that only links `detent::reader` to
 read a managed agent's generations, can skip the network stack entirely:
 
-```sh
+```bash
 cmake -B build -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_MANAGED_AGENT=OFF
 ```
 
@@ -115,7 +124,7 @@ cmake -B build -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_MANAGED_AGENT=OFF
 
 ## Testing
 
-```sh
+```bash
 ctest --test-dir build --output-on-failure
 ```
 
@@ -127,11 +136,11 @@ line, and the authority, delivery and local-image libraries.
 
 ## Installing
 
-```sh
+```bash
 cmake --install build --prefix /usr/local
 ```
 
-This installs `detent-authority`, `detent-agent` and `detent` into `bin/`, and the
+This installs `detent-authority`, `detent-agent` and `detent` (and `detent-relay` when built) into `bin/`, and the
 service templates for systemd, launchd and rc.d into `share/detent/`. See
 [System Services](/Detent/operations/services/) to run them under a service
 manager.
@@ -147,7 +156,7 @@ FetchContent_Declare(detent
   GIT_TAG        main)
 FetchContent_MakeAvailable(detent)
 
-target_link_libraries(my_app PRIVATE detent::detent)
+target_link_libraries(my_app PRIVATE detent::reader)
 ```
 
 `add_subdirectory()` of a local checkout works the same way. See
@@ -155,6 +164,6 @@ target_link_libraries(my_app PRIVATE detent::detent)
 rest.
 
 :::hint[Pin a revision]{.tip}
-Detent has no tagged releases yet. For reproducible builds, set `GIT_TAG` to a
-specific commit rather than `main`.
+For reproducible builds, set `GIT_TAG` to a release tag such as `v1.0.0`, or to
+a specific commit, rather than `main`.
 :::

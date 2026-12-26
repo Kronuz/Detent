@@ -5,15 +5,17 @@ Quest: .campaign/detent/quests/docs-site-start.md (the lead's; never edit it)
 
 ## Doing
 
-- Scope per the lead: top-level docs/*.md only (AUTHORITY_ARCHITECTURE.md excluded). Merged main (v1.0.0). Every audit row for docs/*.md checked against the tree at main; no site page, README.md or QUICKSTART.md changed, so the Quick-start stays as written.
+- Re-scoped (lead correction): the area is index, welcome, basics, installation, quickstart, settings-and-flags, rollouts, group-overrides, README.md and QUICKSTART.md. The top-level docs/*.md work of round 1 stays (table below).
+- Round 2: pages rewritten against main for each audit row of the area (table "Area audit rows"); `detent set` refusals asserted on rollouts and group-overrides; area entries removed from tests/docs/e2e_exceptions.txt (welcome#1, quickstart#1-3, installation#1-7) and the stale `invalid_request` line from docs_exceptions.txt.
 
 ## Next
 
-1. Lead: publishes the rendered docs/*.md for the owner (A6); site pages, README.md and QUICKSTART.md are outside the narrowed file set.
+1. Commit, cancel superseded jobs (1c7ee9, d8bbb5), submit e2e, docs and site checks (A2-A5), then wait.
+2. Lead: publishes the area's rendered pages for the owner (A6).
 
 ## Blocked on
 
-Nothing. For the lead (other quests' files): `README.md:339` and `site/src/content/docs/architecture/design-documents.md:50` still describe LOGGING.md as carrying "measured footprint", which this round removed (it measured the removed distributor and unmanaged agent).
+Nothing. For the lead's veto: the install-from-package and clone-and-build blocks (brew, dnf, git clone, cmake) cannot run against the checkout, so their fence is `bash` (highlighted, not run) rather than `sh` with an exception line; the welcome `GET /health` example is a `text` fence for the same reason (the authority exists only after the Quick-start; reference/http-api/health asserts it).
 
 ## Evidence
 
@@ -25,6 +27,22 @@ Nothing. For the lead (other quests' files): `README.md:339` and `site/src/conte
 | A4 | `docs` check |
 | A5 | `site` check; `docs/*.md` relative links all resolve (script run, 0 broken) |
 | A6 | [manual] the owner reads the rendered docs/*.md; the lead publishes them |
+
+Area audit rows (features and quick start; checked at main, source cited):
+
+| Page | Audit row | Action | Source |
+|---|---|---|---|
+| index.mdx | "no disk, no lock, no allocation" needs warm; single voter missing; relay missing; Client wording | done: "warm read ... mapped generation"; Reader; one voter or three; optional relays | docs/design/reader.md; src/detent_authority/service_options.cc (voters) |
+| welcome.md | HTTP source, `Client`, history, curl vs HTTPS, relay omitted | done earlier on main (Reader, no history); relay part added; curl note names HTTPS and `--cacert` | astro.config.mjs:66; include/detent/reader.hh |
+| basics.md | "version" vs revision; new-knob-names; HTTP source; error statuses missing | done: Revision section, no HTTP source or defaults claim, statuses linked | include/detent/reader.h:16-21; src/detent_agent/producer.cc (applied revision=) |
+| installation.md | libc++/Apple Clang; FreeBSD "qualified"; OpenSSL fetched; relay and two options missing; "no tagged releases"; redundant Release | done | CMakeLists.txt:9-11,38,41-50; packaging/homebrew/detent.rb:36-39; .github/workflows/ci.yml:25; git tag v1.0.0 |
+| quickstart.md | limits and hex identity gaps; install blocks | founded identities and files make the hex and permission gaps unreachable; limits linked from group-overrides; install fences marked `bash` | src/detent_authority/service.cc |
+| settings-and-flags.md | `--default` too loose; shell reader flags missing | done: bypassed only by SOURCE_FAILURE and UNTRUSTED; flag table; asserted `--default 0` | src/detent_agent/main.cc:567-583 |
+| rollouts.md | refusal path and range absent | done: "A Refused Definition", asserted (exit 1, HTTP 400, knob unchanged) | src/detent/json_schema.cc:107-117; probe run |
+| group-overrides.md | limits and validation absent | done: "Valid Overrides", asserted refusal, limit linked | src/detent/json_schema.cc:94-98; reference/limits.md |
+| README.md | PATCH, schema_version wire claim, dependency graph and table, binary sizes, unsourced benchmark numbers, layout, options, readiness table, `LOGGING.md` "measured footprint" | done: rewritten, sizes and unsourced numbers removed, dependency section points at cmake/dependencies.json | src/CMakeLists.txt:29; docs/DEPENDENCIES.md |
+| QUICKSTART.md | current | unchanged | |
+| design-documents.md:50 | "measured footprint" | done | docs/LOGGING.md |
 
 Audit rows (docs/*.md not `current`), checked at main; "done" means fixed or labelled, source cited:
 
@@ -61,7 +79,7 @@ Audit rows (docs/*.md not `current`), checked at main; "done" means fixed or lab
 
 ## Result
 
-Top-level docs/*.md brought to main: 23 records bannered HISTORY, 1 file deleted, 0 broken relative links (was 25), LOGGING/LOCAL_IMAGE_FORMAT/SCALE_TARGETS/HOW_IT_WORKS/USAGE/ACTORS corrected. Commits on the branch.
+Area pages as in "Area audit rows". Top-level docs/*.md brought to main: 23 records bannered HISTORY, 1 file deleted, 0 broken relative links (was 25), LOGGING/LOCAL_IMAGE_FORMAT/SCALE_TARGETS/HOW_IT_WORKS/USAGE/ACTORS corrected. Commits on the branch.
 
 ## Rulings I made
 

@@ -17,7 +17,7 @@ continue in the same shell.
 
 ### Using Homebrew under macOS
 
-```sh
+```bash
 brew install Kronuz/tap/detent
 ```
 
@@ -25,7 +25,7 @@ brew install Kronuz/tap/detent
 
 Each release attaches a portable RPM per architecture:
 
-```sh
+```bash
 sudo dnf install ./detent-<version>-1.x86_64.rpm
 ```
 
@@ -33,7 +33,7 @@ sudo dnf install ./detent-<version>-1.x86_64.rpm
 
 Without a package, build the programs from a clone and put them on your `PATH`:
 
-```sh
+```bash
 git clone https://github.com/Kronuz/Detent.git
 cd Detent
 cmake -B build -DDETENT_BUILD_TESTS=OFF -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF

@@ -116,8 +116,9 @@ remove knob reads from code before removing their definitions.
 
 ## Fall Back for a Single Read
 
-From the shell, `--default` supplies a value for one read when the knob can't
-be read at all:
+From the shell, `--default` supplies a value for one read when the lookup
+fails, whether the knob is missing, the name is invalid or no generation exists
+yet:
 
 ```sh
 detent get checkout:unpublished_feature --default 0
@@ -130,3 +131,26 @@ e2e:end -->
 
 This doesn't publish or create anything. It's the shell's form of the fallback
 every library read takes; see [Errors and Failures](/Detent/reference/errors/).
+Two failures bypass it, a generation that fails verification (`SOURCE_FAILURE`)
+and a store the host doesn't trust (`UNTRUSTED`): the read prints the `ERR`
+line and exits 1 rather than hide a damaged store. Without `--default`, a failed
+read prints `ERR <status>: <name>` on stderr and exits 1.
+
+---
+
+## What the Shell Reader Takes
+
+`detent get NAME` prints the knob's integer in decimal on stdout: a flag reads `1`
+or `0`. Besides `--default`, a read takes:
+
+| Flag | Meaning |
+| --- | --- |
+| `--hash VALUE` | The entity identifier a [rollout](/Detent/rollouts/) buckets on |
+| `--switch GROUP` | The caller's [group](/Detent/group-overrides/) |
+| `--managed FILE` | The managed configuration to read and, when no generation exists, to start the agent from; `--generation-dir DIR` names the store directly |
+| `--system` | Read the system agent's store, and never start an agent |
+
+When the store holds no generation yet, `detent get` starts a user agent and
+waits for its first one, as the Quick-start does. The
+[`detent` reference](/Detent/reference/cli/detent/) lists every flag and
+environment variable.

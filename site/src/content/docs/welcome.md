@@ -19,7 +19,7 @@ A *detent* is the click-stop that holds a knob at its setting. That's the
 idea: your process always sees a complete, validated configuration, never
 something half-turned.
 
-Detent has three moving parts:
+Detent has three moving parts, plus an optional fourth:
 
 1. **`detent::Reader`**, the library your application links (C++, with Python
    and Rust bindings over the same C ABI). It owns the read path and the
@@ -31,6 +31,9 @@ Detent has three moving parts:
    reader. One agent per host receives deliveries and publishes immutable
    generations, so `detent get NAME` reads local files rather than the network,
    from any script or language.
+4. **`detent-relay`** (optional, built with `-DDETENT_BUILD_RELAY=ON`), which
+   follows the authority, mirrors its namespaces and serves many agents from
+   one place. See [Relay](/Detent/architecture/relay/).
 
 The knob model, with its names, groups, overrides, rollout and evaluation
 rules, is specified in
@@ -47,13 +50,15 @@ laid out and formatted.
 
 Examples of HTTP calls to the durable authority look like this:
 
-```rest
+```text
 GET /health
 ```
 
-For those, you can always copy the equivalent _curl_ command, aimed at a local
-`detent-authority` on its default port `8317`, by hovering over the snippet and clicking
-the copy-to-clipboard button.
+The [reference](/Detent/reference/http-api/) renders each one with a
+copy-to-clipboard button for the equivalent _curl_ command, aimed at
+`http://localhost:8317`. The Quick-start's authority serves HTTPS with a
+certificate authority it founded, so for it use `https://localhost:8317` and
+pass `--cacert` with the `founded/tls/ca.pem` file in the state directory.
 
 ### Helpful Hints
 
