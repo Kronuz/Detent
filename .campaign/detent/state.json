@@ -19599,6 +19599,26 @@
         "todo": "eb3f2b6d"
       },
       "text": "to do, critical path first:\ntodo: resume benchmarks-user-paths (its jobs ended: waiting on jobs 261226-115414-0d32b1 261226-115415-0b3646 261226-115416-1379b6 261226-092027-7a7ee1 261226-092034-4c87be 261226-092039-b86768 261226-092041-ac0e40 261226-092046-76e0f5 261226-092050-f337fc; new): `campaign status benchmarks-user-paths`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T13:06:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T13:06:11",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1580",
+      "items": {
+        "authority-native-sync-timing": "frees docs/AUTHORITY_READINESS.md for authority-native-sync-timing"
+      },
+      "settles": {
+        "start": [
+          "authority-native-sync-timing"
+        ]
+      },
+      "text": "docs-site-start landed: unlocks frees docs/AUTHORITY_READINESS.md for authority-native-sync-timing"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -21396,6 +21416,8 @@
       "after": [
         "authority-restart-wake"
       ],
+      "base": "bbcc2d1c4b106b72083d80b96d3e977a27e06054",
+      "branch": "quest/detent/authority-native-sync-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -21463,9 +21485,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "storage_wait_ns counts native job syncs on Linux io_uring and FreeBSD AIO",
-      "updated": "2026-12-25T23:23:51"
+      "updated": "2026-12-26T13:09:58",
+      "worktree": "../Detent-wt/detent/authority-native-sync-timing"
     },
     "authority-pages-design": {
       "accepted": {},
