@@ -203,8 +203,8 @@ by nothing is operator-input-doors' (`run(configure(host, args))`), not a gap in
 | each program's `ProcessLock` | the pid file and its lock, by `--system` | the directory by operator.sh's pid-file and `--status` cases; the lock's permission bits by nothing found |
 | authority's HTTP limits and stop timing | `min(kShutdownGrace, shutdown_timeout)` | nothing found: operator-input-doors |
 | each program's `detent_logging::Session` | the logging session from the parsed settings | the dump restates the logger's reading (`put_logging`); the session's copy by nothing found |
-| authority `process::parse`'s no-file refusal (docs/mechanisms/state-door.md) | the effective UID and the state directory's entry, owner and mode: root gets release 1's 64 with R1's line; an `S` that opens and is not the caller's own exits 78 naming it; an `S` that cannot be located or searched gets release 1's 64; an own `S`, or none, is founding's | test_state_door (ctest) and rpm.yml's state-door job, as root and as a second login user; no dump line: every authority row has a file |
-| authority `run`'s founding (docs/mechanisms/authority-founding.md) | the lookup made again, `S/authority`, `S/authority.history` and `S/founded` by entry: runs from a main file, founds `S/founded` (then parses again and runs from it), or exits 78 naming the entry; a start running from `S/founded` syncs `S` first | test_founding (ctest) and rpm.yml's founding job, as the system account and with a planted `S`; no dump line: founding runs in `run`, which the dumper does not compile |
+| authority `process::merged`'s no-file refusal (docs/mechanisms/state-door.md) | the effective UID and the state directory's entry, owner and mode: root gets release 1's 64 with R1's line; an `S` that opens and is not the caller's own exits 78 naming it; an `S` that cannot be located or searched gets release 1's 64; an own `S`, or none, is founding's | test_state_door (ctest) and rpm.yml's state-door job, as root and as a second login user; no dump line: every authority row has a file |
+| authority `run`'s founding (docs/mechanisms/authority-founding.md) | the lookup made again, `S/authority`, `S/authority.history` and `S/founded` by entry: runs from a main file, founds `S/founded` (then `process::settings(host, request)` reads it with the same words and runs from it), or exits 78 naming the entry; a start running from `S/founded` syncs `S` first | test_founding (ctest) and rpm.yml's founding job, as the system account and with a planted `S`; no dump line: founding runs in `run`, which the dumper does not compile |
 | authority `run`'s certificate expiry warning | the publisher certificate's notAfter against reactor's 14 days: a log line | test_founding's expiry case; a log line, not a setting |
 | agent `run_agent` and `main`'s refusals | `--system` with `--daemonize`, `--status` with `--daemonize` | the cli goldens (cli_flags.sh's exit codes), not line by line |
 | agent `process::load`'s managed default (D3, docs/mechanisms/agent-store.md) | with neither `--managed` nor `--generation-dir` named, `S/founded/managed.json` when `S` opens as the caller's own and holds that entry, else release 1's "no source configured" | test_agent_default_source (ctest) and rpm.yml's agent-default-source job; no dump line: the dumper's `Host` uid owns no `S` |
@@ -294,14 +294,22 @@ at Detent:de35bb27, section 3):
 2. The tables: detent-authority's and detent-relay's `process::Inputs` (their main.cc), detent-agent's
    `AgentInputs`, detent's `GetInputs` and detent set's `SetInputs` (src/detent_agent/config.hh), and
    `detent_cli::ConfigInputs` (`--config`, `--system`), through which each program finds its file
-   (`as<ConfigInputs>()`). `all` lists the words `check` accepts; the dumper's `inputs ROLE` prints it.
+   (`location(as<ConfigInputs>())`, a `Location` that `load_config` takes). `all` lists the words `check` accepts; the dumper's `inputs ROLE` prints it.
 3. The readers keep each program's grammar: `present`, `first_of`, `first`, `required`, `command`
    and `after` (detent's commands, detent-agent's `set` mode), `take_logging` (the logging group),
    `check` (each word in order against `all`, with the table's refusal type, value rule and
    unknown-word prefix, so the messages and their order are release 1's), `split` (get's and set's
    positionals), and `forward` (another program's argv, a `Forwarded` only `detent_cli::exec` reads).
-4. `detent_cli::main<Table>(argc, argv, run)` (src/detent_cli/main.hh) builds the process's one
-   Args; each program's `main` is that one line.
+4. `detent_cli::main(argc, argv, configure, run, refuse)` (src/detent_cli/main.hh) builds the
+   process's one Args and calls `run(configure(host, args))`; each program's `main` is that one line.
+   `configure` is the only function that receives the Args; `run` receives only its result: a
+   `detent_cli::Answer` (help, version, usage) or the program's settings. The relay's are
+   `process::Settings`. The authority's are `process::Configured`: the host, the `Request` (the
+   checked words: location, modes, logging words, each value flag's word) and the settings they
+   give. After founding, `run` calls `process::settings(host, request)`, which reads the main file
+   the lookup finds then and merges the same words over it. `refuse` maps what either throws to
+   the exit status. The dumper binds each struct of the result whole, so a field without its line
+   does not compile; the authority's words print as `request.*` lines, new beside the golden's.
 5. `detent_cli::environment(Variable)` (environment.hh, defined in config.cc, the state door's object,
    the one test_state_census lets spell `XDG_STATE_HOME`) reads the closed enum `Variable`; unset and
    empty both answer none, and `name(Variable)` spells it. It is getenv's one owner among the shipped
