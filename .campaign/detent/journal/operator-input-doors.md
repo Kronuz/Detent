@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3, A5: the relay is done; the authority, the agent and the reporting seam remain, Next 1-4)
+State: working (round 3, A5: the relay and the authority are done; the agent and the reporting seam remain, Next 1-3)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -45,33 +45,42 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   bad_variant_access import. main.hh keeps the interim `main(argc, argv, run)` for the agent and
   the authority until each moves (then it goes). Probe 261226-163152-721222 (build, ctest -R
   relay|release|state_census|cli|state_door).
+- Round 3, the authority (Detent:0da6271e, doc 2e28658f): `process::configure` returns
+  `variant<Answer, Configured>`, Configured = {Host, Request, Settings}. Request: Location
+  (--config, --system), detach, status, LoggingWords, each value flag's word. `merged(host,
+  request, file, logging)` is parse's body after check; `settings(host, request)` = load + logging
+  parse + merged, run's call after founding (both founding's lookup and the reread). configure
+  keeps parse's refusal order (--workers, --config's word, the file, logging words, other words,
+  values). `detent_cli::load_config` takes a `Location`; `detent_cli::location(Args<ConfigInputs>)`
+  reads it (the relay and detent_agent::load_config call it). Settings lost system/detach/status
+  (Request holds them). Dumper binds Configured, Request, Location, LoggingWords, Settings;
+  test_state_door calls configure. X7-X9 regenerated (Detent:6d77bbab). Probe
+  261226-164433-4ff9b5 (build, ctest -R authority|founding|relay|release|state_census|cli|state_door).
 
 ## Next
 
-1. The authority: founding (main.cc:366-377) parses again after it founds, so run needs the
-   lookup twice. Plan (a ruling to make, in scope: no behavior change): configure turns Args into
-   a plain `Request` (the checked words: modes, the logging words, the flag values, the
-   ConfigInputs); `process::settings(host, request)` does the file lookup and the merge; run
-   calls it, again after founding. The dumper binds Request and Settings whole.
-2. The agent (main.cc run, both builds): `variant<Answer, ...>` with one struct per mode: detent's
+1. The agent (main.cc run, both builds): `variant<Answer, ...>` with one struct per mode: detent's
    get (GetArgs' flags as a Request, Settings, and prepared_reader/publisher/mapping_bytes computed
    on today's conditions only: the publisher only for a prepared read, review r2 section 4),
    detent set's exec (the Forwarded words), detent-agent's set (SetArgs), --status, the daemon
-   (managed_run). g_host/g_settings go: run's functions read the struct. Then main.hh's interim
-   form goes.
-3. The reporting seam: observe_inputs and input_observer (json_fields_internal.hh), its calls in
+   (managed_run). g_host/g_settings go: run's functions read the struct (the Host in it, as the
+   authority's Configured). Keep the order of refusals (the authority's configure shows how). Then
+   main.hh's interim form goes. Read probe 261226-164433-4ff9b5 (the authority) first.
+2. The reporting seam: observe_inputs and input_observer (json_fields_internal.hh), its calls in
    logging.cc (kSpellings, kLoggerVariables), detent_cli/config.cc (kConfigVariables,
-   kStateVariables, kRuntimeVariables), agent config.cc's "value" report; the dumper's `observed`
-   and config_dump.py's coverage read the tables' `all` and Variable instead. With
-   kStateVariables gone, config.cc still holds XDG_STATE_HOME through the door's table.
-4. Jobs at the round's head: the suite `--for A2,A3` (`campaign verify`); A1 probes (clang,
-   g++-16); the A2 mutants as `--fails-without` after regenerating x7, x8, x9 (stale at
-   Detent:09877ac4: they patch relay main.cc's old lines) and the getenv/x10 ones if stale;
-   census_environment_object `--fails-without` with test_state_census (regenerate if config.cc
-   moved); A5: a compile probe per struct (a field added without its dump line fails, like
-   tests/detent_cli/args_probe) and differential.sh `--for A5`; then push and CI (A4).
-5. For the lead: about 45 mutant patches of landed quests no longer apply (see round 2's note);
-   a rerun gives 126, never a kill.
+   kStateVariables, kRuntimeVariables, searched_path), agent config.cc's "value" report; the
+   dumper's `observed` and config_dump.py's coverage read the tables' `all` and Variable instead.
+   With kStateVariables gone, config.cc still holds XDG_STATE_HOME through the door's table.
+3. Jobs at the round's head: the suite `--for A2,A3` (`campaign verify`); A1 probes (clang,
+   g++-16); the A2 mutants as `--fails-without` (x7, x8, x9 regenerated at Detent:6d77bbab; check
+   each still applies, `git apply --check`, after the agent and the seam) and getenv/x10;
+   census_environment_object `--fails-without` with test_state_census (applies at 6d77bbab;
+   regenerate if config.cc moves); A5: a compile probe per struct (a field added without its dump
+   line fails, like tests/detent_cli/args_probe: relay Settings/HostSettings, authority Request,
+   Location, LoggingWords, Settings, the agent's) and differential.sh `--for A5`; then push and CI (A4).
+4. For the lead: about 45 mutant patches of landed quests no longer apply (see round 2's note);
+   a rerun gives 126, never a kill. tests/detent_authority/test_founding_mutant_parse_lookup.patch
+   (outside the set) is one: it names run(host, vector) and process::parse.
 
 ## Blocked on
 
@@ -140,5 +149,12 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   immediate); today only config.cc names the four location variables.
 - A program's answers before it reads (help, version, usage) are configure's result too
   (`detent_cli::Answer`), so configure stays Args' one reader.
+- The authority's run needs the words again after founding (N17's lookup can answer a main file
+  placed by anyone, whose process fields apply), so its result carries them: a Request, and the
+  Host run founds on. The dumper prints the Request's words as new `request.*` lines (the golden
+  check reports them as new, never a failure; its recorded lines are unchanged; no authority row
+  with KEYS `-` has words). The Host is bound, not printed: it is the dumper's own dump_host().
+- load_config takes a Location, not Args<ConfigInputs>, so settings() reads plain data;
+  detent_cli::location keeps the reads (required --config, present --system) in their order.
 - Stale mutants regenerated: only those this quest's criteria cite (imports_getenv_outside_owner,
   imports_x7, x8, x9); x10 patches the logger's _deps source and still applies.
