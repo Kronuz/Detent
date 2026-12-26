@@ -1,6 +1,6 @@
 # split-consensus: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/split-consensus.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,13 +14,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   Detent/.scratch/detent/split-consensus/*.map) and on test/simulation_test.cc's Simulation
   (1,012-line body, found by docs/dev/class_sizes.py; its definitions stay in the same TU). Mutant
   tables retargeted by a scratch tool (Detent/.scratch/detent/split-consensus/tools/
-  mutant_retarget.py). docs/dev/splits.md: the verdicts and layout. Probe build 261226-173416-faf4d8.
+  mutant_retarget.py). docs/dev/splits.md: the verdicts and layout. Probe build 261226-173416-faf4d8 at consensus:4055424: exit 0 (its log, cut at 116 of 140 links, shows no error).
 
 ## Next
 
-1. Read the probe build; fix compile errors in the commit of their class (fixup), if any.
-2. Commit State "ready for review"; submit A2 (split_check), A5 (split_check --members, class_sizes,
-   fnsizes_diff), selfcontained probe; `campaign verify --for A4`; push for CI.
+1. Read the round's jobs (A2 split_check, A5 class_sizes and fnsizes_diff, selfcontained, A4 verify
+   and CI) and fill Evidence from `campaign brief`.
 
 ## Blocked on
 
