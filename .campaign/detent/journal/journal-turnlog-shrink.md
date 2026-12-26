@@ -1,6 +1,6 @@
 # journal-turnlog-shrink: journal
 
-State: ready for review
+State: waiting on jobs 261226-050939-632a2b 261226-050943-3ab3cd 261226-050951-f22782 261226-050956-4d59da 261226-051037-48a20a 261226-051018-f9c3f6
 Quest: .campaign/detent/quests/journal-turnlog-shrink.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,6 +27,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Resumed at 0269b18 (park_count prints). Cancelled superseded 7456b9, ec24d1, b92379 (at 269885d). Mutants (plumbing commits on the code repo, not in the worktree): mutant/journal-turnlog-shrink/park-leak a44b73c (Host::park leaks 16 B per parked group, for park_count) and mutant/journal-turnlog-shrink/pools-at-main 5e36d97 (head with turn_log.h at main, replaces f3a958a for A1). Evidence runs wait for the "ready for review" State at the final head (tool holds --for otherwise).
 - park_count test/journal_reopen_test.cc is outside the quest's file set; the lead ruled the sample move (D152 proof below), so the edit stays there.
+
+- Round at journal:8a865ee (mutants rebuilt on it: park-leak ec54557, pools-at-main aaa337e): A4 park_count plain 632a2b + mutant 3ab3cd (must show "FAIL: a parked group costs the host no heap"); A1/A2 plain f22782; A1 mutant 4d59da (done: FAIL x2, held 29,264 / 1,904,072 B, after leaving 17,440 / 1,150,360 B at main's pools); A2 at main's pools 48a20a (base 0); suite f9c3f6 (journal_turn_log is now journal_turn_log_<case>, per-case times in its log). `campaign verify` printed a converge notice (6 rounds): the lead rules.
 
 ## Next
 
