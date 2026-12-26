@@ -1,6 +1,6 @@
 # relay-service-layouts-base-flake: journal
 
-State: ready for review
+State: waiting on jobs 261226-041914-a3ffef 261226-041917-247895 261226-041921-f29e30 261226-041924-a79f47 261226-041927-14b635 261226-041931-5dd09e 261226-041935-5e7f9b 261226-041938-2b131e 261226-041942-9e0288 261226-041945-ef060c 261226-041959-1b1de2 261226-042002-fbe5dd 261226-042005-529e09 (+ the A2 verify)
 Quest: .campaign/detent/quests/relay-service-layouts-base-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,8 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 10 strict batches of 5 plain runs (50 total): 261226-004758-3c8534, -004800-690714, -004803-13750f, -004806-dbc33c, -004809-a4119d, -004812-05fa50, -004814-ef43f2, -004817-cd2b7a, -004820-1aa081, -004823-e4035c; forced timing (seal_transactions 40) fails with run.cut() removed (fails-without) 261226-004831-aa950b, passes at the fix 261226-004834-de92dd |
-| A2 | `campaign verify --for A2` (suite), ci:ci at landing |
+| A1 | At 0f32296c: 10 strict batches of 5 plain runs (50 total): 261226-041914-a3ffef, 261226-041917-247895, 261226-041921-f29e30, 261226-041924-a79f47, 261226-041927-14b635, 261226-041931-5dd09e, 261226-041935-5e7f9b, 261226-041938-2b131e, 261226-041942-9e0288, 261226-041945-ef060c; forced timing (seal_transactions 40) passes 261226-041959-1b1de2; fails-without: cut() removed 261226-042002-fbe5dd, cut() looking before the writes settle 261226-042005-529e09. (Jobs at 62b86c0f, 0048xx, are superseded by the cut() change.) |
+| A2 | `campaign verify --for A2` (suite), `ci:ci` at landing |
 
 ## Result
 
