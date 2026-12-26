@@ -8,7 +8,9 @@
 #pragma once
 
 #include <algorithm>
+#include <cerrno>
 #include <completion/posix.h>
+#include <dirent.h>
 #include <faultlab/faultfs.h>
 #include <faultlab/recorder.h>
 #include <fcntl.h>
@@ -46,17 +48,28 @@ inline void restore(const std::filesystem::path &root, const Files &files) {
 	std::filesystem::create_directories(root);
 	if (::chmod(root.c_str(), 0700) != 0)
 		throw std::runtime_error("power_cut: chmod " + root.string());
+	const auto mask = ::umask(0); // each file is created 0644 whatever the caller's umask
+	struct Restore {
+		mode_t mask;
+		~Restore() { ::umask(mask); }
+	} restore{mask};
 	for (const auto &[name, bytes] : files) {
-		const auto path = root / name;
-		{
-			std::ofstream out(path, std::ios::binary | std::ios::trunc);
-			out.write(bytes.data(), std::streamsize(bytes.size()));
-			out.close();
-			if (!out)
-				throw std::runtime_error("power_cut: write " + path.string());
+		const auto path = (root / name).string();
+		const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+		if (fd < 0)
+			throw std::runtime_error("power_cut: write " + path);
+		for (std::size_t at = 0; at < bytes.size();) {
+			const auto wrote = ::write(fd, bytes.data() + at, bytes.size() - at);
+			if (wrote < 0 && errno == EINTR)
+				continue;
+			if (wrote <= 0) {
+				::close(fd);
+				throw std::runtime_error("power_cut: write " + path);
+			}
+			at += std::size_t(wrote);
 		}
-		if (::chmod(path.c_str(), 0644) != 0)
-			throw std::runtime_error("power_cut: chmod " + path.string());
+		if (::close(fd) != 0)
+			throw std::runtime_error("power_cut: write " + path);
 	}
 }
 // A real directory holding `files`, and its model with every byte and name durable, as a restart finds it.
@@ -117,11 +130,18 @@ public:
 		if (::stat(root_.c_str(), &status) != 0)
 			throw std::runtime_error("power_cut: stat " + root_.string());
 		directory_ = key(status);
-		for (const auto &entry : std::filesystem::directory_iterator(root_)) {
-			const auto name = entry.path().filename().string();
+		listing_ = ::opendir(root_.c_str());
+		if (!listing_)
+			throw std::runtime_error("power_cut: opendir " + root_.string());
+		while (const auto *entry = ::readdir(listing_)) {
+			const std::string name = entry->d_name;
+			if (name == "." || name == "..")
+				continue;
 			struct stat file{};
-			if (::lstat(entry.path().c_str(), &file) != 0)
+			if (::lstat((root_ / name).c_str(), &file) != 0)
 				throw std::runtime_error("power_cut: lstat " + name);
+			if (key(file) != Key{directory_.first, entry->d_ino}) // a scan names inodes by readdir
+				throw std::runtime_error("power_cut: readdir and lstat disagree on " + name);
 			const Id id{key(file), 0};
 			names_[name] = id;
 			auto &node = nodes_[id];
@@ -133,7 +153,13 @@ public:
 		note("start");
 		current = this;
 	}
-	~Recording() { current = nullptr; }
+	~Recording() {
+		current = nullptr;
+		for (const auto &[inode, fd] : held_)
+			::close(fd);
+		if (listing_)
+			::closedir(listing_);
+	}
 	Recording(const Recording &) = delete;
 	Recording &operator=(const Recording &) = delete;
 
@@ -144,8 +170,9 @@ public:
 	inline static Recording *current = nullptr;
 
 	// Brings the model level with the real directory and records an event.
-	void note(std::string label) {
-		reconcile();
+	void note(std::string label, bool reconciled = false) {
+		if (!reconciled)
+			reconcile();
 		trace.push_back(label);
 		events.push_back({std::move(label), fs_.snapshot(), served});
 	}
@@ -164,7 +191,7 @@ public:
 #else
 			io_.sync_directory();
 #endif
-			note("fsync directory");
+			note("fsync directory", true);
 			return 0;
 		}
 		const Id id{key(status), life(key(status))};
@@ -180,7 +207,7 @@ public:
 #else
 		node->second.file->sync();
 #endif
-		note("fsync file");
+		note("fsync file", true);
 		return 0;
 	}
 #ifdef __APPLE__
@@ -197,7 +224,7 @@ public:
 			io_.sync_directory();
 		directory_staged_ = false;
 		++seam.flushes;
-		note("device flush");
+		note("device flush", true);
 		return 0;
 	}
 #endif
@@ -220,19 +247,31 @@ private:
 	void reconcile() {
 		std::map<std::string, Id> now;
 		std::map<Id, std::string> bytes;
-		for (const auto &entry : std::filesystem::directory_iterator(root_)) {
-			const auto name = entry.path().filename().string();
-			struct stat status{};
-			if (::lstat(entry.path().c_str(), &status) != 0 || !S_ISREG(status.st_mode))
+		::rewinddir(listing_);
+		std::map<Key, int> kept; // the descriptors still wanted
+		while (const auto *entry = ::readdir(listing_)) {
+			const std::string name = entry->d_name;
+			if (name == "." || name == "..")
+				continue;
+			if (entry->d_type != DT_REG)
 				throw std::runtime_error("power_cut: " + name + " is not a regular file");
+			const Key inode{directory_.first, entry->d_ino};
 			// Every file the store creates starts as a new `.tmp-` name: a new life of its inode number.
 			if (name.starts_with(".tmp-") && !names_.contains(name))
-				lives_[key(status)] = ++life_;
-			const Id id{key(status), life(key(status))};
+				lives_[inode] = ++life_;
+			const Id id{inode, life(inode)};
 			now[name] = id;
 			if (!bytes.contains(id))
-				bytes[id] = length_only_.contains(name) ? std::string(std::size_t(status.st_size), '\0')
-														  : slurp(entry.path());
+				bytes[id] = read(inode, name, length_only_.contains(name));
+			kept.emplace(inode, held_.at(inode));
+		}
+		for (auto at = held_.begin(); at != held_.end();) {
+			if (kept.contains(at->first)) {
+				++at;
+				continue;
+			}
+			::close(at->second);
+			at = held_.erase(at);
 		}
 		std::map<Id, std::set<std::string>> before, after;
 		for (const auto &[name, id] : names_)
@@ -288,6 +327,42 @@ private:
 		for (auto &[id, node] : nodes_)
 			write(node, bytes.at(id));
 	}
+	// The bytes of the inode named `name` (or only its length, as zeros), through a descriptor kept open
+	// across scans: one fstat and one pread for a file already held. A held descriptor whose file was
+	// unlinked is dropped, so a reused inode number is read afresh.
+	std::string read(const Key &inode, const std::string &name, bool length_only) {
+		struct stat status{};
+		auto at = held_.find(inode);
+		if (at != held_.end() && (::fstat(at->second, &status) != 0 || status.st_nlink == 0)) {
+			::close(at->second);
+			held_.erase(at);
+			at = held_.end();
+		}
+		if (at == held_.end()) {
+			const auto path = (root_ / name).string();
+			const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+			if (fd < 0 || ::fstat(fd, &status) != 0)
+				throw std::runtime_error("power_cut: open " + path);
+			at = held_.emplace(inode, fd).first;
+		}
+		if (length_only)
+			return std::string(std::size_t(status.st_size), '\0');
+		std::string out(std::size_t(status.st_size) + 1, '\0'); // one more byte than the file holds: a read short of it is the end
+		std::size_t have = 0;
+		for (;;) {
+			const auto got = ::pread(at->second, out.data() + have, out.size() - have, off_t(have));
+			if (got < 0 && errno == EINTR)
+				continue;
+			if (got < 0)
+				throw std::runtime_error("power_cut: read " + name);
+			have += std::size_t(got);
+			if (got == 0 || have < out.size())
+				break;
+			out.resize(out.size() * 2);
+		}
+		out.resize(have);
+		return out;
+	}
 	// Writes the span in which `bytes` differs from the model's.
 	static void write(Node &node, const std::string &bytes) {
 		auto &held = node.bytes;
@@ -308,6 +383,8 @@ private:
 	}
 
 	std::filesystem::path root_;
+	DIR *listing_ = nullptr;
+	std::map<Key, int> held_; // a descriptor for each inode of the directory
 	fl::filesystem fs_;
 	fl::io io_;
 	std::set<std::string> length_only_;
