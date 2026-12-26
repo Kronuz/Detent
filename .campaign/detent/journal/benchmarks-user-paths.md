@@ -1,6 +1,6 @@
 # benchmarks-user-paths: journal
 
-State: ready for review
+State: waiting on jobs 261226-144540-22adaf
 Quest: .campaign/detent/quests/benchmarks-user-paths.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
