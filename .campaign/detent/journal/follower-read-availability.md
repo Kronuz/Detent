@@ -1,6 +1,6 @@
 # follower-read-availability: journal
 
-State: ready for review
+State: waiting on jobs 261226-001827-a82cef 261226-001838-910c0b 261226-001851-39e656 261226-001904-05c661 261226-001916-4185f3 261226-001927-0eb64a 261226-001939-559b54 261226-001950-220ced 261226-001959-11cb0f 261226-002012-8064f0 261226-002038-d0de6b 261226-002046-5b195b
 Quest: .campaign/detent/quests/follower-read-availability.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -103,16 +103,21 @@ event itself (Core and Worker refuse it Busy while persisting) is the sixth, Blo
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
+Round 1 at consensus:1ec1bb3 (queued 2026-12-26 00:18-00:20, load ~68):
+- A1 plain cases (read-answers, read-follower, read-overlap, leader-answers) 261226-001827-a82cef.
+- A1 fails-without at each mutant commit (read_lease_mutants.py 1ec1bb3 NAME): keepalive-no-probe
+  910c0b, ack-at-full-step 39e656, refusal-unacked 05c661, refusal-any-start 4185f3 (read-answers);
+  reads-wait-persist 0eb64a, applied-waits-persist 559b54, deadline-waits-persist 220ced
+  (read-follower); probe-exact 11cb0f (read-overlap). All 261226-0019xx.
+- A3 suite 261226-002012-8064f0; crash model R11 (review r5's run_core.sh) pipeline 1
+  261226-002038-d0de6b, pipeline 4 261226-002046-5b195b.
+- A2: waits on Blocked on 1-2.
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending: a82cef; fails without 910c0b 39e656 05c661 4185f3 0eb64a 559b54 220ced 11cb0f |
+| A2 | Blocked on 1-2 |
+| A3 | pending: 8064f0, d0de6b, 5b195b |
 
 ## Result
 
