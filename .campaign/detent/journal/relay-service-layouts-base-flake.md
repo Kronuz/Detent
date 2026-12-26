@@ -1,6 +1,6 @@
 # relay-service-layouts-base-flake: journal
 
-State: waiting on jobs 261226-004758-3c8534 261226-004800-690714 261226-004803-13750f 261226-004806-dbc33c 261226-004809-a4119d 261226-004812-05fa50 261226-004814-ef43f2 261226-004817-cd2b7a 261226-004820-1aa081 261226-004823-e4035c 261226-004831-aa950b 261226-004834-de92dd (+ the A2 verify)
+State: ready for review
 Quest: .campaign/detent/quests/relay-service-layouts-base-flake.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -10,8 +10,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Doing
 
 - Cause (from CI logs' kinds {section, block} and a forced reproduction): the layouts check needs a base, which only a cut makes; a cut needs enough seals (roll-ups every 4th seal, small roll-ups carried back as sections), and the seals' number follows the writes' pace (seal_after 1 s, D136). The authority behaves as designed; the test left the cut to the load. Test cause, fixed in the test.
-- Fix 8a306141: Run.cut() in tests/detent_relay/test_relay_service.py, after churn(27, 1): rounds of 3 writes + 1.3 s (one settled seal each, max 40) until the authority's files hold a base and a section; then the unchanged :971 check. Knob RELAY_SERVICE_SEAL_TRANSACTIONS (default 3) sets the layout's seal_transactions, to force few seals.
-- Forced run (local, light): SEAL_TRANSACTIONS=40, test minus `run.cut()` -> "the layouts reach only {'block', 'section'}" (the CI failure's kinds); the fix at 40 -> passes. At 12 the test without cut() fails on a missing section; pace sweeps (0-1.2 s per write) did not reproduce on this machine.
+- Fix 8a306141 (first cut, jobs 004758..004834): cut() judged the authority's files at once. Forced at 40-write seals it still failed ("reach only {block, base}", de92dd). Cause, from a local probe run (.scratch/dbg*): at attempt 0 a section existed (c at 11) while the churn's last writes were still pending (27 writes < 40 per seal, so they seal only at the idle seal, seal_after 1 s); cut() returned on that look, and the idle seal then rolled the section up (a seal rolls a namespace up when periodic, (ordinal+directory)%period==0, or its level-0 bytes reach block_limit; history_layout.cc apply()). Sections are reachable at 40 (a settled state held sec11), but only transiently, so a look before the writes settle is a race the default timing rarely loses.
+- Fix 0f32296c (same file): cut() looks only at settled files (sealed_files(): probe until Run.unsealed is empty, a failed probe counts as unsettled), and writes 3 more per round until a base and a section show. Class: any judgment of the layouts before every write is sealed; its sites are cut() (the only look before :993; converged() waits on unsealed already). Local: forced 40 passes (base+section after 5 rounds), default passes (0 rounds).
+- Knob RELAY_SERVICE_SEAL_TRANSACTIONS (default 3) sets the layout's seal_transactions, to force few seals.
 - Build/scratch drivers: .scratch/build (ignored), .scratch/*.sh.
 
 ## Next
