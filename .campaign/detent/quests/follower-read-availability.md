@@ -19,7 +19,8 @@ undone, core.h:1748), and `ready_reads` returns while busy (core.h:2057).
   per row; the journal names the mechanism and why it is the only one.
 - A2 Under the review's harness (A1's arms of consensus-append-answer-overlap at 100-200 ms and
   300-600 ms, with and without checkpoints) at least 95% of follower reads are ready within the
-  lease bound, each arm 3 runs: jobs, with a fails-without at main.
+  read's deadline (election_max, 2000 ms), each arm 3 runs at 3 distinct seeds: jobs, with a
+  fails-without at main. The jobs also report the share ready within l_L.
 - A3 The suite and the crash model pass; leases and grants hold (no read answered past its
   lease).
 
@@ -32,6 +33,11 @@ Consumes consensus-append-answer-overlap's per-sender held slot and `Core::lease
 
 - Lead (2026-12-15): split from consensus-append-answer-overlap (N11, outside its class per its
   converge decision); N1 with voter-read-freshness, which serves follower reads.
+- Lead (2026-12-26, msg-1558): "lease bound" in A2 is the read's deadline, election_max: within
+  l_L the rest of the delay is the follower applying a commit that must persist first, which no
+  read-path change removes. The harness, test/append_overlap_test.cc, joins the file set; the
+  doc is follower-read.md. A follower refusing reads Busy while it persists is a follow-up
+  (hunt.md), not this quest: it changes the Worker admission hosts see.
 
 ## May land early
 
