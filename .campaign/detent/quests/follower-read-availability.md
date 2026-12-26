@@ -31,6 +31,13 @@ Consumes consensus-append-answer-overlap's per-sender held slot and `Core::lease
 
 ## Decisions
 
+- Lead (2026-12-26, journal Blocked on 1): option A. consensus_test.cc:1638 asserted that a
+  snapshot peer's keepalives carry no read probe, which held main's design, not a safety property.
+  With the fix, every keepalive carries the newest probe, one mechanism with no snapshot special
+  case. The assertion becomes value checks: each keepalive carries that same newest probe; one
+  same-term voter answer makes all 10 pending reads ReadReady; and an answer from a peer that is
+  not a voter (a learner, or a stale term) makes none ready. The file set adds
+  test/consensus_test.cc. The correctness review probes this site.
 - Lead (2026-12-15): split from consensus-append-answer-overlap (N11, outside its class per its
   converge decision); N1 with voter-read-freshness, which serves follower reads.
 - Lead (2026-12-26, msg-1558): "lease bound" in A2 is the read's deadline, election_max: within
