@@ -90,3 +90,7 @@ Risk answers (file:line at 8a865ee):
   in flight) was not run. The TurnLog API allows it, which is enough.
 - No sanitizer or platform runs; those are CI's, and no CI run exists at 8a865ee.
 - After this review was handed back, e211ba, 407dbe, 632a2b and 3ab3cd were cancelled before they ran, while e8c1ad stayed queued. None of them reported. Rerun F1's probe at the fixed head with `run.sh inflight` (same scripts).
+- 261226-051710-e8c1ad (baseline, aaa337e, turn_log.h at main) did report.
+  - `driver` held 2,264,072 B after a 4,096-group peak left (34,448 B after a peak of 64). At main, TurnLog alone holds 1,150,360 B (job 4d59da), so the driver's own vectors hold about 1.1 MB, which supports F2.
+  - `inflight` held 725,304 B (forget) and 1,413,264 B (evict) whether the groups left during the turn or after it. With no trim, the two cases match by construction, so this is only the baseline the head arm is compared against.
+  - The `forwarding` case forwarded on none of its turns, so it does not test F3. A probe for F3 needs a workload that forwards: longer-lived records across more than retain_segments segments.
