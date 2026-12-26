@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: waiting on jobs 261226-091748-60efd1 261226-091748-24df07 261226-091749-0b2a8a 261226-091750-d74c06 261226-091750-85991e 261226-091751-510dbe
+State: waiting on jobs 261226-104207-1c0638 261226-104208-ddb576 261226-104209-3e5544 261226-104209-e58591 261226-104210-1e7aae 261226-104211-a6db17
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
