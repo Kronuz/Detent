@@ -1,6 +1,6 @@
 # consensus-lazy-learner-rest: journal
 
-State: ready for review
+State: waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc
 Quest: .campaign/detent/quests/consensus-lazy-learner-rest.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit round 1 evidence at consensus:dde8c7e (A1-A4), push for CI, wait.
+1. Read round 1 jobs (A1 248d29, eee420 fw@1a96d84; A2 81d31b, ed7c80 fw@3feda9a, e3c833 fw@1a96d84; A3 69ec8e before@1a96d84, 4b71e7 after; A4 suite e121fc) and branch CI (linux-tsan); paste brief's Evidence table.
 
 ## Blocked on
 
