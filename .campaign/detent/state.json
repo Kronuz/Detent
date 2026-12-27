@@ -20429,6 +20429,21 @@
         "todo": "e5af90de"
       },
       "text": "to do, critical path first:\ntodo: review hunt-rest-config-commit (its journal says waiting on jobs 261227-145149-528471 261227-145152-d5a07e 261227-145154-acf64b 261227-145157-dde3db; then launch its correctness review; new): `campaign set hunt-rest-config-commit status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T15:33:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T15:33:10",
+      "by": "campaign",
+      "closed": "lead read the 13 jobs: 10 mutant kills exit 8 as required, suite passed; the 2 apply-test jobs failed on setup (shared build dir), resubmitted as 261227-153339-fb9bc9 and -153342-ec3088",
+      "id": "msg-1632",
+      "settles": {
+        "todo": "55957592"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-mutant-leader-sync (its journal waits on jobs 261227-145318-e4bd20, 261227-145334-381819, 261227-145338-d2fd56, 261227-145342-d5a648, 261227-145346-ca6b05, 261227-145351-59788b, 261227-145355-d1a6f8, 261227-145359-6df356, 261227-145403-b4d704, 261227-145407-0a2d54, 261227-145415-64e6f8, 261227-145423-458539 and 261227-145430-87a117, which ended (done, failed) 10 min ago; new): `campaign status hunt-mutant-leader-sync`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
