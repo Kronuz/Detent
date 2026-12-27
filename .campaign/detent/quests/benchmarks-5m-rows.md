@@ -5,32 +5,23 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The site's Benchmarks page (site/src/content/docs/benchmarks.md) shows every table at 5,000,000 knobs beside 100,000 and 500,000: `detent set` at scale, the HTTP update API with 1 and 64 producers, cold first reads (cached and uncached) through C, Rust, Python and `detent get`, warm hot and scattered lookups, and the footprint. The paragraph saying the 5M rows are missing is gone. Owner's request (2026-12-26): set at scale, reads through each API and `detent get`, cold and warm, factual, present tense. agent-start-at-scale (landed Detent:33955ced) made the 5M agent start in about 12.7 s, which unblocks the case.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The user_paths harness runs at 5,000,000 knobs with the same method as the 100k and 500k rows (one `quiet exclusive` job per case and size, 5 repetitions, every read checked against the value written): exclusive jobs at main, each within the 30-minute cap (split cases across jobs as needed).
+- A2 [artifact] The raw artifact holds the 5M results with host, commit and job ids: `benchmarks/user-paths-2026-12-26.json` or a new dated file the page links.
+- A3 [artifact] The page carries the 5M rows in every table and no "not on this page" paragraph: `site/src/content/docs/benchmarks.md`: "5,000,000"
+- A4 The site builds (the Docs workflow on the pushed branch) and the suite passes.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: if a 5M case cannot finish inside one 30-minute exclusive job even split by case, the page states that case's limit with its measured cause instead of a number, and the journal names the job.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
