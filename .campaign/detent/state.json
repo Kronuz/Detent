@@ -41991,7 +41991,67 @@
       "worktree": "../Detent-wt/detent/hunt-ctest-mutant-builddir"
     },
     "hunt-faultfs-plain-keep": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T00:31:11",
+          "base": "0159c487785f4ae8938ec20125b32ebf4781ac90",
+          "blobs": {
+            "CHANGELOG.md": "100644:6445231c217ac936c3b12680c835b959984d3350",
+            "include/faultlab/faultfs/file.h": "100644:fee4a7c875949303d91c9346940d2dc7dd7a2b36",
+            "include/faultlab/faultfs/types.h": "100644:f6d6e565b8c79db6416a30e57f1c532437d1c587",
+            "test/model_test.cc": "100644:b4b9e42c7d2f56c5f29092af661fb5679a90b47e"
+          },
+          "by": "review",
+          "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+          "criteria": "f9ecd16a54ac79af",
+          "diffs": {
+            "CHANGELOG.md": "9d61a7f46b2111c8",
+            "include/faultlab/faultfs/file.h": "0f7bcd03f4f4b96b",
+            "include/faultlab/faultfs/types.h": "0e4a1f3f5633224f",
+            "test/model_test.cc": "dd4244f66e56e749"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cmake -S . -B build-keep -DCMAKE_BUILD_TYPE=Debug && cmake --build build-keep --target faultlab_model_test -j2 && ./build-keep/faultlab_model_test'",
+                  "commit": "cfd90317403e346dc07702a0aed377ec9eeeebac",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261227-002848-fa933e",
+                  "level": "light",
+                  "seconds": 12.6,
+                  "state": "done",
+                  "what": "keep tests at 0159c48's code (mutant cfd9031): model_test must fail"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cmake -S . -B build-keep -DCMAKE_BUILD_TYPE=Debug && cmake --build build-keep --target faultlab_model_test -j2 && ./build-keep/faultlab_model_test'",
+                  "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261227-002850-d26ef0",
+                  "level": "light",
+                  "seconds": 11.2,
+                  "state": "done",
+                  "what": "keep tests pass at the head 35004c5"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "c70c5fd1f21953f65b6ee6665beb46328eaca0c8",
+          "reviewed": "22bcb287e4f3da808edf8636049c116f461f5a2f",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "0159c487785f4ae8938ec20125b32ebf4781ac90",
       "branch": "quest/detent/hunt-faultfs-plain-keep",
@@ -42021,7 +42081,9 @@
       "hunt": "faultfs plain-mode",
       "journal": "../Detent-wt/detent/hunt-faultfs-plain-keep",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -42029,7 +42091,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
-      "updated": "2026-12-27T00:07:41",
+      "updated": "2026-12-27T00:31:11",
       "worktree": "../faultlab-wt/detent/hunt-faultfs-plain-keep"
     },
     "hunt-frames-service-invariant": {
