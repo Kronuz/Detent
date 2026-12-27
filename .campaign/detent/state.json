@@ -20112,6 +20112,21 @@
         ]
       },
       "text": "split-consensus landed: unlocks frees test/**, CMakeLists.txt, docs/dev/splits.md for split-consensus-tests"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T22:15:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T22:15:16",
+      "by": "campaign",
+      "closed": "A2/A3 passed; CI found macos-x86_64 over its 60 min limit from slower mutant builds (215-231 s -> 301-310 s each); fix round launched",
+      "id": "msg-1611",
+      "settles": {
+        "todo": "a2812edc"
+      },
+      "text": "to do, critical path first:\ntodo: resume split-consensus-tests (its journal waits on jobs 261226-203739-2aab8b, 261226-203742-b9e779 and 261226-203744-05d631, which passed 80 min ago; new): `campaign status split-consensus-tests`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
