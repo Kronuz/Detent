@@ -1,6 +1,6 @@
 # journal-delete-tail: journal
 
-State: ready for review
+State: waiting on jobs 261226-234641-9a705b 261226-234645-1172eb
 Quest: .campaign/detent/quests/journal-delete-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,14 +36,14 @@ Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generat
 Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
 checked what). A row cites only what proves its criterion: every job it names passed at the code,
 or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
+`land` waits for it. Other jobs: confirmation 261226-224642-441cce (exclusive, tail present at d24d2f7); suite 261226-232356-3db59f at fa03f5b failed journal_sync_seam (fixed in 57dcb85). Name the other jobs you examined, failures included, below the table (`campaign brief`
 lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | exclusive A/B 261226-232348-f094d7 at journal:fa03f5b (pending); cause traced by strict probe 261226-224715-3739a8 at journal:d24d2f7; tail confirmed by exclusive 261226-224642-441cce |
-| A2 | 261226-232348-f094d7 (pending); fails-without 261226-232350-fa0306 at mutant journal:07d39ae (pending); crash suite in 261226-232356-3db59f |
-| A3 | suite 261226-232356-3db59f (pending); CI on the pushed branch |
+| A1 | exclusive A/B rerun 261226-234641-9a705b at journal:57dcb85 (pending; first run 261226-232348-f094d7 at fa03f5b: fix mean 107.7 ms vs main 121.6); cause traced by strict probe 261226-224715-3739a8 at journal:d24d2f7 |
+| A2 | 261226-234641-9a705b (pending); fails-without 261226-232350-fa0306 at mutant journal:07d39ae (passed: 10 FAIL lines); crash suite in 261226-234645-1172eb |
+| A3 | suite 261226-234645-1172eb (pending); CI on pushed 57dcb85 |
 
 ## Result
 
