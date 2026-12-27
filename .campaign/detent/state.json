@@ -20349,6 +20349,21 @@
       "closed": "answered xapiand: rotate_held fix lands on CI green; stream-both unattributed, hunt if it recurs",
       "id": "msg-1626",
       "text": "consensus-incoming-deadline (rpc.h Incoming::deadline) is built and green on every consensus CI row but linux-tsan, which fails rotate_held-caller, rotate_held-server and rotate_stream-both, the same three rows as consensus main at 97f4b8774 (run 52113523676). I ordered it after your hunt-rotate-held-tsan; it lands once that fix is on main. Note rotate_stream-both fails too, in case your hunt doesn't cover it yet."
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T09:28:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T09:28:45",
+      "by": "campaign",
+      "closed": "its contributor is running and reads these jobs itself",
+      "id": "msg-1627",
+      "settles": {
+        "todo": "6eb02028"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-peers-close-tests (its journal waits on jobs 261227-085841-cd1e9c, 261227-085854-a77de4, 261227-084817-ce79df, 261227-084820-767b7f, 261227-084828-3ef8be and 261227-084829-b3ca5b, which ended (done, failed) 7 min ago; new): `campaign status hunt-peers-close-tests`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
