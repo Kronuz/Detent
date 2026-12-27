@@ -15,6 +15,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - No harness change needed: run.py takes the knob count (capacity profile above 500,000). Round 1: prepare the 5M store (light job 261226-182917-2c905b, ROOT /Users/kronuz/.scratch/detent/benchmarks-5m-rows/stores), then exclusive set and read jobs (A1), then artifact + page.
 
 - Submitted: prepare 261226-182917-2c905b (light, 30 min); exclusive set 261226-182950-b820af and read 261226-182952-b04ef4 (--after prepare, --slot, 10 min each: the tool caps exclusive at 10 min and a --long job proves no criterion, so the quest's 30-minute figure is not reachable; 100k/500k cases ran 88-115 s).
+- Prepare 2c905b done (load 357.3 s, agent 14.4 s, store 135,030,981 B). Set b820af failed: `detent-authority --daemonize` bounds startup at 30 s and the 5M clone needs ~50 s. Fix (harness only): the authority and agent run in the foreground (patch saved earlier by the user-paths contributor, without its delivery-heap hunk). Read b04ef4 still running at the old code: its numbers are valid for reads (reads never start the authority); rerun at head if brief does not count it.
+- Smoke of the harness change at 20,000 knobs (light), then set at 5M exclusive.
 
 ## Next
 
