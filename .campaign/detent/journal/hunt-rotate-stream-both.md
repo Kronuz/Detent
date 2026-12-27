@@ -1,6 +1,6 @@
 # hunt-rotate-stream-both: journal
 
-State: ready to land: every criterion met at consensus:9bbe442 (correctness APPROVE, CI 52131311033 green on every leg)
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rotate-stream-both.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,7 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs: A2 261227-093625-ef15cd (crossed_rotation 10x + links_test at consensus:9bbe442), A1/A2 fails-without 261227-093629-aa1421 (same at consensus:8cdbbb5, test without the fix), A3 suite 261227-093633-f17440; branch CI after the push. Then paste brief's Evidence and write the Result.
+1. Lead: review (links.h changed: the tie-break), land. Main moved one file since the branch (test/faultfs_mutants.py); not merged here, so the jobs and CI at consensus:9bbe442 stay current.
 
 ## Blocked on
 
@@ -43,7 +43,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261227-105739-415214 (crossed_rotation 0 of 10 failed, links_test passes at consensus:9bbe442), 261227-093625-ef15cd; fails without: 261227-105737-ccc750 (at the mutant consensus:0c33260) |
 | A3 | 261227-093633-f17440 (suite at consensus:9bbe442, 248 of 248, exit 0) |
 
-Probe, not evidence: 261227-091845-8fa11d (consensus:78fa145, 0 of 10). CI diag runs (not jobs): 52126936593 at main + trace (TSan loaded 2 of 30 fail), 52129066609 at the fix (0 of 160). Branch CI at consensus:9bbe442: run 52131311033 (pending at this write).
+Probe, not evidence: 261227-091845-8fa11d (consensus:78fa145, 0 of 10). CI diag runs (not jobs): 52126936593 at main + trace (TSan loaded 2 of 30 fail), 52129066609 at the fix (0 of 160). Branch CI at consensus:9bbe442: run 52131311033 green, every leg (linux-asan-ubsan, linux-tsan, linux x86_64 gcc/clang, arm64 gcc, macos arm64/x86_64, freebsd).
 
 Lead jobs (F4 of the correctness review): mutant consensus:0c33260 = 9bbe442 with links.h at c3d8383 (refs/mutants/stream-both-no-fix). 261227-105734-d7455c (a1.sh at the mutant: crossed_rotation reproduces stream-both's failure 10 of 10), 261227-105737-ccc750 (xr.sh at the mutant, fails-without: fails), 261227-105739-415214 (xr.sh at 9bbe442: crossed_rotation 0 of 10 failed, links_test passes). Reviewer probes 261227-105223-f89325 and 261227-105224-6106f9 fail 5 of 5 at 9bbe442 and at main: the review's F1 and F2, pre-existing sites of the same class, left for a follow-up quest.
 
