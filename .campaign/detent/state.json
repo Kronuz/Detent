@@ -42921,6 +42921,8 @@
     "hunt-peers-late-append-tsan": {
       "accepted": {},
       "after": [],
+      "base": "47e22e01a9b70942ea3d9f6cbd49675575ae38bf",
+      "branch": "quest/detent/hunt-peers-late-append-tsan",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42934,6 +42936,7 @@
         "test/transport/peers_test.cc",
         "include/consensus/transport/peers.h"
       ],
+      "journal": "../Detent-wt/detent/hunt-peers-late-append-tsan",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42941,9 +42944,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus_transport_peers' late-append passes under TSan",
-      "updated": "2026-12-27T11:08:47"
+      "updated": "2026-12-27T11:08:50",
+      "worktree": "../consensus-wt/detent/hunt-peers-late-append-tsan"
     },
     "hunt-peers-retried-read": {
       "accepted": {},
