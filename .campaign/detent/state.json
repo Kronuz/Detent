@@ -43056,7 +43056,9 @@
     },
     "hunt-mutant-leader-sync": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "crossing-dials"
+      ],
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -43083,7 +43085,7 @@
       "risk": "low",
       "status": "planned",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T14:42:54"
+      "updated": "2026-12-27T14:43:07"
     },
     "hunt-peers-close-tests": {
       "accepted": {},
