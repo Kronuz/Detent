@@ -1,6 +1,6 @@
 # hunt-mutant-leader-sync: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-mutant-leader-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,14 +9,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code at consensus:29b6c48 (branch quest/detent/hunt-mutant-leader-sync): ten stale mutants repaired,
+  test/mutants_apply_test.py + ctest consensus_mutants_apply. Mutant commits are under
+  refs/mutants/hunt-mutant-leader-sync/<name> (parent consensus:29b6c48). Submitting A1-A4 evidence.
 
 ## Next
 
-1. <step>
+1. Read each job's log whole when done: a fails-without must fail on an assertion, not a build error.
+2. Paste `campaign brief`'s Evidence table below; write the Result.
 
 ## Blocked on
 
