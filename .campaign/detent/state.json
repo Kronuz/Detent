@@ -33975,7 +33975,54 @@
       "worktree": ""
     },
     "crossing-dials": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T14:29:38",
+          "base": "4116748ec987652e6ebe33975288d38cda10eda7",
+          "blobs": {
+            "CMakeLists.txt": "100644:e24b346a89b33e5eb36db20fd4b9fa3c86cbad3b",
+            "docs/design/crossing-dials.md": "100644:6e06ed6d4304290a07a067a0b4d6f638f5d409dc",
+            "docs/mechanisms/host-connection.md": "100644:4ddea50ba316aee61b7b0510a2733e755316ecce",
+            "include/consensus/transport/links.h": "100644:47b97ab6ac702ac0453e6bb3ea29c1bf56337fd0",
+            "test/transport/crossing_dials_model.py": "100644:c4a596b046565e0ba14d5d0aee1a30ecc4bd911d",
+            "test/transport/links_test.cc": "100644:fbdbcc07107d3e3d85b0c15fda2a57b343d949fd"
+          },
+          "by": "review",
+          "commit": "94355b83b63e12346d8199929e552a9e307875f5",
+          "criteria": "fac5ef72bc677f66",
+          "diffs": {
+            "CMakeLists.txt": "5d9b984eda602a79",
+            "docs/design/crossing-dials.md": "6d7997ebd5e1f398",
+            "docs/mechanisms/host-connection.md": "61169d717f15c06d",
+            "include/consensus/transport/links.h": "912052d8417506e6",
+            "test/transport/crossing_dials_model.py": "0b06ea7a02d90ff7",
+            "test/transport/links_test.cc": "a9d87fed74147fcb"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "ctest --test-dir .scratch/b-links -R '^consensus_transport_links_crossed_split_links$' --output-on-failure",
+                  "commit": "0863f512938454fa2714a9fe968cd47a18c6d444",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "261227-134331-64732f",
+                  "level": "light",
+                  "seconds": 2.6,
+                  "state": "done",
+                  "what": "ctest --test-dir .scratch/b-links -R '^consensus_transport_l at 0863f5129384"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "b8f8852484df63721dfcfad95944b0b31afba344",
+          "reviewed": "498a0470a4aa71281a9e8fbb37b5cfac3721f7d0",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "4116748ec987652e6ebe33975288d38cda10eda7",
       "branch": "quest/detent/crossing-dials",
@@ -34008,7 +34055,7 @@
       "risk": "high",
       "status": "review",
       "title": "Crossing dials settle to one link at both ends in every order (D271)",
-      "updated": "2026-12-27T13:06:18",
+      "updated": "2026-12-27T14:29:38",
       "worktree": "../consensus-wt/detent/crossing-dials"
     },
     "crossing-dials-design": {
