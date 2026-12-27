@@ -43233,18 +43233,53 @@
         "test/transport/peers_test.cc",
         "include/consensus/transport/peers.h"
       ],
-      "journal": "../Detent-wt/detent/hunt-peers-late-append-tsan",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T15:12:02",
+          "ci": {
+            "carried": true,
+            "commit": "08164d40c2600c26ce578258b94b9dc7f28152b4",
+            "runs": [
+              52150546654
+            ]
+          },
+          "commit": "2d2c688f186502bc1e0f3983dad3ea1b5c2e1340",
+          "criteria": {
+            "A1": "261227-121320-0feeea (passed at 08164d40c260; only 1 merge from main since, none touching its files); fails without: 261227-123523-89ad02",
+            "A2": "261227-121322-3104d1 (passed at 08164d40c260; only 1 merge from main since, none touching its files); fails without: 261227-123523-89ad02",
+            "A3": "261227-121320-0feeea (passed at 08164d40c260; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "08164d40c2600c26ce578258b94b9dc7f28152b4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-121320-0feeea",
+              "level": "light",
+              "seconds": 1048.6,
+              "state": "done",
+              "what": "hunt-peers-late-append-tsan check suite at 08164d40c260"
+            }
+          ],
+          "final": true,
+          "from": "94355b83b63e12346d8199929e552a9e307875f5",
+          "reason": "",
+          "tested": "2d2c688f186502bc1e0f3983dad3ea1b5c2e1340"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "consensus_transport_peers' late-append passes under TSan",
-      "updated": "2026-12-27T11:08:50",
-      "worktree": "../consensus-wt/detent/hunt-peers-late-append-tsan"
+      "updated": "2026-12-27T15:12:15",
+      "worktree": ""
     },
     "hunt-peers-retried-read": {
       "accepted": {},
