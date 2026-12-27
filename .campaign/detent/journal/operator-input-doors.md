@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261227-005216-1e1167 261227-005220-e0206a 261227-005223-db0672 261227-005226-403275 261227-005229-ebf57f 261227-005232-e24cda 261227-005234-df7e2c 261227-005237-a4b3c3 261227-005240-9b3157 261227-005243-9a42e1 261227-005247-12dbb2 261227-005250-4ec0b1 261227-005252-21bf36 261227-005255-013aab 261227-005258-15f94f 261227-005301-e4265c 261227-005303-15085d 261227-005306-bf8c61 261227-005308-9e3613 261227-005311-f6fe82 261227-005314-68c874 261227-005317-5f503f 261227-005320-1d6b0b 261227-005322-7f84a0 261227-005325-ffbd93 261227-005328-617901 261227-005330-fe6665 261227-005333-5c183f
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -83,11 +83,11 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at Detent:f47f9d0b (passed): 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16) |
-| A2 | at Detent:f47f9d0b (passed): suite 261226-210404-ebc2c1; fails without: 261226-210319-1c5ffe (X7), 261226-210321-6e710f (X8), 261226-210323-ced786 (X9), 261226-210325-9f5868 (X10), 261226-210328-105fdd (getenv outside its owner), 261226-210330-a1f994 (proc_self_files), 261226-210332-cd356f (proc_pid_environ), 261226-210334-6eef23 (proc_self_auxv), 261226-210336-f29a4d (proc_unlisted), 261226-210338-f3aebd (dev_fd), 261226-210340-df4291 (nsgetargv), 261226-210343-410696 (census_environment_object) |
-| A3 | at Detent:f47f9d0b (passed): suite 261226-210404-ebc2c1 (the golden, test_release_config_effective); fails without 261226-210345-3c57b4 (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-210402-0d9c2c; fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1 |
-| A5 | at Detent:f47f9d0b (passed): 261226-210358-78d82b (binding probes, both flavors), 261226-210400-eb08ea (differential.sh against the branch base 3d6ca952) |
-| A4 | CI on the push of the branch head (code at Detent:f47f9d0b; journal commits after it) |
+| A1 | at Detent:67063e9f (pending): 261227-005216-1e1167 (clang++), 261227-005220-e0206a (g++-16); suite 261227-005333-5c183f |
+| A2 | at Detent:67063e9f (pending): suite 261227-005333-5c183f; fails without: 261227-005229-ebf57f (imports_x7_launch_shell), 261227-005232-e24cda (imports_x8_config_from_env), 261227-005234-df7e2c (imports_x9_setlocale), 261227-005237-a4b3c3 (imports_x10_dependency_environ), 261227-005240-9b3157 (imports_getenv_outside_owner), 261227-005243-9a42e1 (imports_proc_self_files), 261227-005247-12dbb2 (imports_proc_pid_environ), 261227-005250-4ec0b1 (imports_proc_self_auxv), 261227-005252-21bf36 (imports_proc_unlisted), 261227-005255-013aab (imports_dev_fd), 261227-005258-15f94f (imports_nsgetargv), 261227-005301-e4265c (p1b_constructor), 261227-005303-15085d (logger_constructor), 261227-005306-bf8c61 (p6_exec_shell), 261227-005308-9e3613 (imports_stdin), 261227-005311-f6fe82 (p3a_proc_tail), 261227-005314-68c874 (p3_proc_directory), 261227-005317-5f503f (p3_proc_path_join), 261227-005320-1d6b0b (p3_proc_root_join), 261227-005322-7f84a0 (p3_proc_append), 261227-005325-ffbd93 (census_environment_object); imports_getauxval is CI arm64's |
+| A3 | at Detent:67063e9f (pending): suite 261227-005333-5c183f (the golden); fails without 261227-005328-617901 (logging_flag_added); msg-1: test_set 261227-005330-fe6665 |
+| A5 | at Detent:67063e9f (pending): 261227-005223-db0672 (binding probes, five flavors), 261227-005226-403275 (differential.sh) |
+| A4 | CI on the push of the branch head (code at Detent:67063e9f) |
 
 ## Result
 
