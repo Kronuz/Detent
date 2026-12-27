@@ -42355,18 +42355,54 @@
         }
       ],
       "hunt": "Nothing enforces that a Host",
-      "journal": "../Detent-wt/detent/hunt-host-outlives-journals",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:08:44",
+          "ci": {
+            "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+            "runs": [
+              52070918734
+            ]
+          },
+          "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+          "criteria": {
+            "A1": "261227-004719-4c3815; fails without: 261227-003422-54b359",
+            "A2": "261227-003433-16ee9b",
+            "A3": "docs/mechanisms/group-lifetime.md rule 2, include/journal/host.h Host comment, CHANGELOG 2026-12-27",
+            "A4": "261227-003425-1d7852"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-003425-1d7852",
+              "level": "light",
+              "seconds": 517.9,
+              "state": "done",
+              "what": "hunt-host-outlives-journals check suite at 435e516ce381"
+            }
+          ],
+          "final": true,
+          "from": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+          "later": [],
+          "reason": "",
+          "tested": "435e516ce381d74fe785dd688c87b1f76117502c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "A Debug ~Host check refuses a Host destroyed while a Journal holds a group",
-      "updated": "2026-12-27T00:46:45",
-      "worktree": "../journal-wt/detent/hunt-host-outlives-journals"
+      "updated": "2026-12-27T01:10:06",
+      "worktree": ""
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
