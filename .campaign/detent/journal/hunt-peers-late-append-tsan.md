@@ -41,10 +41,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Cause: a test defect, not a Peers defect. The abort is in refused-dials (the lead's row names late-append; the logs print `late-append: ok` first), at the final `!serving` wait. Its hand-served acceptor (`serve`, peers_test.cc:1584-1596 at 47e22e0) ignored each call's error and went on with the next call on the same TLS stream. A dial closed by peers->stop() mid-turn leaves the stream at EOF; the next async_read or async_write on it never completes on Linux epoll (asio's epoll reactor stops trying a read speculatively after one that returned 0 bytes, and the edge never fires again), so `serving` never clears and the 3 s wait fails. 39 of 39 stuck CI runs were in a read or write call that began within 1 ms of stop(). TSan and load only widen the window where stop() lands mid-turn (alone 0 of 240; beside CPU burners 8 to 19 per 100-240 on slower runners). No wait or check is too short, so none is loosened (D152).
+
+Fix (consensus:8825206, merged in 08164d4; peers_test.cc +19 -1, no peers.h, so no lane or slot lifetime touched): `serve` `continue`s at the first failed handshake or read. Test (same file): after peers->stop() a client connects and closes before its handshake; the test waits until serve took it, closes the acceptor, requires `!serving` and that serve's last call on that client is the handshake (`calls.back()`), so the mutant fails on kqueue too, where the read does not hang. Numbers: Linux TSan (ubuntu-24.04 clang 18) refused-dials with the test step at main's serve 5 of 5 abort at the `!serving` wait (CI diag run 52149683088, consensus:0e5875e), at the fix 5 of 5 pass (run 52149974308, consensus:8825206); Mac TSan at the fix x20 0 failed (3104d1); at the mutant refused-dials fails at the `calls.back()` check (89ad02, exit 134). The Mac cannot show the hang itself: A1's Linux reproduction is the CI diag run, not a campaign job.
+
+Open: the CI of the pushed branch (run 52150546654) is the full-suite confirmation on linux-tsan. Docs: none (a test-only change).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Moved the stray-client step after peers->stop() and before closing the acceptor (it needs serve alive to take the client; stop() leaves no dial to race it).
+- Used CI (ubuntu-24.04 TSan, workflow diag.yml on this branch, ci.yml skipped meanwhile) as the Linux machine for the reproduction: runs 52143802714, 52145960144, 52146448563, 52147315649, 52147586997, 52148388563 (loops under CPU burners; failures 19/240, 10/160, 8/100, then 0 on lighter runners), 52149683088 (stray at main's serve: 5 of 5 fail), 52149974308 (at the fix: 5 of 5 pass). Workflow and skip reverted in consensus:215443a.
+- The first mutant job 261227-121325-d70cf3 ended `true` so its exit was 0 and the tool read it as a pass: superseded by 261227-123523-89ad02 (plain command, exit 134).
