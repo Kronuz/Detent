@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-27: read the review (F1, F2, probes), hunt-rotate-stream-both's journal, links.h (offer :217-264, adopt :342-421, wins :541-547, D3 :593-607), crossed_rotation, host-connection.md. Executable model of two crossing dials, rules main/landed/A/B/C/E/E2: consensus worktree .scratch/crossing-dials-design/model.py; job 261227-120043-e66ca6: E and E2 0 violations in every pass, A/C 65 of 41163 rotation orders (a wait that times out), B 1500, landed 4776, main 6173. New site found: row 13 (L's replacement dial crosses H's dial L already accepted). Probe of F1, F2 and row 13 at consensus:ce49055: job 261227-120215-3074f0 (.scratch/crossing-dials-design/probe.sh).
 
 ## Next
 
-1. <step>
+1. Write docs/design/crossing-dials.md (recommend E2: the higher node answers a crossing dial after its own dial's answer; no wire change), read probe job 261227-120215-3074f0, commit, State ready for review.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
