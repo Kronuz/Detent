@@ -1,6 +1,6 @@
 # hunt-ctest-mutant-builddir: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-ctest-mutant-builddir.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Base confirmed locally: two mutants back to back configure the same .scratch/build-ctest-mutant (macOS verdicts stay right, ns mtimes; the FreeBSD F8 stale-build needs whole-second mtimes). The check is ~/.scratch/detent/hunt-ctest-mutant-builddir/ab.sh (shim cmake logs each -S/-B; asserts verdicts and two distinct build directories).
+- Fix: ctest_mutant.sh builds in a fresh mktemp -d .scratch/build-ctest-mutant.XXXXXX, removed on exit; CTEST_MUTANT_BUILD still names a caller-owned directory (kept, as ctest_mutant_check.sh passes). Arguments and exit codes unchanged. Local run: ab.sh FAILS at base, PASSES with the fix, .scratch left empty.
 
 ## Next
 
-1. <step>
+1. Wait on the A1 fails-without, A1 and A2 jobs; paste their ids into Evidence.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +44,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A fresh directory per run, not one keyed by patch: keying by patch/target would still reuse a build when the same mutant is rerun after a source edit under equal mtimes. Cost: every run is a full build of its target (no incremental reuse); the quest asks for it.
