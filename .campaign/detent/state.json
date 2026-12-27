@@ -43995,20 +43995,60 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-delete-tail",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T00:19:35",
+          "ci": {
+            "commit": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+            "runs": [
+              52064709627
+            ]
+          },
+          "commit": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+          "criteria": {
+            "A1": "261226-234641-9a705b",
+            "A2": "261226-234641-9a705b; fails without: 261226-232350-fa0306",
+            "A3": "261226-234645-1172eb"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-234645-1172eb",
+              "level": "light",
+              "seconds": 105.8,
+              "state": "done",
+              "what": "journal-delete-tail check suite at 57dcb850090e"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+          "reason": "",
+          "tested": "57dcb850090ee50dca1218d2996b36f424f3c38d"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "N1",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A full-mode delete's one-in-five 150 ms tail is explained or removed",
-      "updated": "2026-12-27T00:19:26",
-      "worktree": "../journal-wt/detent/journal-delete-tail"
+      "updated": "2026-12-27T00:19:39",
+      "worktree": ""
     },
     "journal-double-damage": {
       "accepted": {
