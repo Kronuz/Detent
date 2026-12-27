@@ -36,7 +36,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-053441-80d019 at consensus:97f4b87 (main's code and test): PEERS_RETRY_LAG_MS=1100 x20, fails 20 of 20 with CI's signature (error 60 timed_out, 0 bytes, 1106-1118 ms, peers_test.cc:1245); cause: peers.h:368-385 (await_reply's wall-clock fetch_deadline timer) under a process stop, Doing above. Superseded: 261227-050748-effed6 (same at 97f4b87, but its script exited 0, so --fails-without read it as a pass). |
+| A1 | 261227-054401-3062d1 (builds consensus:97f4b87 and runs PEERS_RETRY_LAG_MS=1100 x20: aborts at peers_test.cc:1245 with CI's signature, error 60 timed_out, 0 bytes, about 1110 ms). Cause: peers.h:368-385 (await_reply's wall-clock fetch_deadline timer under a process stop), Result. Same at 97f4b87 by 261227-053441-80d019 (20 of 20; fails-without). Superseded: 261227-050748-effed6 (script exited 0), 261227-054042-6357c4 (ran at the wrong commit). |
 | A2 | 261227-050742-523df6 (fix 69ae47a, `fetch-retry-stop` x20: 0 of 20 fail); fails without: 261227-050745-f2160d (the same at a87aca5, peers.h at 97f4b87's: 20 of 20 fail) |
 | A3 | 261227-050754-90a06c (suite at 69ae47a: 100% of 248 tests passed) |
 
