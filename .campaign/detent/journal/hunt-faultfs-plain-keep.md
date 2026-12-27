@@ -12,15 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Cause: types.h `inode::flushed()` and `lose_unsynced()` measure/revert lost pages against `durable`; in macOS plain mode a push stages bytes (`staged.back()`) the crash may keep, so keep both over-loses pages (every page differing from `durable`) and reverts them to bytes older than the pushed ones. file.h's keep path also sets dirty=false, so a crash ignores the staged bytes.
+- Test: test/model_test.cc "macOS plain: a failed sync with keep loses only the pages that differ from the pushed bytes", committed alone at faultlab 850e5ba (fails-without commit). Fix: `inode::base()` (staged.back() else durable) used by both.
+- Overlap check: xapiand hunt-faultlab-at-mark touches test/faultfs_test.cc only; mine is model_test.cc, types.h, file.h: no overlap.
 
 ## Next
 
-1. <step>
+1. Run the fails-without at 850e5ba and the suite at the fix head.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
