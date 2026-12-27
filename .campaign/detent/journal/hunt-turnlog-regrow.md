@@ -1,6 +1,6 @@
 # hunt-turnlog-regrow: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-turnlog-regrow.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code journal:24e38a3 on quest/detent/hunt-turnlog-regrow (test journal:238e634 first, at main's code). Mutant ref mutant/hunt-turnlog-regrow/at-main = head with turn_log.h at main (trim at a half).
+- Cause: `TurnLog::trim` fires at `groups * 2 <= groups_`, so a k -> 2k -> k cycle trims every pool on each leave and the next turns regrow them. Measured locally at main code (238e634, Release, libc++): 1 <-> 2 groups (one 128 KiB group): 7 allocations, 133,496 B per join cycle plus 2 per steady turn; 64 <-> 128: 259 allocations, 157,184 B plus 2 per steady turn. A run whose count never drops (k new groups replace the last k) costs 3 / 184 B and 192 / 11,776 B: the joining groups' own entries.
+- Experiment 1 (confirm on main code): job 261227-025222-88d497. Experiment 2 (trim at a quarter, `groups * 4 > groups_`): locally 3 / 184 B and 192 / 11,776 B per join cycle, 0 on steady turns, equal to the held-count reference; all 8 trim cases pass. Target reached in 2 experiments.
 
 ## Next
 
-1. <step>
+1. Jobs for A1-A5 at journal:24e38a3 (ids under Evidence once queued).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +45,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 Rule: trim at a quarter (stateless; one constant), not a turn-count hysteresis (a counter, a new state). The bound between trims becomes four times the live share (was two); docs/mechanisms/turn-log-pools.md item 3.
+- R2 A1's "0 allocations per cycle" read as "no pool allocations": a join inherently allocates the joining groups' own map entries (main before the shrink: 4 / 256 B per group in the reviewer's probe). The test checks the oscillation's join cycle against the same join where the count never drops (k new groups replace the last k: 2k -> 3k -> 2k, no trim under either rule), by value and equality, so it holds on libc++ and libstdc++ alike; steady turns 0.
+- R3 A2 under the quarter rule: a 2k -> k drop never trims; it stays within the documented 4x bound (checked), and a 4k -> k drop held 20 turns trims to within 2x a never-peaked log + 4 KiB (checked, k = 16, 256).
+- R4 trim_is_best_effort's drive moves from 64 -> 32 groups to 64 -> 16 (the new trim point); its checks are unchanged: the trimming call allocates (4 times, both paths) and each fault in it is absorbed. Not a loosening: at 32 the call no longer trims, so the old drive would leave the check unreachable. pools_keep_their_share's checks are unchanged; its survivor counts (1024, 64, 1 of 4096) are trim points under both rules, its comment now says so.
+- R5 CMakeLists.txt is outside the file set, so the new cases run inside existing ctest cases: steady_turns_allocate_nothing runs oscillation_keeps_pools; pools_keep_their_share runs lasting_drop_trims.
