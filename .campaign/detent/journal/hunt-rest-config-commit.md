@@ -1,6 +1,6 @@
 # hunt-rest-config-commit: journal
 
-State: waiting on jobs 261227-145149-528471 261227-145152-d5a07e 261227-145154-acf64b 261227-145157-dde3db
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rest-config-commit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
