@@ -64,8 +64,20 @@ on a mismatch. No check, bound or size changed. At the fix TSan: outside stream 
 107-127 ms, held stream ok, rotate_aborted 0, 0 echoes not ok; 5 of 5 runs of both tests pass
 (job cd2a7f, each ~13 s instead of 66-70 s). consensus:808386f also prints the outside stream's
 elapsed ms. At base 97f4b87 both tests fail 2 of 2 (job 8fc56f). Docs: none needed (test-only).
-Open: none; connection.h untouched. The linux-tsan CI of the pushed branch (compiler may be GCC:
-`no_sanitize("thread")` needs GCC 8+) is the check on the other platform.
+Round 2 (release CI's ratio failure once the stream ran at full speed): a head-of-line wait on
+the shared bulk loop, a defect in include/consensus/transport/connection.h writer() (`co_await
+flush(); continue;`, :378 at main), not CPU scheduling. Numbers: pinning each bulk loop to its own
+CPU leaves it (arm64 6 of 6 fail pinned); run-queue wait 0.0-0.3 ms (0%) in both windows; the
+stall is one direction of the new link (host 1 to host 2, 35-58 ms) while host 2's end of it reads
+one ~1 KiB record per ~4 ms with 6.5-13 KB unread (FIONREAD), because host 2's old-link writer
+sent ~1.4 MB per 2 ms with 0 socket waits, refilling from on_drained without a loop turn. Linux
+loopback's 4 MiB buffers rarely make a write wait (macOS's small ones do: Mac passes). Fix: the
+writer yields after each write, as the reader does after each read (connection.h, one line).
+CI diag at the fix, 36 of 36 pass: arm64 p99 outside 3.5-4.4 ms, during 1.7-2.3 ms (was 8.9-9.9
+vs 35-43); stream time unchanged (202-232 ms vs 218-250). Test: connection_test writer_yields, at
+most 1 feed between two loop turns at the fix (5 of 5), 50-76 at mutant writer-no-yield (probes
+261227-064222-60e2fc, 261227-064229-1a6165). Doc: docs/mechanisms/host-connection.md, The
+connection, and its Checks row.
 
 ## Rulings I made
 
