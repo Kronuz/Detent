@@ -5,32 +5,22 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+On macOS, about one full-mode delete in five takes ~150 ms against a ~109 ms median (journal-delete-flush-by-mode's exclusive job 261226-194312-68574e: head mean 118.8 ms against 108.7 ms before journal-delete-power-atomic, p90 131-153 ms against 110-113). The device flush is not the cause (probe 261226-194959-609f73). This quest names the cause with a measurement and removes it, or states it in docs/mechanisms/host-delete.md as the platform's cost with the evidence that nothing in journal can remove it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause is named by an experiment that moves the tail (a profile, a syscall trace or an A/B that removes one step), as strict or exclusive jobs at named commits.
+- A2 If the cause is in journal: the fix lowers the full-mode mean and p90 to within the A/A band of journal:1c7dab5 (before journal-delete-power-atomic) in an exclusive interleaved A/B, the crash suite of journal-delete-power-atomic still passes, and a test fails without the fix where a test can show it. If not: A2 is the [artifact] `docs/mechanisms/host-delete.md` stating the cause with its job ids.
+- A3 The suite and CI pass.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: exploration first (references/assignments/exploration.md), at most three experiments; a fix only once the cause is named.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
