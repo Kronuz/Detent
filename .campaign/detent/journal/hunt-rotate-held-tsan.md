@@ -34,9 +34,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Cause: slowdown, not an ordering defect; it is the test's own per-byte work. Journal Result, jobs 261227-045858-b80082 (release), 261227-045859-ec2dc8 (TSan before), 261227-050131-8cc005 (TSan after) |
+| A1 | Cause: slowdown, not an ordering defect; it is the test's own per-byte work. See Result: consensus rotate_test.cc:254 and :57-62 at 97f4b87, numbers from the probes below; after the fix 261227-050131-8cc005 and 261227-050348-cd2a7f |
 | A2 | 261227-050348-cd2a7f (5 of 5 at dc75b8b); fails without: 261227-050351-8fc56f (2 of 2 fail at base 97f4b87) |
 | A3 | 261227-050353-f882f6 |
+
+Probes at 808386f (before the fix, not evidence at head; they are A1's numbers): 261227-045858-b80082 (release, held-caller and held-server x2), 261227-045859-ec2dc8 (TSan held-caller); builds 261227-044617-90670b, 261227-044618-7e800c, 261227-050124-44b87c; cancelled 261227-044730-0956c2 (strict, queued 15 min).
 
 ## Result
 
