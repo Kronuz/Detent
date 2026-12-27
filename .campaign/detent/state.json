@@ -43215,19 +43215,43 @@
       "files": [
         "test/transport/rotate_test.cc",
         "include/consensus/transport/connection.h",
-        "include/consensus/transport/host_transport.h"
+        "include/consensus/transport/host_transport.h",
+        "include/consensus/transport/links.h",
+        "test/transport/links_test.cc",
+        "docs/mechanisms/host-connection.md",
+        "docs/mechanisms/rpc-lane.md"
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T10:42:01",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "risk": [
+            "normal",
+            "high"
+          ],
+          "voided": [],
+          "weakened": []
+        }
       ],
       "journal": "../Detent-wt/detent/hunt-rotate-stream-both",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
-      "risk": "normal",
+      "risk": "high",
       "status": "active",
       "title": "consensus rotate_stream-both's old link always closes gracefully",
-      "updated": "2026-12-27T08:54:46",
+      "updated": "2026-12-27T10:42:01",
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-snapshot-catchup": {
