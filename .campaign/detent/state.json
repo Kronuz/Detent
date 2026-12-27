@@ -42794,11 +42794,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "nothing reproduced in 670 iterations under three load shapes; the CI log shows Pair.settle returned early (pair.py:208), not a relay fault; findings and the untested health-applied suspect are in the hunt row",
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "dropped",
       "title": "test_relay_seal_stamp's seal check holds on a slow runner",
-      "updated": "2026-12-27T02:43:11",
+      "updated": "2026-12-27T03:34:48",
       "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
     },
     "hunt-snapshot-catchup": {
