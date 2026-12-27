@@ -22,6 +22,8 @@ quest depending on it can start before it lands.>
 
 Lead: exploration from hunt.md row 110, 2026-12-27; it keeps split-consensus-tests' deferred ci check red.
 
+Lead, 2026-12-27, after fix round 1 (CI 52103348039 at consensus:6b2c2ba): with the test's per-byte work gone, the 64 MiB stream is a 0.14-0.26 s burst on Linux CI, and echoes on the new link during the drain take 18-50 ms against 5-10 ms on the shared link outside it (arm64-gcc 10.2 vs 41.5 ms). Pacing the held tests' stream (the contributor's option 1) is refused: it changes the load the check was written for and would hide that rise. Round 2 finds whether the new link's echoes wait on the old link (a head-of-line wait in connection.h, a defect) or only on CPU time on a 2-4 core runner (scheduling), using CI as the Linux machine (diagnostic pushes of the quest branch). A change to connection.h raises this quest to high risk with a correctness review. Release CI must stay as green as main's.
+
 ## May land early
 
 <Internal code behind tests, unless the quest is a format, wire or public API. "None" when
