@@ -42722,6 +42722,8 @@
     "hunt-relay-seal-stamp": {
       "accepted": {},
       "after": [],
+      "base": "668b465e9959467768ed41226baf28b15ea56ace",
+      "branch": "quest/detent/hunt-relay-seal-stamp",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -42745,9 +42747,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "test_relay_seal_stamp's seal check holds on a slow runner",
-      "updated": "2026-12-27T02:42:58"
+      "updated": "2026-12-27T02:43:11",
+      "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
