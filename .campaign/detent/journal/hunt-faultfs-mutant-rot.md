@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1 (fails-without), A2, A3 jobs; wait.
+1. Lead: land (CI run 52125087215 on the pushed branch; main needs merging).
 
 ## Blocked on
 
@@ -34,7 +34,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without job 261227-084545-b14003 (at consensus:0c67c79): the mutant applies to core_snapshot.h and consensus_checkpoint_encoder fails ("trusted capture retains full suffix without copying") |
+| A1 | job 261227-091415-43fd1c (passes when killed; consensus:0c67c79); earlier fails-without run 261227-084545-b14003: the mutant applies to core_snapshot.h and consensus_checkpoint_encoder fails ("trusted capture retains full suffix without copying") |
 | A2 | job 261227-084555-2d7bb6: all 5 mutants apply, exit 0 |
 | A3 | suite job 261227-084602-19c209: 248/248 passed |
 
