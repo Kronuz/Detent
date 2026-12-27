@@ -43158,6 +43158,7 @@
       "consumes": [],
       "files": [
         "test/transport/*mutants*.py",
+        "test/transport/*mutants*.sh",
         "test/transport/mutant_commit.py",
         "test/*mutants*.py",
         "test/transport/CMakeLists.txt",
@@ -43170,12 +43171,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: shares only consensus CMakeLists.txt with crossing-dials, each adding its own add_test line; crossing-dials lands first (after=)",
       "repo": "../consensus",
       "risk": "low",
       "status": "active",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T14:43:10",
+      "updated": "2026-12-27T15:37:38",
       "worktree": "../consensus-wt/detent/hunt-mutant-leader-sync"
     },
     "hunt-peers-close-tests": {
