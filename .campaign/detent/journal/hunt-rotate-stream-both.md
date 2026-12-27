@@ -1,6 +1,6 @@
 # hunt-rotate-stream-both: journal
 
-State: working (probe job 261227-091845-8fa11d, diag run 52129066609 at the fix)
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rotate-stream-both.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
