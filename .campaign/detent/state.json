@@ -22630,6 +22630,8 @@
     "benchmarks-5m-rows": {
       "accepted": {},
       "after": [],
+      "base": "c8569859c2d20d982b2941926e4ba58bc9dc56b5",
+      "branch": "quest/detent/benchmarks-5m-rows",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -22651,9 +22653,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The Benchmarks page carries the 5,000,000-knob rows",
-      "updated": "2026-12-26T18:26:01"
+      "updated": "2026-12-26T18:26:18",
+      "worktree": "../Detent-wt/detent/benchmarks-5m-rows"
     },
     "benchmarks-user-paths": {
       "accepted": {},
