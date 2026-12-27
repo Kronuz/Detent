@@ -1,6 +1,6 @@
 # hunt-peers-late-append-tsan: journal
 
-State: ready for review at consensus:08164d4 (test-only fix; peers.h untouched)
+State: waiting on jobs 261227-121320-0feeea 261227-121322-3104d1 261227-121325-d70cf3
 Quest: .campaign/detent/quests/hunt-peers-late-append-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
