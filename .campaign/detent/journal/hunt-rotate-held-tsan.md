@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: ready for review
+State: waiting on jobs 261227-064350-ff75c6 261227-064352-fa04e8 261227-064355-6260eb
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
