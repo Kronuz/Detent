@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: ready for review
+State: waiting on jobs 261226-182917-2c905b 261226-182950-b820af 261226-182952-b04ef4
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,6 +13,8 @@ One entry (a `-` bullet) per step, newest last; the live part of this journal (S
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
 - No harness change needed: run.py takes the knob count (capacity profile above 500,000). Round 1: prepare the 5M store (light job 261226-182917-2c905b, ROOT /Users/kronuz/.scratch/detent/benchmarks-5m-rows/stores), then exclusive set and read jobs (A1), then artifact + page.
+
+- Submitted: prepare 261226-182917-2c905b (light, 30 min); exclusive set 261226-182950-b820af and read 261226-182952-b04ef4 (--after prepare, --slot, 10 min each: the tool caps exclusive at 10 min and a --long job proves no criterion, so the quest's 30-minute figure is not reachable; 100k/500k cases ran 88-115 s).
 
 ## Next
 
