@@ -43310,7 +43310,8 @@
         "src/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "history": [
         {
@@ -43338,12 +43339,28 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-26T20:05:21",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "high risk is durability (the delete's power-loss atomicity); its one review is the durability lens per the risk table, which replaces the default correctness lens; CMakeLists.txt holds the completion and faultlab pins",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "journal": "../Detent-wt/detent/journal-delete-flush-by-mode",
       "landed": [],
       "lenses": [
-        "correctness"
+        "durability"
       ],
       "milestone": "",
       "needs": [],
@@ -43352,7 +43369,7 @@
       "risk": "high",
       "status": "review",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-26T19:49:48",
+      "updated": "2026-12-26T20:05:21",
       "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
