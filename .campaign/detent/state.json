@@ -42897,18 +42897,55 @@
         "CHANGELOG.md"
       ],
       "hunt": "journal TurnLog's byte buffer follows",
-      "journal": "../Detent-wt/detent/hunt-turnlog-regrow",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T04:21:21",
+          "ci": {
+            "commit": "24e38a366bea4fdc7163b5f510940a5fdeac17c1",
+            "runs": [
+              52084427790
+            ]
+          },
+          "commit": "24e38a366bea4fdc7163b5f510940a5fdeac17c1",
+          "criteria": {
+            "A1": "261227-025445-db1c30; fails without: 261227-025447-567323",
+            "A2": "261227-025449-a32739",
+            "A3": "261227-025502-4cecba, 261227-033103-c3b3d2, 261227-034137-ef80db",
+            "A4": "[artifact] docs/mechanisms/turn-log-pools.md item 2-3: \"Once the live groups are a quarter of what they were sized for\"; \"at most four times its live share\"; CHANGELOG.md 2026-12-27",
+            "A5": "261227-025510-5e10fc"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "24e38a366bea4fdc7163b5f510940a5fdeac17c1",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-025510-5e10fc",
+              "level": "light",
+              "seconds": 251.9,
+              "state": "done",
+              "what": "hunt-turnlog-regrow check suite at 24e38a366bea"
+            }
+          ],
+          "final": true,
+          "from": "435e516ce381d74fe785dd688c87b1f76117502c",
+          "later": [],
+          "reason": "",
+          "tested": "24e38a366bea4fdc7163b5f510940a5fdeac17c1"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "TurnLog's buffer does not regrow on every k to 2k group oscillation",
-      "updated": "2026-12-27T02:43:02",
-      "worktree": "../journal-wt/detent/hunt-turnlog-regrow"
+      "updated": "2026-12-27T04:21:23",
+      "worktree": ""
     },
     "hunt-unprefixed-guard": {
       "accepted": {},
