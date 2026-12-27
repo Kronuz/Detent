@@ -22,7 +22,7 @@ Nothing.
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/mechanisms/quiescence.md` contains "AppendNoOp" (rest-ends bullet) |
-| A2 | rule to file:line table below (paths under include/consensus/) |
+| A2 | [manual] the lead, 2026-12-27, checked the page at consensus:fe07885 against core_drive.h:37-48 (`wakes`), :69-78 (`leader_at_rest`), core_election.h:90-97 (`handle(AppendNoOp)` wakes a resting leader when it places the NoOp) and core_receive.h:175-182 (follower rest: commit covers the log, committed membership, leader votes and is not leaving, no reinstall, no forwarded read); each stated rule holds. The page omits the per-peer keepalive and blocked conditions of leader_at_rest, a detail below the page's level |
 
 Rules the page states, with the implementing line:
 
