@@ -1,6 +1,6 @@
 # faultlab-sync-flush-model: journal
 
-State: ready for review
+State: waiting on jobs 261226-180137-9771ec 261226-180139-a63b57 261226-180142-12a151
 Quest: .campaign/detent/quests/faultlab-sync-flush-model.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1 test + fails-without, A3 verify; wait; fill Evidence and Result.
+1. `campaign wait` the jobs; fix any failure; fill Evidence and Result.
 
 ## Blocked on
 
@@ -33,7 +33,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261226-180137-9771ec (test); fails without: 261226-180139-a63b57 |
+| A2 | `CHANGELOG.md`: "syncs_need_device_flush" |
+| A3 | 261226-180142-12a151 (suite); CI after push |
 
 ## Result
 
