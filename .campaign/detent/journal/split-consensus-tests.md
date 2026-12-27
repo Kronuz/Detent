@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: working (mutant build cost fix at consensus:fd66c21; probe 261226-224000-366064 running)
+State: ready for review (consensus:fd66c21; probe 261226-224000-366064 pending, CI to read)
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
