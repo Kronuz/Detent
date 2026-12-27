@@ -43047,11 +43047,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "outside Raft's fault model per consensus-lazy-learner-rest review F3; widening it is a scope question, not a hunt",
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "dropped",
       "title": "A resting lazy leader repairs a learner that lost acknowledged records",
-      "updated": "2026-12-27T14:41:42"
+      "updated": "2026-12-27T14:41:55"
     },
     "hunt-mutant-leader-sync": {
       "accepted": {},
