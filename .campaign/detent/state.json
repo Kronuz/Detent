@@ -33977,6 +33977,8 @@
     "crossing-dials-design": {
       "accepted": {},
       "after": [],
+      "base": "ce49055b5972eaf99eacfb7197dac63916497df0",
+      "branch": "quest/detent/crossing-dials-design",
       "checks": [
         {
           "cmd": "test -s docs/design/crossing-dials.md",
@@ -33989,6 +33991,7 @@
       "files": [
         "docs/design/crossing-dials.md"
       ],
+      "journal": "../Detent-wt/detent/crossing-dials-design",
       "landed": [],
       "lenses": [
         "correctness"
@@ -33998,9 +34001,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Design: crossing dials settle to one link at both ends in every order (links.h F1, F2)",
-      "updated": "2026-12-27T11:46:16"
+      "updated": "2026-12-27T11:46:20",
+      "worktree": "../consensus-wt/detent/crossing-dials-design"
     },
     "daemon-ready-leader": {
       "accepted": {
