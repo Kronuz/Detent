@@ -20364,6 +20364,21 @@
         "todo": "6eb02028"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-peers-close-tests (its journal waits on jobs 261227-085841-cd1e9c, 261227-085854-a77de4, 261227-084817-ce79df, 261227-084820-767b7f, 261227-084828-3ef8be and 261227-084829-b3ca5b, which ended (done, failed) 7 min ago; new): `campaign status hunt-peers-close-tests`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T10:46:51",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T10:46:51",
+      "by": "campaign",
+      "closed": "correctness review launched",
+      "id": "msg-1628",
+      "settles": {
+        "todo": "58aeed57"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-rotate-stream-both (its journal says waiting on jobs 261227-093625-ef15cd 261227-093629-aa1421 261227-093633-f17440; then launch its correctness review; new): `campaign set hunt-rotate-stream-both status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
