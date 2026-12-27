@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: waiting on jobs 261227-080007-313370 261227-080009-5eabc5 (R1, N1, N2 fixed at consensus:639aef0; CI run 52119386076)
+State: ready for review (R1, N1, N2 fixed at consensus:639aef0; jobs done: race probe 261227-075927-471f6d, A2 261227-080007-313370, A3 261227-080009-5eabc5; CI run 52119386076 pending)
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,7 +46,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | Cause in Result (round 1: rotate_test.cc:254, :57-62 at 97f4b87; round 2: connection.h writer() :380 at main, CI diag runs 52108392154, 52109272232, 52109798994); the fix's test fails without it: 261227-064352-fa04e8 (writer_yields at mutant writer-no-yield d740010: 33 feeds between two turns) |
 | A2 | 261227-080007-313370 (TSan held-caller and held-server, 5 of 5 at 639aef0, 11.5-12.0 s each, 0 of 5 runs failed); R1 race probe 261227-075927-471f6d (reports the race, exit 134, bytes equal and one differing); fails without: 261227-050351-8fc56f (2 of 2 fail at base 97f4b87) |
-| A3 | 261227-080009-5eabc5 (suite at 639aef0) |
+| A3 | 261227-080009-5eabc5 (suite at 639aef0, exit 0 in 907 s) |
 
 R1 diagnosis probes at 639aef0/c215375 (not evidence): 261227-075727-290d05 (word compare after an allocated `expected`: no race, exit 1), 261227-075800-a00a28 (variants), 261227-075842-10c48e (allocation after the write hides the race). Superseded at the previous head 99489c6: 261227-064350-ff75c6, 261227-064355-6260eb; its branch CI 52110386902. Branch CI at 639aef0: run 52119386076.
 
