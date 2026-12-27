@@ -36,8 +36,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | fails-without (result: 24 of 24 whole-epoch rows fail at the mutant, `model_test.cc:561: v == a`) 261227-000436-4b99ea (mutant commit faultlab 2ecf8f3 = head with types.h/file.h reverted to 850e5ba, ref refs/mutants/plain-keep; earlier submissions at 850e5ba cancelled unrun as superseded; the test must fail; locally 24 of 24 whole-epoch rows fail with base() only, all pass with the dirty fix too: GREEN 0 failures at 22bcb28) |
+| A1 (round 2) | fails-without 261227-002848-fa933e at mutant cfd9031 (0159c48's code, all modes); passing 261227-002850-d26ef0 at head 35004c5 |
 | A2 | CHANGELOG.md "2026-12-26 / Fixed" in faultlab at 22bcb28 |
-| A3 | suite 261227-000105-9e4853 at 22bcb28: done, 18 of 18 ctest passed |
+| A3 | suite 261227-002853-eb62e3 at 35004c5 (22bcb28's 261227-000105-9e4853 passed 18 of 18) |
 
 ## Result
 
