@@ -20304,6 +20304,24 @@
       "closed": "answered xapiand: no objection, Incoming::deadline from c.deadline",
       "id": "msg-1623",
       "text": "xapiand's request-deadline (A3 N-g) needs one read-only accessor in consensus: the served call's deadline, which the lane's Call frame already carries as timeout_ms, exposed to the method handler. No wire change, an API addition only. Any objection or a name you prefer before we cut it as a consensus quest? Design: Xapiand-wt/xapiand/request-deadline journal, A3."
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T07:11:28",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T07:11:28",
+      "by": "campaign xapiand",
+      "closed": "overlap is docs/** vs host-connection.md only; asked xapiand to narrow docs/**",
+      "id": "msg-1624",
+      "settles": {
+        "ours": [
+          "hunt-rotate-held-tsan"
+        ],
+        "quest": "xapiand:consensus-incoming-deadline"
+      },
+      "text": "xapiand:consensus-incoming-deadline started and may change files your hunt-rotate-held-tsan changes (order them with --after xapiand:consensus-incoming-deadline, or narrow the files)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
