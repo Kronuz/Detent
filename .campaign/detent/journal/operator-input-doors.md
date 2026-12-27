@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-210314-1b2a78 261226-210317-10fe5a 261226-210319-1c5ffe 261226-210321-6e710f 261226-210323-ced786 261226-210325-9f5868 261226-210328-105fdd 261226-210330-a1f994 261226-210332-cd356f 261226-210334-6eef23 261226-210336-f29a4d 261226-210338-f3aebd 261226-210340-df4291 261226-210343-410696 261226-210345-3c57b4 261226-210358-78d82b 261226-210400-eb08ea 261226-210402-0d9c2c 261226-210404-ebc2c1
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,10 +34,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read fix round 2's jobs at Detent:f47f9d0b (Evidence) whole, each mutant's kill line included
-   (the /proc mutants must name `file /proc`, imports_dev_fd `file /dev/fd`, imports_nsgetargv
-   `door _NSGetArgv`); paste `campaign brief`'s table; CI on the push (A4). Then the lead's
-   whole-mechanism design re-review and `campaign accept`.
+1. The lead: the whole-mechanism design re-review at Detent:f47f9d0b, then `campaign accept
+   operator-input-doors design --confirm D1=261226-210314-1b2a78 D2=261226-210317-10fe5a
+   D3=261226-210336-f29a4d D4=261226-210358-78d82b` and correctness's F1-F3 (below). CI at
+   Detent:fc5cf2e9 (A4) was running when I finished. Round 2's jobs, read whole: all 19 ended as
+   expected. Each mutant was killed on its own rule's FAIL line (the /proc ones on `file /proc`,
+   imports_dev_fd on `file /dev/fd`, imports_nsgetargv on `door _NSGetArgv`). The A1 jobs passed
+   15 of 15 lines, the A5 probes 23 of 23, the suite 271 of 271, and the differential's B was 39 of 39 identical.
 2. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
    gives 126, never a kill. Of release/compat's, get_*/launch_*/managed_run_*/start_* name the old
    g_settings, launch_plan and vector shapes and stay stale.
@@ -74,10 +77,10 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at Detent:f47f9d0b (pending): 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16) |
-| A2 | at Detent:f47f9d0b (pending): suite 261226-210404-ebc2c1; fails without: 261226-210319-1c5ffe (X7), 261226-210321-6e710f (X8), 261226-210323-ced786 (X9), 261226-210325-9f5868 (X10), 261226-210328-105fdd (getenv outside its owner), 261226-210330-a1f994 (proc_self_files), 261226-210332-cd356f (proc_pid_environ), 261226-210334-6eef23 (proc_self_auxv), 261226-210336-f29a4d (proc_unlisted), 261226-210338-f3aebd (dev_fd), 261226-210340-df4291 (nsgetargv), 261226-210343-410696 (census_environment_object) |
-| A3 | at Detent:f47f9d0b (pending): suite 261226-210404-ebc2c1 (the golden, test_release_config_effective); fails without 261226-210345-3c57b4 (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-210402-0d9c2c; fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1 |
-| A5 | at Detent:f47f9d0b (pending): 261226-210358-78d82b (binding probes, both flavors), 261226-210400-eb08ea (differential.sh against the branch base 3d6ca952) |
+| A1 | at Detent:f47f9d0b (passed): 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16) |
+| A2 | at Detent:f47f9d0b (passed): suite 261226-210404-ebc2c1; fails without: 261226-210319-1c5ffe (X7), 261226-210321-6e710f (X8), 261226-210323-ced786 (X9), 261226-210325-9f5868 (X10), 261226-210328-105fdd (getenv outside its owner), 261226-210330-a1f994 (proc_self_files), 261226-210332-cd356f (proc_pid_environ), 261226-210334-6eef23 (proc_self_auxv), 261226-210336-f29a4d (proc_unlisted), 261226-210338-f3aebd (dev_fd), 261226-210340-df4291 (nsgetargv), 261226-210343-410696 (census_environment_object) |
+| A3 | at Detent:f47f9d0b (passed): suite 261226-210404-ebc2c1 (the golden, test_release_config_effective); fails without 261226-210345-3c57b4 (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-210402-0d9c2c; fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1 |
+| A5 | at Detent:f47f9d0b (passed): 261226-210358-78d82b (binding probes, both flavors), 261226-210400-eb08ea (differential.sh against the branch base 3d6ca952) |
 | A4 | CI on the push of the branch head (code at Detent:f47f9d0b; journal commits after it) |
 
 Superseded by round 2 (examined, passed at Detent:d29c6948): suite 261226-200617-8829ce, A1
