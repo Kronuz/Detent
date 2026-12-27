@@ -43757,6 +43757,43 @@
       "updated": "2026-12-07T14:36:55",
       "worktree": "../journal-wt/detent/journal-delete-power-atomic"
     },
+    "journal-delete-tail": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "bench/**",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A full-mode delete's one-in-five 150 ms tail is explained or removed",
+      "updated": "2026-12-26T22:42:18"
+    },
     "journal-double-damage": {
       "accepted": {
         "durability": {
