@@ -20163,6 +20163,21 @@
         "todo": "9e62948b"
       },
       "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T23:17:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T23:17:29",
+      "by": "campaign",
+      "closed": "journal-delete-tail's explorer is live and waits on those two jobs with its own campaign wait; it reads them on wake",
+      "id": "msg-1615",
+      "settles": {
+        "todo": "b7799244"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-delete-tail (its journal waits on jobs 261226-224642-441cce and 261226-224715-3739a8, which passed 1 min ago; new): `campaign status journal-delete-tail`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
