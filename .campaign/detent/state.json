@@ -34064,18 +34064,54 @@
         "docs/design/crossing-dials.md"
       ],
       "journal": "../Detent-wt/detent/crossing-dials",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T14:55:26",
+          "ci": {
+            "commit": "94355b83b63e12346d8199929e552a9e307875f5",
+            "runs": [
+              52161630902
+            ]
+          },
+          "commit": "94355b83b63e12346d8199929e552a9e307875f5",
+          "criteria": {
+            "A1": "261227-134328-f319f8; fails without: 261227-122831-6d455c, 261227-134331-64732f",
+            "A2": "261227-134334-72d523; fails without: 261227-134336-1cd019, 261227-134427-2fe69f",
+            "A3": "261227-134339-75fd68, 261227-134341-a2075f",
+            "A4": "261227-134343-6413a2",
+            "A5": "`docs/mechanisms/host-connection.md` rule 3 (R2: the guard's abort and the moved-link rule)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "94355b83b63e12346d8199929e552a9e307875f5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-134343-6413a2",
+              "level": "light",
+              "seconds": 891.0,
+              "state": "done",
+              "what": "crossing-dials check suite at 94355b83b63e"
+            }
+          ],
+          "final": true,
+          "from": "4116748ec987652e6ebe33975288d38cda10eda7",
+          "reason": "",
+          "tested": "94355b83b63e12346d8199929e552a9e307875f5"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Crossing dials settle to one link at both ends in every order (D271)",
-      "updated": "2026-12-27T14:29:38",
+      "updated": "2026-12-27T14:56:34",
       "worktree": "../consensus-wt/detent/crossing-dials"
     },
     "crossing-dials-design": {
