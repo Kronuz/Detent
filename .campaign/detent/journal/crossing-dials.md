@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: waiting on jobs 261227-134328-f319f8 261227-134331-64732f 261227-134334-72d523 261227-134336-1cd019 261227-134339-75fd68 261227-134341-a2075f 261227-134343-6413a2 261227-134427-2fe69f
+State: ready to land at consensus:94355b8: every job done as required (f319f8, 72d523, 75fd68, a2075f, 6413a2 exit 0; fails-without 64732f exit 8, 1cd019 and 2fe69f exit 1); CI run 52161630902 pending (linux-x86_64-clang rotate_held-caller p99 ratio 3314 us vs 2x1465 us, rerun by the lead)
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
