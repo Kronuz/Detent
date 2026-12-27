@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: ready for review (all jobs passed; CI of the pushed branch running)
+State: working (fix round 1)
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Nothing: the lead reads the Result and lands.
+1. Fix round 1 (CI run 52098926042 at dc75b8b fails `A1: the p99 during the drain is within twice the p99 outside it` on linux gcc/clang/arm64/tsan; passes on main). CI numbers at dc75b8b (outside stream 157-243 ms in release, was seconds): clang held-caller p99 outside 7.2 ms (476 probes) vs during 33.0 ms (484); clang held-server 9.8 vs 25.7; arm64 held-caller 11.2 vs 63.9; gcc held-server 6.0 vs 21.9; tsan held-server 267 vs 577 ms (1760/1696 probes, stream 5 s). On this Mac release (stream 0.5 s) it passes: outside 9-13 ms, during 3-5 ms. Hypothesis: the fast stream cut each window to ~480 probes, so the 1% cut is 5 probes and a few slow ones decide p99; main had ~7000 probes. Probe commits 6b2c2ba print the slowest 8 echoes of each window; CI run 52103348039 shows where they sit.
 
 ## Blocked on
 
