@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: ready for review
+State: waiting on jobs 261227-122824-4459ce 261227-122828-70b77c 261227-122831-6d455c 261227-122834-12e433 261227-122837-cfc204 261227-122903-24929b 261227-122905-78662d 261227-122908-8222df
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,7 +25,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit A1-A4 jobs; set State waiting on them.
+1. Read the jobs: A1 4459ce (head), 70b77c (links-4116748, fails-without), 6d455c (no-offer-guard,
+   fails-without); A2 12e433 (ctest), cfc204 (clears-offered, fails-without); A3 24929b (TSan
+   links + rotate x20), 78662d (TSan peers x20); A4 suite 8222df. Branch pushed at 498a047: CI run.
 
 ## Blocked on
 
