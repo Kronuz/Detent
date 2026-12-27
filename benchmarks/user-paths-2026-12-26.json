@@ -1,5 +1,5 @@
 {
- "description": "Detent user-path benchmarks: set at scale and per-API reads. Each summary is the SUMMARY line of its quiet exclusive job, verbatim.",
+ "description": "Detent user-path benchmarks: set at scale and per-API reads at 100,000, 500,000 and 5,000,000 knobs. Each summary is the result of its quiet exclusive job.",
  "date": "2026-12-26",
  "commit": "1514a97134c13b6a87975f30357fead7735a231e",
  "harness": "benchmarks/user_paths/run.py",
@@ -16,13 +16,16 @@
  },
  "prepare_jobs": {
   "100000": "261226-115545-464a79",
-  "500000": "261226-115555-2dd5a4"
+  "500000": "261226-115555-2dd5a4",
+  "5000000": "261226-182917-2c905b"
  },
  "jobs": {
   "set_100000": "261226-115549-e60edd",
   "read_100000": "261226-115552-69d286",
   "set_500000": "261226-115558-ed6e85",
-  "read_500000": "261226-115602-2ee554"
+  "read_500000": "261226-115602-2ee554",
+  "set_5000000": "261226-184833-b573ff",
+  "read_5000000": "261226-184836-0a63f5"
  },
  "summaries": [
   {
@@ -1042,6 +1045,526 @@
    },
    "job": "261226-115602-2ee554",
    "date": "2026-12-26"
+  },
+  {
+   "case": "set",
+   "knobs": 5000000,
+   "repetitions": 5,
+   "detent_set": {
+    "sets_per_repetition": 40,
+    "latency_ns_p50": {
+     "median": 177407316.0,
+     "range": [
+      175331367.5,
+      179615113.0
+     ],
+     "values": [
+      179615113.0,
+      175331367.5,
+      176067806.5,
+      177407316.0,
+      178685577.0
+     ]
+    },
+    "sequential_sets_per_s": {
+     "median": 5.309662568081455,
+     "range": [
+      5.182662287692712,
+      5.56811015381477
+     ],
+     "values": [
+      5.309662568081455,
+      5.56811015381477,
+      5.482212506466147,
+      5.2979326562097535,
+      5.182662287692712
+     ]
+    },
+    "spawn_floor_ns_p50": 4797242.5,
+    "full_flush_ns_p50": 20773473.5
+   },
+   "http_api": {
+    "producers_1": {
+     "transactions": 100,
+     "transactions_per_s": {
+      "median": 15.266770091810804,
+      "range": [
+       14.681826799270864,
+       15.75673022868477
+      ],
+      "values": [
+       15.266770091810804,
+       15.75673022868477,
+       14.98669844753041,
+       15.67468783430429,
+       14.681826799270864
+      ]
+     },
+     "knobs_per_s": {
+      "median": 1954.1465717517829,
+      "range": [
+       1879.2738303066706,
+       2016.8614692716505
+      ],
+      "values": [
+       1954.1465717517829,
+       2016.8614692716505,
+       1918.2974012838924,
+       2006.3600427909491,
+       1879.2738303066706
+      ]
+     }
+    },
+    "producers_64": {
+     "transactions": 640,
+     "transactions_per_s": {
+      "median": 93.2148840462992,
+      "range": [
+       64.77616337395483,
+       126.41101285935362
+      ],
+      "values": [
+       126.41101285935362,
+       64.77616337395483,
+       112.73379173816564,
+       93.2148840462992,
+       79.72942607335756
+      ]
+     },
+     "knobs_per_s": {
+      "median": 11931.505157926298,
+      "range": [
+       8291.348911866218,
+       16180.609645997263
+      ],
+      "values": [
+       16180.609645997263,
+       8291.348911866218,
+       14429.925342485201,
+       11931.505157926298,
+       10205.366537389767
+      ]
+     }
+    }
+   },
+   "authority_rss_kib": 4900740,
+   "authority_startup_seconds": 60.019926520995796,
+   "commit": "58651c29111d78f98569612feb0d4085c3edbf0b",
+   "store_commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+   "prepared": {
+    "knobs": 5000000,
+    "commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+    "capacity_profile": "tests/detent_system/presets/capacity-5000000.json",
+    "load_seconds": 357.29514350299723,
+    "agent_seconds": 14.42304051388055,
+    "authority_rss_kib": 9122952,
+    "store_bytes": 135030981,
+    "authority_bytes": 189459669
+   },
+   "host": {
+    "cpu": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+    "logical_cpus": 16,
+    "memory_bytes": 34359738368,
+    "arch": "x86_64",
+    "os": "macOS 15.8.1",
+    "build_type": "Release",
+    "compiler": "/usr/bin/c++",
+    "python": "3.15.2",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)"
+   },
+   "job": "261226-184833-b573ff",
+   "date": "2026-12-26"
+  },
+  {
+   "case": "read",
+   "knobs": 5000000,
+   "repetitions": 5,
+   "mapping_bytes": 3221225472,
+   "store_bytes": 135030981,
+   "spawn_floor_ns_p50": 4569849.5,
+   "apis": {
+    "c": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 503862.0,
+       "range": [
+        472628.0,
+        555398.5
+       ],
+       "values": [
+        547098.5,
+        555398.5,
+        503862.0,
+        482724.0,
+        472628.0
+       ]
+      },
+      "p99_ns_pooled": 622730,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 2919794.5,
+       "range": [
+        2573975.0,
+        3399757.0
+       ],
+       "values": [
+        3399757.0,
+        2573975.0,
+        2822724.5,
+        2980299.5,
+        2919794.5
+       ]
+      },
+      "p99_ns_pooled": 4638535,
+      "major_faults_median": 10.0
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 463,
+       "range": [
+        383,
+        497
+       ],
+       "values": [
+        383,
+        463,
+        390,
+        484,
+        497
+       ]
+      },
+      "p99_ns": {
+       "median": 509,
+       "range": [
+        422,
+        651
+       ],
+       "values": [
+        425,
+        509,
+        422,
+        651,
+        531
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 955,
+       "range": [
+        820,
+        1013
+       ],
+       "values": [
+        1013,
+        1005,
+        820,
+        859,
+        955
+       ]
+      },
+      "p99_ns": {
+       "median": 1582,
+       "range": [
+        1390,
+        1760
+       ],
+       "values": [
+        1760,
+        1532,
+        1390,
+        1582,
+        1605
+       ]
+      }
+     }
+    },
+    "python": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 559111.5,
+       "range": [
+        473867.0,
+        577018.5
+       ],
+       "values": [
+        563442.0,
+        559111.5,
+        547692.5,
+        473867.0,
+        577018.5
+       ]
+      },
+      "p99_ns_pooled": 797474,
+      "major_faults_median": 0.0,
+      "import_ns_median": 2061221.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 3408187.0,
+       "range": [
+        3267444.5,
+        4017922.0
+       ],
+       "values": [
+        3306054.5,
+        4017922.0,
+        3267444.5,
+        3408187.0,
+        3823081.0
+       ]
+      },
+      "p99_ns_pooled": 7786302,
+      "major_faults_median": 10.0,
+      "import_ns_median": 1823554.0
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 501,
+       "range": [
+        478,
+        606
+       ],
+       "values": [
+        500,
+        501,
+        606,
+        478,
+        523
+       ]
+      },
+      "p99_ns": {
+       "median": 639,
+       "range": [
+        543,
+        671
+       ],
+       "values": [
+        647,
+        620,
+        671,
+        543,
+        639
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 1030,
+       "range": [
+        997,
+        1139
+       ],
+       "values": [
+        997,
+        1008,
+        1139,
+        1128,
+        1030
+       ]
+      },
+      "p99_ns": {
+       "median": 1655,
+       "range": [
+        1596,
+        1745
+       ],
+       "values": [
+        1596,
+        1745,
+        1655,
+        1727,
+        1616
+       ]
+      }
+     }
+    },
+    "rust": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 514053.5,
+       "range": [
+        445575.5,
+        570873.5
+       ],
+       "values": [
+        556258.5,
+        445575.5,
+        570873.5,
+        514053.5,
+        463642.0
+       ]
+      },
+      "p99_ns_pooled": 706817,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 2877919.5,
+       "range": [
+        2727067.0,
+        3328130.5
+       ],
+       "values": [
+        3318726.5,
+        2859319.5,
+        2727067.0,
+        3328130.5,
+        2877919.5
+       ]
+      },
+      "p99_ns_pooled": 4901574,
+      "major_faults_median": 10.0
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 460,
+       "range": [
+        370,
+        473
+       ],
+       "values": [
+        370,
+        473,
+        469,
+        385,
+        460
+       ]
+      },
+      "p99_ns": {
+       "median": 499,
+       "range": [
+        424,
+        507
+       ],
+       "values": [
+        424,
+        507,
+        500,
+        472,
+        499
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 789,
+       "range": [
+        694,
+        1000
+       ],
+       "values": [
+        920,
+        789,
+        694,
+        1000,
+        739
+       ]
+      },
+      "p99_ns": {
+       "median": 1460,
+       "range": [
+        1285,
+        1576
+       ],
+       "values": [
+        1474,
+        1460,
+        1285,
+        1576,
+        1418
+       ]
+      }
+     }
+    },
+    "detent_get": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 8364558.0,
+       "range": [
+        7207352.5,
+        8951923.0
+       ],
+       "values": [
+        8951923.0,
+        7473337.5,
+        8403957.5,
+        8364558.0,
+        7207352.5
+       ]
+      },
+      "p99_ns_pooled": 10372526,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 10740483.0,
+       "range": [
+        10184747.5,
+        11212121.0
+       ],
+       "values": [
+        10189513.0,
+        10184747.5,
+        10762075.0,
+        10740483.0,
+        11212121.0
+       ]
+      },
+      "p99_ns_pooled": 13506594,
+      "major_faults_median": 10.0
+     }
+    }
+   },
+   "commit": "58651c29111d78f98569612feb0d4085c3edbf0b",
+   "store_commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+   "prepared": {
+    "knobs": 5000000,
+    "commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+    "capacity_profile": "tests/detent_system/presets/capacity-5000000.json",
+    "load_seconds": 357.29514350299723,
+    "agent_seconds": 14.42304051388055,
+    "authority_rss_kib": 9122952,
+    "store_bytes": 135030981,
+    "authority_bytes": 189459669
+   },
+   "host": {
+    "cpu": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+    "logical_cpus": 16,
+    "memory_bytes": 34359738368,
+    "arch": "x86_64",
+    "os": "macOS 15.8.1",
+    "build_type": "Release",
+    "compiler": "/usr/bin/c++",
+    "python": "3.15.2",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)"
+   },
+   "job": "261226-184836-0a63f5",
+   "date": "2026-12-26"
   }
- ]
+ ],
+ "commits": {
+  "100000": "1514a97134c13b6a87975f30357fead7735a231e",
+  "500000": "1514a97134c13b6a87975f30357fead7735a231e",
+  "5000000": "58651c29111d78f98569612feb0d4085c3edbf0b"
+ },
+ "notes": {
+  "5000000": "Stores of 5,000,000 knobs use the capacity profile tests/detent_system/presets/capacity-5000000.json and a 3 GiB reader mapping. The set job started the cloned authority in the foreground (detent-authority --daemonize bounds startup at 30 s; the 5M authority needs about 60 s), a harness change made at commit bdd89a19; the 100,000 and 500,000 jobs ran at 1514a971 with --daemonize. The store was prepared by job 261226-182917-2c905b at d9f9f7f6."
+ }
 }
