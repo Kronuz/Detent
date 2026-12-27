@@ -5,16 +5,13 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus test/faultfs_mutants.py's mutant `checkpoint-drops-suffix` applies to the current code again and the faultfs suite kills it, or it is replaced by a mutant of the same behavior that does (hunt.md row 33). The script exits non-zero when a mutant's search text is missing, so rot fails loudly next time, if it does not already.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A job runs checkpoint-drops-suffix at the landed code: it applies and a named test fails under it (killed).
+- A2 A job shows every other mutant in faultfs_mutants.py still applies at the landed code (no other rot), or the journal names each that does not with file:line.
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
@@ -23,7 +20,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration from hunt.md row 33, 2026-12-27.
 
 ## May land early
 
