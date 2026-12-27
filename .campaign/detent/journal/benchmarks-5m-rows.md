@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: waiting on jobs 261226-191721-7aa1ba
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,7 +23,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for suite 7aa1ba and the Docs workflow run on the pushed branch; paste `campaign brief`'s table into Evidence.
+1. Nothing: all criteria met; CI on the pushed head was still running.
 
 ## Blocked on
 
@@ -40,10 +40,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | set 261226-190023-94e198, read 261226-190025-a1ec3c (exclusive, `--inputs`, 5 repetitions, prepare 261226-182917-2c905b); earlier identical runs b573ff/0a63f5 are in the artifact's notes |
+| A1 | 261226-190023-94e198, 261226-190025-a1ec3c (set 190023-94e198, read 261226-190025-a1ec3c (exclusive, `--inputs`, 5 repetitions, prepare 261226-182917-2c905b); earlier identical runs b573ff/0a63f5 are in the artifact's notes |
 | A2 [artifact] | `benchmarks/user-paths-2026-12-26.json`: "3945ceb382b43440f68803371b86a861a0bce4b7" (host, commit, jobs 190023-94e198 and 190025-a1ec3c, prepare 182917-2c905b) |
 | A3 [artifact] | `site/src/content/docs/benchmarks.md`: "5,000,000" (every table; the missing-rows paragraph is removed) |
-| A4 | suite 261226-191721-7aa1ba; Docs workflow on the pushed branch (run noted below) |
+| A4 | 261226-191721-7aa1ba (suite, exit 0); Docs workflow run 52036918743 on the pushed branch: success |
 
 Other jobs: set b820af failed (`--daemonize` bounds startup at 30 s; harness now runs the authority in the foreground); read b04ef4 invalidated by quiet (CPU speed limit 76%, exit 124); smoke 9db06f passed; b573ff/0a63f5 passed but without `--inputs` (identity = whole tree).
 
