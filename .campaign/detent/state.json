@@ -68623,18 +68623,65 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/split-consensus",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T20:20:32",
+          "ci_skipped": "CI 52036353475: every job green but linux-tsan (rotate_held-caller/-server, which fail on consensus main too: runs 52023517712, 51951034013; hunt row) and macos-arm64 (no hosted runner); macos-x86_64 and ASan passed",
+          "commit": "55440171a2bb45b464d9f909813fdc31103156f4",
+          "criteria": {
+            "A1": "`docs/dev/splits.md`: \"This page gives each flagged file its verdict and lists the pieces.\" The three suites read \"Split in split-consensus-tests\".",
+            "A2": "261226-174826-48cdb1 (passed at 4055424eb3d6; ignores docs-only docs/dev/splits.md), 261226-180158-2d1076 (passed at 4055424eb3d6; ignores docs-only docs/dev/splits.md)",
+            "A3": "[manual] lead, 2026-12-26, read the file list and docs/dev/splits.md at consensus:5544017: Core splits by Raft mechanism (drive, election, lease, lifecycle, log, membership, reads, receive, replication, snapshot), Driver by its calls, close, install, loop and waiters, Worker by open, turn, submit, source, checkpoint, snapshot and close, HostTransport by hosting, links, send, receive, rpc and fetch; each piece is one mechanism a reader can hold, and every class body is under 1,000 lines (largest 576)",
+            "A4": "suite 261226-195942-3aa207 (local, lead's verify at 5544017); CI 52036353475: green but linux-tsan rotate_held-caller/-server (fail on main too, hunt row) and macos-arm64 (no runner)",
+            "A5": "261226-174826-48cdb1 (passed at 4055424eb3d6; ignores docs-only docs/dev/splits.md), 261226-184907-825b00 (measured at a7e00ca00e90; ignores docs-only docs/dev/splits.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "55440171a2bb45b464d9f909813fdc31103156f4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-195942-3aa207",
+              "level": "light",
+              "seconds": 1230.7,
+              "state": "done",
+              "what": "split-consensus check suite at 55440171a2bb"
+            }
+          ],
+          "final": true,
+          "from": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "reason": "",
+          "tested": "55440171a2bb45b464d9f909813fdc31103156f4",
+          "waived": {
+            "261226-175950-404b08": "setup failure: the header self-containment check ran without asio and OpenSSL on the include path; rerun 261226-180158-2d1076 passed 66/66"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T18:05:48",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55440171a2bb",
+          "at": "2026-12-26T18:05:48",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead ruling (quest file Decisions, Detent:b034d353): 1. A5 is met by the fnsizes diff whose only changes are Clang's inlinehint on the out-of-class inline members, explained in docs/dev/splits.md, plus a strict A/B of bench/ flow_bench and transport_idle at consensus:dde8c7e and the head with an A/A band (base twice) showing no change beyond the band. 2. Land round 1; the three test suites' verdict is 'split in split-consensus-tests' (new follow-up quest, after= this one). The SPLITTING.md line about inlinehint goes to the lead."
+        }
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-26T19:59:31",
-      "worktree": "../consensus-wt/detent/split-consensus"
+      "updated": "2026-12-26T20:20:38",
+      "worktree": ""
     },
     "split-consensus-tests": {
       "accepted": {},
