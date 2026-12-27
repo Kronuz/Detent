@@ -33,8 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-145149-528471 (quiescence_test cc at 9d348e7) |
-| A2 | fails-without 261227-145152-d5a07e (cc at mutant consensus:6ec94b1: core_receive.h:176-181 reverted to committed_membership()) |
+| A1 | 261227-145149-528471 (quiescence_test cc at 9d348e7: cc learner and cc limits, every replica rests, no timer, 0 messages, term unchanged in 2x election_max) |
+| A2 | fails-without 261227-145152-d5a07e (cc at mutant consensus:6ec94b1: core_receive.h:176-181 reverted to committed_membership()): FAIL `no term moves` for both changes; the followers elect against the resting leader inside the 20-heartbeat settle, so the new term's entry also fails `holds the change, committed` and `the leader places the change` |
 | A3 | 261227-145154-acf64b (TSan: quiescence, membership, lazy_noop, driver, driver_replace_rest_1080) |
 | A4 | docs/mechanisms/quiescence.md, Rest, "A follower rests" |
 | A5 | suite 261227-145157-dde3db |
