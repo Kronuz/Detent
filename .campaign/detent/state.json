@@ -20262,6 +20262,21 @@
         "todo": "bf5b687a"
       },
       "text": "to do, critical path first:\ntodo: land hunt-turnlog-regrow (nothing keeps it from landing; new): `campaign land hunt-turnlog-regrow`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T05:33:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T05:33:55",
+      "by": "campaign",
+      "closed": "its contributor is running and reads these jobs itself",
+      "id": "msg-1621",
+      "settles": {
+        "todo": "2a5393be"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-peers-retried-read (its journal waits on jobs 261227-050742-523df6, 261227-050745-f2160d, 261227-050748-effed6 and 261227-050754-90a06c, which ended (done, failed) 1 min ago; new): `campaign status hunt-peers-retried-read`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
