@@ -28,6 +28,8 @@ Provides detent:operator-inputs: the `Args` type, each program's entry enum, `en
 
 Lead (D242): not in the Release milestone; quickstart-zero-config's implementation quests do not wait for it, and each reruns the door census and diffs it against the last instead. It lands before any release after v1.0.0. If the owner rules Q1 (platform library variables) inside D236, it becomes a before-tag item. Rejected by measurement (architecture review section 3): poisoning getenv, deprecation marks with -Werror, and --wrap.
 
+Lead, 2026-12-26 (converge): ruling: The design stands and its three review classes are closed by mechanism, not instances: (F1) no word or argv[0] leaves Args: split() exists only for tables with positionals, each read through its table entry, Forwarded has no ==, Host::executable is gone, and args_probe.cc holds every escape shape as must-not-compile on clang++ and g++-16; (F2) operator input reaches an image only through its import list: imports.py refuses /proc cmdline, environ and auxv literals in the image's own and pinned objects, and run-time-built names, getauxval, syscall and toolchain objects are named limits in operator-input-freeze.md; (F3) every struct the dumper prints is bound whole and binding_probes.py proves all 18. Remaining work is evidence at Detent:d29c6948 (17 jobs queued) and CI; no further fix rounds unless a job fails.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 The import list and its check with an allowlist equal to today's imports (a test-only increment), before the Args refactor.

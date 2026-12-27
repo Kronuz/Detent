@@ -87,6 +87,24 @@
       "evidence": 6,
       "extend": 2
     },
+    "operator-input-doors": {
+      "at": 1798337754.2891,
+      "base": {
+        "correctness": 1,
+        "design": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-26T20:15:55",
+          "was": "converge operator-input-doors: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge operator-input-doors --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: The design stands and its three review classes are closed by mechanism, not instances: (F1) no word or argv[0] leaves Args: split() exists only for tables with positionals, each read through its table entry, Forwarded has no ==, Host::executable is gone, and args_probe.cc holds every escape shape as must-not-compile on clang++ and g++-16; (F2) operator input reaches an image only through its import list: imports.py refuses /proc cmdline, environ and auxv literals in the image's own and pinned objects, and run-time-built names, getauxval, syscall and toolchain objects are named limits in operator-input-freeze.md; (F3) every struct the dumper prints is bound whole and binding_probes.py proves all 18. Remaining work is evidence at Detent:d29c6948 (17 jobs queued) and CI; no further fix rounds unless a job fails.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 6,
+      "ruling": {
+        "text": "The design stands and its three review classes are closed by mechanism, not instances: (F1) no word or argv[0] leaves Args: split() exists only for tables with positionals, each read through its table entry, Forwarded has no ==, Host::executable is gone, and args_probe.cc holds every escape shape as must-not-compile on clang++ and g++-16; (F2) operator input reaches an image only through its import list: imports.py refuses /proc cmdline, environ and auxv literals in the image's own and pinned objects, and run-time-built names, getauxval, syscall and toolchain objects are named limits in operator-input-freeze.md; (F3) every struct the dumper prints is bound whole and binding_probes.py proves all 18. Remaining work is evidence at Detent:d29c6948 (17 jobs queued) and CI; no further fix rounds unless a job fails."
+      }
+    },
     "producer-sources": {
       "at": 1798090324.344983,
       "base": {},
@@ -57867,7 +57885,8 @@
       ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
       "milestone": "",
       "needs": [
@@ -57880,7 +57899,7 @@
       "risk": "high",
       "status": "review",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-26T20:11:14",
+      "updated": "2026-12-26T20:15:55",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
