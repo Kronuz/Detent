@@ -1,6 +1,6 @@
 # hunt-rest-config-commit: journal
 
-State: working (probe 261227-144939-d7d471 at consensus:05695b3)
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rest-config-commit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Fix at consensus:05695b3 (core_receive.h:176-181): follower rest compared committed_membership() (membership_at(durable_.commit_index), not yet advanced by the frame) with membership(); now rests under membership(), which the frame's commit (covering the whole log) puts in force. Test quiescence_test cc; doc quiescence.md Rest. Mutant refs/mutants/hunt-rest-config-commit/durable-membership = consensus:b317be5 (core_receive.h reverted). Probe 261227-144939-d7d471 checks cc passes before evidence is queued.
+- Fix at consensus:05695b3 (core_receive.h:176-181): follower rest compared committed_membership() (membership_at(durable_.commit_index), not yet advanced by the frame) with membership(); now rests under membership(), which the frame's commit (covering the whole log) puts in force. Test quiescence_test cc; doc quiescence.md Rest. Mutant refs/mutants/hunt-rest-config-commit/durable-membership = consensus:6ec94b1 on head consensus:9d348e7 (b317be5 superseded) (core_receive.h reverted). Probes: 261227-144939-d7d471 failed (cc learner built with fixed voters: "invalid voters"; fixed in consensus:9d348e7, learner joins with an empty membership); 261227-145040-018f32 at 9d348e7 passed every case, cc learner and cc limits rest with 0 messages.
 
 ## Next
 
