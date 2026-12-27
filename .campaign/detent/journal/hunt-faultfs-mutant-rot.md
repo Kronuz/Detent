@@ -1,6 +1,6 @@
 # hunt-faultfs-mutant-rot: journal
 
-State: waiting on jobs 261227-084545-b14003 261227-084555-2d7bb6 261227-084602-19c209
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultfs-mutant-rot.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,13 +34,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | fails-without job 261227-084545-b14003 (at consensus:0c67c79): the mutant applies to core_snapshot.h and consensus_checkpoint_encoder fails ("trusted capture retains full suffix without copying") |
+| A2 | job 261227-084555-2d7bb6: all 5 mutants apply, exit 0 |
+| A3 | suite job 261227-084602-19c209: 248/248 passed |
+
+CI run: 52125087215 (branch pushed).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+test/faultfs_mutants.py: checkpoint-drops-suffix now targets core_snapshot.h's Core::handle(LocalCheckpoint) capture line (the code moved from core.h and became make_unique<FrozenCheckpoint>), same meaning (suffix count 0). Killed by consensus_checkpoint_encoder. No other mutant had rotted. The script already exits non-zero ("mutation point of NAME found N times, not C") when a search text is missing, so no change was needed there. Open: driver_mutants.py has its own copy (applies; not in my file set).
 
 ## Rulings I made
 
