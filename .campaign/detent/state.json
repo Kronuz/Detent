@@ -43361,18 +43361,53 @@
         }
       ],
       "journal": "../Detent-wt/detent/hunt-rotate-stream-both",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T11:45:30",
+          "ci": {
+            "carried": true,
+            "commit": "9bbe4424d72a7c18b350764d967f4980869c8038",
+            "runs": [
+              52131311033
+            ]
+          },
+          "commit": "ce49055b5972eaf99eacfb7197dac63916497df0",
+          "criteria": {
+            "A1": "261227-093633-f17440 (passed at 9bbe4424d72a; only 1 merge from main since, none touching its files); fails without: 261227-105737-ccc750",
+            "A2": "261227-093625-ef15cd (passed at 9bbe4424d72a; only 1 merge from main since, none touching its files), 261227-105739-415214 (passed at 9bbe4424d72a; only 1 merge from main since, none touching its files); fails without: 261227-105737-ccc750",
+            "A3": "261227-093633-f17440 (passed at 9bbe4424d72a; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "9bbe4424d72a7c18b350764d967f4980869c8038",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-093633-f17440",
+              "level": "light",
+              "seconds": 1371.8,
+              "state": "done",
+              "what": "hunt-rotate-stream-both check suite at 9bbe4424d72a"
+            }
+          ],
+          "final": true,
+          "from": "47e22e01a9b70942ea3d9f6cbd49675575ae38bf",
+          "reason": "",
+          "tested": "ce49055b5972eaf99eacfb7197dac63916497df0"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "consensus rotate_stream-both's old link always closes gracefully",
-      "updated": "2026-12-27T10:55:10",
+      "updated": "2026-12-27T11:45:35",
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-snapshot-catchup": {
