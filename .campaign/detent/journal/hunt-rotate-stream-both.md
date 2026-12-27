@@ -1,6 +1,6 @@
 # hunt-rotate-stream-both: journal
 
-State: working
+State: working (CI diagnostics)
 Quest: .campaign/detent/quests/hunt-rotate-stream-both.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-27: target confirmed on main: all three CI failures show the same signature, "Bulk links host 1 4, host 2 3" with a failed or dead link (job logs 161160487387 asan, 161141769062 tsan, 161109320313 tsan; the run ids in the prompt are runs). Hypothesis H1 (from links.h): host 2's dial L2 is accepted by host 1, while host 2's adopt of host 1's later dial L1 sees L2 still `offered` (its reply unread) and wins the tie-break (1 < 2), clearing `offered`; host 2's offer then refuses host 1's accepting reply (`now.offered != link`, links.h offer) and aborts L2, which host 1 had started and counted: host 1 one link more, and a failed link. Experiment 1: DIAG commit with a link lifecycle trace (consensus quest branch, diag.yml: stream-both 30x alone and 30x loaded, ASan and TSan).
 
 ## Next
 
-1. <step>
+1. Read the diag run's trace of a failing run; confirm or refute H1.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
