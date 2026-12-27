@@ -1,6 +1,6 @@
 # hunt-rotate-stream-both: journal
 
-State: waiting on jobs 261227-093625-ef15cd 261227-093629-aa1421 261227-093633-f17440
+State: ready to land: every criterion met at consensus:9bbe442 (correctness APPROVE, CI 52131311033 green on every leg)
 Quest: .campaign/detent/quests/hunt-rotate-stream-both.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,8 +39,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-100517-3504cb (crossed_rotation at consensus:8cdbbb5, main's links.h: reproduced 10 of 10, node 2's dial lost, established 2 and 1, node 1's link failed 1); cause in Result (links.h:395, :242 at main; CI diag 52126936593 counts); fails without: 261227-093629-aa1421 |
-| A2 | 261227-093625-ef15cd (crossed_rotation 0 of 10 failed, links_test 15 cases at consensus:9bbe442); fails without: 261227-093629-aa1421 (10 of 10 failed at consensus:8cdbbb5) |
+| A1 | 261227-093633-f17440 (suite at consensus:9bbe442, tagged A1); cause in Result (links.h:395, :242 at main; CI diag 52126936593 counts); reproduced at the mutant consensus:0c33260 (9bbe442 with main's links.h) by 261227-105734-d7455c, 10 of 10; fails without: 261227-105737-ccc750 |
+| A2 | 261227-105739-415214 (crossed_rotation 0 of 10 failed, links_test passes at consensus:9bbe442), 261227-093625-ef15cd; fails without: 261227-105737-ccc750 (at the mutant consensus:0c33260) |
 | A3 | 261227-093633-f17440 (suite at consensus:9bbe442, 248 of 248, exit 0) |
 
 Probe, not evidence: 261227-091845-8fa11d (consensus:78fa145, 0 of 10). CI diag runs (not jobs): 52126936593 at main + trace (TSan loaded 2 of 30 fail), 52129066609 at the fix (0 of 160). Branch CI at consensus:9bbe442: run 52131311033 (pending at this write).
