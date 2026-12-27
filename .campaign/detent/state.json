@@ -43111,18 +43111,47 @@
         }
       ],
       "journal": "../Detent-wt/detent/hunt-rotate-held-tsan",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T08:53:46",
+          "ci_skipped": "CI run 52119386076 at 639aef0: every leg green but linux-asan-ubsan, which fails rotate_stream-both ('the old link closed gracefully'), and macos-arm64, never acquired by a hosted runner (GitHub capacity). stream-both fails without this branch's yield too: consensus main's own run 52113523676 at 97f4b87 (linux-tsan) and this branch's run 52103348039 at 6b2c2ba, before the yield; it passes 25 of 25 under TSan here at both main and the fix (261227-060852-8c1d75, -060851-481252). Recorded as a hunt row.",
+          "commit": "c3d8383e853ce2341181834e5e2b0b013f148f3c",
+          "criteria": {
+            "A1": "261227-080009-5eabc5 (passed at 639aef070937; only 1 merge from main since, none touching its files); fails without: 261227-064352-fa04e8",
+            "A2": "261227-080007-313370 (passed at 639aef070937; only 1 merge from main since, none touching its files), 261227-075927-471f6d (passed at 639aef070937; only 1 merge from main since, none touching its files); fails without: 261227-050351-8fc56f",
+            "A3": "261227-080009-5eabc5 (passed at 639aef070937; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "639aef07093707a920e0305c4ca4e9f80b50247f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-080009-5eabc5",
+              "level": "light",
+              "seconds": 906.6,
+              "state": "done",
+              "what": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebIn at 639aef070937"
+            }
+          ],
+          "final": true,
+          "from": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35",
+          "reason": "",
+          "tested": "c3d8383e853ce2341181834e5e2b0b013f148f3c"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T08:17:29",
+      "updated": "2026-12-27T08:53:56",
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-snapshot-catchup": {
