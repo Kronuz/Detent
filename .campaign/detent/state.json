@@ -33991,6 +33991,20 @@
       "files": [
         "docs/design/crossing-dials.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-27T12:08:40",
+          "reason": "a design note with no code; the build quest crossing-dials carries the high-risk correctness review of the mechanism",
+          "risk": [
+            "high",
+            "low"
+          ],
+          "voided": [],
+          "weakened": [
+            "risk high -> low"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/crossing-dials-design",
       "landed": [],
       "lenses": [
@@ -34000,10 +34014,10 @@
       "needs": [],
       "provides": [],
       "repo": "../consensus",
-      "risk": "high",
+      "risk": "low",
       "status": "active",
       "title": "Design: crossing dials settle to one link at both ends in every order (links.h F1, F2)",
-      "updated": "2026-12-27T11:46:20",
+      "updated": "2026-12-27T12:08:40",
       "worktree": "../consensus-wt/detent/crossing-dials-design"
     },
     "daemon-ready-leader": {
