@@ -38901,9 +38901,39 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/faultlab-sync-flush-model",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T19:18:39",
+          "ci_skipped": "CI 52028669107: every job green but macos-arm64, which no hosted runner acquired twice (24 and 49 min)",
+          "commit": "4f2664bbad8e26b02be3f57e77b8822865d65f4a",
+          "criteria": {
+            "A1": "261226-180137-9771ec; fails without: 261226-180139-a63b57",
+            "A2": "`CHANGELOG.md`: \"syncs_need_device_flush\"",
+            "A3": "261226-180142-12a151"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "4f2664bbad8e26b02be3f57e77b8822865d65f4a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-180142-12a151",
+              "level": "light",
+              "seconds": 37.3,
+              "state": "done",
+              "what": "faultlab-sync-flush-model check suite at 4f2664bbad8e"
+            }
+          ],
+          "final": true,
+          "from": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",
+          "later": [],
+          "reason": "",
+          "tested": "4f2664bbad8e26b02be3f57e77b8822865d65f4a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [
         "completion-sync-flush-query"
@@ -38911,10 +38941,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "faultlab models whether a sync needs a device flush",
-      "updated": "2026-12-26T19:18:35",
-      "worktree": "../faultlab-wt/detent/faultlab-sync-flush-model"
+      "updated": "2026-12-26T19:18:40",
+      "worktree": ""
     },
     "first-read-1ms": {
       "accepted": {
