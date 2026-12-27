@@ -1,6 +1,6 @@
 # hunt-rest-config-commit: journal
 
-State: working
+State: working (probe 261227-144939-d7d471 at consensus:05695b3)
 Quest: .campaign/detent/quests/hunt-rest-config-commit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Fix at consensus:05695b3 (core_receive.h:176-181): follower rest compared committed_membership() (membership_at(durable_.commit_index), not yet advanced by the frame) with membership(); now rests under membership(), which the frame's commit (covering the whole log) puts in force. Test quiescence_test cc; doc quiescence.md Rest. Mutant refs/mutants/hunt-rest-config-commit/durable-membership = consensus:b317be5 (core_receive.h reverted). Probe 261227-144939-d7d471 checks cc passes before evidence is queued.
 
 ## Next
 
-1. <step>
+1. Probe passes: submit A1 (quiescence_test cc), A2 fails-without at b317be5, A3 TSan job, A5 verify.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing
 
 ## Evidence
 
@@ -43,4 +43,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The defect is the comparison at core_receive.h:178-180 (main 4116748): `committed_membership() == membership()`, with votes_in/leaving read from the durable membership. Since the rest needs request.commit >= verified == last_index(), hard_.commit_index == last_index() and membership_at(that) == membership(): the comparison is dropped and votes_in/leaving read membership(). Resting before the persistence completes is what the follower already does for every other frame (s2).
+- Class: a rest or timer decision against the durable commit or committed_membership() must be re-evaluated when durable_ catches up, or be decided against the commit the frame establishes. Sites swept (main 4116748 lines):
+  1. core_receive.h:178-180 follower rest: decided only on a frame, never re-checked at Persisted: the defect, fixed.
+  2. core_drive.h:69-77 leader_at_rest (durable_.commit_index != last_index(), committed_membership(), peer.told != durable_.commit_index): re-checked after every step (core_lifecycle.h:122), the Persisted that advances durable_ included, so the leader rests once its commit persists. Not defective (probe 261226-153416-587fdc: the leader rests).
+  3. core_drive.h:136-152 D4 removed-leader step-down: not a rest; leader_at_rest refuses a leader that does not vote in committed_membership(), so it stays awake and Tick-driven until it steps down. Not defective.
+  4. core_membership.h:30-31 removal() and next_deadline core_drive.h:15: leader_at_rest refuses committed.leaving, so a pending removal keeps the leader awake and due. Not defective.
+  5. core_membership.h:54 replicas() (committed members included) in leader_at_rest's peers_.size() check: evaluated at each step as 2. Not defective.
+  6. core_lifecycle.h:119-123 reacknowledge: compares hard_ (not durable_) and waits on busy(); not against committed_membership(). Not defective.
+  7. core_drive.h:13 follower election deadline: is_voter() reads membership(), not the durable one. Not defective.
+
