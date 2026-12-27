@@ -1,6 +1,6 @@
 # hunt-peers-close-tests: journal
 
-State: waiting on jobs 261227-093221-434f50 261227-093224-43b39f 261227-093227-cd13eb 261227-093232-aadd40
+State: ready for review
 Quest: .campaign/detent/quests/hunt-peers-close-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,13 +32,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261227-093221-434f50 |
+| A2 | 261227-093224-43b39f (close-stop at mutant 0b6090f7: FAIL peers_test.cc:1689 `host->thrown == 1`), 261227-093227-cd13eb (close-fenced at mutant 96608c3c: FAIL peers_test.cc:1725 `ended`); isolation 261227-093228-e00fd2, 261227-093229-e2a3c1 (each test passes at the other's mutant); stability 261227-092843-fca969 (8 of 8 pass), 261227-092844-fffeff (8 of 8 fail) |
+| A3 | 261227-093232-aadd40 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+consensus:5a0d266, test-only. peers_test.cc: close-stop (stop() reaches close()'s catch itself: one throw before it returns, no wake, the pending fetch released connection_aborted) and close-fenced (admit()'s Fenced close ends the lane: the other voters count the drop, nothing more is accepted, no refusal); CMakeLists.txt: two ctest entries; test/transport/peers_mutants.py: close-stop, close-fenced. F7 correction: admit's close cannot reach the catch (input is Control-only, trusted Bulk-only). Round 1 jobs (35089dd, 0be8f39) and 261227-084817-ce79df, 084820-767b7f are superseded (084820 died at a flaky precondition).
 
 ## Rulings I made
 
