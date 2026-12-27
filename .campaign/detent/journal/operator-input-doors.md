@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261226-200617-8829ce 261226-200634-6574ac 261226-200636-17b81f 261226-200639-7a5c82 261226-200641-16b3b4 261226-200644-fc8bef 261226-200646-516ff4 261226-200649-1d2564 261226-200652-efbdcd 261226-200654-6f47b9 261226-200657-2a5409 261226-200700-09295c 261226-200702-251e1c 261226-200705-7f07e2 261226-200708-29dd4d
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,25 +46,26 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the round 3 jobs at Detent:e7826b56 (Evidence) whole; fold in any failure; paste
-   `campaign brief`'s table. CI on the push (A4).
+1. Read fix round 1's jobs at Detent:d29c6948 (Evidence) whole, each mutant's kill reason
+   included (F2's must name `file /environ`, `/cmdline`, `/auxv`); paste `campaign brief`'s table;
+   then `campaign accept operator-input-doors correctness --confirm F1=261226-200634-6574ac
+   F2=261226-200652-efbdcd F3=261226-200705-7f07e2` is the lead's. CI on the push (A4).
 2. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
-   gives 126, never a kill. tests/detent_authority/test_founding_mutant_parse_lookup.patch (outside
-   the set) is one: it names run(host, vector) and process::parse. Of release/compat's, round 3
-   regenerated census_environment_object, imports_getenv_outside_owner, system_publisher and
-   logging_flag_added; get_*/launch_*/managed_run_*/start_* name the old g_settings, launch_plan
-   and vector shapes and stay stale.
+   gives 126, never a kill. Of release/compat's, get_*/launch_*/managed_run_*/start_* name the old
+   g_settings, launch_plan and vector shapes and stay stale.
 
-Round 3's probes (not evidence): 261226-172747-00fded (the agent at Detent:b93108e2: 119/119);
-261226-173807-a656e1 (the build stopped at test_reader_capacity.cc, so its 34 passes ran stale
-binaries; load_file split, Detent:ab699e64); 261226-175907-2e6abb (built, 39/39 with the golden;
-binding probes 8/13, five misfired on brace initializers, fixed at Detent:0b2e7051).
+Per finding, its confirming job: F1 261226-200634-6574ac (clang++) and 261226-200636-17b81f (g++-16),
+args_probe shapes 7-11, with test_set_sources in suite 261226-200617-8829ce; F2
+261226-200652-efbdcd (the reviewer's patch as mutant), 261226-200654-6f47b9, 261226-200657-2a5409;
+F3 261226-200705-7f07e2 (binding_probes.py, 18 structs). Before the fix: 261226-193106-53de94 (F1
+compiles), 261226-193022-cd1cc8 (F2 survives), 261226-193013-eea82c (F3 compiles).
+Probe (not evidence): 261226-200709-b0c896, the reviewer's differential vectors at the fix.
 
 ## Blocked on
 
 Nothing. msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5
 (Doing, msg-1 entry); its fails-without from a checkout named "refused" at the base and the run
-at the head in the same slot are in Evidence. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
+at the head in the same slot are in Evidence. msg-1607 (lead: widen the set by tests/detent_agent/test_private_config.cc, F1's one-line Host edit): sent, open. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
 is in the set since canonical-digest-removal landed.
 
 ## Evidence
@@ -83,11 +84,11 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at Detent:e7826b56 (pending): 261226-182134-1f6a54 (clang), 261226-182136-38cfa8 (g++-16) |
-| A2 | at Detent:e7826b56 (pending): suite 261226-182120-a1a0a9; fails without: 261226-182138-cb2cb8 (X7), 261226-182140-f2d352 (X8), 261226-182142-c4ca00 (X9), 261226-182145-abf325 (X10), 261226-182147-a9e87c (getenv outside its owner), 261226-182149-f59ab0 (census_environment_object, test_state_census) |
-| A3 | at Detent:e7826b56 (pending): suite 261226-182120-a1a0a9 (the golden is test_release_config_effective in it); fails without 261226-182151-fdb286 (logging_flag_added: coverage lists LoggingWords); msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1; probe 261226-153520-44700d |
-| A5 | at Detent:e7826b56 (pending): 261226-182153-025a4a (binding_probes.py: 13 structs), 261226-182155-1cdae0 (differential.sh against main) |
-| A4 | CI at the round 1 increment (pushed) |
+| A1 | at Detent:d29c6948 (pending): 261226-200634-6574ac (clang++), 261226-200636-17b81f (g++-16) |
+| A2 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce; fails without: 261226-200639-7a5c82 (X7), 261226-200641-16b3b4 (X8), 261226-200644-fc8bef (X9), 261226-200646-516ff4 (X10), 261226-200649-1d2564 (getenv outside its owner), 261226-200652-efbdcd (imports_proc_self_files), 261226-200654-6f47b9 (imports_proc_pid_environ), 261226-200657-2a5409 (imports_proc_self_auxv), 261226-200700-09295c (census_environment_object, test_state_census) |
+| A3 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce (the golden is test_release_config_effective in it); fails without 261226-200702-251e1c (logging_flag_added); msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1; probe 261226-153520-44700d |
+| A5 | at Detent:d29c6948 (pending): 261226-200705-7f07e2 (binding_probes.py: 18 structs), 261226-200708-29dd4d (differential.sh against the branch base 3d6ca952) |
+| A4 | CI on the push of Detent:d29c6948 |
 
 Cancelled by the tool: 261226-164433-4ff9b5 (the authority probe at 0da6271e, superseded as I committed past it uncited; resubmitted as 2d8f84), 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
 The correctness review's probes at Detent:e7826b56 (examined): 261226-193013-eea82c (failed: F3,
