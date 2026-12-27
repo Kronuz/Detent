@@ -20632,17 +20632,54 @@
         "src/detent_authority/frames_export.*",
         "tests/detent_authority/test_frames_export_buffers.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T18:24:07",
+          "ci_skipped": "CI 52015532075: every job green but macos-arm64, which no hosted runner acquired in 1h41m (runner starvation); macos-x86_64, bindings-macos-15, TSan and ASan passed",
+          "commit": "33955cedc70ec825fba0a48abf8cbd24c7c7c0a1",
+          "criteria": {
+            "A1": "[artifact] `docs/mechanisms/agent-start-at-scale.md`: \"Ten times the knobs from 500k to 5M cost 7.0 times the start\" (its table cites the exclusive A2 jobs; the cause section the light diagnosis jobs 975101, e4a8ab, 1d91f0, 469c1b)",
+            "A2": "261226-181249-22c020, 261226-181251-c4474c; fails without: 261226-160505-1941bd",
+            "A3": "261226-160418-c7b4f7 (passed at 4e720f99407e; 1 merge from main since, none touching its files; ignores docs-only docs/mechanisms/agent-start-at-scale.md); fails without: 261226-160432-0330c3",
+            "A4": "261226-160511-6e738f (passed at 4e720f99407e; 1 merge from main since, none touching its files; ignores docs-only docs/mechanisms/agent-start-at-scale.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "14675ea648311b9f7851e16ac05d52f51ed44681",
+              "docs": [
+                "docs/mechanisms/agent-start-at-scale.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-160511-6e738f",
+              "level": "light",
+              "seconds": 1787.6,
+              "state": "done",
+              "what": "agent-start-at-scale check suite at 14675ea64831"
+            }
+          ],
+          "final": true,
+          "from": "6327382e6ebe3122d682b92da47db8e9185b03c6",
+          "reason": "",
+          "tested": "a6c4912705ea79d51ae2daf8e1260c35b14059ad",
+          "waived": {
+            "261226-175211-9e5072": "the lead's submit passed '5000000 2' as one argument (zsh does not word-split); run.py refused it in 5 s; the same jobs with split arguments passed as 22c020 and c4474c",
+            "261226-175213-561f24": "the lead's submit passed '5000000 2' as one argument (zsh does not word-split); run.py refused it in 5 s; the same jobs with split arguments passed as 22c020 and c4474c"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "detent-agent starts in bounded time against a 5M-knob store",
-      "updated": "2026-12-26T15:31:14",
-      "worktree": "../Detent-wt/detent/agent-start-at-scale"
+      "updated": "2026-12-26T18:25:12",
+      "worktree": ""
     },
     "agent-store-crash-tail": {
       "accepted": {},
