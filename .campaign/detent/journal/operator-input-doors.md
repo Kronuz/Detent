@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3: CI run 52067834015 at Detent:8913e3e6 names getauxval's Linux owners)
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,13 +59,10 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Next
 
-1. CI run 52067834015 at Detent:8913e3e6: read its Linux jobs' test_release_imports FAIL lines
-   (`door getauxval referenced by X`), add the owners to imports.txt, fix anything else Linux finds,
-   commit, State "ready for review", then .scratch/operator-input-doors/submit.sh (A1 args probes on
-   both compilers, A2 the 21 import mutants and the suite, A3 logging_flag_added and msg-1's
-   test_set, A5 binding probes and differential.sh), then State "waiting on jobs". The first queue
-   (261227-001605 to -001707) was cancelled at once to wait for CI; 261227-001605-794c20 (A1
-   clang++) had passed at 8913e3e6.
+1. Round 3's evidence at Detent:67063e9f (Evidence, once queued). CI run 52067834015 at
+   Detent:8913e3e6: Linux x86_64 gcc and clang green; arm64 failed only test_release_imports on
+   getauxval's owners, now listed (Detent:67063e9f). imports_getauxval's kill is Linux's only (no
+   getauxval on macOS): CI's arm64 job, not a local job.
 2. Local runs at the round's tree (not evidence): args_probes 29 of 29 PASS on clang++ and g++-16,
    binding_probes 74 of 74, the import census clean (no initializer spelled; `file /proc` only by
    src/detent_agent/main.cc; `detent_cli::exec` referenced only by detent's main.cc), 16 targeted
@@ -74,17 +71,11 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Blocked on
 
-- msg-1614 (check_docs.py, D12c) and msg-1616 (test_state_census.py's LITERALS onto the source
-  reader): edits outside the file set; Docs CI stays red until the first lands.
-- getauxval's owners: Linux only. The doors have no owner at the round's head; CI's Linux jobs name
-  each referencing object (crc32c's inline `cpu_has_hardware` and sha256_arm.cc on arm64, libgcc's
-  lse-init for `__getauxval`), and a follow-up commit lists them. imports_getauxval's kill is Linux's
-  too (no getauxval on macOS); a local mutant.sh run gives no kill.
-
-Earlier: msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5;
-its fails-without at the base and the run at the head in the slot named "refused" are in Evidence.
-msg-1607 (lead: widen the set by tests/detent_agent/test_private_config.cc): sent, open. msg-1573:
-answered by using it.
+Nothing. msg-1614 and msg-1616 (the lead widened the set by tests/docs/check_docs.py and
+tests/detent_agent/test_state_census.py): both edits are Detent:67063e9f; check_docs reports 27 of
+27 gaps listed, 0 stale, and the state census passes over 139 objects. getauxval's owners came from
+CI's Linux arm64 census, as review 3.4 says. msg-1 (lead, test_set.py's case root): fixed in round
+2, Detent:57ac9fc5. msg-1607 and msg-1573: answered earlier.
 
 ## Evidence
 
@@ -106,6 +97,11 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- Round 3 (msg-1614): Docs CI builds nothing, so check_docs reads the closure's keys from the
+  schema entries that name each key's flag (`flag(Inputs::x)` or `"--x"`), not from `inputs ROLE`.
+- Round 3 (msg-1616): test_state_census's door sources are config.cc and config.hh (ConfigInputs,
+  the variable's table, which every includer reads): a source reader cannot tell a header's
+  constant from its use, so naming the `xdg_state_home` entry outside them is refused instead.
 - Round 3: `commands` (help, version, detent's and detent-agent's commands) is a table list beside
   `all` that `Flag` accepts: the review's "help, version, set are in all already" does not hold
   (they are read before `check`, which must refuse them). GetInputs' daemonize, status and
