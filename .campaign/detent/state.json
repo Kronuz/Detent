@@ -33974,6 +33974,39 @@
       "updated": "2026-12-14T11:42:40",
       "worktree": ""
     },
+    "crossing-dials": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 45,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/links.h",
+        "test/transport/links_test.cc",
+        "test/transport/crossing_dials_model.py",
+        "CMakeLists.txt",
+        "docs/mechanisms/host-connection.md",
+        "docs/design/crossing-dials.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Crossing dials settle to one link at both ends in every order (D271)",
+      "updated": "2026-12-27T12:10:32"
+    },
     "crossing-dials-design": {
       "accepted": {},
       "after": [],
