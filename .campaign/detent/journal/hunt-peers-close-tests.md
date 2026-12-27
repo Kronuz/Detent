@@ -1,6 +1,6 @@
 # hunt-peers-close-tests: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-peers-close-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 code at consensus:35089dd: peers_test.cc scenarios close-stop (Peers<ArmedHost>, a Bulk lane admitted by hand, the host's channel armed to throw, stop(): thrown==1 before it returns, no wake, the awaiting fetch released connection_aborted) and close-fenced (Cluster; voter 1's Worker fenced; its lane ends as a drop, accepted unchanged, no reason); ctest entries consensus_transport_peers_close_stop/_close_fenced; test/transport/peers_mutants.py (close-stop: stop() calls connection->close(); close-fenced: Fenced leaves the lane open).
+- FINDING (F7's premise is half wrong): admit's Fenced close cannot reach close()'s catch. `input` is set only on Control lanes (peers.h:778-783), `trusted` only on Bulk lanes (peers.h:749), and the catch is behind `if (connection->trusted ...)`. So close-fenced tests admit's close by its effects, not the catch. Recorded under Rulings.
 
 ## Next
 
-1. <step>
+1. Wait for the round's jobs; fold in failures; push the branch and record the CI run id.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. (Lead may want to correct hunt.md row 50 / F7: admit's Fenced close does not reach the catch.)
 
 ## Evidence
 
@@ -43,4 +44,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- close-fenced asserts the lane's close by values (dropped >= 1 on the fenced voter, accepted unchanged since the fence, rejected/version_refused 0, no reason) because the catch is unreachable there (Finding). Its mutant leaves the lane open after Fenced; a mutant using `connection->close()` instead of close() would be equivalent on a Control lane (no session, nothing to notify) and is not written.
+- close-stop's mutant is stop() calling connection->close(): the catch is then reached later, from the run's tail, so the test's synchronous checks (thrown == 1 at stop's return) kill it; removing the catch outright would kill the F1 tests too and is not this quest's mutant.
