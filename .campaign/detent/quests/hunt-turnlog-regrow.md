@@ -5,32 +5,29 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+journal's TurnLog keeps its byte buffer across a k <-> 2k group oscillation (a trim hysteresis, e.g. trim at a quarter, not a half), so a steady oscillation allocates nothing per join turn after warm-up, while a lasting drop still trims.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test drives a k <-> 2k oscillation (1 steady 128 KiB group + 1 transient; 64 + 64) and checks bytes and allocations per join turn by value: at main 133,568 B and 8 allocations, 161,792 B at 64 + 64; after the fix 0 allocations per cycle after warm-up; a `--fails-without` job at main.
+- A2 A lasting drop (2k to k held for N turns) still trims to within the documented bound: a test by value, and the existing evict_trims_pools and spare-ring tests pass unchanged.
+- A3 A strict A/B job of the turn cost against main with an A/A spread shows no regression beyond the spread.
+- A4 [artifact] The trim rule is stated in the docs: `docs/`: "quarter" or the chosen rule's wording, named in the journal.
+- A5 The suite passes; CI is a deferred check.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+journal's TurnLog: no API or on-disk change.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-27.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>

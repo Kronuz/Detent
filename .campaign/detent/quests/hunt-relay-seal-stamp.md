@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+test_relay_seal_stamp's `authority current` transition holds on a slow runner: either the relay answers with the upstream's seal as the test expects (a product race fixed), or the test's window states what the protocol allows (a test race fixed, with the rule cited). The cause is named first.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The cause is named by a job that reproduces the failure ("the answer's seal 18, not the upstream's 16..16" in CI run 52071493785, macos-x86_64) on this machine, under load or with a delay injected, and shows which side is wrong.
+- A2 The fix: if the relay is wrong, a test that fails without it (`--fails-without`); if the test is wrong, the corrected check cites the protocol rule (docs or code file:line) and no check is loosened beyond that rule (D152).
+- A3 The suite passes, and 20 runs of test_relay_seal_stamp under a light load pass (a job).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None, unless the cause is in the relay's seal protocol; then the journal names the contract and stops for the lead.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-27.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>
