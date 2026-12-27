@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: fix round 2 of the design review (D1-D4), probe 261226-205540-b81c28 at Detent:5f01aa80
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
