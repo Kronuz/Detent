@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: waiting on CI run 52072014200 (consensus:1d3e810; macos-x86_64 only job left; all other jobs green)
+State: blocked on lead: macos-x86_64 still hits the 60 min limit at consensus:1d3e810 (see Blocked on); every other CI job green
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,7 +24,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Nothing.
+CI run 52072014200 at consensus:1d3e810: all jobs green but macos-x86_64, cancelled at 60:00 at test 200/248 (the 4 cited mutants now 229.3/233.3/234.4/236.1 s vs 224.9/231.2/216.6/214.3 at main in 160895042739: +1..+10%, runner noise level; the 17 mutants sum 4257 s here vs 3611 s in main run 52023517712, which finished the whole job in 52.5 min). Build step 18.4 min (main 14.5 min; split pieces were 25 min), tests ran 20% slower than the main run's, so the remaining overshoot is mostly runner variance on a job with ~8 min headroom at main (main run 52043680604: 57.5 min). Nothing left in the quest's file set that cuts it further without changing what the mutants run. Options: (a) raise the job's timeout-minutes in the shared workflow (cpp-libraries cmake.yml, not mine) -- recommended; (b) reduce the mutants' seeds/steps (CMakeLists.txt `400 10000`, the lead's coverage call); (c) land with --no-ci REASON citing the green jobs and the build/mutant numbers.
 
 ## Evidence
 
