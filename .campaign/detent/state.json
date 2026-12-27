@@ -43059,6 +43059,8 @@
       "after": [
         "crossing-dials"
       ],
+      "base": "4116748ec987652e6ebe33975288d38cda10eda7",
+      "branch": "quest/detent/hunt-mutant-leader-sync",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -43076,16 +43078,19 @@
         "CMakeLists.txt",
         "test/mutants_apply*"
       ],
+      "journal": "../Detent-wt/detent/hunt-mutant-leader-sync",
       "landed": [],
       "lenses": [],
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: shares only consensus CMakeLists.txt with crossing-dials, each adding its own add_test line; crossing-dials lands first (after=)",
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T14:43:07"
+      "updated": "2026-12-27T14:43:10",
+      "worktree": "../consensus-wt/detent/hunt-mutant-leader-sync"
     },
     "hunt-peers-close-tests": {
       "accepted": {},
