@@ -173,3 +173,41 @@ Doing entries trimmed from the journal, oldest first.
   with KEYS `-` has words). The Host is bound, not printed: it is the dumper's own dump_host().
 - load_config takes a Location, not Args<ConfigInputs>, so settings() reads plain data;
   detent_cli::location keeps the reads (required --config, present --system) in their order.
+
+## Rulings of rounds 1-2 and round 2's superseded jobs (moved in round 3)
+
+- F1: positionals are `Entry<Table>`s of `Kind::positional` (their flag is the usage name), listed
+  in `Table::positionals`, never in `all` (a static_assert); one entry type, not a second class.
+  A flag entry passed to `positional` throws logic_error (a program bug, not an input).
+- F1: Host loses `executable`; tests/detent_agent/test_private_config.cc (outside the set) drops its
+  fourth initializer, the one edit there; msg-1607 asks the lead to widen the set.
+- F1: args_escape's shapes 4 (take_logging's map by a computed key) and 5 (a refusal's text) are
+  outside the class: the map holds only LoggingWords' own spellings, and a refusal is the
+  program's answer.
+- F2: the scan skips `toolchain:` objects (crt, compiler runtime), as shared libraries are the
+  platform's (Q1); a stated miss in the doc.
+- F3: the class's sites include what run derives from the result and the dumper prints
+  (ManagedRun, ManagedSettings) and the dumper's own Host; a bound field may print no line (N2).
+
+- Rulings of the rounds before the correctness review: operator-input-doors-history.md.
+- Round 2 (D4): the ruling's "every struct the dumper prints is bound whole" narrows to
+  configure's result and each struct inside it (the review's recommendation); ServiceOptions,
+  NodeOptions, HostOptions, ManagedOptions and Credential stay the census's and the golden's.
+- Round 2 (D3): the leaf lines `/cmdline`, `/environ`, `/auxv` go: every route they held runs
+  through `/proc` or `/dev/fd`, which the path lines hold; a bare `proc` under a descriptor of `/`
+  is a named limit (debug information spells identifiers so). getauxval/__getauxval stay `c` lines
+  (named limit): an owner door holds callers, never the entry (AT_HWCAP vs AT_EXECFN), and its
+  Linux callers are uncensused here.
+- Round 2 (D2): Forwarded's constructor is public (building one from words reads nothing); its
+  one friend is `exec`. Refusal text stays the program's answer (named limit).
+- Round 2: the Python files keep their own widths (imports.py 100, binding_probes.py 110) under
+  ruff format, so the diff holds only the doors.
+- Stale mutants regenerated: only those this quest's criteria cite (imports_getenv_outside_owner,
+  imports_x7, x8, x9); x10 patches the logger's _deps source and still applies.
+
+Superseded by round 2 (examined, passed at Detent:d29c6948): suite 261226-200617-8829ce, A1
+6574ac/17b81f, A2 7a5c82 16b3b4 fc8bef 516ff4 1d2564 efbdcd 6f47b9 2a5409 09295c, A3 251e1c
+a09456, A5 7f07e2 29dd4d; 261226-200709-b0c896 (probe, failed: the correctness reviewer's
+vectors, only --version lines differ). The design review's probes at d29c6948: 83f244 (failed),
+966c69 (survived), 812edd (failed): the findings, D1-D4. Older: see the history file.
+
