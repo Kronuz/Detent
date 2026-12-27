@@ -1,6 +1,6 @@
 # hunt-peers-late-append-tsan: journal
 
-State: ready for review at consensus:08164d4 (A1-A3 jobs done; branch CI run 52150546654: linux-tsan green, other legs running)
+State: ready for review at consensus:08164d4 (A1-A3 jobs done; branch CI run 52150546654: every leg green)
 Quest: .campaign/detent/quests/hunt-peers-late-append-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,7 +20,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Lead: read the other legs of CI run 52150546654, then land the test-only fix.
+1. Lead: land the test-only fix (CI run 52150546654 green).
 
 ## Blocked on
 
@@ -34,7 +34,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 | A2 | 261227-121322-3104d1 (fix, refused-dials x20: 0 failed); fails without: 261227-123523-89ad02 (the fix reverted at consensus:88acdc2). Linux: run 52149974308 (fix: 5 of 5 pass) vs 52149683088 (5 of 5 abort) |
 | A3 | 261227-121320-0feeea (suite at 08164d4) |
 
-Other jobs: 261227-111213-32789e (refused-dials x30 idle, Mac TSan: 0 failed), 261227-111435-ef0438 (16 parallel x6: 0 of 96), 261227-111743-5adf92, 261227-113331-026f71, 261227-114437-8ef5cb (DIAG builds), 261227-120405-06620d (the test step at main's serve on the Mac: passes, exit 1 from its grep; kqueue completes the read), 261227-120901-ffbd2c (the call check, 3 runs pass), 261227-121325-d70cf3 (first mutant job, superseded: ended `true`, exit 0). Branch CI at 08164d4: run 52150546654: linux-tsan green (consensus_transport_peers passed in 27.5 s, 233 of 233 tests); the other legs were still running when this round ended (test-only change).
+Other jobs: 261227-111213-32789e (refused-dials x30 idle, Mac TSan: 0 failed), 261227-111435-ef0438 (16 parallel x6: 0 of 96), 261227-111743-5adf92, 261227-113331-026f71, 261227-114437-8ef5cb (DIAG builds), 261227-120405-06620d (the test step at main's serve on the Mac: passes, exit 1 from its grep; kqueue completes the read), 261227-120901-ffbd2c (the call check, 3 runs pass), 261227-121325-d70cf3 (first mutant job, superseded: ended `true`, exit 0). Branch CI at 08164d4: run 52150546654: linux-tsan green (consensus_transport_peers passed in 27.5 s, 233 of 233 tests); the watch ended with exit 0, every leg finished green.
 
 ## Result
 
