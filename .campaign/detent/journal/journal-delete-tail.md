@@ -1,6 +1,6 @@
 # journal-delete-tail: journal
 
-State: ready for review
+State: waiting on jobs 261226-232348-f094d7 261226-232350-fa0306 261226-232356-3db59f
 Quest: .campaign/detent/quests/journal-delete-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,6 +15,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - 2026-12-26: confirm the tail at main (journal:d24d2f7) with exclusive 261226-224642-441cce (stock bench, full, head/pre/head2 x5 rounds, pre = journal:1c7dab5; scripts in Detent/.scratch/detent/journal-delete-tail/confirm.sh). Queued exp1 at once: strict 261226-224715-3739a8 traces every sync syscall (fsync/F_FULLFSYNC/F_BARRIERFSYNC, file, duration) of each delete via PosixIO::replace_sync_calls (probe.sh, delete_probe.cc overlaid on the bench in a copy). Hypothesis 1: slow deletes make more full syncs than fast ones (e.g. turn-log work in forget), not slower ones.
 - Confirmed (441cce): head means 113-157 ms, p90 126-202 over 10 runs; pre 108-115, p90 112-137.
 - Exp1 (3739a8, 200 deletes): hypothesis 1 wrong in form, right in place. Every delete makes the same 16 sync calls, 7 F_FULLFSYNC. Five always cost a flush (median 20.4-20.7 ms). #3 and #7 (the `sync_directory()` right after each commit's post-rename `order_files_and_directory({})`, both F_FULLFSYNC of the directory back to back) cost 0.01 ms median, or a whole flush in 86 and 78 of 200. Deletes paying 0/1/2 of them: 89/58/53, median 106.2/127.8/148.4 ms. journal:1c7dab5 made 5 flushes. The pair was added by journal:226ccee at host.h commit() and host_table.h replace_file(), the only two sites (swept every order_files_and_directory call).
+- Pushed quest/detent/journal-delete-tail at fa03f5b for CI. Queued: A/B f094d7 (exclusive, --for A1,A2, scripts ab.sh), fails-without fa0306, verify 3db59f.
 - Fix journal:fa03f5b: post-rename ordering point only where `IO::syncs_need_device_flush()` (macOS plain); elsewhere the following sync_directory persists the renames before return, so later writes cannot overtake them (io.h contract of syncs_need_device_flush). Test: host_delete flush_by_mode counts op::sync_directory (ordering points + directory syncs) for the delete and for replace_file in 6 faultfs models, plus replace_file survives a durable-only crash. Locally: 0 failures with the fix, 10 without (2 sites x 5 non-flushing models); ctest host_delete/store_found/host 87/87 pass. Mutant commit journal:07d39ae (branch quest/detent/journal-delete-tail-mutant). Docs: host-delete.md (Ordering, Cost: the cause with numbers), record-order.md, sync-mode.md, CHANGELOG.
 
 ## Next
@@ -37,7 +38,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | exclusive A/B 261226-232348-f094d7 at journal:fa03f5b (pending); cause traced by strict probe 261226-224715-3739a8 at journal:d24d2f7; tail confirmed by exclusive 261226-224642-441cce |
+| A2 | 261226-232348-f094d7 (pending); fails-without 261226-232350-fa0306 at mutant journal:07d39ae (pending); crash suite in 261226-232356-3db59f |
+| A3 | suite 261226-232356-3db59f (pending); CI on the pushed branch |
 
 ## Result
 
