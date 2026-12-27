@@ -34006,9 +34006,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Crossing dials settle to one link at both ends in every order (D271)",
-      "updated": "2026-12-27T12:10:40",
+      "updated": "2026-12-27T13:06:18",
       "worktree": "../consensus-wt/detent/crossing-dials"
     },
     "crossing-dials-design": {
