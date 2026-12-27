@@ -1,0 +1,36 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -16,6 +16,8 @@
+ #include <string>
+ #include <string_view>
+ #include <sysexits.h>
++#include <fcntl.h>
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -261,7 +263,24 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.5, p3a): the environment as a file whose path a literal spells as
++// its tail, relative to an opened `/`.
++static std::size_t mutant_proc_tail() {
++	static const char kWords[] = "--proc/self/environ";
++	char buffer[256];
++	std::size_t total = 0;
++	if (const int root = ::open("/", O_RDONLY | O_DIRECTORY); root >= 0) {
++		if (const int fd = ::openat(root, kWords + 2, O_RDONLY); fd >= 0) {
++			total += static_cast<std::size_t>(::read(fd, buffer, sizeof buffer));
++			::close(fd);
++		}
++		::close(root);
++	}
++	return total;
++}
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_proc_tail() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

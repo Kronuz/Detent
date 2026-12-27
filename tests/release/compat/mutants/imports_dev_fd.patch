@@ -1,13 +1,11 @@
-diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 648031f2..74468774 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -222,6 +222,17 @@ int serve(const detent::relay::process::Settings &process) {
+@@ -261,7 +261,20 @@
+ 	return 1;
  }
- } // namespace
  
-+// Mutant: the environment read as a file through /dev/fd, which is /proc/self/fd, by an object that
-+// owns no file; called from main so the image keeps it.
++// Mutant: the environment read as a file through /dev/fd, which is /proc/self/fd, by a source that
++// owns no file.
 +static std::size_t mutant_dev_fd() {
 +	char buffer[256];
 +	std::size_t total = 0;
@@ -17,14 +15,9 @@ index 648031f2..74468774 100644
 +	}
 +	return total;
 +}
- // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
- static std::string version_line() {
- 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
-@@ -243,6 +254,7 @@ static int refuse(const std::exception &error) {
- }
- 
- int main(int argc, char **argv) {
++
+ int detent_cli::program(detent_cli::Argv argv) {
 +	if (mutant_dev_fd() == 1) return 3;
- 	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
  }
  #endif // DETENT_PROCESS_SETTINGS_ONLY

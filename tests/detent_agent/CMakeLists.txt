@@ -8,7 +8,7 @@ if(DETENT_BUILD_MANAGED_AGENT)
   # installed. The test's name is the twin's, so tests/ctest_mutant.sh builds what it runs.
   set(agent_sources main.cc config.cc reader_capacity.cc managed_host.cc)
   list(TRANSFORM agent_sources PREPEND ${PROJECT_SOURCE_DIR}/src/detent_agent/)
-  add_executable(test_agent_default_source ${agent_sources})
+  add_executable(test_agent_default_source ${agent_sources} $<TARGET_OBJECTS:detent_cli_main>)
   target_compile_definitions(test_agent_default_source PRIVATE DETENT_WITH_MANAGED_AGENT=1 DETENT_AGENT_HOLD_HOOK=1)
   target_link_libraries(test_agent_default_source PRIVATE detent_cli detent_cli_host detent_logging
     detent::delivery_config logger::logger)
@@ -27,7 +27,7 @@ if(TARGET http::client_tls AND TARGET detent-authority)
   find_package(OpenSSL 3.0 REQUIRED)
   set(set_sources main.cc config.cc reader_capacity.cc producer.cc)
   list(TRANSFORM set_sources PREPEND ${PROJECT_SOURCE_DIR}/src/detent_agent/)
-  add_executable(test_set ${set_sources})
+  add_executable(test_set ${set_sources} $<TARGET_OBJECTS:detent_cli_main>)
   target_compile_definitions(test_set PRIVATE DETENT_WITH_PRODUCER=1 DETENT_SET_HOOK=1)
   target_link_libraries(test_set PRIVATE detent_cli detent_cli_host detent_logging http::client_tls OpenSSL::Crypto)
   if(TARGET detent_managed_agent)
@@ -71,12 +71,12 @@ if(Python3_FOUND)
 endif()
 
 add_executable(test_logging test_logging.cc)
-target_link_libraries(test_logging PRIVATE detent_logging)
+target_link_libraries(test_logging PRIVATE detent_logging detent_cli_testing)
 add_test(NAME test_logging COMMAND test_logging)
 
 add_executable(test_reader_capacity test_reader_capacity.cc
   ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
-target_link_libraries(test_reader_capacity PRIVATE detent_cli detent_cli_host detent::local_view)
+target_link_libraries(test_reader_capacity PRIVATE detent_cli detent_cli_host detent_cli_testing detent::local_view)
 add_test(NAME test_reader_capacity COMMAND test_reader_capacity ${CMAKE_CURRENT_BINARY_DIR}/reader-capacity)
 set_tests_properties(test_reader_capacity PROPERTIES TIMEOUT 30)
 
@@ -89,7 +89,7 @@ set_tests_properties(test_agent_lookup PROPERTIES TIMEOUT 60)
 # D260 and D261: producer_path's sources and the agent detent get starts.
 add_executable(test_set_sources test_set_sources.cc
   ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
-target_link_libraries(test_set_sources PRIVATE detent_cli detent_cli_host detent_logging detent::local_view logger::logger)
+target_link_libraries(test_set_sources PRIVATE detent_cli detent_cli_host detent_cli_testing detent_logging detent::local_view logger::logger)
 add_test(NAME test_set_sources COMMAND test_set_sources ${CMAKE_CURRENT_BINARY_DIR}/set-sources)
 set_tests_properties(test_set_sources PROPERTIES TIMEOUT 30)
 
@@ -97,7 +97,7 @@ set_tests_properties(test_set_sources PROPERTIES TIMEOUT 30)
 if(TARGET detent::delivery_config)
   add_executable(test_agent_private_config test_private_config.cc
     ../../src/detent_agent/config.cc ../../src/detent_agent/reader_capacity.cc)
-  target_link_libraries(test_agent_private_config PRIVATE detent_cli detent::local_view detent::delivery_config)
+  target_link_libraries(test_agent_private_config PRIVATE detent_cli detent_cli_testing detent::local_view detent::delivery_config)
   add_test(NAME test_agent_private_config COMMAND test_agent_private_config
     ${PROJECT_BINARY_DIR}/tests/detent_delivery/tls-fixture)
   set_tests_properties(test_agent_private_config PROPERTIES FIXTURES_REQUIRED delivery_tls TIMEOUT 30)

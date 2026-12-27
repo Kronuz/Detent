@@ -2,6 +2,7 @@
 // (its secrets file) through load_managed_options.
 #include "../../src/detent_agent/config.hh"
 #include "../../src/detent_agent/managed_config.hh"
+#include "../../src/detent_cli/testing.hh"
 #include "../detent_authority/test_private_config.hh"
 
 #include <fstream>
@@ -27,7 +28,7 @@ int main(int argc, char **argv) {
 									 std::filesystem::perm_options::replace);
 		auto load_main = [&]() -> std::string {
 			try {
-				const auto settings = detent_agent::load_config(detent_cli::Host{"/", 0, {}}, {"--config", config.string()});
+				const auto settings = detent_agent::load_config(detent_cli::Host{"/", 0, {}}, detent_cli::testing::args<detent_cli::ConfigInputs>({"--config", config.string()}));
 				private_config::require(settings.at("--verbosity") == "1", "the agent settings loaded");
 				return {};
 			} catch (const std::runtime_error &error) {

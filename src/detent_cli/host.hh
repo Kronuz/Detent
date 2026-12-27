@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <tuple>
 
 namespace detent_cli {
 
@@ -17,5 +18,9 @@ struct Host {
 	// Root `/`, ::geteuid() and the user database. Defined in detent_cli_host, which the dumper does not link.
 	static Host live();
 };
+inline auto fields(const Host& host) { // bound whole, as config.hh's fields(Location)
+	const auto& [root, uid, account] = host;
+	return std::tie(root, uid, account);
+}
 
 } // namespace detent_cli

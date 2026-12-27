@@ -28,6 +28,7 @@
 #include "detent_agent/main.cc"
 #include "detent_authority/main.cc"
 #include "detent_relay/main.cc"
+#include "detent_cli/testing.hh"
 
 #include <openssl/evp.h>
 #include <openssl/ssl.h>
@@ -42,6 +43,7 @@
 #include <filesystem>
 #include <iostream>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -105,7 +107,7 @@ term_color::policy terminal_policy(const detent_logging::Settings &logging) {
 	return term_color::resolve(m, t, true);
 }
 void put_logging(const detent_logging::Settings &logging) {
-	const auto &[level, color, color_depth] = logging;
+	const auto &[level, color, color_depth] = fields(logging);
 	const auto policy = terminal_policy(logging);
 	put("process.log_level", level);
 	put("process.color", color);
@@ -133,7 +135,7 @@ detent_cli::Host dump_host() {
 			return 60125;
 		throw std::runtime_error("cannot resolve publisher user: " + name);
 	}};
-	[[maybe_unused]] const auto &[host_root, uid, account] = host;
+	[[maybe_unused]] const auto &[host_root, uid, account] = fields(host);
 	return host;
 }
 void observed(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
@@ -198,7 +200,7 @@ std::vector<std::string> arguments(const std::string &file, const std::vector<st
 
 // The row's words as a program's Args.
 template <class Table> detent_cli::Args<Table> words(const std::string &file, const std::vector<std::string> &args) {
-	return detent_cli::Args<Table>(arguments(file, args));
+	return detent_cli::testing::args<Table>(arguments(file, args));
 }
 
 void authority(const std::string &file, const std::vector<std::string> &args) {
@@ -208,12 +210,12 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 	const auto *start = std::get_if<detent::authority::process::Configured>(&configured);
 	if (!start)
 		throw std::runtime_error("the authority answered before reading its inputs");
-	const auto &[host, request, settings] = *start;
-	const auto &[location, detach, status, logging_words, values] = request;
-	const auto &[config, system] = location;
-	const auto &[logging_flags, verbose] = logging_words;
+	const auto &[host, request, settings] = fields(*start);
+	[[maybe_unused]] const auto &[location, detach, status, logging_words, values, variables] = fields(request);
+	const auto &[config, system] = fields(location);
+	const auto &[log_level, verbosity, color, verbose] = fields(logging_words);
 	const auto &[configuration, config_path, logging, port, reactors, max_clients, max_in_flight, max_clients_explicit,
-				 idle_timeout, shutdown_timeout, runtime_dir, upstream_ca] = settings;
+				 idle_timeout, shutdown_timeout, runtime_dir, upstream_ca] = fields(settings);
 	put("process.config", configuration);
 	put("process.config_path", config_path);
 	put("process.system", system);
@@ -231,8 +233,10 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 	put("process.upstream_ca", upstream_ca);
 	// The words settings() reads again after founding.
 	put("request.config", config);
-	for (const auto &[flag, word] : logging_flags)
-		put("request.logging." + flag, word);
+	for (const auto &[entry, word] : {std::pair{&detent_cli::LoggingInputs::log_level, &log_level},
+			 std::pair{&detent_cli::LoggingInputs::verbosity, &verbosity}, std::pair{&detent_cli::LoggingInputs::color, &color}})
+		if (*word)
+			put("request.logging." + std::string(entry->flag()), **word);
 	put("request.logging.-v", verbose);
 	for (const auto &[flag, word] : values)
 		put("request." + flag, word);
@@ -329,8 +333,8 @@ void relay(const std::string &file, const std::vector<std::string> &args) {
 	const auto *settings = std::get_if<detent::relay::process::Settings>(&configured);
 	if (!settings)
 		throw std::runtime_error("the relay answered before reading its inputs");
-	const auto &[host, logging, system, status, max_clients_explicit, runtime_dir, config_path] = *settings;
-	const auto &[configuration, detach, reactors, max_clients, max_in_flight, idle_timeout, shutdown_timeout] = host;
+	const auto &[host, logging, system, status, max_clients_explicit, runtime_dir, config_path] = fields(*settings);
+	const auto &[configuration, detach, reactors, max_clients, max_in_flight, idle_timeout, shutdown_timeout] = fields(host);
 	put("process.config", configuration);
 	put("process.config_path", config_path);
 	put("process.system", system);
@@ -386,11 +390,11 @@ void relay(const std::string &file, const std::vector<std::string> &args) {
 const detent_agent::process::Settings<detent_agent::process::AgentInputs> &
 agent_settings(const detent_agent::process::AgentConfiguration &configured) {
 	if (const auto *status = std::get_if<detent_agent::process::Status>(&configured)) {
-		const auto &[host, settings] = *status;
+		const auto &[host, settings] = fields(*status);
 		return settings;
 	}
 	if (const auto *daemon = std::get_if<detent_agent::process::Daemon>(&configured)) {
-		const auto &[host, settings] = *daemon;
+		const auto &[host, settings] = fields(*daemon);
 		return settings;
 	}
 	throw std::runtime_error("detent-agent answered before reading its inputs");
@@ -467,7 +471,7 @@ std::string reader_owners(const detent::local::ViewLimits &limits) {
 // The account publisher_uid resolves when neither --publisher-user nor publisher_user names one under
 // --system: the dumper's own derivation of publisher_uid's condition.
 template <class Table> void put_system_publisher(const detent_agent::process::Settings<Table> &settings) {
-	if (settings.system && !detent_agent::process::setting(settings, Table::publisher_user, std::nullopt))
+	if (settings.system && !detent_agent::process::setting(settings, Table::publisher_user))
 		put("process.system_publisher", std::string(detent_agent::kSystemAccount));
 }
 
@@ -476,8 +480,8 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	const auto configured = detent_agent::process::configure(host, words<detent_agent::process::AgentInputs>(file, extra));
 	const auto &p = agent_settings(configured);
 	// The words and the file's values are held by the settings they give, each a line below.
-	const auto &[system, daemonize, status, initialize_managed, request, values, config_path, logging, runtime_dir,
-				 managed, generation_dir, default_store] = p;
+	const auto &[system, daemonize, status, initialize_managed, request, variables, values, config_path, logging,
+				 runtime_dir, managed, generation_dir, default_store] = fields(p);
 	put("process.config_path", config_path);
 	put("process.system", system);
 	put("process.daemonize", daemonize);
@@ -492,8 +496,8 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	// that refusal in place of the three lines; any other refusal fails the row, as main fails.
 	try {
 		const auto run = detent_agent::process::managed_run(p);
-		const auto &[run_configuration, run_directory, run_mode, run_system, run_default_store, daemon] = run;
-		const auto &[detach, shutdown_timeout] = daemon;
+		const auto &[run_configuration, run_directory, run_mode, run_system, run_default_store, daemon] = fields(run);
+		const auto &[detach, shutdown_timeout] = fields(daemon);
 		put("process.detach", detach);
 		put("process.shutdown_timeout_ms", shutdown_timeout);
 		put("process.managed_run.default_store", run_default_store);
@@ -508,7 +512,7 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	put_system_publisher(p);
 	const detent_agent::ReaderCapacity capacity(
 		[&](const detent_agent::ReaderLimit &limit) {
-			return detent_agent::process::setting(p, limit.entry, limit.variable);
+			return detent_agent::process::setting(p, limit.entry, &limit.variable);
 		},
 		prepared);
 	const auto &limits = capacity.limits();
@@ -533,13 +537,13 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
 	words.insert(words.begin(), {"get", "svc:feature"});
 	const auto host = dump_host();
-	const auto configured = detent_agent::process::configure(host, detent_cli::Args<detent_agent::process::GetInputs>(words));
+	const auto configured = detent_agent::process::configure(host, detent_cli::testing::args<detent_agent::process::GetInputs>(words));
 	const auto *read = std::get_if<detent_agent::process::Get>(&configured);
 	if (!read)
 		throw std::runtime_error("detent answered before reading its inputs");
-	const auto &[read_host, name, p, launch] = *read;
-	const auto &[system, daemonize, status, initialize_managed, request, values, config_path, logging, runtime_dir,
-				 managed, generation_dir, default_store] = p;
+	const auto &[read_host, name, p, launch] = fields(*read);
+	const auto &[system, daemonize, status, initialize_managed, request, variables, values, config_path, logging,
+				 runtime_dir, managed, generation_dir, default_store] = fields(p);
 	put("process.config_path", config_path);
 	put("process.system", system);
 	put("process.runtime_dir", detent_agent::process::runtime_dir(host, p));
@@ -557,23 +561,23 @@ const detent_agent::process::SetSettings &produce_settings(const detent_agent::p
 	const auto *produce = std::get_if<detent_agent::process::Produce>(&configured);
 	if (!produce)
 		throw std::runtime_error("detent-agent set answered before reading its inputs");
-	const auto &[host, name, definition, settings] = *produce;
+	const auto &[host, name, definition, settings] = fields(*produce);
 	return settings;
 }
 detent_agent::process::AgentConfiguration set_configured(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
 	words.insert(words.begin(), {"set", "svc:feature", "{\"default\":1}"});
 	// detent set's configure forwards these words, untouched, to the agent's set mode read below.
-	const auto forwarded = detent_agent::process::configure(dump_host(), detent_cli::Args<detent_agent::process::GetInputs>(words));
+	const auto forwarded = detent_agent::process::configure(dump_host(), detent_cli::testing::args<detent_agent::process::GetInputs>(words));
 	const auto *exec_set = std::get_if<detent_agent::process::ExecSet>(&forwarded);
 	if (!exec_set)
 		throw std::runtime_error("detent set answered before reading its inputs");
-	[[maybe_unused]] const auto &[set_words] = *exec_set;
-	return detent_agent::process::configure(dump_host(), detent_cli::Args<detent_agent::process::AgentInputs>(words));
+	[[maybe_unused]] const auto &[set_words] = fields(*exec_set);
+	return detent_agent::process::configure(dump_host(), detent_cli::testing::args<detent_agent::process::AgentInputs>(words));
 }
 void set_settings(const std::string &file, const std::vector<std::string> &extra) {
 	const auto configured = set_configured(file, extra);
-	const auto &[system, credential, state, config_path] = produce_settings(configured);
+	const auto &[system, credential, state, config_path] = fields(produce_settings(configured));
 	put("process.config_path", config_path);
 	put("process.system", system);
 	put("process.credential", credential);
@@ -598,51 +602,54 @@ void producer(const std::string &file, const std::vector<std::string> &extra) {
 	put("ca", c.ca);
 }
 
-// A table's words, in its order.
-template <class Table> void list() {
-	for (const auto *entry : Table::all)
-		if (entry->kind() != detent_cli::Kind::refused)
-			std::cout << "flag " << entry->flag() << '\n';
+// TABLE's inputs and those of each table its hands_to lists, once each: every flag of `all` (a refused
+// one is no input), every variable, and the logging group's spellings as take_logging matches them
+// (each value flag with its value after it or after `=`, --no-color, the -v counts to the clamp and
+// past it).
+template <class Table> void closure(std::set<std::string> &out);
+template <class... Listed> void closure_of(detent_cli::Tables<Listed...>, std::set<std::string> &out) {
+	(closure<Listed>(out), ...);
 }
-// The logging group's spellings, as take_logging matches them: each value flag with its value after it
-// or after `=`, --no-color, and the -v counts to the clamp and past it.
-void list_logging() {
-	for (const auto flag : detent_cli::LoggingWords::kValues)
-		std::cout << "flag " << flag << "\nflag " << flag << "=\n";
-	std::cout << "flag " << detent_cli::LoggingWords::kNoColor << "\nflag -v\nflag -vv\nflag -vvv\n";
+template <class Table> void closure(std::set<std::string> &out) {
+	using L = detent_cli::LoggingInputs;
+	for (const auto *entry : Table::all) {
+		const auto flag = std::string(entry->flag());
+		if constexpr (std::is_same_v<Table, L>) {
+			if (entry == &L::verbose)
+				out.insert({"flag -v", "flag -vv", "flag -vvv"});
+			else
+				out.insert("flag " + flag);
+			if (entry->kind() == detent_cli::Kind::value)
+				out.insert("flag " + flag + "=");
+		} else if (entry->kind() != detent_cli::Kind::refused)
+			out.insert("flag " + flag);
+	}
+	if constexpr (requires { Table::variables; })
+		for (const auto *entry : Table::variables)
+			if (entry->kind() == detent_cli::Kind::variable)
+				out.insert("env " + std::string(entry->flag()));
+	if constexpr (requires { typename Table::hands_to; })
+		closure_of(typename Table::hands_to{}, out);
 }
 
 int inputs(const std::string &role) {
-	if (role == "authority") {
-		namespace p = detent::authority::process;
-		list<p::Inputs>();
-		list_logging();
-		for (const auto &[flag, variable] : p::kVariables)
-			std::cout << "env " << detent_cli::name(variable) << '\n';
-	} else if (role == "relay") {
-		list<detent::relay::process::Inputs>();
-		list_logging();
-	} else if (role == "set") {
-		list<detent_agent::process::SetInputs>();
-		std::cout << "env " << detent_cli::name(detent_agent::process::kProducerVariable) << '\n';
-	} else if (role == "agent" || role == "get") {
-		namespace p = detent_agent::process;
-		for (const auto &[flag, variable] : p::kVariables<p::AgentInputs>)
-			std::cout << "env " << detent_cli::name(variable) << '\n';
-		if (role == "get") {
-			list<p::GetInputs>();
-			std::cout << "env " << detent_cli::name(detent_cli::Variable::reader_mapping_bytes) << '\n';
-			std::cout << "env PATH\n"; // execvp's lookup of the agent it starts: operator.sh's launch record
-			return 0;
-		}
-		list_logging();
-		for (const auto *entry : p::AgentInputs::all)
-			if (entry->flag().substr(0, 9) != "--reader-")
-				std::cout << "flag " << entry->flag() << '\n';
-		for (const auto &limit : p::AgentInputs::reader)
-			std::cout << "flag " << limit.entry.flag() << "\nenv " << detent_cli::name(limit.variable) << '\n';
+	namespace a = detent_agent::process;
+	std::set<std::string> out;
+	if (role == "authority")
+		closure<detent::authority::process::Inputs>(out);
+	else if (role == "relay")
+		closure<detent::relay::process::Inputs>(out);
+	else if (role == "set")
+		closure<a::SetInputs>(out);
+	else if (role == "agent")
+		closure<a::AgentInputs>(out);
+	else if (role == "get") {
+		closure<a::GetInputs>(out);
+		out.insert("env PATH"); // execvp's lookup of the agent it starts: operator.sh's launch record
 	} else
 		return 2;
+	for (const auto &line : out)
+		std::cout << line << '\n';
 	return 0;
 }
 } // namespace

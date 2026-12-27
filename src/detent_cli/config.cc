@@ -1,5 +1,4 @@
 #include "config.hh"
-#include "environment.hh"
 
 #include "detent/config_trust_internal.hh"
 #include "detent/json_fields_internal.hh"
@@ -25,33 +24,27 @@
 
 namespace detent_cli {
 
-namespace {
-// By Variable's order. The environment door shares the state door's object, the one object that may
-// spell XDG_STATE_HOME (tests/detent_agent/test_state_census.py).
-constexpr const char* kNames[]{
-	"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
-	"DETENT_AUTHORITY_RUNTIME_DIR", "DETENT_AUTHORITY_PORT", "DETENT_AUTHORITY_REACTORS", "DETENT_AUTHORITY_WORKERS",
-	"DETENT_RUNTIME_DIR", "DETENT_MANAGED_CONFIG", "DETENT_GENERATION_DIR", "DETENT_PRODUCER_CONFIG",
-	"DETENT_READER_RECORDS", "DETENT_READER_NAMESPACES", "DETENT_READER_OVERRIDES", "DETENT_READER_IMAGE_BYTES",
-	"DETENT_READER_STRING_BYTES", "DETENT_READER_PAGES", "DETENT_READER_SEGMENTS", "DETENT_READER_HEAP_BYTES",
-	"DETENT_READER_MAPPING_BYTES", "DETENT_READER_OWNERS",
-};
-static_assert(std::size(kNames) == std::size_t(Variable::reader_owners) + 1);
-} // namespace
-
-std::string_view name(Variable variable) { return kNames[std::size_t(variable)]; }
-
-std::optional<std::string> environment(Variable variable) {
-	const char* value = std::getenv(kNames[std::size_t(variable)]);
+std::optional<std::string> Environment::read(std::string_view name) {
+	const char* value = std::getenv(std::string(name).c_str());
 	if (!value || !*value) return std::nullopt;
 	return std::string(value);
 }
 
+namespace {
+// ConfigInputs' location variables, which the location functions read in this object (getenv's owner,
+// the state door's, the one test_state_census lets spell XDG_STATE_HOME).
+std::optional<std::string> location_variable(Variable<ConfigInputs> variable) {
+	const char* value = std::getenv(std::string(variable.name()).c_str());
+	if (!value || !*value) return std::nullopt;
+	return std::string(value);
+}
+} // namespace
+
 std::filesystem::path user_config_dir() {
-	if (const auto xdg = environment(Variable::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
+	if (const auto xdg = location_variable(ConfigInputs::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
-	if (const auto home = environment(Variable::home)) {
+	if (const auto home = location_variable(ConfigInputs::home)) {
 #ifdef __APPLE__
 		return std::filesystem::path(*home) / "Library" / "Application Support" / "Detent";
 #else
@@ -69,7 +62,7 @@ std::filesystem::path default_runtime_dir(const Host& host, bool system) {
 		return host.root / "var/run/detent";
 #endif
 	}
-	if (const auto xdg = environment(Variable::xdg_runtime_dir); xdg && std::filesystem::path(*xdg).is_absolute()) {
+	if (const auto xdg = location_variable(ConfigInputs::xdg_runtime_dir); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
 	// A private per-user temporary directory is the portable fallback when
@@ -85,10 +78,10 @@ std::filesystem::path locate_state_dir(const Host& host, bool system) {
 		return host.root / "var/db/detent";
 #endif
 	}
-	if (const auto xdg = environment(Variable::xdg_state_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
+	if (const auto xdg = location_variable(ConfigInputs::xdg_state_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
 		return std::filesystem::path(*xdg) / "detent";
 	}
-	if (const auto home = environment(Variable::home)) {
+	if (const auto home = location_variable(ConfigInputs::home)) {
 #ifdef __APPLE__
 		return std::filesystem::path(*home) / "Library" / "Application Support" / "Detent" / "state";
 #else
@@ -242,19 +235,12 @@ std::filesystem::path config_path(const Host& host, const Location& where, const
 } // namespace
 
 namespace {
-struct RemovedOption { std::string_view program, flag, field; Variable env; std::string_view reason; };
-constexpr RemovedOption kRemoved[] = {
-	{"detent-authority", kRemovedWorkers, "workers", Variable::authority_workers, "requests run on the reactor loops (--reactors sets their count)"},
-};
+constexpr const RemovedOption* kRemoved[]{&kRemovedWorkers};
 } // namespace
 
-void reject_removed_options(const std::string& program, bool flag_given) {
-	for (const auto& removed : kRemoved) {
-		if (removed.program != program) continue;
-		if (flag_given) throw std::runtime_error(std::string(removed.flag) + " was removed: " + std::string(removed.reason));
-		if (environment(removed.env))
-			throw std::runtime_error(std::string(name(removed.env)) + " was removed: " + std::string(removed.reason));
-	}
+void reject_removed(const RemovedOption& removed, bool flag_given, bool variable_set) {
+	if (flag_given) throw std::runtime_error(std::string(removed.flag) + " was removed: " + std::string(removed.reason));
+	if (variable_set) throw std::runtime_error(std::string(removed.variable) + " was removed: " + std::string(removed.reason));
 }
 
 Location location(const Args<ConfigInputs>& args) {
@@ -298,9 +284,9 @@ ConfigFile load_config(const Host& host, const Location& where, const std::strin
 		auto field = schema.find(key);
 		if (field == schema.end()) {
 			if (role_fields) continue;
-			for (const auto& removed : kRemoved)
-				if (removed.field == key && filename == std::string(removed.program) + ".json")
-					fail(std::string(removed.field) + " was removed: " + std::string(removed.reason));
+			for (const auto* removed : kRemoved)
+				if (removed->field == key && filename == std::string(removed->program) + ".json")
+					fail(std::string(removed->field) + " was removed: " + std::string(removed->reason));
 			fail("unknown field " + detent::internal::quoted_field(key));
 		}
 		const auto& flag = field->second.flag;

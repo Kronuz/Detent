@@ -1,13 +1,12 @@
-diff --git a/src/detent_cli/args.hh b/src/detent_cli/args.hh
-index 524f7091..f093977f 100644
 --- a/src/detent_cli/args.hh
 +++ b/src/detent_cli/args.hh
-@@ -50,7 +50,7 @@ template <class Table> class Entry {
- // The logging group's words, as detent_logging::parse reads them: the last value of each of kValues
- // by flag (kNoColor is `--color never`), and the `-v` count. Args::take_logging matches these spellings.
- struct LoggingWords {
--	static constexpr std::string_view kValues[]{"--log-level", "--verbosity", "--color"}, kNoColor = "--no-color";
-+	static constexpr std::string_view kValues[]{"--log-level", "--verbosity", "--color", "--log-format"}, kNoColor = "--no-color";
- 	std::map<std::string, std::string> values;
- 	unsigned verbose = 0;
+@@ -159,7 +159,8 @@
+ 	using E = Entry<LoggingInputs>;
+ 	static constexpr E log_level{"--log-level", Kind::value}, verbosity{"--verbosity", Kind::value},
+ 		color{"--color", Kind::value}, no_color{"--no-color", Kind::mode}, verbose{"-v", Kind::mode};
+-	static constexpr const E* all[]{&log_level, &verbosity, &color, &no_color, &verbose};
++	static constexpr E log_format{"--log-format", Kind::value};
++	static constexpr const E* all[]{&log_level, &verbosity, &color, &no_color, &verbose, &log_format};
  };
+ // take_logging's result, which detent_logging::parse reads: each value entry's last value (no_color is
+ // `--color never`) and the `-v` count.

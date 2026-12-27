@@ -1,6 +1,8 @@
 #!/bin/bash
 # A1: each reader shape outside a program's table fails to compile, in its own block of
-# args_probe.cc, and the control (SHAPE 0) compiles, runs and refuses an unknown word.
+# args_probe.cc, and the control (SHAPE 0) compiles, runs through detent_cli::start and refuses an
+# unknown word past the program's own catch: start prints `probe: unknown argument: --bogus` and
+# exits the table's refusal status, 9; and a program's own main does not link beside detent_cli's.
 #   tests/detent_cli/args_probe/args_probes.sh CXX OUT_DIR
 set -uo pipefail
 cxx=${1:?CXX}
@@ -11,16 +13,40 @@ root=$(cd "$here/../../.." && pwd)
 mkdir -p "$out"
 flags=(-std=c++20 -I "$root/src")
 status=0
-"$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/control" "$src" "$root/src/detent_cli/args.cc" >"$out/control.log" 2>&1 ||
+"$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/control" "$src" "$root/src/detent_cli/args.cc" "$root/src/detent_cli/host.cc" \
+	"$root/src/detent_cli/testing.cc" >"$out/control.log" 2>&1 ||
 	{ echo "FAIL control: does not build ($cxx):"; sed 's/^/  | /' "$out/control.log" | head -20; exit 1; }
-"$out/control" || status=1
+"$out/control" 2>"$out/control.err"
+code=$?
+if [ "$code" != 9 ] || [ "$(cat "$out/control.err")" != "probe: unknown argument: --bogus" ]; then
+	echo "FAIL control: exit $code, stderr: $(cat "$out/control.err")"
+	status=1
+else
+	echo "PASS control: start printed the refusal ($(cat "$out/control.err")) and exited 9"
+fi
+# p1b's main half: a program's own main beside detent_cli's main object is a duplicate symbol.
+if "$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/two-mains" "$src" "$root/src/detent_cli/main.cc" "$root/src/detent_cli/args.cc" \
+	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >"$out/two-mains.log" 2>&1; then
+	echo "FAIL a program's own main beside detent_cli's: links ($cxx)"
+	status=1
+elif grep -qE "duplicate symbol '?_main'?|multiple definition of .main'" "$out/two-mains.log"; then
+	echo "PASS a program's own main beside detent_cli's: does not link ($cxx): $(grep -m1 -E "duplicate symbol|multiple definition" "$out/two-mains.log")"
+else
+	echo "FAIL a program's own main beside detent_cli's: the link fails on no duplicate main: $(grep -m1 error "$out/two-mains.log")"
+	status=1
+fi
 names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a computed name" \
 	"an entry made beside the table" "an entry copied out of the table" \
 	"split() in a table with no positionals" "split()'s words compared" "split()'s words bound and indexed" \
 	"a forwarded argv compared whole" "argv[0] through the host" \
 	"a table the program's table does not list (as<Spy>)" "an entry spelled at run time" \
-	"an explicit specialization of Args, reading a forwarded argv")
-for shape in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+	"an explicit specialization of Args, reading a forwarded argv" "an entry in no list, read before check" \
+	"a member-template entry spelled at the call site" "a member-template character matcher" \
+	"a flag entry read as a positional" "another program's variable" "a hands_to that is no Tables<...>" \
+	"an Argv made outside detent_cli's main" "a refusal's text read by the program" \
+	"an Args made from words outside start" "take_logging under a table that names no LoggingInputs" \
+	"the logging words by a computed key" "a variable entry read as a flag")
+for shape in $(seq 1 26); do
 	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
 	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
 		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }

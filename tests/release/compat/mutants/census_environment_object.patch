@@ -1,8 +1,53 @@
-diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 87419ea4..a2c20843 100644
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -24,12 +24,6 @@
+ 
+ namespace detent_cli {
+ 
+-std::optional<std::string> Environment::read(std::string_view name) {
+-	const char* value = std::getenv(std::string(name).c_str());
+-	if (!value || !*value) return std::nullopt;
+-	return std::string(value);
+-}
+-
+ namespace {
+ // ConfigInputs' location variables, which the location functions read in this object (getenv's owner,
+ // the state door's, the one test_state_census lets spell XDG_STATE_HOME).
+@@ -78,7 +72,7 @@
+ 		return host.root / "var/db/detent";
+ #endif
+ 	}
+-	if (const auto xdg = location_variable(ConfigInputs::xdg_state_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
++	if (const auto xdg = state_home(); xdg && std::filesystem::path(*xdg).is_absolute()) {
+ 		return std::filesystem::path(*xdg) / "detent";
+ 	}
+ 	if (const auto home = location_variable(ConfigInputs::home)) {
+--- /dev/null
++++ b/src/detent_cli/environment.cc
+@@ -0,0 +1,20 @@
++// Mutant: the environment door and S's variable in an object of their own, outside config.cc.
++#include "config.hh"
++
++#include <cstdlib>
++
++namespace detent_cli {
++
++std::optional<std::string> Environment::read(std::string_view name) {
++	const char* value = std::getenv(std::string(name).c_str());
++	if (!value || !*value) return std::nullopt;
++	return std::string(value);
++}
++
++std::optional<std::string> state_home() {
++	const char* value = std::getenv(std::string(ConfigInputs::xdg_state_home.flag()).c_str());
++	if (!value || !*value) return std::nullopt;
++	return std::string(value);
++}
++
++} // namespace detent_cli
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -76,7 +76,7 @@ add_library(detent_logging detent_cli/logging.cc)
+@@ -76,7 +76,7 @@
  target_link_libraries(detent_logging PUBLIC logger::logger)
  target_compile_definitions(detent_logging PUBLIC LOGGER_DEBUG=1)
  
@@ -11,86 +56,13 @@ index 87419ea4..a2c20843 100644
  target_link_libraries(detent_cli PUBLIC detent::detent detent::local_directory)
  # daemon.hh re-exports task's process.hh (header-only); detent/version.h names the release in --version.
  target_link_libraries(detent_cli PUBLIC task::task detent::version)
-diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
-index f43c2cf4..5a888f76 100644
---- a/src/detent_cli/config.cc
-+++ b/src/detent_cli/config.cc
-@@ -9,13 +9,10 @@
- 
- #include <algorithm>
- #include <cerrno>
--#include <cstddef>
- #include <cstdio>
--#include <cstdlib>
- #include <cstring>
- #include <fcntl.h>
- #include <filesystem>
--#include <iterator>
- #include <stdexcept>
- #include <string_view>
- #include <sys/stat.h>
-@@ -25,28 +22,6 @@
+--- a/src/detent_cli/config.hh
++++ b/src/detent_cli/config.hh
+@@ -16,6 +16,7 @@
+ }
  
  namespace detent_cli {
++std::optional<std::string> state_home(); // mutant
  
--namespace {
--// By Variable's order. The environment door shares the state door's object, the one object that may
--// spell XDG_STATE_HOME (tests/detent_agent/test_state_census.py).
--constexpr const char* kNames[]{
--	"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
--	"DETENT_AUTHORITY_RUNTIME_DIR", "DETENT_AUTHORITY_PORT", "DETENT_AUTHORITY_REACTORS", "DETENT_AUTHORITY_WORKERS",
--	"DETENT_RUNTIME_DIR", "DETENT_MANAGED_CONFIG", "DETENT_GENERATION_DIR", "DETENT_PRODUCER_CONFIG",
--	"DETENT_READER_RECORDS", "DETENT_READER_NAMESPACES", "DETENT_READER_OVERRIDES", "DETENT_READER_IMAGE_BYTES",
--	"DETENT_READER_STRING_BYTES", "DETENT_READER_PAGES", "DETENT_READER_SEGMENTS", "DETENT_READER_HEAP_BYTES",
--	"DETENT_READER_MAPPING_BYTES", "DETENT_READER_OWNERS",
--};
--static_assert(std::size(kNames) == std::size_t(Variable::reader_owners) + 1);
--} // namespace
--
--std::string_view name(Variable variable) { return kNames[std::size_t(variable)]; }
--
--std::optional<std::string> environment(Variable variable) {
--	const char* value = std::getenv(kNames[std::size_t(variable)]);
--	if (!value || !*value) return std::nullopt;
--	return std::string(value);
--}
--
- std::filesystem::path user_config_dir() {
- 	if (const auto xdg = environment(Variable::xdg_config_home); xdg && std::filesystem::path(*xdg).is_absolute()) {
- 		return std::filesystem::path(*xdg) / "detent";
-diff --git a/src/detent_cli/environment.cc b/src/detent_cli/environment.cc
-new file mode 100644
-index 00000000..987c6aa9
---- /dev/null
-+++ b/src/detent_cli/environment.cc
-@@ -0,0 +1,30 @@
-+#include "environment.hh"
-+
-+#include <cstddef>
-+#include <cstdlib>
-+#include <iterator>
-+
-+namespace detent_cli {
-+
-+namespace {
-+// By Variable's order.
-+constexpr const char* kNames[]{
-+	"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR",
-+	"DETENT_AUTHORITY_RUNTIME_DIR", "DETENT_AUTHORITY_PORT", "DETENT_AUTHORITY_REACTORS", "DETENT_AUTHORITY_WORKERS",
-+	"DETENT_RUNTIME_DIR", "DETENT_MANAGED_CONFIG", "DETENT_GENERATION_DIR", "DETENT_PRODUCER_CONFIG",
-+	"DETENT_READER_RECORDS", "DETENT_READER_NAMESPACES", "DETENT_READER_OVERRIDES", "DETENT_READER_IMAGE_BYTES",
-+	"DETENT_READER_STRING_BYTES", "DETENT_READER_PAGES", "DETENT_READER_SEGMENTS", "DETENT_READER_HEAP_BYTES",
-+	"DETENT_READER_MAPPING_BYTES", "DETENT_READER_OWNERS",
-+};
-+static_assert(std::size(kNames) == std::size_t(Variable::reader_owners) + 1);
-+} // namespace
-+
-+std::string_view name(Variable variable) { return kNames[std::size_t(variable)]; }
-+
-+std::optional<std::string> environment(Variable variable) {
-+	const char* value = std::getenv(kNames[std::size_t(variable)]);
-+	if (!value || !*value) return std::nullopt;
-+	return std::string(value);
-+}
-+
-+} // namespace detent_cli
+ inline constexpr int kDefaultPort = 8317;
+ inline constexpr char kLoopbackHost[] = "127.0.0.1";

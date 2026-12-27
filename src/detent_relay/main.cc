@@ -15,10 +15,20 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <sysexits.h>
 #include <system_error>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
+
+namespace detent::relay {
+// host.hh's HostSettings, bound here in the relay's own flavor (A5, as detent_cli's fields(Location)).
+inline auto fields(const HostSettings &host) {
+	const auto &[configuration, detach, reactors, max_clients, max_in_flight, idle_timeout, shutdown_timeout] = host;
+	return std::tie(configuration, detach, reactors, max_clients, max_in_flight, idle_timeout, shutdown_timeout);
+}
+} // namespace detent::relay
 
 // The process settings, their flags and defaults (HostSettings's; max_clients's is the role's, the
 // same key): the binary's and the dumper's.
@@ -49,16 +59,25 @@ struct Settings {
 	std::filesystem::path runtime_dir;
 	std::filesystem::path config_path; // where the lookup looked for the file
 };
+// Each result struct's members, bound whole beside it (A5, as detent_cli's fields(Location)).
+inline auto fields(const Settings &settings) {
+	const auto &[host, logging, system, status, max_clients_explicit, runtime_dir, config_path] = settings;
+	return std::tie(host, logging, system, status, max_clients_explicit, runtime_dir, config_path);
+}
+
 
 // detent-relay's inputs besides the logging group's: the words its Args reads (`all`, which the dumper
-// lists) and --help, -h and --version, which main reads before them.
+// lists) and --help, -h and --version (`commands`), which configure reads before them. A refusal of
+// the words exits EX_USAGE.
 struct Inputs {
 	using E = detent_cli::Entry<Inputs>;
-	using Refusal = usage_error;
-	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs, detent_cli::LoggingInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown relay option: ";
+	static constexpr char kProgram[] = "detent-relay";
+	static constexpr int kRefusedStatus = EX_USAGE;
 	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
 		version{"--version", detent_cli::Kind::mode};
+	static constexpr const E *commands[]{&help, &short_help, &version};
 	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
 		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
 	static constexpr E config{detent_cli::ConfigInputs::config.flag(), detent_cli::Kind::value},
@@ -69,7 +88,7 @@ struct Inputs {
 	static constexpr const E *all[]{&system, &daemonize, &status, &config, &runtime_dir, &max_clients,
 		&max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms};
 };
-inline std::string flag(const Inputs::E &entry) { return std::string(entry.flag()); }
+inline std::string flag(detent_cli::Flag<Inputs> entry) { return std::string(entry.flag()); }
 
 // The file's process fields, each by its flag's entry.
 inline const detent_cli::ConfigSchema &schema() {
@@ -93,24 +112,24 @@ using Configuration = std::variant<detent_cli::Answer, Settings>;
 // The one reader of the relay's Args. The first of --help, -h or --version answers before anything is
 // read; then flags override the file's process fields.
 inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args<Inputs> args) {
-	if (const auto *asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))
-		return asked == &Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
+	if (const auto asked = args.first_of({Inputs::help, Inputs::short_help, Inputs::version}))
+		return *asked == Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
 	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
 	auto file = detent_cli::load_config(machine, detent_cli::location(args.as<detent_cli::ConfigInputs>()), "detent-relay.json", schema(), true);
 	Settings settings;
 	auto values = std::move(file.values);
 	settings.logging = detent_logging::parse(args.take_logging(), values);
-	args.check([&](const Inputs::E &entry, const std::string *word) {
-		if (&entry == &Inputs::system)
+	args.check([&](detent_cli::Flag<Inputs> entry, const std::string *word) {
+		if (entry == Inputs::system)
 			settings.system = true;
-		else if (&entry == &Inputs::daemonize)
+		else if (entry == Inputs::daemonize)
 			settings.host.detach = true;
-		else if (&entry == &Inputs::status)
+		else if (entry == Inputs::status)
 			settings.status = true;
-		else if (&entry != &Inputs::config)
+		else if (entry != Inputs::config)
 			values[flag(entry)] = *word;
 	});
-	auto value = [&](const Inputs::E &entry) -> std::optional<std::string> {
+	auto value = [&](detent_cli::Flag<Inputs> entry) -> std::optional<std::string> {
 		if (const auto found = values.find(flag(entry)); found != values.end())
 			return found->second;
 		return std::nullopt;
@@ -234,7 +253,7 @@ static int run(const detent::relay::process::Configuration &configuration) {
 }
 
 static int refuse(const std::exception &error) {
-	std::fprintf(stderr, "detent-relay: %s\n", error.what());
+	std::fprintf(stderr, "%s: %s\n", Inputs::kProgram, error.what());
 	if (dynamic_cast<const usage_error *>(&error))
 		return EX_USAGE;
 	if (dynamic_cast<const detent_cli::config_error *>(&error))
@@ -242,7 +261,7 @@ static int refuse(const std::exception &error) {
 	return 1;
 }
 
-int main(int argc, char **argv) {
-	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

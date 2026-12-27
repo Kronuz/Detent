@@ -424,3 +424,9 @@ exclude get key reader_segments: as reader_records
 exclude get key reader_heap_bytes: as reader_records
 exclude get key reader_owners: as reader_records
 exclude set flag --config: as authority's --config
+# The location variables are ConfigInputs' and print in every program's inputs; these a program's
+# location functions never read, or read only where no dump row reaches.
+exclude authority env XDG_STATE_HOME: S is read only by a start with no main file, which founds or refuses (test_founding, test_state_door); every row's dump has a main file
+exclude relay env XDG_STATE_HOME: the relay locates no state directory
+exclude agent env DETENT_PRODUCER_CONFIG: set's (set/env:DETENT_PRODUCER_CONFIG), listed through SetInputs, detent-agent set's table
+exclude set env XDG_RUNTIME_DIR: detent set has no runtime directory

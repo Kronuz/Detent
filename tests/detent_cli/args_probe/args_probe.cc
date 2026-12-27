@@ -1,49 +1,67 @@
-// A1's probes (docs/mechanisms/operator-input-freeze.md, "Args"): SHAPE 0 is the control, which
-// parses its table and refuses an unknown word; each other SHAPE is a reader outside the table and
-// must not compile. args_probes.sh compiles each and checks the first error is inside one of its
-// blocks (a shape may have one at namespace scope and one in main).
+// A1's probes (docs/mechanisms/operator-input-freeze.md, "Doors of operator input"): SHAPE 0 is the
+// control, which parses its table through detent_cli::start and refuses an unknown word past a
+// program's `catch (const std::exception&)`; each other SHAPE is a reader outside the table and must
+// not compile. args_probes.sh compiles each and checks the first error is inside one of its blocks (a
+// shape may have one at namespace scope and one in a function).
 #include "detent_cli/args.hh"
 #include "detent_cli/host.hh"
+#include "detent_cli/main.hh"
+#include "detent_cli/testing.hh"
 
+#include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 struct Command;
 struct Probe {
 	using E = detent_cli::Entry<Probe>;
-	using Refusal = std::runtime_error;
-	using hands_to = detent_cli::Tables<Command>;
+	using hands_to = detent_cli::Tables<Command, detent_cli::LoggingInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
+	static constexpr char kProgram[] = "probe";
+	static constexpr int kRefusedStatus = 9;
 	static constexpr E system{"--system", detent_cli::Kind::mode}, config{"--config", detent_cli::Kind::value};
 	static constexpr const E* all[]{&system, &config};
+	static constexpr E home{"ARGS_PROBE_HOME", detent_cli::Kind::variable};
+	static constexpr const E* variables[]{&home};
+	static constexpr E hidden{"--hidden", detent_cli::Kind::mode}; // in no list
 };
 // A command with positionals: NAME, then flags in any order.
 struct Command {
 	using E = detent_cli::Entry<Command>;
-	using Refusal = std::runtime_error;
+	using hands_to = detent_cli::Tables<>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E system{"--system", detent_cli::Kind::mode};
 	static constexpr const E* all[]{&system};
 	static constexpr E name{"NAME", detent_cli::Kind::positional};
 	static constexpr const E* positionals[]{&name};
 };
-// A table Probe does not hand its words to, with positionals.
+// A table Probe does not hand its words to, with positionals and a variable of its own.
 struct Spy {
 	using E = detent_cli::Entry<Spy>;
-	using Refusal = std::runtime_error;
+	using hands_to = detent_cli::Tables<>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "";
 	static constexpr E any{"--any", detent_cli::Kind::mode};
 	static constexpr const E* all[]{&any};
 	static constexpr E p0{"P0", detent_cli::Kind::positional};
 	static constexpr const E* positionals[]{&p0};
+	static constexpr E home{"HOME", detent_cli::Kind::variable};
+	static constexpr const E* variables[]{&home};
 };
+
+// The probe's environment door; config.cc's in the images.
+std::optional<std::string> detent_cli::Environment::read(std::string_view name) {
+	const char* value = std::getenv(std::string(name).c_str());
+	if (!value || !*value) return std::nullopt;
+	return std::string(value);
+}
 
 #if SHAPE == 13 // a table's entry spelled at run time
 struct Named {
 	using E = detent_cli::Entry<Named>;
-	using Refusal = std::runtime_error;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "";
 	static constexpr E config{"--config", detent_cli::Kind::value};
 	static constexpr const E* all[]{&config};
@@ -58,53 +76,110 @@ template <> class detent_cli::Args<Friend> {
   public:
 	static std::vector<std::string> words(const detent_cli::Forwarded& forwarded) { return forwarded.words_; }
 };
+#elif SHAPE == 16 // a name spelled at the reader's call site, through a table's member template
+template <std::size_t N> struct Literal {
+	char text[N];
+	consteval Literal(const char (&spelled)[N]) {
+		for (std::size_t i = 0; i < N; ++i) text[i] = spelled[i];
+	}
+	constexpr std::string_view view() const { return {text, N - 1}; }
+};
+struct Templated {
+	using E = detent_cli::Entry<Templated>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E config{"--config", detent_cli::Kind::value};
+	static constexpr const E* all[]{&config};
+	template <Literal L> static constexpr E named{L.view(), detent_cli::Kind::value};
+};
+#elif SHAPE == 17 // a character matcher, one member-template entry per character, none in `all`
+struct Chars {
+	using E = detent_cli::Entry<Chars>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E config{"--config", detent_cli::Kind::value};
+	static constexpr const E* all[]{&config};
+	template <char C> static constexpr char text[]{'-', C, '\0'};
+	template <char C> static constexpr E dash{std::string_view(text<C>, 2), detent_cli::Kind::mode};
+};
+template <char... C> bool any_dash(const detent_cli::Args<Chars>& args, std::integer_sequence<char, C...>) {
+	return args.first_of({Chars::dash<C>...}).has_value();
+}
+#elif SHAPE == 19 // another program's variable
+struct Agent {
+	using E = detent_cli::Entry<Agent>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E status{"--status", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&status};
+	static constexpr E runtime_dir{"DETENT_RUNTIME_DIR", detent_cli::Kind::variable};
+	static constexpr const E* variables[]{&runtime_dir};
+};
+#elif SHAPE == 20 // a hands_to that is no Tables<...>: a predicate the table writes
+struct Everything {
+	template <class> static constexpr bool holds = true;
+};
+struct Open {
+	using E = detent_cli::Entry<Open>;
+	using hands_to = Everything;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E any{"--any", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&any};
+};
+#elif SHAPE == 24 // the logging words under a table that names no LoggingInputs
+struct Quiet {
+	using E = detent_cli::Entry<Quiet>;
+	using hands_to = detent_cli::Tables<>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E system{"--system", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&system};
+};
 #endif
 
-int main() {
-	detent_cli::Args<Probe> args{"--config", "file.json", "--system"};
+int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 #if SHAPE == 0
 	bool system = false;
 	std::string config;
-	args.check([&](const Probe::E& entry, const std::string* value) {
-		if (&entry == &Probe::system) system = true;
-		if (&entry == &Probe::config) config = *value;
+	auto logging = args.take_logging();
+	args.check([&](detent_cli::Flag<Probe> entry, const std::string* value) {
+		if (entry == Probe::system) system = true;
+		if (entry == Probe::config) config = *value;
 	});
-	if (!system || config != "file.json" || !args.present(Probe::system) || args.first(Probe::config) != "file.json") {
+	if (!system || config != "file.json" || !args.present(Probe::system) || args.first(Probe::config) != "file.json" ||
+		logging.color != "never" || logging.verbose != 1) {
 		std::puts("FAIL control: the table's words read wrong");
 		return 1;
 	}
-	try {
-		detent_cli::Args<Probe>{"--system", "--bogus"}.check([](const Probe::E&, const std::string*) {});
-		std::puts("FAIL control: --bogus was accepted");
+	if (args.environment(Probe::home) != "probe-home") {
+		std::puts("FAIL control: the table's variable reads wrong");
 		return 1;
-	} catch (const std::runtime_error& refused) {
-		if (std::string(refused.what()) != "unknown argument: --bogus") {
-			std::printf("FAIL control: refusal %s\n", refused.what());
-			return 1;
-		}
 	}
 	if (!args.as<Command>().present(Command::system)) {
 		std::puts("FAIL control: the words under a listed table read wrong");
 		return 1;
 	}
-	const auto split = detent_cli::Args<Command>{"--system", "app:k"}.split();
+	const auto split = detent_cli::testing::args<Command>({"--system", "app:k"}).split();
 	if (split.positional(Command::name) != "app:k" || !split.flags.present(Command::system)) {
 		std::puts("FAIL control: the positional reads wrong");
 		return 1;
 	}
 	try {
-		detent_cli::Args<Command>{"app:k", "more"}.split().check_positionals();
+		detent_cli::testing::args<Command>({"app:k", "more"}).split().check_positionals();
 		std::puts("FAIL control: a word past the positionals was accepted");
 		return 1;
-	} catch (const std::runtime_error& refused) {
-		if (std::string(refused.what()) != "unknown argument: more") {
-			std::printf("FAIL control: refusal %s\n", refused.what());
+	} catch (const detent_cli::Refused& refused) {
+		if (detent_cli::testing::text(refused) != "unknown argument: more") {
+			std::printf("FAIL control: refusal %s\n", detent_cli::testing::text(refused).c_str());
 			return 1;
 		}
 	}
 	std::puts("PASS control: the tables parse, a listed table reads the words, a positional reads by its entry, "
-			  "--bogus and a word more are refused");
-	return 0;
+			  "the variable reads, a word more is refused");
+	try { // the refusal passes the program's own catch: start prints it
+		detent_cli::testing::args<Probe>({"--system", "--bogus"}).check([](detent_cli::Flag<Probe>, const std::string*) {});
+	} catch (const std::exception&) {
+		std::puts("FAIL control: a refusal reached the program's catch");
+		return 1;
+	}
+	std::puts("FAIL control: --bogus was accepted");
+	return 1;
 #elif SHAPE == 1 // X1 a compared word
 	for (const std::string& word : args)
 		if (word == "--system") return 1;
@@ -123,10 +198,10 @@ int main() {
 #elif SHAPE == 7 // X1 through split(), in a table with no positionals
 	return args.split().flags.empty();
 #elif SHAPE == 8 // X1 through split()'s words, compared
-	for (const std::string& word : detent_cli::Args<Command>{"app:k"}.split().positionals)
+	for (const std::string& word : detent_cli::testing::args<Command>({"app:k"}).split().positionals)
 		if (word == "app:k") return 1;
 #elif SHAPE == 9 // X2 through split()'s words, bound and indexed
-	auto [words, flags] = detent_cli::Args<Command>{"app:k"}.split();
+	auto [words, flags] = detent_cli::testing::args<Command>({"app:k"}).split();
 	return words[0] == "app:k";
 #elif SHAPE == 10 // X1 through a forwarded argv, compared whole
 	return args.forward({}) == std::vector<std::string>{"--config", "file.json", "--system"};
@@ -135,9 +210,54 @@ int main() {
 #elif SHAPE == 12 // X2 an index, through a table Probe does not list
 	return args.as<Spy>().split().positional(Spy::p0).has_value();
 #elif SHAPE == 13 // X4 a computed name, through a table's run-time entry
-	return detent_cli::Args<Named>{"--config", "file.json"}.first(Named::named(std::string("--con") + "fig")).has_value();
+	return detent_cli::testing::args<Named>({"--config", "file.json"}).first(Named::named(std::string("--con") + "fig")).has_value();
 #elif SHAPE == 14 // a forwarded argv read whole, through the specialization
 	return detent_cli::Args<Friend>::words(args.forward({})).size() == 3;
+#elif SHAPE == 15 // an entry in no list, read before check
+	return args.present(Probe::hidden);
+#elif SHAPE == 16 // X4 a name spelled at the call site, through a member-template entry
+	return detent_cli::testing::args<Templated>({"--secret", "x"}).first(Templated::named<"--secret">).has_value();
+#elif SHAPE == 17 // X3 a character matcher, through member-template entries
+	return any_dash(detent_cli::testing::args<Chars>({"-q"}), std::make_integer_sequence<char, 127>{});
+#elif SHAPE == 18 // a flag entry read as a positional
+	return detent_cli::testing::args<Command>({"app:k"}).split().positional(Command::system).has_value();
+#elif SHAPE == 19 // another program's variable, through the program's Args
+	return args.environment(Agent::runtime_dir).has_value();
+#elif SHAPE == 20 // X2 an index, through a hands_to that is no Tables<...>
+	return detent_cli::testing::args<Open>({"app:k"}).as<Spy>().split().positional(Spy::p0).has_value();
+#elif SHAPE == 21 // an Argv made outside detent_cli's main
+	char word[] = "x";
+	char* words[] = {word, word};
+	return detent_cli::start(detent_cli::Argv(2, words), configure, +[](const int& seen) { return seen; },
+		+[](const std::exception&) { return 1; });
+#elif SHAPE == 22 // a refusal's text read by the program
+	try {
+		args.check([](detent_cli::Flag<Probe>, const std::string*) {});
+	} catch (const detent_cli::Refused& refused) {
+		return refused.text_.size();
+	}
+#elif SHAPE == 23 // an Args made from words outside start
+	return detent_cli::Args<Spy>(std::vector<std::string>{"P0"}).environment(Spy::home).has_value();
+#elif SHAPE == 24 // the logging words under a table that names no LoggingInputs
+	return detent_cli::testing::args<Quiet>({"--color", "x"}).take_logging().verbose;
+#elif SHAPE == 25 // the logging words by a computed key
+	return args.take_logging().values[std::string("--verb") + "osity"].size();
+#elif SHAPE == 26 // a variable entry read as a flag
+	return args.present(Probe::home);
 #endif
 	return 0;
+}
+
+int run(const int& status) { return status; }
+int refuse(const std::exception& error) {
+	std::printf("FAIL control: refused %s\n", error.what());
+	return 1;
+}
+
+int detent_cli::program(detent_cli::Argv argv) { return detent_cli::start(std::move(argv), configure, run, refuse); }
+
+// The probe's own main, which args_probes.sh also links beside detent_cli's main object: a duplicate.
+int main(int, char**) {
+	::setenv("ARGS_PROBE_HOME", "probe-home", 1);
+	return detent_cli::program(detent_cli::testing::argv({"--config", "file.json", "--color=never", "-v", "--system"}));
 }

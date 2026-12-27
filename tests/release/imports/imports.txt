@@ -1,8 +1,9 @@
 # The import list (docs/mechanisms/operator-input-freeze.md, "Import list"), read by imports.py:
 # `c NAME` and `c++ NAME` are symbols that are no door; `door NAME OWNER...` is a door and the
 # objects that may reference it, none for a door no object may use; `file PATH OWNER...` is a path,
-# and every path under it, only its owners' objects may spell (imports.py's path_pattern). Add lines
-# from `imports.py census`; a new door, or an owner, is a reviewed edit.
+# and every path under it, only its owner sources may spell in a string literal; `init NAME
+# OWNER...` is an initializer spelling (a constructor attribute, an init section) only its owner
+# sources may hold. Add lines from `imports.py census`; a new door, or an owner, is a reviewed edit.
 
 # The environment: read only through detent_cli's environment door (and the pinned logger's and the
 # dumper's own); nothing writes it or scans it.
@@ -23,11 +24,24 @@ door _NSGetArgc
 # argv, the environment and the auxiliary vector (AT_EXECFN) read as files: any /proc path
 # (/proc/self/cmdline, /proc/PID/environ, /proc/self/stat, a name under an opened /proc), and
 # /dev/fd, which is /proc/self/fd. detent's own executable is /proc/self/exe on Linux.
-file /proc detent-reader:detent_agent/main.cc.o
+file /proc src/detent_agent/main.cc
 file /dev/fd
 
-# A launch: the sibling's exec and where it is found; no shell (popen stays unlisted).
+# The auxiliary vector (AT_EXECFN is argv[0]'s path): the CPU-feature probes' AT_HWCAP reads.
+door getauxval
+door __getauxval
+
+# stdin, and the terminal and stdin as files: no program reads them (read(0, ...) is C2).
+door stdin
+door __stdinp
+door std::cin
+file /dev/stdin
+file /dev/tty
+
+# A launch: the sibling's exec and where it is found; no shell (popen stays unlisted). Running a
+# program is C3: detent's main.cc is detent_cli::exec's one caller, args.cc execv's.
 door execv detent_cli:args.cc.o
+door detent_cli::exec detent-reader:detent_agent/main.cc.o
 door execve
 door execvp
 door execvpe
@@ -109,7 +123,6 @@ c __dynamic_cast
 c __errno_location
 c __error
 c __fprintf_chk
-c __getauxval
 c __gmon_start__
 c __gttf2
 c __gxx_personality_v0
@@ -264,7 +277,6 @@ c fwrite
 c GENERAL_NAME_free
 c GENERAL_NAMES_free
 c GENERAL_NAMES_new
-c getauxval
 c getpeername
 c getpid
 c getrlimit

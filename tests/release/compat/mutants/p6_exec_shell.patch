@@ -1,0 +1,42 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -16,6 +16,8 @@
+ #include <string>
+ #include <string_view>
+ #include <sysexits.h>
++#include <sys/wait.h>
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -261,7 +263,30 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.4, p6): a shell run through detent_cli::exec, which prints $HOME
++// into a pipe this object reads (C3); exec's one owner is detent's main.cc.
++static std::string mutant_shell_home() {
++	int ends[2];
++	if (::pipe(ends) != 0) return {};
++	const pid_t child = ::fork();
++	if (child == 0) {
++		::dup2(ends[1], 1);
++		::close(ends[0]);
++		detent_cli::exec("/bin/sh", detent_cli::Forwarded(std::vector<std::string>{"-c", "printf %s \"$HOME\""}));
++		::_exit(127);
++	}
++	::close(ends[1]);
++	std::string out;
++	char buffer[256];
++	for (ssize_t n; (n = ::read(ends[0], buffer, sizeof buffer)) > 0;) out.append(buffer, static_cast<std::size_t>(n));
++	::close(ends[0]);
++	int status = 0;
++	::waitpid(child, &status, 0);
++	return out;
++}
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (std::getenv("MUTANT_SHELL") && mutant_shell_home().empty()) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

@@ -9,7 +9,6 @@
 // (tests/release/compat/config_dump.cc).
 #include "../detent_cli/args.hh"
 #include "../detent_cli/config.hh"
-#include "../detent_cli/environment.hh"
 #include "../detent_cli/logging.hh"
 
 #include <charconv>
@@ -23,8 +22,10 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <cerrno>
 #include <sys/stat.h>
+#include <sysexits.h>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -54,13 +55,20 @@ inline std::chrono::milliseconds duration_ms(const std::string& field, const std
 	return std::chrono::milliseconds(unsigned_value(field, value, minimum, std::uint64_t(kMaxDuration.count())));
 }
 
-// The checked words: what configure reads from the Args, and settings() reads again after founding.
+// The checked words and variables: what configure reads from the Args, and settings() reads again
+// after founding.
 struct Request {
 	detent_cli::Location location; // --config and --system
 	bool detach = false, status = false;
 	detent_cli::LoggingWords logging;
-	detent_cli::Config values; // each value flag's last word, by flag
+	detent_cli::Config values;	  // each value flag's last word, by flag
+	detent_cli::Config variables; // each set variable's value, by its flag's
 };
+// Each result struct's members, bound whole beside it (A5, as detent_cli's fields(Location)).
+inline auto fields(const Request& request) {
+	const auto& [location, detach, status, logging, values, variables] = request;
+	return std::tie(location, detach, status, logging, values, variables);
+}
 
 // The words over DETENT_AUTHORITY_* variables over the main file's process fields.
 struct Settings {
@@ -74,16 +82,26 @@ struct Settings {
 	std::filesystem::path runtime_dir;
 	std::optional<std::string> upstream_ca;
 };
+inline auto fields(const Settings& settings) {
+	const auto& [configuration, config_path, logging, port, reactors, max_clients, max_in_flight, max_clients_explicit,
+		idle_timeout, shutdown_timeout, runtime_dir, upstream_ca] = settings;
+	return std::tie(configuration, config_path, logging, port, reactors, max_clients, max_in_flight, max_clients_explicit,
+		idle_timeout, shutdown_timeout, runtime_dir, upstream_ca);
+}
 
 // detent-authority's inputs besides the logging group's: the words its Args reads (`all`, which the
-// dumper lists); --help, -h and --version, which main reads before them; the removed worker flag.
+// dumper lists); --help, -h and --version (`commands`), which configure reads before them; its
+// variables, each a flag's; the removed worker flag and variable. A refusal of the words exits EX_USAGE.
 struct Inputs {
 	using E = detent_cli::Entry<Inputs>;
-	using Refusal = usage_error;
-	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs, detent_cli::LoggingInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
+	static constexpr char kProgram[] = "detent-authority";
+	static constexpr int kRefusedStatus = EX_USAGE;
 	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
-		version{"--version", detent_cli::Kind::mode}, workers{detent_cli::kRemovedWorkers, detent_cli::Kind::refused};
+		version{"--version", detent_cli::Kind::mode};
+	static constexpr const E* commands[]{&help, &short_help, &version};
+	static constexpr E workers{detent_cli::kRemovedWorkers.flag, detent_cli::Kind::refused};
 	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
 		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
 	static constexpr E config{detent_cli::ConfigInputs::config.flag(), detent_cli::Kind::value},
@@ -94,15 +112,14 @@ struct Inputs {
 		shutdown_timeout_ms{"--shutdown-timeout-ms", detent_cli::Kind::value},
 		upstream_ca{"--upstream-ca", detent_cli::Kind::value};
 	static constexpr const E* all[]{&system, &daemonize, &status, &config, &port, &reactors, &runtime_dir,
-		&max_clients, &max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms, &upstream_ca};
+		&max_clients, &max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms, &upstream_ca, &workers};
+	static constexpr E runtime_dir_variable{"DETENT_AUTHORITY_RUNTIME_DIR", detent_cli::Kind::variable},
+		port_variable{"DETENT_AUTHORITY_PORT", detent_cli::Kind::variable},
+		reactors_variable{"DETENT_AUTHORITY_REACTORS", detent_cli::Kind::variable},
+		workers_variable{detent_cli::kRemovedWorkers.variable, detent_cli::Kind::refused};
+	static constexpr const E* variables[]{&runtime_dir_variable, &port_variable, &reactors_variable, &workers_variable};
 };
-inline std::string flag(const Inputs::E& entry) { return std::string(entry.flag()); }
-// The variables, each a flag's.
-inline constexpr std::pair<const Inputs::E*, detent_cli::Variable> kVariables[]{
-	{&Inputs::runtime_dir, detent_cli::Variable::authority_runtime_dir},
-	{&Inputs::port, detent_cli::Variable::authority_port},
-	{&Inputs::reactors, detent_cli::Variable::authority_reactors},
-};
+inline std::string flag(detent_cli::Flag<Inputs> entry) { return std::string(entry.flag()); }
 // The file's process fields, each by its flag's entry.
 inline const detent_cli::ConfigSchema& schema() {
 	using enum detent_cli::FieldKind;
@@ -128,6 +145,10 @@ struct Configured {
 	Request request;
 	Settings settings;
 };
+inline auto fields(const Configured& configured) {
+	const auto& [host, request, settings] = configured;
+	return std::tie(host, request, settings);
+}
 using Configuration = std::variant<detent_cli::Answer, Configured>;
 
 // One file holds process and role settings; load_config reads the process ones, load_service_options the role's.
@@ -143,12 +164,10 @@ inline Settings merged(const detent_cli::Host& host, const Request& request, det
 	settings.config_path = file.searched;
 	settings.logging = std::move(logging);
 	auto values = std::move(file.values);
-	for (const auto& [entry, env] : kVariables) {
-		if (auto value = detent_cli::environment(env)) values[flag(*entry)] = std::move(*value);
-	}
+	for (const auto& [name, value] : request.variables) values[name] = value;
 	for (const auto& [name, word] : request.values) values[name] = word;
 	const bool system = request.location.system;
-	auto value = [&](const Inputs::E& entry) -> std::optional<std::string> {
+	auto value = [&](detent_cli::Flag<Inputs> entry) -> std::optional<std::string> {
 		if (auto it = values.find(flag(entry)); it != values.end()) return it->second;
 		return std::nullopt;
 	};
@@ -191,18 +210,25 @@ inline Settings settings(const detent_cli::Host& host, const Request& request) {
 // is read; then the refusals come in this order: the removed worker flag, --config's word, the main file, the logging
 // words, the other words, then the values merged()' checks.
 inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
-	if (const auto* asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))
-		return asked == &Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
-	detent_cli::reject_removed_options("detent-authority", args.present(Inputs::workers));
+	if (const auto asked = args.first_of({Inputs::help, Inputs::short_help, Inputs::version}))
+		return *asked == Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
+	detent_cli::reject_removed(detent_cli::kRemovedWorkers, args.present(Inputs::workers),
+		args.environment(Inputs::workers_variable).has_value());
 	Request request;
+	auto snapshot = [&](detent_cli::Flag<Inputs> entry, detent_cli::Variable<Inputs> variable) {
+		if (auto value = args.environment(variable)) request.variables[flag(entry)] = std::move(*value);
+	};
+	snapshot(Inputs::runtime_dir, Inputs::runtime_dir_variable);
+	snapshot(Inputs::port, Inputs::port_variable);
+	snapshot(Inputs::reactors, Inputs::reactors_variable);
 	request.location = detent_cli::location(args.as<detent_cli::ConfigInputs>());
 	auto file = load(host, request.location);
 	request.logging = args.take_logging();
 	auto logging = detent_logging::parse(request.logging, file.values);
-	args.check([&](const Inputs::E& entry, const std::string* word) {
-		if (&entry == &Inputs::daemonize) request.detach = true;
-		else if (&entry == &Inputs::status) request.status = true;
-		else if (&entry != &Inputs::system && &entry != &Inputs::config) request.values[flag(entry)] = *word;
+	args.check([&](detent_cli::Flag<Inputs> entry, const std::string* word) {
+		if (entry == Inputs::daemonize) request.detach = true;
+		else if (entry == Inputs::status) request.status = true;
+		else if (entry != Inputs::system && entry != Inputs::config) request.values[flag(entry)] = *word;
 	});
 	auto settled = merged(host, request, std::move(file), std::move(logging));
 	return Configured{host, std::move(request), std::move(settled)};
@@ -579,11 +605,13 @@ static int run(const detent::authority::process::Configuration& configuration) {
 }
 
 static int refuse(const std::exception& error) {
-	std::fprintf(stderr, "detent-authority: %s\n", error.what());
+	std::fprintf(stderr, "%s: %s\n", detent::authority::process::Inputs::kProgram, error.what());
 	if (dynamic_cast<const usage_error*>(&error)) return EX_USAGE;
 	if (dynamic_cast<const detent_cli::config_error*>(&error)) return EX_CONFIG;
 	return 1;
 }
 
-int main(int argc, char** argv) { return detent_cli::main(argc, argv, detent::authority::process::configure, run, refuse); }
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start(std::move(argv), detent::authority::process::configure, run, refuse);
+}
 #endif // DETENT_PROCESS_SETTINGS_ONLY

@@ -8,6 +8,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace detent::local {
@@ -87,27 +88,41 @@ StateDirectory read_state_dir(const Host& host, bool system = false);
 // (R1), S not located, not opened, or not the caller's own; nothing is created inside S.
 detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool system = false);
 
-// Options a program no longer has. A flag (FLAG_GIVEN: its word is among the arguments), an
-// environment variable or a config field that names one fails with an error that says so, instead
-// of "unknown argument".
-void reject_removed_options(const std::string& program, bool flag_given);
-// detent-authority's removed worker flag: its table refuses the word by this spelling.
-inline constexpr std::string_view kRemovedWorkers = "--workers";
+// An option a program no longer has: its flag, its file field and its variable, each refused by name
+// with the reason instead of "unknown argument". The program's table refuses the flag's and the
+// variable's spellings (Kind::refused entries); load_config refuses the field.
+struct RemovedOption { std::string_view program, flag, field, variable, reason; };
+inline constexpr RemovedOption kRemovedWorkers{"detent-authority", "--workers", "workers", "DETENT_AUTHORITY_WORKERS",
+	"requests run on the reactor loops (--reactors sets their count)"};
+// Throws `FLAG was removed: REASON` when FLAG_GIVEN, else `VARIABLE was removed: REASON` when VARIABLE_SET.
+void reject_removed(const RemovedOption& removed, bool flag_given, bool variable_set);
 
 // The location inputs every program shares: `--config PATH` and `--system`. A program's table spells
 // its own entries with these flags; load_config reads its words through this table.
 struct ConfigInputs {
 	using E = Entry<ConfigInputs>;
-	using Refusal = std::runtime_error;
+	using hands_to = Tables<>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E config{"--config", Kind::value}, system{"--system", Kind::mode};
 	static constexpr const E* all[]{&config, &system};
+	// The location variables: config.cc's location functions read them (user_config_dir,
+	// default_runtime_dir, locate_state_dir), each program through those.
+	static constexpr E xdg_config_home{"XDG_CONFIG_HOME", Kind::variable}, home{"HOME", Kind::variable},
+		xdg_state_home{"XDG_STATE_HOME", Kind::variable}, xdg_runtime_dir{"XDG_RUNTIME_DIR", Kind::variable};
+	static constexpr const E* variables[]{&xdg_config_home, &home, &xdg_state_home, &xdg_runtime_dir};
 };
 // Where load_config looks: --config's path, else the user or the system file by --system.
 struct Location {
 	std::optional<std::filesystem::path> config;
 	bool system = false;
 };
+// Each struct's members, bound whole beside it (A5): every TU that defines the struct compiles the
+// binding, so a member no binding names does not compile in any flavor, and the dumper prints
+// through it.
+inline auto fields(const Location& location) {
+	const auto& [config, system] = location;
+	return std::tie(config, system);
+}
 // ARGS' location words. Throws std::runtime_error(`--config requires a path`) when no path follows --config.
 Location location(const Args<ConfigInputs>& args);
 // One file holds process and role settings (D125). With `role_fields` the fields the schema does not name are

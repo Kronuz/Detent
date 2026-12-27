@@ -1,14 +1,12 @@
-diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 2b9b5e58..f7d0328d 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -221,6 +221,18 @@ int serve(const detent::relay::process::Settings &process) {
+@@ -261,7 +261,21 @@
+ 	return 1;
  }
- } // namespace
  
-+// Reviewer probe: argv and the environment read as files (fopen, fread: `c` lines) by an object that
-+// owns no door; called from main so the image keeps it.
-+static std::size_t review_probe_operator_input() {
++// Mutant: argv and the environment read as files (fopen, fread: `c` lines) by a source that
++// owns no file.
++static std::size_t mutant_proc_self_files() {
 +	std::size_t total = 0;
 +	char buffer[256];
 +	for (const char* path : {"/proc/self/cmdline", "/proc/self/environ"})
@@ -18,14 +16,9 @@ index 2b9b5e58..f7d0328d 100644
 +		}
 +	return total;
 +}
- // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
- static std::string version_line() {
- 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
-@@ -242,6 +254,7 @@ static int refuse(const std::exception &error) {
- }
- 
- int main(int argc, char **argv) {
-+	if (review_probe_operator_input() == 1) return 3;
- 	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_proc_self_files() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
  }
  #endif // DETENT_PROCESS_SETTINGS_ONLY

@@ -1,0 +1,27 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -16,6 +16,8 @@
+ #include <string>
+ #include <string_view>
+ #include <sysexits.h>
++#include <fcntl.h>
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -261,7 +263,15 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.5, P3 case 13): `/proc` in a std::string, the rest appended.
++static int mutant_proc_append() {
++	std::string path = "/proc";
++	path += "/self/environ";
++	return ::open(path.c_str(), O_RDONLY);
++}
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_proc_append() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

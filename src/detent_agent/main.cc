@@ -5,11 +5,10 @@
 // DETENT_PROCESS_SETTINGS_ONLY keeps only detent_agent::process, for A4's configuration dumper
 // (tests/release/compat/config_dump.cc).
 #include "../detent_cli/config.hh"
-#include "../detent_cli/environment.hh"
 #include "config.hh"
+#include "../detent_cli/logging.hh"
 #include "reader_capacity.hh"
 #ifndef DETENT_READER
-#include "../detent_cli/logging.hh"
 #include "detent_local/disk_store.hh"
 #endif
 
@@ -32,6 +31,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -40,25 +40,30 @@
 // The tables (AgentInputs, GetInputs, SetInputs) are config.hh's.
 namespace detent_agent::process {
 using detent_cli::Args;
-// The variables, each a flag's: detent-agent's and detent get's.
-template <class Table> inline constexpr std::pair<const detent_cli::Entry<Table>*, detent_cli::Variable> kVariables[]{
-	{&Table::runtime_dir, detent_cli::Variable::runtime_dir},
-	{&Table::managed, detent_cli::Variable::managed_config},
-	{&Table::generation_dir, detent_cli::Variable::generation_dir},
-};
 
 // The settings a program's words give: TABLE's, detent-agent's or detent get's.
 template <class Table> struct Settings {
 	bool system = false, daemonize = false, status = false, initialize_managed = false;
-	Config words;  // each value flag's first word, by flag
-	Config config; // detent-agent.json's values, by flag
+	Config words;	  // each value flag's first word, by flag
+	Config variables; // each of TABLE's variables set, by name: configure's snapshot of the environment
+	Config config;	  // detent-agent.json's values, by flag
 	std::filesystem::path config_path; // where the lookup looked for it
-#ifndef DETENT_READER
 	detent_logging::Settings logging;
-#endif
 	std::optional<std::string> runtime_dir, managed, generation_dir;
 	bool default_store = false; // generation_dir is the agent's own store, none named (D4, B9)
 };
+// Each result struct's members, bound whole beside it (A5, as detent_cli's fields(Location));
+// settings_fields instantiates Settings' in this TU for both tables.
+template <class Table> inline auto fields(const Settings<Table>& settings) {
+	const auto& [system, daemonize, status, initialize_managed, words, variables, config, config_path, logging,
+		runtime_dir, managed, generation_dir, default_store] = settings;
+	return std::tie(system, daemonize, status, initialize_managed, words, variables, config, config_path, logging,
+		runtime_dir, managed, generation_dir, default_store);
+}
+inline void settings_fields(const Settings<AgentInputs>& agent, const Settings<GetInputs>& get) {
+	(void)fields(agent);
+	(void)fields(get);
+}
 
 // ENTRY's first word.
 template <class Table>
@@ -67,20 +72,47 @@ inline std::optional<std::string> word(const Settings<Table>& settings, const de
 	return std::nullopt;
 }
 
-// ENTRY's word, else the environment variable ENV, else the file's value.
+// ENTRY's word, else VARIABLE's value (when ENTRY has one), else the file's value.
 template <class Table>
 inline std::optional<std::string> setting(const Settings<Table>& settings, const detent_cli::Entry<Table>& entry,
-										  std::optional<detent_cli::Variable> env) {
+										  const detent_cli::Entry<Table>* variable = nullptr) {
 	if (auto value = word(settings, entry)) return value;
-	if (env) if (auto value = detent_cli::environment(*env)) return value;
+	if (variable)
+		if (auto it = settings.variables.find(std::string(variable->flag())); it != settings.variables.end())
+			return it->second;
 	if (auto it = settings.config.find(std::string(entry.flag())); it != settings.config.end()) return it->second;
 	return std::nullopt;
+}
+
+// Each value entry of TABLE's `all` with its first word, by flag.
+template <class Table> inline Config first_words(const Args<Table>& args) {
+	Config words;
+	[&]<std::size_t... I>(std::index_sequence<I...>) {
+		auto store = [&](detent_cli::Flag<Table> entry) {
+			if (entry.kind() == detent_cli::Kind::value)
+				if (auto value = args.first(entry)) words.emplace(entry.flag(), std::move(*value));
+		};
+		(store(*Table::all[I]), ...);
+	}(std::make_index_sequence<std::size(Table::all)>{});
+	return words;
+}
+
+// Each of TABLE's variables that is set, by name.
+template <class Table> inline Config variables(const Args<Table>& args) {
+	Config values;
+	[&]<std::size_t... I>(std::index_sequence<I...>) {
+		auto store = [&](std::string_view name, std::optional<std::string> value) {
+			if (value) values.emplace(name, std::move(*value));
+		};
+		(store(Table::variables[I]->flag(), args.environment(*Table::variables[I])), ...);
+	}(std::make_index_sequence<std::size(Table::variables)>{});
+	return values;
 }
 
 // detent-agent's arguments, after load removed the logging flags: each a mode flag, or a flag
 // with its value.
 inline void check_args(const Args<AgentInputs>& args) {
-	args.check([](const AgentInputs::E&, const std::string*) {});
+	args.check([](detent_cli::Flag<AgentInputs>, const std::string*) {});
 }
 
 // detent get's arguments: the knob name and, before or after it, --system or a flag with its value.
@@ -94,8 +126,8 @@ inline GetArgs check_get_args(const Args<GetInputs>& given) {
 	auto name = split.positional(GetInputs::name);
 	if (!name)
 		throw std::runtime_error("get requires a knob name");
-	split.flags.check([](const GetInputs::E& entry, const std::string* value) {
-		if (&entry == &GetInputs::reader_validation && *value != "prepared")
+	split.flags.check([](detent_cli::Flag<GetInputs> entry, const std::string* value) {
+		if (entry == GetInputs::reader_validation && *value != "prepared")
 			throw std::runtime_error("detent get reads prepared generations only; --reader-validation " + *value +
 									 " is detent-agent --status's");
 	});
@@ -124,9 +156,8 @@ inline std::optional<std::string> founded_managed(const detent_cli::Host& host, 
 }
 
 // detent set NAME DEFINITION's (D5), with --system and --config PATH before or after them. Its
-// credential is DETENT_PRODUCER_CONFIG, else producer_path in detent-agent.json, else
+// credential is SetInputs::producer_config, else producer_path in detent-agent.json, else
 // S/founded/producer.json; no flag names it.
-inline constexpr auto kProducerVariable = detent_cli::Variable::producer_config;
 inline constexpr char kProducerKey[] = "producer_path";
 
 struct SetArgs {
@@ -139,7 +170,7 @@ inline SetArgs check_set_args(const Args<SetInputs>& given) {
 	auto name = split.positional(SetInputs::name), definition = split.positional(SetInputs::definition);
 	if (!name || !definition)
 		throw std::runtime_error("set requires a knob name and a definition");
-	split.flags.check([](const SetInputs::E&, const std::string*) {});
+	split.flags.check([](detent_cli::Flag<SetInputs>, const std::string*) {});
 	split.check_positionals();
 	return {std::move(*name), std::move(*definition), std::move(split.flags)};
 }
@@ -150,6 +181,10 @@ struct SetSettings {
 	std::filesystem::path state;		   // S, where the founded credential is looked for; empty: not located
 	std::filesystem::path config_path;	   // where detent-agent.json was looked for; empty: not located
 };
+inline auto fields(const SetSettings& settings) {
+	const auto& [system, credential, state, config_path] = settings;
+	return std::tie(system, credential, state, config_path);
+}
 
 // FLAGS are check_set_args's. Never reads S as root (R1): configure refuses root before it. A user
 // configuration directory that cannot be located (HOME and XDG_CONFIG_HOME unset) holds no
@@ -167,7 +202,7 @@ inline SetSettings load_set(const detent_cli::Host& host, const Args<SetInputs>&
 	detent_cli::ConfigFile file;
 	if (located) file = detent_agent::load_file(host, flags.as<detent_cli::ConfigInputs>(), false);
 	set.config_path = file.searched;
-	if (auto named = detent_cli::environment(kProducerVariable))
+	if (auto named = flags.environment(SetInputs::producer_config))
 		set.credential = std::move(named);
 	else if (const auto key = file.values.find(kProducerKey); key != file.values.end())
 		set.credential = key->second;
@@ -184,7 +219,7 @@ inline std::string no_credential(const SetSettings& set) {
 	std::string message = "no producer credential: none in " +
 						  (state.empty() ? std::string("the state directory's ") + detent_cli::kFounded : (state / detent_cli::kFounded).string()) +
 						  "/" + detent_cli::kFoundedProducer + ", " + kProducerKey + " in detent-agent.json or " +
-						  std::string(detent_cli::name(kProducerVariable));
+						  std::string(SetInputs::producer_config.flag());
 	if (set.system)
 		message += std::string("; the system authority's founded credential is its account's: run sudo -u ") + kSystemAccount +
 				   " detent set --system NAME DEFINITION";
@@ -203,22 +238,23 @@ inline std::filesystem::path agent_store(const detent_cli::Host& host, bool syst
 template <class Table> inline Settings<Table> load(const detent_cli::Host& host, Args<Table>& args) {
 	Settings<Table> settings;
 	settings.system = args.present(Table::system);
-	settings.daemonize = args.present(Table::daemonize);
-	settings.status = args.present(Table::status);
-	settings.initialize_managed = args.present(Table::initialize_managed);
+	if constexpr (std::is_same_v<Table, AgentInputs>) {
+		settings.daemonize = args.present(Table::daemonize);
+		settings.status = args.present(Table::status);
+		settings.initialize_managed = args.present(Table::initialize_managed);
+	}
 	auto file = detent_agent::load_file(host, args.template as<detent_cli::ConfigInputs>());
 	settings.config = std::move(file.values);
 	settings.config_path = std::move(file.searched);
 #ifndef DETENT_READER
-	settings.logging = detent_logging::parse(args.take_logging(), settings.config);
+	if constexpr (detent_cli::lists<typename Table::hands_to, detent_cli::LoggingInputs>)
+		settings.logging = detent_logging::parse(args.take_logging(), settings.config);
 #endif
-	for (const auto* entry : Table::all)
-		if (entry->kind() == detent_cli::Kind::value)
-			if (auto value = args.first(*entry)) settings.words.emplace(entry->flag(), std::move(*value));
-	std::optional<std::string>* const targets[]{&settings.runtime_dir, &settings.managed, &settings.generation_dir};
-	static_assert(sizeof targets / sizeof *targets == std::size(kVariables<Table>));
-	for (std::size_t i = 0; i != std::size(targets); ++i)
-		*targets[i] = setting(settings, *kVariables<Table>[i].first, kVariables<Table>[i].second);
+	settings.words = first_words(args);
+	settings.variables = variables(args);
+	settings.runtime_dir = setting(settings, Table::runtime_dir, &Table::runtime_dir_variable);
+	settings.managed = setting(settings, Table::managed, &Table::managed_variable);
+	settings.generation_dir = setting(settings, Table::generation_dir, &Table::generation_dir_variable);
 	if (!settings.managed && !settings.generation_dir) settings.managed = founded_managed(host, settings.system);
 	settings.default_store = !settings.generation_dir && (settings.managed || settings.system);
 	if (settings.default_store) settings.generation_dir = agent_store(host, settings.system).string();
@@ -232,7 +268,7 @@ inline std::filesystem::path runtime_dir(const detent_cli::Host& host, const Set
 }
 
 inline bool prepared_reader(const Settings<AgentInputs>& settings) {
-	const auto validation = setting(settings, AgentInputs::reader_validation, std::nullopt).value_or("prepared");
+	const auto validation = setting(settings, AgentInputs::reader_validation).value_or("prepared");
 	if (validation != "prepared" && validation != "full")
 		throw std::invalid_argument("reader validation must be prepared or full");
 	return validation == "prepared";
@@ -240,7 +276,7 @@ inline bool prepared_reader(const Settings<AgentInputs>& settings) {
 
 // Unset: ManagedSettings's default.
 inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings<AgentInputs>& settings) {
-	const auto timeout = setting(settings, AgentInputs::shutdown_timeout_ms, std::nullopt);
+	const auto timeout = setting(settings, AgentInputs::shutdown_timeout_ms);
 	if (!timeout) return std::nullopt;
 	std::uint64_t milliseconds = 0;
 	const auto [end, error] = std::from_chars(timeout->data(), timeout->data() + timeout->size(), milliseconds);
@@ -254,13 +290,13 @@ inline std::optional<std::chrono::milliseconds> shutdown_timeout(const Settings<
 // read: the service account).
 template <class Table>
 inline std::uint32_t publisher(const detent_cli::Host& host, const Settings<Table>& settings) {
-	return detent_agent::publisher_uid(host, setting(settings, Table::publisher_user, std::nullopt), settings.system);
+	return detent_agent::publisher_uid(host, setting(settings, Table::publisher_user), settings.system);
 }
 
 // detent get's byte cap on the reader's mapped packs and bitmaps: --reader-mapping-bytes, its
 // variable or reader_mapping_bytes in the config; 0 (unset) is the core's 512 MiB.
 template <class Table> inline std::uint64_t mapping_bytes(const Settings<Table>& settings) {
-	const auto text = setting(settings, Table::reader_mapping_bytes, detent_cli::Variable::reader_mapping_bytes);
+	const auto text = setting(settings, Table::reader_mapping_bytes, &Table::reader_mapping_bytes_variable);
 	if (!text)
 		return 0;
 	std::uint64_t value = 0;
@@ -273,7 +309,7 @@ template <class Table> inline std::uint64_t mapping_bytes(const Settings<Table>&
 // The words of the agent detent get starts (D5, D261) after its path: `--daemonize --quiet`, then get's
 // arguments without the read's own (--hash, --switch, --default and their values).
 inline detent_cli::Forwarded launch_words(const Args<GetInputs>& flags) {
-	return flags.forward({"--daemonize", "--quiet"}, {&GetInputs::hash, &GetInputs::switch_value, &GetInputs::default_value});
+	return flags.forward({"--daemonize", "--quiet"}, {GetInputs::hash, GetInputs::switch_value, GetInputs::default_value});
 }
 
 // Runs AGENT with WORDS in a child that inherits this process's environment and waits for it to exit 0.
@@ -314,6 +350,10 @@ struct ManagedRun {
 	bool system, default_store;
 	ManagedSettings settings;
 };
+inline auto fields(const ManagedRun& run) {
+	const auto& [configuration, directory, mode, system, default_store, settings] = run;
+	return std::tie(configuration, directory, mode, system, default_store, settings);
+}
 
 inline ManagedRun managed_run(const Settings<AgentInputs>& settings) {
 	if (!settings.managed)
@@ -331,6 +371,10 @@ inline ManagedRun managed_run(const Settings<AgentInputs>& settings) {
 struct ExecSet {
 	detent_cli::Forwarded words;
 };
+inline auto fields(const ExecSet& set) {
+	const auto& [words] = set;
+	return std::tie(words);
+}
 // detent get NAME: the knob, the settings get's words give and the words of the agent a read starts.
 struct Get {
 	detent_cli::Host host;
@@ -338,6 +382,10 @@ struct Get {
 	Settings<GetInputs> settings;
 	detent_cli::Forwarded launch;
 };
+inline auto fields(const Get& get) {
+	const auto& [host, name, settings, launch] = get;
+	return std::tie(host, name, settings, launch);
+}
 using DetentConfiguration = std::variant<detent_cli::Answer, ExecSet, Get>;
 
 // detent-agent's: set, detent set's producer mode (D5): the knob, its definition and its credential.
@@ -346,31 +394,43 @@ struct Produce {
 	std::string name, definition;
 	SetSettings settings;
 };
+inline auto fields(const Produce& produce) {
+	const auto& [host, name, definition, settings] = produce;
+	return std::tie(host, name, definition, settings);
+}
 // --status: the pid file's lock and the generations the settings name.
 struct Status {
 	detent_cli::Host host;
 	Settings<AgentInputs> settings;
 };
+inline auto fields(const Status& status) {
+	const auto& [host, settings] = status;
+	return std::tie(host, settings);
+}
 // The daemon: run_managed with managed_run(settings).
 struct Daemon {
 	detent_cli::Host host;
 	Settings<AgentInputs> settings;
 };
+inline auto fields(const Daemon& daemon) {
+	const auto& [host, settings] = daemon;
+	return std::tie(host, settings);
+}
 using AgentConfiguration = std::variant<detent_cli::Answer, Produce, Status, Daemon>;
 
 // The one reader of detent's Args: no words, or a command with none after it, is usage on stderr; help
 // and version answer; set forwards its words untouched; get checks its words, then load reads.
 inline DetentConfiguration configure(const detent_cli::Host& host, Args<GetInputs> words) {
 	if (words.empty()) return detent_cli::Answer::usage;
-	const auto* command = words.command({&GetInputs::help, &GetInputs::short_help, &GetInputs::help_word,
-		&GetInputs::version, &GetInputs::get, &GetInputs::set});
-	if (command == &GetInputs::help || command == &GetInputs::short_help || command == &GetInputs::help_word)
-		return detent_cli::Answer::help;
-	if (command == &GetInputs::version) return detent_cli::Answer::version;
+	const auto command = words.command({GetInputs::help, GetInputs::short_help, GetInputs::help_word,
+		GetInputs::version, GetInputs::get, GetInputs::set});
 	if (!command) words.unknown_command("unknown command: ");
+	if (*command == GetInputs::help || *command == GetInputs::short_help || *command == GetInputs::help_word)
+		return detent_cli::Answer::help;
+	if (*command == GetInputs::version) return detent_cli::Answer::version;
 	auto args = *words.after(*command);
 	if (args.empty()) return detent_cli::Answer::usage;
-	if (command == &GetInputs::set) return ExecSet{args.forward({"set"})};
+	if (*command == GetInputs::set) return ExecSet{args.forward({"set"})};
 	auto get = check_get_args(args);
 	auto settings = load(host, get.flags);
 	return Get{host, std::move(get.name), std::move(settings), launch_words(get.flags)};
@@ -495,7 +555,7 @@ int cmd_status(const detent_agent::process::Status &status) {
 			const bool prepared = detent_agent::process::prepared_reader(settings);
 			detent_agent::ReaderCapacity capacity(
 				[&](const detent_agent::ReaderLimit &limit) {
-					return detent_agent::process::setting(settings, limit.entry, limit.variable);
+					return detent_agent::process::setting(settings, limit.entry, &limit.variable);
 				},
 				prepared);
 			for (const auto &[name, descriptor] : detent::local::read_generation_selections(*settings.generation_dir)) {
@@ -721,11 +781,11 @@ static int run(const Configuration &configuration) {
 #endif
 
 static int refuse(const std::exception &error) {
-	std::fprintf(stderr, "detent: %s\n", error.what());
+	std::fprintf(stderr, "%s: %s\n", Inputs::kProgram, error.what());
 	return 1;
 }
 
-int main(int argc, char **argv) {
-	return detent_cli::main<Inputs>(argc, argv, detent_agent::process::configure, run, refuse);
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start<Inputs, Configuration>(std::move(argv), detent_agent::process::configure, run, refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

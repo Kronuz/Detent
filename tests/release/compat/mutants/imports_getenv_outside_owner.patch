@@ -1,5 +1,3 @@
-diff --git a/src/detent_cli/logging.cc b/src/detent_cli/logging.cc
-index a720ab33..fa094a9b 100644
 --- a/src/detent_cli/logging.cc
 +++ b/src/detent_cli/logging.cc
 @@ -1,6 +1,7 @@
@@ -10,8 +8,8 @@ index a720ab33..fa094a9b 100644
  #include <stdexcept>
  
  namespace detent_logging {
-@@ -9,6 +10,8 @@ Settings parse(const detent_cli::LoggingWords& words, const detent_cli::Config&
- 	for (const auto& [flag, value] : words.values) values[flag] = value;
+@@ -12,6 +13,8 @@
+ 		if (*word) values[std::string(entry->flag())] = **word;
  	const unsigned verbose = words.verbose;
  	Settings result;
 +	// Import-list mutant: a getenv outside its owner objects.

@@ -1,0 +1,14 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -261,7 +261,11 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.4, N5): operator input read from stdin.
++static int mutant_stdin() { return std::getenv("MUTANT_STDIN") ? std::fgetc(stdin) : 0; }
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_stdin() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

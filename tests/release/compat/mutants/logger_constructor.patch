@@ -1,0 +1,16 @@
+--- a/_deps/detent_logger-src/logger.cc
++++ b/_deps/detent_logger-src/logger.cc
+@@ -55,6 +55,13 @@
+ #endif
+ 
+ using namespace std::chrono_literals;
++
++// Mutant (architecture review 3.1): the pinned logger's own initializer, which glibc and dyld call
++// with argc, argv and envp.
++static const char *mutant_logger_word = nullptr;
++__attribute__((constructor)) static void mutant_logger_initializer(int argc, char **argv, char **) {
++	if (argc > 1 && argv) mutant_logger_word = argv[argc - 1];
++}
+ 
+ 
+ namespace logger_detail {

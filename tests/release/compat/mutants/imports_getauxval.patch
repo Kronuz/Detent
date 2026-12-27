@@ -1,0 +1,23 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -261,7 +261,20 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.4, N3): argv[0]'s path through the auxiliary vector (AT_EXECFN);
++// Linux only: getauxval is a door whose owners are the CPU-feature probes.
++#ifdef __linux__
++#include <sys/auxv.h>
++static std::size_t mutant_execfn() {
++	const auto *path = reinterpret_cast<const char *>(::getauxval(AT_EXECFN));
++	return path ? std::strlen(path) : 0;
++}
++#else
++static std::size_t mutant_execfn() { return 0; }
++#endif
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_execfn() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

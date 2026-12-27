@@ -5,6 +5,7 @@
 //   test_state_door probe read|provision [--system]  one door call on this host, for the container
 #include "../../src/detent_authority/main.cc"
 #include "../../src/detent_cli/host.hh"
+#include "../../src/detent_cli/testing.hh"
 #include "detent_local/directory.hh"
 
 #include <cstdio>
@@ -35,8 +36,10 @@ const std::string kNone = "no configuration file: pass --config FILE or create d
 // What configure answers a start with no main file: `usage: M`, `config: M`, `other: M` or `parsed`.
 std::string start(const detent_cli::Host& host, std::vector<std::string> args = {}) {
 	try {
-		detent::authority::process::configure(host, detent_cli::Args<detent::authority::process::Inputs>(std::move(args)));
+		detent::authority::process::configure(host, detent_cli::testing::args<detent::authority::process::Inputs>(std::move(args)));
 		return "parsed";
+	} catch (const detent_cli::Refused& refused) {
+		return "usage: " + detent_cli::testing::text(refused);
 	} catch (const detent::authority::process::usage_error& error) {
 		return std::string("usage: ") + error.what();
 	} catch (const detent_cli::config_error& error) {

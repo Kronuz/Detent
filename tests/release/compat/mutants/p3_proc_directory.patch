@@ -1,0 +1,28 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -16,6 +16,8 @@
+ #include <string>
+ #include <string_view>
+ #include <sysexits.h>
++#include <fcntl.h>
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -261,7 +263,16 @@
+ 	return 1;
+ }
+ 
++// Mutant (architecture review 3.5, P3 case 5): `/proc` in a char array, then openat of
++// self/environ under it; GCC -O3 writes the array into an immediate.
++static int mutant_proc_directory() {
++	char directory[] = "/proc";
++	const int fd = ::open(directory, O_RDONLY);
++	return fd < 0 ? 0 : ::openat(fd, "self/environ", O_RDONLY);
++}
++
+ int detent_cli::program(detent_cli::Argv argv) {
++	if (mutant_proc_directory() == 1) return 3;
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

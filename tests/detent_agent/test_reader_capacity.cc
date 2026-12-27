@@ -1,6 +1,7 @@
 #include "../../src/detent_agent/config.hh"
 #include "../../src/detent_agent/reader_capacity.hh"
 #include "../../src/detent_cli/host.hh"
+#include "../../src/detent_cli/testing.hh"
 #include <cassert>
 #include <fstream>
 #include <sys/stat.h>
@@ -23,7 +24,7 @@ int main(int argc, char **argv) {
 		std::ofstream file(path); file << value; file.close();
 		assert(::chmod(path.c_str(), 0644) == 0);
 	};
-	auto load = [&] { return detent_agent::load_config(detent_cli::Host::live(), {"--config", path.string()}); };
+	auto load = [&] { return detent_agent::load_config(detent_cli::Host::live(), detent_cli::testing::args<detent_cli::ConfigInputs>({"--config", path.string()})); };
 	auto refused = [&](auto &&call) {
 		bool rejected = false;
 		try { call(); } catch (const std::exception &) { rejected = true; }
@@ -138,9 +139,9 @@ int main(int argc, char **argv) {
 	write(R"({"reader_overrides":0})"); assert(load().at("--reader-overrides") == "0");
 	const auto link = root / "link.json";
 	std::filesystem::create_symlink(path.filename(), link);
-	refused([&] { detent_agent::load_config(detent_cli::Host::live(), {"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(), detent_cli::testing::args<detent_cli::ConfigInputs>({"--config", link.string()})); });
 	write(R"({"verbosity":1})");
-	refused([&] { detent_agent::load_config(detent_cli::Host::live(), {"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(), detent_cli::testing::args<detent_cli::ConfigInputs>({"--config", link.string()})); });
 	assert(load().at("--verbosity") == "1");
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {

@@ -9,19 +9,47 @@
 #include <utility>
 #include <vector>
 
+int main(int argc, char** argv); // detent_cli's main object defines it, Argv's one maker
+
 namespace detent_cli {
 
-// The one reader of argv: a program's main() is
-// `return detent_cli::main<Inputs>(argc, argv, configure, run, refuse)`. CONFIGURE alone receives the
-// program's Args (the words after argv[0], which nothing reads) with the live host; RUN receives only
-// its result; REFUSE answers what either throws.
+// The words after argv[0] (none for argc 0). detent_cli's main makes the process's one and only start
+// reads it; testing::argv makes a test's.
+class Argv {
+  public:
+	Argv(Argv&&) noexcept = default;
+	Argv& operator=(Argv&&) noexcept = default;
+	Argv(const Argv&) = delete;
+	Argv& operator=(const Argv&) = delete;
+
+  private:
+	friend int ::main(int, char**);
+	friend Argv testing::argv(std::vector<std::string> words);
+	template <class Table, class Configuration>
+	friend int start(Argv, Configuration (*)(const Host&, Args<Table>), int (*)(const Configuration&),
+		int (*)(const std::exception&));
+	Argv(int argc, char** argv) : words_(argc > 1 ? argv + 1 : argv, argc > 1 ? argv + argc : argv) {}
+	explicit Argv(std::vector<std::string> words) : words_(std::move(words)) {}
+	std::vector<std::string> words_;
+};
+
+// Each program's one definition, which detent_cli's main (main.cc) calls with the process's Argv:
+// `return detent_cli::start(std::move(argv), configure, run, refuse);`.
+int program(Argv argv);
+
+// The one reader of the Argv: CONFIGURE alone receives the program's Args (its table, Table, is
+// configure's) with the live host; RUN receives only its result. A refusal of the words prints as
+// `Table::kProgram: TEXT` on stderr and exits Table::kRefusedStatus; REFUSE answers what else either
+// throws.
 template <class Table, class Configuration>
-int main(int argc, char** argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
+int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
 	const auto host = Host::live();
-	Args<Table> args(std::vector<std::string>(argv + 1, argv + argc));
 	try {
-		return run(configure(host, std::move(args)));
+		return run(configure(host, Args<Table>(std::move(argv.words_))));
+	} catch (const Refused& refused) {
+		std::fprintf(stderr, "%s: %s\n", Table::kProgram, refused.text_.c_str());
+		return Table::kRefusedStatus;
 	} catch (const std::exception& error) {
 		return refuse(error);
 	}

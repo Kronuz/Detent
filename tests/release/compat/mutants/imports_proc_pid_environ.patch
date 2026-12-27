@@ -1,18 +1,16 @@
-diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 2b9b5e58..054d9043 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -154,6 +154,7 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
- #include <chrono>
- #include <csignal>
- #include <cstdio>
-+#include <unistd.h>
- #include <cstring>
+@@ -16,6 +16,7 @@
+ #include <string>
+ #include <string_view>
  #include <sysexits.h>
- 
-@@ -221,6 +222,17 @@ int serve(const detent::relay::process::Settings &process) {
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -261,7 +262,20 @@
+ 	return 1;
  }
- } // namespace
  
 +// Mutant: the environment read as a file under a computed name, /proc/PID/environ.
 +static std::size_t mutant_pid_environ() {
@@ -25,14 +23,9 @@ index 2b9b5e58..054d9043 100644
 +	}
 +	return total;
 +}
- // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
- static std::string version_line() {
- 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
-@@ -242,6 +254,7 @@ static int refuse(const std::exception &error) {
- }
- 
- int main(int argc, char **argv) {
++
+ int detent_cli::program(detent_cli::Argv argv) {
 +	if (mutant_pid_environ() == 1) return 3;
- 	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+ 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
  }
  #endif // DETENT_PROCESS_SETTINGS_ONLY

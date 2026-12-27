@@ -5,8 +5,11 @@
 
 namespace detent_logging {
 Settings parse(const detent_cli::LoggingWords& words, const detent_cli::Config& config) {
+	using L = detent_cli::LoggingInputs;
 	auto values = config;
-	for (const auto& [flag, value] : words.values) values[flag] = value;
+	for (const auto& [entry, word] : {std::pair{&L::log_level, &words.log_level}, std::pair{&L::verbosity, &words.verbosity},
+			 std::pair{&L::color, &words.color}})
+		if (*word) values[std::string(entry->flag())] = **word;
 	const unsigned verbose = words.verbose;
 	Settings result;
 	if (auto it = values.find("--log-level"); it != values.end()) {

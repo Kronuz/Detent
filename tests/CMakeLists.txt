@@ -116,7 +116,7 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   target_include_directories(release_config_dump PRIVATE "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
-    detent::delivery_config detent_cli detent_logging detent::local_view)
+    detent::delivery_config detent_cli detent_cli_testing detent_logging detent::local_view)
   # D4: no object of the dumper resolves a user account (Host::live is the mains' only), and no
   # dump runs without RELEASE_DUMP_ROOT.
   add_test(NAME test_release_dumper_hermetic
@@ -131,12 +131,6 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
                        ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
-  # A5 in the shipped detent's flavor: detent's configure result bound whole with DETENT_READER, so a
-  # field only that flavor compiles, which the dumper cannot print, does not build.
-  add_library(release_reader_bindings OBJECT release/compat/reader_bindings.cc)
-  target_compile_definitions(release_reader_bindings PRIVATE DETENT_READER=1)
-  target_include_directories(release_reader_bindings PRIVATE "${PROJECT_SOURCE_DIR}/src")
-  target_link_libraries(release_reader_bindings PRIVATE detent_cli detent::local_view detent::reader)
 endif()
 
 # The import list (docs/mechanisms/operator-input-freeze.md): every symbol a shipped image or the dumper
