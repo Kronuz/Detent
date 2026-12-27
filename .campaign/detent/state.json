@@ -42817,6 +42817,8 @@
     "hunt-turnlog-regrow": {
       "accepted": {},
       "after": [],
+      "base": "435e516ce381d74fe785dd688c87b1f76117502c",
+      "branch": "quest/detent/hunt-turnlog-regrow",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -42842,6 +42844,7 @@
         "CHANGELOG.md"
       ],
       "hunt": "journal TurnLog's byte buffer follows",
+      "journal": "../Detent-wt/detent/hunt-turnlog-regrow",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42849,9 +42852,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "TurnLog's buffer does not regrow on every k to 2k group oscillation",
-      "updated": "2026-12-27T02:42:29"
+      "updated": "2026-12-27T02:43:02",
+      "worktree": "../journal-wt/detent/hunt-turnlog-regrow"
     },
     "hunt-unprefixed-guard": {
       "accepted": {},
