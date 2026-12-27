@@ -5,16 +5,13 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus transport rotate_held-caller and rotate_held-server pass under TSan: they fail 5 of 5 on this Mac at consensus main 9093b49 (a 64 MiB held stream misses its checks; p99 echo 4.1-5.0 s; up to 66 echoes not ok, jobs 261226-102031-a1e879, -102033-573159, -102035-a0ad85) and fail in linux-tsan CI; release builds pass. Find whether TSan exposes a real ordering defect or only its slowdown, and fix the cause. D152: no check is loosened; if TSan's slowdown alone explains it, the journal shows the numbers and the lead decides.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The journal names the cause with file:line and the numbers behind it (a race report, or echo latency under TSan versus release).
+- A2 rotate_held-caller and rotate_held-server pass 5 of 5 under TSan on this Mac at the fix, and fail at main (a fails-without job).
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
@@ -23,7 +20,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration from hunt.md row 110, 2026-12-27; it keeps split-consensus-tests' deferred ci check red.
 
 ## May land early
 

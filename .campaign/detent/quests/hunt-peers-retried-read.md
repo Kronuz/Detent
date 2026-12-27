@@ -5,16 +5,13 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus_transport_peers' hang-then-retry case (test/transport/peers_test.cc:1245) passes every run: the retried fetch after the frozen peer thaws returns the whole file. It aborts in CI on macos-x86_64 and linux-tsan (run 52080585622 at consensus:97f4b87; main's run 52043680604 at 5544017). Find whether peers.h answers the retry wrong (a defect) or the test races its own thaw, and fix the cause. D152: no check is loosened.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A job reproduces the abort at consensus main 97f4b87 (load, PEERS_THAW_LAG_MS or PEERS_RETRY_LAG_MS) and the journal names the cause with file:line.
+- A2 The same reproducer passes 20 of 20 at the fix and fails at main (a fails-without job).
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
@@ -23,7 +20,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration from hunt.md row 131, 2026-12-27; it keeps split-consensus-tests' deferred ci check red.
 
 ## May land early
 
