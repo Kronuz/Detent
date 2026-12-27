@@ -43483,18 +43483,69 @@
         }
       ],
       "journal": "../Detent-wt/detent/journal-delete-flush-by-mode",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T20:24:14",
+          "ci": {
+            "commit": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+            "runs": [
+              52041634169
+            ]
+          },
+          "commit": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+          "criteria": {
+            "A1": "261226-193554-150ee9 (measured at 3b56cc735caf; ignores docs-only docs/mechanisms/host-delete.md), 261226-194312-68574e (measured at 3b56cc735caf; ignores docs-only docs/mechanisms/host-delete.md)",
+            "A2": "261226-192624-131730 (passed at 3b56cc735caf; ignores docs-only docs/mechanisms/host-delete.md); fails without: 261226-200153-1526bc",
+            "A3": "261226-192630-8d7ab6 (passed at 3b56cc735caf; ignores docs-only docs/mechanisms/host-delete.md)",
+            "A4": "261226-192632-fff70f (passed at 3b56cc735caf; ignores docs-only docs/mechanisms/host-delete.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "3b56cc735caf1d861a8bfa88193ace0a39fe153f",
+              "docs": [
+                "docs/mechanisms/host-delete.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-192632-fff70f",
+              "level": "light",
+              "seconds": 365.1,
+              "state": "done",
+              "what": "journal-delete-flush-by-mode check suite at 3b56cc735caf"
+            }
+          ],
+          "final": true,
+          "from": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "reason": "",
+          "tested": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1"
+        }
+      ],
       "lenses": [
         "durability"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T17:29:15",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "d24d2f7dce68",
+          "at": "2026-12-26T17:29:15",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: option (a). completion-sync-flush-query (started, contributor running) implements your API as written; faultlab-sync-flush-model follows it (needs it); this quest is after= both. Keep the journal side going against the stated API; take the faultlab model's answer from faultlab once it lands. Store::found's flush is a hunt row, not this quest."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-26T20:05:33",
+      "updated": "2026-12-26T20:24:17",
       "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
