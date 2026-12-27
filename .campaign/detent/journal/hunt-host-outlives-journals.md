@@ -1,6 +1,6 @@
 # hunt-host-outlives-journals: journal
 
-State: ready for review
+State: waiting on jobs 261227-003422-54b359 261227-003425-1d7852 261227-003433-16ee9b
 Quest: .campaign/detent/quests/hunt-host-outlives-journals.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261227-003422-54b359 (host_outlives at mutant host-skips-outlive-check, fails-without; the test has the fix at 435e516) |
+| A2 | 261227-003433-16ee9b (Release build, host_outlives: NDEBUG, no check); suite 261227-003425-1d7852 |
+| A3 | docs/mechanisms/group-lifetime.md rule 2, include/journal/host.h Host comment, CHANGELOG 2026-12-27 |
+| A4 | 261227-003425-1d7852 (campaign verify suite) |
 
 ## Result
 
