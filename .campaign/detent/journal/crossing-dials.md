@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: ready for review
+State: fixing R1, R2
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
