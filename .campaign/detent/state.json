@@ -42738,18 +42738,47 @@
         "test/transport/peers_test.cc",
         "include/consensus/transport/peers.h"
       ],
-      "journal": "../Detent-wt/detent/hunt-peers-retried-read",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T07:25:06",
+          "ci_skipped": "CI run 52103928115 attempt 2 at 69ae47a is green on every leg GitHub ran (consensus_transport_peers passes on macos-x86_64 and linux-tsan); macos-arm64 was never acquired by a hosted runner after multiple attempts (GitHub capacity), and the change has no arm64-specific code",
+          "commit": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35",
+          "criteria": {
+            "A1": "261227-054401-3062d1; fails without: 261227-053441-80d019",
+            "A2": "261227-050742-523df6; fails without: 261227-050745-f2160d",
+            "A3": "261227-050754-90a06c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-050754-90a06c",
+              "level": "light",
+              "seconds": 1149.7,
+              "state": "done",
+              "what": "hunt-peers-retried-read check suite at 69ae47a3bf1e"
+            }
+          ],
+          "final": true,
+          "from": "97f4b8774a01f77c88fc9ba2728084c647d8e180",
+          "reason": "",
+          "tested": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "consensus_transport_peers' retried fetch after a thaw always returns the file",
-      "updated": "2026-12-27T04:42:50",
-      "worktree": "../consensus-wt/detent/hunt-peers-retried-read"
+      "updated": "2026-12-27T07:25:12",
+      "worktree": ""
     },
     "hunt-publish-empty-list": {
       "accepted": {},
