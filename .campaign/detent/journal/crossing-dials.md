@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: ready for review
+State: waiting on jobs 261227-134328-f319f8 261227-134331-64732f 261227-134334-72d523 261227-134336-1cd019 261227-134339-75fd68 261227-134341-a2075f 261227-134343-6413a2
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
