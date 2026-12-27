@@ -42217,6 +42217,8 @@
     "hunt-faultfs-mutant-rot": {
       "accepted": {},
       "after": [],
+      "base": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35",
+      "branch": "quest/detent/hunt-faultfs-mutant-rot",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42229,6 +42231,7 @@
       "files": [
         "test/faultfs_mutants.py"
       ],
+      "journal": "../Detent-wt/detent/hunt-faultfs-mutant-rot",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42236,9 +42239,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "consensus faultfs_mutants.py's checkpoint-drops-suffix mutant applies and is killed",
-      "updated": "2026-12-27T08:41:54"
+      "updated": "2026-12-27T08:42:01",
+      "worktree": "../consensus-wt/detent/hunt-faultfs-mutant-rot"
     },
     "hunt-faultfs-plain-keep": {
       "accepted": {
