@@ -1,6 +1,6 @@
 # hunt-authority-state-tests: journal
 
-State: waiting on jobs 261227-005242-130509 261227-005245-6f39fc 261227-005248-596ef4 261227-005229-bf0495
+State: ready for review
 Quest: .campaign/detent/quests/hunt-authority-state-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,7 +35,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261227-005248-596ef4 (917e67 passed at deb2b629, same test code) |
+| A1 | suite 261227-011654-445760 passed (596ef4 failed only test_set, an agent http-deadline timing test under load, 207 s; unrelated, passed in 917e67 and on rerun) |
 | A2 | fails-without 261227-005242-130509 (namespace limit; killed earlier by 7d3708 at registry_and_generation_limits line 932), 261227-005245-6f39fc (apply index maximum); survivors without the calls: 261227-003308-1997cc, 261227-005229-bf0495. Examined: 7e2416 (stale-CAS mutant also killed by `semantics`, mutant dropped), 8dc919 and caf209 (round 1, void) |
 
 ## Rulings I made
