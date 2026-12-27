@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-200617-8829ce 261226-200634-6574ac 261226-200636-17b81f 261226-200639-7a5c82 261226-200641-16b3b4 261226-200644-fc8bef 261226-200646-516ff4 261226-200649-1d2564 261226-200652-efbdcd 261226-200654-6f47b9 261226-200657-2a5409 261226-200700-09295c 261226-200702-251e1c 261226-200705-7f07e2 261226-200708-29dd4d 261226-201030-a09456
+State: working: fix round 2 of the design review (D1-D4), probe 261226-205540-b81c28 at Detent:5f01aa80
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,25 +12,31 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Fix round 1 of the correctness review (Detent:e7826b56; F1-F3), after merging main.
-  F1 "no word and no argv[0] is read outside the table": sites `split().positionals` (now
-  `Split::positional(entry)` over `Table::positionals`, `check_positionals`; no `split` without
-  positionals), `Forwarded == vector` (gone; test_set_sources reads words from a recorder run as
-  the agent), `Host::executable` (gone). Tests: args_probe shapes 7-11; test_set_sources.
-  F2 "argv and the environment are read only through a door": sites /proc/self/cmdline, environ,
-  computed /proc/%d/environ, /proc/self/auxv: imports.txt `file` lines, imports.py scans own and
-  pinned objects; the check, not a stated miss (getauxval, syscall, run-time names, toolchain
-  objects are named misses). F3 "each configure result's struct is bound whole": sites logging
-  Settings, Host, ExecSet, ManagedRun, ManagedSettings, in binding_probes.py. N2 reworded; N1, N3
-  not folded; N4, N5 pre-existing on main (hunt candidates, the lead's). Probe
-  261226-195256-b6b44e passed but ran a stale test_reader_capacity (fixed, Detent:b3a7c672).
+- Fix round 2 (design review Detent:d29c6948, D1-D4; the class, not the instance). Table first:
+  freeze.md "Doors of operator input" (Detent:8673060d), every route x what stops it or a named
+  limit. Then Detent:cfebf6fe, 5f01aa80. Classes and sites:
+  D1 "the program's words reach only the tables it names": `as<Other>()` requires
+  `Table::hands_to::holds<Other>` (sites: relay, authority Inputs, AgentInputs {Config, Set},
+  GetInputs, SetInputs, all {Config}); `Entry`'s constructor consteval (a run-time entry in any
+  table). Shapes 12 (as<Spy>), 13 (run-time entry).
+  D2 "no template a file can specialize reads words": Forwarded's one friend is `exec`; shape 14.
+  Refusal text, specializations of detent_cli templates, an Args' bytes: named limits in the table.
+  D3 "a /proc path in any spelling": `file PATH` lines are paths (path_pattern: after `/` or at a
+  string start, to `/` or NUL; a bare one-word name is an identifier); `file /proc` (owner
+  detent-reader main.cc), `file /dev/fd`; the leaf lines go. Sites: absolute, `//`, `/dev/../proc`,
+  relative to `/`, a /proc dir for openat, /dev/fd/..: test_release_imports_names (26 values);
+  mutants imports_proc_unlisted (the reviewer's), imports_dev_fd, imports_nsgetargv.
+  `__getauxval` joins getauxval as a named limit.
+  D4 narrowed: the compiler binds configure's result and its inner structs; loader structs are
+  the census's and the golden's (freeze.md census note). Flavor: reader_bindings.cc (OBJECT lib,
+  every build) binds Get, Settings<GetInputs>, ExecSet with DETENT_READER; binding_probes.py
+  probes a READER_ONLY field in each (first error a binding's in reader_bindings.cc).
 
 ## Next
 
-1. Read fix round 1's jobs at Detent:d29c6948 (Evidence) whole, each mutant's kill reason
-   included (F2's must name `file /environ`, `/cmdline`, `/auxv`); paste `campaign brief`'s table;
-   then `campaign accept operator-input-doors correctness --confirm F1=261226-200634-6574ac
-   F2=261226-200652-efbdcd F3=261226-200705-7f07e2` is the lead's. CI on the push (A4).
+1. Read probe 261226-205540-b81c28 whole; fix; then the round's evidence at the head (A1 probes
+   both compilers, A2 mutants incl. the three new, names test in the suite, A5 binding probes and
+   differential), State "ready for review", push, State "waiting on jobs".
 2. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
    gives 126, never a kill. Of release/compat's, get_*/launch_*/managed_run_*/start_* name the old
    g_settings, launch_plan and vector shapes and stay stale.
@@ -157,5 +163,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
   with KEYS `-` has words). The Host is bound, not printed: it is the dumper's own dump_host().
 - load_config takes a Location, not Args<ConfigInputs>, so settings() reads plain data;
   detent_cli::location keeps the reads (required --config, present --system) in their order.
+- Round 2 (D4): the ruling's "every struct the dumper prints is bound whole" narrows to
+  configure's result and each struct inside it (the review's recommendation); ServiceOptions,
+  NodeOptions, HostOptions, ManagedOptions and Credential stay the census's and the golden's.
+- Round 2 (D3): the leaf lines `/cmdline`, `/environ`, `/auxv` go: every route they held runs
+  through `/proc` or `/dev/fd`, which the path lines hold; a bare `proc` under a descriptor of `/`
+  is a named limit (debug information spells identifiers so). getauxval/__getauxval stay `c` lines
+  (named limit): an owner door holds callers, never the entry (AT_HWCAP vs AT_EXECFN), and its
+  Linux callers are uncensused here.
+- Round 2 (D2): Forwarded's constructor is public (building one from words reads nothing); its
+  one friend is `exec`. Refusal text stays the program's answer (named limit).
+- Round 2: the Python files keep their own widths (imports.py 100, binding_probes.py 110) under
+  ruff format, so the diff holds only the doors.
 - Stale mutants regenerated: only those this quest's criteria cite (imports_getenv_outside_owner,
   imports_x7, x8, x9); x10 patches the logger's _deps source and still applies.

@@ -101,3 +101,17 @@ Doing entries trimmed from the journal, oldest first.
   261226-164632-2d8f84 (build, ctest -R authority|founding|relay|release|state_census|cli|state_door).
 
 
+- Fix round 1 of the correctness review (Detent:e7826b56; F1-F3), after merging main.
+  F1 "no word and no argv[0] is read outside the table": sites `split().positionals` (now
+  `Split::positional(entry)` over `Table::positionals`, `check_positionals`; no `split` without
+  positionals), `Forwarded == vector` (gone; test_set_sources reads words from a recorder run as
+  the agent), `Host::executable` (gone). Tests: args_probe shapes 7-11; test_set_sources.
+  F2 "argv and the environment are read only through a door": sites /proc/self/cmdline, environ,
+  computed /proc/%d/environ, /proc/self/auxv: imports.txt `file` lines, imports.py scans own and
+  pinned objects; the check, not a stated miss (getauxval, syscall, run-time names, toolchain
+  objects are named misses). F3 "each configure result's struct is bound whole": sites logging
+  Settings, Host, ExecSet, ManagedRun, ManagedSettings, in binding_probes.py. N2 reworded; N1, N3
+  not folded; N4, N5 pre-existing on main (hunt candidates, the lead's). Probe
+  261226-195256-b6b44e passed but ran a stale test_reader_capacity (fixed, Detent:b3a7c672).
+
+
