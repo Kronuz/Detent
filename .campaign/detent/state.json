@@ -43287,7 +43287,67 @@
       "worktree": ""
     },
     "journal-delete-flush-by-mode": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-26T20:05:33",
+          "base": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "blobs": {
+            "CHANGELOG.md": "100644:e260680662ce73a6b09a033ce4638c0eed0a682f",
+            "CMakeLists.txt": "100644:a5e529464486ac891aaa281b29203b1ef060b738",
+            "docs/mechanisms/host-delete.md": "100644:9af0d599e74bf8af2ad490f83e61def2a60c9c55",
+            "docs/mechanisms/sync-mode.md": "100644:a30f0b19110700a09bcbda6a566799a2c9c4a5c4",
+            "include/journal/host.h": "100644:f246e295b5b8c96ee757fc59c9a227c8276c294f",
+            "test/host_delete_test.cc": "100644:535d6ca961fef71888370c0ba4c61e098ab03408",
+            "test/host_support.h": "100644:91bb2ead7c9bfbd153b5d06771e231718ceec411",
+            "test/mutants.py": "100644:94bc578160e73937db7432cc320bb1d61fda17a8",
+            "test/sync_mode_test.cc": "100644:6783c0c4f0b8e4c986a4a323e8dc9544c1b5a6e2",
+            "test/sync_seam_test.cc": "100644:494b93cded90ace479e360f553162c4b4e85a44f",
+            "test/turn_log_power_test.cc": "100644:f573bf712daadf113f73365c17371c5b80e17811"
+          },
+          "by": "review",
+          "commit": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+          "criteria": "3cfb6dcc1f80e054",
+          "diffs": {
+            "CHANGELOG.md": "01ed6c465191d5e4",
+            "CMakeLists.txt": "73edc24128fa9ee7",
+            "docs/mechanisms/host-delete.md": "80c3d8ec8020370f",
+            "docs/mechanisms/sync-mode.md": "1d927485e165d742",
+            "include/journal/host.h": "ff6e35a4a0096cbb",
+            "test/host_delete_test.cc": "51fc52712c983333",
+            "test/host_support.h": "a60c96f6ccda9170",
+            "test/mutants.py": "6feb9d4da0e14f09",
+            "test/sync_mode_test.cc": "648dbd03592ffacd",
+            "test/sync_seam_test.cc": "d7255160772158d4",
+            "test/turn_log_power_test.cc": "ecd617638c6bb7ee"
+          },
+          "findings": {
+            "D1": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/journal-delete-flush-by-mode/ab.sh run 5 50",
+                  "commit": "3b56cc735caf1d861a8bfa88193ace0a39fe153f",
+                  "docs": [
+                    "docs/mechanisms/host-delete.md"
+                  ],
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261226-194312-68574e",
+                  "level": "exclusive",
+                  "seconds": 335.5,
+                  "state": "done",
+                  "what": "A1 row exclusive: strict row 261226-193554-150ee9 straddled (head full 107-160 ms)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "d17eb73bc8c1a24a7e9ae1638a364f001ac708d2",
+          "reviewed": "3b56cc735caf1d861a8bfa88193ace0a39fe153f",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [
         "completion-sync-flush-query",
         "faultlab-sync-flush-model"
@@ -43369,7 +43429,7 @@
       "risk": "high",
       "status": "review",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-26T20:05:21",
+      "updated": "2026-12-26T20:05:33",
       "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
