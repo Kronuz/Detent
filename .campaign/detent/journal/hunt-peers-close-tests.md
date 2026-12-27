@@ -32,8 +32,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-093221-434f50 |
-| A2 | 261227-093224-43b39f (close-stop at mutant 0b6090f7: FAIL peers_test.cc:1689 `host->thrown == 1`), 261227-093227-cd13eb (close-fenced at mutant 96608c3c: FAIL peers_test.cc:1725 `ended`); isolation 261227-093228-e00fd2, 261227-093229-e2a3c1 (each test passes at the other's mutant); stability 261227-092843-fca969 (8 of 8 pass), 261227-092844-fffeff (8 of 8 fail) |
+| A1 | 261227-093221-434f50, 261227-100304-9ca77a |
+| A2 | 261227-100304-9ca77a (plain pass); fails without: 261227-093224-43b39f (close-stop at mutant 0b6090f7: FAIL peers_test.cc:1689 `host->thrown == 1`), 261227-093227-cd13eb (close-fenced at mutant 96608c3c: FAIL peers_test.cc:1725 `ended`); round 1's 261227-084817-ce79df, 261227-084820-767b7f also listed by the tool (the latter died at a flaky precondition); isolation 261227-093228-e00fd2, 261227-093229-e2a3c1; stability 261227-092843-fca969 (8/8 pass), 261227-092844-fffeff (8/8 fail) |
 | A3 | 261227-093232-aadd40 |
 
 ## Result
@@ -50,3 +50,5 @@ consensus:5a0d266, test-only. peers_test.cc: close-stop (stop() reaches close()'
 A1 261227-093221-434f50. A2 261227-093224-43b39f (close-stop at mutant 0b6090f7), 261227-093227-cd13eb (close-fenced at mutant 96608c3c). A3 suite 261227-093232-aadd40. Isolation probes (no criterion): 261227-093228-e00fd2 (close-stop at the fenced mutant), 261227-093229-e2a3c1 (close-fenced at the stop mutant). Stability probes: 261227-092843-fca969 (8 of 8 pass at the head), 261227-092844-fffeff (8 of 8 fail at the fenced mutant). Round 1 jobs (35089dd, 0be8f39) are superseded: its close-fenced observed the wrong counter.
 
 CI at 5a0d266 (pushed): run 52130806517, queued 16 min when written. A2 close-stop is met (261227-093224-43b39f failed at thrown == 1 at the mutant; check the log's FAIL line against the criterion). Still queued or running when this run ended: 261227-093227-cd13eb, 093228-e00fd2, 093229-e2a3c1, suite 093232-aadd40 (the machine is loaded: the suite takes ~20 min once it starts). Next: `campaign wait` these, paste `campaign brief`'s Evidence table, write the Result, rerun nothing unless one fails.
+
+CI run 52130806517 at 5a0d266 was still queued when last read; the lead checks it before landing. main has moved 6 files (host-connection.md, links.h...): a --merge-main is the lead's.
