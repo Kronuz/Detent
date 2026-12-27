@@ -42196,6 +42196,44 @@
       "updated": "2026-12-22T17:35:07",
       "worktree": ""
     },
+    "hunt-host-outlives-journals": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "later": true,
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "Nothing enforces that a Host",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A Debug ~Host check refuses a Host destroyed while a Journal holds a group",
+      "updated": "2026-12-27T00:27:51"
+    },
     "hunt-https-broken-pipe": {
       "accepted": {},
       "after": [],
