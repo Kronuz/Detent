@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: waiting on jobs 261227-122824-4459ce 261227-122828-70b77c 261227-122831-6d455c 261227-122834-12e433 261227-122837-cfc204 261227-122903-24929b 261227-122905-78662d 261227-122908-8222df
+State: ready for review
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,9 +25,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the jobs: A1 4459ce (head), 70b77c (links-4116748, fails-without), 6d455c (no-offer-guard,
-   fails-without); A2 12e433 (ctest), cfc204 (clears-offered, fails-without); A3 24929b (TSan
-   links + rotate x20), 78662d (TSan peers x20); A4 suite 8222df. Branch pushed at 498a047: CI run.
+1. Branch CI run 52152608508 at consensus:498a047 (pushed): freebsd and plan green; linux and
+   macOS legs running when this was written. A fresh agent reads it with
+   `gh run view 52152608508 -R Kronuz/consensus`; A4's CI half waits on it.
+2. The correctness review (lead).
 
 ## Blocked on
 
@@ -37,15 +38,40 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <pending> |
-| A2 | <pending> |
-| A3 | <pending> |
-| A4 | <pending> |
+| A1 | 261227-122824-4459ce; fails without: 261227-122828-70b77c, 261227-122831-6d455c |
+| A2 | 261227-122834-12e433; fails without: 261227-122837-cfc204 |
+| A3 | 261227-122903-24929b, 261227-122905-78662d |
+| A4 | 261227-122908-8222df; CI run 52152608508 (running) |
 | A5 | `docs/mechanisms/host-connection.md` rule 3 ("A crossing: ...") |
+
+- A1 at head 4459ce: the 5 crossing ctests and boot_crossed pass. At links-4116748 (70b77c) all 5
+  crossing cases fail, boot_crossed passes: crossed_after_adopt and crossed_lower_moved
+  "established 2 and 1, refused 0 and 1, failed 1 and 0", crossed_lost_dial "failed 1 and 1",
+  replaced_crossing "failed 1 and 0", crossed_rotation's counts row answered early. At
+  no-offer-guard (6d455c) boot_crossed's new row fails: node 1 links c.
+- A2: ctest passes (0.6 s; 0 of 26673, 181859, 50306, 1071378 orders violate, rows 1-14 as the
+  table says). clears-offered (cfc204): 1397 of 26605, 5283 of 181221, 1986 of 50257, 52703 of
+  1067530 abort, FAIL line.
+- A3: ctest --repeat until-fail:20 under -fsanitize=thread: links, rotate stream-both,
+  held-caller, held-server 20 of 20 (250.8 s); peers 20 of 20 (532.4 s).
+- A4: suite 257 of 257 (907 s).
+- Probes, not evidence: 261227-122240-f62073, 261227-122511-d20919.
 
 ## Result
 
-<pending>
+D1 is built in include/consensus/transport/links.h (+27/-20): the higher node holds its answer
+to a lower node's counting crossing dial until its own dial has its answer (refuses at the
+deadline), answers a link that moves at once at once, and adopt never clears `offered`; the
+offer wakes `changed` when it ends, a rotating reload wakes every slot, and the offer refuses an
+accepting reply read while a link counts here (the boot-row guard, a ruling below). No wire byte
+changes. links_test gains crossed_after_adopt, crossed_lower_moved, crossed_lost_dial and
+replaced_crossing (rows 6, 7, 10, 13; failed 0 and 0 at both ends now, 1 at node 1 before), a
+counts row in crossed_rotation that checks node 2's answer waits, and a boot_crossed row for the
+guard, each its own ctest. test/transport/crossing_dials_model.py runs as a ctest: 0 violating
+orders of 1,330,216 across its four passes. host-connection.md rule 3 and its test table state
+the rule; docs/design/crossing-dials.md names the tests and the guard. Cost: in a crossing the
+lower node's dial completes about half a round trip later (not measured); links_test whole runs
+5.0 s. Open: CI 52152608508; rpc-lane.md's Failure row reference (outside the file set).
 
 ## Rulings I made
 
