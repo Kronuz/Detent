@@ -5,32 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+faultfs's plain-mode `keep` measures lost pages against the newest staged bytes (`staged.back()`, else `durable`), as `drop_unstaged` does, so a plain-mode power loss that keeps staged writes is scored correctly.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 `keep` measures against `staged.back()` when staged bytes exist, else `durable`; a test checks the lost-page count by value, with a `--fails-without` job at the old comparison (the row's `review3_plain_staged_keep` shape: 9 of 24 power losses per row throw at the old code).
+- A2 [artifact] A CHANGELOG line: `CHANGELOG.md`: "keep"
+- A3 The suite passes; CI is a deferred check.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+Provides faultlab's faultfs power-loss model; consumers (journal, consensus) build against the pin and see no API change.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-26 (row from journal-append-one-barrier durability review R14).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one exploration contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>

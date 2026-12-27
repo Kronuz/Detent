@@ -5,32 +5,27 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Every GitHub workflow with a `paths` filter starts on a change to any file its jobs read: release-install.yml includes packaging/**, and the other workflows are swept the same way.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] The journal lists each workflow with a `paths` filter, the files its jobs read, and the paths added: `.campaign/detent/journal/hunt-workflow-paths.md`: "packaging/**"
+- A2 A check (a script under .github/ or a test) that fails when a workflow's job reads a file outside its `paths`, with a `--fails-without` job at release-install.yml's old filter; if no sound check is cheap, A2 says so in the journal and the sweep stands alone.
+- A3 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-26.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one exploration contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>
