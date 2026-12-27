@@ -1,6 +1,6 @@
 # journal-delete-tail: journal
 
-State: waiting on jobs CI run 52064709627 (GitHub) at journal:57dcb85
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,7 +24,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. CI run 52064709627 at 57dcb85 green; then nothing: ready for the lead.
+1. Nothing: every criterion has passing evidence at journal:57dcb85; the lead reviews or lands. The mutant branch quest/detent/journal-delete-tail-mutant (journal:07d39ae, local only) backs fails-without 261226-232350-fa0306.
 
 ## Blocked on
 
@@ -43,7 +43,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | exclusive A/B 261226-234641-9a705b at journal:57dcb85 (passed; removing the step moves full mean 116.4 -> 107.6 ms, p90 125.1-154.9 -> 109.2-114.0); cause traced by strict probe 261226-224715-3739a8 at journal:d24d2f7 (200 deletes: the two redundant F_FULLFSYNCs) |
 | A2 | 261226-234641-9a705b: fix full mean 107.6 ms (107.0-108.0), p90 109.2-114.0, inside journal:1c7dab5's A/A band (pre/pre2 means 106.3-111.6, p90 109.8-121.8); plain unchanged (28.0 vs 28.5). fails-without 261226-232350-fa0306 at mutant journal:07d39ae (passed: 10 FAIL lines in flush_by_mode). Crash suite (host_delete crash*, store_found power/delete_tear) inside suite 261226-234645-1172eb |
-| A3 | suite 261226-234645-1172eb at journal:57dcb85 (passed, 254/254); CI run 52064709627 at 57dcb85 (in progress; at fa03f5b only journal_sync_seam failed, fixed in 57dcb85) |
+| A3 | suite 261226-234645-1172eb at journal:57dcb85 (passed, 254/254); CI run 52064709627 at 57dcb85 (green, 9/9 jobs; at fa03f5b run 52062451949 failed only journal_sync_seam, fixed in 57dcb85) |
 
 ## Result
 
