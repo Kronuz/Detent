@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: ready for review (consensus:947a468)
+State: waiting on jobs 261226-203739-2aab8b 261226-203742-b9e779 261226-203744-05d631 (consensus:947a468 pushed; CI running)
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. groups_test build and cases (job 261226-203604-13f245), then the A2/A3 evidence round.
+1. When the three jobs and CI end: paste `campaign brief`'s Evidence table below, answer split_check's warnings by kind (Rulings), then finish.
 
 ## Blocked on
 
