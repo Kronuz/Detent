@@ -20178,6 +20178,60 @@
         "todo": "b7799244"
       },
       "text": "to do, critical path first:\ntodo: resume journal-delete-tail (its journal waits on jobs 261226-224642-441cce and 261226-224715-3739a8, which passed 1 min ago; new): `campaign status journal-delete-tail`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T23:07:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T23:07:52",
+      "by": "operator-input-doors",
+      "closed": "Files widened with tests/docs/check_docs.py and tests/detent_agent/test_state_census.py: architecture review 3.3 (check_docs reads inputs ROLE's closure) and 3.5 (test_state_census's LITERALS move to the source-literal reader) name both edits",
+      "id": "msg-1614",
+      "text": "operator-input-doors round 3 (3.7, D12c): the Docs failure is tests/docs/check_docs.py:129-131, whose regex reads agent schema keys as {\"key\", {\"--flag\"; config.cc now spells flag(Inputs::x), so GAP generation_dir/managed_path and STALE publisher_user/reader_validation. The fix is a one-line regex in check_docs.py (also match {\"key\", {flag(), which is outside the quest's file set. Request: widen the set by tests/docs/check_docs.py. Until then I keep it out and A4's Docs job stays red. The --workers guard (ci.yml) is fixed in-set (the word comes from detent_cli's removed-options table)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T00:06:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T00:06:54",
+      "by": "operator-input-doors",
+      "closed": "Files widened with tests/docs/check_docs.py and tests/detent_agent/test_state_census.py: architecture review 3.3 (check_docs reads inputs ROLE's closure) and 3.5 (test_state_census's LITERALS move to the source-literal reader) name both edits",
+      "id": "msg-1616",
+      "text": "operator-input-doors round 3: two edits outside the file set. (1) tests/detent_agent/test_state_census.py: its LITERALS (XDG_STATE_HOME, the store paths) read object bytes, a second site of A1's class (review 3.5); the source-literal reader is imports.py's lex/spells (tests/release/imports/imports.py), so the census would import it and read each src object's sources from Ninja's deps log. (2) tests/detent_authority/*.cc and others are untouched: Argv and the main declaration live in detent_cli/main.hh, which only programs and tests that call start include. Recommend widening the set by test_state_census.py (and tests/docs/check_docs.py, msg-1614) or splitting both into a follow-up; the round lands without them, test_state_census passing at the head."
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T02:21:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T02:21:11",
+      "by": "campaign",
+      "closed": "answered in split-consensus-tests' messages: the CI limit is raised (cpp-libraries:9ef254c, consensus:0db230b), CI reruns at consensus:97f4b87",
+      "id": "msg-1617",
+      "settles": {
+        "todo": "a28e9b35"
+      },
+      "text": "to do, critical path first:\ntodo: answer split-consensus-tests (its journal waits on the lead: blocked on lead: macos-x86_64 still hits the 60 min limit at consensus:1d3e810 (see Blocked on); every other CI job green; it asks: CI run 52072014200 at consensus:1d3e810: all jobs green but macos-x86_64, cancelled at 60:00 at test 200/248 (the 4 cited mutants now 229.3/233.3/234.4/236.1 s vs 224.9/231.2/216.6/214.3 at main in 160895042739: +1..+10%, runner noise level; the 17 mutants sum 4257 s here vs 3611 s in main run 5202\u2026; new): `campaign status split-consensus-tests`, answer it (`campaign message split-consensus-tests TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T02:31:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T02:31:29",
+      "by": "campaign",
+      "closed": "landed at Detent:9694ed83 with --merge-main",
+      "id": "msg-1618",
+      "settles": {
+        "todo": "5e2dd02f"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-authority-state-tests (nothing moved it for 62 min: ready for review; to land: main changed 5 files since quest/detent/hunt-authority-state-tests branched (e.g. .github/workflows/bottles.yml): merge main into it (`campaign land hunt-authority-state-tests --merge-main`); new): `campaign land hunt-authority-state-tests --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -41948,21 +42002,54 @@
         "tests/detent_authority/test_state_mutant_*.patch"
       ],
       "hunt": "test_state.cc defines",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T02:31:37",
+          "ci_skipped": "CI 52071493785 green on every job but macos-x86_64, whose one failure is test_relay_seal_stamp (a relay seal race, hunt row); this branch changes only tests/detent_authority/test_state.cc and two mutant patches",
+          "commit": "9694ed83933d563f30c9361831170724051991d7",
+          "criteria": {
+            "A1": "261227-011654-445760 (passed at 5d047dda654e; only 1 merge from main since, none touching its files)",
+            "A2": "261227-011654-445760 (passed at 5d047dda654e; only 1 merge from main since, none touching its files); fails without: 261227-003330-7d3708, 261227-005242-130509, 261227-005245-6f39fc, 261227-013020-557e49, 261227-013022-d4f22f"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "b49383efe0b30300f538d8168bf928b48b0b2869",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-011654-445760",
+              "level": "light",
+              "seconds": 717.9,
+              "state": "done",
+              "what": "hunt-authority-state-tests check suite at b49383efe0b3"
+            }
+          ],
+          "final": true,
+          "from": "150b995ecc0642cb417d6b239a84b27e8a3a3ddf",
+          "reason": "",
+          "tested": "9694ed83933d563f30c9361831170724051991d7",
+          "waived": {
+            "261227-005248-596ef4": "the run failed only test_set, an agent http-deadline timing test under load (207 s); it passed in 261227-003338-917e67 and 261227-011654-445760, and this branch changes only tests/detent_authority/test_state.cc"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_state.cc's two uncalled tests run and check values",
-      "updated": "2026-12-27T00:05:19",
-      "worktree": "../Detent-wt/detent/hunt-authority-state-tests"
+      "updated": "2026-12-27T02:31:46",
+      "worktree": ""
     },
     "hunt-ctest-mutant-builddir": {
       "accepted": {},
       "after": [],
+      "base": "a97e853b02335d761906f3bdbcd240f876035b9c",
+      "branch": "quest/detent/hunt-ctest-mutant-builddir",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -41983,12 +42070,73 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "ctest_mutant.sh builds each mutant in its own directory",
-      "updated": "2026-12-27T00:27:53"
+      "updated": "2026-12-27T00:28:20",
+      "worktree": "../Detent-wt/detent/hunt-ctest-mutant-builddir"
     },
     "hunt-faultfs-plain-keep": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T00:31:11",
+          "base": "0159c487785f4ae8938ec20125b32ebf4781ac90",
+          "blobs": {
+            "CHANGELOG.md": "100644:6445231c217ac936c3b12680c835b959984d3350",
+            "include/faultlab/faultfs/file.h": "100644:fee4a7c875949303d91c9346940d2dc7dd7a2b36",
+            "include/faultlab/faultfs/types.h": "100644:f6d6e565b8c79db6416a30e57f1c532437d1c587",
+            "test/model_test.cc": "100644:b4b9e42c7d2f56c5f29092af661fb5679a90b47e"
+          },
+          "by": "review",
+          "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+          "criteria": "f9ecd16a54ac79af",
+          "diffs": {
+            "CHANGELOG.md": "9d61a7f46b2111c8",
+            "include/faultlab/faultfs/file.h": "0f7bcd03f4f4b96b",
+            "include/faultlab/faultfs/types.h": "0e4a1f3f5633224f",
+            "test/model_test.cc": "dd4244f66e56e749"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cmake -S . -B build-keep -DCMAKE_BUILD_TYPE=Debug && cmake --build build-keep --target faultlab_model_test -j2 && ./build-keep/faultlab_model_test'",
+                  "commit": "cfd90317403e346dc07702a0aed377ec9eeeebac",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "261227-002848-fa933e",
+                  "level": "light",
+                  "seconds": 12.6,
+                  "state": "done",
+                  "what": "keep tests at 0159c48's code (mutant cfd9031): model_test must fail"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cmake -S . -B build-keep -DCMAKE_BUILD_TYPE=Debug && cmake --build build-keep --target faultlab_model_test -j2 && ./build-keep/faultlab_model_test'",
+                  "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261227-002850-d26ef0",
+                  "level": "light",
+                  "seconds": 11.2,
+                  "state": "done",
+                  "what": "keep tests pass at the head 35004c5"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "c70c5fd1f21953f65b6ee6665beb46328eaca0c8",
+          "reviewed": "22bcb287e4f3da808edf8636049c116f461f5a2f",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "0159c487785f4ae8938ec20125b32ebf4781ac90",
       "branch": "quest/detent/hunt-faultfs-plain-keep",
@@ -42016,18 +42164,55 @@
         "CHANGELOG.md"
       ],
       "hunt": "faultfs plain-mode",
-      "journal": "../Detent-wt/detent/hunt-faultfs-plain-keep",
-      "landed": [],
-      "lenses": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:28:00",
+          "ci": {
+            "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+            "runs": [
+              52068935674
+            ]
+          },
+          "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+          "criteria": {
+            "A1": "261227-002850-d26ef0; fails without: 261227-000436-4b99ea, 261227-002848-fa933e",
+            "A2": "CHANGELOG.md \"2026-12-26 / Fixed\" in faultlab at 22bcb28",
+            "A3": "261227-002853-eb62e3"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-002853-eb62e3",
+              "level": "light",
+              "seconds": 24.5,
+              "state": "done",
+              "what": "hunt-faultfs-plain-keep check suite at 35004c530b7a"
+            }
+          ],
+          "final": true,
+          "from": "0159c487785f4ae8938ec20125b32ebf4781ac90",
+          "later": [],
+          "reason": "",
+          "tested": "35004c530b7a549be86c943b2312ec77a1777ef4"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
-      "updated": "2026-12-27T00:07:41",
-      "worktree": "../faultlab-wt/detent/hunt-faultfs-plain-keep"
+      "updated": "2026-12-27T01:28:33",
+      "worktree": ""
     },
     "hunt-frames-service-invariant": {
       "accepted": {},
@@ -42251,19 +42436,69 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-27T00:46:45",
+          "reason": "A Debug-only assert in ~Host plus its test: Release code, on-disk bytes and signatures are unchanged (A2 job 261227-003433-16ee9b); the lead read the diff (host.h: one destructor, copy already deleted so no move change)",
+          "risk": [
+            "normal",
+            "low"
+          ],
+          "voided": [],
+          "weakened": [
+            "risk normal -> low"
+          ]
+        }
+      ],
       "hunt": "Nothing enforces that a Host",
-      "journal": "../Detent-wt/detent/hunt-host-outlives-journals",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:08:44",
+          "ci": {
+            "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+            "runs": [
+              52070918734
+            ]
+          },
+          "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+          "criteria": {
+            "A1": "261227-004719-4c3815; fails without: 261227-003422-54b359",
+            "A2": "261227-003433-16ee9b",
+            "A3": "docs/mechanisms/group-lifetime.md rule 2, include/journal/host.h Host comment, CHANGELOG 2026-12-27",
+            "A4": "261227-003425-1d7852"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "435e516ce381d74fe785dd688c87b1f76117502c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-003425-1d7852",
+              "level": "light",
+              "seconds": 517.9,
+              "state": "done",
+              "what": "hunt-host-outlives-journals check suite at 435e516ce381"
+            }
+          ],
+          "final": true,
+          "from": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+          "later": [],
+          "reason": "",
+          "tested": "435e516ce381d74fe785dd688c87b1f76117502c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
-      "risk": "normal",
-      "status": "active",
+      "risk": "low",
+      "status": "landed",
       "title": "A Debug ~Host check refuses a Host destroyed while a Journal holds a group",
-      "updated": "2026-12-27T00:28:16",
-      "worktree": "../journal-wt/detent/hunt-host-outlives-journals"
+      "updated": "2026-12-27T01:10:06",
+      "worktree": ""
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
@@ -42428,6 +42663,8 @@
     "hunt-quiescence-docs": {
       "accepted": {},
       "after": [],
+      "base": "55440171a2bb45b464d9f909813fdc31103156f4",
+      "branch": "quest/detent/hunt-quiescence-docs",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42438,19 +42675,82 @@
       ],
       "consumes": [],
       "files": [
-        "docs/quiescence.md"
+        "docs/mechanisms/quiescence.md"
       ],
       "hunt": "consensus docs quiescence.md",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:27:10",
+          "ci_skipped": "docs-only change (docs/mechanisms/quiescence.md); the CI the tool reads is consensus main's 52043680604, red on the pre-existing TSan rotate_held and starved macOS, which a docs page cannot change",
+          "commit": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114",
+          "criteria": {
+            "A1": "`docs/mechanisms/quiescence.md` contains \"AppendNoOp\" (rest-ends bullet)",
+            "A2": "[manual] the lead, 2026-12-27, checked the page at consensus:fe07885 against core_drive.h:37-48 (`wakes`), :69-78 (`leader_at_rest`), core_election.h:90-97 (`handle(AppendNoOp)` wakes a resting leader when it places the NoOp) and core_receive.h:175-182 (follower rest: commit covers the log, committed membership, leader votes and is not leaving, no reinstall, no forwarded read); each stated rule holds. The page omits the per-peer keepalive and blocked conditions of leader_at_rest, a detail below the page's level"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-010507-bfd915",
+              "level": "light",
+              "seconds": 1309.4,
+              "state": "done",
+              "what": "hunt-quiescence-docs check suite at fe0788551bc2"
+            }
+          ],
+          "final": true,
+          "from": "55440171a2bb45b464d9f909813fdc31103156f4",
+          "reason": "",
+          "tested": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "landed",
       "title": "consensus quiescence.md states the current rest and wake rules",
-      "updated": "2026-12-27T00:27:55"
+      "updated": "2026-12-27T01:27:35",
+      "worktree": ""
+    },
+    "hunt-relay-seal-stamp": {
+      "accepted": {},
+      "after": [],
+      "base": "668b465e9959467768ed41226baf28b15ea56ace",
+      "branch": "quest/detent/hunt-relay-seal-stamp",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_relay/test_relay_seal_stamp.py",
+        "src/detent_relay/http_upstream.cc",
+        "src/detent_relay/namespace_relay.cc",
+        "src/detent_relay/service.cc"
+      ],
+      "hunt": "test_relay_seal_stamp fails",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "test_relay_seal_stamp's seal check holds on a slow runner",
+      "updated": "2026-12-27T02:43:11",
+      "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
@@ -42516,6 +42816,49 @@
       "title": "linux-tsan test_authority_snapshot_catchup: /v2/read never succeeds after the catch-up",
       "updated": "2026-12-22T02:15:36",
       "worktree": ""
+    },
+    "hunt-turnlog-regrow": {
+      "accepted": {},
+      "after": [],
+      "base": "435e516ce381d74fe785dd688c87b1f76117502c",
+      "branch": "quest/detent/hunt-turnlog-regrow",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "later": true,
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "bench/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "journal TurnLog's byte buffer follows",
+      "journal": "../Detent-wt/detent/hunt-turnlog-regrow",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "normal",
+      "status": "active",
+      "title": "TurnLog's buffer does not regrow on every k to 2k group oscillation",
+      "updated": "2026-12-27T02:43:02",
+      "worktree": "../journal-wt/detent/hunt-turnlog-regrow"
     },
     "hunt-unprefixed-guard": {
       "accepted": {},
@@ -42595,17 +42938,51 @@
         ".github/workflows/**"
       ],
       "hunt": "release-install.yml's",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T02:22:18",
+          "ci": {
+            "commit": "4367118e89af8a5a4190affd4d01f4f2c70f063d",
+            "runs": [
+              52079239080
+            ]
+          },
+          "commit": "7cfdf77448fee578aba06e3df5e13cbf17a6b21f",
+          "criteria": {
+            "A1": "`.campaign/detent/journal/hunt-workflow-paths.md`: \"packaging/**\"",
+            "A2": "[manual] the lead, 2026-12-27: no sound cheap check (the packaging gap is read through a CMake install(DIRECTORY) rule no workflow-YAML check sees, see Rulings); accepted, the sweep stands alone",
+            "A3": "CI green at 4367118e89af"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "4367118e89af8a5a4190affd4d01f4f2c70f063d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-020757-65dce5",
+              "level": "light",
+              "seconds": 846.1,
+              "state": "done",
+              "what": "hunt-workflow-paths check suite at 4367118e89af"
+            }
+          ],
+          "final": true,
+          "from": "eebfddc821c6f29a90399b9c15757248784e2b20",
+          "reason": "",
+          "tested": "4367118e89af8a5a4190affd4d01f4f2c70f063d"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every workflow's paths cover the files its jobs read",
-      "updated": "2026-12-26T23:44:42",
-      "worktree": "../Detent-wt/detent/hunt-workflow-paths"
+      "updated": "2026-12-27T02:22:26",
+      "worktree": ""
     },
     "install-no-rpm-tooling": {
       "accepted": {},
@@ -58386,7 +58763,9 @@
         "tests/detent_agent/test_set*",
         "tests/detent_agent/test_agent_default_source*",
         "tests/detent_authority/CMakeLists.txt",
-        "tests/detent_agent/test_private_config.cc"
+        "tests/detent_agent/test_private_config.cc",
+        "tests/docs/check_docs.py",
+        "tests/detent_agent/test_state_census.py"
       ],
       "landed": [],
       "lenses": [
@@ -58397,14 +58776,20 @@
       "needs": [
         "rc5-operator-values"
       ],
+      "parked": "2026-12-27T01:45:29",
       "provides": [
         "detent:operator-inputs"
       ],
+      "question": "Bound the operator-input guarantee with a C6 limit (spellings crafted to defeat the lexical scan) and land after one bounded round fixing D13-D15, D20, or continue to full lexical soundness (preprocessed TUs, link-time main check)?",
+      "reason": "round 3 design review CHANGES (Detent:553244bc): D13-D18 blocking, each in a round-2 class",
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "blocked",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-26T23:02:47",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-27T01:45:29",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
@@ -65608,7 +65993,7 @@
           "final": true,
           "from": "3467bb37e83f56267dcccbe64100ffa58a246ee3",
           "later": [
-            "261226-183146-da8998"
+            "261227-013326-77f9b1"
           ],
           "reason": "",
           "tested": "1f6af17dcbae015eff56b918daad123e21258044"
@@ -65627,7 +66012,7 @@
       "risk": "low",
       "status": "landed",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T18:31:46",
+      "updated": "2026-12-27T01:33:26",
       "worktree": ""
     },
     "reader-test-thread-count": {

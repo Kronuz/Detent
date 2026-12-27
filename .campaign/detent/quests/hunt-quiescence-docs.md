@@ -5,11 +5,11 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-consensus docs/quiescence.md states the current rest condition and wake list, matching docs/lazy-noop.md and the code (AppendNoOp in the wake list).
+consensus docs/mechanisms/quiescence.md states the current rest condition and wake list, matching docs/lazy-noop.md and the code (AppendNoOp in the wake list).
 
 ## Acceptance criteria
 
-- A1 [artifact] `docs/quiescence.md`: "AppendNoOp"
+- A1 [artifact] `docs/mechanisms/quiescence.md`: "AppendNoOp"
 - A2 [manual] The lead checks each stated rule against include/consensus/core.h at the landed code, with file:line in the journal.
 
 ## Contracts
