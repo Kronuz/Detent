@@ -27,7 +27,6 @@ import re
 import resource
 import secrets
 import shutil
-import signal
 import socket
 import ssl
 import statistics
@@ -86,6 +85,8 @@ class Sandbox:
             XDG_RUNTIME_DIR=str(self.home / "run"),
         )
         self.port = 0
+        self.process: subprocess.Popen[bytes] | None = None
+        self.startup_seconds = 0.0
 
     def make(self) -> None:
         for sub in ("tmp", "config", "state", "run"):
@@ -98,32 +99,33 @@ class Sandbox:
         )
 
     def authority(self) -> None:
-        """Starts the authority on a free port and waits until --status answers."""
+        """Starts the authority in the foreground on a free port (`--daemonize` bounds startup at 30 s,
+        which a 5M-knob recovery exceeds) and waits until --status answers; returns the seconds it took."""
         self.port = free_port()
         for file in ("managed.json", "producer.json"):
             if (self.founded / file).exists():
                 edit(self.founded / file, lambda d: d.update(port=self.port))
-        started = self.run(BUILD / "src/detent-authority", "--daemonize", "--port", self.port)
-        if started.returncode:
-            raise RuntimeError(f"detent-authority: {started.stdout}{started.stderr}")
-        for file in ("managed.json", "producer.json"):  # founded now, if it was not before
-            edit(self.founded / file, lambda d: d.update(port=self.port))
+        start = time.perf_counter()
+        log = (self.root / "authority.log").open("a")
+        self.process = subprocess.Popen(
+            [str(BUILD / "src/detent-authority"), "--port", str(self.port)], env=self.env, stdout=log, stderr=log
+        )
         deadline = time.monotonic() + 600
         while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                raise RuntimeError(f"detent-authority exited {self.process.returncode}; see {log.name}")
             if self.run(BUILD / "src/detent-authority", "--status", "--port", self.port).returncode == 0:
+                for file in ("managed.json", "producer.json"):  # founded now, if it was not before
+                    edit(self.founded / file, lambda d: d.update(port=self.port))
+                self.startup_seconds = time.perf_counter() - start
                 return
             time.sleep(0.2)
         raise RuntimeError("detent-authority did not become ready")
 
-    def pid(self, *command: object) -> int:
-        out = self.run(*command).stdout
-        for line in out.splitlines():
-            if line.startswith("running (pid "):
-                return int(line.split("pid ")[1].rstrip(")"))
-        raise RuntimeError(f"no pid in {out!r}")
-
     def stop_authority(self) -> None:
-        stop(self.pid(BUILD / "src/detent-authority", "--status", "--port", self.port))
+        self.process.terminate()
+        if self.process.wait(timeout=120):
+            raise RuntimeError(f"detent-authority stopped with {self.process.returncode}")
 
     def credential(self) -> dict[str, Any]:
         return json.loads((self.founded / "producer.json").read_text())
@@ -144,18 +146,6 @@ def edit(path: Path, change: Any) -> None:
     with os.fdopen(fd, "w") as f:
         json.dump(document, f, indent=1)
     os.replace(staged, path)
-
-
-def stop(pid: int, timeout: float = 120) -> None:
-    os.kill(pid, signal.SIGTERM)
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
-            return
-        time.sleep(0.1)
-    raise RuntimeError(f"pid {pid} did not stop")
 
 
 class Producer:
@@ -294,6 +284,7 @@ def prepare(knobs: int, root: Path) -> None:
     marks: dict[str, Any] = {"knobs": knobs, "commit": git_commit()}
     sandbox.authority()  # founds
     sandbox.stop_authority()
+    marks["founding_seconds"] = sandbox.startup_seconds
     if knobs > 500_000:
         profile = json.loads(CAPACITY.read_text())
         edit(
@@ -320,17 +311,18 @@ def prepare(knobs: int, root: Path) -> None:
     marks["load_seconds"] = publish(producers, batches(list(range(knobs)), lambda i: 3 * i + 1))
     print(f"loaded {knobs} knobs in {marks['load_seconds']:.1f} s", flush=True)
     start = time.perf_counter()
-    agent = sandbox.run(BUILD / "src/detent-agent", "--daemonize")
-    if agent.returncode:
-        raise RuntimeError(f"detent-agent: {agent.stdout}{agent.stderr}")
-    deadline = time.monotonic() + 1800
+    log = (sandbox.root / "agent.log").open("a")
+    agent = subprocess.Popen([str(BUILD / "src/detent-agent")], env=sandbox.env, stdout=log, stderr=log)
+    deadline = time.monotonic() + 1200
     while agent_counts(sandbox) != knobs:
-        if time.monotonic() > deadline:
-            raise RuntimeError(f"agent holds {agent_counts(sandbox)} of {knobs} knobs")
+        if time.monotonic() > deadline or agent.poll() is not None:
+            raise RuntimeError(f"agent holds {agent_counts(sandbox)} of {knobs} knobs; see {log.name}")
         time.sleep(0.5)
     marks["agent_seconds"] = time.perf_counter() - start
-    marks["authority_rss_kib"] = rss(sandbox.pid(BUILD / "src/detent-authority", "--status", "--port", sandbox.port))
-    stop(sandbox.pid(BUILD / "src/detent-agent", "--status"))
+    assert sandbox.process is not None
+    marks["authority_rss_kib"] = rss(sandbox.process.pid)
+    agent.terminate()
+    agent.wait(timeout=120)
     sandbox.stop_authority()
     marks["store_bytes"] = tree_bytes(sandbox.store)
     marks["authority_bytes"] = tree_bytes(sandbox.state / "authority")
@@ -446,7 +438,8 @@ def measure_set(knobs: int, root: Path, out: Path, reps: int) -> dict[str, Any]:
                 "full_flush_ns_p50": flush,
             },
             "http_api": throughput,
-            "authority_rss_kib": rss(sandbox.pid(BUILD / "src/detent-authority", "--status", "--port", sandbox.port)),
+            "authority_rss_kib": rss(sandbox.process.pid) if sandbox.process else 0,
+            "authority_startup_seconds": sandbox.startup_seconds,
         }
     finally:
         sandbox.stop_authority()
