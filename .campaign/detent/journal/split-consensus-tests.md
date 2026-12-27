@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: waiting on jobs 261227-002956-c4f07a, 261227-002956-b89cd5, 261227-002956-e6f9c2 (A2, A3 at consensus:db3e4d7), then CI of db3e4d7
+State: ready for review (consensus:1d3e810; unity timing 261227-005803-1de832; A2/A3 reruns queued)
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-00. CI 52059535830 (fd66c21): mutants fixed (consensus_mutant_* 193-247 s on macos-x86_64, main 214-232 for the same ones: repair-ignores 203.3, repair-above 203.9, repair-below 224.9, limits 231.4) but macos-x86_64 was cancelled at 60 min again at test 160/248: its build ran 25 min against 14.5 min at main run 52023517712 (main's whole job 52.5 min). Cause: each split piece re-parses the headers; per-TU compile (job 261226-235732-3b1dbe, ninja -j1, CI flags, ccache off): base consensus_test 41.4 s, worker_test 71.6 s, groups_test 108.8 s (221.8 s); head consensus 6 pieces 147 s, worker 7 pieces 426 s groups 7 pieces 376 s: split total about 950 s vs base 222 s). Unity job 261227-002745-a40e64 (same flags): consensus 63.3, worker 104.3, groups 87.0 = 254.5 s. Fix consensus:831343a + db3e4d7 (fetch_alongside default argument only in groups_test.cc): UNITY_BUILD (one TU per suite) on the three split targets + mutants.sh finds the unity command. Next: job timing the unity build, ctest of the suites, e2e mutant; campaign verify; push; read CI.
+00. CI 52059535830 (fd66c21): mutants fixed (consensus_mutant_* 193-247 s on macos-x86_64, main 214-232 for the same ones: repair-ignores 203.3, repair-above 203.9, repair-below 224.9, limits 231.4) but macos-x86_64 was cancelled at 60 min again at test 160/248: its build ran 25 min against 14.5 min at main run 52023517712 (main's whole job 52.5 min). Cause: each split piece re-parses the headers; per-TU compile (job 261226-235732-3b1dbe, ninja -j1, CI flags, ccache off): base consensus_test 41.4 s, worker_test 71.6 s, groups_test 108.8 s (221.8 s); head consensus 6 pieces 147 s, worker 7 pieces 426 s groups 7 pieces 376 s: split total about 950 s vs base 222 s). Unity job 261227-002745-a40e64 (same flags): consensus 63.3, worker 104.3, groups 87.0 = 254.5 s. Fix consensus:831343a + 1d3e810 (groups_test_fetch.cc skips the unity build: its fetch_alongside definition repeats groups_test.cc's default argument, and removing it fails split_check, job c4f07a, so db3e4d7 was reverted): UNITY_BUILD (one TU per suite) on the three split targets + mutants.sh finds the unity command. Next: job timing the unity build, ctest of the suites, e2e mutant; campaign verify; push; read CI.
 
 0. CI 52045474833 failed: macos-x86_64 hit the 60 min limit (consensus_mutant_* about 35% slower than at main). Cause measured (job 261226-221833-cca34e, unit build of one mutant, Release, ccache off, 3 reps): main 5544017 25.5-27.4 s; 947a468 78.9-101.0 s (6 TUs each re-parse Core's headers). Fix consensus:fd66c21: mutants.sh builds the pieces as one generated TU. Job 261226-223038-af236d: 27.0-33.0 s, unit passes (40017 checks, 0 failures). Then: probe 366064 (real mutants.sh on two mutants), State ready for review, push, read CI.
 
