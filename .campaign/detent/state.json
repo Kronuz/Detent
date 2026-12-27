@@ -20032,6 +20032,21 @@
         "todo": "f94acacd"
       },
       "text": "to do, critical path first:\ntodo: resume operator-input-doors (its journal waits on jobs 261226-182120-a1a0a9, 261226-182134-1f6a54, 261226-182136-38cfa8, 261226-182138-cb2cb8, 261226-182140-f2d352, 261226-182142-c4ca00, 261226-182145-abf325, 261226-182147-a9e87c, 261226-182149-f59ab0, 261226-182151-fdb286, 261226-182153-025a4a and 261226-182155-1cdae0, which ended (done, failed) 25 min ago; new): `campaign status operator-input-doors`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T19:49:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T19:49:40",
+      "by": "campaign",
+      "closed": "set review; durability reviewer launched",
+      "id": "msg-1608",
+      "settles": {
+        "todo": "b70cae89"
+      },
+      "text": "to do, critical path first:\ntodo: review journal-delete-flush-by-mode (its journal says waiting on jobs 261226-194312-68574e; then launch its correctness review; new): `campaign set journal-delete-flush-by-mode status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
