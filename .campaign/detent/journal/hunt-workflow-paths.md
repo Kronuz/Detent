@@ -53,7 +53,7 @@ Sweep of every workflow with a filter (read = what its jobs execute, scan or ins
 | ci.yml | push paths-ignore | one read under an ignored path, not fixable by adding paths: see Blocked on |
 | tls-fixture-diagnostics.yml | none (dispatch only) | n/a |
 
-Not done in the sweep: no path was removed. YAML of all 9 files parses (ruby). Evidence of the edits: the pushed branch starts release-install, release-services, rpm and bottles (each lists its own file), CI run ids below.
+Not done in the sweep: no path was removed. YAML of all 9 files parses (ruby). Evidence of the edits: the pushed branch starts release-install, release-services, rpm and bottles (each lists its own file), CI runs at 39cba3ab (queued, not yet read): CI 52065174183, Release install 52065173800, Release services 52065173773, RPM 52065173794, Bottles 52065173886. A3 waits on them; a fresh agent reads them with `gh run view ID` (`gh run watch -i 120`), and Bottles/RPM are publish=false on a branch push.
 
 ## Rulings I made
 
