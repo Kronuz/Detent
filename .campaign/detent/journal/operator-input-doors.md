@@ -12,25 +12,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Fix round 1 of the correctness review (Detent:e7826b56, CHANGES; F1-F3 blocking), at
-  Detent:d6ba6414 after merging main. F1, invariant "no word and no argv[0] is read outside the
-  table": sites (1) `split().positionals` (now `Split::positional(entry)` over `Table::positionals`,
-  `Kind::positional` entries GetInputs::name, SetInputs::name/definition, `check_positionals`
-  refuses a word more by name; no `split` without positionals), (2) `Forwarded == vector` (gone;
-  test_set_sources reads launch and set words from a recorder run as the agent), (3)
-  `Host::executable` (gone; `Host::live()`). Tests: args_probe.cc shapes 7-11 (split without
-  positionals, split's words compared, bound and indexed, Forwarded compared, host.executable),
-  test_set_sources' positional and recorder checks. F2, invariant "argv and the environment are
-  read only through a door": sites /proc/self/cmdline, /proc/self/environ, computed /proc/%d/environ,
-  /proc/self/auxv (AT_EXECFN): imports.txt `file` lines, imports.py scans own and pinned objects
-  for the NUL-terminated name; mutants imports_proc_self_files (the reviewer's patch),
-  imports_proc_pid_environ, imports_proc_self_auxv (archive member). Chosen: the check, not a
-  stated miss; getauxval, syscall, run-time-built names and toolchain objects are named misses in
-  the doc. F3, invariant "a configure result's struct, and each inside one, is bound whole": sites
-  detent_logging::Settings (put_logging), Host (dump_host), ExecSet (set_configured), ManagedRun
-  and ManagedSettings (agent role); each added to binding_probes.py (18 structs). N2: doc line
-  reworded. N1, N3: not folded (outside the findings' classes). N4, N5: pre-existing on main, left.
-  Probe 261226-195256-b6b44e (passed, but test_reader_capacity built stale: its `host.executable` read, fixed at Detent:b3a7c672).
+- Fix round 1 of the correctness review (Detent:e7826b56; F1-F3), after merging main.
+  F1 "no word and no argv[0] is read outside the table": sites `split().positionals` (now
+  `Split::positional(entry)` over `Table::positionals`, `check_positionals`; no `split` without
+  positionals), `Forwarded == vector` (gone; test_set_sources reads words from a recorder run as
+  the agent), `Host::executable` (gone). Tests: args_probe shapes 7-11; test_set_sources.
+  F2 "argv and the environment are read only through a door": sites /proc/self/cmdline, environ,
+  computed /proc/%d/environ, /proc/self/auxv: imports.txt `file` lines, imports.py scans own and
+  pinned objects; the check, not a stated miss (getauxval, syscall, run-time names, toolchain
+  objects are named misses). F3 "each configure result's struct is bound whole": sites logging
+  Settings, Host, ExecSet, ManagedRun, ManagedSettings, in binding_probes.py. N2 reworded; N1, N3
+  not folded; N4, N5 pre-existing on main (hunt candidates, the lead's). Probe
+  261226-195256-b6b44e passed but ran a stale test_reader_capacity (fixed, Detent:b3a7c672).
 
 ## Next
 
@@ -74,7 +67,7 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 |---|---|
 | A1 | at Detent:d29c6948 (pending): 261226-200634-6574ac (clang++), 261226-200636-17b81f (g++-16) |
 | A2 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce; fails without: 261226-200639-7a5c82 (X7), 261226-200641-16b3b4 (X8), 261226-200644-fc8bef (X9), 261226-200646-516ff4 (X10), 261226-200649-1d2564 (getenv outside its owner), 261226-200652-efbdcd (imports_proc_self_files), 261226-200654-6f47b9 (imports_proc_pid_environ), 261226-200657-2a5409 (imports_proc_self_auxv), 261226-200700-09295c (census_environment_object, test_state_census) |
-| A3 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce (the golden is test_release_config_effective in it); fails without 261226-200702-251e1c (logging_flag_added); msg-1 at Detent:75ab0175: suite 261226-151432-209d68 (passed), test_set in slot detent-operator-input-doors-refused 261226-151420-b4f778 (passed); fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1; probe 261226-153520-44700d |
+| A3 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce (the golden is test_release_config_effective in it); fails without 261226-200702-251e1c (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-201030-a09456 (pending; rerun of 261226-151420-b4f778); fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1; probe 261226-153520-44700d |
 | A5 | at Detent:d29c6948 (pending): 261226-200705-7f07e2 (binding_probes.py: 18 structs), 261226-200708-29dd4d (differential.sh against the branch base 3d6ca952) |
 | A4 | CI on the push of Detent:d29c6948 |
 
