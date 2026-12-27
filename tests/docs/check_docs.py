@@ -127,8 +127,11 @@ def config_keys() -> tuple[set[str], set[str]]:
         ):
             source.update(re.findall(r'"([a-z][a-z0-9_]*)"', body))
     for rel in ("detent_authority/main.cc", "detent_agent/config.cc"):
-        # Each schema entry: a key and its flag, or its own name where no flag names it.
-        source.update(re.findall(r'\{"([a-z_]+)",\s*\{"(?:--|[a-z_]+")', (SRC / rel).read_text()))
+        # Each schema entry: a key and its flag (a spelled `--flag`, or the table's entry through
+        # `flag(Inputs::...)`, which inputs ROLE's closure lists), or its own name where no flag names it.
+        source.update(
+            re.findall(r'\{"([a-z_]+)",\s*\{(?:"(?:--|[a-z_]+")|flag\()', (SRC / rel).read_text())
+        )
     return docs, source
 
 

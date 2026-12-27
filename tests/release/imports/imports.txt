@@ -27,9 +27,11 @@ door _NSGetArgc
 file /proc src/detent_agent/main.cc
 file /dev/fd
 
-# The auxiliary vector (AT_EXECFN is argv[0]'s path): the CPU-feature probes' AT_HWCAP reads.
-door getauxval
-door __getauxval
+# The auxiliary vector (AT_EXECFN is argv[0]'s path): the CPU-feature probes' AT_HWCAP reads, from
+# CI's Linux arm64 census (crc32c's inline cpu_has_hardware in node.cc and service_runtime.cc, the
+# pinned sha256's ARM kernel, libgcc's LSE probe); x86_64 references neither.
+door getauxval detent_authority_node:node.cc.o detent_authority_service:service_runtime.cc.o sha256@e41c58625f9e/sha256:sha256_arm.cc.o
+door __getauxval toolchain:libgcc.a(lse-init.o)
 
 # stdin, and the terminal and stdin as files: no program reads them (read(0, ...) is C2).
 door stdin

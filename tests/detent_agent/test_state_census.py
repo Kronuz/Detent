@@ -1,24 +1,64 @@
 """The state directory's census (design C5, R2): no object of a program but config.cc's locates S.
 
-Every object built from src/ is read as the compiler left it: one that references
-detent_cli::default_state_dir or detent_cli::default_agent_state_dir (any call, pointer or
-using-declaration links the symbol), or holds the string XDG_STATE_HOME or the system agent store's
-path (D248: one spelling), locates S outside the door. Only src/detent_cli/config.cc's object may.
-No list of exceptions.
+Every object built from src/ is read: one that references detent_cli::default_state_dir or
+detent_cli::default_agent_state_dir (any call, pointer or using-declaration links the symbol), or
+whose sources (its translation unit and headers, from Ninja's deps log) spell XDG_STATE_HOME or the
+system agent store's path in a string literal (D248: one spelling) or name ConfigInputs'
+`xdg_state_home` entry, locates S outside the door. The sources are read as the import list reads
+them (tests/release/imports/imports.py's `lex`): an optimizer that writes a literal into instruction
+immediates leaves no bytes to find. Only src/detent_cli/config.cc's object may reference the
+symbols; only config.cc and config.hh (ConfigInputs, the variable's table) may spell the names. No
+list of exceptions.
 
     test_state_census.py BUILD_SRC_DIR
 """
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("imports", ROOT / "tests/release/imports/imports.py")
+assert _spec and _spec.loader
+imports = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(imports)
+
 # Itanium mangling of each name inside detent_cli: the length prefix makes each match exact.
 SYMBOLS = (b"17default_state_dir", b"23default_agent_state_dir")
-LITERALS = (b"XDG_STATE_HOME", b"var/lib/detent-agent", b"var/db/detent-agent")
+LITERALS = ("XDG_STATE_HOME", "var/lib/detent-agent", "var/db/detent-agent")
+ENTRY = "xdg_state_home"
 DOOR = Path("detent_cli.dir") / "detent_cli" / "config.cc.o"
+DOOR_SOURCES = {ROOT / "src/detent_cli/config.cc", ROOT / "src/detent_cli/config.hh"}
+
+
+def deps(build: Path) -> dict[Path, list[Path]]:
+    """Each object's sources, from Ninja's deps log."""
+    result = subprocess.run(["ninja", "-C", str(build), "-t", "deps"], capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise SystemExit(f"FAIL setup: ninja -t deps: {result.stderr.strip()}")
+    out: dict[Path, list[Path]] = {}
+    current: Path | None = None
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            current = None
+        elif not line.startswith(" "):
+            current = (build / line.split(": #deps", 1)[0]).resolve()
+            out[current] = []
+        elif current is not None:
+            out[current].append((build / line.strip()).resolve())
+    return out
+
+
+def spelled(path: Path, cache: dict[Path, list[str]]) -> list[str]:
+    """The state names PATH spells: a literal holding one, or ConfigInputs' entry by name."""
+    if path not in cache:
+        literals, tokens = imports.lex(path.read_text(errors="replace"))
+        found = [name for name in LITERALS if any(name in literal for literal in literals)]
+        cache[path] = found + ([f"ConfigInputs::{ENTRY}"] if ENTRY in tokens else [])
+    return cache[path]
 
 
 def undefined(path: Path) -> bytes:
@@ -50,14 +90,21 @@ def main() -> int:
     if not any(path.name == "main.cc.o" and "detent_agent" in path.parts for path in objects):
         print(f"setup: no object of src/detent_agent/main.cc under {root}")
         return 2
+    sources = deps(root.resolve().parent)
+    cache: dict[Path, list[str]] = {}
     failures = 0
     for path in objects:
         if path == door[0]:
             continue
+        if path.resolve() not in sources:
+            print(f"setup: Ninja's deps log has no sources for {path}")
+            return 2
         names = undefined(path)
         found = [symbol.decode()[2:] for symbol in SYMBOLS if symbol in names]
-        data = path.read_bytes()
-        found += [literal.decode() for literal in LITERALS if literal in data]
+        for source_file in sources[path.resolve()]:
+            if source_file in DOOR_SOURCES or not source_file.is_relative_to(ROOT / "src"):
+                continue
+            found += [f"{name} in {source_file.relative_to(ROOT)}" for name in spelled(source_file, cache)]
         if found:
             failures += 1
             print(
