@@ -69639,6 +69639,20 @@
       "journal": "../Detent-wt/detent/split-consensus-tests",
       "landed": [],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-27T02:21:19",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "at": "2026-12-27T02:21:19",
+          "by": "lead",
+          "closed": "answered by the lead's CI limit change (cpp-libraries:9ef254c, consensus:0db230b); CI 52080585622 at consensus:97f4b87 ran macos-x86_64 to completion",
+          "id": "msg-1",
+          "text": "Lead: option 1, the limit. cpp-libraries:9ef254c adds timeout_minutes to cmake.yml; consensus:0db230b (main) sets build jobs to 90 min and the test step to 80. Merged into the quest branch as consensus:97f4b87; CI there decides the landing."
+        }
+      ],
       "milestone": "N1",
       "needs": [],
       "provides": [],
@@ -69646,7 +69660,7 @@
       "risk": "low",
       "status": "active",
       "title": "consensus's three large test suites split along their fixtures and scenarios",
-      "updated": "2026-12-26T20:46:42",
+      "updated": "2026-12-27T03:47:11",
       "worktree": "../consensus-wt/detent/split-consensus-tests"
     },
     "split-detent": {
