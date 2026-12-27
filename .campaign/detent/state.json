@@ -20190,6 +20190,18 @@
       "closed": "Files widened with tests/docs/check_docs.py and tests/detent_agent/test_state_census.py: architecture review 3.3 (check_docs reads inputs ROLE's closure) and 3.5 (test_state_census's LITERALS move to the source-literal reader) name both edits",
       "id": "msg-1614",
       "text": "operator-input-doors round 3 (3.7, D12c): the Docs failure is tests/docs/check_docs.py:129-131, whose regex reads agent schema keys as {\"key\", {\"--flag\"; config.cc now spells flag(Inputs::x), so GAP generation_dir/managed_path and STALE publisher_user/reader_validation. The fix is a one-line regex in check_docs.py (also match {\"key\", {flag(), which is outside the quest's file set. Request: widen the set by tests/docs/check_docs.py. Until then I keep it out and A4's Docs job stays red. The --workers guard (ci.yml) is fixed in-set (the word comes from detent_cli's removed-options table)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T00:06:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T00:06:54",
+      "by": "operator-input-doors",
+      "closed": "Files widened with tests/docs/check_docs.py and tests/detent_agent/test_state_census.py: architecture review 3.3 (check_docs reads inputs ROLE's closure) and 3.5 (test_state_census's LITERALS move to the source-literal reader) name both edits",
+      "id": "msg-1616",
+      "text": "operator-input-doors round 3: two edits outside the file set. (1) tests/detent_agent/test_state_census.py: its LITERALS (XDG_STATE_HOME, the store paths) read object bytes, a second site of A1's class (review 3.5); the source-literal reader is imports.py's lex/spells (tests/release/imports/imports.py), so the census would import it and read each src object's sources from Ninja's deps log. (2) tests/detent_authority/*.cc and others are untouched: Argv and the main declaration live in detent_cli/main.hh, which only programs and tests that call start include. Recommend widening the set by test_state_census.py (and tests/docs/check_docs.py, msg-1614) or splitting both into a follow-up; the round lands without them, test_state_census passing at the head."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
