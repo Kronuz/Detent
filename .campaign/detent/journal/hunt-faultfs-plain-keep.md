@@ -48,3 +48,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+## Review round 2 (correctness CHANGES, F1 F3)
+
+- F1 (class: keep's baseline is the newest ordered bytes; sites: macOS plain push, ordering point on Linux full/plain and macOS full): test `a failed sync with keep after an ordering point keeps the ordered bytes reachable, in every mode` (3 modes x 24 seeds x 3 crash shapes, values per sector, `v == a` whole and after a later successful sync); CHANGELOG corrected (full mode changes). Mutant faultlab cfd9031 = head 35004c5 with types.h/file.h at 0159c48 (ref refs/mutants/plain-keep-2).
+- F3: passing model_test job --for A1 at the head.
+- F2: the lead's hunt row, not done.
