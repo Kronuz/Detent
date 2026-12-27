@@ -34020,16 +34020,45 @@
         }
       ],
       "journal": "../Detent-wt/detent/crossing-dials-design",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T12:09:58",
+          "ci_skipped": "a design note only (docs/design/crossing-dials.md); no code for CI to check",
+          "commit": "4116748ec987652e6ebe33975288d38cda10eda7",
+          "criteria": {
+            "A1": "`docs/design/crossing-dials.md` at consensus:4116748: \" | Order | \" table, 14 rows",
+            "A2": "[manual] Lead (2026-12-27) read docs/design/crossing-dials.md at consensus:4116748: row 5 is hunt-rotate-stream-both's case (crossed_rotation), row 6 is F1 (probe review_after_adopt), row 7 is F2 (probe review_lower_moved), row 13 is a new site (probe review_replaced_crossing); each row names its probe or test. The probe jobs are listed below the table.",
+            "A3": "D271"
+          },
+          "evidence": [
+            {
+              "cmd": "test -s docs/design/crossing-dials.md",
+              "commit": "4116748ec987652e6ebe33975288d38cda10eda7",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-120751-05558d",
+              "level": "none",
+              "seconds": 2.4,
+              "state": "done",
+              "what": "crossing-dials-design check doc at 4116748ec987"
+            }
+          ],
+          "final": true,
+          "from": "ce49055b5972eaf99eacfb7197dac63916497df0",
+          "reason": "",
+          "tested": "4116748ec987652e6ebe33975288d38cda10eda7"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Design: crossing dials settle to one link at both ends in every order (links.h F1, F2)",
-      "updated": "2026-12-27T12:09:50",
+      "updated": "2026-12-27T12:10:09",
       "worktree": "../consensus-wt/detent/crossing-dials-design"
     },
     "daemon-ready-leader": {
