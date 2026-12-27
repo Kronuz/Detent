@@ -1,8 +1,8 @@
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index 2b9b5e58..0871a2af 100644
+index 648031f2..d78d927c 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -221,6 +221,10 @@ int serve(const detent::relay::process::Settings &process) {
+@@ -222,6 +222,10 @@ int serve(const detent::relay::process::Settings &process) {
  }
  } // namespace
  
@@ -13,7 +13,7 @@ index 2b9b5e58..0871a2af 100644
  // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
  static std::string version_line() {
  	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
-@@ -242,6 +246,7 @@ static int refuse(const std::exception &error) {
+@@ -243,6 +247,7 @@ static int refuse(const std::exception &error) {
  }
  
  int main(int argc, char **argv) {
