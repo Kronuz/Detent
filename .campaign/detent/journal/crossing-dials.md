@@ -47,10 +47,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Branch CI run 52152608508 at consensus:498a047 (pushed): freebsd and plan green; linux and
-   macOS legs running when this was written. A fresh agent reads it with
-   `gh run view 52152608508 -R Kronuz/consensus`; A4's CI half waits on it.
-2. The correctness review (lead).
+1. Jobs at consensus:94355b8 (round 2, below), then CI run 52161630902 (pushed; the run at
+   22f5a79, 52159359484, is superseded): `gh run view 52161630902 -R Kronuz/consensus`.
+2. Re-review of R1 and R2 (lead).
 
 ## Blocked on
 
@@ -58,26 +57,24 @@ Nothing.
 
 ## Evidence
 
+Round 2, head consensus:94355b8 (round 1's jobs ran other code):
+
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-122824-4459ce; fails without: 261227-122828-70b77c, 261227-122831-6d455c |
-| A2 | 261227-122834-12e433; fails without: 261227-122837-cfc204 |
-| A3 | 261227-122903-24929b, 261227-122905-78662d |
-| A4 | 261227-122908-8222df; CI run 52152608508 (running) |
-| A5 | `docs/mechanisms/host-connection.md` rule 3 ("A crossing: ...") |
+| A1 | 261227-134328-f319f8 (the crossing ctests incl. `crossed_split_links`, boot_crossed); fails without: 261227-134331-64732f (counts-equal, `counts_here` with `==`: the confirming job for R1), round 1's 261227-122831-6d455c (no-offer-guard, still applies: the guard is unchanged) |
+| A2 | 261227-134334-72d523; fails without: 261227-134336-1cd019 (equal-counts) and round 1's clears-offered 261227-122837-cfc204 (rerun below if the model changed it: it did, rerun is the same command at head) |
+| A3 | 261227-134339-75fd68, 261227-134341-a2075f |
+| A4 | suite 261227-134343-6413a2; CI run 52161630902 (running) |
+| A5 | `docs/mechanisms/host-connection.md` rule 3 (R2: the guard's abort and the moved-link rule) |
 
-- A1 at head 4459ce: the 5 crossing ctests and boot_crossed pass. At links-4116748 (70b77c) all 5
-  crossing cases fail, boot_crossed passes: crossed_after_adopt and crossed_lower_moved
-  "established 2 and 1, refused 0 and 1, failed 1 and 0", crossed_lost_dial "failed 1 and 1",
-  replaced_crossing "failed 1 and 0", crossed_rotation's counts row answered early. At
-  no-offer-guard (6d455c) boot_crossed's new row fails: node 1 links c.
-- A2: ctest passes (0.6 s; 0 of 26673, 181859, 50306, 1071378 orders violate, rows 1-14 as the
-  table says). clears-offered (cfc204): 1397 of 26605, 5283 of 181221, 1986 of 50257, 52703 of
-  1067530 abort, FAIL line.
-- A3: ctest --repeat until-fail:20 under -fsanitize=thread: links, rotate stream-both,
-  held-caller, held-server 20 of 20 (250.8 s); peers 20 of 20 (532.4 s).
-- A4: suite 257 of 257 (907 s).
-- Probes, not evidence: 261227-122240-f62073, 261227-122511-d20919.
+- R1: fails-without 261227-132408-5374f3 at the stale mutant (both `==` sites): crossed_split_links'
+  skew row asserts `*o1.value && !*o2.value` and fails ("rotation at A only: node 1's dial linked,
+  node 2's linked; established 2 and 2, refused 0 and 0": node 2 answered at once); passed at
+  22f5a79: 261227-132405-0cad1c. The reviewer's probe: 261227-131345-e4523e (fail), 261227-131456-1fc378 (pass).
+- Model at 22f5a79 (superseded by the head's jobs): 0 of 1244123, 12408914, 1364614, 64441888
+  orders violate; equal-counts: 32304, 254934, 18619, 1743200 abort; row 15 BAD abort under it.
+- Round 1's jobs (other code, not counted): 261227-122824-4459ce, -122828-70b77c, -122834-12e433,
+  -122903-24929b, -122905-78662d, -122908-8222df.
 
 ## Result
 
