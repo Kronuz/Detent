@@ -43923,17 +43923,39 @@
         "bench/**",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-27T00:01:53",
+          "lenses": [
+            [],
+            [
+              "durability",
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "risk": [
+            "normal",
+            "high"
+          ],
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "journal": "../Detent-wt/detent/journal-delete-tail",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "durability",
+        "correctness"
+      ],
       "milestone": "N1",
       "needs": [],
       "provides": [],
       "repo": "../journal",
-      "risk": "normal",
-      "status": "active",
+      "risk": "high",
+      "status": "review",
       "title": "A full-mode delete's one-in-five 150 ms tail is explained or removed",
-      "updated": "2026-12-26T22:42:23",
+      "updated": "2026-12-27T00:01:53",
       "worktree": "../journal-wt/detent/journal-delete-tail"
     },
     "journal-double-damage": {
