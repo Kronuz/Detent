@@ -41944,7 +41944,8 @@
       ],
       "consumes": [],
       "files": [
-        "tests/detent_authority/test_state.cc"
+        "tests/detent_authority/test_state.cc",
+        "tests/detent_authority/test_state_mutant_*.patch"
       ],
       "hunt": "test_state.cc defines",
       "landed": [],
@@ -41956,7 +41957,7 @@
       "risk": "low",
       "status": "active",
       "title": "test_state.cc's two uncalled tests run and check values",
-      "updated": "2026-12-26T23:44:38",
+      "updated": "2026-12-27T00:05:19",
       "worktree": "../Detent-wt/detent/hunt-authority-state-tests"
     },
     "hunt-faultfs-plain-keep": {
