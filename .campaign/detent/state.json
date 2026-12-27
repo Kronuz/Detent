@@ -42733,8 +42733,9 @@
       "consumes": [],
       "files": [
         "tests/detent_relay/test_relay_seal_stamp.py",
-        "src/detent_relay/seal*",
-        "src/detent_relay/upstream*"
+        "src/detent_relay/http_upstream.cc",
+        "src/detent_relay/namespace_relay.cc",
+        "src/detent_relay/service.cc"
       ],
       "hunt": "test_relay_seal_stamp fails",
       "landed": [],
@@ -42746,7 +42747,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "test_relay_seal_stamp's seal check holds on a slow runner",
-      "updated": "2026-12-27T02:42:33"
+      "updated": "2026-12-27T02:42:58"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
