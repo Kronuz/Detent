@@ -68223,6 +68223,42 @@
       "updated": "2026-12-26T17:16:45",
       "worktree": "../consensus-wt/detent/split-consensus"
     },
+    "split-consensus-tests": {
+      "accepted": {},
+      "after": [
+        "split-consensus"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/**",
+        "CMakeLists.txt",
+        "docs/dev/splits.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "low",
+      "status": "planned",
+      "title": "consensus's three large test suites split along their fixtures and scenarios",
+      "updated": "2026-12-26T18:05:36"
+    },
     "split-detent": {
       "accepted": {},
       "after": [
