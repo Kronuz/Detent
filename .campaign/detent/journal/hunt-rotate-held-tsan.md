@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: needs the lead: the ratio check now fails on CI by burst-phase latency on the new link (50 ms vs 10 ms); fixing it needs pacing the stream (a design change of the check) or connection.h: see Blocked on
+State: working: fix round 2, diagnosing on CI whether the new link's echoes wait on the old link or on CPU
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. The lead rules on Blocked on; then the A2, fails-without and suite jobs rerun at the new head (not rerun at 6b2c2ba: its test code is the diagnostic, the check unchanged).
+1. Round 2 (lead ruled option 1 refused): CI diagnostic of the echo legs, bulk-loop lag, per-thread schedstat, pinned vs unpinned.
+2. Then the fix where the cause is; then the A2, fails-without and suite jobs rerun at the new head (not rerun at 6b2c2ba: its test code is the diagnostic, the check unchanged).
 
 ## Blocked on
 
