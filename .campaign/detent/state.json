@@ -43165,7 +43165,7 @@
         "CMakeLists.txt",
         "test/mutants_apply*"
       ],
-      "journal": "../Detent-wt/detent/hunt-mutant-leader-sync",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-27T15:54:58",
@@ -43205,8 +43205,8 @@
       "risk": "low",
       "status": "landed",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T15:55:03",
-      "worktree": "../consensus-wt/detent/hunt-mutant-leader-sync"
+      "updated": "2026-12-27T15:55:30",
+      "worktree": ""
     },
     "hunt-peers-close-tests": {
       "accepted": {},
