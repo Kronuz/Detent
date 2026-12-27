@@ -41956,6 +41956,44 @@
       "title": "test_state.cc's two uncalled tests run and check values",
       "updated": "2026-12-26T23:44:03"
     },
+    "hunt-faultfs-plain-keep": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "later": true,
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "faultfs plain-mode",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../faultlab",
+      "risk": "normal",
+      "status": "planned",
+      "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
+      "updated": "2026-12-26T23:44:15"
+    },
     "hunt-frames-service-invariant": {
       "accepted": {},
       "after": [],
