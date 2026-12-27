@@ -69624,6 +69624,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -69635,6 +69636,47 @@
         "CMakeLists.txt",
         "docs/dev/splits.md",
         "tools/mutants.sh"
+      ],
+      "history": [
+        {
+          "at": "2026-12-27T03:47:48",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 60,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 60,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "CI's two red jobs are pre-existing flakes outside this quest's change: consensus_transport_peers (peers_test.cc:1245) fails on main's run 52043680604 at 5544017, and linux-tsan's rotate_held-caller/-server is hunt.md's open row; this branch changes no transport test or code. Deferred to the milestone, where those rows are fixed or the check reruns green",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
       ],
       "journal": "../Detent-wt/detent/split-consensus-tests",
       "landed": [],
@@ -69660,7 +69702,7 @@
       "risk": "low",
       "status": "active",
       "title": "consensus's three large test suites split along their fixtures and scenarios",
-      "updated": "2026-12-27T03:47:11",
+      "updated": "2026-12-27T03:47:48",
       "worktree": "../consensus-wt/detent/split-consensus-tests"
     },
     "split-detent": {
