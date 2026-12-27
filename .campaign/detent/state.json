@@ -43760,6 +43760,8 @@
     "journal-delete-tail": {
       "accepted": {},
       "after": [],
+      "base": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+      "branch": "quest/detent/journal-delete-tail",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -43783,6 +43785,7 @@
         "bench/**",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/journal-delete-tail",
       "landed": [],
       "lenses": [],
       "milestone": "N1",
@@ -43790,9 +43793,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A full-mode delete's one-in-five 150 ms tail is explained or removed",
-      "updated": "2026-12-26T22:42:18"
+      "updated": "2026-12-26T22:42:23",
+      "worktree": "../journal-wt/detent/journal-delete-tail"
     },
     "journal-double-damage": {
       "accepted": {
