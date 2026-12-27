@@ -42851,6 +42851,8 @@
     "hunt-rotate-held-tsan": {
       "accepted": {},
       "after": [],
+      "base": "97f4b8774a01f77c88fc9ba2728084c647d8e180",
+      "branch": "quest/detent/hunt-rotate-held-tsan",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42864,6 +42866,7 @@
         "test/transport/rotate_test.cc",
         "include/consensus/transport/connection.h"
       ],
+      "journal": "../Detent-wt/detent/hunt-rotate-held-tsan",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42871,9 +42874,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T04:42:30"
+      "updated": "2026-12-27T04:42:53",
+      "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
