@@ -1,6 +1,6 @@
 # hunt-faultfs-mutant-rot: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultfs-mutant-rot.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Cause: core.h's capture line moved to core_snapshot.h:219 (Core::handle(LocalCheckpoint)) and became make_unique<FrozenCheckpoint>(FrozenCheckpoint(...)); search matched 0 times. Fixed search+replace (same text as driver_mutants.py:205). Script already fails loudly: main() sys.exit("mutation point of NAME found N times, not C") on a count mismatch (observed at 69ae47a, exit 1).
+- Locally checked (no build): all 5 mutants apply at the fixed head. Expected killer: consensus_checkpoint_encoder (frozen_capabilities requires capture->size()==3).
 
 ## Next
 
-1. <step>
+1. Submit A1 (fails-without), A2, A3 jobs; wait.
 
 ## Blocked on
 
@@ -43,4 +44,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Left driver_mutants.py alone (not in the file set).
