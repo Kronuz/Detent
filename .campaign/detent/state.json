@@ -42063,17 +42063,51 @@
         "tests/ctest_mutant.sh"
       ],
       "hunt": "tests/ctest_mutant.sh shares",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T03:03:22",
+          "ci": {
+            "carried": true,
+            "commit": "84fbe44e7e4d6bc7800babe54faf9c983aa5557c",
+            "runs": [
+              52069478801
+            ]
+          },
+          "commit": "ce651d9f3c51a1a6dbec9705917a20696339f836",
+          "criteria": {
+            "A1": "261227-003307-2121ef (passed at 56fad701331b; only 1 merge from main since, none touching its files); fails without: 261227-004204-6a74c4",
+            "A2": "261227-004452-02ce96 (passed at 56fad701331b; only 1 merge from main since, none touching its files); fails without: 261227-003311-6072d8"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "56fad701331b5a27481b23f85f25edd3aa70e885",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-004452-02ce96",
+              "level": "light",
+              "seconds": 1269.6,
+              "state": "done",
+              "what": "hunt-ctest-mutant-builddir check suite at 56fad701331b"
+            }
+          ],
+          "final": true,
+          "from": "a2b3c0a918026951d6d6e48963fa52b6f2f1b04b",
+          "reason": "",
+          "tested": "ce651d9f3c51a1a6dbec9705917a20696339f836"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "ctest_mutant.sh builds each mutant in its own directory",
-      "updated": "2026-12-27T00:28:20",
-      "worktree": "../Detent-wt/detent/hunt-ctest-mutant-builddir"
+      "updated": "2026-12-27T03:03:26",
+      "worktree": ""
     },
     "hunt-faultfs-plain-keep": {
       "accepted": {
