@@ -33974,6 +33974,34 @@
       "updated": "2026-12-14T11:42:40",
       "worktree": ""
     },
+    "crossing-dials-design": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "test -s docs/design/crossing-dials.md",
+          "level": "none",
+          "minutes": 5,
+          "name": "doc"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/crossing-dials.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "high",
+      "status": "planned",
+      "title": "Design: crossing dials settle to one link at both ends in every order (links.h F1, F2)",
+      "updated": "2026-12-27T11:46:16"
+    },
     "daemon-ready-leader": {
       "accepted": {
         "correctness": {
