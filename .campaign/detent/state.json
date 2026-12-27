@@ -68779,7 +68779,8 @@
       "files": [
         "test/**",
         "CMakeLists.txt",
-        "docs/dev/splits.md"
+        "docs/dev/splits.md",
+        "tools/mutants.sh"
       ],
       "journal": "../Detent-wt/detent/split-consensus-tests",
       "landed": [],
@@ -68791,7 +68792,7 @@
       "risk": "low",
       "status": "active",
       "title": "consensus's three large test suites split along their fixtures and scenarios",
-      "updated": "2026-12-26T20:20:59",
+      "updated": "2026-12-26T20:46:42",
       "worktree": "../consensus-wt/detent/split-consensus-tests"
     },
     "split-detent": {
