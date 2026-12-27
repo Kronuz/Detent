@@ -43897,7 +43897,40 @@
       "worktree": "../journal-wt/detent/journal-delete-power-atomic"
     },
     "journal-delete-tail": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2026-12-27T00:19:26",
+          "base": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
+          "blobs": {
+            "CHANGELOG.md": "100644:b86e96729bb08071d8e9e981e69189d969e85dbe",
+            "docs/mechanisms/host-delete.md": "100644:f5c8fde51734f5f8a1aa086c7101aa74676bfc69",
+            "docs/mechanisms/record-order.md": "100644:bd67bf3ee6b18f07cb123213ebc65179f26ac237",
+            "docs/mechanisms/sync-mode.md": "100644:26d8e976d86252516b47637b031f658595c3076c",
+            "include/journal/host.h": "100644:9923fdf594cf5ce59dcf50fbd9592f75418b65f6",
+            "include/journal/host_table.h": "100644:eaf2115a7e102e539d8aa233c82cda94a9684ec6",
+            "test/host_delete_test.cc": "100644:3dd85b18e5da7c9b27eeb4990cb979d3cb64b5d9",
+            "test/sync_seam_test.cc": "100644:c6ab85a9f28d8c2aa4f6f45dfac0f39f71a45fd1"
+          },
+          "by": "review",
+          "commit": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+          "criteria": "8077639bf70a791b",
+          "diffs": {
+            "CHANGELOG.md": "b4720678d9730e76",
+            "docs/mechanisms/host-delete.md": "ad4d3edfb8a0e7ed",
+            "docs/mechanisms/record-order.md": "a3826cc3bfbf600e",
+            "docs/mechanisms/sync-mode.md": "4d585ca16a415a68",
+            "include/journal/host.h": "dc5ee48aabddfbbc",
+            "include/journal/host_table.h": "e090597e43e07625",
+            "test/host_delete_test.cc": "39584fd4aaff28cc",
+            "test/sync_seam_test.cc": "00c62fa446b108e7"
+          },
+          "findings": {},
+          "note": "",
+          "review": "5266eceb2330baa0df6cee938fc3d9cde3fdc6c7",
+          "reviewed": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "d24d2f7dce68af60732f071b252bf8a2d7fbf4d1",
       "branch": "quest/detent/journal-delete-tail",
@@ -43974,7 +44007,7 @@
       "risk": "high",
       "status": "review",
       "title": "A full-mode delete's one-in-five 150 ms tail is explained or removed",
-      "updated": "2026-12-27T00:19:07",
+      "updated": "2026-12-27T00:19:26",
       "worktree": "../journal-wt/detent/journal-delete-tail"
     },
     "journal-double-damage": {
