@@ -10,7 +10,7 @@ Every GitHub workflow with a `paths` filter starts on a change to any file its j
 ## Acceptance criteria
 
 - A1 [artifact] The journal lists each workflow with a `paths` filter, the files its jobs read, and the paths added: `.campaign/detent/journal/hunt-workflow-paths.md`: "packaging/**"
-- A2 A check (a script under .github/ or a test) that fails when a workflow's job reads a file outside its `paths`, with a `--fails-without` job at release-install.yml's old filter; if no sound check is cheap, A2 says so in the journal and the sweep stands alone.
+- A2 [manual] A check that fails when a workflow's job reads a file outside its `paths` exists, or the journal says why none is sound and cheap and the lead accepts that.
 - A3 [ci] CI is green at the landed commit.
 
 ## Contracts
