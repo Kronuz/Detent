@@ -1,6 +1,6 @@
 # hunt-authority-state-tests: journal
 
-State: waiting on jobs 261227-002854-8dc919 261227-002858-371f1c 261227-002901-c13e78
+State: ready for review
 Quest: .campaign/detent/quests/hunt-authority-state-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,6 +12,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 - Confirmed on main (fd4f625c) both functions were uncalled.
 - Neither duplicates another test: `limits.producers`/`limits.namespaces` are set nowhere else in test_state.cc, and no other test has the stale two-key CAS, the emptied-namespace slot or the max-index refusal.
 - Round 1 found both had rotted: called from main(), the suite job caf209 failed (`invalid producer generation`; the image now holds a global generation counter before the producers, and the second producer holds generation 2). The first mutant kills (ec6ded, 03b6f5) were that abort, not the mutant: not evidence. Fixed both functions (registry: spend the counter, refused rotation leaves generation 1; cas: second producer's generation 2); the test passes locally.
+- Round 2: mutant 8dc919 survived: the namespace limit and the expected-revision check exist twice (state.cc State::apply, state_application.cc stepped path) and the test drives State::apply. Mutants now edit state.cc. The survivor baselines at 0de14b82 are void (old patches); new baselines: 1997cc, 7e2416 (the calls deleted, mutant applied; exit 0 = survives).
 - Mutants (new patch files beside the existing ones): namespace limit `>=` to `>`; stale expected revision `!=` to `<`. Survivors without the calls at 0de14b82: 3f236a, 100147 (exit 0 = survived; those still hold).
 
 ## Next
