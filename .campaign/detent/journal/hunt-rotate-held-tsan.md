@@ -12,11 +12,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Read the test: Stream::events (rotate_test.cc:250) checks every byte with two atomic ops (`mismatched += ...byte_at(received + i)`), 64 MiB x 2 hosts on the host loop thread. Hypothesis H1: under TSan that per-byte atomic loop, not the transport, makes the stream slow (>30 s) and the probes wait (p99 3-5 s). Diagnostic commit consensus:808386f prints the outside stream's elapsed ms. Baseline jobs: build rel/tsan (done/queued), rel run 261227-044730-0956c2 (strict), then tsan run.
 
 ## Next
 
-1. <step>
+1. Run held-caller under TSan at 808386f for the baseline stream time; then test the per-chunk check (uncommitted in the worktree) against it.
 
 ## Blocked on
 
