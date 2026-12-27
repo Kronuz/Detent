@@ -1,6 +1,6 @@
 # hunt-peers-close-tests: journal
 
-State: ready for review
+State: waiting on jobs 261227-085841-cd1e9c 261227-085854-a77de4 261227-084817-ce79df 261227-084820-767b7f 261227-084828-3ef8be 261227-084829-b3ca5b
 Quest: .campaign/detent/quests/hunt-peers-close-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -50,3 +50,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Jobs (round 1, at consensus:35089dd)
 
 A1 261227-084814-7a2d45 (plain). A2 261227-084817-ce79df (close-stop at mutant 80e9e45d), 261227-084820-767b7f (close-fenced at mutant 036b9b62). Isolation probes (plain, no criterion): 261227-084828-3ef8be (close-stop at the fenced mutant), 261227-084829-b3ca5b (close-fenced at the stop mutant). A3 suite 261227-084832-21adde.
+
+Rerun at 0be8f39 (the .pyc removal): A1 261227-085841-cd1e9c, A3 suite 261227-085854-a77de4 (261227-084814-7a2d45 and 261227-084832-21adde were at 35089dd; the latter cancelled).
