@@ -1,6 +1,6 @@
 # hunt-peers-close-tests: journal
 
-State: ready for review
+State: waiting on jobs 261227-093221-434f50 261227-093224-43b39f 261227-093227-cd13eb 261227-093232-aadd40
 Quest: .campaign/detent/quests/hunt-peers-close-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,3 +44,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 - close-fenced asserts the lane's close by values (dropped >= 1 on the fenced voter, accepted unchanged since the fence, rejected/version_refused 0, no reason) because the catch is unreachable there (Finding). Its mutant leaves the lane open after Fenced; a mutant using `connection->close()` instead of close() would be equivalent on a Control lane (no session, nothing to notify) and is not written.
 - close-stop's mutant is stop() calling connection->close(): the catch is then reached later, from the run's tail, so the test's synchronous checks (thrown == 1 at stop's return) kill it; removing the catch outright would kill the F1 tests too and is not this quest's mutant.
+
+## Jobs (round 2, at consensus:5a0d266)
+
+A1 261227-093221-434f50. A2 261227-093224-43b39f (close-stop at mutant 0b6090f7), 261227-093227-cd13eb (close-fenced at mutant 96608c3c). A3 suite 261227-093232-aadd40. Isolation probes (no criterion): 261227-093228-e00fd2 (close-stop at the fenced mutant), 261227-093229-e2a3c1 (close-fenced at the stop mutant). Stability probes: 261227-092843-fca969 (8 of 8 pass at the head), 261227-092844-fffeff (8 of 8 fail at the fenced mutant). Round 1 jobs (35089dd, 0be8f39) are superseded: its close-fenced observed the wrong counter.
