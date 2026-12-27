@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: waiting on jobs 261226-182917-2c905b 261226-182950-b820af 261226-182952-b04ef4
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,6 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Submitted: prepare 261226-182917-2c905b (light, 30 min); exclusive set 261226-182950-b820af and read 261226-182952-b04ef4 (--after prepare, --slot, 10 min each: the tool caps exclusive at 10 min and a --long job proves no criterion, so the quest's 30-minute figure is not reachable; 100k/500k cases ran 88-115 s).
 - Prepare 2c905b done (load 357.3 s, agent 14.4 s, store 135,030,981 B). Set b820af failed: `detent-authority --daemonize` bounds startup at 30 s and the 5M clone needs ~50 s. Fix (harness only): the authority and agent run in the foreground (patch saved earlier by the user-paths contributor, without its delivery-heap hunk). Read b04ef4 still running at the old code: its numbers are valid for reads (reads never start the authority); rerun at head if brief does not count it.
 - Smoke of the harness change at 20,000 knobs (light), then set at 5M exclusive.
+- Smoke 9db06f passed (20,000 knobs: set p50 168.5 ms, as before). Read b04ef4 finished but quiet invalidated it (CPU speed limit 76% at 18:44:56, exit 124): rerun. Set/read 5M resubmitted at the foreground harness commit.
 
 ## Next
 
