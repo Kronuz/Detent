@@ -20017,6 +20017,21 @@
         "todo": "ceadf1a9"
       },
       "text": "to do, critical path first:\ntodo: finish faultlab-sync-flush-model (nothing moved it for 61 min: ready for review; to land: check ci is not green at 4f2664bbad8e: CI job ci / macos-arm64 was cancelled, not failed (a newer push supersedes it; rerun it if none will); new): `campaign status faultlab-sync-flush-model`\ntodo: review operator-input-doors (its journal says waiting on jobs 261226-182120-a1a0a9 261226-182134-1f6a54 261226-182136-38cfa8 261226-182138-cb2cb8 261226-182140-f2d352 261226-182142-c4ca00 261226-182145-abf325 261226-182147-a9e87c 261226-182149-f59ab0 261226-182151-fdb286 261226-182153-025a4a 261226-182155-1cdae0; then launch its correctness review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T19:39:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T19:39:18",
+      "by": "campaign",
+      "closed": "resumed: fix round 1 contributor running on the correctness review's F1-F3",
+      "id": "msg-1606",
+      "settles": {
+        "todo": "f94acacd"
+      },
+      "text": "to do, critical path first:\ntodo: resume operator-input-doors (its journal waits on jobs 261226-182120-a1a0a9, 261226-182134-1f6a54, 261226-182136-38cfa8, 261226-182138-cb2cb8, 261226-182140-f2d352, 261226-182142-c4ca00, 261226-182145-abf325, 261226-182147-a9e87c, 261226-182149-f59ab0, 261226-182151-fdb286, 261226-182153-025a4a and 261226-182155-1cdae0, which ended (done, failed) 25 min ago; new): `campaign status operator-input-doors`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
