@@ -22627,6 +22627,34 @@
       "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
     },
+    "benchmarks-5m-rows": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "benchmarks/user_paths/**",
+        "benchmarks/user-paths-*.json",
+        "site/src/content/docs/benchmarks.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "The Benchmarks page carries the 5,000,000-knob rows",
+      "updated": "2026-12-26T18:26:01"
+    },
     "benchmarks-user-paths": {
       "accepted": {},
       "after": [],
