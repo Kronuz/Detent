@@ -105,10 +105,11 @@ term_color::policy terminal_policy(const detent_logging::Settings &logging) {
 	return term_color::resolve(m, t, true);
 }
 void put_logging(const detent_logging::Settings &logging) {
+	const auto &[level, color, color_depth] = logging;
 	const auto policy = terminal_policy(logging);
-	put("process.log_level", logging.level);
-	put("process.color", logging.color);
-	put("process.color_depth", logging.color_depth);
+	put("process.log_level", level);
+	put("process.color", color);
+	put("process.color_depth", color_depth);
 	put("process.color_terminal", policy.color);
 	put("process.color_tier", policy.stacked ? std::string("stacked") : std::to_string(static_cast<int>(policy.tier)));
 	auto stamp = logger_detail::default_timestamp(std::chrono::system_clock::from_time_t(1000000000));
@@ -120,18 +121,20 @@ void put_logging(const detent_logging::Settings &logging) {
 
 // D4: the dumper's host. Its system locations are under $RELEASE_DUMP_ROOT, its effective UID is 60123 and
 // it knows the system publisher (60124) and detent-row-user (60125). No row value is one of these UIDs;
-// nothing here reads the host's own state. Its executable is unread: the launch is operator.sh's record.
+// nothing here reads the host's own state. Bound whole: a host input more has no value here until it is given one.
 detent_cli::Host dump_host() {
 	const char *root = std::getenv("RELEASE_DUMP_ROOT");
 	if (!root || !*root)
 		throw std::runtime_error("RELEASE_DUMP_ROOT is unset");
-	return {root, 60123, [](const std::string &name) -> std::uint32_t {
+	const detent_cli::Host host{root, 60123, [](const std::string &name) -> std::uint32_t {
 		if (name == "_detent" || name == "detent")
 			return 60124;
 		if (name == "detent-row-user")
 			return 60125;
 		throw std::runtime_error("cannot resolve publisher user: " + name);
-	}, "detent"};
+	}};
+	[[maybe_unused]] const auto &[host_root, uid, account] = host;
+	return host;
 }
 void observed(std::string_view kind, std::string_view scope, std::span<const std::string_view> accepted,
 			  std::span<const std::string_view> present) {
@@ -489,9 +492,11 @@ void agent(const std::string &file, const std::vector<std::string> &extra) {
 	// that refusal in place of the three lines; any other refusal fails the row, as main fails.
 	try {
 		const auto run = detent_agent::process::managed_run(p);
-		put("process.detach", run.settings.detach);
-		put("process.shutdown_timeout_ms", run.settings.shutdown_timeout);
-		put("process.managed_run.default_store", run.default_store);
+		const auto &[run_configuration, run_directory, run_mode, run_system, run_default_store, daemon] = run;
+		const auto &[detach, shutdown_timeout] = daemon;
+		put("process.detach", detach);
+		put("process.shutdown_timeout_ms", shutdown_timeout);
+		put("process.managed_run.default_store", run_default_store);
 	} catch (const std::runtime_error &refused) {
 		if (managed)
 			throw;
@@ -558,6 +563,12 @@ const detent_agent::process::SetSettings &produce_settings(const detent_agent::p
 detent_agent::process::AgentConfiguration set_configured(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
 	words.insert(words.begin(), {"set", "svc:feature", "{\"default\":1}"});
+	// detent set's configure forwards these words, untouched, to the agent's set mode read below.
+	const auto forwarded = detent_agent::process::configure(dump_host(), detent_cli::Args<detent_agent::process::GetInputs>(words));
+	const auto *exec_set = std::get_if<detent_agent::process::ExecSet>(&forwarded);
+	if (!exec_set)
+		throw std::runtime_error("detent set answered before reading its inputs");
+	[[maybe_unused]] const auto &[set_words] = *exec_set;
 	return detent_agent::process::configure(dump_host(), detent_cli::Args<detent_agent::process::AgentInputs>(words));
 }
 void set_settings(const std::string &file, const std::vector<std::string> &extra) {

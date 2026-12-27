@@ -1,6 +1,7 @@
 # The import list (docs/mechanisms/operator-input-freeze.md, "Import list"), read by imports.py:
 # `c NAME` and `c++ NAME` are symbols that are no door; `door NAME OWNER...` is a door and the
-# objects that may reference it, none for a door no object may use. Add lines from `imports.py
+# objects that may reference it, none for a door no object may use; `file NAME OWNER...` is a file
+# name (a string literal's end) only its owners' objects may hold. Add lines from `imports.py
 # census`; a new door, or an owner, is a reviewed edit.
 
 # The environment: read only through detent_cli's environment door (and the pinned logger's and the
@@ -18,6 +19,12 @@ door clearenv
 # argv outside main's parameters.
 door _NSGetArgv
 door _NSGetArgc
+
+# argv, the environment and the auxiliary vector (AT_EXECFN) read as files: /proc/self/cmdline,
+# /proc/PID/environ...
+file /cmdline
+file /environ
+file /auxv
 
 # A launch: the sibling's exec and where it is found; no shell (popen stays unlisted).
 door execv detent_cli:args.cc.o

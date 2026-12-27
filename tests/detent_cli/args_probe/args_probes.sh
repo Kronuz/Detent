@@ -15,8 +15,10 @@ status=0
 	{ echo "FAIL control: does not build ($cxx):"; sed 's/^/  | /' "$out/control.log" | head -20; exit 1; }
 "$out/control" || status=1
 names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a computed name" \
-	"an entry made beside the table" "an entry copied out of the table")
-for shape in 1 2 3 4 5 6; do
+	"an entry made beside the table" "an entry copied out of the table" \
+	"split() in a table with no positionals" "split()'s words compared" "split()'s words bound and indexed" \
+	"a forwarded argv compared whole" "argv[0] through the host")
+for shape in 1 2 3 4 5 6 7 8 9 10 11; do
 	first=$(grep -n "SHAPE == $shape " "$src" | cut -d: -f1)
 	last=$(awk -v from="$first" 'NR > from && /^#(elif|endif)/ { print NR; exit }' "$src")
 	log=$out/shape$shape.log

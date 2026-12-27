@@ -131,6 +131,9 @@ struct GetInputs {
 		&managed, &generation_dir, &publisher_user, &reader_validation, &reader_mapping_bytes, &reader_records,
 		&reader_namespaces, &reader_overrides, &reader_image_bytes, &reader_string_bytes, &reader_pages,
 		&reader_segments, &reader_heap_bytes, &reader_owners};
+	// detent get NAME: the knob.
+	static constexpr E name{"NAME", Kind::positional};
+	static constexpr const E* positionals[]{&name};
 };
 
 // detent set NAME DEFINITION's flags (D5), before, between or after the two words.
@@ -141,5 +144,7 @@ struct SetInputs {
 	static constexpr E system{detent_cli::ConfigInputs::system.flag(), Kind::mode},
 		config{detent_cli::ConfigInputs::config.flag(), Kind::value};
 	static constexpr const E* all[]{&system, &config};
+	static constexpr E name{"NAME", Kind::positional}, definition{"DEFINITION", Kind::positional};
+	static constexpr const E* positionals[]{&name, &definition};
 };
 } // namespace detent_agent::process

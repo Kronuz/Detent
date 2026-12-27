@@ -13,12 +13,12 @@ namespace detent_cli {
 
 // The one reader of argv: a program's main() is
 // `return detent_cli::main<Inputs>(argc, argv, configure, run, refuse)`. CONFIGURE alone receives the
-// program's Args (the words after argv[0]) with the live host; RUN receives only its result; REFUSE
-// answers what either throws.
+// program's Args (the words after argv[0], which nothing reads) with the live host; RUN receives only
+// its result; REFUSE answers what either throws.
 template <class Table, class Configuration>
 int main(int argc, char** argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
-	const auto host = Host::live(argv[0]);
+	const auto host = Host::live();
 	Args<Table> args(std::vector<std::string>(argv + 1, argv + argc));
 	try {
 		return run(configure(host, std::move(args)));

@@ -25,8 +25,8 @@ std::uint32_t resolve_account(const std::string& user) {
 }
 } // namespace
 
-Host Host::live(std::filesystem::path argv0) {
-	return {"/", static_cast<std::uint32_t>(::geteuid()), resolve_account, std::move(argv0)};
+Host Host::live() {
+	return {"/", static_cast<std::uint32_t>(::geteuid()), resolve_account};
 }
 
 } // namespace detent_cli

@@ -5,6 +5,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <iterator>
+#include <variant>
 
 namespace {
 int failures = 0;
@@ -21,6 +23,23 @@ void write(const std::filesystem::path& path, const std::string& text, std::file
 	std::ofstream(path) << text;
 	std::filesystem::permissions(path, mode, std::filesystem::perm_options::replace);
 }
+// What F throws, else empty.
+template <class F> std::string refusal(F f) {
+	try {
+		f();
+	} catch (const std::exception& refused) {
+		return refused.what();
+	}
+	return {};
+}
+// The words RECORDER, started as the agent with WORDS, wrote to RECORDED; empty when it did not run.
+std::string received(const std::filesystem::path& recorder, const std::filesystem::path& recorded,
+					 const detent_cli::Forwarded& words) {
+	std::filesystem::remove(recorded);
+	if (!refusal([&] { detent_agent::process::start(recorder.string(), words); }).empty()) return {};
+	std::ifstream in(recorded);
+	return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -33,7 +52,7 @@ int main(int argc, char** argv) {
 	::setenv("XDG_CONFIG_HOME", (root / "config").c_str(), 1);
 	::setenv("XDG_STATE_HOME", (root / "state").c_str(), 1);
 	::unsetenv("DETENT_PRODUCER_CONFIG");
-	const detent_cli::Host host{root / "host", ::geteuid(), {}, "detent"};
+	const detent_cli::Host host{root / "host", ::geteuid(), {}};
 	const auto readable = fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read;
 	write(detent_cli::system_config_dir(host) / "detent-agent.json", R"({"producer_path":"system-producer.json"})", readable);
 
@@ -46,10 +65,33 @@ int main(int argc, char** argv) {
 	write(file, R"({"producer_path":"named-producer.json"})", readable);
 	check("--config names the credential", named(detent_agent::process::load_set(host, {"--config", file.string()})) == (root / "named-producer.json").string());
 
-	// D261: the launch's words drop the read's own, and start never searches PATH.
-	const auto get = detent_agent::process::check_get_args({"app:k", "--hash", "1", "--system"});
+	// get's and set's positionals: each by its entry, a missing one and one more refused by name.
+	const auto get = detent_agent::process::check_get_args({"--system", "app:k", "--hash", "1"});
+	check("get's knob is its NAME, between its flags", get.name == "app:k");
+	check("get without a knob is refused",
+		refusal([] { detent_agent::process::check_get_args({"--system"}); }) == "get requires a knob name");
+	check("get's word more is refused by name",
+		refusal([] { detent_agent::process::check_get_args({"app:k", "--system", "more"}); }) == "unknown argument: more");
+	check("get refuses a bad flag before a word more",
+		refusal([] { detent_agent::process::check_get_args({"app:k", "more", "--bogus"}); }) == "unknown argument: --bogus");
+	const auto set = detent_agent::process::check_set_args({"app:k", "--config", "c.json", "{}"});
+	check("set's NAME and DEFINITION, around a flag", set.name == "app:k" && set.definition == "{}");
+	check("set without a definition is refused", refusal([] { detent_agent::process::check_set_args({"app:k"}); }) ==
+		"set requires a knob name and a definition");
+	check("set's word more is refused by name",
+		refusal([] { detent_agent::process::check_set_args({"app:k", "{}", "more"}); }) == "unknown argument: more");
+
+	// D261: the launch's words drop the read's own, and start never searches PATH. A recorder run as
+	// the agent writes the words it receives, one a line: Forwarded has no other reader than exec.
+	const auto recorder = root / "bin" / "recorder", recorded = root / "recorded";
+	write(recorder, "#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + recorded.string() + "'\n", fs::perms::owner_all);
 	check("the read's own arguments are dropped",
-		detent_agent::process::launch_words(get.flags) == std::vector<std::string>{"--daemonize", "--quiet", "--system"});
+		received(recorder, recorded, detent_agent::process::launch_words(get.flags)) == "--daemonize\n--quiet\n--system\n");
+	const auto configured = detent_agent::process::configure(
+		host, detent_cli::Args<detent_agent::process::GetInputs>{"set", "app:k", "--system", "{}"});
+	const auto* exec_set = std::get_if<detent_agent::process::ExecSet>(&configured);
+	check("detent set forwards its words after `set`, untouched",
+		exec_set && received(recorder, recorded, exec_set->words) == "set\napp:k\n--system\n{}\n");
 	const auto marker = root / "ran";
 	write(root / "bin" / "detent-agent", "#!/bin/sh\n: > '" + marker.string() + "'\n", fs::perms::owner_all);
 	::setenv("PATH", (root / "bin").c_str(), 1);

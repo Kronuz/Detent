@@ -298,7 +298,14 @@ at Detent:de35bb27, section 3):
    and `after` (detent's commands, detent-agent's `set` mode), `take_logging` (the logging group),
    `check` (each word in order against `all`, with the table's refusal type, value rule and
    unknown-word prefix, so the messages and their order are release 1's), `split` (get's and set's
-   positionals), and `forward` (another program's argv, a `Forwarded` only `detent_cli::exec` reads).
+   positionals, each read by its `Kind::positional` entry of the table's `positionals`, and a word
+   past them refused by name; a table without positionals has no `split`), and `forward` (another
+   program's argv, a `Forwarded` only `detent_cli::exec` reads: it has no comparison, and
+   test_set_sources reads the launch's and set's words from a recorder run as the agent). argv[0] is
+   read by nothing: `Host` has no executable, and the sibling agent is found from the own executable
+   (`_NSGetExecutablePath`, `/proc/self/exe`). args_probe.cc refuses each shape of these on clang++
+   and g++: split in a table without positionals, split's words compared or bound and indexed, a
+   forwarded argv compared whole, argv[0] through the host.
 4. `detent_cli::main(argc, argv, configure, run, refuse)` (src/detent_cli/main.hh) builds the
    process's one Args and calls `run(configure(host, args))`; each program's `main` is that one line.
    `configure` is the only function that receives the Args; `run` receives only its result: a
@@ -314,8 +321,11 @@ at Detent:de35bb27, section 3):
    checked words: location, modes, logging words, each value flag's word) and the settings they
    give. After founding, `run` calls `process::settings(host, request)`, which reads the main file
    the lookup finds then and merges the same words over it. `refuse` maps what either throws to
-   the exit status. The dumper binds each struct of the result whole, so a field without its line
-   does not compile; the authority's words print as `request.*` lines, new beside the golden's.
+   the exit status. The dumper binds each struct of the result whole, so a field it does not name
+   does not compile (binding_probes.py: each configure result, each struct inside one, the logging
+   settings, the dumper's `Host`, and `ManagedRun` with its `ManagedSettings`); a bound field may
+   still print no line (get's modes, `Forwarded`, the host). The authority's words print as
+   `request.*` lines, new beside the golden's.
 5. `detent_cli::environment(Variable)` (environment.hh, defined in config.cc, the state door's object,
    the one test_state_census lets spell `XDG_STATE_HOME`) reads the closed enum `Variable`; unset and
    empty both answer none, and `name(Variable)` spells it. It is getenv's one owner among the shipped
@@ -345,6 +355,11 @@ detent-authority, detent-relay) and release_config_dump against tests/release/im
 2. Every object in the image (the linker map of the image's own link command, run again by
    imports.py) that references a door's symbol is one of its owners. A door with no owner may be
    referenced by none.
+3. argv, the environment and the auxiliary vector read as files: a `file NAME OWNER...` line's name
+   (`/cmdline`, `/environ`, `/auxv`), NUL-terminated as a string literal's end, appears in the bytes
+   of no image object but its owners' (none today), the own and the pinned objects; an archive is
+   read whole, a member of it only when the archive holds the name. `/proc/self/environ` and a
+   computed `/proc/%d/environ` both end so.
 
 Names. A C symbol is its name without the Mach-O underscore or the ELF version. A C++ symbol is
 demangled, without inline namespaces (`__1`, `__cxx11`, `__fs`), ABI tags, template arguments,
@@ -368,9 +383,15 @@ per symbol, the objects that reference it: a new platform's or toolchain's symbo
 | X9 the locale from the environment | `setlocale` is a door with no owner | imports_x9_setlocale |
 | X10 a dependency's `environ` scan | `environ` is a door with no owner, in a pinned dependency's object | imports_x10_dependency_environ |
 | a `getenv` outside its owners | the reference's object | imports_getenv_outside_owner |
+| argv and the environment read as files, `/proc/self/cmdline` and `/proc/self/environ` by fopen | `file /cmdline`, `file /environ` in relay main.cc's object | imports_proc_self_files |
+| the environment under a computed name, `/proc/%d/environ` | `file /environ` in relay main.cc's object | imports_proc_pid_environ |
+| the auxiliary vector (AT_EXECFN) as a file, in an archive member | `file /auxv` in detent_cli:config.cc.o | imports_proc_self_auxv |
 
 Stated misses: a second use inside an owner object; a door's symbol reached through `dlsym` (itself
-a door); a read inside a shared library the image loads (Q1).
+a door); a read inside a shared library the image loads (Q1); a file name whose end is built at run
+time (characters one at a time, no literal `/environ`) and the toolchain's objects (crt, compiler
+runtime), whose bytes are not read; `getauxval` (its `AT_EXECFN` is an argument, not a symbol) and
+`syscall` (any call by number), both `c` lines.
 
 ## Fixes and what each ends
 

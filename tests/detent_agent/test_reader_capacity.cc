@@ -23,14 +23,14 @@ int main(int argc, char **argv) {
 		std::ofstream file(path); file << value; file.close();
 		assert(::chmod(path.c_str(), 0644) == 0);
 	};
-	auto load = [&] { return detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", path.string()}); };
+	auto load = [&] { return detent_agent::load_config(detent_cli::Host::live(), {"--config", path.string()}); };
 	auto refused = [&](auto &&call) {
 		bool rejected = false;
 		try { call(); } catch (const std::exception &) { rejected = true; }
 		assert(rejected);
 	};
 	// D4: the live Host is this host's; every location and the publisher read only the Host.
-	const auto host = detent_cli::Host::live(argv[0]);
+	const auto host = detent_cli::Host::live();
 	assert(host.root == "/" && host.uid == ::geteuid() && host.executable == argv[0]);
 	assert(detent_agent::publisher_uid(host, {}, false) == ::geteuid());
 	assert(detent_agent::publisher_uid(host, std::to_string(::geteuid()), true) == ::geteuid());
@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
 	const detent_cli::Host fake{root / "host", 60123, [](const std::string &name) -> std::uint32_t {
 		if (name == "row-user") return 60125;
 		throw std::runtime_error("cannot resolve publisher user: " + name);
-	}, "detent"};
+	}};
 	assert(detent_agent::publisher_uid(fake, {}, false) == 60123);
 	assert(detent_agent::publisher_uid(fake, "row-user", false) == 60125);
 	assert(detent_agent::publisher_uid(fake, "4242", false) == 4242);
@@ -138,9 +138,9 @@ int main(int argc, char **argv) {
 	write(R"({"reader_overrides":0})"); assert(load().at("--reader-overrides") == "0");
 	const auto link = root / "link.json";
 	std::filesystem::create_symlink(path.filename(), link);
-	refused([&] { detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(), {"--config", link.string()}); });
 	write(R"({"verbosity":1})");
-	refused([&] { detent_agent::load_config(detent_cli::Host::live(argv[0]), {"--config", link.string()}); });
+	refused([&] { detent_agent::load_config(detent_cli::Host::live(), {"--config", link.string()}); });
 	assert(load().at("--verbosity") == "1");
 	for (const auto value : {"4294967296", "-1", "18446744073709551616"})
 		refused([&] {

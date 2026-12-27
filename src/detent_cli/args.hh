@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <initializer_list>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -18,9 +19,10 @@
 
 namespace detent_cli {
 
-// How an entry takes its words: a mode stands alone, a value takes the word after it, and a refused
-// entry is a word the program names in its refusal (`FLAG` then the entry's refusal text).
-enum class Kind { mode, value, refused };
+// How an entry takes its words: a mode stands alone, a value takes the word after it, a refused entry
+// is a word the program names in its refusal (`FLAG` then the entry's refusal text), and a positional
+// is a word that starts no flag, by its place among Table::positionals (its flag is its usage name).
+enum class Kind { mode, value, refused, positional };
 
 // What a program answers before it reads its inputs: its usage on stdout (exit 0), its version line,
 // or its usage on stderr (exit 2).
@@ -56,13 +58,8 @@ struct LoggingWords {
 };
 
 // The words after argv[0] of a program this one executes (a launch, detent set's agent): only
-// detent_cli::exec reads them, and a test compares them whole.
+// detent_cli::exec reads them.
 class Forwarded {
-  public:
-	friend bool operator==(const Forwarded& forwarded, const std::vector<std::string>& words) {
-		return forwarded.words_ == words;
-	}
-
   private:
 	template <class> friend class Args;
 	friend int exec(const std::string& program, const Forwarded& argv);
@@ -74,11 +71,15 @@ class Forwarded {
 // on failure: -1, errno set.
 int exec(const std::string& program, const Forwarded& argv);
 
-// TABLE provides `all` (its entries), `Refusal` (what check() throws), `kValueRule` (a word starting
-// with it is no value) and `kUnknown` (check()'s prefix for a word no entry spells).
+// TABLE provides `all` (its flag entries), `Refusal` (what check() throws), `kValueRule` (a word
+// starting with it is no value) and `kUnknown` (check()'s prefix for a word no entry spells); a table
+// whose command takes positionals lists them, in order, in `positionals`.
 template <class Table> class Args {
   public:
 	using E = Entry<Table>;
+	static_assert(std::none_of(std::begin(Table::all), std::end(Table::all),
+							   [](const E* entry) { return entry->kind() == Kind::positional; }),
+				  "Table::all holds flags; positionals are Table::positionals'");
 
 	explicit Args(std::vector<std::string> words) : words_(std::move(words)) {}
 	Args(std::initializer_list<std::string> words) : words_(words) {}
@@ -188,9 +189,10 @@ template <class Table> class Args {
 	}
 
 	// A command's words in any order: its positionals (words that start no flag) and its flags, each
-	// value entry with the word after it, whatever that word is.
-	struct Split;
-	Split split() const;
+	// value entry with the word after it, whatever that word is. Only a table with positionals has one.
+	class Split;
+	Split split() const
+		requires requires { Table::positionals; };
 
 	// PREFIX, then the words but EXCEPT's value entries and the word after each: another program's argv.
 	Forwarded forward(std::initializer_list<std::string_view> prefix, std::initializer_list<const E*> except = {}) const {
@@ -217,16 +219,40 @@ template <class Table> class Args {
 	std::vector<std::string> words_;
 };
 
-template <class Table> struct Args<Table>::Split {
-	std::vector<std::string> positionals;
+template <class Table> class Args<Table>::Split {
+  public:
 	Args flags;
+
+	// The word in POSITIONAL's place, one of Table::positionals, when one is given.
+	std::optional<std::string> positional(const E& positional) const {
+		const auto& places = Table::positionals;
+		const auto place = std::find(std::begin(places), std::end(places), &positional);
+		if (place == std::end(places)) throw std::logic_error("not a positional of the table");
+		const auto index = static_cast<std::size_t>(place - std::begin(places));
+		if (index < words_.size()) return words_[index];
+		return std::nullopt;
+	}
+
+	// Throws Table::Refusal (Table::kUnknown and the word) at the first word past Table::positionals.
+	void check_positionals() const {
+		const auto count = static_cast<std::size_t>(std::size(Table::positionals));
+		if (words_.size() > count) throw typename Table::Refusal(std::string(Table::kUnknown) + words_[count]);
+	}
+
+  private:
+	friend Args;
+	explicit Split(Args flags) : flags(std::move(flags)) {}
+	std::vector<std::string> words_;
 };
 
-template <class Table> typename Args<Table>::Split Args<Table>::split() const {
-	Split split{{}, Args(std::vector<std::string>{})};
+template <class Table>
+typename Args<Table>::Split Args<Table>::split() const
+	requires requires { Table::positionals; }
+{
+	Split split(Args(std::vector<std::string>{}));
 	for (std::size_t i = 0; i < words_.size(); ++i) {
 		if (!words_[i].starts_with('-')) {
-			split.positionals.push_back(words_[i]);
+			split.words_.push_back(words_[i]);
 			continue;
 		}
 		split.flags.words_.push_back(words_[i]);

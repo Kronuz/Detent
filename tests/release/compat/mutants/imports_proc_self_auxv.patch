@@ -1,0 +1,15 @@
+diff --git a/src/detent_cli/config.cc b/src/detent_cli/config.cc
+index f43c2cf4..260ec815 100644
+--- a/src/detent_cli/config.cc
++++ b/src/detent_cli/config.cc
+@@ -23,6 +23,10 @@
+ #include <unistd.h>
+ #include <utility>
+ 
++// Mutant: the auxiliary vector (AT_EXECFN, argv[0]'s path) named as a file in a library's object.
++extern const char* const detent_mutant_auxv;
++const char* const detent_mutant_auxv = "/proc/self/auxv";
++
+ namespace detent_cli {
+ 
+ namespace {

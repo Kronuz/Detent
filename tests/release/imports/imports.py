@@ -8,8 +8,10 @@ imports.py census --build B --source S --list LIST --out DIR --image TARGET FILE
 For each image (TARGET of the Ninja build B, FILE its linked file) the image's link command runs
 again into DIR with a linker map, which names the objects in the image (own objects, archive
 members, pinned dependencies' objects, the toolchain's). `nm` gives the symbols the image leaves
-undefined and those each object references. check prints a FAIL line per unclassified symbol and
-per door reference outside the door's owners, a PASS line per image, and exits 1 on any FAIL;
+undefined and those each object references. A `file` line's name, NUL-terminated (a string literal's
+end: `/proc/self/environ`, `/proc/%d/environ`), may appear only in its owners' bytes among the
+image's own and pinned objects. check prints a FAIL line per unclassified symbol, per door reference
+and per file name outside its owners, a PASS line per image, and exits 1 on any FAIL;
 `FAIL imports: setup: ...` says the check could not run (exit 125). census prints the lines the
 list lacks and, per symbol, the objects that reference it.
 """
@@ -225,29 +227,45 @@ def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str] | N
 
 
 class List:
-    """LIST's lines: `c NAME`, `c++ NAME` (each a symbol that is no door), `door NAME OWNER...`."""
+    """LIST's lines: `c NAME`, `c++ NAME` (each a symbol that is no door), `door NAME OWNER...`,
+    `file NAME OWNER...` (a file name only its owners' objects hold)."""
 
     def __init__(self, path: Path) -> None:
         self.kinds: dict[str, str] = {}
         self.owners: dict[str, set[str]] = {}
+        self.files: dict[bytes, set[str]] = {}
         for number, text in enumerate(path.read_text().splitlines(), 1):
             line = text.split("#", 1)[0].strip()
             if not line:
                 continue
             kind, _, rest = line.partition(" ")
-            if kind == "door":
+            if kind in ("door", "file") and rest:
                 name, *owners = rest.split()
-                self.owners[name] = set(owners)
+                if kind == "door":
+                    self.owners[name] = set(owners)
+                else:
+                    self.files[name.encode() + b"\0"] = set(owners)
             elif kind not in ("c", "c++") or not rest:
                 raise Setup(
-                    f"{path.name}:{number}: not `c NAME`, `c++ NAME` or `door NAME OWNER...`: "
-                    f"{line}"
+                    f"{path.name}:{number}: not `c NAME`, `c++ NAME`, `door NAME OWNER...` or "
+                    f"`file NAME OWNER...`: {line}"
                 )
             else:
                 name = rest.strip()
-            if name in self.kinds:
+            key = f"file {name}" if kind == "file" else name
+            if key in self.kinds:
                 raise Setup(f"{path.name}:{number}: {name} is listed twice")
-            self.kinds[name] = kind
+            self.kinds[key] = kind
+
+
+def contents(path: Path, member: str) -> bytes:
+    """An object's bytes, an archive member's through `ar p`."""
+    if not member:
+        return path.read_bytes()
+    try:
+        return subprocess.run(["ar", "p", str(path), member], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise Setup(f"ar p {path} {member}: {error}") from error
 
 
 class Check:
@@ -259,6 +277,22 @@ class Check:
         self.missing: dict[str, set[str]] = defaultdict(set)
         self.references: dict[str, set[str]] = defaultdict(set)
         self.archives: dict[Path, dict[str, set[str]]] = {}
+        self.named: dict[tuple[Path, str], set[bytes]] = {}
+
+    def file_names(self, path: Path, member: str) -> set[bytes]:
+        """The list's file names an object holds. An archive is read whole once, a member of it only
+        when the archive holds one."""
+        whole, key = (path, ""), (path, member)
+        if whole not in self.named:
+            data = path.read_bytes()
+            self.named[whole] = {name for name in self.listed.files if name in data}
+        if key not in self.named:
+            found = self.named[whole]
+            if found:
+                data = contents(path, member)
+                found = {name for name in found if name in data}
+            self.named[key] = found
+        return self.named[key]
 
     def objects(self, image: str) -> list[str]:
         command = link_command(self.build, image)
@@ -288,6 +322,13 @@ class Check:
             if named is None:
                 continue
             key, path, member = named
+            if not key.startswith("toolchain:"):
+                for name in sorted(self.file_names(path, member)):
+                    if key not in self.listed.files[name]:
+                        shown = name[:-1].decode(errors="replace")
+                        print(f"FAIL imports {image}: file {shown} named by {key}, not its owner")
+                        self.missing[f"file {shown}"].add(key)
+                        failures += 1
             if path not in self.archives:
                 self.archives[path] = undefined(path)
             for name in self.names(self.archives[path].get(member, set())).values():
@@ -309,7 +350,7 @@ class Check:
         for kind in ("c", "c++"):
             for name in sorted(self.missing.get(kind, ())):
                 print(f"CENSUS {kind} {name}")
-        for door in sorted(key for key in self.missing if key.startswith("door ")):
+        for door in sorted(key for key in self.missing if key.startswith(("door ", "file "))):
             print(f"CENSUS {door} {' '.join(sorted(self.missing[door]))}")
         for name in sorted(self.references):
             print(f"REFERENCE {name} {' '.join(sorted(self.references[name]))}")

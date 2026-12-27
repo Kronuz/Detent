@@ -100,7 +100,7 @@ int directory_mode(const fs::path& path) {
 
 int probe(int argc, char** argv) {
 	// One door call as this host's caller, for test_state_door_container.sh: one line, the answer.
-	const auto host = detent_cli::Host::live(argv[0]);
+	const auto host = detent_cli::Host::live();
 	const std::string what = argc > 2 ? argv[2] : "";
 	const bool system = argc > 3 && std::string(argv[3]) == "--system";
 	if (what == "read") {
@@ -132,9 +132,9 @@ int main(int argc, char** argv) {
 		std::printf("SKIP test_state_door: run as a non-root user\n");
 		return 77;
 	}
-	const detent_cli::Host me{scratch / "root", uid, nullptr, argv[0]};
-	const detent_cli::Host other{scratch / "root", uid + 1, nullptr, argv[0]};
-	const detent_cli::Host root_user{scratch / "root", 0, nullptr, argv[0]};
+	const detent_cli::Host me{scratch / "root", uid, nullptr};
+	const detent_cli::Host other{scratch / "root", uid + 1, nullptr};
+	const detent_cli::Host root_user{scratch / "root", 0, nullptr};
 	int index = 0;
 	// Each case its own XDG_STATE_HOME; S is its `detent`.
 	auto state_home = [&](const std::string& name) {

@@ -90,17 +90,17 @@ struct GetArgs {
 };
 
 inline GetArgs check_get_args(const Args<GetInputs>& given) {
-	auto [names, args] = given.split();
-	if (names.empty())
+	auto split = given.split();
+	auto name = split.positional(GetInputs::name);
+	if (!name)
 		throw std::runtime_error("get requires a knob name");
-	args.check([](const GetInputs::E& entry, const std::string* value) {
+	split.flags.check([](const GetInputs::E& entry, const std::string* value) {
 		if (&entry == &GetInputs::reader_validation && *value != "prepared")
 			throw std::runtime_error("detent get reads prepared generations only; --reader-validation " + *value +
 									 " is detent-agent --status's");
 	});
-	if (names.size() > 1)
-		throw std::runtime_error("unknown argument: " + names[1]);
-	return {names.front(), std::move(args)};
+	split.check_positionals();
+	return {std::move(*name), std::move(split.flags)};
 }
 
 // A file founding published, S/founded/NAME, present in an S that opens as the caller's own: D3's
@@ -135,13 +135,13 @@ struct SetArgs {
 };
 
 inline SetArgs check_set_args(const Args<SetInputs>& given) {
-	auto [names, args] = given.split();
-	if (names.size() < 2)
+	auto split = given.split();
+	auto name = split.positional(SetInputs::name), definition = split.positional(SetInputs::definition);
+	if (!name || !definition)
 		throw std::runtime_error("set requires a knob name and a definition");
-	args.check([](const SetInputs::E&, const std::string*) {});
-	if (names.size() > 2)
-		throw std::runtime_error("unknown argument: " + names[2]);
-	return {names[0], names[1], std::move(args)};
+	split.flags.check([](const SetInputs::E&, const std::string*) {});
+	split.check_positionals();
+	return {std::move(*name), std::move(*definition), std::move(split.flags)};
 }
 
 struct SetSettings {

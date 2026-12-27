@@ -19,7 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DUMPER = "tests/release/compat/config_dump.cc"
-# (file, the struct's opening line): every struct the dumper's roles bind.
+# (file, the struct's opening line): every struct the dumper's roles bind, each configure result's and
+# each struct inside one, and what run_agent derives from it (ManagedRun).
 STRUCTS = [
     ("src/detent_relay/main.cc", "struct Settings {"),
     ("src/detent_relay/host.hh", "struct HostSettings {"),
@@ -34,6 +35,11 @@ STRUCTS = [
     ("src/detent_agent/main.cc", "struct Get {"),
     ("src/detent_agent/main.cc", "struct Produce {"),
     ("src/detent_agent/main.cc", "struct SetSettings {"),
+    ("src/detent_agent/main.cc", "struct ExecSet {"),
+    ("src/detent_agent/main.cc", "struct ManagedRun {"),
+    ("src/detent_agent/config.hh", "struct ManagedSettings {"),
+    ("src/detent_cli/logging.hh", "struct Settings {"),
+    ("src/detent_cli/host.hh", "struct Host {"),
 ]
 
 
