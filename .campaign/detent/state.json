@@ -42226,6 +42226,8 @@
     "hunt-host-outlives-journals": {
       "accepted": {},
       "after": [],
+      "base": "57dcb850090ee50dca1218d2996b36f424f3c38d",
+      "branch": "quest/detent/hunt-host-outlives-journals",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -42250,6 +42252,7 @@
         "CHANGELOG.md"
       ],
       "hunt": "Nothing enforces that a Host",
+      "journal": "../Detent-wt/detent/hunt-host-outlives-journals",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42257,9 +42260,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A Debug ~Host check refuses a Host destroyed while a Journal holds a group",
-      "updated": "2026-12-27T00:27:51"
+      "updated": "2026-12-27T00:28:16",
+      "worktree": "../journal-wt/detent/hunt-host-outlives-journals"
     },
     "hunt-https-broken-pipe": {
       "accepted": {},
