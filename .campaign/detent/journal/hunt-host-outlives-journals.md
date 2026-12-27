@@ -33,14 +33,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-003422-54b359 (host_outlives at mutant host-skips-outlive-check, fails-without; the test has the fix at 435e516) |
+| A1 | 261227-004719-4c3815 (host_outlives passes in Debug at 435e516); 261227-003422-54b359 (host_outlives at mutant host-skips-outlive-check, fails-without; the test has the fix at 435e516) |
 | A2 | 261227-003433-16ee9b (Release build, host_outlives: NDEBUG, no check); suite 261227-003425-1d7852 |
 | A3 | docs/mechanisms/group-lifetime.md rule 2, include/journal/host.h Host comment, CHANGELOG 2026-12-27 |
 | A4 | 261227-003425-1d7852 (campaign verify suite) |
 
 ## Result
 
-`~Host` asserts no group is held (Debug only; NDEBUG compiles it out). Test `host_test host_outlives` (forked child, reads stderr) fails at mutant `host-skips-outlive-check` (261227-003422-54b359: FAIL line, 1 failure), Release build prints the NDEBUG note and passes (261227-003433-16ee9b), suite 255/255 (261227-003425-1d7852). Rule stated in docs/mechanisms/group-lifetime.md rule 2, host.h comment, CHANGELOG. Not pushed; no signature, on-disk or Release code change.
+`~Host` asserts no group is held (Debug only; NDEBUG compiles it out). Test `host_test host_outlives` (forked child, reads stderr) fails at mutant `host-skips-outlive-check` (261227-003422-54b359: FAIL line, 1 failure), Release build prints the NDEBUG note and passes (261227-003433-16ee9b), suite 255/255 (261227-003425-1d7852). Rule stated in docs/mechanisms/group-lifetime.md rule 2, host.h comment, CHANGELOG. Pushed; CI run 52070918734; no signature, on-disk or Release code change.
 
 ## Rulings I made
 
