@@ -1,6 +1,6 @@
 # journal-delete-tail: journal
 
-State: waiting on jobs 261226-232348-f094d7 261226-232350-fa0306 261226-232356-3db59f
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,11 +17,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Exp1 (3739a8, 200 deletes): hypothesis 1 wrong in form, right in place. Every delete makes the same 16 sync calls, 7 F_FULLFSYNC. Five always cost a flush (median 20.4-20.7 ms). #3 and #7 (the `sync_directory()` right after each commit's post-rename `order_files_and_directory({})`, both F_FULLFSYNC of the directory back to back) cost 0.01 ms median, or a whole flush in 86 and 78 of 200. Deletes paying 0/1/2 of them: 89/58/53, median 106.2/127.8/148.4 ms. journal:1c7dab5 made 5 flushes. The pair was added by journal:226ccee at host.h commit() and host_table.h replace_file(), the only two sites (swept every order_files_and_directory call).
 - Pushed quest/detent/journal-delete-tail at fa03f5b for CI. Queued: A/B f094d7 (exclusive, --for A1,A2, scripts ab.sh), fails-without fa0306, verify 3db59f.
 - Fix journal:fa03f5b: post-rename ordering point only where `IO::syncs_need_device_flush()` (macOS plain); elsewhere the following sync_directory persists the renames before return, so later writes cannot overtake them (io.h contract of syncs_need_device_flush). Test: host_delete flush_by_mode counts op::sync_directory (ordering points + directory syncs) for the delete and for replace_file in 6 faultfs models, plus replace_file survives a durable-only crash. Locally: 0 failures with the fix, 10 without (2 sites x 5 non-flushing models); ctest host_delete/store_found/host 87/87 pass. Mutant commit journal:07d39ae (branch quest/detent/journal-delete-tail-mutant). Docs: host-delete.md (Ordering, Cost: the cause with numbers), record-order.md, sync-mode.md, CHANGELOG.
+- A/B f094d7 at fa03f5b (exclusive, 5 rounds x 50): full mean of means fix 107.7 ms (runs 105.9-109.0, p90 109.0-111.2); journal:1c7dab5 A/A: pre2 107.7 (106.4-108.3, p90 110.0-121.3), pre 112.6 with one noisy run at 130.7 (others 107.5-108.5, p90 110.1-164.3); main 121.6 (113.0-145.6, p90 126.0-151.8). Plain: fix 28.2 vs main 28.3. Inside the A/A band; 13.9 ms (11%) under main. Docs commit fe57932 puts it in host-delete.md Cost.
+- fails-without fa0306 at mutant 07d39ae: exit 1, 10 FAIL lines (holds).
+- Suite 3db59f at fa03f5b: 253/254; journal_sync_seam pinned two ordering points per table commit (host_table, commit_closes) in faultfs's default (full) model. Fixed in 57dcb85: host_table runs macOS full (1) and plain (2); commit_closes by syncs_need_device_flush(). Local ctest sync_seam passes. Same class as the fix's sweep: every test counting a commit's ordering points (grep counts.orders / op::sync_directory): host_delete flush_by_mode, sync_seam host_table/commit_closes; no other test pins them (suite otherwise green).
+- Rerun A/B and verify at 57dcb85 (test/docs commits count as code).
 
 ## Next
 
-1. Read the A/B (fix vs main vs pre/pre2): fix mean and p90 inside pre's A/A band? Put its numbers in host-delete.md's Cost table (docs-only commit), push.
-2. Read fails-without and verify; fill Evidence.
+1. Read the A/B rerun and the suite at 57dcb85; fill Evidence; check CI on the pushed branch.
 
 ## Blocked on
 
