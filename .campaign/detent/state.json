@@ -42479,6 +42479,8 @@
     "hunt-workflow-paths": {
       "accepted": {},
       "after": [],
+      "base": "97ee43962c75b128cc1763b3faf95d86adfc8b9e",
+      "branch": "quest/detent/hunt-workflow-paths",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -42499,9 +42501,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every workflow's paths cover the files its jobs read",
-      "updated": "2026-12-26T23:44:06"
+      "updated": "2026-12-26T23:44:42",
+      "worktree": "../Detent-wt/detent/hunt-workflow-paths"
     },
     "install-no-rpm-tooling": {
       "accepted": {},
