@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: ready for review (consensus:fd66c21; probe 261226-224000-366064 pending, CI to read)
+State: waiting on jobs 261226-225749-89e13d, 261226-225749-38028c, 261226-225750-e00a32 (A2, A3 reruns at consensus:fd66c21), CI run 52059535830, probe 261226-224000-366064
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 0. CI 52045474833 failed: macos-x86_64 hit the 60 min limit (consensus_mutant_* about 35% slower than at main). Cause measured (job 261226-221833-cca34e, unit build of one mutant, Release, ccache off, 3 reps): main 5544017 25.5-27.4 s; 947a468 78.9-101.0 s (6 TUs each re-parse Core's headers). Fix consensus:fd66c21: mutants.sh builds the pieces as one generated TU. Job 261226-223038-af236d: 27.0-33.0 s, unit passes (40017 checks, 0 failures). Then: probe 366064 (real mutants.sh on two mutants), State ready for review, push, read CI.
 
-1. When CI on consensus:947a468 ends green (known flakes: linux-tsan rotate_held, ASan rotate_stream-both, macos-arm64 starvation), the quest is done.
+1. When CI on consensus:fd66c21 (run 52059535830; the 947a468 run 52045474833 failed on the macOS x86_64 60 min limit) ends green (known flakes: linux-tsan rotate_held, ASan rotate_stream-both, macos-arm64 starvation), the quest is done.
 
 ## Blocked on
 
@@ -36,8 +36,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/dev/splits.md` (consensus:947a468): verdict rows for `test/transport/groups_test.cc` ("Split into six cases pieces and three fixture headers ... `groups_test.cc` keeps `main` and the case table (129)"), `test/worker_test.cc` ("Split into six pieces by the Worker's modes ... keeps `main` and its mode table (52)") and `test/consensus_test.cc` ("Split into five pieces by Core mechanism ... keeps `main` (32)"), and "The test suites" with each piece's lines and what it holds |
-| A2 | 261226-203739-2aab8b (split_check --base 55440171a2bb test: 0 errors, 212 warnings answered under Rulings) |
-| A3 | 261226-203742-b9e779 (ctest -N: the same 248 test cases at the base and the head), 261226-203744-05d631 (build and full ctest at the head, passed); CI run 52045474833 on consensus:947a468 pending |
+| A2 | 261226-225749-89e13d (split_check --base 55440171a2bb test: 0 errors, 212 warnings answered under Rulings) |
+| A3 | 261226-225749-38028c (ctest -N: the same 248 test cases at the base and the head), 261226-225750-e00a32 (build and full ctest at the head, passed); CI run 52045474833 on consensus:947a468 pending |
 
 ## Result
 
