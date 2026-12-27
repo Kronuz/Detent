@@ -1,6 +1,6 @@
 # hunt-peers-late-append-tsan: journal
 
-State: waiting on jobs 261227-121320-0feeea 261227-121322-3104d1 261227-121325-d70cf3
+State: ready for review at consensus:08164d4 (A1-A3 jobs done; branch CI run 52150546654 pending)
 Quest: .campaign/detent/quests/hunt-peers-late-append-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,7 +20,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Read the jobs in Evidence; fill Evidence from `campaign brief`; record the CI run of the pushed branch; write the Result.
+1. Record CI run 52150546654's result (linux-tsan consensus_transport_peers); lead: land the test-only fix.
 
 ## Blocked on
 
