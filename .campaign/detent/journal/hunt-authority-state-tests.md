@@ -1,6 +1,6 @@
 # hunt-authority-state-tests: journal
 
-State: ready for review
+State: waiting on jobs 261226-235049-ec6ded 261226-235051-03b6f5 261226-235054-caf209 261226-235025-3f236a 261226-235036-100147
 Quest: .campaign/detent/quests/hunt-authority-state-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | suite 261226-235054-caf209 |
+| A2 | fails-without 261226-235049-ec6ded (namespace limit), 261226-235051-03b6f5 (stale CAS); survivors at 0de14b82 (no calls): 261226-235025-3f236a, 261226-235036-100147 |
 
 ## Rulings I made
 
