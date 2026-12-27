@@ -1,6 +1,6 @@
 # hunt-faultfs-dirty-rules: journal
 
-State: ready for review
+State: waiting on jobs 261227-160301-7b5211 261227-160305-ba0e04 261227-160309-e7f09b 261227-160313-c209bd 261227-160316-19ebde
 Quest: .campaign/detent/quests/hunt-faultfs-dirty-rules.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,7 +68,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
+| A1 | 261227-160301-7b5211 (faultfs_test at b3a0c6c) |
+| A2 | fails-without at both 261227-160305-ba0e04, keep-only 261227-160309-e7f09b, drop-only 261227-160313-c209bd |
+| A3 | journal sweep above |
+| A4 | suite 261227-160316-19ebde |
 
 ## Result
 
