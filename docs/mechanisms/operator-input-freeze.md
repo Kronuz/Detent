@@ -287,7 +287,7 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 
 Every route by which a program can read operator input, and what stops a reader outside the
 program's table: a type or access rule of `Args`, `Entry` or `Forwarded` (args_probe.cc, each shape
-must not compile on clang++ and g++-16), the import list (a mutant of test_release_imports each), or
+must not compile on Clang and GCC 16), the import list (a mutant of test_release_imports each), or
 the census and golden. A named limit is a route no check can refuse soundly, with the reason.
 
 | Route | What stops it | Test |
@@ -346,8 +346,8 @@ at Detent:de35bb27, section 3):
    test_set_sources reads the launch's and set's words from a recorder run as the agent). argv[0] is
    read by nothing: `Host` has no executable, and the sibling agent is found from the own executable
    (`_NSGetExecutablePath`, `/proc/self/exe`). `Forwarded`'s one friend is `exec`, a function, so no
-   specialization of a template reads its words. args_probe.cc refuses each shape of these on clang++
-   and g++: split in a table without positionals, split's words compared or bound and indexed, a
+   specialization of a template reads its words. args_probe.cc refuses each shape of these on Clang
+   and GCC 16: split in a table without positionals, split's words compared or bound and indexed, a
    forwarded argv compared whole, argv[0] through the host, the words under a table the program's
    does not list, an entry spelled at run time, an explicit specialization of Args reading a
    forwarded argv.

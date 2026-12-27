@@ -91,6 +91,8 @@ detent::local::ProvisionedDirectory provision_state_dir(const Host& host, bool s
 // environment variable or a config field that names one fails with an error that says so, instead
 // of "unknown argument".
 void reject_removed_options(const std::string& program, bool flag_given);
+// detent-authority's removed worker flag: its table refuses the word by this spelling.
+inline constexpr std::string_view kRemovedWorkers = "--workers";
 
 // The location inputs every program shares: `--config PATH` and `--system`. A program's table spells
 // its own entries with these flags; load_config reads its words through this table.

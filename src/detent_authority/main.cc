@@ -76,14 +76,14 @@ struct Settings {
 };
 
 // detent-authority's inputs besides the logging group's: the words its Args reads (`all`, which the
-// dumper lists); --help, -h and --version, which main reads before them; --workers, removed.
+// dumper lists); --help, -h and --version, which main reads before them; the removed worker flag.
 struct Inputs {
 	using E = detent_cli::Entry<Inputs>;
 	using Refusal = usage_error;
 	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
-		version{"--version", detent_cli::Kind::mode}, workers{"--workers", detent_cli::Kind::refused};
+		version{"--version", detent_cli::Kind::mode}, workers{detent_cli::kRemovedWorkers, detent_cli::Kind::refused};
 	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
 		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
 	static constexpr E config{detent_cli::ConfigInputs::config.flag(), detent_cli::Kind::value},
@@ -188,7 +188,7 @@ inline Settings settings(const detent_cli::Host& host, const Request& request) {
 }
 
 // The one reader of the authority's Args. The first of --help, -h or --version answers before anything
-// is read; then the refusals come in this order: --workers, --config's word, the main file, the logging
+// is read; then the refusals come in this order: the removed worker flag, --config's word, the main file, the logging
 // words, the other words, then the values merged()' checks.
 inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
 	if (const auto* asked = args.first_of({&Inputs::help, &Inputs::short_help, &Inputs::version}))

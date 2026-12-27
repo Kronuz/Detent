@@ -90,6 +90,7 @@ c ___chkstk_darwin
 c __assert_fail
 c __assert_rtn
 c __bzero
+c bzero
 c __cxa_allocate_exception
 c __cxa_atexit
 c __cxa_begin_catch

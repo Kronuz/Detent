@@ -244,7 +244,7 @@ std::filesystem::path config_path(const Host& host, const Location& where, const
 namespace {
 struct RemovedOption { std::string_view program, flag, field; Variable env; std::string_view reason; };
 constexpr RemovedOption kRemoved[] = {
-	{"detent-authority", "--workers", "workers", Variable::authority_workers, "requests run on the reactor loops (--reactors sets their count)"},
+	{"detent-authority", kRemovedWorkers, "workers", Variable::authority_workers, "requests run on the reactor loops (--reactors sets their count)"},
 };
 } // namespace
 
