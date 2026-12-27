@@ -43993,6 +43993,8 @@
     "hunt-turndriver-trim": {
       "accepted": {},
       "after": [],
+      "base": "24e38a366bea4fdc7163b5f510940a5fdeac17c1",
+      "branch": "quest/detent/hunt-turndriver-trim",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -44014,6 +44016,7 @@
         "test/turn_log_test.cc",
         "docs/mechanisms/turn-log-pools.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-turndriver-trim",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -44021,9 +44024,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "journal TurnDriver gives back its peak buffers as groups leave, and evict_trims_pools bounds what an evicted group keeps",
-      "updated": "2026-12-27T15:56:02"
+      "updated": "2026-12-27T15:56:44",
+      "worktree": "../journal-wt/detent/hunt-turndriver-trim"
     },
     "hunt-turnlog-docs": {
       "accepted": {},
