@@ -42,6 +42,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 Other jobs: 261227-044701-fd1dbb (fetch-failures x20 at main, light load: 20 of 20 pass, so no stop, no failure), 11d805 (knob matrix), a546c8 (retry time idle and under load), d0870d (fix probe: lags 1005 to 3000 pass). ci on macos-x86_64 is the only place the real stops happen.
 
+Lead jobs: 261227-063853-f184f7 (consensus_transport_groups_rotate-held x20 at 69ae47a: 20 of 20 pass; CI attempt 1's linux-x86_64-clang abort at groups_test_rotate.cc:122 did not recur, and attempt 2 passed it); 261227-063854-90d220 failed in setup (its script cd'd into a ref that had no build tree), so it says nothing about the base. CI run 52103928115 attempt 2 at 69ae47a: every leg green, consensus_transport_peers included on macos-x86_64 and linux-tsan; macos-arm64 never ran ("not acquired by Runner of type hosted even after multiple attempts", GitHub capacity).
+
 ## Result
 
 Cause: not a wrong answer to the retry and not a thaw race. The retried fetch's 1 s fetch_deadline is a wall-clock timer (peers.h await_reply), and the macOS x86_64 CI VM stops the process for 0.3-4 s (the stops D98/D100/D102 and consensus-fetch-macos measured). A stop that spans the retry fires the timer before the reactor reads the reply the peer sent in time, so it fails `timed_out` with 0 bytes: CI's 1275 ms and 3975 ms. Reproduced locally by PEERS_RETRY_LAG_MS=1100 (CI's signature, 20 of 20 at 97f4b87); the retry takes 24 ms idle and at most 546 ms under 3x oversubscription, so load alone does not reach 1 s.
