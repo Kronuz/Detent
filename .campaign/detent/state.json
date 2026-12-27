@@ -19811,6 +19811,227 @@
         "todo": "50e4022c"
       },
       "text": "to do, critical path first:\ntodo: converge journal-turnlog-shrink (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge journal-turnlog-shrink --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/journal-turnlog-shrink-architecture.md (templates/architecture.md), which the decision cites; new): `campaign converge journal-turnlog-shrink --ruling TEXT`\ntodo: resume set-latency-floor (its journal waits on jobs 261226-160450-cc50ce and 261226-160456-0e90d3, which passed 0 min ago; new): `campaign status set-latency-floor`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T16:30:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T16:30:18",
+      "by": "campaign",
+      "closed": "not ready: A1/A2 fails-withouts were cancelled and the suite timed out; fresh contributor resubmits them, suite rerun 8de2a0 at a 90-min bound; review after",
+      "id": "msg-1595",
+      "settles": {
+        "todo": "1166b612"
+      },
+      "text": "to do, critical path first:\ntodo: review consensus-lazy-learner-rest (its journal says waiting on jobs 261226-153609-248d29 261226-153616-eee420 261226-153623-81d31b 261226-153630-ed7c80 261226-153637-e3c833 261226-153643-69ec8e 261226-153650-4b71e7 261226-153655-e121fc; then launch its correctness review; new): `campaign set consensus-lazy-learner-rest status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T15:02:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T15:02:18",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1588",
+      "items": {
+        "consensus-lazy-learner-rest": "frees include/consensus/**, test/*learner* for consensus-lazy-learner-rest",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "consensus-lazy-learner-rest",
+          "split-consensus"
+        ]
+      },
+      "text": "follower-read-availability landed: unlocks frees include/consensus/**, test/*learner* for consensus-lazy-learner-rest; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:14:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:14:08",
+      "by": "campaign",
+      "closed": "superseded",
+      "id": "msg-1597",
+      "items": {
+        "journal-delete-flush-by-mode": "frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "split-consensus": "frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "journal-delete-flush-by-mode",
+          "split-consensus"
+        ]
+      },
+      "text": "journal-turnlog-shrink landed: unlocks frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode; frees include/consensus/**, test/**, CMakeLists.txt for split-consensus"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:15:15",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:15:15",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1598",
+      "items": {
+        "journal-delete-flush-by-mode": "frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode",
+        "split-consensus": "frees include/consensus/**, test/** for split-consensus"
+      },
+      "settles": {
+        "start": [
+          "journal-delete-flush-by-mode",
+          "split-consensus"
+        ]
+      },
+      "text": "consensus-lazy-learner-rest landed: unlocks frees include/consensus/**, test/** for split-consensus; frees include/journal/**, test/**, docs/**, CHANGELOG.md for journal-delete-flush-by-mode"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:12:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:12:26",
+      "by": "campaign",
+      "closed": "handled: journal-turnlog-shrink and consensus-lazy-learner-rest landed; split-consensus and journal-delete-flush-by-mode started",
+      "id": "msg-1596",
+      "settles": {
+        "todo": "6eef0fc0"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-turnlog-shrink (its journal waits on the lead: blocked on lead: suite 261226-160457-d3ef46 timed out spare_ring_steady under load, not this round's code (2da3f5); rerun the suite or rule; it asks: Nothing.; new): `campaign status journal-turnlog-shrink`, answer it (`campaign message journal-turnlog-shrink TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:28:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:28:11",
+      "by": "campaign",
+      "closed": "answered journal-delete-flush-by-mode: option (a), two quests opened",
+      "id": "msg-1599",
+      "settles": {
+        "todo": "c8151129"
+      },
+      "text": "to do, critical path first:\ntodo: answer journal-delete-flush-by-mode (its journal waits on the lead: blocked on lead: completion API (and its faultlab model), below; it asks: **completion API** (a contract: the lead's to order). completion has no query; the smallest API is one predicate, named by the decision the caller makes, whose platform table stays in completion beside `sync_call` (one place):; new): `campaign status journal-delete-flush-by-mode`, answer it (`campaign message journal-delete-flush-by-mode TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:54:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:54:40",
+      "by": "campaign",
+      "closed": "landed",
+      "id": "msg-1600",
+      "settles": {
+        "todo": "352ae1ca"
+      },
+      "text": "to do, critical path first:\ntodo: land completion-sync-flush-query (nothing keeps it from landing; new): `campaign land completion-sync-flush-query`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T17:55:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T17:55:46",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1601",
+      "items": {
+        "faultlab-sync-flush-model": "faultlab-sync-flush-model"
+      },
+      "settles": {
+        "start": [
+          "faultlab-sync-flush-model"
+        ]
+      },
+      "text": "completion-sync-flush-query landed: unlocks faultlab-sync-flush-model"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T18:05:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T18:05:05",
+      "by": "campaign",
+      "closed": "answered split-consensus: A5 ruling and scope in its quest file",
+      "id": "msg-1602",
+      "settles": {
+        "todo": "53d47113"
+      },
+      "text": "to do, critical path first:\ntodo: answer split-consensus (its journal waits on the lead: blocked on lead: A5's Release fnsizes diff is not empty (Clang's inlinehint on `inline` out-of-class members); CI 52027238643 running; it asks: 1. A5 asks for a Release fnsizes diff \"with no change\"; job 261226-174830-d76b0f (Release, LTO, 7 binaries, base consensus:dde8c7e vs consensus:4055424) shows changes. Cause, proved by probe 261226-180155-6aec7b on the emitted IR: Clang gives a function whose declaration says `inline` the `inlinehi\u2026; new): `campaign status split-consensus`, answer it (`campaign message split-consensus TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T18:46:54",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T18:46:54",
+      "by": "campaign",
+      "closed": "answered: split-consensus msg-1 and quest Decisions (Detent:b034d353); a fresh contributor is folding it in",
+      "id": "msg-1603",
+      "settles": {
+        "todo": "295f8057"
+      },
+      "text": "to do, critical path first:\ntodo: answer split-consensus (its journal waits on the lead: blocked on lead: A5's Release fnsizes diff is not empty (Clang's inlinehint on `inline` out-of-class members); CI 52027238643 running; it asks: 1. A5 asks for a Release fnsizes diff \"with no change\"; job 261226-174830-d76b0f (Release, LTO, 7 binaries, base consensus:dde8c7e vs consensus:4055424) shows changes. Cause, proved by probe 261226-180155-6aec7b on the emitted IR: Clang gives a function whose declaration says `inline` the `inlinehi\u2026; new): `campaign status split-consensus`, answer it (`campaign message split-consensus TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T18:57:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T18:57:22",
+      "by": "campaign",
+      "closed": "parked on faultlab-sync-flush-model landing (its macos-arm64 CI rerun is queued for a runner); a fresh contributor resumes it when that lands",
+      "id": "msg-1604",
+      "settles": {
+        "todo": "c1f7cf7d"
+      },
+      "text": "to do, critical path first:\ntodo: resume journal-delete-flush-by-mode (nothing moved it for 64 min: blocked on completion-sync-flush-query and faultlab-sync-flush-model landing (journal pins both, then the round); new): `campaign status journal-delete-flush-by-mode`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T19:18:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T19:18:26",
+      "by": "campaign",
+      "closed": "faultlab-sync-flush-model landed; operator-input-doors review next",
+      "id": "msg-1605",
+      "settles": {
+        "todo": "ceadf1a9"
+      },
+      "text": "to do, critical path first:\ntodo: finish faultlab-sync-flush-model (nothing moved it for 61 min: ready for review; to land: check ci is not green at 4f2664bbad8e: CI job ci / macos-arm64 was cancelled, not failed (a newer push supersedes it; rerun it if none will); new): `campaign status faultlab-sync-flush-model`\ntodo: review operator-input-doors (its journal says waiting on jobs 261226-182120-a1a0a9 261226-182134-1f6a54 261226-182136-38cfa8 261226-182138-cb2cb8 261226-182140-f2d352 261226-182142-c4ca00 261226-182145-abf325 261226-182147-a9e87c 261226-182149-f59ab0 261226-182151-fdb286 261226-182153-025a4a 261226-182155-1cdae0; then launch its correctness review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T19:39:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T19:39:18",
+      "by": "campaign",
+      "closed": "resumed: fix round 1 contributor running on the correctness review's F1-F3",
+      "id": "msg-1606",
+      "settles": {
+        "todo": "f94acacd"
+      },
+      "text": "to do, critical path first:\ntodo: resume operator-input-doors (its journal waits on jobs 261226-182120-a1a0a9, 261226-182134-1f6a54, 261226-182136-38cfa8, 261226-182138-cb2cb8, 261226-182140-f2d352, 261226-182142-c4ca00, 261226-182145-abf325, 261226-182147-a9e87c, 261226-182149-f59ab0, 261226-182151-fdb286, 261226-182153-025a4a and 261226-182155-1cdae0, which ended (done, failed) 25 min ago; new): `campaign status operator-input-doors`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -20471,17 +20692,54 @@
         "src/detent_authority/frames_export.*",
         "tests/detent_authority/test_frames_export_buffers.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T18:24:07",
+          "ci_skipped": "CI 52015532075: every job green but macos-arm64, which no hosted runner acquired in 1h41m (runner starvation); macos-x86_64, bindings-macos-15, TSan and ASan passed",
+          "commit": "33955cedc70ec825fba0a48abf8cbd24c7c7c0a1",
+          "criteria": {
+            "A1": "[artifact] `docs/mechanisms/agent-start-at-scale.md`: \"Ten times the knobs from 500k to 5M cost 7.0 times the start\" (its table cites the exclusive A2 jobs; the cause section the light diagnosis jobs 975101, e4a8ab, 1d91f0, 469c1b)",
+            "A2": "261226-181249-22c020, 261226-181251-c4474c; fails without: 261226-160505-1941bd",
+            "A3": "261226-160418-c7b4f7 (passed at 4e720f99407e; 1 merge from main since, none touching its files; ignores docs-only docs/mechanisms/agent-start-at-scale.md); fails without: 261226-160432-0330c3",
+            "A4": "261226-160511-6e738f (passed at 4e720f99407e; 1 merge from main since, none touching its files; ignores docs-only docs/mechanisms/agent-start-at-scale.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "14675ea648311b9f7851e16ac05d52f51ed44681",
+              "docs": [
+                "docs/mechanisms/agent-start-at-scale.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-160511-6e738f",
+              "level": "light",
+              "seconds": 1787.6,
+              "state": "done",
+              "what": "agent-start-at-scale check suite at 14675ea64831"
+            }
+          ],
+          "final": true,
+          "from": "6327382e6ebe3122d682b92da47db8e9185b03c6",
+          "reason": "",
+          "tested": "a6c4912705ea79d51ae2daf8e1260c35b14059ad",
+          "waived": {
+            "261226-175211-9e5072": "the lead's submit passed '5000000 2' as one argument (zsh does not word-split); run.py refused it in 5 s; the same jobs with split arguments passed as 22c020 and c4474c",
+            "261226-175213-561f24": "the lead's submit passed '5000000 2' as one argument (zsh does not word-split); run.py refused it in 5 s; the same jobs with split arguments passed as 22c020 and c4474c"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "detent-agent starts in bounded time against a 5M-knob store",
-      "updated": "2026-12-26T15:31:14",
-      "worktree": "../Detent-wt/detent/agent-start-at-scale"
+      "updated": "2026-12-26T18:25:12",
+      "worktree": ""
     },
     "agent-store-crash-tail": {
       "accepted": {},
@@ -22428,6 +22686,67 @@
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
       "updated": "2026-11-30T18:40:35",
       "worktree": "../Detent-wt/detent/authority-test-reliability"
+    },
+    "benchmarks-5m-rows": {
+      "accepted": {},
+      "after": [],
+      "base": "c8569859c2d20d982b2941926e4ba58bc9dc56b5",
+      "branch": "quest/detent/benchmarks-5m-rows",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "benchmarks/user_paths/**",
+        "benchmarks/user-paths-*.json",
+        "site/src/content/docs/benchmarks.md"
+      ],
+      "landed": [
+        {
+          "at": "2026-12-26T19:36:29",
+          "ci_skipped": "CI 52036919111 queued 19 min with no runner; the change is the site page, the artifact JSON and benchmarks/user_paths/run.py (a harness CI neither builds nor runs); Docs 52036918743 green, suite 261226-191721-7aa1ba passed",
+          "commit": "4a9139de252044a6cdd6cdf4979a063669fb9736",
+          "criteria": {
+            "A1": "261226-190023-94e198, 261226-190025-a1ec3c",
+            "A2": "`benchmarks/user-paths-2026-12-26.json`: \"3945ceb382b43440f68803371b86a861a0bce4b7\" (host, commit, jobs 190023-94e198 and 190025-a1ec3c, prepare 182917-2c905b)",
+            "A3": "`site/src/content/docs/benchmarks.md`: \"5,000,000\" (every table; the missing-rows paragraph is removed)",
+            "A4": "261226-191721-7aa1ba"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "a43de34a0e06c21b6c1859533f8edea714e91858",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-191721-7aa1ba",
+              "level": "light",
+              "seconds": 967.2,
+              "state": "done",
+              "what": "benchmarks-5m-rows check suite at a43de34a0e06"
+            }
+          ],
+          "final": true,
+          "from": "f319c26c47f2e6555db56e787afad4a9c9308bf9",
+          "reason": "",
+          "tested": "f2e98d8216103147bda79518aca28b7541a93c2f"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "The Benchmarks page carries the 5,000,000-knob rows",
+      "updated": "2026-12-26T19:37:19",
+      "worktree": ""
     },
     "benchmarks-user-paths": {
       "accepted": {},
@@ -24429,6 +24748,89 @@
       "status": "landed",
       "title": "SyncFiles and OrderFiles primitives (namespace S1)",
       "updated": "2026-11-08T15:38:37"
+    },
+    "completion-sync-flush-query": {
+      "accepted": {},
+      "after": [],
+      "base": "c4d6fabd3e01dca44a364a0146119c3b0b17a651",
+      "branch": "quest/detent/completion-sync-flush-query",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix_sync.h",
+        "include/completion/io.h",
+        "include/completion/posix.h",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T17:55:14",
+          "ci": {
+            "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+            "runs": [
+              52025623776
+            ]
+          },
+          "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "criteria": {
+            "A1": "261226-173324-dc4c10; fails without: 261226-173326-69f7c6",
+            "A2": "`CHANGELOG.md`: \"syncs_need_device_flush\"; `docs/mechanisms/flush-mode.md`: \"`syncs_need_device_flush`: when the flush adds anything\"",
+            "A3": "261226-173328-256777"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-173328-256777",
+              "level": "light",
+              "seconds": 136.2,
+              "state": "done",
+              "what": "completion-sync-flush-query check suite at 202429c55940"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "c4d6fabd3e01dca44a364a0146119c3b0b17a651",
+          "reason": "",
+          "tested": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [
+        "completion:sync-flush-query"
+      ],
+      "repo": "../completion",
+      "risk": "normal",
+      "status": "landed",
+      "title": "IO says whether its syncs need a device flush",
+      "updated": "2026-12-26T17:55:46",
+      "worktree": ""
     },
     "completion-task-driver": {
       "accepted": {},
@@ -29090,7 +29492,32 @@
       "worktree": ""
     },
     "consensus-lazy-learner-rest": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-26T17:06:37",
+          "base": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "blobs": {
+            "CHANGELOG.md": "100644:6f6535db5dd742eb62874dfc862a5093e21076cd",
+            "docs/mechanisms/lazy-noop.md": "100644:1fd6b5a459d228e276781c77d207115e156d1322",
+            "include/consensus/core.h": "100644:384b7401cd73befeb7690f1b762ec276c2caff46",
+            "test/lazy_noop_test.cc": "100644:36e2504c8d4606c894aa5809c88233339b08fff0"
+          },
+          "by": "review",
+          "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "criteria": "f6036c97a1fe7332",
+          "diffs": {
+            "CHANGELOG.md": "fc1facd18544d4e3",
+            "docs/mechanisms/lazy-noop.md": "81875f99e7a26914",
+            "include/consensus/core.h": "d5a9623890bd5ef1",
+            "test/lazy_noop_test.cc": "5848f61678c92f5b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "abd20fa397db973f6f5861e2134ce01399d41537",
+          "reviewed": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [
         "consensus-lazy-membership-await"
       ],
@@ -29100,7 +29527,7 @@
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
           "level": "light",
-          "minutes": 30,
+          "minutes": 90,
           "name": "suite"
         }
       ],
@@ -29139,21 +29566,75 @@
           "weakened": [
             "gate check suite changed"
           ]
+        },
+        {
+          "at": "2026-12-26T16:30:17",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              }
+            ]
+          ],
+          "reason": "suite's time bound 30 -> 90 min, as follower-read-availability's identical consensus suite: job 261226-153655-e121fc hit 30 min at test 112 of 248 (mutant tests ~300 s each under load); same command, no test changed",
+          "voided": [],
+          "weakened": []
         }
       ],
       "journal": "../Detent-wt/detent/consensus-lazy-learner-rest",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T17:15:10",
+          "ci_skipped": "CI 52012276383 attempt 2: linux x3, ASan/UBSan, TSan, FreeBSD green; both macOS jobs still waiting for a hosted runner (starvation)",
+          "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+          "criteria": {
+            "A1": "261226-153609-248d29; fails without: 261226-163039-924eeb",
+            "A2": "261226-153623-81d31b; fails without: 261226-163044-c19346, 261226-163048-bf880a",
+            "A3": "261226-153650-4b71e7",
+            "A4": "261226-163025-8de2a0"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-163025-8de2a0",
+              "level": "light",
+              "seconds": 1369.4,
+              "state": "done",
+              "what": "consensus-lazy-learner-rest check suite at dde8c7ea980b"
+            }
+          ],
+          "final": true,
+          "from": "db609b52ff31884c4d7bfa06e0342c27329ec1c4",
+          "reason": "",
+          "tested": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "landed",
       "title": "A lazy leader with learners rests once every learner has matched its commit",
-      "updated": "2026-12-26T15:08:07",
+      "updated": "2026-12-26T17:15:15",
       "worktree": "../consensus-wt/detent/consensus-lazy-learner-rest"
     },
     "consensus-lazy-membership-await": {
@@ -38408,6 +38889,123 @@
       "updated": "2026-12-08T12:53:25",
       "worktree": ""
     },
+    "faultlab-sync-flush-model": {
+      "accepted": {},
+      "after": [],
+      "base": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",
+      "branch": "quest/detent/faultlab-sync-flush-model",
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "later": true,
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [
+        "completion:sync-flush-query"
+      ],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "CHANGELOG.md",
+        "CMakeLists.txt"
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T19:18:35",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "macos-arm64 starved twice (no hosted runner in 24 and 49 min, CI 52028669107); every other job green incl. macos-x86_64; deferred to run on the landed code",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T19:18:39",
+          "ci_skipped": "CI 52028669107: every job green but macos-arm64, which no hosted runner acquired twice (24 and 49 min)",
+          "commit": "4f2664bbad8e26b02be3f57e77b8822865d65f4a",
+          "criteria": {
+            "A1": "261226-180137-9771ec; fails without: 261226-180139-a63b57",
+            "A2": "`CHANGELOG.md`: \"syncs_need_device_flush\"",
+            "A3": "261226-180142-12a151"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "4f2664bbad8e26b02be3f57e77b8822865d65f4a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-180142-12a151",
+              "level": "light",
+              "seconds": 37.3,
+              "state": "done",
+              "what": "faultlab-sync-flush-model check suite at 4f2664bbad8e"
+            }
+          ],
+          "final": true,
+          "from": "b3f13880c6a5e9c5a1d14d49683563dd0b4e90e8",
+          "later": [],
+          "reason": "",
+          "tested": "4f2664bbad8e26b02be3f57e77b8822865d65f4a"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "N1",
+      "needs": [
+        "completion-sync-flush-query"
+      ],
+      "provides": [],
+      "repo": "../faultlab",
+      "risk": "normal",
+      "status": "landed",
+      "title": "faultlab models whether a sync needs a device flush",
+      "updated": "2026-12-26T19:18:40",
+      "worktree": ""
+    },
     "first-read-1ms": {
       "accepted": {
         "correctness": {
@@ -42676,8 +43274,11 @@
     "journal-delete-flush-by-mode": {
       "accepted": {},
       "after": [
-        "journal-delete-power-atomic"
+        "completion-sync-flush-query",
+        "faultlab-sync-flush-model"
       ],
+      "base": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+      "branch": "quest/detent/journal-delete-flush-by-mode",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -42724,6 +43325,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/journal-delete-flush-by-mode",
       "landed": [],
       "lenses": [
         "correctness"
@@ -42733,9 +43335,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-25T23:23:58"
+      "updated": "2026-12-26T17:28:36",
+      "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
     },
     "journal-delete-power-atomic": {
       "accepted": {
@@ -47122,40 +47725,40 @@
     "journal-turnlog-shrink": {
       "accepted": {
         "correctness": {
-          "at": "2026-12-26T15:12:49",
+          "at": "2026-12-26T17:13:31",
           "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
           "blobs": {
             "CMakeLists.txt": "100644:8509a695170206f04f6cef85a2aeae048dcad1a6",
-            "docs/mechanisms/turn-log-pools.md": "100644:9b80cb9d3bc8f23be093e01cbd550de9921426e1",
+            "docs/mechanisms/turn-log-pools.md": "100644:352c6f58e27e6a979465473d8fb8615fe6143cec",
             "include/journal/host.h": "100644:aa612a5a5863231f8f09afe0517359e3773be151",
-            "include/journal/turn_log.h": "100644:7b7b0e41f9b9303cbff96ae8ad356bfa15ec8e24",
+            "include/journal/turn_log.h": "100644:9eef920d292ef585cfdc15ca5163f8382b28199f",
             "test/journal_reopen_test.cc": "100644:ce007d241765053fa77993b23b493cf8b93f3796",
-            "test/turn_log_test.cc": "100644:21b58fac910a643d8771abc6ba12ea27e1426cd5"
+            "test/turn_log_test.cc": "100644:256bea7c386b11f3a4760089a5265eff2609319e"
           },
           "by": "review",
-          "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+          "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
           "criteria": "178c89c23a6118df",
           "diffs": {
             "CMakeLists.txt": "85a4fedbac753de6",
-            "docs/mechanisms/turn-log-pools.md": "3297560360f8ea55",
+            "docs/mechanisms/turn-log-pools.md": "35ff5eaf02c93d9f",
             "include/journal/host.h": "482a3fc13f9bb7fd",
-            "include/journal/turn_log.h": "8b22ec242e2b8ae6",
+            "include/journal/turn_log.h": "de868ff6399b5aeb",
             "test/journal_reopen_test.cc": "50a7c9f421697927",
-            "test/turn_log_test.cc": "23eddcbefebd3207"
+            "test/turn_log_test.cc": "0a0b418fb568ade4"
           },
           "findings": {
             "F3": {
               "jobs": [
                 {
-                  "cmd": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn_log_test pools_keep_their_share && ./journal_turn_log_test forwarding_starts_reuse_copies && ./journal_turn_log_test trim_is_best_effort && ./journal_turn_log_test pools_shrink_as_groups_leave && ./journal_turn_log_test steady_turns_allocate_nothing && ./journal_turn_log_test evict_trims_pools && ./journal_turn_log_test leaves_during_a_turn'",
-                  "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+                  "cmd": "sh -c 'mkdir -p build-gcc/.scratch && cd build-gcc && ./journal_turn_log_test forwarding_starts_reuse_copies && ./journal_turn_log_test steady_turns_allocate_nothing && ./journal_turn_log_test spare_ring_steady'",
+                  "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
                   "exit": 0,
                   "host": "kronuz",
-                  "job": "261226-145206-38447f",
+                  "job": "261226-160446-a1a122",
                   "level": "light",
-                  "seconds": 41.2,
+                  "seconds": 80.4,
                   "state": "done",
-                  "what": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn at 98038f6f4c4b"
+                  "what": "forwarding and steady turns on libstdc++ (g++-16)"
                 }
               ],
               "kind": "defect",
@@ -47164,15 +47767,15 @@
             "F7": {
               "jobs": [
                 {
-                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
-                  "commit": "98038f6f4c4b7dbeb03d4660756a2ef7aa198c50",
+                  "cmd": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn_log_test pools_keep_their_share && ./journal_turn_log_test forwarding_starts_reuse_copies && ./journal_turn_log_test trim_is_best_effort && ./journal_turn_log_test pools_shrink_as_groups_leave && ./journal_turn_log_test steady_turns_allocate_nothing && ./journal_turn_log_test evict_trims_pools && ./journal_turn_log_test leaves_during_a_turn'",
+                  "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
                   "exit": 0,
                   "host": "kronuz",
-                  "job": "261226-145237-bb4f88",
+                  "job": "261226-160433-1ff137",
                   "level": "light",
-                  "seconds": 211.2,
+                  "seconds": 21.6,
                   "state": "done",
-                  "what": "journal-turnlog-shrink check suite at 98038f6f4c4b"
+                  "what": "sh -c 'mkdir -p build/.scratch && cd build && ./journal_turn at 32dd4f387bbb"
                 }
               ],
               "kind": "gap",
@@ -47185,30 +47788,30 @@
           "verdict": "CHANGES"
         },
         "design": {
-          "at": "2026-12-26T09:08:58",
+          "at": "2026-12-26T17:13:21",
           "base": "9e507b4b93c81fd2986b96cd614b10335664aab0",
           "blobs": {
-            "CMakeLists.txt": "100644:a17f9a7c11035e654379392f61c09b98062dc7a9",
-            "docs/mechanisms/turn-log-pools.md": "100644:ac9db7a9db66e692c3b429a7a27215aa8216edfc",
+            "CMakeLists.txt": "100644:8509a695170206f04f6cef85a2aeae048dcad1a6",
+            "docs/mechanisms/turn-log-pools.md": "100644:352c6f58e27e6a979465473d8fb8615fe6143cec",
             "include/journal/host.h": "100644:aa612a5a5863231f8f09afe0517359e3773be151",
-            "include/journal/turn_log.h": "100644:5481fd3fc9f93e682e4fd768315e79f7d3fced15",
+            "include/journal/turn_log.h": "100644:9eef920d292ef585cfdc15ca5163f8382b28199f",
             "test/journal_reopen_test.cc": "100644:ce007d241765053fa77993b23b493cf8b93f3796",
-            "test/turn_log_test.cc": "100644:b903f326e4c009aa1169d666d21ba171c91d4add"
+            "test/turn_log_test.cc": "100644:256bea7c386b11f3a4760089a5265eff2609319e"
           },
           "by": "review",
-          "commit": "11e311178ab910270ba8a46411608c8a2e805b99",
+          "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
           "criteria": "178c89c23a6118df",
           "diffs": {
-            "CMakeLists.txt": "355ae8f62887dcee",
-            "docs/mechanisms/turn-log-pools.md": "5636c498b4cadfdf",
+            "CMakeLists.txt": "85a4fedbac753de6",
+            "docs/mechanisms/turn-log-pools.md": "35ff5eaf02c93d9f",
             "include/journal/host.h": "482a3fc13f9bb7fd",
-            "include/journal/turn_log.h": "e9778c0f7ae739b7",
+            "include/journal/turn_log.h": "de868ff6399b5aeb",
             "test/journal_reopen_test.cc": "50a7c9f421697927",
-            "test/turn_log_test.cc": "a4d03f3d297ab41b"
+            "test/turn_log_test.cc": "0a0b418fb568ade4"
           },
           "findings": {},
           "note": "",
-          "review": "37ae60f84a92a278189c51de7236bee9fdf1ff89",
+          "review": "de4b25a7e0c7a4fd56f6a93e95ab0717597834a9",
           "reviewed": "",
           "verdict": "APPROVE"
         }
@@ -47277,21 +47880,68 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-turnlog-shrink",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-26T17:13:52",
+          "ci_skipped": "CI 52015484751 green on every job but macos-arm64, which no hosted runner acquired after 39 min (runner starvation); macos-x86_64 passed",
+          "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "criteria": {
+            "A1": "261226-160433-1ff137, 261226-163818-60fe68; fails without: 261226-052654-0d4cbf, 261226-140057-71586d, 261226-140107-861048, 261226-145211-404f34, 261226-145226-acb9da",
+            "A2": "261226-160433-1ff137, 261226-160446-a1a122; fails without: 261226-140102-499f33, 261226-145217-9e1b33, 261226-160440-4d9628",
+            "A3": "261226-160451-fe589e",
+            "A4": "261226-163818-60fe68, 261226-161133-ce91cb; fails without: 261226-052642-0f59eb",
+            "A5": "261226-163818-60fe68"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-163818-60fe68",
+              "level": "light",
+              "seconds": 168.7,
+              "state": "done",
+              "what": "journal-turnlog-shrink check suite at 32dd4f387bbb"
+            }
+          ],
+          "final": true,
+          "from": "9e507b4b93c81fd2986b96cd614b10335664aab0",
+          "reason": "",
+          "tested": "32dd4f387bbb32bef01c7d236c31202776baaae0",
+          "waived": {
+            "261226-160457-d3ef46": "spare_ring_steady load timeout; the same suite at the same code passed as 60fe68"
+          }
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-26T00:02:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "32dd4f387bbb",
+          "at": "2026-12-26T00:02:36",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling on the open questions: (1) include Staged::bytes in TurnLog::trim. A1 bounds retained bytes by the live need, not the peak, and 265,552 B left after a 4,096-group peak is the peak's payload. trim runs only at the halving event, never on the steady path, so shrinking the byte buffer there (to the live groups' share, or to the next turn's size) costs A2 nothing; varying turn sizes at a stable group count never reach it. State the bound in the test and keep the 64 and 4,096 numbers before and after in the journal. (2) Host::nodes_ stays; orphans_ covered by CI and the host suites is accepted, no test seam added for a private vector."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "TurnLog's host-wide pools shrink as groups leave",
-      "updated": "2026-12-26T16:22:42",
-      "worktree": "../journal-wt/detent/journal-turnlog-shrink"
+      "updated": "2026-12-26T17:14:08",
+      "worktree": ""
     },
     "json-field-errors": {
       "accepted": {},
@@ -57123,9 +57773,9 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-26T10:02:54",
+      "updated": "2026-12-26T19:20:32",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
@@ -64329,7 +64979,7 @@
           "final": true,
           "from": "3467bb37e83f56267dcccbe64100ffa58a246ee3",
           "later": [
-            "261226-145237-5fa05a"
+            "261226-183146-da8998"
           ],
           "reason": "",
           "tested": "1f6af17dcbae015eff56b918daad123e21258044"
@@ -64348,7 +64998,7 @@
       "risk": "low",
       "status": "landed",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-26T14:52:37",
+      "updated": "2026-12-26T18:31:46",
       "worktree": ""
     },
     "reader-test-thread-count": {
@@ -67762,6 +68412,8 @@
       "after": [
         "consensus-lazy-learner-rest"
       ],
+      "base": "dde8c7ea980bcb77c7f3f213463d7f9bfb6278c2",
+      "branch": "quest/detent/split-consensus",
       "checks": [
         {
           "cmd": "ci:macos-arm64",
@@ -67804,6 +68456,7 @@
           ]
         }
       ],
+      "journal": "../Detent-wt/detent/split-consensus",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -67811,9 +68464,46 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every source file in consensus is under 1,000 lines, split by moves only",
-      "updated": "2026-12-26T15:08:26"
+      "updated": "2026-12-26T17:16:45",
+      "worktree": "../consensus-wt/detent/split-consensus"
+    },
+    "split-consensus-tests": {
+      "accepted": {},
+      "after": [
+        "split-consensus"
+      ],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/**",
+        "CMakeLists.txt",
+        "docs/dev/splits.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "N1",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "low",
+      "status": "planned",
+      "title": "consensus's three large test suites split along their fixtures and scenarios",
+      "updated": "2026-12-26T18:05:36"
     },
     "split-detent": {
       "accepted": {},

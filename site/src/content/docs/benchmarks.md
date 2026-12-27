@@ -17,11 +17,11 @@ reproducible baselines for one machine, not service-level promises.
 | --- | --- |
 | Host | Intel Core i9-9980HK (16 logical CPUs), 32 GiB, x86_64, macOS 15.8.1 |
 | Build | Release, Apple Clang via `/usr/bin/c++`, Python 3.15.2, rustc 1.99.0 |
-| Commit | `1514a971` |
+| Commit | `1514a971` at 100,000 and 500,000 knobs; `3945ceb3` at 5,000,000 (the harness runs the authority in the foreground) |
 | Runs | One `quiet exclusive` job per case and size: nothing else runs on the machine |
 | Repetitions | 5 per case; each cell is the median of the repetitions' medians, with the range of the repetitions below it |
-| Corpus | 100,000 and 500,000 knobs, 100 namespaces, each knob a plain integer |
-| Store | An authority founded as the Quick-start does, loaded through its HTTP API, with the agent's generation published |
+| Corpus | 100,000, 500,000 and 5,000,000 knobs, 100 namespaces, each knob a plain integer |
+| Store | An authority founded as the Quick-start does, loaded through its HTTP API, with the agent's generation published; 5,000,000 knobs use the capacity profile `tests/detent_system/presets/capacity-5000000.json` |
 
 Every read is checked against the value written. The authority and the agent
 run in a sandboxed home, with local TLS on loopback and a local APFS disk.
@@ -57,6 +57,7 @@ knobs.
 | ---: | ---: | ---: | ---: | ---: |
 | 100,000 | 175.2 ms (167.8 to 176.6) | 5.45 (5.41 to 5.87) | 5.0 ms | 20.2 ms |
 | 500,000 | 172.3 ms (169.7 to 175.8) | 5.48 (5.45 to 5.74) | 4.8 ms | 20.8 ms |
+| 5,000,000 | 169.1 ms (168.9 to 169.5) | 5.70 (5.52 to 5.80) | 4.3 ms | 20.7 ms |
 
 The spawn floor is the median time to start and reap `/usr/bin/true`; the full
 flush is the cost of one durable write on this disk, which the authority's
@@ -72,10 +73,14 @@ shared commits.
 | 100,000 | 64 | 96.9 (93.0 to 104.2) | 12,408 (11,903 to 13,338) |
 | 500,000 | 1 | 15.6 (14.4 to 16.1) | 1,994 (1,847 to 2,057) |
 | 500,000 | 64 | 86.1 (76.9 to 100.9) | 11,024 (9,849 to 12,914) |
+| 5,000,000 | 1 | 15.8 (15.0 to 16.2) | 2,023 (1,926 to 2,075) |
+| 5,000,000 | 64 | 96.5 (72.4 to 104.7) | 12,354 (9,269 to 13,398) |
 
-The 5,000,000-knob rows are not on this page: that store's agent does not
-finish starting within the harness's time limit, so the case has no
-measurement yet.
+`detent set` takes 169 ms at 5,000,000 knobs against 175 ms at 100,000: the
+time does not grow with the store size.
+With 64 producers the five repetitions at 5,000,000 knobs span 72.4 to 104.7
+transactions/s. The authority takes 61 s to become ready on the 5,000,000-knob
+store, before any of these runs start.
 
 ---
 
@@ -85,8 +90,8 @@ A read is one lookup of an integer knob. Times are per read, in the unit shown;
 parentheses give the range of the five repetitions' medians. The first-read
 columns are cold in the sense defined above (a fresh process, with the store's
 pages cached or not); `detent get` is timed from spawn to exit, because it is a
-process, so its column includes the spawn floor (3.4 ms at 100,000 knobs and
-4.0 ms at 500,000).
+process, so its column includes the spawn floor (3.4 ms at 100,000 knobs, 4.0 ms
+at 500,000 and 4.0 ms at 5,000,000).
 
 ### First read in a fresh process, 100,000 knobs
 
@@ -111,6 +116,20 @@ the reader opens; it is outside the Python row.
 
 Python's `import detent` adds 2.16 ms (cached) and 2.20 ms (uncached).
 
+### First read in a fresh process, 5,000,000 knobs
+
+| API | Cached p50 | Uncached p50 | Major faults (uncached) |
+| --- | ---: | ---: | ---: |
+| C (`libdetent_reader`) | 486 µs (463 to 520) | 2.80 ms (2.02 to 2.92) | 10 |
+| Rust | 532 µs (471 to 556) | 2.89 ms (2.47 to 2.92) | 10 |
+| Python, open and first get | 480 µs (465 to 549) | 3.30 ms (2.52 to 3.34) | 10 |
+| `detent get`, spawn to exit | 8.57 ms (7.52 to 10.93) | 10.75 ms (9.68 to 11.07) | 10 |
+
+Python's `import detent` adds 1.73 ms (cached) and 1.87 ms (uncached).
+A first read at 5,000,000 knobs costs 0.5 ms cached and 2.8 to 3.3 ms uncached,
+within 1 ms of the 500,000-knob rows, with 10 major faults against 8, on a
+store 10 times larger.
+
 ### Warm lookups
 
 One million timed lookups per repetition and case.
@@ -123,9 +142,13 @@ One million timed lookups per repetition and case.
 | 500,000 | C | 416 ns (405 to 498) | 557 ns (437 to 1,103) | 738 ns (551 to 774) | 1,321 ns (977 to 2,037) |
 | 500,000 | Rust | 405 ns (330 to 412) | 444 ns (371 to 640) | 674 ns (577 to 755) | 1,306 ns (1,004 to 1,466) |
 | 500,000 | Python | 475 ns (453 to 550) | 622 ns (573 to 983) | 895 ns (738 to 956) | 1,690 ns (1,169 to 1,932) |
+| 5,000,000 | C | 402 ns (397 to 471) | 460 ns (445 to 559) | 888 ns (697 to 1,068) | 1,583 ns (1,211 to 1,676) |
+| 5,000,000 | Rust | 410 ns (388 to 460) | 504 ns (459 to 520) | 939 ns (802 to 1,152) | 1,530 ns (1,393 to 1,700) |
+| 5,000,000 | Python | 546 ns (492 to 637) | 625 ns (542 to 868) | 1,140 ns (1,041 to 1,180) | 1,725 ns (1,685 to 1,905) |
 
 `detent get` is a process and has no warm case. The reader maps the store with
-the default 512 MiB mapping.
+the default 512 MiB mapping at 100,000 and 500,000 knobs and a 3 GiB mapping at
+5,000,000.
 
 ---
 
@@ -137,9 +160,11 @@ Measured when the stores were prepared and after the set runs, on the same host.
 | ---: | ---: | ---: | ---: | ---: |
 | 100,000 | 2,797,829 bytes | 3,470,972 bytes | 215,544 KiB | 443,264 KiB |
 | 500,000 | 13,353,929 bytes | 17,273,281 bytes | 634,968 KiB | 844,188 KiB |
+| 5,000,000 | 135,030,981 bytes | 189,459,669 bytes | 9,122,952 KiB | 4,801,132 KiB |
 
-Loading 100,000 knobs through the HTTP API takes 10.6 s and 500,000 knobs
-62.5 s; the agent then holds the whole corpus 1.6 s and 2.5 s after it starts.
+Loading 100,000 knobs through the HTTP API takes 10.6 s, 500,000 knobs 62.5 s
+and 5,000,000 knobs 357.3 s; the agent then holds the whole corpus 1.6 s, 2.5 s
+and 14.4 s after it starts.
 
 ---
 
@@ -151,10 +176,12 @@ receives each case's `result.json` and its `SUMMARY` line.
 
 ```sh
 benchmarks/user_paths/build.sh build-up
-BUILD=build-up python3 benchmarks/user_paths/run.py prepare 100000 ROOT
-BUILD=build-up python3 benchmarks/user_paths/run.py set 100000 ROOT OUT/set 5
-BUILD=build-up python3 benchmarks/user_paths/run.py read 100000 ROOT OUT/read 5
+BUILD=build-up python3 benchmarks/user_paths/run.py prepare KNOBS ROOT
+BUILD=build-up python3 benchmarks/user_paths/run.py set KNOBS ROOT OUT/set 5
+BUILD=build-up python3 benchmarks/user_paths/run.py read KNOBS ROOT OUT/read 5
 ```
+
+`KNOBS` is 100000, 500000 or 5000000.
 
 Run the `set` and `read` commands on an otherwise idle machine, one at a time.
 The sources are `benchmarks/user_paths/run.py`, `read_probe.cc` (C),
@@ -166,14 +193,13 @@ The `artifact` command of `run.py` merges the result files into one artifact.
 ## What Hasn't Been Measured
 
 :::hint[Open measurements]{.construction}
-1. Stores of 5,000,000 knobs: the set and read cases have no rows yet.
-2. A cold start with the whole file cache purged: the harness evicts nothing
+1. A cold start with the whole file cache purged: the harness evicts nothing
    system-wide, so the uncached state is the clone method above.
-3. Real network conditions: the measurements run on loopback.
-4. Multi-hour or multi-day soak runs.
-5. Fleet-scale distribution: the planning target of 50,000 agents is a test
+2. Real network conditions: the measurements run on loopback.
+3. Multi-hour or multi-day soak runs.
+4. Fleet-scale distribution: the planning target of 50,000 agents is a test
    target, not demonstrated capacity.
-6. Power or dollar cost: none of these benchmarks measured either, so no
+5. Power or dollar cost: none of these benchmarks measured either, so no
    savings are claimed.
 :::
 

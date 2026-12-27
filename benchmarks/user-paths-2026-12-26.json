@@ -1,5 +1,5 @@
 {
- "description": "Detent user-path benchmarks: set at scale and per-API reads. Each summary is the SUMMARY line of its quiet exclusive job, verbatim.",
+ "description": "Detent user-path benchmarks: set at scale and per-API reads at 100,000, 500,000 and 5,000,000 knobs. Each summary is the result of its quiet exclusive job.",
  "date": "2026-12-26",
  "commit": "1514a97134c13b6a87975f30357fead7735a231e",
  "harness": "benchmarks/user_paths/run.py",
@@ -16,13 +16,16 @@
  },
  "prepare_jobs": {
   "100000": "261226-115545-464a79",
-  "500000": "261226-115555-2dd5a4"
+  "500000": "261226-115555-2dd5a4",
+  "5000000": "261226-182917-2c905b"
  },
  "jobs": {
   "set_100000": "261226-115549-e60edd",
   "read_100000": "261226-115552-69d286",
   "set_500000": "261226-115558-ed6e85",
-  "read_500000": "261226-115602-2ee554"
+  "read_500000": "261226-115602-2ee554",
+  "set_5000000": "261226-190023-94e198",
+  "read_5000000": "261226-190025-a1ec3c"
  },
  "summaries": [
   {
@@ -1042,6 +1045,526 @@
    },
    "job": "261226-115602-2ee554",
    "date": "2026-12-26"
+  },
+  {
+   "case": "set",
+   "knobs": 5000000,
+   "repetitions": 5,
+   "detent_set": {
+    "sets_per_repetition": 40,
+    "latency_ns_p50": {
+     "median": 169093578.5,
+     "range": [
+      168934697.0,
+      169505027.5
+     ],
+     "values": [
+      169321398.5,
+      169093578.5,
+      168934697.0,
+      169082224.0,
+      169505027.5
+     ]
+    },
+    "sequential_sets_per_s": {
+     "median": 5.704928579900588,
+     "range": [
+      5.520241036999935,
+      5.800449689235293
+     ],
+     "values": [
+      5.704928579900588,
+      5.800449689235293,
+      5.739713145455479,
+      5.66801175712279,
+      5.520241036999935
+     ]
+    },
+    "spawn_floor_ns_p50": 4335239.0,
+    "full_flush_ns_p50": 20653639.0
+   },
+   "http_api": {
+    "producers_1": {
+     "transactions": 100,
+     "transactions_per_s": {
+      "median": 15.808301406647775,
+      "range": [
+       15.046682887233208,
+       16.209907746402784
+      ],
+      "values": [
+       16.209907746402784,
+       15.046682887233208,
+       15.281711387201085,
+       15.892011717974635,
+       15.808301406647775
+      ]
+     },
+     "knobs_per_s": {
+      "median": 2023.4625800509152,
+      "range": [
+       1925.9754095658507,
+       2074.8681915395564
+      ],
+      "values": [
+       2074.8681915395564,
+       1925.9754095658507,
+       1956.0590575617389,
+       2034.1774999007532,
+       2023.4625800509152
+      ]
+     }
+    },
+    "producers_64": {
+     "transactions": 640,
+     "transactions_per_s": {
+      "median": 96.51838552591359,
+      "range": [
+       72.41186202766018,
+       104.67082719813617
+      ],
+      "values": [
+       104.67082719813617,
+       80.22620849488487,
+       99.91687609188719,
+       96.51838552591359,
+       72.41186202766018
+      ]
+     },
+     "knobs_per_s": {
+      "median": 12354.35334731694,
+      "range": [
+       9268.718339540503,
+       13397.86588136143
+      ],
+      "values": [
+       13397.86588136143,
+       10268.954687345264,
+       12789.36013976156,
+       12354.35334731694,
+       9268.718339540503
+      ]
+     }
+    }
+   },
+   "authority_rss_kib": 4801132,
+   "authority_startup_seconds": 61.28804704314098,
+   "commit": "3945ceb382b43440f68803371b86a861a0bce4b7",
+   "store_commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+   "prepared": {
+    "knobs": 5000000,
+    "commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+    "capacity_profile": "tests/detent_system/presets/capacity-5000000.json",
+    "load_seconds": 357.29514350299723,
+    "agent_seconds": 14.42304051388055,
+    "authority_rss_kib": 9122952,
+    "store_bytes": 135030981,
+    "authority_bytes": 189459669
+   },
+   "host": {
+    "cpu": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+    "logical_cpus": 16,
+    "memory_bytes": 34359738368,
+    "arch": "x86_64",
+    "os": "macOS 15.8.1",
+    "build_type": "Release",
+    "compiler": "/usr/bin/c++",
+    "python": "3.15.2",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)"
+   },
+   "job": "261226-190023-94e198",
+   "date": "2026-12-26"
+  },
+  {
+   "case": "read",
+   "knobs": 5000000,
+   "repetitions": 5,
+   "mapping_bytes": 3221225472,
+   "store_bytes": 135030981,
+   "spawn_floor_ns_p50": 3979303.5,
+   "apis": {
+    "c": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 485996.0,
+       "range": [
+        463060.5,
+        520288.5
+       ],
+       "values": [
+        463060.5,
+        467503.0,
+        520288.5,
+        485996.0,
+        514394.0
+       ]
+      },
+      "p99_ns_pooled": 770367,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 2804940.0,
+       "range": [
+        2023153.0,
+        2915907.0
+       ],
+       "values": [
+        2804940.0,
+        2894741.5,
+        2023153.0,
+        2915907.0,
+        2598763.5
+       ]
+      },
+      "p99_ns_pooled": 4948061,
+      "major_faults_median": 10.0
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 402,
+       "range": [
+        397,
+        471
+       ],
+       "values": [
+        397,
+        471,
+        402,
+        461,
+        400
+       ]
+      },
+      "p99_ns": {
+       "median": 460,
+       "range": [
+        445,
+        559
+       ],
+       "values": [
+        460,
+        559,
+        445,
+        499,
+        445
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 888,
+       "range": [
+        697,
+        1068
+       ],
+       "values": [
+        697,
+        1068,
+        888,
+        934,
+        822
+       ]
+      },
+      "p99_ns": {
+       "median": 1583,
+       "range": [
+        1211,
+        1676
+       ],
+       "values": [
+        1211,
+        1676,
+        1447,
+        1607,
+        1583
+       ]
+      }
+     }
+    },
+    "python": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 480017.0,
+       "range": [
+        465418.0,
+        548875.5
+       ],
+       "values": [
+        465418.0,
+        511514.5,
+        548875.5,
+        480017.0,
+        475498.0
+       ]
+      },
+      "p99_ns_pooled": 869743,
+      "major_faults_median": 0.0,
+      "import_ns_median": 1726041.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 3296927.5,
+       "range": [
+        2515615.0,
+        3344681.0
+       ],
+       "values": [
+        3344681.0,
+        2670795.0,
+        3326572.5,
+        3296927.5,
+        2515615.0
+       ]
+      },
+      "p99_ns_pooled": 7534488,
+      "major_faults_median": 10.0,
+      "import_ns_median": 1868553.5
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 546,
+       "range": [
+        492,
+        637
+       ],
+       "values": [
+        637,
+        492,
+        609,
+        546,
+        535
+       ]
+      },
+      "p99_ns": {
+       "median": 625,
+       "range": [
+        542,
+        868
+       ],
+       "values": [
+        868,
+        542,
+        686,
+        600,
+        625
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 1140,
+       "range": [
+        1041,
+        1180
+       ],
+       "values": [
+        1140,
+        1180,
+        1163,
+        1041,
+        1114
+       ]
+      },
+      "p99_ns": {
+       "median": 1725,
+       "range": [
+        1685,
+        1905
+       ],
+       "values": [
+        1685,
+        1905,
+        1725,
+        1813,
+        1695
+       ]
+      }
+     }
+    },
+    "rust": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 532125.5,
+       "range": [
+        470618.0,
+        556167.5
+       ],
+       "values": [
+        470618.0,
+        532125.5,
+        556167.5,
+        532638.5,
+        526505.5
+       ]
+      },
+      "p99_ns_pooled": 680473,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 2891546.5,
+       "range": [
+        2472838.5,
+        2923399.5
+       ],
+       "values": [
+        2923399.5,
+        2472838.5,
+        2891546.5,
+        2919277.5,
+        2669865.5
+       ]
+      },
+      "p99_ns_pooled": 4879712,
+      "major_faults_median": 10.0
+     },
+     "warm_hot": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 410,
+       "range": [
+        388,
+        460
+       ],
+       "values": [
+        388,
+        410,
+        432,
+        406,
+        460
+       ]
+      },
+      "p99_ns": {
+       "median": 504,
+       "range": [
+        459,
+        520
+       ],
+       "values": [
+        459,
+        482,
+        504,
+        520,
+        507
+       ]
+      }
+     },
+     "warm_scattered": {
+      "calls_per_repetition": 1000000,
+      "p50_ns": {
+       "median": 939,
+       "range": [
+        802,
+        1152
+       ],
+       "values": [
+        990,
+        802,
+        1152,
+        893,
+        939
+       ]
+      },
+      "p99_ns": {
+       "median": 1530,
+       "range": [
+        1393,
+        1700
+       ],
+       "values": [
+        1530,
+        1393,
+        1700,
+        1433,
+        1645
+       ]
+      }
+     }
+    },
+    "detent_get": {
+     "first_read_cached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 8565583.0,
+       "range": [
+        7515935.0,
+        10926642.5
+       ],
+       "values": [
+        10926642.5,
+        7515935.0,
+        9261195.0,
+        8565583.0,
+        8082598.0
+       ]
+      },
+      "p99_ns_pooled": 12060385,
+      "major_faults_median": 0.0
+     },
+     "first_read_uncached": {
+      "reads_per_repetition": 20,
+      "p50_ns": {
+       "median": 10754316.5,
+       "range": [
+        9684722.5,
+        11072411.5
+       ],
+       "values": [
+        10754316.5,
+        9684722.5,
+        10979949.0,
+        11072411.5,
+        10052010.5
+       ]
+      },
+      "p99_ns_pooled": 12143481,
+      "major_faults_median": 10.0
+     }
+    }
+   },
+   "commit": "3945ceb382b43440f68803371b86a861a0bce4b7",
+   "store_commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+   "prepared": {
+    "knobs": 5000000,
+    "commit": "d9f9f7f6d8b7b2a4b4fdbcf3855978fa25e90506",
+    "capacity_profile": "tests/detent_system/presets/capacity-5000000.json",
+    "load_seconds": 357.29514350299723,
+    "agent_seconds": 14.42304051388055,
+    "authority_rss_kib": 9122952,
+    "store_bytes": 135030981,
+    "authority_bytes": 189459669
+   },
+   "host": {
+    "cpu": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+    "logical_cpus": 16,
+    "memory_bytes": 34359738368,
+    "arch": "x86_64",
+    "os": "macOS 15.8.1",
+    "build_type": "Release",
+    "compiler": "/usr/bin/c++",
+    "python": "3.15.2",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)"
+   },
+   "job": "261226-190025-a1ec3c",
+   "date": "2026-12-26"
   }
- ]
+ ],
+ "commits": {
+  "100000": "1514a97134c13b6a87975f30357fead7735a231e",
+  "500000": "1514a97134c13b6a87975f30357fead7735a231e",
+  "5000000": "3945ceb382b43440f68803371b86a861a0bce4b7"
+ },
+ "notes": {
+  "5000000": "Stores of 5,000,000 knobs use the capacity profile tests/detent_system/presets/capacity-5000000.json and a 3 GiB reader mapping. The set job starts the cloned authority in the foreground (detent-authority --daemonize bounds startup at 30 s; the 5M authority needs about 60 s), a harness change made at commit bdd89a19; the 100,000 and 500,000 jobs ran at 1514a971 with --daemonize. The store was prepared by job 261226-182917-2c905b at d9f9f7f6. An earlier run of the same two cases (jobs 261226-184833-b573ff set, 261226-184836-0a63f5 read, commit 58651c29) agreed within the ranges except `detent set` (177.4 ms against 169.1 ms) and the 64-producer rate (93.2 against 96.5 transactions/s, range 64.8 to 126.4 against 72.4 to 104.7)."
+ }
 }
