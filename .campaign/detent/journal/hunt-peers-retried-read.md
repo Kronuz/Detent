@@ -1,6 +1,6 @@
 # hunt-peers-retried-read: journal
 
-State: ready for review at 69ae47a; evidence in (see Evidence); not pushed
+State: ready for review at 69ae47a (pushed to origin; every criterion met; ci pending)
 Quest: .campaign/detent/quests/hunt-peers-retried-read.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,7 +40,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261227-050742-523df6 (fix 69ae47a, `fetch-retry-stop` x20: 0 of 20 fail); fails without: 261227-050745-f2160d (the same at a87aca5, peers.h at 97f4b87's: 20 of 20 fail) |
 | A3 | 261227-050754-90a06c (suite at 69ae47a: 100% of 248 tests passed) |
 
-Other jobs: 261227-044701-fd1dbb (fetch-failures x20 at main, light load: 20 of 20 pass, so no stop, no failure), 11d805 (knob matrix), a546c8 (retry time idle and under load), d0870d (fix probe: lags 1005 to 3000 pass). Not pushed: ci on macos-x86_64 is the only place the real stops happen.
+Other jobs: 261227-044701-fd1dbb (fetch-failures x20 at main, light load: 20 of 20 pass, so no stop, no failure), 11d805 (knob matrix), a546c8 (retry time idle and under load), d0870d (fix probe: lags 1005 to 3000 pass). ci on macos-x86_64 is the only place the real stops happen.
 
 ## Result
 
