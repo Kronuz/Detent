@@ -5,16 +5,15 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus implements D271 (docs/design/crossing-dials.md's D1, consensus:4116748): the higher node answers a lower node's crossing dial only once its own dial has its answer, refusing at its deadline, except a link that moves at once; adopt never clears `offered`. Every order in the note's table ends with one link at both ends and no abort, rows 6, 7, 10 and 13 included. No hello byte or flag changes on the wire.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 links_test gains one deterministic case per defect row of the note (6 F1, 7 F2, 10, 13), each checking the established, failed and refused counts at both ends by value; each passes at the landed code and fails at a mutant with links.h at consensus:4116748 (fails-without jobs).
+- A2 test/transport/crossing_dials_model.py (the design's exhaustive model) runs as a ctest and passes: 0 violating orders under the implemented rule; it fails at a model mutant that clears `offered` at adopt.
+- A3 rotate_test stream-both and held-caller/held-server, links_test and peers_test pass 20 of 20 under TSan on this Mac at the landed code.
+- A4 The suite check passes at the landed code, and branch CI is green on every leg that runs.
+- A5 [artifact] `docs/mechanisms/host-connection.md`: "crossing"
 
 ## Contracts
 
@@ -23,7 +22,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: D271, 2026-12-27. High risk: link establishment concurrency; one correctness review before landing.
 
 ## May land early
 
