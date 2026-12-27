@@ -1,6 +1,6 @@
 # crossing-dials-design: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/crossing-dials-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
+- 2026-12-27 (done): note committed, consensus:4116748; probe 261227-120215-3074f0 at consensus:ce49055: F1, F2 and row 13 each 5 of 5 fail, "failed 1 and 0" at node 1.
 - 2026-12-27: read the review (F1, F2, probes), hunt-rotate-stream-both's journal, links.h (offer :217-264, adopt :342-421, wins :541-547, D3 :593-607), crossed_rotation, host-connection.md. Executable model of two crossing dials, rules main/landed/A/B/C/E/E2: consensus worktree .scratch/crossing-dials-design/model.py; job 261227-120043-e66ca6: E and E2 0 violations in every pass, A/C 65 of 41163 rotation orders (a wait that times out), B 1500, landed 4776, main 6173. New site found: row 13 (L's replacement dial crosses H's dial L already accepted). Probe of F1, F2 and row 13 at consensus:ce49055: job 261227-120215-3074f0 (.scratch/crossing-dials-design/probe.sh).
 
 ## Next
 
-1. Write docs/design/crossing-dials.md (recommend E2: the higher node answers a crossing dial after its own dial's answer; no wire change), read probe job 261227-120215-3074f0, commit, State ready for review.
+1. Lead: design review of consensus:4116748 docs/design/crossing-dials.md; A2 (table covers F1 row 6, F2 row 7, the landed case row 5, each with its probe or test); A3 PLAN.md Decisions row (D1 changes no wire byte, so the lead's).
 
 ## Blocked on
 
@@ -33,14 +34,21 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/design/crossing-dials.md` at consensus:4116748: "| Order |" table, 14 rows |
+| A2 | [manual, lead] rows 5 (crossed_rotation: 261227-105739-415214, 261227-105737-ccc750), 6 (F1, review_after_adopt: 261227-105223-f89325, 261227-105224-6106f9, 261227-120215-3074f0), 7 (F2, review_lower_moved: same jobs) |
+| A3 | [decision, lead] PLAN.md row for D1 (no wire change) |
+
+Probes, not evidence: model 261227-120043-e66ca6 (consensus worktree .scratch/crossing-dials-design/model.py; exits 1 by design while it also prints rules main..C; E and E2 0 violations); earlier model runs 261227-115729-8e70f1 and 261227-115938-d2f9ae (superseded drafts, same verdicts for main..C). Probe 261227-120215-3074f0 (probe.sh, probes.cc; fails by design: it shows the defect at ce49055).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Recommend D1 (docs/design/crossing-dials.md, consensus:4116748): the higher node answers a lower node's crossing dial only once its own dial has its answer (unless the link moves at once), and adopt never clears `offered`.
+No wire change: no hello byte or flag; about +10/-7 lines in links.h; one hello transit more, only in a crossing.
+Model 261227-120043-e66ca6: 0 violating orders under D1 (A/C leave 65 of 41163 rotation orders, B 1500, now 4776); new pre-existing site row 13, probe 261227-120215-3074f0 5 of 5.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Wrote an executable model instead of a prose argument (design.md); kept it in the consensus worktree's .scratch (my file set is the note only) and proposed committing it as docs/design/crossing-dials-model.py in the build quest (Q2).
+- Added a third probe (row 13, `review_replaced_crossing`) beside the reviewer's two, same harness; it found a site outside F1/F2.
+- Recommended E2 over E: E is also correct in every order but turns row 5 (the landed case) into a refusal; E2 keeps it for two more lines.
+- Session title: I ran as a subagent, not as my own session.
