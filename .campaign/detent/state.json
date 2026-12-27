@@ -43570,20 +43570,51 @@
         "test/quiescence_test.cc",
         "docs/mechanisms/quiescence.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-rest-config-commit",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T15:50:10",
+          "ci_skipped": "CI run 52169741195 green on every leg but macos-arm64, which never got a runner (0 steps, cancelled after 30 min); the suite 261227-145157-dde3db and TSan 261227-145154-acf64b ran on this macOS arm64 host at 9d348e7",
+          "commit": "f87d442728f638933c1e957900a9fca5efe53cf6",
+          "criteria": {
+            "A1": "261227-145149-528471 (passed at 9d348e7d240d; only 1 merge from main since, none touching its files)",
+            "A2": "261227-145149-528471 (passed at 9d348e7d240d; only 1 merge from main since, none touching its files); fails without: 261227-145152-d5a07e",
+            "A3": "261227-145154-acf64b (passed at 9d348e7d240d; only 1 merge from main since, none touching its files)",
+            "A4": "docs/mechanisms/quiescence.md, Rest, \"A follower rests\"",
+            "A5": "261227-145157-dde3db (passed at 9d348e7d240d; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "9d348e7d240d81b5a4b41606bab54400ec7caba6",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-145157-dde3db",
+              "level": "light",
+              "seconds": 1603.7,
+              "state": "done",
+              "what": "hunt-rest-config-commit check suite at 9d348e7d240d"
+            }
+          ],
+          "final": true,
+          "from": "2d2c688f186502bc1e0f3983dad3ea1b5c2e1340",
+          "reason": "",
+          "tested": "f87d442728f638933c1e957900a9fca5efe53cf6"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A follower whose last frame commits a Configuration entry comes to rest",
-      "updated": "2026-12-27T15:31:20",
-      "worktree": "../consensus-wt/detent/hunt-rest-config-commit"
+      "updated": "2026-12-27T15:50:20",
+      "worktree": ""
     },
     "hunt-rotate-held-tsan": {
       "accepted": {
