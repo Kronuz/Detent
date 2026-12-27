@@ -43157,6 +43157,8 @@
     "hunt-rotate-stream-both": {
       "accepted": {},
       "after": [],
+      "base": "c3d8383e853ce2341181834e5e2b0b013f148f3c",
+      "branch": "quest/detent/hunt-rotate-stream-both",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -43171,6 +43173,7 @@
         "include/consensus/transport/connection.h",
         "include/consensus/transport/host_transport.h"
       ],
+      "journal": "../Detent-wt/detent/hunt-rotate-stream-both",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -43178,9 +43181,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus rotate_stream-both's old link always closes gracefully",
-      "updated": "2026-12-27T08:54:38"
+      "updated": "2026-12-27T08:54:46",
+      "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
