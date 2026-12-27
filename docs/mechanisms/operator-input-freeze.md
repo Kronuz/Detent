@@ -281,6 +281,40 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,
 `setlocale`, `SSL_CTX_set_default_verify_paths` (dormant), `getaddrinfo` (no name resolved).
 
+## Doors of operator input
+
+Every route by which a program can read operator input, and what stops a reader outside the
+program's table: a type or access rule of `Args`, `Entry` or `Forwarded` (args_probe.cc, each shape
+must not compile on clang++ and g++-16), the import list (a mutant of test_release_imports each), or
+the census and golden. A named limit is a route no check can refuse soundly, with the reason.
+
+| Route | What stops it | Test |
+|---|---|---|
+| a word after argv[0], compared, indexed, matched by character or named at run time (X1-X4) | Args: no word, index or iterator leaves it; every reader takes an `Entry<Table>` | args_probe shapes 1-4 |
+| an entry made beside the table, or copied out of it | Entry: only its table constructs one (`friend Table`), and none is copied | shapes 5, 6 |
+| an entry spelled at run time, by any table | Entry's constructor is `consteval`: every entry is a constant of its table's text | shape 13 |
+| the words under a table the program does not name (a second table's positionals or entries) | `Args::as<Other>()` requires Other in the source table's `hands_to` list (`detent_cli::Tables<...>`): the program's table names every table its words reach | shape 12 |
+| a command's positionals | `Split::positional(entry)` over `Table::positionals`; a table without positionals has no `split`; the words are private | shapes 7-9 |
+| a forwarded argv | `Forwarded`'s one friend is `exec`, a function, not a template a file can specialize; no comparison | shapes 10, 14 |
+| argv[0] | `detent_cli::main` builds Args from the words after it; `Host` has no executable; detent finds its sibling from the platform's record of the image | shape 11 |
+| argv or the environment from the C runtime (`_NSGetArgv`, `_NSGetArgc`, `environ`, `__environ`, `_NSGetEnviron`, `secure_getenv`, `setenv`, `putenv`, `unsetenv`, `clearenv`) | import list: a door with no owner | mutants imports_nsgetargv, imports_x10_dependency_environ |
+| `getenv` | import list: `door getenv` names its owners, `detent_cli::environment(Variable)`'s object (config.cc), the pinned logger's two and the dumper's | mutants imports_getenv_outside_owner, imports_x8_config_from_env, census_environment_object |
+| the environment through a library call: a shell (`system`), a named locale (`setlocale`, `newlocale`, `std::locale(name)`), the time zone (`localtime`, `tzset`) | import list: a door with no owner | mutants imports_x7_launch_shell, imports_x9_setlocale |
+| a platform call the list does not name (`popen`, `sysctl`, `proc_pidinfo`...) | import list: an unclassified undefined symbol fails | mutant imports_x7_launch_shell (`popen`) |
+| host state read like an input: the uid, the user database, the cwd, the temporary directory, the terminal, the resolver, TLS default paths, code loaded by name | import list: each a door with its owners, each owner a row of the door census | mutant imports_getenv_outside_owner (the owner rule) |
+| `/proc/self/*` and `/proc/<pid>/*` (cmdline, environ, auxv, stat, mem, maps), absolute, relative to `/` or under an opened `/proc` directory; `/dev/fd/..`, which is `/proc/self` | import list: `file /proc`, whose one owner is detent's main.cc (`/proc/self/exe`), and `file /dev/fd`: the path, or a path under it, in the bytes of no other own or pinned object | mutants imports_proc_self_files, imports_proc_pid_environ, imports_proc_self_auxv, imports_proc_unlisted, imports_dev_fd; test_release_imports_names (the matcher, by value) |
+| configuration files | `Location` (`--config`, `--system`) through `ConfigInputs`; the strict loaders refuse a key their schema lacks; every key a dump line | the golden (test_release_config_effective), the census of fields |
+| a dependency's own reads | the import list reads each pinned dependency's objects at its pin, as its own | mutant imports_x10_dependency_environ |
+| a refusal's text | named limit: `unknown_command`, `check` and `check_positionals` throw the word they refuse, and an exception's text is a string (`what()`) by the language's contract; it is the program's answer, which `refuse` prints. A configure that catches its own refusal reads the word | none |
+| a specialization of a detent_cli template the program's table instantiates (`Args<T>`, `Entry<T>`, `Tables<...>`); an Args' bytes through `reinterpret_cast` or `memcpy` | named limit: any file may specialize a template, and one that differs from another file's use is an ODR violation no compiler need diagnose; an object's representation is outside access | none |
+| `getauxval`, `__getauxval` (`AT_EXECFN`, argv[0]'s path) | named limit: the entry read is an argument, not a symbol, so a door holds which objects call it, never which entry (the C runtime's and the CPU-feature probes' `AT_HWCAP`); both `c` lines | none |
+| `syscall`, inline assembly, `sysctlbyname` (`kern.proc.args` on FreeBSD, which runs no list) | named limit: the read is named by a number or a string argument; `c` lines | none |
+| a name built at run time one character at a time; a bare `proc` opened under a descriptor of `/` | named limit: no bytes of the object spell the path, and a bare `proc` is also an identifier's spelling in debug information | none |
+| a door's symbol resolved by `dlsym`; a second use inside an owner object | named limit: the resolved name is an argument (`dlsym` is itself a door with owners); the list names objects, not calls | none |
+| a read inside a shared library the image loads (libc, libc++, OpenSSL) | named limit (Q1): the platform's, outside the image's objects | none |
+| the toolchain's objects (crt, compiler runtime) | named limit: outside the build, their bytes are not read; their symbols are still classified | none |
+| stdin and inherited descriptors | named limit: `read` is a `c` line and no symbol names descriptor 0; no program reads stdin | none |
+
 ## Args and the environment door
 
 A reader outside a program's table does not compile (operator-input-doors, the architecture review
