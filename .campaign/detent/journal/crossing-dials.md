@@ -23,6 +23,25 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   crossed_after_adopt, crossed_lower_moved, replaced_crossing and simultaneous (crossed_lost_dial
   passes there: the lost dial never links).
 
+- Round 2 (R1, R2) at consensus:22f5a79: links.h `since.rotation >= rotations_` at both sites
+  (wins, await_superseded): a link counts unless its rotation is lower than the owner's, as
+  HostTransport reads it. links_test `crossed_split_links` (node 2 as two Links, the reload at the
+  accepting one only, both rows by value: established, refused, failed at both ends); model
+  gains RA (the reload at the accepting loop ahead of the owner's), per-link rotation, row 15 and
+  the `equal-counts` mutant (aborts in every pass); host-connection.md rule 3 names the offer's
+  guard (R2) and the moved-link rule. Mutant: refs/mutants/crossing-dials/links-498a047
+  (consensus:ccd996b, head with links.h at 498a047).
+- R1 class: a link's rotation read against a Links' or host's rotation counter must agree with
+  HostTransport's `link.rotation < counter` (moved), so counts is `>=`. Sweep of every comparison
+  in links.h, host_transport.h, host_transport_links.h (grep of rotation/rotations_ against
+  comparison operators): links.h:549 (wins) and :608 (await_superseded) were `==`, now `>=`;
+  host_transport_links.h:70 (`link.rotation < loops_[k].links->rotation()`, setup moved),
+  :83 and :86 (rotate_links, `<`) are HostTransport's rule itself; links.h:159 (`rotations_ +=
+  rotate`) and :177 are the counter; links.h:201, :305, :579 only copy the counter into Since or
+  Link::rotation. host_transport.h has no comparison. One site per class member: :549 and :608 by
+  `crossed_split_links` (a wait that answered early) and the model's row 15; the HostTransport
+  sites are the reference. The model keeps per-link rotation now, so the per-loop skew is covered.
+
 ## Next
 
 1. Branch CI run 52152608508 at consensus:498a047 (pushed): freebsd and plan green; linux and
