@@ -41962,6 +41962,8 @@
     "hunt-faultfs-plain-keep": {
       "accepted": {},
       "after": [],
+      "base": "0159c487785f4ae8938ec20125b32ebf4781ac90",
+      "branch": "quest/detent/hunt-faultfs-plain-keep",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -41986,6 +41988,7 @@
         "CHANGELOG.md"
       ],
       "hunt": "faultfs plain-mode",
+      "journal": "../Detent-wt/detent/hunt-faultfs-plain-keep",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -41993,9 +41996,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
-      "updated": "2026-12-26T23:44:15"
+      "updated": "2026-12-26T23:44:45",
+      "worktree": "../faultlab-wt/detent/hunt-faultfs-plain-keep"
     },
     "hunt-frames-service-invariant": {
       "accepted": {},
