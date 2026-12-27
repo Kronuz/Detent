@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: working
+State: ready for review (consensus:947a468)
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
