@@ -1,6 +1,6 @@
 # hunt-peers-late-append-tsan: journal
 
-State: working (round 1: CI diag at consensus:aea87af to catch the stuck acceptor)
+State: ready for review at consensus:08164d4 (test-only fix; peers.h untouched)
 Quest: .campaign/detent/quests/hunt-peers-late-append-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,16 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- Target confirmed: the abort is NOT in the late-append scenario. Both CI logs print `late-append: ok` and the failing scenario is `refused-dials` (the block ending peers_test.cc:1630 at 47e22e0, :1618 earlier): after `acceptor.close(); peers->stop()` the hand-served acceptor's `serve` coroutine (sets `serving=false` in ~Done) is still running 3 s later. linux-tsan only: failed in 4 CI runs (52027238643, 52080585622, 52103348039, 52125087215), never in another leg.
-- Local (Mac TSan): refused-dials x30 idle 0 failed (261227-111213-32789e), 16 parallel x6 0 of 96 failed (261227-111435-ef0438). Not reproduced on the Mac.
-- Reading: stop() closes every connecting_ socket and every connection (peers.h:150-161), so no client socket should outlive it; serve's pending op should then fail at once. The cause is not found by reading; DIAG consensus:aea87af prints serve's phase and Peers' occupancy at the stuck wait; diag workflow loops refused-dials alone / beside burners / whole binary on ubuntu-24.04 TSan.
+- Target: the abort is NOT in the late-append scenario. Both CI logs print `late-append: ok`; the failing scenario is `refused-dials` (the block ending peers_test.cc:1630 at 47e22e0, :1618 earlier). After `acceptor.close(); peers->stop()` its hand-served acceptor's `serve` coroutine (`serving=false` in ~Done) is still running 3 s later. linux-tsan only: failed in 4 CI runs (52027238643, 52080585622, 52103348039, 52125087215), never in another leg.
+- Mac TSan did not reproduce it: refused-dials x30 idle 0 failed (261227-111213-32789e), 16 parallel x6 0 of 96 (261227-111435-ef0438).
+- CI diag (consensus:aea87af..99b0bfc, reverted in consensus:215443a; workflow ran refused-dials under TSan on ubuntu-24.04, 4 parallel copies per round): alone 0 of 240; beside 4 CPU burners 19 of 240 (run 52143802714), 10 of 160, 8 of 100 (a runner whose loop took 3.9 s per round or more); later runners with lighter contention 0 of 100/720/360. Whole binary x28: 2 failed. Every failure: `serve` stuck in one call (phase `write` 28 of 29 times, `read` twice) for the full 3 s, started within 1 ms of stop(); peers drained, 0 connections, the stuck socket open, so_error 0, outq 0, inq 0, no ESTAB socket on the port. Events (run 52146448563): conn 15 accepted at -6 ms, handshake -6 ms, read +0 ms, write +0 ms (the handshake and the read ended at stop(), when its client closed), then silence.
+- Cause: peers_test.cc:1594-1596 at 47e22e0. `serve` ignores each call's error (`redirect_error`) and goes on with the next call on the same TLS stream. A client that leaves mid-turn (peers->stop() closes a dial in flight) fails the handshake or the read with EOF; the next call (async_read or async_write on that stream) waits for input from a socket whose EOF asio already consumed (asio epoll_reactor: a read that returns 0 bytes sets try_speculative_ false, and edge-triggered epoll never signals again), so it never completes and `serving` never clears. Peers is not at fault: its own sessions run each call under `timed` and throw on error, and stop() closes every socket. Not TSan's slowdown: no wait is too short.
+- Deterministic reproducer (Linux): after peers->stop(), a client that connects to the acceptor and closes before its handshake. consensus:3c0a817 (this test step at main's serve): refused-dials on ubuntu-24.04 TSan 5 of 5 abort at the final `!serving` wait (CI diag run 52149683088, the exact CI signature, peers_test.cc:1640). Mac kqueue completes the read with EOF, so the Mac cannot show the hang: the test also asserts serve makes no call after the failed handshake (consensus:cb35e03), which fails on any platform at the mutant.
+- Fix (consensus:8825206, in 08164d4): serve `continue`s at the first failed handshake or read. peers_test.cc only (+19 -1 against main): no check or bound changed (D152), no peers.h, so no lane or slot lifetime touched. At 8825206 on ubuntu-24.04 TSan refused-dials 5 of 5 pass (CI diag run 52149974308).
+- Class sweep: invariant "no call is made on an asio SSL stream after one failed on it". Sites: the only hand-served TLS acceptors in the tests: peers_test.cc `Raw` users. `send()` (:1467) uses use_awaitable (throws on error); `serve` was the only redirect_error chain that continued. Production: Session::timed throws and closes on every failure and Peers::stop() closes every socket, so no peers.h site continues on a failed stream.
+- Mutant refs/mutants/serve-no-stop = consensus:88acdc2 (08164d4 with the two `if (error) continue;` removed).
 
 ## Next
 
-1. <step>
+1. Read the jobs in Evidence; fill Evidence from `campaign brief`; record the CI run of the pushed branch; write the Result.
 
 ## Blocked on
 
