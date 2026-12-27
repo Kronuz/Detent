@@ -1,6 +1,6 @@
 # hunt-mutant-leader-sync: journal
 
-State: ready for review
+State: waiting on jobs 261227-145318-e4bd20 261227-145334-381819 261227-145338-d2fd56 261227-145342-d5a648 261227-145346-ca6b05 261227-145351-59788b 261227-145355-d1a6f8 261227-145359-6df356 261227-145403-b4d704 261227-145407-0a2d54 261227-145415-64e6f8 261227-145423-458539 261227-145430-87a117
 Quest: .campaign/detent/quests/hunt-mutant-leader-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
