@@ -28,16 +28,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | Cause in Result (peers_test.cc `serve`, :1584-1596 at 47e22e0: calls on a stream after its client left). Reproduction: on Linux TSan (CI diag, no campaign job can run Linux) refused-dials with the test step at main's serve aborts 5 of 5 at the `!serving` wait (run 52149683088, consensus:0e5875e) and 8 to 19 per 100-240 beside CPU burners (runs 52143802714, 52146448563, 52147315649); on the Mac the same code fails the call check: 261227-123523-89ad02 (mutant consensus:88acdc2, exit 134, `FAIL peers_test.cc:1644`) |
+| A2 | 261227-121322-3104d1 (fix, refused-dials x20: 0 failed); fails without: 261227-123523-89ad02 (the fix reverted at consensus:88acdc2). Linux: run 52149974308 (fix: 5 of 5 pass) vs 52149683088 (5 of 5 abort) |
+| A3 | 261227-121320-0feeea (suite at 08164d4) |
+
+Other jobs: 261227-111213-32789e (refused-dials x30 idle, Mac TSan: 0 failed), 261227-111435-ef0438 (16 parallel x6: 0 of 96), 261227-111743-5adf92, 261227-113331-026f71, 261227-114437-8ef5cb (DIAG builds), 261227-120405-06620d (the test step at main's serve on the Mac: passes, exit 1 from its grep; kqueue completes the read), 261227-120901-ffbd2c (the call check, 3 runs pass), 261227-121325-d70cf3 (first mutant job, superseded: ended `true`, exit 0). Branch CI at 08164d4: run 52150546654.
 
 ## Result
 
