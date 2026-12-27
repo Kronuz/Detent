@@ -1,6 +1,6 @@
 # hunt-peers-retried-read: journal
 
-State: waiting on jobs 261227-050742-523df6 261227-050745-f2160d 261227-050748-effed6 261227-050754-90a06c
+State: ready for review at 69ae47a; evidence in (see Evidence); not pushed
 Quest: .campaign/detent/quests/hunt-peers-retried-read.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,13 +36,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261227-053441-80d019 at consensus:97f4b87 (main's code and test): PEERS_RETRY_LAG_MS=1100 x20, fails 20 of 20 with CI's signature (error 60 timed_out, 0 bytes, 1106-1118 ms, peers_test.cc:1245); cause: peers.h:368-385 (await_reply's wall-clock fetch_deadline timer) under a process stop, Doing above. Superseded: 261227-050748-effed6 (same at 97f4b87, but its script exited 0, so --fails-without read it as a pass). |
+| A2 | 261227-050742-523df6 (fix 69ae47a, `fetch-retry-stop` x20: 0 of 20 fail); fails without: 261227-050745-f2160d (the same at a87aca5, peers.h at 97f4b87's: 20 of 20 fail) |
+| A3 | 261227-050754-90a06c (suite at 69ae47a: 100% of 248 tests passed) |
+
+Other jobs: 261227-044701-fd1dbb (fetch-failures x20 at main, light load: 20 of 20 pass, so no stop, no failure), 11d805 (knob matrix), a546c8 (retry time idle and under load), d0870d (fix probe: lags 1005 to 3000 pass). Not pushed: ci on macos-x86_64 is the only place the real stops happen.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Cause: not a wrong answer to the retry and not a thaw race. The retried fetch's 1 s fetch_deadline is a wall-clock timer (peers.h await_reply), and the macOS x86_64 CI VM stops the process for 0.3-4 s (the stops D98/D100/D102 and consensus-fetch-macos measured). A stop that spans the retry fires the timer before the reactor reads the reply the peer sent in time, so it fails `timed_out` with 0 bytes: CI's 1275 ms and 3975 ms. Reproduced locally by PEERS_RETRY_LAG_MS=1100 (CI's signature, 20 of 20 at 97f4b87); the retry takes 24 ms idle and at most 546 ms under 3x oversubscription, so load alone does not reach 1 s.
+
+Fix (consensus 4c3530e, include/consensus/transport/peers.h): await_reply extends a deadline that fires late by its lateness, capped at fetch_deadline, once per stage. At the fix `fetch-retry-stop` (69ae47a, the same stop forced, in every default run) passes 20 of 20; at 97f4b87's peers.h it fails 20 of 20; the lag probe passes at 1005, 1020, 1100, 1500 and 3000 ms; the suite passes (248 of 248). No test check changed.
+
+Open: the CI VM's own stops are not reproducible here, so macos-x86_64 CI is the confirming run (push needed). A stop straddling the deadline gets only the part after it; this is the 38f2022 design (dropped branch quest/detent/consensus-fetch-macos), ported for the fetch lane only. session.h lane deadlines, the dial race and the lookup wait have the same wall-clock blame and no reproducer here. Peers is the transport D102 says consensus-transport replaces: the lead decides whether to land into it. Docs: the comment on PeerOptions::fetch_deadline and await_reply; docs/mechanisms/peer-fetch.md says "fails at fetch_deadline" and is outside the quest's file set.
 
 ## Rulings I made
 
