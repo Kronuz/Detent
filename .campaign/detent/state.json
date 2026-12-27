@@ -58605,14 +58605,20 @@
       "needs": [
         "rc5-operator-values"
       ],
+      "parked": "2026-12-27T01:45:29",
       "provides": [
         "detent:operator-inputs"
       ],
+      "question": "Bound the operator-input guarantee with a C6 limit (spellings crafted to defeat the lexical scan) and land after one bounded round fixing D13-D15, D20, or continue to full lexical soundness (preprocessed TUs, link-time main check)?",
+      "reason": "round 3 design review CHANGES (Detent:553244bc): D13-D18 blocking, each in a round-2 class",
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "blocked",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-27T00:54:23",
+      "until": [
+        "owner"
+      ],
+      "updated": "2026-12-27T01:45:29",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
