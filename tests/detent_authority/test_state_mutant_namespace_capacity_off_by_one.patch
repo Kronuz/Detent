@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index fc616aaa..bc40c392 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -99,7 +99,7 @@ struct CommandApplication::Impl {
+ 			if (source.revision_ == maximum)
+ 				result.status = Status::Exhausted;
+ 			else if (!source.namespaces_.find(validated.command().name_space) &&
+-					 source.namespaces_.size() >= validated.limits_.namespaces)
++					 source.namespaces_.size() > validated.limits_.namespaces)
+ 				result.status = Status::Capacity;
+ 			else {
+ 				const auto &name = validated.command().name_space;

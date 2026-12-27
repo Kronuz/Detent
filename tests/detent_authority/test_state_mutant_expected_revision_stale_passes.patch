@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
+index fc616aaa..93fd0824 100644
+--- a/src/detent_authority/state_application.cc
++++ b/src/detent_authority/state_application.cc
+@@ -238,7 +238,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
+ 					auto old = d.source.find(op.key);
+ 					if (op.expected &&
+ 						((!*op.expected && (old || *op.absence_revision != d.result.namespace_revision)) ||
+-						 (*op.expected && (!old || old->revision != *op.expected))))
++						 (*op.expected && (!old || old->revision < *op.expected))))
+ 						d.result.status = Status::Conflict;
+ 					bool difference = false;
+ 					if (!op.value)
