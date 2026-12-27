@@ -20247,6 +20247,21 @@
         "todo": "4f1f3942"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-ctest-mutant-builddir (nothing moved it for 2 h: ready for review; to land: main changed 8 files since quest/detent/hunt-ctest-mutant-builddir branched (e.g. .github/workflows/bottles.yml): merge main into it (`campaign land hunt-ctest-mutant-builddir --merge-main`); new): `campaign land hunt-ctest-mutant-builddir --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T04:20:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T04:20:46",
+      "by": "campaign",
+      "closed": "landed",
+      "id": "msg-1620",
+      "settles": {
+        "todo": "bf5b687a"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-turnlog-regrow (nothing keeps it from landing; new): `campaign land hunt-turnlog-regrow`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
