@@ -41963,6 +41963,8 @@
     "hunt-ctest-mutant-builddir": {
       "accepted": {},
       "after": [],
+      "base": "a97e853b02335d761906f3bdbcd240f876035b9c",
+      "branch": "quest/detent/hunt-ctest-mutant-builddir",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -41983,9 +41985,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "ctest_mutant.sh builds each mutant in its own directory",
-      "updated": "2026-12-27T00:27:53"
+      "updated": "2026-12-27T00:28:20",
+      "worktree": "../Detent-wt/detent/hunt-ctest-mutant-builddir"
     },
     "hunt-faultfs-plain-keep": {
       "accepted": {},
