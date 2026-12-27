@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: blocked on completion-sync-flush-query and faultlab-sync-flush-model landing (journal pins both, then the round)
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,9 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+- 2026-12-26 (session 2): both dependencies landed; journal:3b56cc7 pins completion:202429c
+  and faultlab:0159c48 (CMakeLists.txt, CHANGELOG line). Round 1 submitted.
 
 - 2026-12-26: surveyed. completion (pinned c4d6fab = completion main) exposes no flush-mode query
   on `IO`: `PosixIOOptions::flush_mode` goes in, `detail::PosixFile::flush_mode()` is internal,
@@ -24,10 +27,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Once completion-sync-flush-query (completion:202429c, API matches the code) and
-   faultlab-sync-flush-model land: bump journal's completion and faultlab pins in
-   CMakeLists.txt (+ CHANGELOG line naming them), drop nothing else.
-2. Round: commit, State "ready for review", then submit, all at the head:
+1. Round at journal:3b56cc7 (pins completion:202429c, faultlab:0159c48; CHANGELOG names them): commit, State "ready for review", then submit, all at the head:
    - A1 strict, `--build` Release of journal_delete_bench into .scratch/dfm: after full x2 and
      plain x2 at the head (`--for A1`, env RUN=1/2), before full x2 at journal:1c7dab5
      (`--commit`, no --for, A/A band; cite their ids in Evidence before moving the head).
@@ -35,7 +35,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
      test/mutants.py --build delete-no-plain-flush"` then `.scratch/m-delete-no-plain-flush/
      journal_host_delete_test crash_plain` (`--for A2 --fails-without`).
    - A4: `campaign verify journal-delete-flush-by-mode --for A4`; push for CI.
-3. host-delete.md "Cost": replace the table's after column with the round's numbers.
+2. host-delete.md "Cost": replace the table's after column with the round's numbers.
 
 Previews (unversioned probes against scratch copies of the same patch; not evidence):
 - 261226-172746-211540: builds; host_delete (all 10 cases incl. flush_by_mode), sync_mode
@@ -109,13 +109,16 @@ follow-up quest; this one touches only the delete.
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
 
-CI at main journal:32dd4f3 fails (brief: "CI at 32dd4f387bbb: failed"): pre-existing, the lead's.
+CI at main journal:32dd4f3 is green (run 52023405334); the earlier remark that it failed was wrong.
 
 ## Result
 
 <pending>
 
 ## Rulings I made
+
+0. CMakeLists.txt is outside the file set but holds the pins and the ctest list
+   (flush_by_mode); the quest's Next requires the pin bump there.
 
 1. The predicate is named by the caller's decision (`syncs_need_device_flush`), not as an exposed
    `FlushMode`: the mode alone does not answer it (Linux's syncs reach the medium in plain mode),
