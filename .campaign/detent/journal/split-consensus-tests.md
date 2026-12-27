@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: waiting on jobs 261226-203742-b9e779 261226-203744-05d631 (A2 job 261226-203739-2aab8b passed; consensus:947a468 pushed, CI running; the suite job runs up to 90 min)
+State: waiting on CI (run 52045474833 at consensus:947a468); jobs 261226-203739-2aab8b, 261226-203742-b9e779, 261226-203744-05d631 passed
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the three jobs and CI end: paste `campaign brief`'s Evidence table below, answer split_check's warnings by kind (Rulings), then finish.
+1. When CI on consensus:947a468 ends green (known flakes: linux-tsan rotate_held, ASan rotate_stream-both, macos-arm64 starvation), the quest is done.
 
 ## Blocked on
 
@@ -34,8 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/dev/splits.md` (consensus:947a468): verdict rows for `test/transport/groups_test.cc` ("Split into six cases pieces and three fixture headers ... `groups_test.cc` keeps `main` and the case table (129)"), `test/worker_test.cc` ("Split into six pieces by the Worker's modes ... keeps `main` and its mode table (52)") and `test/consensus_test.cc` ("Split into five pieces by Core mechanism ... keeps `main` (32)"), and "The test suites" with each piece's lines and what it holds |
-| A2 | job 261226-203739-2aab8b (split_check --base 55440171a2bb test: 0 errors); warnings answered under Rulings |
-| A3 | job 261226-203742-b9e779 (ctest -N at base and head diffed); job 261226-203744-05d631 (build and full ctest at the head, running); CI run on consensus:947a468 |
+| A2 | 261226-203739-2aab8b (split_check --base 55440171a2bb test: 0 errors, 212 warnings answered under Rulings) |
+| A3 | 261226-203742-b9e779 (ctest -N: the same 248 test cases at the base and the head), 261226-203744-05d631 (build and full ctest at the head, passed); CI run 52045474833 on consensus:947a468 pending |
 
 ## Result
 
