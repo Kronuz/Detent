@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: ready for review
+State: fixing R1, R2
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -30,17 +30,20 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   gains RA (the reload at the accepting loop ahead of the owner's), per-link rotation, row 15 and
   the `equal-counts` mutant (aborts in every pass); host-connection.md rule 3 names the offer's
   guard (R2) and the moved-link rule. Mutant: refs/mutants/crossing-dials/links-498a047
-  (consensus:ccd996b, head with links.h at 498a047).
+  (a stale head; the head's is refs/mutants/crossing-dials/counts-equal, consensus:0863f51, `counts_here` with `==`).
 - R1 class: a link's rotation read against a Links' or host's rotation counter must agree with
-  HostTransport's `link.rotation < counter` (moved), so counts is `>=`. Sweep of every comparison
-  in links.h, host_transport.h, host_transport_links.h (grep of rotation/rotations_ against
-  comparison operators): links.h:549 (wins) and :608 (await_superseded) were `==`, now `>=`;
-  host_transport_links.h:70 (`link.rotation < loops_[k].links->rotation()`, setup moved),
-  :83 and :86 (rotate_links, `<`) are HostTransport's rule itself; links.h:159 (`rotations_ +=
-  rotate`) and :177 are the counter; links.h:201, :305, :579 only copy the counter into Since or
-  Link::rotation. host_transport.h has no comparison. One site per class member: :549 and :608 by
-  `crossed_split_links` (a wait that answered early) and the model's row 15; the HostTransport
-  sites are the reference. The model keeps per-link rotation now, so the per-loop skew is covered.
+  HostTransport's `link.rotation < counter` (moved), so counts is `>=`. Sweep (grep of rotation
+  and rotations_ against comparison operators in links.h, host_transport.h, host_transport_links.h):
+  links.h:549 (wins) and :608 (await_superseded) were `==`, now one `counts_here(since)`
+  (`since.rotation >= rotations_`, consensus:94355b8) used at both; host_transport_links.h:70
+  (`link.rotation < loops_[k].links->rotation()`, setup moved), :83 and :86 (rotate_links, `<`)
+  are HostTransport's rule itself; links.h:159 (`rotations_ += rotate`) and :177 are the counter;
+  links.h:201, :305, :579 only copy the counter into Since or Link::rotation; host_transport.h
+  has no comparison. Per-site probes at 22f5a79 (not evidence): only :608 reverted, 261227-132517-bcac93,
+  fails `crossed_split_links`; only :549 reverted, 261227-132516-185752, passes: `wins` reaches
+  the rule only when the wait leaves with the own dial still out (its deadline, after a
+  check_boot overrun), which no test reaches, so one helper replaces the two copies and
+  `crossed_split_links` plus the model's row 15 test the helper.
 
 ## Next
 
