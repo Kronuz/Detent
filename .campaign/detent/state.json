@@ -42582,18 +42582,46 @@
         "docs/mechanisms/quiescence.md"
       ],
       "hunt": "consensus docs quiescence.md",
-      "journal": "../Detent-wt/detent/hunt-quiescence-docs",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:27:10",
+          "ci_skipped": "docs-only change (docs/mechanisms/quiescence.md); the CI the tool reads is consensus main's 52043680604, red on the pre-existing TSan rotate_held and starved macOS, which a docs page cannot change",
+          "commit": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114",
+          "criteria": {
+            "A1": "`docs/mechanisms/quiescence.md` contains \"AppendNoOp\" (rest-ends bullet)",
+            "A2": "[manual] the lead, 2026-12-27, checked the page at consensus:fe07885 against core_drive.h:37-48 (`wakes`), :69-78 (`leader_at_rest`), core_election.h:90-97 (`handle(AppendNoOp)` wakes a resting leader when it places the NoOp) and core_receive.h:175-182 (follower rest: commit covers the log, committed membership, leader votes and is not leaving, no reinstall, no forwarded read); each stated rule holds. The page omits the per-peer keepalive and blocked conditions of leader_at_rest, a detail below the page's level"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-010507-bfd915",
+              "level": "light",
+              "seconds": 1309.4,
+              "state": "done",
+              "what": "hunt-quiescence-docs check suite at fe0788551bc2"
+            }
+          ],
+          "final": true,
+          "from": "55440171a2bb45b464d9f909813fdc31103156f4",
+          "reason": "",
+          "tested": "fe0788551bc21a9f5ea0e75fb699fd6c60fd2114"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "consensus quiescence.md states the current rest and wake rules",
-      "updated": "2026-12-27T00:33:49",
-      "worktree": "../consensus-wt/detent/hunt-quiescence-docs"
+      "updated": "2026-12-27T01:27:35",
+      "worktree": ""
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
