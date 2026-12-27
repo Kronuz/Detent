@@ -42258,18 +42258,47 @@
       "files": [
         "test/faultfs_mutants.py"
       ],
-      "journal": "../Detent-wt/detent/hunt-faultfs-mutant-rot",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T09:32:32",
+          "ci_skipped": "CI run 52125087215 at 0c67c79: every leg green but linux-tsan, which fails rotate_held-caller/-server (fixed on main by hunt-rotate-held-tsan at c3d8383, which this branch predates) and consensus_transport_peers at peers_test.cc:1630 (eventually !serving), a TSan abort on main's own runs too (52080585622, at the line then numbered 1618). The change is test/faultfs_mutants.py only, which no CI leg runs.",
+          "commit": "64270bb303c329aba604f88432f18d776a5e47e1",
+          "criteria": {
+            "A1": "261227-091415-43fd1c (passed at 0c67c799806f; only 1 merge from main since, none touching its files); fails without: 261227-084545-b14003",
+            "A2": "261227-084555-2d7bb6 (passed at 0c67c799806f; only 1 merge from main since, none touching its files)",
+            "A3": "261227-084602-19c209 (passed at 0c67c799806f; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "0c67c799806fc3955686ca7a003394a3c1cda387",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-084602-19c209",
+              "level": "light",
+              "seconds": 1113.5,
+              "state": "done",
+              "what": "hunt-faultfs-mutant-rot check suite at 0c67c799806f"
+            }
+          ],
+          "final": true,
+          "from": "c3d8383e853ce2341181834e5e2b0b013f148f3c",
+          "reason": "",
+          "tested": "64270bb303c329aba604f88432f18d776a5e47e1"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "consensus faultfs_mutants.py's checkpoint-drops-suffix mutant applies and is killed",
-      "updated": "2026-12-27T08:42:01",
-      "worktree": "../consensus-wt/detent/hunt-faultfs-mutant-rot"
+      "updated": "2026-12-27T09:32:51",
+      "worktree": ""
     },
     "hunt-faultfs-plain-keep": {
       "accepted": {
