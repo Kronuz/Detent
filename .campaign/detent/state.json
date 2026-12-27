@@ -42340,6 +42340,20 @@
         "docs/**",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-27T00:46:45",
+          "reason": "A Debug-only assert in ~Host plus its test: Release code, on-disk bytes and signatures are unchanged (A2 job 261227-003433-16ee9b); the lead read the diff (host.h: one destructor, copy already deleted so no move change)",
+          "risk": [
+            "normal",
+            "low"
+          ],
+          "voided": [],
+          "weakened": [
+            "risk normal -> low"
+          ]
+        }
+      ],
       "hunt": "Nothing enforces that a Host",
       "journal": "../Detent-wt/detent/hunt-host-outlives-journals",
       "landed": [],
@@ -42348,10 +42362,10 @@
       "needs": [],
       "provides": [],
       "repo": "../journal",
-      "risk": "normal",
+      "risk": "low",
       "status": "active",
       "title": "A Debug ~Host check refuses a Host destroyed while a Journal holds a group",
-      "updated": "2026-12-27T00:28:16",
+      "updated": "2026-12-27T00:46:45",
       "worktree": "../journal-wt/detent/hunt-host-outlives-journals"
     },
     "hunt-https-broken-pipe": {
