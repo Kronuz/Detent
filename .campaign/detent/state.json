@@ -43514,7 +43514,30 @@
       "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
     },
     "hunt-rest-config-commit": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T15:31:20",
+          "base": "4116748ec987652e6ebe33975288d38cda10eda7",
+          "blobs": {
+            "docs/mechanisms/quiescence.md": "100644:5b17d0a26acd36824b3a70caa5532f141b1bb25b",
+            "include/consensus/core_receive.h": "100644:265a68dfaf6284075ac7dec70da48f5698616358",
+            "test/quiescence_test.cc": "100644:68dc3383049f25034d7c1d3fa4fb4efab394aee2"
+          },
+          "by": "review",
+          "commit": "9d348e7d240d81b5a4b41606bab54400ec7caba6",
+          "criteria": "2c3d651263ed8027",
+          "diffs": {
+            "docs/mechanisms/quiescence.md": "75c8e626bd0e500d",
+            "include/consensus/core_receive.h": "4321f5c473552eaa",
+            "test/quiescence_test.cc": "5b1c4ed2c6c7775b"
+          },
+          "findings": {},
+          "note": "",
+          "review": "19202c761ff5f0f5c88b18cb68985b031bcd2d41",
+          "reviewed": "9d348e7d240d81b5a4b41606bab54400ec7caba6",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "4116748ec987652e6ebe33975288d38cda10eda7",
       "branch": "quest/detent/hunt-rest-config-commit",
@@ -43544,7 +43567,7 @@
       "risk": "high",
       "status": "review",
       "title": "A follower whose last frame commits a Configuration entry comes to rest",
-      "updated": "2026-12-27T15:24:51",
+      "updated": "2026-12-27T15:31:20",
       "worktree": "../consensus-wt/detent/hunt-rest-config-commit"
     },
     "hunt-rotate-held-tsan": {
