@@ -4,7 +4,7 @@ without its dump line does not compile.
 binding_probes.py BUILD_DIR
 
 BUILD_DIR is a configured build with compile_commands.json (CMAKE_EXPORT_COMPILE_COMMANDS=ON). The
-control compiles config_dump.cc as the build does (-fsyntax-only); then each probe adds one member to
+control compiles config_dump.cc as the build does (-fsyntax-only); then each probe adds one member last to
 one struct in the checkout, compiles again, and puts the file back. A probe passes when the compile
 fails and its first error is a structured binding's, in config_dump.cc.
 """
@@ -76,7 +76,8 @@ def main(argv: list[str]) -> int:
             print(f"FAIL {relative} `{opening}`: not found once")
             status = 1
             continue
-        path.write_text(text.replace(opening, opening + "\n\tint binding_probe = 0;"), encoding="utf-8")
+        end = text.index("\n};", text.index(opening))  # the member goes last: brace initializers still fit
+        path.write_text(text[:end] + "\n\tint binding_probe = 0;" + text[end:], encoding="utf-8")
         try:
             done = run()
         finally:
