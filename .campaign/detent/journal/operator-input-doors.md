@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 261226-182120-a1a0a9 261226-182134-1f6a54 261226-182136-38cfa8 261226-182138-cb2cb8 261226-182140-f2d352 261226-182142-c4ca00 261226-182145-abf325 261226-182147-a9e87c 261226-182149-f59ab0 261226-182151-fdb286 261226-182153-025a4a 261226-182155-1cdae0
+State: fixing F1 F2 F3
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,6 +23,26 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (Request holds them). Dumper binds Configured, Request, Location, LoggingWords, Settings;
   test_state_door calls configure. X7-X9 regenerated (Detent:6d77bbab). Probe
   261226-164632-2d8f84 (build, ctest -R authority|founding|relay|release|state_census|cli|state_door).
+
+- Fix round 1 of the correctness review (Detent:e7826b56, CHANGES; F1-F3 blocking), at
+  Detent:d6ba6414 after merging main. F1, invariant "no word and no argv[0] is read outside the
+  table": sites (1) `split().positionals` (now `Split::positional(entry)` over `Table::positionals`,
+  `Kind::positional` entries GetInputs::name, SetInputs::name/definition, `check_positionals`
+  refuses a word more by name; no `split` without positionals), (2) `Forwarded == vector` (gone;
+  test_set_sources reads launch and set words from a recorder run as the agent), (3)
+  `Host::executable` (gone; `Host::live()`). Tests: args_probe.cc shapes 7-11 (split without
+  positionals, split's words compared, bound and indexed, Forwarded compared, host.executable),
+  test_set_sources' positional and recorder checks. F2, invariant "argv and the environment are
+  read only through a door": sites /proc/self/cmdline, /proc/self/environ, computed /proc/%d/environ,
+  /proc/self/auxv (AT_EXECFN): imports.txt `file` lines, imports.py scans own and pinned objects
+  for the NUL-terminated name; mutants imports_proc_self_files (the reviewer's patch),
+  imports_proc_pid_environ, imports_proc_self_auxv (archive member). Chosen: the check, not a
+  stated miss; getauxval, syscall, run-time-built names and toolchain objects are named misses in
+  the doc. F3, invariant "a configure result's struct, and each inside one, is bound whole": sites
+  detent_logging::Settings (put_logging), Host (dump_host), ExecSet (set_configured), ManagedRun
+  and ManagedSettings (agent role); each added to binding_probes.py (18 structs). N2: doc line
+  reworded. N1, N3: not folded (outside the findings' classes). N4, N5: pre-existing on main, left.
+  Probe 261226-195256-b6b44e.
 
 ## Next
 
@@ -80,6 +100,19 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- F1: positionals are `Entry<Table>`s of `Kind::positional` (their flag is the usage name), listed
+  in `Table::positionals`, never in `all` (a static_assert); one entry type, not a second class.
+  A flag entry passed to `positional` throws logic_error (a program bug, not an input).
+- F1: Host loses `executable`; tests/detent_agent/test_private_config.cc (outside the set) drops its
+  fourth initializer, the one edit there; msg-1607 asks the lead to widen the set.
+- F1: args_escape's shapes 4 (take_logging's map by a computed key) and 5 (a refusal's text) are
+  outside the class: the map holds only LoggingWords' own spellings, and a refusal is the
+  program's answer.
+- F2: the scan skips `toolchain:` objects (crt, compiler runtime), as shared libraries are the
+  platform's (Q1); a stated miss in the doc.
+- F3: the class's sites include what run derives from the result and the dumper prints
+  (ManagedRun, ManagedSettings) and the dumper's own Host; a bound field may print no line (N2).
 
 - The agent (Detent:b93108e2): one `configure` overload per table, `DetentConfiguration` (Answer,
   ExecSet, Get) and `AgentConfiguration` (Answer, Produce, Status, Daemon); Settings is
