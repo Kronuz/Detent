@@ -38843,6 +38843,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -38859,6 +38860,47 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
+      "history": [
+        {
+          "at": "2026-12-26T19:18:35",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "macos-arm64 starved twice (no hosted runner in 24 and 49 min, CI 52028669107); every other job green incl. macos-x86_64; deferred to run on the landed code",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/faultlab-sync-flush-model",
       "landed": [],
       "lenses": [],
@@ -38871,7 +38913,7 @@
       "risk": "normal",
       "status": "active",
       "title": "faultlab models whether a sync needs a device flush",
-      "updated": "2026-12-26T18:17:38",
+      "updated": "2026-12-26T19:18:35",
       "worktree": "../faultlab-wt/detent/faultlab-sync-flush-model"
     },
     "first-read-1ms": {
