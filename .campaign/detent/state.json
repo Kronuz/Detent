@@ -42879,7 +42879,10 @@
       "consumes": [],
       "files": [
         "test/transport/rotate_test.cc",
-        "include/consensus/transport/connection.h"
+        "include/consensus/transport/connection.h",
+        "test/transport/connection_test.cc",
+        "test/transport/mutant_commit.py",
+        "docs/mechanisms/host-connection.md"
       ],
       "history": [
         {
@@ -42909,9 +42912,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T06:41:24",
+      "updated": "2026-12-27T07:03:06",
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-snapshot-catchup": {
