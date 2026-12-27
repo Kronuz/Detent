@@ -42881,17 +42881,37 @@
         "test/transport/rotate_test.cc",
         "include/consensus/transport/connection.h"
       ],
+      "history": [
+        {
+          "at": "2026-12-27T06:41:24",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "risk": [
+            "normal",
+            "high"
+          ],
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "journal": "../Detent-wt/detent/hunt-rotate-held-tsan",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
-      "risk": "normal",
+      "risk": "high",
       "status": "active",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T04:42:53",
+      "updated": "2026-12-27T06:41:24",
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-snapshot-catchup": {
