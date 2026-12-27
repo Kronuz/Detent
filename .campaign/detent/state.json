@@ -43067,7 +43067,12 @@
       ],
       "consumes": [],
       "files": [
-        "test/transport/mutant_commit.py"
+        "test/transport/*mutants*.py",
+        "test/transport/mutant_commit.py",
+        "test/*mutants*.py",
+        "test/transport/CMakeLists.txt",
+        "CMakeLists.txt",
+        "test/mutants_apply*"
       ],
       "landed": [],
       "lenses": [],
@@ -43078,7 +43083,7 @@
       "risk": "low",
       "status": "planned",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T14:41:40"
+      "updated": "2026-12-27T14:42:54"
     },
     "hunt-peers-close-tests": {
       "accepted": {},
