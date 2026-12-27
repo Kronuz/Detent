@@ -41997,9 +41997,9 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
-      "updated": "2026-12-26T23:44:45",
+      "updated": "2026-12-27T00:07:41",
       "worktree": "../faultlab-wt/detent/hunt-faultfs-plain-keep"
     },
     "hunt-frames-service-invariant": {
