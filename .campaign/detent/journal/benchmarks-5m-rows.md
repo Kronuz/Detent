@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: waiting on jobs 261226-184833-b573ff 261226-184836-0a63f5
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
