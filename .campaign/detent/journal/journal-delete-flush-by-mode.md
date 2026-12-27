@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: ready for review
+State: waiting on jobs 261226-192610-1e1728 261226-192621-999158 261226-192624-131730 261226-192627-962cb4 261226-192630-8d7ab6 261226-192632-fff70f
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -104,10 +104,10 @@ follow-up quest; this one touches only the delete.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | <no evidence yet> |
-| A2 | <no evidence yet> |
-| A3 | <no evidence yet> |
-| A4 | <no evidence yet> |
+| A1 | pending: smoke 261226-192610-1e1728 (light), row 261226-192621-999158 (strict, --ref pre=journal:1c7dab5, pa=journal:416c509, 5 interleaved rounds x 50 deletes per arm and mode; script .scratch/detent/journal-delete-flush-by-mode/ab.sh) |
+| A2 | pending: suite 261226-192624-131730 (ctest -R journal_host_delete), mutant delete-no-plain-flush 261226-192627-962cb4 (--fails-without, crash_plain) |
+| A3 | pending: 261226-192630-8d7ab6 (grep of journal host.h/CHANGELOG and completion:202429c CHANGELOG, flush-mode.md, io.h) |
+| A4 | pending: suite 261226-192632-fff70f (campaign verify); CI on the pushed branch; completion's suite and CI landed with completion-sync-flush-query |
 
 CI at main journal:32dd4f3 is green (run 52023405334); the earlier remark that it failed was wrong.
 
