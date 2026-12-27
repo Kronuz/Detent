@@ -1,6 +1,6 @@
 # hunt-peers-retried-read: journal
 
-State: working
+State: ready for review at 69ae47a (consensus quest branch)
 Quest: .campaign/detent/quests/hunt-peers-retried-read.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
