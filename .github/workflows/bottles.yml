@@ -48,6 +48,15 @@ on:
       - .github/actions/build-bottle/**
       - .github/workflows/bottles.yml
       - tests/release/tap/**
+      # The formula builds and installs the tree: its version, install rules and the templates under share/detent.
+      - CMakeLists.txt
+      - cmake/**
+      - src/CMakeLists.txt
+      - src/**/CMakeLists.txt
+      - packaging/launchd/**
+      - packaging/systemd/**
+      - packaging/rc.d/**
+      - docs/SERVICES.md
 
 permissions:
   contents: read
