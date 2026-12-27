@@ -19957,6 +19957,21 @@
         ]
       },
       "text": "completion-sync-flush-query landed: unlocks faultlab-sync-flush-model"
+    },
+    {
+      "announced": {
+        "at": "2026-12-26T18:05:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-26T18:05:05",
+      "by": "campaign",
+      "closed": "answered split-consensus: A5 ruling and scope in its quest file",
+      "id": "msg-1602",
+      "settles": {
+        "todo": "53d47113"
+      },
+      "text": "to do, critical path first:\ntodo: answer split-consensus (its journal waits on the lead: blocked on lead: A5's Release fnsizes diff is not empty (Clang's inlinehint on `inline` out-of-class members); CI 52027238643 running; it asks: 1. A5 asks for a Release fnsizes diff \"with no change\"; job 261226-174830-d76b0f (Release, LTO, 7 binaries, base consensus:dde8c7e vs consensus:4055424) shows changes. Cause, proved by probe 261226-180155-6aec7b on the emitted IR: Clang gives a function whose declaration says `inline` the `inlinehi\u2026; new): `campaign status split-consensus`, answer it (`campaign message split-consensus TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
