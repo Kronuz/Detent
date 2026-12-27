@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261226-210314-1b2a78 261226-210317-10fe5a 261226-210319-1c5ffe 261226-210321-6e710f 261226-210323-ced786 261226-210325-9f5868 261226-210328-105fdd 261226-210330-a1f994 261226-210332-cd356f 261226-210334-6eef23 261226-210336-f29a4d 261226-210338-f3aebd 261226-210340-df4291 261226-210343-410696 261226-210345-3c57b4 261226-210358-78d82b 261226-210400-eb08ea 261226-210402-0d9c2c 261226-210404-ebc2c1
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,56 +34,57 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read probe 261226-205540-b81c28 whole; fix; then the round's evidence at the head (A1 probes
-   both compilers, A2 mutants incl. the three new, names test in the suite, A5 binding probes and
-   differential), State "ready for review", push, State "waiting on jobs".
+1. Read fix round 2's jobs at Detent:f47f9d0b (Evidence) whole, each mutant's kill line included
+   (the /proc mutants must name `file /proc`, imports_dev_fd `file /dev/fd`, imports_nsgetargv
+   `door _NSGetArgv`); paste `campaign brief`'s table; CI on the push (A4). Then the lead's
+   whole-mechanism design re-review and `campaign accept`.
 2. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
    gives 126, never a kill. Of release/compat's, get_*/launch_*/managed_run_*/start_* name the old
    g_settings, launch_plan and vector shapes and stay stale.
 
-Per finding, its confirming job: F1 261226-200634-6574ac (clang++) and 261226-200636-17b81f (g++-16),
-args_probe shapes 7-11, with test_set_sources in suite 261226-200617-8829ce; F2
-261226-200652-efbdcd (the reviewer's patch as mutant), 261226-200654-6f47b9, 261226-200657-2a5409;
-F3 261226-200705-7f07e2 (binding_probes.py, 18 structs). Before the fix: 261226-193106-53de94 (F1
-compiles), 261226-193022-cd1cc8 (F2 survives), 261226-193013-eea82c (F3 compiles).
-Probe (not evidence): 261226-200709-b0c896, the reviewer's differential vectors at the fix.
+Per finding, its confirming job (at Detent:f47f9d0b; before the fix in brackets):
+- D1: A1 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16), shapes 12 (as<Spy>) and
+  13 (run-time entry) [261226-202405-83f244 shapes 1-2 compiled].
+- D2: the same A1 jobs, shape 14 (Args<Friend> reading Forwarded) [83f244 shape 4]; refusal text,
+  specializations and an Args' bytes are named limits in freeze.md's doors table [83f244 3, 5].
+- D3: 261226-210336-f29a4d (imports_proc_unlisted, the reviewer's patch) [261226-202406-966c69
+  survived], 261226-210338-f3aebd (imports_dev_fd), 261226-210340-df4291 (imports_nsgetargv);
+  test_release_imports_names in suite 261226-210404-ebc2c1.
+- D4: 261226-210358-78d82b (binding_probes.py: 18 structs, and 3 DETENT_READER-only fields in
+  reader_bindings.cc) [261226-202407-812edd: all seven compiled]; the claim narrowed in freeze.md.
+- F1: the A1 jobs, shapes 7-11, test_set_sources in suite 261226-210404-ebc2c1.
+- F2: 261226-210330-a1f994, 261226-210332-cd356f, 261226-210334-6eef23 (now `file /proc`).
+- F3: 261226-210358-78d82b.
+Probe (examined, not evidence): 261226-205540-b81c28 at Detent:5f01aa80 passed: build, both
+compilers' 14 shapes, 21 binding probes, 8 targeted tests. In it, the reviewer's args_class.sh
+now stops at its Spy::named (consteval) for every shape, and f3_bindings.py's loader probes
+compile (the narrowed claim) and its READER_ONLY ones compile in the dumper's flavor (held by
+reader_bindings.cc instead).
 
 ## Blocked on
 
-Nothing. msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5
-(Doing, msg-1 entry); its fails-without from a checkout named "refused" at the base and the run
-at the head in the same slot are in Evidence. msg-1607 (lead: widen the set by tests/detent_agent/test_private_config.cc, F1's one-line Host edit): sent, open. msg-1573 (file set extension): answered by using it; tests/detent_authority/CMakeLists.txt
-is in the set since canonical-digest-removal landed.
+Nothing. msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5;
+its fails-without at the base and the run at the head in the slot named "refused" are in Evidence.
+msg-1607 (lead: widen the set by tests/detent_agent/test_private_config.cc): sent, open. msg-1573:
+answered by using it.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
-Probes examined (not evidence): 261226-085942-ceec0f, the macOS census (passed; its names had
-the operator= bug, rerun locally); 261226-085224-65981b, the control (failed: auth-none, see
-Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 261226-085238-89ce4b
-(ran an imports.py without --image).
+Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its criterion.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at Detent:d29c6948 (pending): 261226-200634-6574ac (clang++), 261226-200636-17b81f (g++-16) |
-| A2 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce; fails without: 261226-200639-7a5c82 (X7), 261226-200641-16b3b4 (X8), 261226-200644-fc8bef (X9), 261226-200646-516ff4 (X10), 261226-200649-1d2564 (getenv outside its owner), 261226-200652-efbdcd (imports_proc_self_files), 261226-200654-6f47b9 (imports_proc_pid_environ), 261226-200657-2a5409 (imports_proc_self_auxv), 261226-200700-09295c (census_environment_object, test_state_census) |
-| A3 | at Detent:d29c6948 (pending): suite 261226-200617-8829ce (the golden is test_release_config_effective in it); fails without 261226-200702-251e1c (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-201030-a09456 (pending; rerun of 261226-151420-b4f778); fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1; probe 261226-153520-44700d |
-| A5 | at Detent:d29c6948 (pending): 261226-200705-7f07e2 (binding_probes.py: 18 structs), 261226-200708-29dd4d (differential.sh against the branch base 3d6ca952) |
-| A4 | CI on the push of Detent:d29c6948 |
+| A1 | at Detent:f47f9d0b (pending): 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16) |
+| A2 | at Detent:f47f9d0b (pending): suite 261226-210404-ebc2c1; fails without: 261226-210319-1c5ffe (X7), 261226-210321-6e710f (X8), 261226-210323-ced786 (X9), 261226-210325-9f5868 (X10), 261226-210328-105fdd (getenv outside its owner), 261226-210330-a1f994 (proc_self_files), 261226-210332-cd356f (proc_pid_environ), 261226-210334-6eef23 (proc_self_auxv), 261226-210336-f29a4d (proc_unlisted), 261226-210338-f3aebd (dev_fd), 261226-210340-df4291 (nsgetargv), 261226-210343-410696 (census_environment_object) |
+| A3 | at Detent:f47f9d0b (pending): suite 261226-210404-ebc2c1 (the golden, test_release_config_effective); fails without 261226-210345-3c57b4 (logging_flag_added); msg-1: test_set in slot detent-operator-input-doors-refused 261226-210402-0d9c2c; fails without at Detent:90f1fe5c: 261226-153618-a8551d, 261226-153625-b951e8, 261226-153632-c4f7b1 |
+| A5 | at Detent:f47f9d0b (pending): 261226-210358-78d82b (binding probes, both flavors), 261226-210400-eb08ea (differential.sh against the branch base 3d6ca952) |
+| A4 | CI on the push of Detent:f47f9d0b |
 
-Cancelled by the tool: 261226-164433-4ff9b5 (the authority probe at 0da6271e, superseded as I committed past it uncited; resubmitted as 2d8f84), 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
-The correctness review's probes at Detent:e7826b56 (examined): 261226-193013-eea82c (failed: F3,
-logging Settings with a field more compiles), 261226-193021-8672f2 (failed: only the version line's
-commit differs, 6 of 146; the reviewer's reading), 261226-193022-cd1cc8 (F2's survivor),
-261226-193106-53de94 (F1's shapes compile).
-Examined: 261226-102352-a17dfd (suite at Detent:64f2f889, passed; superseded by the list's change),
-CI run 51974915713 (failed: test_release_imports only, folded in).
+Superseded by round 2 (examined, passed at Detent:d29c6948): suite 261226-200617-8829ce, A1
+6574ac/17b81f, A2 7a5c82 16b3b4 fc8bef 516ff4 1d2564 efbdcd 6f47b9 2a5409 09295c, A3 251e1c
+a09456, A5 7f07e2 29dd4d; 261226-200709-b0c896 (probe, failed: the correctness reviewer's
+vectors, only --version lines differ). The design review's probes at d29c6948: 83f244 (failed),
+966c69 (survived), 812edd (failed): the findings, D1-D4. Older: see the history file.
 
 ## Result
 
