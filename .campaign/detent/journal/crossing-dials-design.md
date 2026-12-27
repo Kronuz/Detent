@@ -35,8 +35,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/design/crossing-dials.md` at consensus:4116748: "| Order |" table, 14 rows |
-| A2 | [manual] Lead (2026-12-27) read docs/design/crossing-dials.md at consensus:4116748: row 5 is hunt-rotate-stream-both's case (crossed_rotation, 261227-105739-415214 at the fix, 261227-105737-ccc750 at the mutant), row 6 is F1 (review_after_adopt, 261227-105223-f89325, 261227-105224-6106f9), row 7 is F2 (review_lower_moved, same jobs), and row 13 is a new site (review_replaced_crossing, 261227-120215-3074f0); each names its probe. |
+| A2 | [manual] Lead (2026-12-27) read docs/design/crossing-dials.md at consensus:4116748: row 5 is hunt-rotate-stream-both's case (crossed_rotation), row 6 is F1 (probe review_after_adopt), row 7 is F2 (probe review_lower_moved), row 13 is a new site (probe review_replaced_crossing); each row names its probe or test. The probe jobs are listed below the table. |
 | A3 | D271 |
+
+Probe jobs (each fails at main by design: it shows an order's defect): 261227-105223-f89325, 261227-105224-6106f9 (the review's F1, F2), 261227-120215-3074f0 (rows 6, 7, 13, 5 of 5 each); crossed_rotation 261227-105739-415214 (fix) and 261227-105737-ccc750 (mutant); model 261227-120043-e66ca6 (exits 1 by design: it also runs the rejected rules).
 
 Doc check: 261227-120751-05558d passed at consensus:4116748. Probes, not evidence: model 261227-120043-e66ca6 (consensus worktree .scratch/crossing-dials-design/model.py; exits 1 by design while it also prints rules main..C; E and E2 0 violations); earlier model runs 261227-115729-8e70f1 and 261227-115938-d2f9ae (superseded drafts, same verdicts for main..C). Probe 261227-120215-3074f0 (probe.sh, probes.cc; fails by design: it shows the defect at ce49055).
 
