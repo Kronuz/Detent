@@ -1,6 +1,6 @@
 # hunt-authority-state-tests: journal
 
-State: ready for review
+State: waiting on jobs 261227-002854-8dc919 261227-002858-371f1c 261227-002901-c13e78
 Quest: .campaign/detent/quests/hunt-authority-state-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,8 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | suite 261226-235054-caf209 |
-| A2 | fails-without 261226-235049-ec6ded (namespace limit), 261226-235051-03b6f5 (stale CAS); survivors at 0de14b82 (no calls): 261226-235025-3f236a, 261226-235036-100147 |
+| A1 | suite 261227-002901-c13e78 (round 1's caf209 failed on the rotted test, fixed) |
+| A2 | fails-without 261227-002854-8dc919 (namespace limit), 261227-002858-371f1c (stale CAS); survivors without the calls at 0de14b82: 261226-235025-3f236a, 261226-235036-100147 |
 
 ## Rulings I made
 
