@@ -30,7 +30,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | Cause in Result (peers_test.cc `serve`, :1584-1596 at 47e22e0: calls on a stream after its client left). Reproduction: on Linux TSan (CI diag, no campaign job can run Linux) refused-dials with the test step at main's serve aborts 5 of 5 at the `!serving` wait (run 52149683088, consensus:0e5875e) and 8 to 19 per 100-240 beside CPU burners (runs 52143802714, 52146448563, 52147315649); on the Mac the same code fails the call check: 261227-123523-89ad02 (mutant consensus:88acdc2, exit 134, `FAIL peers_test.cc:1644`) |
+| A1 | 261227-121320-0feeea; fails without: 261227-123523-89ad02. Cause in Result (peers_test.cc `serve`, :1584-1596 at 47e22e0: calls on a stream after its client left). Reproduction: on Linux TSan (CI diag, no campaign job can run Linux) refused-dials with the test step at main's serve aborts 5 of 5 at the `!serving` wait (run 52149683088, consensus:0e5875e) and 8 to 19 per 100-240 beside CPU burners (runs 52143802714, 52146448563, 52147315649); on the Mac the same code fails the call check: 261227-123523-89ad02 (mutant consensus:88acdc2, exit 134, `FAIL peers_test.cc:1644`) |
 | A2 | 261227-121322-3104d1 (fix, refused-dials x20: 0 failed); fails without: 261227-123523-89ad02 (the fix reverted at consensus:88acdc2). Linux: run 52149974308 (fix: 5 of 5 pass) vs 52149683088 (5 of 5 abort) |
 | A3 | 261227-121320-0feeea (suite at 08164d4) |
 
