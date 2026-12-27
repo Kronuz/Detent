@@ -5,32 +5,22 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+groups_test (3,874 lines), worker_test (3,281) and consensus_test (2,150) are split per cpp-libraries docs/SPLITTING.md along their fixtures and scenarios, each cut a recognizable boundary, by moves only; split-consensus's docs/dev/splits.md records each verdict.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] Each of the three has a verdict with its boundaries: `docs/dev/splits.md`
+- A2 The split moves code only: cpp-libraries tools/split_check.py with `--base` at the quest's base passes, warnings listed in the journal: a job
+- A3 The suite runs the same test cases before and after (a job listing ctest -N at both commits) and passes, and CI passes
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26: split from split-consensus's round 1 (its Decisions 2).
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.

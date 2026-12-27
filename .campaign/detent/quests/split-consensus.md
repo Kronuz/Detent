@@ -22,7 +22,9 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-26 (answers the journal's Blocked on 1-2):
+1. A5's "Release fnsizes diff with no change" is met by a diff whose only changes come from Clang's `inlinehint` on the out-of-class `inline` member definitions (probe 261226-180155-6aec7b; __text +0.22% to +1.42% over the 7 test binaries, job 261226-174830-d76b0f), explained in docs/dev/splits.md, plus a strict A/B of bench/ flow_bench and transport_idle at the base and the head with an A/A band showing no change beyond the band. Measured, not argued: an inliner change can move time.
+2. The three test suites marked "to split" (groups_test, worker_test, consensus_test) take their verdict as "split in split-consensus-tests", a follow-up quest; this quest lands round 1.
 
 ## May land early
 
