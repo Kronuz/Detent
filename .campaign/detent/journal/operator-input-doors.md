@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3, architecture review 3.1-3.7)
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,30 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   3.7 (D12) Detent:ca89ed07: `c bzero`; the authority's table takes the removed worker flag from
   detent_cli (kRemovedWorkers); freeze.md says Clang and GCC 16. check_docs.py (D12c) is outside the
   file set: msg-1614 asks the lead to widen it.
-
+  3.1-3.6 and 3.4's lines in one commit (below). Each class, its invariant and its sites:
+  - 3.1 argv and envp reach only detent_cli's main: detent_cli_main (main.cc, OBJECT, linked whole) in
+    detent, detent-agent, detent-authority, detent-relay and the twins (detent-authority-stop-hooked,
+    test_set's, test_agent_default_source's); `Argv` (main.hh) made only by `::main` and
+    `testing::argv`; initializers by rule 4 over every own and pinned source (census: none at the
+    head). The dumper keeps its own main (no image links it).
+  - 3.2 a reader takes only a listed entry of its own table: `present`, `first_of`, `first`,
+    `required`, `after`, `command`, `check`'s visit, `forward`'s except (Flag); `split`'s
+    `positional` (Positional); `environment` (Variable); `as` and `take_logging` (`lists`).
+  - 3.3 the environment and refusals go through the program's Args: the authority's three variables
+    and DETENT_AUTHORITY_WORKERS (refused), detent-agent's and get's 13, set's
+    DETENT_PRODUCER_CONFIG, ConfigInputs' four (config.cc's file-static reader); refusals of `check`,
+    `check_positionals`, `unknown_command` are `Refused`, printed by `start`.
+  - 3.5 a file is spelled only by its owner sources: `file /proc`, `/dev/fd`, `/dev/stdin`,
+    `/dev/tty` over every own and pinned object's sources (Ninja's deps log). A second site of A1's
+    class, test_state_census's LITERALS, is outside the set: msg-1616.
+  - 3.6 every configure-result struct is bound whole beside it: Location, LoggingWords, Host,
+    logging Settings, ManagedSettings; the relay's Settings and HostSettings; the authority's
+    Request, Settings, Configured; the agent's Settings<Table> (both tables, settings_fields),
+    SetSettings, ManagedRun, ExecSet, Get, Produce, Status, Daemon. reader_bindings.cc and the hand
+    lists go: binding_probes.py finds the structs by their fields().
+  - 3.4 running a program, getauxval, stdin: `door detent_cli::exec` (detent's main.cc, its one
+    reference by the census), `door getauxval` and `__getauxval` with no owner until CI's Linux
+    census names them, `door stdin`, `__stdinp`, `std::cin`, `file /dev/stdin`, `file /dev/tty`.
 Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 | Job | Finding |
@@ -36,39 +59,26 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Next
 
-1. The lead: the whole-mechanism design re-review at Detent:f47f9d0b, then `campaign accept
-   operator-input-doors design --confirm D1=261226-210314-1b2a78 D2=261226-210317-10fe5a
-   D3=261226-210336-f29a4d D4=261226-210358-78d82b` and correctness's F1-F3 (below). CI at
-   Detent:fc5cf2e9 (A4) was running when I finished. Round 2's jobs, read whole: all 19 ended as
-   expected. Each mutant was killed on its own rule's FAIL line (the /proc ones on `file /proc`,
-   imports_dev_fd on `file /dev/fd`, imports_nsgetargv on `door _NSGetArgv`). The A1 jobs passed
-   15 of 15 lines, the A5 probes 23 of 23, the suite 271 of 271, and the differential's B was 39 of 39 identical.
-2. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note); a rerun
-   gives 126, never a kill. Of release/compat's, get_*/launch_*/managed_run_*/start_* name the old
-   g_settings, launch_plan and vector shapes and stay stale.
-
-Per finding, its confirming job (at Detent:f47f9d0b; before the fix in brackets):
-- D1: A1 261226-210314-1b2a78 (clang++), 261226-210317-10fe5a (g++-16), shapes 12 (as<Spy>) and
-  13 (run-time entry) [261226-202405-83f244 shapes 1-2 compiled].
-- D2: the same A1 jobs, shape 14 (Args<Friend> reading Forwarded) [83f244 shape 4]; refusal text,
-  specializations and an Args' bytes are named limits in freeze.md's doors table [83f244 3, 5].
-- D3: 261226-210336-f29a4d (imports_proc_unlisted, the reviewer's patch) [261226-202406-966c69
-  survived], 261226-210338-f3aebd (imports_dev_fd), 261226-210340-df4291 (imports_nsgetargv);
-  test_release_imports_names in suite 261226-210404-ebc2c1.
-- D4: 261226-210358-78d82b (binding_probes.py: 18 structs, and 3 DETENT_READER-only fields in
-  reader_bindings.cc) [261226-202407-812edd: all seven compiled]; the claim narrowed in freeze.md.
-- F1: the A1 jobs, shapes 7-11, test_set_sources in suite 261226-210404-ebc2c1.
-- F2: 261226-210330-a1f994, 261226-210332-cd356f, 261226-210334-6eef23 (now `file /proc`).
-- F3: 261226-210358-78d82b.
-Probe (examined, not evidence): 261226-205540-b81c28 at Detent:5f01aa80 passed: build, both
-compilers' 14 shapes, 21 binding probes, 8 targeted tests. In it, the reviewer's args_class.sh
-now stops at its Spy::named (consteval) for every shape, and f3_bindings.py's loader probes
-compile (the narrowed claim) and its READER_ONLY ones compile in the dumper's flavor (held by
-reader_bindings.cc instead).
+1. Round 3's evidence at Detent:7ebeeadd (jobs in Evidence once queued): A1 args probes on both
+   compilers, A2 the import mutants and the suite, A3 logging_flag_added and msg-1's test_set, A5
+   the binding probes and differential.sh. Then CI (A4): Linux's getauxval owners from its FAIL
+   lines, a follow-up commit.
+2. Local runs at the round's tree (not evidence): args_probes 29 of 29 PASS on clang++ and g++-16,
+   binding_probes 74 of 74, the import census clean (no initializer spelled; `file /proc` only by
+   src/detent_agent/main.cc; `detent_cli::exec` referenced only by detent's main.cc), 16 targeted
+   tests passed (config_effective, imports, operator, state_census, authority_daemon_stop...).
+3. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note).
 
 ## Blocked on
 
-Nothing. msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5;
+- msg-1614 (check_docs.py, D12c) and msg-1616 (test_state_census.py's LITERALS onto the source
+  reader): edits outside the file set; Docs CI stays red until the first lands.
+- getauxval's owners: Linux only. The doors have no owner at the round's head; CI's Linux jobs name
+  each referencing object (crc32c's inline `cpu_has_hardware` and sha256_arm.cc on arm64, libgcc's
+  lse-init for `__getauxval`), and a follow-up commit lists them. imports_getauxval's kill is Linux's
+  too (no getauxval on macOS); a local mutant.sh run gives no kill.
+
+Earlier: msg-1 (lead, test_set.py reads the case root's path): fixed as the class, Detent:57ac9fc5;
 its fails-without at the base and the run at the head in the slot named "refused" are in Evidence.
 msg-1607 (lead: widen the set by tests/detent_agent/test_private_config.cc): sent, open. msg-1573:
 answered by using it.
@@ -99,6 +109,27 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
+- Round 3: `commands` (help, version, detent's and detent-agent's commands) is a table list beside
+  `all` that `Flag` accepts: the review's "help, version, set are in all already" does not hold
+  (they are read before `check`, which must refuse them). GetInputs' daemonize, status and
+  initialize_managed entries were unlisted (D6's shape): they go, and load reads them for
+  AgentInputs only (check_get_args already refused them).
+- Round 3: Argv and the `int main(int, char**)` declaration live in main.hh, not args.hh: a TU that
+  includes args.hh and defines `int main()` (tests/detent_authority's, outside the set) would
+  otherwise not compile.
+- Round 3: p1b's main half is args_probes.sh's link check (a program's own main beside detent_cli's:
+  `duplicate symbol '_main'`), not a mutant.sh job, which scores a build failure as no verdict.
+  p4's patch is args_probe shape 19 (`Variable<Agent>` against `Args<Probe>`).
+- Round 3: `fields(const S&)` returns `std::tie` of the bound members (the review's `fields(s,
+  visit)`): the dumper binds the tuple, so its arity is checked twice and no visitor is written.
+- Round 3: rule 4 refuses every `constructor`/`__constructor__` token outside comments and
+  literals, not only inside `__attribute__`: an attribute built by a macro's argument is caught; the
+  census found none at the head.
+- Round 3: inputs.txt excludes the closure's four entries no lookup reads (authority and relay
+  XDG_STATE_HOME, set's XDG_RUNTIME_DIR, the agent's DETENT_PRODUCER_CONFIG, set's own row).
+- Round 3: the cited round-2 mutants are regenerated at the round's code (their hook is
+  `detent_cli::program`); census_environment_object moves the door and S's variable read into
+  environment.cc.
 - F1: positionals are `Entry<Table>`s of `Kind::positional` (their flag is the usage name), listed
   in `Table::positionals`, never in `all` (a static_assert); one entry type, not a second class.
   A flag entry passed to `positional` throws logic_error (a program bug, not an input).
