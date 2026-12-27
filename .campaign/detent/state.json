@@ -43166,16 +43166,46 @@
         "test/mutants_apply*"
       ],
       "journal": "../Detent-wt/detent/hunt-mutant-leader-sync",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T15:54:58",
+          "ci_skipped": "CI run 52169761960 green on every leg but macos-arm64, which never got a runner (0 steps, cancelled after 30 min); the suite reran on this macOS arm64 host at the merged code",
+          "commit": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "criteria": {
+            "A1": "261227-153758-db557d (passed at 37f981f753db; only 1 merge from main since, none touching its files); fails without: 261227-153342-ec3088",
+            "A2": "261227-153758-cd09b8 (passed at 37f981f753db; only 1 merge from main since, none touching its files); fails without: 261227-145318-e4bd20, 261227-145334-381819, 261227-145338-d2fd56, 261227-145342-d5a648, 261227-145346-ca6b05, 261227-145351-59788b, 261227-145355-d1a6f8, 261227-145359-6df356, 261227-145403-b4d704, 261227-145407-0a2d54",
+            "A3": "`test/mutants_apply_test.py`, `CMakeLists.txt` (ctest consensus_mutants_apply); 261227-153339-fb9bc9 passes at head; 261227-153342-ec3088 at refs/mutants/hunt-mutant-leader-sync/apply-broken (22d5b9a) fails naming stuck-ignores-drain and stuck-never-fails",
+            "A4": "261227-153758-cd09b8 (passed at 37f981f753db; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "37f981f753dbd6825235b99e774d263a86d8bfe2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-153758-cd09b8",
+              "level": "light",
+              "seconds": 969.8,
+              "state": "done",
+              "what": "hunt-mutant-leader-sync check suite at 37f981f753db"
+            }
+          ],
+          "final": true,
+          "from": "f87d442728f638933c1e957900a9fca5efe53cf6",
+          "reason": "",
+          "tested": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "consensus's leads-ignores-leader-sync mutant applies at main and its test kills it",
-      "updated": "2026-12-27T15:37:38",
+      "updated": "2026-12-27T15:55:03",
       "worktree": "../consensus-wt/detent/hunt-mutant-leader-sync"
     },
     "hunt-peers-close-tests": {
