@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: ready for review
+State: waiting on jobs 261227-050348-cd2a7f 261227-050351-8fc56f 261227-050353-f882f6
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A2 jobs (5 runs at dc75b8b, fails-without at base 97f4b87) and `campaign verify hunt-rotate-held-tsan --for A3`; then State waiting on jobs.
+1. Read cd2a7f (A2, 5 runs at dc75b8b), 8fc56f (A2 fails-without at 97f4b87), f882f6 (A3 suite); paste brief's Evidence table, write Result, push branch.
 
 ## Blocked on
 
