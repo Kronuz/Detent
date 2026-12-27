@@ -45,7 +45,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 261227-153339-fb9bc9 (ctest -R ^consensus_mutants_apply at head: 3/3 passed, every mutant file applies); fails without: 261227-153342-ec3088 (apply-broken 22d5b9a: fails naming stuck-ignores-drain and stuck-never-fails); repairs below |
-| A2 | fails without: 261227-145318-e4bd20, -145334-381819, -145338-d2fd56, -145342-d5a648, -145346-ca6b05, -145351-59788b, -145355-d1a6f8, -145359-6df356, -145403-b4d704, -145407-0a2d54 (each exit 8, the named test aborts or fails at its mutant) |
+| A2 | fails without: 261227-145318-e4bd20, 261227-145334-381819, 261227-145338-d2fd56, 261227-145342-d5a648, 261227-145346-ca6b05, 261227-145351-59788b, 261227-145355-d1a6f8, 261227-145359-6df356, 261227-145403-b4d704, 261227-145407-0a2d54 (each exit 8, the named test aborts or fails at its mutant) |
 | A3 | `test/mutants_apply_test.py`, `CMakeLists.txt` (ctest consensus_mutants_apply); 261227-153339-fb9bc9 passes at head; 261227-153342-ec3088 at refs/mutants/hunt-mutant-leader-sync/apply-broken (22d5b9a) fails naming stuck-ignores-drain and stuck-never-fails |
 | A4 | suite 261227-145415-64e6f8 |
 
