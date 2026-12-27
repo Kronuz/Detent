@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: waiting on jobs 261226-194959-609f73
+State: ready for review
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
