@@ -1,6 +1,6 @@
 # hunt-faultfs-plain-keep: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultfs-plain-keep.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Run the fails-without at 850e5ba and the suite at the fix head.
+1. Submit the fails-without (850e5ba), campaign verify --for A3, then wait on the jobs.
 
 ## Blocked on
 
