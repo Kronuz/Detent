@@ -42531,6 +42531,8 @@
     "hunt-faultfs-dirty-rules": {
       "accepted": {},
       "after": [],
+      "base": "35004c530b7a549be86c943b2312ec77a1777ef4",
+      "branch": "quest/detent/hunt-faultfs-dirty-rules",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -42552,6 +42554,7 @@
         "test/query_mutant.sh",
         "docs/**"
       ],
+      "journal": "../Detent-wt/detent/hunt-faultfs-dirty-rules",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42559,9 +42562,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "faultfs's dirty rules after a failed sync judge every staged entry, not only the newest",
-      "updated": "2026-12-27T15:56:09"
+      "updated": "2026-12-27T15:56:48",
+      "worktree": "../faultlab-wt/detent/hunt-faultfs-dirty-rules"
     },
     "hunt-faultfs-mutant-rot": {
       "accepted": {},
