@@ -1,6 +1,6 @@
 # hunt-faultfs-mutant-rot: journal
 
-State: ready for review
+State: waiting on jobs 261227-084545-b14003 261227-084555-2d7bb6 261227-084602-19c209
 Quest: .campaign/detent/quests/hunt-faultfs-mutant-rot.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
