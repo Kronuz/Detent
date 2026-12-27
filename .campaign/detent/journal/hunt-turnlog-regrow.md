@@ -1,6 +1,6 @@
 # hunt-turnlog-regrow: journal
 
-State: waiting on jobs 261227-034137-ef80db
+State: ready for review
 Quest: .campaign/detent/quests/hunt-turnlog-regrow.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the five jobs whole; fill Result with the A3 numbers. Branch pushed.
+1. Review of journal:24e38a3 (branch pushed).
 
 ## Blocked on
 
@@ -43,15 +43,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 Passed: A1 db1c30 (3 / 184 B and 192 / 11,776 B per join cycle, equal to the held-count reference; steady 0), fails-without 567323 failed at the mutant with 6 FAIL lines (7 / 133,496 B, 259 / 157,184 B, 2 per steady turn), A2 a32739 (lasting_drop 4k->k 6,688 / 108,912 B vs fresh 6,544 / 92,352; 2k->k 8,368 / 137,728 B within 4x), suite 5e10fc (255 of 255).
 
+A3 exclusive ef80db (rotated, 6 runs per arm, medians): turns/s head 47.4, main 47.65, mainB 47.05 (A/A band 0.6; head -0.25, inside). write p50 head 93.0 us, main 72.0, mainB 93.5 (bimodal in every arm, A/A band 21.5; head inside).
+
 Strict screen c3b3d2 (rotated, 6 runs per arm, medians): turns/s head 47.8, main 47.35, mainB 48.15 (A/A band 0.8; head inside it). write p50 head 50.2 us, main 47.3, mainB 45.3; every arm is bimodal (~40 vs ~90 us: head 2 of 6 high, main 1, mainB 1), so the median gap is the count of high-mode runs, not code: steady turn_bench never reaches trim's changed branch (64 groups throughout).
 
 Other jobs: 261227-025502-4cecba (first A3, order main/head/mainB fixed: turns/s main 48.4-48.6, head 47.1-47.4, mainB 47.4-48.5; write p50 head 88-96 us, main 40-45, mainB 44-94: the A/A arm itself swings 2x, and head always ran second, so position is confounded; rerun rotated as c3b3d2). 261227-025222-88d497 (experiment 1: the new cases at main's code, test-only commit 238e634; expected to FAIL oscillation checks).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+TurnLog::trim fires at a quarter of the groups the pools were sized for (`groups * 4 > groups_`), not a half (journal:24e38a3; test journal:238e634). A k <-> 2k cycle no longer trims: per join cycle 1 <-> 2 groups (128 KiB group) 7 allocations / 133,496 B -> 3 / 184 B, and 2 -> 0 on the steady turn after; 64 <-> 128 259 / 157,184 B -> 192 / 11,776 B, 2 -> 0 (A1 db1c30, mutant 567323). What remains is the joining groups' own map entries, equal to a run whose count never drops. Cost: between trims a pool holds up to 4x its live share (was 2x): a 512 -> 256 drop keeps 137,728 B vs 96,512 B before (a32739). Turn time unchanged within the A/A band (ef80db). Docs: docs/mechanisms/turn-log-pools.md items 2-4, CHANGELOG.md 2026-12-27. Left open: a k <-> 4k cycle still regrows once per cycle (stated in the doc).
 
 ## Rulings I made
 
