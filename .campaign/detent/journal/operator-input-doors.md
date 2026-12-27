@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 3: the agent and the seam are done; head probe 261226-175907-2e6abb, then the round's jobs, Next 1)
+State: ready for review (round 3: the agent's configure, the seam, binding probes; head probe 261226-175907-2e6abb built and passed 39/39, its probes fixed)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
