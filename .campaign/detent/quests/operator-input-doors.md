@@ -34,8 +34,9 @@ Lead, 2026-12-26 (re-plan after three review rounds: correctness F1-F3, design D
 
 Lead, 2026-12-26 (architecture review, reviews/operator-input-doors-architecture.md at Detent:01591c31): adopted. The threat model is ruled by route, not intent: a line that takes operator input where it is delivered (a parameter the runtime passes, a value a detent_cli or platform interface returns, a literal as written, any reader, entry, table or hands_to the types admit) is a defect; a named limit cites one of C1 (access the language cannot refuse), C2 (a name made at run time), C3 (a second process or a channel the code wired), C4 (code outside the checked objects), C5 (reads inside a door's owner object). Under it D6 and row 310 (a refusal's text) are defects and D8 stays a limit (C3). Round 3 is review sections 3.1-3.7 in its section 4 order, one increment at one head, CI green, touching nothing in its "must not touch" list. The owner may overrule D6's or row 310's classification.
 
-
 The import list and its check with an allowlist equal to today's imports (a test-only increment), before the Args refactor.
+
+Lead, 2026-12-26 (converge): ruling: Architecture review reviews/operator-input-doors-architecture.md (Detent:01591c31): rule by delivery route, not intent. A read where operator input is delivered is a defect; a named limit cites C1-C5. Round 3 moves each check to its delivery point: 3.1 detent_cli owns the only main (move-only Argv, init rule 4 on sources); 3.2 consteval Flag/Positional/Variable<Table> tokens and lists<hands_to,Other> over Tables; 3.3 Args<Table>::environment(Variable<Table>), LoggingInputs with named fields, private-text Refused printed by start; 3.4 exec door line, getauxval and stdin doors; 3.5 the file rule reads source string literals, not object bytes (A1); 3.6 fields() beside each struct in every flavor; 3.7 CI fixes. Closes D5, D6, D7, D9, D10, D11, D12, row 310, A1; D8 stays a C3 limit.; the count resets after a design-lens APPROVE reviewed after it.
 
 ## Tasks
 
