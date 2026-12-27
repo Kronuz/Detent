@@ -42953,7 +42953,52 @@
       "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
     },
     "hunt-rotate-held-tsan": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T08:17:29",
+          "base": "97f4b8774a01f77c88fc9ba2728084c647d8e180",
+          "blobs": {
+            "docs/mechanisms/host-connection.md": "100644:e3e148530ff135a58cdb0ca33ac3f60fec3f6d22",
+            "include/consensus/transport/connection.h": "100644:e0317db6fac88319d355b207c7bb59f07786ef41",
+            "test/transport/connection_test.cc": "100644:a9e256b15f7931ba7f7baf9d7269aa1e6e27bfd5",
+            "test/transport/mutant_commit.py": "100755:2d50861af1f878e883458ce8644578a16162ac99",
+            "test/transport/rotate_test.cc": "100644:60633a4e98bc7cefb68edcdbca0e1b8e49f8032e"
+          },
+          "by": "review",
+          "commit": "639aef07093707a920e0305c4ca4e9f80b50247f",
+          "criteria": "cf024721c9ad0210",
+          "diffs": {
+            "docs/mechanisms/host-connection.md": "2bc8e352f4f2dbb1",
+            "include/consensus/transport/connection.h": "18c8775999fe2b8c",
+            "test/transport/connection_test.cc": "c2cb171ac0e15173",
+            "test/transport/mutant_commit.py": "d7ccdef6d1a79d7d",
+            "test/transport/rotate_test.cc": "4fa7cc8633fba4b0"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "bash /Users/kronuz/code/Kronuz/consensus-wt/detent/hunt-rotate-held-tsan/.scratch/probe/race.sh",
+                  "commit": "639aef07093707a920e0305c4ca4e9f80b50247f",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261227-075927-471f6d",
+                  "level": "light",
+                  "seconds": 8.1,
+                  "state": "done",
+                  "what": "bash /Users/kronuz/code/Kronuz/consensus-wt/detent/hunt-rota at 639aef070937"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "41fe655776926b5d665eb7987fa6d2445f94ec2a",
+          "reviewed": "99489c662df8f78307797ac61fee4c4f4ded4cb2",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "97f4b8774a01f77c88fc9ba2728084c647d8e180",
       "branch": "quest/detent/hunt-rotate-held-tsan",
@@ -43003,7 +43048,7 @@
       "risk": "high",
       "status": "review",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T07:03:06",
+      "updated": "2026-12-27T08:17:29",
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-snapshot-catchup": {
