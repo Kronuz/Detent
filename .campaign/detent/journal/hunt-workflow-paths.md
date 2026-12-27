@@ -35,8 +35,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | this journal, Result: "packaging/**" (release-install.yml now lists it) |
-| A2 | No sound cheap check; see Rulings. The sweep stands alone. |
+| A1 | `.campaign/detent/journal/hunt-workflow-paths.md`: "packaging/**" |
+| A2 | [manual] the lead, 2026-12-27: no sound cheap check (the packaging gap is read through a CMake install(DIRECTORY) rule no workflow-YAML check sees, see Rulings); accepted, the sweep stands alone |
 
 ## Result
 
