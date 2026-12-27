@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: working (round 3: CI run 52067834015 at Detent:8913e3e6 names getauxval's Linux owners)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,10 +59,13 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Next
 
-1. Round 3's evidence at Detent:7ebeeadd (jobs in Evidence once queued): A1 args probes on both
-   compilers, A2 the import mutants and the suite, A3 logging_flag_added and msg-1's test_set, A5
-   the binding probes and differential.sh. Then CI (A4): Linux's getauxval owners from its FAIL
-   lines, a follow-up commit.
+1. CI run 52067834015 at Detent:8913e3e6: read its Linux jobs' test_release_imports FAIL lines
+   (`door getauxval referenced by X`), add the owners to imports.txt, fix anything else Linux finds,
+   commit, State "ready for review", then .scratch/operator-input-doors/submit.sh (A1 args probes on
+   both compilers, A2 the 21 import mutants and the suite, A3 logging_flag_added and msg-1's
+   test_set, A5 binding probes and differential.sh), then State "waiting on jobs". The first queue
+   (261227-001605 to -001707) was cancelled at once to wait for CI; 261227-001605-794c20 (A1
+   clang++) had passed at 8913e3e6.
 2. Local runs at the round's tree (not evidence): args_probes 29 of 29 PASS on clang++ and g++-16,
    binding_probes 74 of 74, the import census clean (no initializer spelled; `file /proc` only by
    src/detent_agent/main.cc; `detent_cli::exec` referenced only by detent's main.cc), 16 targeted
