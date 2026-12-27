@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: waiting on jobs 261227-064350-ff75c6 261227-064352-fa04e8 261227-064355-6260eb
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,7 +24,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Evidence at consensus:99489c6: A2 TSan held x5, writer_yields fails-without at mutant writer-no-yield, A3 suite; branch CI (release legs, linux-tsan).
+1. Correctness review (risk now high: connection.h changed). Evidence and CI are in at consensus:99489c6.
 2. Lead: raise the risk (connection.h changed) and acknowledge the three files outside the file set (Rulings).
 
 ## Blocked on
@@ -46,7 +46,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 261227-064350-ff75c6 (TSan held-caller and held-server, 5 of 5 at 99489c6); fails without: 261227-050351-8fc56f (2 of 2 fail at base 97f4b87) |
 | A3 | 261227-064355-6260eb (suite at 99489c6) |
 
-Probes, not evidence: 261227-064222-60e2fc (writer_yields 5 of 5 at 99489c6, at most 1 feed per turn), 261227-064229-1a6165 (mutant: 50-76), 261227-062705-61843b (Mac diag at 03bbc6e). Superseded at older heads: 261227-050131-8cc005, 261227-050348-cd2a7f, 261227-050353-f882f6. Branch CI at 99489c6: run 52110386902.
+Probes, not evidence: 261227-064222-60e2fc (writer_yields 5 of 5 at 99489c6, at most 1 feed per turn), 261227-064229-1a6165 (mutant: 50-76), 261227-062705-61843b (Mac diag at 03bbc6e). Superseded at older heads: 261227-050131-8cc005, 261227-050348-cd2a7f, 261227-050353-f882f6. Branch CI at 99489c6: run 52110386902, every leg green (linux-arm64-gcc, x86_64-gcc, x86_64-clang 248 of 248; linux-tsan 231 of 231, held-caller 8.5 s, held-server 8.6 s; asan-ubsan, macos-arm64, macos-x86_64, freebsd).
 
 Round-1 probes at 808386f (A1's round-1 numbers): 261227-045858-b80082, 261227-045859-ec2dc8; builds 261227-044617-90670b, 261227-044618-7e800c, 261227-050124-44b87c; cancelled 261227-044730-0956c2.
 
