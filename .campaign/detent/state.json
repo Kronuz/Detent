@@ -42855,18 +42855,53 @@
         "test/transport/peers_mutants.py",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/hunt-peers-close-tests",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T11:08:05",
+          "ci": {
+            "carried": true,
+            "commit": "5a0d2663d3e87776f843611923710eea26df3245",
+            "runs": [
+              52130806517
+            ]
+          },
+          "commit": "47e22e01a9b70942ea3d9f6cbd49675575ae38bf",
+          "criteria": {
+            "A1": "261227-093221-434f50 (passed at 5a0d2663d3e8; only 1 merge from main since, none touching its files), 261227-100304-9ca77a (passed at 5a0d2663d3e8; only 1 merge from main since, none touching its files)",
+            "A2": "261227-100304-9ca77a (passed at 5a0d2663d3e8; only 1 merge from main since, none touching its files); fails without: 261227-084817-ce79df, 261227-084820-767b7f, 261227-093224-43b39f, 261227-093227-cd13eb",
+            "A3": "261227-093232-aadd40 (passed at 5a0d2663d3e8; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "5a0d2663d3e87776f843611923710eea26df3245",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-093232-aadd40",
+              "level": "light",
+              "seconds": 1196.0,
+              "state": "done",
+              "what": "hunt-peers-close-tests check suite at 5a0d2663d3e8"
+            }
+          ],
+          "final": true,
+          "from": "ab917c96864af7a7814ad59e69e5e2523da62be0",
+          "reason": "",
+          "tested": "47e22e01a9b70942ea3d9f6cbd49675575ae38bf"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Peers stop() and admit's Fenced close each have a test of their own",
-      "updated": "2026-12-27T08:41:57",
-      "worktree": "../consensus-wt/detent/hunt-peers-close-tests"
+      "updated": "2026-12-27T11:08:08",
+      "worktree": ""
     },
     "hunt-peers-retried-read": {
       "accepted": {},
