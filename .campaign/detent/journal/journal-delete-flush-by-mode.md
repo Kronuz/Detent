@@ -27,23 +27,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Round at journal:3b56cc7 (pins completion:202429c, faultlab:0159c48; CHANGELOG names them): commit, State "ready for review", then submit, all at the head:
-   - A1 strict, `--build` Release of journal_delete_bench into .scratch/dfm: after full x2 and
-     plain x2 at the head (`--for A1`, env RUN=1/2), before full x2 at journal:1c7dab5
-     (`--commit`, no --for, A/A band; cite their ids in Evidence before moving the head).
-   - A2: `ctest -R journal_host_delete` (`--for A2`); fails-without: `--build "python3
-     test/mutants.py --build delete-no-plain-flush"` then `.scratch/m-delete-no-plain-flush/
-     journal_host_delete_test crash_plain` (`--for A2 --fails-without`).
-   - A4: `campaign verify journal-delete-flush-by-mode --for A4`; push for CI.
-2. host-delete.md "Cost": replace the table's after column with the round's numbers.
-
-Previews (unversioned probes against scratch copies of the same patch; not evidence):
-- 261226-172746-211540: builds; host_delete (all 10 cases incl. flush_by_mode), sync_mode
-  (table incl. the predicate), host flush_device, store_found delete_tear: 15/15 pass.
-- 261226-174108-1e2190 full: median 108.2 ms, p90 130.2 (before power-atomic 106, after 128).
-- 261226-174109-45f9e1 plain: median 27.4 ms, p90 30.3 (keeps the flush; was 27.5).
-- 261226-174110-9da639 mutant delete-no-plain-flush: killed, crash_plain fails "plain, closed
-  late, cut 1 of 21" (group reads lost) and on.
+1. Lead: durability review D1's fix is docs-only at journal:d24d2f7 (host-delete.md "Cost": mean,
+   p90, the one-in-five ~150 ms tail, cause unknown, not the flush). The review's acceptance
+   confirms it by the committed text.
+2. CI run 52037952720 at journal:3b56cc7: every job green but macos-arm64, still running; push
+   d24d2f7 once it ends (a push now would cancel it).
+3. Correctness review: not yet launched (the lead's).
 
 ## Blocked on
 
@@ -104,20 +93,32 @@ follow-up quest; this one touches only the delete.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | strict row 261226-193554-150ee9 (smoke 261226-193553-8d91f3), per-run medians, 5 interleaved rounds x 50 deletes: full head 107.0 109.3 112.3 150.2 160.2, pre (journal:1c7dab5) 105.0-107.1 (A/A band), pa (journal:416c509) 125.8-129.7; plain head 27.0-29.5, pa 26.5-29.0, pre 1.26-1.46. Full straddles (two slow head runs, whole run 30-31 s vs 21-23, setup included); exclusive row 261226-194312-68574e, full per-run medians: head 107.3 109.0 109.4 110.9 114.9 (median 109.4), pre 106.6-108.6 (108.0; A/A band 2.0 ms), pa 126.8-128.8 (127.1): head +1.4 ms (+1.3%) over pre, -17.7 ms (-14%) vs pa, 93% of power-atomic's 19.1 ms removed. Tail: head p90 131-153 ms, mean 116-122 vs pre p90 110-113, mean 108-109 and pa p90 131-134, mean 128-129. Plain: head 27.7-29.6, pa 28.1-31.0, pre 1.31-1.57 (flush kept). Tail probe 261226-194959-609f73 pending (head vs head flushing in full mode) |
-| A2 | 261226-192624-131730: 10/10 journal_host_delete tests pass (crash, crash_finish, crash_plain, crash_finish_plain, crash_split_plain, flush_by_mode, ...); mutant delete-no-plain-flush 261226-192627-962cb4 killed: "crash plain, closed, mate closed late: ... failing cuts: 1 2 ... 21", "5950 host-delete checks, 552 failures" |
+| A1 | exclusive row 261226-194312-68574e (journal:3b56cc7; arms --ref pre=journal:1c7dab5, pa=journal:416c509; 5 interleaved rounds x 50 deletes per arm and mode; script .scratch/detent/journal-delete-flush-by-mode/ab.sh). Full, median of run medians: head 109.4 ms (runs 107.3-114.9), pre 108.0 (106.6-108.6, A/A band 2.0), pa 127.1 (126.8-128.8): head +1.4 ms (+1.3%), inside the band, by the lead's ruling (quest Decisions, Detent:c4972df4) measured at the median. Means: head 118.8, pre 108.7, pa 128.6; p90 head 131-153, pre 110-113. Plain keeps the flush: head 28.8, pa 29.2, pre 1.47. Tail probe 261226-194959-609f73 (strict, not A1's evidence): head mean below head+flush in 6/6 paired rounds by 4-37 ms. The strict row 261226-193554-150ee9 is not cited (review N1: a strict hold does not keep the disk). |
+| A2 | 261226-192624-131730: 10/10 journal_host_delete tests pass (crash, crash_finish, crash_plain, crash_finish_plain, crash_split_plain, flush_by_mode, ...); mutant delete-no-plain-flush 261226-192627-962cb4 killed (resubmitted at d82d7d0: the tool returned the same job): "crash plain, closed, mate closed late: ... failing cuts: 1 2 ... 21", "5950 host-delete checks, 552 failures" |
 | A3 | 261226-192630-8d7ab6: journal host.h:368 `if (io_->syncs_need_device_flush()) { io_->flush_device(); }`, CHANGELOG.md:14 "as completion's `IO::syncs_need_device_flush()` answers"; completion:202429c CHANGELOG.md:13 "`syncs_need_device_flush`: whether a sync leaves data only in the drive's cache.", docs/mechanisms/flush-mode.md:38 "## `syncs_need_device_flush`: when the flush adds anything" |
-| A4 | suite 261226-192632-fff70f passed (365 s); CI run 52037952720 pending; CI on the pushed branch; completion's suite and CI landed with completion-sync-flush-query |
+| A4 | suite 261226-192632-fff70f passed (254/254, 365 s); CI run 52037952720 at journal:3b56cc7: freebsd, linux gcc/clang/arm64, asan-ubsan, tsan, macos-x86_64 green, macos-arm64 running; completion's suite and CI landed with completion-sync-flush-query |
 
 CI at main journal:32dd4f3 is green (run 52023405334); the earlier remark that it failed was wrong.
 
 ## Result
 
-<pending>
+journal:3b56cc7 (code) + d82d7d0, d24d2f7 (docs): `Host::delete_group` flushes the device only
+where `IO::syncs_need_device_flush()` (completion:202429c) answers true, macOS plain; pins
+completion:202429c and faultlab:0159c48. Full-mode delete on APFS: median 109.4 ms against 108.0
+before power-atomic and 127.1 with its flush (-17.7 ms, -14%); mean 118.8 against 108.7 and
+128.6 (a one-in-five ~150 ms tail of unknown cause, not the flush). Plain keeps the flush (28.8
+ms). Crash suite 10/10; the plain-flush mutant fails 552 of 5950 checks. Docs: host-delete.md
+"Ordering" and "Cost", sync-mode.md, CHANGELOG.
+
+Durability review (journal:3b56cc7): CHANGES, D1 (A1 at the median only) fixed docs-only at
+d24d2f7 per the lead's ruling. Note for the lead: the ruling's "17-37 ms lower in 6 of 6" reads
+4-37 in 609f73 (round 5: head mean 132.0 vs flushing head 136.1); host-delete.md says 4-37.
+N2 (split in full/Linux) optional, not taken; N4 (strata wrappers do not forward) is strata's
+follow-up; N5 (faultlab recorder) faultlab's.
 
 ## Rulings I made
 
-0. CMakeLists.txt is outside the file set but holds the pins and the ctest list
+5. CMakeLists.txt is outside the file set but holds the pins and the ctest list
    (flush_by_mode); the quest's Next requires the pin bump there.
 
 1. The predicate is named by the caller's decision (`syncs_need_device_flush`), not as an exposed
