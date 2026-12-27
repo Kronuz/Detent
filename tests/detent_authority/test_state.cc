@@ -1221,6 +1221,8 @@ void unique_generations() {
 }
 } // namespace
 int main() {
+	registry_and_generation_limits();
+	concurrent_cas();
 	restart_raise();
 	trees();
 	deferred_values();
