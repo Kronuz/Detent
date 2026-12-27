@@ -22,6 +22,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 ## Blocked on
 
 Decision for the lead (not changed): ci.yml `paths-ignore` skips docs/**, site/**, `**/*.md`, but ctest's `test_unprefixed_api` (tests/CMakeLists.txt:49-53, tests/docs/check_unprefixed.py) scans every tracked file but .campaign/, and docs.yml does not run it. A docs-only push naming a `/v1` route prefix runs neither. `paths-ignore` cannot carve exceptions, and the scan covers all files, so adding paths is impossible. Options: (a) docs.yml `check-docs` job also runs `python3 -I tests/docs/check_unprefixed.py .` (it scans the pages docs.yml triggers on, not docs/design/**); (b) accept: the skip is deliberate (120-minute sanitizer matrix) and the test runs on the next code push. Recommend (a) if docs/** other than the listed globs is rarely edited, else (b).
+Lead, 2026-12-27: neither; a third shape. `.github/workflows/unprefixed.yml` runs `check_unprefixed.py .` on exactly the paths ci.yml's paths-ignore skips (docs/**, site/**, diagrams/**, **/*.md), so every push runs the scan once and docs.yml's site and e2e jobs do not widen. Local dry run at the branch: 0 matches, 12 of 12 fixtures refused.
 
 ## Evidence
 
