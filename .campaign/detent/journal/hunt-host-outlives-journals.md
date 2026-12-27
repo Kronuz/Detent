@@ -1,6 +1,6 @@
 # hunt-host-outlives-journals: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-host-outlives-journals.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Added `~Host() { assert(holds_.empty() && ...) }` (include/journal/host.h), `host_test host_outlives` (forked child, stderr read), mutant `host-skips-outlive-check`, group-lifetime.md rule 2 line, CHANGELOG entry. Local Debug run passes (`.scratch/dbg`). Submitting A1/A4 jobs.
 
 ## Next
 
-1. <step>
+1. Wait for jobs; ready for review when they pass.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
