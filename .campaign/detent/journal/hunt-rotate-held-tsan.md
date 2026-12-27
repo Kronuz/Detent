@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Read the test: Stream::events (rotate_test.cc:250) checks every byte with two atomic ops (`mismatched += ...byte_at(received + i)`), 64 MiB x 2 hosts on the host loop thread. Hypothesis H1: under TSan that per-byte atomic loop, not the transport, makes the stream slow (>30 s) and the probes wait (p99 3-5 s). Diagnostic commit consensus:808386f prints the outside stream's elapsed ms. Baseline jobs: build rel/tsan (done/queued), rel run 261227-044730-0956c2 (strict), then tsan run.
+- Baseline at consensus:808386f (diagnostic print only), light jobs 261227-045858-b80082 (rel, 2 runs each case) and 261227-045859-ec2dc8 (TSan held-caller): outside 64 MiB stream rel 1.36-1.45 s, p99 echo 23-27 ms, all pass; TSan 24.1 s (17x), p99 echo 427 ms (17x), then the held stream (62 MiB after the rotation, drain_by 30 s) ends connection_aborted at 56.2 of 64 MiB, rotate_aborted 1. No race report in any run. So far: pure ~17x slowdown against fixed 30 s `by`; D152 forbids raising it.
+- H1 (running): the callback checks every byte with 2 instrumented atomics (rotate_test.cc Stream::events) and the generator writes every byte instrumented, on the host loop thread. Fix attempt consensus:dc75b8b: uninstrumented generator, memcmp compare (TSan checks the transport buffer as a range). Jobs: build 261227-050124-44b87c, run 261227-050131-8cc005.
 
 ## Next
 
-1. Run held-caller under TSan at 808386f for the baseline stream time; then test the per-chunk check (uncommitted in the worktree) against it.
+1. Read 261227-050131-8cc005: stream time under TSan at dc75b8b vs 24 s; if it passes 5 of 5 submit A2 evidence, else H2 (transport cost) / needs the lead.
 
 ## Blocked on
 
