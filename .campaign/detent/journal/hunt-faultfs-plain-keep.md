@@ -1,6 +1,6 @@
 # hunt-faultfs-plain-keep: journal
 
-State: waiting on jobs 261227-000412-313a24 261227-000105-9e4853
+State: waiting on jobs 261227-000436-4b99ea 261227-000105-9e4853
 Quest: .campaign/detent/quests/hunt-faultfs-plain-keep.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. campaign wait 261227-000412-313a24 261227-000105-9e4853; then write Result.
+1. campaign wait 261227-000436-4b99ea 261227-000105-9e4853; then write Result.
 
 ## Blocked on
 
@@ -35,7 +35,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | fails-without 261227-000412-313a24 (first submission 261227-000103-3dd597 was cancelled unrun; test alone at 850e5ba, old code: must fail; locally 24 of 24 whole-epoch rows fail with base() only, all pass with the dirty fix too: GREEN 0 failures at 22bcb28) |
+| A1 | fails-without 261227-000436-4b99ea (mutant commit faultlab 2ecf8f3 = head with types.h/file.h reverted to 850e5ba, ref refs/mutants/plain-keep; earlier submissions at 850e5ba cancelled unrun as superseded; the test must fail; locally 24 of 24 whole-epoch rows fail with base() only, all pass with the dirty fix too: GREEN 0 failures at 22bcb28) |
 | A2 | CHANGELOG.md "2026-12-26 / Fixed" in faultlab at 22bcb28 |
 | A3 | suite 261227-000105-9e4853 at 22bcb28 |
 
