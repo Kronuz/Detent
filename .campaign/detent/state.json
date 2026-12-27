@@ -43214,7 +43214,32 @@
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
     "hunt-rotate-stream-both": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-27T10:55:10",
+          "base": "c3d8383e853ce2341181834e5e2b0b013f148f3c",
+          "blobs": {
+            "docs/mechanisms/host-connection.md": "100644:94fc7039d68274891d5099ee8bb38ff980e23371",
+            "docs/mechanisms/rpc-lane.md": "100644:2733d603be71d5368092d7a01849b258d43122a7",
+            "include/consensus/transport/links.h": "100644:74542d9922670d5842cb781e227419e5e8161381",
+            "test/transport/links_test.cc": "100644:4730ed679186dc8f1fc52c58d451275f65e20c24"
+          },
+          "by": "review",
+          "commit": "9bbe4424d72a7c18b350764d967f4980869c8038",
+          "criteria": "7b8a6fc223edfd28",
+          "diffs": {
+            "docs/mechanisms/host-connection.md": "35184dd3f15360db",
+            "docs/mechanisms/rpc-lane.md": "1db26f7341a3bcd9",
+            "include/consensus/transport/links.h": "f05b962060174bc9",
+            "test/transport/links_test.cc": "b029d4524e908b4e"
+          },
+          "findings": {},
+          "note": "",
+          "review": "0478dc890eee51ed7daef15c39c52ff4946332f6",
+          "reviewed": "9bbe4424d72a7c18b350764d967f4980869c8038",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "c3d8383e853ce2341181834e5e2b0b013f148f3c",
       "branch": "quest/detent/hunt-rotate-stream-both",
@@ -43266,7 +43291,7 @@
       "risk": "high",
       "status": "review",
       "title": "consensus rotate_stream-both's old link always closes gracefully",
-      "updated": "2026-12-27T10:46:58",
+      "updated": "2026-12-27T10:55:10",
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-snapshot-catchup": {
