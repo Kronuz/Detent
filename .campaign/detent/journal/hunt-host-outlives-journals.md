@@ -1,6 +1,6 @@
 # hunt-host-outlives-journals: journal
 
-State: waiting on jobs 261227-003422-54b359 261227-003425-1d7852 261227-003433-16ee9b
+State: ready for review
 Quest: .campaign/detent/quests/hunt-host-outlives-journals.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for jobs; ready for review when they pass.
+1. Lead: review and land.
 
 ## Blocked on
 
@@ -40,10 +40,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+`~Host` asserts no group is held (Debug only; NDEBUG compiles it out). Test `host_test host_outlives` (forked child, reads stderr) fails at mutant `host-skips-outlive-check` (261227-003422-54b359: FAIL line, 1 failure), Release build prints the NDEBUG note and passes (261227-003433-16ee9b), suite 255/255 (261227-003425-1d7852). Rule stated in docs/mechanisms/group-lifetime.md rule 2, host.h comment, CHANGELOG. Not pushed; no signature, on-disk or Release code change.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+The test forks and leaks the Node in the child so the base shows silence (exit 0), not a UAF. The check is an assert (message in the expression), not a custom abort.
