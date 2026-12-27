@@ -1,6 +1,6 @@
 # faultlab-sync-flush-model: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/faultlab-sync-flush-model.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code committed (faultlab:4f2664b): filesystem::syncs_need_device_flush, io override, recorder forwards to real_, pin bumped to completion:202429c, model_test case "syncs_need_device_flush equals completion's...", test/query_mutant.sh, CHANGELOG 2026-12-26, crash-model.md paragraph.
 
 ## Next
 
-1. <step>
+1. Submit A1 test + fails-without, A3 verify; wait; fill Evidence and Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+1. recorder.h forwards the query to its real IO (it forwards flush_device; the shadow is the model, the real IO is what the consumer runs).
+2. Fails-without is test/query_mutant.sh (filesystem answers the opposite), run on model_test.
