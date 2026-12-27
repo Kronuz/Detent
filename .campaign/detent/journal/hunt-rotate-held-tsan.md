@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,11 +13,11 @@ One entry (a `-` bullet) per step, newest last; the live part of this journal (S
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
 - Baseline at consensus:808386f (diagnostic print only), light jobs 261227-045858-b80082 (rel, 2 runs each case) and 261227-045859-ec2dc8 (TSan held-caller): outside 64 MiB stream rel 1.36-1.45 s, p99 echo 23-27 ms, all pass; TSan 24.1 s (17x), p99 echo 427 ms (17x), then the held stream (62 MiB after the rotation, drain_by 30 s) ends connection_aborted at 56.2 of 64 MiB, rotate_aborted 1. No race report in any run. So far: pure ~17x slowdown against fixed 30 s `by`; D152 forbids raising it.
-- H1 (running): the callback checks every byte with 2 instrumented atomics (rotate_test.cc Stream::events) and the generator writes every byte instrumented, on the host loop thread. Fix attempt consensus:dc75b8b: uninstrumented generator, memcmp compare (TSan checks the transport buffer as a range). Jobs: build 261227-050124-44b87c, run 261227-050131-8cc005.
+- H1 (running): the callback checks every byte with 2 instrumented atomics (rotate_test.cc Stream::events) and the generator writes every byte instrumented, on the host loop thread. Fix attempt consensus:dc75b8b: uninstrumented generator, memcmp compare (TSan checks the transport buffer as a range). Jobs: build 261227-050124-44b87c, run 261227-050131-8cc005: CONFIRMED. Outside 64 MiB stream under TSan 3.7-4.1 s (was 24.1 s; rel 1.4 s), p99 echo 107-127 ms (was 427 ms), the held stream ends ok, rotate_aborted 0, 4 of 4 runs pass (2 each case) with 0 echoes not ok.
 
 ## Next
 
-1. Read 261227-050131-8cc005: stream time under TSan at dc75b8b vs 24 s; if it passes 5 of 5 submit A2 evidence, else H2 (transport cost) / needs the lead.
+1. Submit A2 jobs (5 runs at dc75b8b, fails-without at base 97f4b87) and `campaign verify hunt-rotate-held-tsan --for A3`; then State waiting on jobs.
 
 ## Blocked on
 
