@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: fixing F1 F2 F3
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,7 +42,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   detent_logging::Settings (put_logging), Host (dump_host), ExecSet (set_configured), ManagedRun
   and ManagedSettings (agent role); each added to binding_probes.py (18 structs). N2: doc line
   reworded. N1, N3: not folded (outside the findings' classes). N4, N5: pre-existing on main, left.
-  Probe 261226-195256-b6b44e.
+  Probe 261226-195256-b6b44e (passed, but test_reader_capacity built stale: its `host.executable` read, fixed at Detent:b3a7c672).
 
 ## Next
 
@@ -90,6 +90,10 @@ Doing). Cancelled: 261226-084307-eaf114, 261226-085200-449594 (head moves), 2612
 | A4 | CI at the round 1 increment (pushed) |
 
 Cancelled by the tool: 261226-164433-4ff9b5 (the authority probe at 0da6271e, superseded as I committed past it uncited; resubmitted as 2d8f84), 261226-151415-6e6617 (base fails-without; its test is the fix, see Doing).
+The correctness review's probes at Detent:e7826b56 (examined): 261226-193013-eea82c (failed: F3,
+logging Settings with a field more compiles), 261226-193021-8672f2 (failed: only the version line's
+commit differs, 6 of 146; the reviewer's reading), 261226-193022-cd1cc8 (F2's survivor),
+261226-193106-53de94 (F1's shapes compile).
 Examined: 261226-102352-a17dfd (suite at Detent:64f2f889, passed; superseded by the list's change),
 CI run 51974915713 (failed: test_release_imports only, folded in).
 
