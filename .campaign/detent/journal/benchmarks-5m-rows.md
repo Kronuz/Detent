@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: waiting on jobs 261226-190023-94e198 261226-190025-a1ec3c
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -41,14 +41,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | set 261226-190023-94e198, read 261226-190025-a1ec3c (exclusive, `--inputs`, 5 repetitions, prepare 261226-182917-2c905b); earlier identical runs b573ff/0a63f5 are in the artifact's notes |
+| A2 [artifact] | `benchmarks/user-paths-2026-12-26.json`: "3945ceb382b43440f68803371b86a861a0bce4b7" (host, commit, jobs 190023-94e198 and 190025-a1ec3c, prepare 182917-2c905b) |
+| A3 [artifact] | `site/src/content/docs/benchmarks.md`: "5,000,000" (every table; the missing-rows paragraph is removed) |
+| A4 | suite and Docs workflow: submitted after this commit |
+
+Other jobs: set b820af failed (`--daemonize` bounds startup at 30 s; harness now runs the authority in the foreground); read b04ef4 invalidated by quiet (CPU speed limit 76%, exit 124); smoke 9db06f passed; b573ff/0a63f5 passed but without `--inputs` (identity = whole tree).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+5M rows added to site/src/content/docs/benchmarks.md and benchmarks/user-paths-2026-12-26.json. `detent set` 169.1 ms p50; HTTP 15.8 tx/s (1 producer), 96.5 tx/s (64); first read cached 0.48-0.53 ms, uncached 2.8-3.3 ms (10 major faults), `detent get` 8.6 / 10.8 ms; warm hot 402-546 ns, scattered 888-1,140 ns; agent store 135 MB, authority 4.8 GB RSS after the set run, 357 s load, 14.4 s agent start, 61 s authority start.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Harness change (the quest allows harness edits): `Sandbox.authority()` and the agent start in the foreground, because `detent-authority --daemonize` bounds startup at 30 s and the 5M clone needs about 61 s. Only the 5M cases need it; the 100k and 500k rows ran with --daemonize at 1514a971.
+- The exclusive cap is 10 minutes in the tool (a --long job proves no criterion), so each 5M case ran in a 10-minute job (set 3.1 min, read 1.9 min measured).
+- Used the second pair of runs on the page (they count at head); the first pair is cited in the artifact notes.
