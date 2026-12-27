@@ -114,4 +114,62 @@ Doing entries trimmed from the journal, oldest first.
   not folded; N4, N5 pre-existing on main (hunt candidates, the lead's). Probe
   261226-195256-b6b44e passed but ran a stale test_reader_capacity (fixed, Detent:b3a7c672).
 
+## Rulings of the rounds before the correctness review (moved from the journal)
 
+- The agent (Detent:b93108e2): one `configure` overload per table, `DetentConfiguration` (Answer,
+  ExecSet, Get) and `AgentConfiguration` (Answer, Produce, Status, Daemon); Settings is
+  `Settings<Table>` and holds each value flag's first word (`Args::first`'s answer, after the
+  logging words go, as setting() read it). Refusals keep their order: set's checks and root, then
+  help/version, load, check, --status with --daemonize, --system with --daemonize, all in
+  configure; no source (`managed_run`, the get's) and the reader limits stay in run, where they
+  were, so the dumper still prints a row without a source and --status still prints its pid line
+  before a limit's refusal. A get's publisher and mapping bytes were the Reader's two arguments
+  (unspecified order); run evaluates them as before.
+- `exec(program, words)` runs PROGRAM with argv PROGRAM then WORDS, so configure builds the launch's
+  and set's `Forwarded` before run knows the agent's path; LaunchPlan goes (`launch_words`, `start(agent,
+  words)`); test_set_sources checks the words without argv[0].
+- The dumper binds `words` and `config` but prints neither: each is read only by `setting()`, whose
+  results are lines, and printing words would break row get/--reader-validation (KEYS `-`).
+  ExecSet is no dump role's result (detent set's words reach the agent's set mode, which the set
+  role runs).
+- The seam (Detent:81e95515): the observer keeps the key lists (the review's configuration-key
+  holder); the flag, env and value reports go. Logging spellings are LoggingWords' table, listed
+  by `inputs ROLE`; the logger's variables come from LOGGER_SOURCES' getenv calls into coverage
+  (logger_environment goes with the hand list it checked); location variables are held by their
+  dump lines (the review's "Locations: values"), a stated miss in the doc. config_path is a field
+  (ConfigFile::searched); process.system_publisher is the dumper's reading of publisher_uid's
+  condition with kSystemAccount, now in config.hh once (it was in config.cc and main.cc).
+
+- Shared libraries the linker map lists (macOS: libssl, libcrypto, liblz4, libzstd dylibs) are no
+  objects of the image: their getenv is the platform's (Q1), and listing them would tie owners to
+  the host's OpenSSL build. The doc's stated misses already said so; imports.py now does it.
+- Doors: the review's families plus owner-less entries for what no object may use (environ,
+  setenv/putenv/unsetenv, _NSGetArgv, exec* but execv, system, getpw* but getpwnam_r, setlocale,
+  a named std::locale, localtime/tzset, gethostbyname, getcwd, realpath). popen stays unlisted
+  (the doc's X7 row). Host reads (sysconf, getrlimit, getpid, fork, sysctlbyname) are `c`.
+- geteuid is a door with its 17 owners today: it names the runtime directory and the publisher.
+- msg-1's proof is three per-site mutants run `--fails-without` at the head plus a probe of the base
+  in the slot named "refused"; the tool cancels a fails-without at the base, since its fix is in
+  the test it runs.
+- The agent's tables live in src/detent_agent/config.hh: inputs.hh is outside the file set, and
+  D2's "lost" option had rejected a separate header anyway.
+- Args has public constructors from words (a vector, a braced list): building Args reads nothing;
+  the dumper, tests and test_private_config.cc (outside the set) build them. Forwarded compares to
+  a vector for tests; detent_cli::exec is its only other reader.
+- The reader limits are AgentInputs::reader (key, entry, variable); reader_limits is gone.
+- The test hooks (DETENT_AUTHORITY_*_AT, DETENT_SET_*, DETENT_AGENT_HOLD_*) keep std::getenv:
+  they are compiled only into the twins, which ship in no image the list checks.
+- The reporting seam moves to round 3 (Next 3), so round 2's coverage and golden stay comparable.
+- test_state_census (D152, outside the set) stays as it is: the environment door moves into
+  config.cc's object, the one it lets spell XDG_STATE_HOME. Stated miss: an object outside
+  config.cc may name Variable::xdg_state_home, which no object check sees (the enum value is an
+  immediate); today only config.cc names the four location variables.
+- A program's answers before it reads (help, version, usage) are configure's result too
+  (`detent_cli::Answer`), so configure stays Args' one reader.
+- The authority's run needs the words again after founding (N17's lookup can answer a main file
+  placed by anyone, whose process fields apply), so its result carries them: a Request, and the
+  Host run founds on. The dumper prints the Request's words as new `request.*` lines (the golden
+  check reports them as new, never a failure; its recorded lines are unchanged; no authority row
+  with KEYS `-` has words). The Host is bound, not printed: it is the dumper's own dump_host().
+- load_config takes a Location, not Args<ConfigInputs>, so settings() reads plain data;
+  detent_cli::location keeps the reads (required --config, present --system) in their order.
