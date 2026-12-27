@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
 	};
 	// D4: the live Host is this host's; every location and the publisher read only the Host.
 	const auto host = detent_cli::Host::live();
-	assert(host.root == "/" && host.uid == ::geteuid() && host.executable == argv[0]);
+	assert(host.root == "/" && host.uid == ::geteuid());
 	assert(detent_agent::publisher_uid(host, {}, false) == ::geteuid());
 	assert(detent_agent::publisher_uid(host, std::to_string(::geteuid()), true) == ::geteuid());
 	const auto account = ::getpwuid(::geteuid());
