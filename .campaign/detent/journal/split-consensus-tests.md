@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Cut the three suites with scratch tools (/Users/kronuz/code/Kronuz/Detent/.scratch/detent/split-consensus-tests: ents.py, plan.py, assemble.py, dropped.py; plans ct/wt/gt.plan): each suite's main stays in its own file, the pieces are suite_<piece>.cc, the shared fixtures go to a support header (inline, in <suite>_detail). Commits: consensus:dfd763a, f8ae480, 15cc4d9, e2d170a, 947a468. consensus_test and worker_test build and pass (jobs 261226-203218-5d3d79); split_check at 55440171a2bb: 0 errors.
 
 ## Next
 
-1. <step>
+1. groups_test build and cases (job 261226-203604-13f245), then the A2/A3 evidence round.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- tools/mutants.sh is outside the quest's file set: its unit build compiled test/consensus_test.cc alone, which no longer links; it now compiles test/consensus_test*.cc (one line). Needed, not a design choice.
+- test/transport/mutant_commit.py names the files its two groups_test mutants patch: sync-on-loop is now in groups_test_cluster.h, leads-ignores-leader-sync in groups_test_fetch.cc. The second's search text is stale at the base already (it lacks `|| kernel >= 1'000`), so that mutant does not apply on main either; left as it was (pre-existing, the lead's).
+- Non-moves, by kind (split_check warnings): each shared function or variable gained `inline` (in the support headers); the cases left their anonymous namespace for external linkage and each has a prototype in its suite's support header (fetch_alongside, with a default argument, is declared in groups_test.cc instead); one `using namespace <suite>_detail;` per piece; one anonymous namespace per suite, in the piece whose struct only it uses (SnapshotSenderFixture, SlotNode, forced_u and LoopLags).
+- groups_test splits.md verdict changed from the split-consensus draft: joiner and lagging use the consensus Cluster, so they sit with relayout and identity (hosts), not in a connections piece beside leftover only.
