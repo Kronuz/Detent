@@ -1,6 +1,6 @@
 # journal-delete-flush-by-mode: journal
 
-State: waiting on jobs 261226-192610-1e1728 261226-192621-999158 261226-192624-131730 261226-192627-962cb4 261226-192630-8d7ab6 261226-192632-fff70f
+State: waiting on jobs 261226-193553-8d91f3 261226-193554-150ee9
 Quest: .campaign/detent/quests/journal-delete-flush-by-mode.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -104,10 +104,10 @@ follow-up quest; this one touches only the delete.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: smoke 261226-192610-1e1728 (light), row 261226-192621-999158 (strict, --ref pre=journal:1c7dab5, pa=journal:416c509, 5 interleaved rounds x 50 deletes per arm and mode; script .scratch/detent/journal-delete-flush-by-mode/ab.sh) |
-| A2 | pending: suite 261226-192624-131730 (ctest -R journal_host_delete), mutant delete-no-plain-flush 261226-192627-962cb4 (--fails-without, crash_plain) |
-| A3 | pending: 261226-192630-8d7ab6 (grep of journal host.h/CHANGELOG and completion:202429c CHANGELOG, flush-mode.md, io.h) |
-| A4 | pending: suite 261226-192632-fff70f (campaign verify); CI on the pushed branch; completion's suite and CI landed with completion-sync-flush-query |
+| A1 | pending: smoke 261226-193553-8d91f3 (light), row 261226-193554-150ee9 (strict; rerun of 261226-192621-999158, which never ran: slot moved; --ref pre=journal:1c7dab5, pa=journal:416c509, 5 interleaved rounds x 50 deletes per arm and mode; script .scratch/detent/journal-delete-flush-by-mode/ab.sh) |
+| A2 | 261226-192624-131730: 10/10 journal_host_delete tests pass (crash, crash_finish, crash_plain, crash_finish_plain, crash_split_plain, flush_by_mode, ...); mutant delete-no-plain-flush 261226-192627-962cb4 killed: "crash plain, closed, mate closed late: ... failing cuts: 1 2 ... 21", "5950 host-delete checks, 552 failures" |
+| A3 | 261226-192630-8d7ab6: journal host.h:368 `if (io_->syncs_need_device_flush()) { io_->flush_device(); }`, CHANGELOG.md:14 "as completion's `IO::syncs_need_device_flush()` answers"; completion:202429c CHANGELOG.md:13 "`syncs_need_device_flush`: whether a sync leaves data only in the drive's cache.", docs/mechanisms/flush-mode.md:38 "## `syncs_need_device_flush`: when the flush adds anything" |
+| A4 | suite 261226-192632-fff70f passed (365 s); CI run 52037952720 pending; CI on the pushed branch; completion's suite and CI landed with completion-sync-flush-query |
 
 CI at main journal:32dd4f3 is green (run 52023405334); the earlier remark that it failed was wrong.
 
