@@ -42764,6 +42764,8 @@
     "hunt-peers-close-tests": {
       "accepted": {},
       "after": [],
+      "base": "69ae47a3bf1eb9c55796c7f5d359d3ead3749a35",
+      "branch": "quest/detent/hunt-peers-close-tests",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42778,6 +42780,7 @@
         "test/transport/peers_mutants.py",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/hunt-peers-close-tests",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42785,9 +42788,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Peers stop() and admit's Fenced close each have a test of their own",
-      "updated": "2026-12-27T08:41:51"
+      "updated": "2026-12-27T08:41:57",
+      "worktree": "../consensus-wt/detent/hunt-peers-close-tests"
     },
     "hunt-peers-retried-read": {
       "accepted": {},
