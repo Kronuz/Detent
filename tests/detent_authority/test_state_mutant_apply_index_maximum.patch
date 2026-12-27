@@ -1,0 +1,13 @@
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index c97cf040..353189f8 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -236,7 +236,7 @@ void State::advance(std::uint64_t index, std::uint64_t term) {
+ 	applied_term_ = term;
+ }
+ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+-	require(index > applied_ && index < maximum && term && term >= applied_term_,
++	require(index > applied_ && index <= maximum && term && term >= applied_term_,
+ 			"invalid application boundary");
+ 	require(c.context == context_, "foreign authority context");
+ 	(void)encode(c, limits_); // refuses a command its log entry could not hold
