@@ -42103,20 +42103,55 @@
         "CHANGELOG.md"
       ],
       "hunt": "faultfs plain-mode",
-      "journal": "../Detent-wt/detent/hunt-faultfs-plain-keep",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T01:28:00",
+          "ci": {
+            "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+            "runs": [
+              52068935674
+            ]
+          },
+          "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+          "criteria": {
+            "A1": "261227-002850-d26ef0; fails without: 261227-000436-4b99ea, 261227-002848-fa933e",
+            "A2": "CHANGELOG.md \"2026-12-26 / Fixed\" in faultlab at 22bcb28",
+            "A3": "261227-002853-eb62e3"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "35004c530b7a549be86c943b2312ec77a1777ef4",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-002853-eb62e3",
+              "level": "light",
+              "seconds": 24.5,
+              "state": "done",
+              "what": "hunt-faultfs-plain-keep check suite at 35004c530b7a"
+            }
+          ],
+          "final": true,
+          "from": "0159c487785f4ae8938ec20125b32ebf4781ac90",
+          "later": [],
+          "reason": "",
+          "tested": "35004c530b7a549be86c943b2312ec77a1777ef4"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "faultfs plain-mode keep measures loss against the newest staged bytes",
-      "updated": "2026-12-27T00:31:11",
-      "worktree": "../faultlab-wt/detent/hunt-faultfs-plain-keep"
+      "updated": "2026-12-27T01:28:33",
+      "worktree": ""
     },
     "hunt-frames-service-invariant": {
       "accepted": {},
