@@ -1,6 +1,6 @@
 # crossing-dials: journal
 
-State: waiting on jobs 261227-134328-f319f8 261227-134331-64732f 261227-134334-72d523 261227-134336-1cd019 261227-134339-75fd68 261227-134341-a2075f 261227-134343-6413a2
+State: waiting on jobs 261227-134328-f319f8 261227-134331-64732f 261227-134334-72d523 261227-134336-1cd019 261227-134339-75fd68 261227-134341-a2075f 261227-134343-6413a2 261227-134427-2fe69f
 Quest: .campaign/detent/quests/crossing-dials.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -62,7 +62,7 @@ Round 2, head consensus:94355b8 (round 1's jobs ran other code):
 | Criterion | Evidence |
 |---|---|
 | A1 | 261227-134328-f319f8 (the crossing ctests incl. `crossed_split_links`, boot_crossed); fails without: 261227-134331-64732f (counts-equal, `counts_here` with `==`: the confirming job for R1), round 1's 261227-122831-6d455c (no-offer-guard, still applies: the guard is unchanged) |
-| A2 | 261227-134334-72d523; fails without: 261227-134336-1cd019 (equal-counts) and round 1's clears-offered 261227-122837-cfc204 (rerun below if the model changed it: it did, rerun is the same command at head) |
+| A2 | 261227-134334-72d523; fails without: 261227-134336-1cd019 (equal-counts), 261227-134427-2fe69f (clears-offered) |
 | A3 | 261227-134339-75fd68, 261227-134341-a2075f |
 | A4 | suite 261227-134343-6413a2; CI run 52161630902 (running) |
 | A5 | `docs/mechanisms/host-connection.md` rule 3 (R2: the guard's abort and the moved-link rule) |
