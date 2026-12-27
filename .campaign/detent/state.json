@@ -20217,6 +20217,21 @@
         "todo": "a28e9b35"
       },
       "text": "to do, critical path first:\ntodo: answer split-consensus-tests (its journal waits on the lead: blocked on lead: macos-x86_64 still hits the 60 min limit at consensus:1d3e810 (see Blocked on); every other CI job green; it asks: CI run 52072014200 at consensus:1d3e810: all jobs green but macos-x86_64, cancelled at 60:00 at test 200/248 (the 4 cited mutants now 229.3/233.3/234.4/236.1 s vs 224.9/231.2/216.6/214.3 at main in 160895042739: +1..+10%, runner noise level; the 17 mutants sum 4257 s here vs 3611 s in main run 5202\u2026; new): `campaign status split-consensus-tests`, answer it (`campaign message split-consensus-tests TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T02:31:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T02:31:29",
+      "by": "campaign",
+      "closed": "landed at Detent:9694ed83 with --merge-main",
+      "id": "msg-1618",
+      "settles": {
+        "todo": "5e2dd02f"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-authority-state-tests (nothing moved it for 62 min: ready for review; to land: main changed 5 files since quest/detent/hunt-authority-state-tests branched (e.g. .github/workflows/bottles.yml): merge main into it (`campaign land hunt-authority-state-tests --merge-main`); new): `campaign land hunt-authority-state-tests --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
