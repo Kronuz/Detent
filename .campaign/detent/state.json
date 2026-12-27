@@ -20414,6 +20414,21 @@
         ]
       },
       "text": "set hunt-rest-config-commit: unlocks frees include/consensus/core*.h, test/quiescence_test.cc, docs/mechanisms/quiescence.md for hunt-rest-config-commit"
+    },
+    {
+      "announced": {
+        "at": "2026-12-27T15:22:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-27T15:22:46",
+      "by": "campaign",
+      "closed": "set status=review; correctness reviewer launched at consensus:9d348e7",
+      "id": "msg-1631",
+      "settles": {
+        "todo": "e5af90de"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-rest-config-commit (its journal says waiting on jobs 261227-145149-528471 261227-145152-d5a07e 261227-145154-acf64b 261227-145157-dde3db; then launch its correctness review; new): `campaign set hunt-rest-config-commit status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
