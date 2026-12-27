@@ -34,7 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | fails-without at base 0f4ec028: job 261227-003303-a27056; passing at fix 015bdfe9: job 261227-003307-2121ef |
+| A2 | job 261227-003311-6072d8 (fails-without: tests/detent_authority/test_founding_mutant_in_place.patch killed by test_founding) |
 
 ## Result
 
