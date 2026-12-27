@@ -1,6 +1,6 @@
 # split-consensus: journal
 
-State: blocked on lead: A5's Release fnsizes diff is not empty (Clang's inlinehint on `inline` out-of-class members); CI 52027238643 running
+State: ready for review
 Quest: .campaign/detent/quests/split-consensus.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,34 +18,17 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. On the lead's ruling on Blocked on (1): add the fnsizes explanation to docs/dev/splits.md (or
-   take the ruled alternative), push, and rerun A5's fnsizes job only if code changes.
-2. Read CI run 52027238643 (A4) to its end.
+1. Jobs for A2, A4, A5 (below) at consensus:a7e00ca; read their results whole; fill Evidence.
+2. A5 A/B: median and range per row over the three runs (A1, H, A2), put the table in
+   docs/dev/splits.md (docs-only commit), then report.
 
 ## Blocked on
 
-1. A5 asks for a Release fnsizes diff "with no change"; job 261226-174830-d76b0f (Release, LTO,
-   7 binaries, base consensus:dde8c7e vs consensus:4055424) shows changes. Cause, proved by probe
-   261226-180155-6aec7b on the emitted IR: Clang gives a function whose declaration says `inline`
-   the `inlinehint` attribute and an in-class definition none (lone_voter, reads_at_commit,
-   begin_retirement, leader_node, token: no-inlinehint at the base, inlinehint at head). The
-   out-of-class definitions must say `inline` (one definition rule in a header; SPLITTING step 1),
-   so Clang's inliner raises their threshold and inlines more. GCC marks in-class definitions
-   declared-inline, so it should see no difference. __text, base -> head: consensus_test
-   921,344 -> 923,648 (+0.25%), rpc_host_test 779,157 -> 780,901 (+0.22%), groups_test
-   1,821,456 -> 1,830,720 (+0.51%), driver_test 1,319,632 -> 1,329,232 (+0.73%), simulation_test
-   1,203,168 -> 1,212,048 (+0.74%), driver_close_test 1,412,800 -> 1,426,512 (+0.97%),
-   worker_test 1,869,568 -> 1,896,064 (+1.42%). Driver (a template, no `inline` added) changed only
-   where it inlines Core and Worker callees. Options: (a) accept, the difference explained in
-   docs/dev/splits.md (recommended: it is the hint `inline` means, the size cost is under 1.5% of
-   test-binary text, and nothing in the shape can drop it); (b) accept after a timing A/B on
-   bench/ (flow_bench, transport_idle) at both commits; (c) no portable way keeps the class shape
-   and drops the hint (`constexpr` instead of `inline` changes code). Either way SPLITTING's
-   "inline, as it was in the class" holds for the language, not for Clang's inliner: worth a line
-   in cpp-libraries docs/SPLITTING.md (owner's doc, not mine).
-2. Scope: three test suites are marked "to split" in docs/dev/splits.md (groups_test 3,874,
-   worker_test 3,281, consensus_test 2,150) and are not split in round 1. Recommended: land round 1,
-   split those in a follow-up quest; or extend this quest with a round 2.
+Nothing. msg-1 (lead's ruling of 2026-12-26) answered: 1. the inlinehint explanation is in
+docs/dev/splits.md ("What a Release build changes": cause, probe 261226-180155-6aec7b, the __text
+deltas of 261226-174830-d76b0f), consensus:a7e00ca; the strict A/B with its A/A band is queued
+(Evidence). 2. The three test suites' verdict reads "Split in split-consensus-tests" in
+docs/dev/splits.md. The SPLITTING.md line about inlinehint goes to the lead (not edited).
 
 ## Evidence
 
