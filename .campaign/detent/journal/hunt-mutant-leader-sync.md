@@ -1,6 +1,6 @@
 # hunt-mutant-leader-sync: journal
 
-State: waiting on jobs 261227-145318-e4bd20 261227-145334-381819 261227-145338-d2fd56 261227-145342-d5a648 261227-145346-ca6b05 261227-145351-59788b 261227-145355-d1a6f8 261227-145359-6df356 261227-145403-b4d704 261227-145407-0a2d54 261227-145415-64e6f8 261227-145423-458539 261227-145430-87a117
+State: ready to land at consensus:29b6c48 (lead, the contributor ended at 173k): every job read
 Quest: .campaign/detent/quests/hunt-mutant-leader-sync.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,9 +44,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-145423-458539 (ctest -R ^consensus_mutants_apply: the new test, driver and core, at head); repairs below |
-| A2 | one fails-without job per repaired mutant, listed below |
-| A3 | [artifact] test/mutants_apply_test.py, CMakeLists.txt (consensus_mutants_apply); 261227-145423-458539 passes at head; 261227-145430-87a117 at refs/mutants/hunt-mutant-leader-sync/apply-broken (22d5b9a, connection.h's `if (!drained(before)) {` text gone) must FAIL naming stuck-ignores-drain and stuck-never-fails |
+| A1 | 261227-153339-fb9bc9 (ctest -R ^consensus_mutants_apply at head: 3/3 passed, every mutant file applies); fails without: 261227-153342-ec3088 (apply-broken 22d5b9a: fails naming stuck-ignores-drain and stuck-never-fails); repairs below |
+| A2 | fails without: 261227-145318-e4bd20, -145334-381819, -145338-d2fd56, -145342-d5a648, -145346-ca6b05, -145351-59788b, -145355-d1a6f8, -145359-6df356, -145403-b4d704, -145407-0a2d54 (each exit 8, the named test aborts or fails at its mutant) |
+| A3 | `test/mutants_apply_test.py`, `CMakeLists.txt` (ctest consensus_mutants_apply); 261227-153339-fb9bc9 passes at head; 261227-153342-ec3088 at refs/mutants/hunt-mutant-leader-sync/apply-broken (22d5b9a) fails naming stuck-ignores-drain and stuck-never-fails |
 | A4 | suite 261227-145415-64e6f8 |
 
 Repaired mutants (all in test/transport/mutant_commit.py unless noted; none removed, the code each
@@ -69,6 +69,8 @@ Each job: `--build "cmake -S . -B build -G Ninja && cmake --build build --target
 `ctest --test-dir build -R <test> --output-on-failure`, at the mutant sha, `--for A2 --fails-without`.
 
 ## Result
+
+10 of 98 transport mutants (8 in mutant_commit.py, 2 in admission_mutants.py) no longer applied at main; all 10 repaired at the line that now holds each fault, none removed, each killed by its test (A2). The other mutant files apply (45 and 17). New ctest consensus_mutants_apply (test/mutants_apply_test.py) applies every mutant file to the checkout with no build and fails naming any that does not apply or any mutant file it does not list. Other jobs: 261227-145423-458539 and -145430-87a117 failed on setup (exit 125: the slot build dir stamped at a mutant), superseded by fb9bc9 and ec3088.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
