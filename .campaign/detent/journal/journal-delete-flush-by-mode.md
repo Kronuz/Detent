@@ -30,8 +30,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 1. Lead: durability review D1's fix is docs-only at journal:d24d2f7 (host-delete.md "Cost": mean,
    p90, the one-in-five ~150 ms tail, cause unknown, not the flush). The review's acceptance
    confirms it by the committed text.
-2. CI run 52037952720 at journal:3b56cc7: every job green but macos-arm64, still running; push
-   d24d2f7 once it ends (a push now would cancel it).
+2. CI run 52037952720 at journal:3b56cc7 passed every job; d24d2f7 pushed, its CI running.
 3. Correctness review: not yet launched (the lead's).
 
 ## Blocked on
@@ -94,9 +93,16 @@ follow-up quest; this one touches only the delete.
 | Criterion | Evidence |
 |---|---|
 | A1 | exclusive row 261226-194312-68574e (journal:3b56cc7; arms --ref pre=journal:1c7dab5, pa=journal:416c509; 5 interleaved rounds x 50 deletes per arm and mode; script .scratch/detent/journal-delete-flush-by-mode/ab.sh). Full, median of run medians: head 109.4 ms (runs 107.3-114.9), pre 108.0 (106.6-108.6, A/A band 2.0), pa 127.1 (126.8-128.8): head +1.4 ms (+1.3%), inside the band, by the lead's ruling (quest Decisions, Detent:c4972df4) measured at the median. Means: head 118.8, pre 108.7, pa 128.6; p90 head 131-153, pre 110-113. Plain keeps the flush: head 28.8, pa 29.2, pre 1.47. Tail probe 261226-194959-609f73 (strict, not A1's evidence): head mean below head+flush in 6/6 paired rounds by 4-37 ms. The strict row 261226-193554-150ee9 is not cited (review N1: a strict hold does not keep the disk). |
-| A2 | 261226-192624-131730: 10/10 journal_host_delete tests pass (crash, crash_finish, crash_plain, crash_finish_plain, crash_split_plain, flush_by_mode, ...); mutant delete-no-plain-flush 261226-192627-962cb4 killed (resubmitted at d82d7d0: the tool returned the same job): "crash plain, closed, mate closed late: ... failing cuts: 1 2 ... 21", "5950 host-delete checks, 552 failures" |
+| A2 | 261226-192624-131730: 10/10 journal_host_delete tests pass (crash, crash_finish, crash_plain, crash_finish_plain, crash_split_plain, flush_by_mode, ...); mutant delete-no-plain-flush 261226-200153-1526bc at journal:d24d2f7 (replaces 261226-192627-962cb4) killed: "crash plain, closed, mate closed late: ... failing cuts: 1 2 ... 21", "5950 host-delete checks, 552 failures" |
 | A3 | 261226-192630-8d7ab6: journal host.h:368 `if (io_->syncs_need_device_flush()) { io_->flush_device(); }`, CHANGELOG.md:14 "as completion's `IO::syncs_need_device_flush()` answers"; completion:202429c CHANGELOG.md:13 "`syncs_need_device_flush`: whether a sync leaves data only in the drive's cache.", docs/mechanisms/flush-mode.md:38 "## `syncs_need_device_flush`: when the flush adds anything" |
-| A4 | suite 261226-192632-fff70f passed (254/254, 365 s); CI run 52037952720 at journal:3b56cc7: freebsd, linux gcc/clang/arm64, asan-ubsan, tsan, macos-x86_64 green, macos-arm64 running; completion's suite and CI landed with completion-sync-flush-query |
+| A4 | suite 261226-192632-fff70f passed (254/254, 365 s); CI run 52037952720 at journal:3b56cc7: every job green (macos-arm64 5m45s); CI at journal:d24d2f7 (docs-only) running; completion's suite and CI landed with completion-sync-flush-query |
+
+Brief at journal:d24d2f7 (its A1 also lists the strict 150ee9, tagged --for A1 at submit; this
+journal cites only 68574e, per review N1):
+| A1 | 261226-194312-68574e (measured at 3b56cc735caf; ignores docs-only host-delete.md) |
+| A2 | 261226-192624-131730 (passed at 3b56cc735caf); fails without: 261226-200153-1526bc |
+| A3 | 261226-192630-8d7ab6 (passed at 3b56cc735caf) |
+| A4 | 261226-192632-fff70f (passed at 3b56cc735caf); CI 52037952720 green at 3b56cc7 |
 
 CI at main journal:32dd4f3 is green (run 52023405334); the earlier remark that it failed was wrong.
 
