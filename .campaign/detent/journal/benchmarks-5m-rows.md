@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: ready for review
+State: waiting on jobs 261226-190023-94e198 261226-190025-a1ec3c
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,6 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Smoke of the harness change at 20,000 knobs (light), then set at 5M exclusive.
 - Smoke 9db06f passed (20,000 knobs: set p50 168.5 ms, as before). Read b04ef4 finished but quiet invalidated it (CPU speed limit 76% at 18:44:56, exit 124): rerun. Set/read 5M resubmitted at the foreground harness commit.
 - Jobs: set 261226-184833-b573ff, read 261226-184836-0a63f5 (exclusive, 10 min, 1 retry; A1).
+- Jobs b573ff/0a63f5 passed but were submitted without --inputs, so their identity is the whole tree and the page/artifact commit made them "other code". Resubmitted with --inputs: set 261226-190023-94e198, read 261226-190025-a1ec3c (A1). First-run numbers are already in the page and artifact; after these finish, replace them with these jobs' numbers, then `campaign verify` for A4.
 
 ## Next
 
