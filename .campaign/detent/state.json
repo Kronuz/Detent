@@ -42816,17 +42816,51 @@
         ".github/workflows/**"
       ],
       "hunt": "release-install.yml's",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T02:22:18",
+          "ci": {
+            "commit": "4367118e89af8a5a4190affd4d01f4f2c70f063d",
+            "runs": [
+              52079239080
+            ]
+          },
+          "commit": "7cfdf77448fee578aba06e3df5e13cbf17a6b21f",
+          "criteria": {
+            "A1": "`.campaign/detent/journal/hunt-workflow-paths.md`: \"packaging/**\"",
+            "A2": "[manual] the lead, 2026-12-27: no sound cheap check (the packaging gap is read through a CMake install(DIRECTORY) rule no workflow-YAML check sees, see Rulings); accepted, the sweep stands alone",
+            "A3": "CI green at 4367118e89af"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "4367118e89af8a5a4190affd4d01f4f2c70f063d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-020757-65dce5",
+              "level": "light",
+              "seconds": 846.1,
+              "state": "done",
+              "what": "hunt-workflow-paths check suite at 4367118e89af"
+            }
+          ],
+          "final": true,
+          "from": "eebfddc821c6f29a90399b9c15757248784e2b20",
+          "reason": "",
+          "tested": "4367118e89af8a5a4190affd4d01f4f2c70f063d"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every workflow's paths cover the files its jobs read",
-      "updated": "2026-12-26T23:44:42",
-      "worktree": "../Detent-wt/detent/hunt-workflow-paths"
+      "updated": "2026-12-27T02:22:26",
+      "worktree": ""
     },
     "install-no-rpm-tooling": {
       "accepted": {},
