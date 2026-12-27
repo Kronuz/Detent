@@ -12,11 +12,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Target confirmed at consensus 97f4b87 (peers_test.cc:1245). CI logs (52080585622 macos-x86_64: `timed_out`, 1275 ms; 52043680604: `timed_out`, 3975 ms; both 0 bytes, fetch_deadline 1 s). linux-tsan leg of 52080585622 fails a different line (1618, late_append), not this one.
+- Job 261227-044701-fd1dbb: fetch-failures passes 20/20 on this x86_64 mac at light load.
+- Job 261227-044833-11d805 (knobs): PEERS_RETRY_LAG_MS>=1100 reproduces CI's signature exactly (error 60 timed_out, ~1115 ms, peers_test.cc:1245); lag<=900 passes; PEERS_THAW_LAG_MS>=1100 fails differently (error 57 not_connected, 0 ms: stalled's second deadline closed the bulk lane, find() skips a closing lane).
+- Hypothesis: the retry's 2 MiB reply (32 frames of 64 KiB) moves only as fast as the test's 1 ms pump ticks; a loaded CI VM slows the ticks, so the reply does not finish in the 1 s fetch_deadline. Job 261227-045050-a546c8 measures the retry time idle and under 8/24/48 parallel copies (commit 5b79813 prints it).
 
 ## Next
 
-1. <step>
+1. Read job a546c8; if load makes the retry slow, find the per-tick cost and the fix; A2 job (20/20 at fix, fails-without at main) under the same load.
 
 ## Blocked on
 
