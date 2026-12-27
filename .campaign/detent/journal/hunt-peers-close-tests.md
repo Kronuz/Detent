@@ -48,3 +48,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Jobs (round 2, at consensus:5a0d266)
 
 A1 261227-093221-434f50. A2 261227-093224-43b39f (close-stop at mutant 0b6090f7), 261227-093227-cd13eb (close-fenced at mutant 96608c3c). A3 suite 261227-093232-aadd40. Isolation probes (no criterion): 261227-093228-e00fd2 (close-stop at the fenced mutant), 261227-093229-e2a3c1 (close-fenced at the stop mutant). Stability probes: 261227-092843-fca969 (8 of 8 pass at the head), 261227-092844-fffeff (8 of 8 fail at the fenced mutant). Round 1 jobs (35089dd, 0be8f39) are superseded: its close-fenced observed the wrong counter.
+
+CI at 5a0d266 (pushed): run 52130806517, queued 16 min when written. A2 close-stop is met (261227-093224-43b39f failed at thrown == 1 at the mutant; check the log's FAIL line against the criterion). Still queued or running when this run ended: 261227-093227-cd13eb, 093228-e00fd2, 093229-e2a3c1, suite 093232-aadd40 (the machine is loaded: the suite takes ~20 min once it starts). Next: `campaign wait` these, paste `campaign brief`'s Evidence table, write the Result, rerun nothing unless one fails.
