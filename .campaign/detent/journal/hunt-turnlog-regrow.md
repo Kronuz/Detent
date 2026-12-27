@@ -1,6 +1,6 @@
 # hunt-turnlog-regrow: journal
 
-State: ready for review
+State: waiting on jobs 261227-025445-db1c30 261227-025447-567323 261227-025449-a32739 261227-025502-4cecba 261227-025510-5e10fc
 Quest: .campaign/detent/quests/hunt-turnlog-regrow.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs for A1-A5 at journal:24e38a3 (ids under Evidence once queued).
+1. Read the five jobs whole; fill Result with the A3 numbers. Branch pushed.
 
 ## Blocked on
 
@@ -35,7 +35,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261227-025445-db1c30 (oscillation_keeps_pools at head); fails-without 261227-025447-567323 at mutant/hunt-turnlog-regrow/at-main |
+| A2 | 261227-025449-a32739 (lasting_drop_trims and the seven existing trim cases) |
+| A3 | 261227-025502-4cecba (strict turn_bench A/B vs main 435e516, A/A arm mainB) |
+| A4 | [artifact] docs/mechanisms/turn-log-pools.md item 2-3: "Once the live groups are a quarter of what they were sized for"; "at most four times its live share"; CHANGELOG.md 2026-12-27 |
+| A5 | 261227-025510-5e10fc (suite) |
+
+Other jobs: 261227-025222-88d497 (experiment 1: the new cases at main's code, test-only commit 238e634; expected to FAIL oscillation checks).
 
 ## Result
 
