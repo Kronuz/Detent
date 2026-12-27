@@ -1,6 +1,6 @@
 # hunt-rest-config-commit: journal
 
-State: ready for review
+State: waiting on jobs 261227-145149-528471 261227-145152-d5a07e 261227-145154-acf64b 261227-145157-dde3db
 Quest: .campaign/detent/quests/hunt-rest-config-commit.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Probe passes: submit A1 (quiescence_test cc), A2 fails-without at b317be5, A3 TSan job, A5 verify.
+1. Read each job's log whole when it ends; paste `campaign brief`'s table.
 
 ## Blocked on
 
@@ -33,7 +33,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261227-145149-528471 (quiescence_test cc at 9d348e7) |
+| A2 | fails-without 261227-145152-d5a07e (cc at mutant consensus:6ec94b1: core_receive.h:176-181 reverted to committed_membership()) |
+| A3 | 261227-145154-acf64b (TSan: quiescence, membership, lazy_noop, driver, driver_replace_rest_1080) |
+| A4 | docs/mechanisms/quiescence.md, Rest, "A follower rests" |
+| A5 | suite 261227-145157-dde3db |
 
 ## Result
 
