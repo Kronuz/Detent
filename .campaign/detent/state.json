@@ -38758,7 +38758,8 @@
         "src/**",
         "test/**",
         "docs/**",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/faultlab-sync-flush-model",
       "landed": [],
@@ -38772,7 +38773,7 @@
       "risk": "normal",
       "status": "active",
       "title": "faultlab models whether a sync needs a device flush",
-      "updated": "2026-12-26T17:56:15",
+      "updated": "2026-12-26T18:17:38",
       "worktree": "../faultlab-wt/detent/faultlab-sync-flush-model"
     },
     "first-read-1ms": {
