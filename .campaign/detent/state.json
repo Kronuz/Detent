@@ -42784,6 +42784,45 @@
       "updated": "2026-12-22T02:15:36",
       "worktree": ""
     },
+    "hunt-turnlog-regrow": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "later": true,
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/**",
+        "src/**",
+        "test/**",
+        "docs/**",
+        "bench/**",
+        "CHANGELOG.md"
+      ],
+      "hunt": "journal TurnLog's byte buffer follows",
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "normal",
+      "status": "planned",
+      "title": "TurnLog's buffer does not regrow on every k to 2k group oscillation",
+      "updated": "2026-12-27T02:42:29"
+    },
     "hunt-unprefixed-guard": {
       "accepted": {},
       "after": [],
