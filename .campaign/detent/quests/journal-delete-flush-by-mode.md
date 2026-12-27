@@ -22,6 +22,8 @@ None beyond the quest's own repository.
 
 Lead, 2026-12-07: a cost follow-up, not a defect; the completion API is a contract (a completion-side task or quest, the lead's to order).
 
+Lead, 2026-12-26 (durability review D1): A1 is measured at the median: head 109.4 ms against 108.0 ms before journal-delete-power-atomic in exclusive job 261226-194312-68574e, inside the 2.0 ms A/A band. host-delete.md's Cost section also states the mean (118.8 against 108.7 ms) and the p90, and that about one delete in five takes about 150 ms with its cause unknown; the flush's removal is not that cause (tail probe 261226-194959-609f73: without the flush the mean is 17-37 ms lower in 6 of 6 paired rounds). The tail's cause is a hunt row, not this quest.
+
 ## May land early
 
 Tests only.
