@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: ready for review (consensus:db3e4d7; jobs rerun below)
+State: waiting on jobs 261227-002956-c4f07a, 261227-002956-b89cd5, 261227-002956-e6f9c2 (A2, A3 at consensus:db3e4d7), then CI of db3e4d7
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,8 +38,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | `docs/dev/splits.md` (consensus:947a468): verdict rows for `test/transport/groups_test.cc` ("Split into six cases pieces and three fixture headers ... `groups_test.cc` keeps `main` and the case table (129)"), `test/worker_test.cc` ("Split into six pieces by the Worker's modes ... keeps `main` and its mode table (52)") and `test/consensus_test.cc` ("Split into five pieces by Core mechanism ... keeps `main` (32)"), and "The test suites" with each piece's lines and what it holds |
-| A2 | 261226-225749-89e13d (split_check --base 55440171a2bb test: 0 errors, 212 warnings answered under Rulings) |
-| A3 | 261226-225749-38028c (ctest -N: the same 248 test cases at the base and the head), 261226-225750-e00a32 (build and full ctest at the head, passed); CI run 52045474833 on consensus:947a468 pending |
+| A2 | 261227-002956-c4f07a (split_check --base 55440171a2bb test: 0 errors, 212 warnings answered under Rulings) |
+| A3 | 261227-002956-b89cd5 (ctest -N: the same 248 test cases at the base and the head), 261227-002956-e6f9c2 (build and full ctest at the head, passed); CI run 52045474833 on consensus:947a468 pending |
 
 ## Result
 
