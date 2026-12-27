@@ -1,6 +1,6 @@
 # hunt-rotate-held-tsan: journal
 
-State: working (fix round 1)
+State: needs the lead: the ratio check now fails on CI by burst-phase latency on the new link (50 ms vs 10 ms); fixing it needs pacing the stream (a design change of the check) or connection.h: see Blocked on
 Quest: .campaign/detent/quests/hunt-rotate-held-tsan.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,11 +17,22 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Fix round 1 (CI run 52098926042 at dc75b8b fails `A1: the p99 during the drain is within twice the p99 outside it` on linux gcc/clang/arm64/tsan; passes on main). CI numbers at dc75b8b (outside stream 157-243 ms in release, was seconds): clang held-caller p99 outside 7.2 ms (476 probes) vs during 33.0 ms (484); clang held-server 9.8 vs 25.7; arm64 held-caller 11.2 vs 63.9; gcc held-server 6.0 vs 21.9; tsan held-server 267 vs 577 ms (1760/1696 probes, stream 5 s). On this Mac release (stream 0.5 s) it passes: outside 9-13 ms, during 3-5 ms. Hypothesis: the fast stream cut each window to ~480 probes, so the 1% cut is 5 probes and a few slow ones decide p99; main had ~7000 probes. Probe commits 6b2c2ba print the slowest 8 echoes of each window; CI run 52103348039 shows where they sit.
+1. The lead rules on Blocked on; then the A2, fails-without and suite jobs rerun at the new head (not rerun at 6b2c2ba: its test code is the diagnostic, the check unchanged).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Fix round 1. CI run 52103348039 at consensus:6b2c2ba (= dc75b8b + diagnostics printing the 8 slowest echoes of each window) on linux. What the logs show, in us (slowest during vs outside, ms into the window):
+- arm64-gcc held-caller: p99 10247 outside (498 probes) vs 41493 during (500); held-server 9810 vs 42713. Slowest outside 13468@1118 ...; slowest during 49904@1211 45092@1213 44884@1216 ... (a cluster of ~40-50 ms in the stream's burst phase, 0.23-0.26 s long).
+- x86_64-gcc held-server: 5425 vs 17650; slowest during 19280@1119 ... 15740@1109, outside 5962@1095.
+- x86_64-clang passed this run (it failed at dc75b8b: 7.2 vs 33.0 ms), linux-tsan held-caller and held-server pass (13.6 s, 13.7 s; main failed them at 44 s). Other tsan failures: consensus_transport_peers (aborts, main's too: hunt-peers-retried-read) and rotate_stream-both once ("old link closed gracefully": Bulk links host 1 4, host 2 3); stream-both passed at dc75b8b's CI and 25 of 25 under TSan on this Mac at both 97f4b87 (job 261227-060852-8c1d75) and 6b2c2ba (261227-060851-481252): a CI flake, not attributed.
+
+Mechanism (confirmed in the logs, one hypothesis tested on CI): it is not the rotation handshake (the slow echoes sit 160-220 ms into the window, in the stream's burst, not at 0-60 ms). The stream, now 64 MiB in 0.14-0.26 s on CI (it was seconds, because the per-byte atomics and the byte checker paced it), saturates the CPU for a burst. Outside the rotation the echoes share the stream's link and see 5-10 ms; after the rotation the echoes run on the new link while the stream holds the old one, and see 18-50 ms in the same burst. The windows hold ~490 echoes, so the burst's ~25 echoes decide the p99 (1% = 5). On main the long, slow stream spread the load over ~7000 echoes at lower intensity. The Mac release numbers (outside 9-13 ms, during 3-5 ms) pass.
+
+Options, my recommendation first (all keep the ratio and factor 2):
+1. Pace the stream in the held tests (write it in rounds with a short wait, as the stream-paced cases do) so the load is a sustained one, not a burst that oversubscribes a 2-4 core runner: the check measures the drain, as intended. A design change of the held tests' load; test-only (rotate_test.cc).
+2. Find out whether the new link really waits on the old link's loop (connection.h, a real cross-link head-of-line wait) with a Linux profile; then fix it there. Needs a Linux machine and the lead's call; I have none and made no hypothesis test beyond the CI logs.
+3. Leave the check red on CI and accept the TSan fix alone (held tests now pass on TSan, fail the ratio on release CI: worse than main there).
+Not done: rerunning A2, its fails-without and the suite (they would run the same code as now).
 
 ## Evidence
 
