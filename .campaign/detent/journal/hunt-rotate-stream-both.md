@@ -1,6 +1,6 @@
 # hunt-rotate-stream-both: journal
 
-State: ready for review
+State: waiting on jobs 261227-093625-ef15cd 261227-093629-aa1421 261227-093633-f17440
 Quest: .campaign/detent/quests/hunt-rotate-stream-both.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,9 +17,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Experiment 1 (diag run 52126936593 at consensus:b493559): ASan 0 of 30 alone, 0 of 30 loaded; TSan 0 of 30 alone, 2 of 30 loaded (runs 21, 30), each "Bulk links host 1 4, host 2 3", failed 1 at host 1, 0 dead/stuck. H1 confirmed by run 21's trace (job 161184556835): host 1 rotates, dials L1; host 2 rotates, dials L2 (hello out 136.7 ms); host 2 adopts L1 at 136.96 with `offered=1`, wins (1 < 2), clears `offered` (links.h:395 at main); L1 moves at once at host 2 (began_rot0 < rot1) and closes gracefully at both ends; host 1 adopts L2 only at 185.8 (`held=0 offered=0`): accepts and starts it (links=3); host 2's offer reads that accept at 186.15 with `offered_is_link=0`: refuses, aborts L2 (links.h offer, `now.offered != link`); host 1's L2 ends failed (end=2). Host 1's after-call dials L3: links 4 vs 3.
 - Fix (consensus:78fa145, links.h adopt): clear `offered` only when the accepted link counts (`since_.at(connection).rotation == rotations_`); a link that moves at once leaves the dial's hello out, and the peer's answer decides it. Test consensus:8cdbbb5: links_test crossed_rotation (deterministic: node 1's boot check holds its accept of node 2's dial until node 1's own link settled), rows moved (fix: node 2's dial links at both ends, failed 0) and counts (control: node 1 refuses node 2's dial). Docs: host-connection.md rule 3 and Checks row, rpc-lane.md Failure rows "The peer rotates at the same moment".
 
+- Probe 261227-091845-8fa11d at consensus:78fa145: crossed_rotation 0 of 10 failed (moved row: both dials linked, established 2 and 2, failed 0; counts row: node 2's lost, refused 1 and 1), links_test 15 cases pass. Diag run 52129066609 at the fix: stream-both ASan 0 of 40 alone, 0 of 40 loaded; TSan 0 of 40 alone, 0 of 40 loaded; Bulk links 3 and 3 (main: TSan loaded 2 of 30, 4 and 3).
+- Round 1 code done: DIAG removed (consensus:9bbe442); diff from main = links.h (6 lines), links_test.cc crossed_rotation, host-connection.md, rpc-lane.md.
+
 ## Next
 
-1. Probe 261227-091845-8fa11d (crossed_rotation 10x + links_test at consensus:78fa145) and diag run 52129066609 (stream-both 40 alone + 40 loaded, ASan and TSan, at the fix); then the round: State ready for review, A2 job + fails-without at consensus:8cdbbb5, campaign verify A3, after removing the DIAG workflow.
+1. Jobs: A2 261227-093625-ef15cd (crossed_rotation 10x + links_test at consensus:9bbe442), A1/A2 fails-without 261227-093629-aa1421 (same at consensus:8cdbbb5, test without the fix), A3 suite 261227-093633-f17440; branch CI after the push. Then paste brief's Evidence and write the Result.
 
 ## Blocked on
 
