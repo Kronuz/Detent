@@ -1,6 +1,6 @@
 # benchmarks-5m-rows: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/benchmarks-5m-rows.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- No harness change needed: run.py takes the knob count (capacity profile above 500,000). Round 1: prepare the 5M store (light job 261226-182917-2c905b, ROOT /Users/kronuz/.scratch/detent/benchmarks-5m-rows/stores), then exclusive set and read jobs (A1), then artifact + page.
 
 ## Next
 
-1. <step>
+1. Submit set/read 5M exclusive jobs --after the prepare; wait; if a case exceeds 30 min, split it or state the limit (quest Decisions).
+2. Artifact benchmarks/user-paths-2026-12-26.json gets the 5M rows (or a new dated file), then the page.
 
 ## Blocked on
 
