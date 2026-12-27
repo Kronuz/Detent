@@ -43422,7 +43422,6 @@
       "files": [
         "include/consensus/core*.h",
         "test/quiescence_test.cc",
-        "test/driver_mutants.py",
         "docs/mechanisms/quiescence.md"
       ],
       "landed": [],
@@ -43436,7 +43435,7 @@
       "risk": "high",
       "status": "planned",
       "title": "A follower whose last frame commits a Configuration entry comes to rest",
-      "updated": "2026-12-27T14:43:33"
+      "updated": "2026-12-27T14:43:48"
     },
     "hunt-rotate-held-tsan": {
       "accepted": {
