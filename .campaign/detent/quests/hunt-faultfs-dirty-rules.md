@@ -1,36 +1,31 @@
-# hunt-faultfs-dirty-rules: faultfs's dirty rules after a failed sync judge every staged entry, not only the newest
+# hunt-faultfs-dirty-rules: faultfs's dirty rules after a failed sync judge every staged entry
 
 Risk: normal. The lead writes this quest; contributors read it and never edit it. Its machine state
 (status, branch, checks, reviews) is in `state.json`: `campaign status hunt-faultfs-dirty-rules`.
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+hunt-faultfs-plain-keep correctness review F2 (Detent:fb895d6e): on faultfs's macOS plain model, the sequence `x`, sync_data, `o`, sync_data, then a failed sync and a crash: without the fault, epoch 0's `x` can survive; after a keep or drop fault it never does. Both dirty rules test only the newest staged entry (include/faultlab/faultfs/file.h:233 `node_->staged.back().second != node_->durable`, types.h:212 `drop_unstaged`). The model gives a failed sync the same set of crash outcomes as the platform it models: an older staged epoch that could survive a crash before the fault can still survive after it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A faultfs_test case runs the sequence above for keep and drop faults and checks by value the set of crash images it allows, including epoch 0's `x`; it passes at the head.
+- A2 It fails without the fix (a `--fails-without` job at a mutant commit under refs/mutants/hunt-faultfs-dirty-rules/).
+- A3 The journal sweeps every rule that reads only `staged.back()` (file:line each) and each is fixed or ruled sound with a reason.
+- A4 The suite check passes at the landed code.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+faultlab:faultfs crash model (the outcomes a failed sync allows).
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: hunt.md row 128, 2026-12-27.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
