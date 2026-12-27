@@ -46,3 +46,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 - close-fenced asserts the lane's close by values (dropped >= 1 on the fenced voter, accepted unchanged since the fence, rejected/version_refused 0, no reason) because the catch is unreachable there (Finding). Its mutant leaves the lane open after Fenced; a mutant using `connection->close()` instead of close() would be equivalent on a Control lane (no session, nothing to notify) and is not written.
 - close-stop's mutant is stop() calling connection->close(): the catch is then reached later, from the run's tail, so the test's synchronous checks (thrown == 1 at stop's return) kill it; removing the catch outright would kill the F1 tests too and is not this quest's mutant.
+
+## Jobs (round 1, at consensus:35089dd)
+
+A1 261227-084814-7a2d45 (plain). A2 261227-084817-ce79df (close-stop at mutant 80e9e45d), 261227-084820-767b7f (close-fenced at mutant 036b9b62). Isolation probes (plain, no criterion): 261227-084828-3ef8be (close-stop at the fenced mutant), 261227-084829-b3ca5b (close-fenced at the stop mutant). A3 suite 261227-084832-21adde.
