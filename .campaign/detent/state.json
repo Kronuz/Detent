@@ -69678,8 +69678,37 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/split-consensus-tests",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-27T03:47:57",
+          "ci_skipped": "CI 52080585622 at consensus:97f4b87: macos-x86_64 completes inside the 90-minute limit; its and linux-tsan's failures are pre-existing (consensus_transport_peers fails on main run 52043680604; rotate_held is a hunt row)",
+          "commit": "97f4b8774a01f77c88fc9ba2728084c647d8e180",
+          "criteria": {
+            "A1": "`docs/dev/splits.md` (consensus:947a468): verdict rows for `test/transport/groups_test.cc` (\"Split into six cases pieces and three fixture headers ... `groups_test.cc` keeps `main` and the case table (129)\"), `test/worker_test.cc` (\"Split into six pieces by the Worker's modes ... keeps `main` and its mode table (52)\") and `test/consensus_test.cc` (\"Split into five pieces by Core mechanism ... keeps `main` (32)\"), and \"The test suites\" with each piece's lines and what it holds",
+            "A2": "261227-005818-b61563 (passed at 1d3e81087bc2; only 1 merge from main since, none touching its files)",
+            "A3": "261227-005819-fb29b8 (passed at 1d3e81087bc2; only 1 merge from main since, none touching its files), 261227-005820-eea268 (passed at 1d3e81087bc2; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "1d3e81087bc20e90d6d1594077b535026d608738",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-005820-eea268",
+              "level": "light",
+              "seconds": 1361.3,
+              "state": "done",
+              "what": "split-consensus-tests check suite at 1d3e81087bc2"
+            }
+          ],
+          "final": true,
+          "from": "0db230b39c544e034fe58f622a63737740bd6779",
+          "later": [],
+          "reason": "",
+          "tested": "97f4b8774a01f77c88fc9ba2728084c647d8e180"
+        }
+      ],
       "lenses": [],
       "messages": [
         {
@@ -69700,10 +69729,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "consensus's three large test suites split along their fixtures and scenarios",
-      "updated": "2026-12-27T03:47:48",
-      "worktree": "../consensus-wt/detent/split-consensus-tests"
+      "updated": "2026-12-27T03:48:10",
+      "worktree": ""
     },
     "split-detent": {
       "accepted": {},
