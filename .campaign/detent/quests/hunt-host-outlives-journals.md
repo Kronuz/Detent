@@ -5,32 +5,28 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Destroying a journal Host while a Journal on it still holds a group is refused by a Debug check in `~Host` (an assertion or a diagnostic abort naming the misorder), not a use-after-free in `~Journal` -> `Host::unhold`. Release builds are unchanged.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A Debug test (a death test or a subprocess) destroys a Host before its Journal and sees the check fire with its message; a `--fails-without` job at the base shows the misorder is not caught there (a crash, an ASan report or silence, not the message).
+- A2 Release code and on-disk bytes are unchanged: the suite passes, and the check compiles out under NDEBUG.
+- A3 [artifact] The lifetime rule is stated in the Host's docs: `docs/` or the header names that a Host outlives every Journal on it.
+- A4 The suite passes; CI is a deferred check.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+journal's Host API: no signature changes.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-27.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one exploration contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>

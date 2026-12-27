@@ -5,32 +5,26 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+tests/ctest_mutant.sh builds each mutant in its own build directory (as ctest_mutant_check.sh does since rc5's F8), so no run reuses another mutant's stale build.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Two runs of ctest_mutant.sh with different mutants back to back each build their own patched code: a job that runs two mutants of one test in sequence and shows each run's verdict follows its own patch; a `--fails-without` job at the base shows the second run reusing the first's build.
+- A2 Existing mutant jobs keep their verdicts: one known-killed mutant still fails its test.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration batch from hunt.md, 2026-12-27.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
+None; one exploration contributor. (files; assignment, tier, effort;
 after T0)`. Each merges into the quest branch on its own tests.>
