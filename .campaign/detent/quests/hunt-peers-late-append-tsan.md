@@ -5,16 +5,13 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus_transport_peers' late-append scenario passes under TSan: it aborts on linux-tsan CI at peers_test.cc:1630 (`co_await eventually(io, [&] { return !serving; })`; numbered 1618 before consensus:69ae47a) in runs 52125087215 at consensus:0c67c79 and 52080585622 at 97f4b87. Find whether a served fetch never ends (a Peers defect: a reply or slot that outlives its lane) or the test's wait is too short for TSan's slowdown, and fix the cause. D152: no check or wait bound is loosened; if TSan's slowdown alone explains it, the journal shows the numbers and the lead decides.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A job reproduces the abort at consensus main (TSan, load, a delay knob) and the journal names the cause with file:line and the numbers behind it.
+- A2 The same reproducer passes at the fix and fails at main (a fails-without job).
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
@@ -23,7 +20,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration from hunt.md (peers late_append row), 2026-12-27; it keeps consensus's linux-tsan leg red. A change to peers.h raises it to high risk with a correctness review if it touches lane or slot lifetime.
 
 ## May land early
 
