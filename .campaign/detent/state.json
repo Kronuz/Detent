@@ -22691,17 +22691,47 @@
         "benchmarks/user-paths-*.json",
         "site/src/content/docs/benchmarks.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-26T19:36:29",
+          "ci_skipped": "CI 52036919111 queued 19 min with no runner; the change is the site page, the artifact JSON and benchmarks/user_paths/run.py (a harness CI neither builds nor runs); Docs 52036918743 green, suite 261226-191721-7aa1ba passed",
+          "commit": "4a9139de252044a6cdd6cdf4979a063669fb9736",
+          "criteria": {
+            "A1": "261226-190023-94e198, 261226-190025-a1ec3c",
+            "A2": "`benchmarks/user-paths-2026-12-26.json`: \"3945ceb382b43440f68803371b86a861a0bce4b7\" (host, commit, jobs 190023-94e198 and 190025-a1ec3c, prepare 182917-2c905b)",
+            "A3": "`site/src/content/docs/benchmarks.md`: \"5,000,000\" (every table; the missing-rows paragraph is removed)",
+            "A4": "261226-191721-7aa1ba"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "a43de34a0e06c21b6c1859533f8edea714e91858",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-191721-7aa1ba",
+              "level": "light",
+              "seconds": 967.2,
+              "state": "done",
+              "what": "benchmarks-5m-rows check suite at a43de34a0e06"
+            }
+          ],
+          "final": true,
+          "from": "f319c26c47f2e6555db56e787afad4a9c9308bf9",
+          "reason": "",
+          "tested": "f2e98d8216103147bda79518aca28b7541a93c2f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The Benchmarks page carries the 5,000,000-knob rows",
-      "updated": "2026-12-26T18:26:18",
-      "worktree": "../Detent-wt/detent/benchmarks-5m-rows"
+      "updated": "2026-12-26T19:37:19",
+      "worktree": ""
     },
     "benchmarks-user-paths": {
       "accepted": {},
