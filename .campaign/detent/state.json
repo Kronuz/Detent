@@ -42431,6 +42431,8 @@
     "hunt-quiescence-docs": {
       "accepted": {},
       "after": [],
+      "base": "55440171a2bb45b464d9f909813fdc31103156f4",
+      "branch": "quest/detent/hunt-quiescence-docs",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -42444,6 +42446,7 @@
         "docs/quiescence.md"
       ],
       "hunt": "consensus docs quiescence.md",
+      "journal": "../Detent-wt/detent/hunt-quiescence-docs",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -42451,9 +42454,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "consensus quiescence.md states the current rest and wake rules",
-      "updated": "2026-12-27T00:27:55"
+      "updated": "2026-12-27T00:28:23",
+      "worktree": "../consensus-wt/detent/hunt-quiescence-docs"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
