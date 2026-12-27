@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: working (round 3, architecture review 3.1-3.7)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,25 +12,27 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Fix round 2 (design review Detent:d29c6948, D1-D4; the class, not the instance). Table first:
-  freeze.md "Doors of operator input" (Detent:8673060d), every route x what stops it or a named
-  limit. Then Detent:cfebf6fe, 5f01aa80. Classes and sites:
-  D1 "the program's words reach only the tables it names": `as<Other>()` requires
-  `Table::hands_to::holds<Other>` (sites: relay, authority Inputs, AgentInputs {Config, Set},
-  GetInputs, SetInputs, all {Config}); `Entry`'s constructor consteval (a run-time entry in any
-  table). Shapes 12 (as<Spy>), 13 (run-time entry).
-  D2 "no template a file can specialize reads words": Forwarded's one friend is `exec`; shape 14.
-  Refusal text, specializations of detent_cli templates, an Args' bytes: named limits in the table.
-  D3 "a /proc path in any spelling": `file PATH` lines are paths (path_pattern: after `/` or at a
-  string start, to `/` or NUL; a bare one-word name is an identifier); `file /proc` (owner
-  detent-reader main.cc), `file /dev/fd`; the leaf lines go. Sites: absolute, `//`, `/dev/../proc`,
-  relative to `/`, a /proc dir for openat, /dev/fd/..: test_release_imports_names (26 values);
-  mutants imports_proc_unlisted (the reviewer's), imports_dev_fd, imports_nsgetargv.
-  `__getauxval` joins getauxval as a named limit.
-  D4 narrowed: the compiler binds configure's result and its inner structs; loader structs are
-  the census's and the golden's (freeze.md census note). Flavor: reader_bindings.cc (OBJECT lib,
-  every build) binds Get, Settings<GetInputs>, ExecSet with DETENT_READER; binding_probes.py
-  probes a READER_ONLY field in each (first error a binding's in reader_bindings.cc).
+- Round 2's entry: operator-input-doors-history.md.
+- Round 3 (reviews/operator-input-doors-architecture.md at Detent:01591c31, adopted Detent:b0f80de5).
+  Invariant (its section 2): every route by which operator input reaches program code passes one
+  check the toolchain runs where the input is delivered; a named limit cites one of C1-C5.
+  3.7 (D12) Detent:ca89ed07: `c bzero`; the authority's table takes the removed worker flag from
+  detent_cli (kRemovedWorkers); freeze.md says Clang and GCC 16. check_docs.py (D12c) is outside the
+  file set: msg-1614 asks the lead to widen it.
+
+Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
+
+| Job | Finding |
+|---|---|
+| 261226-222033-123377 | D5: main's argv and envp, an initializer's (relay mutant survived) |
+| 261226-220540-6ff674 | D6 (shapes 3-4), D7 (shape 5), D11 (shapes 1-2 take_logging), N7 (shape 6) |
+| 261226-220541-a7a757 | D8: a shell through detent_cli::exec reading HOME (survived) |
+| 261226-220542-7cd495 | D9: proc/self/environ as a literal's tail (survived) |
+| 261226-220543-42a644 | N2: /proc/self/environ from two literals joined at run time (C2) |
+| 261226-220544-e3fe6b | D11: the relay reads DETENT_RUNTIME_DIR (config_effective passes) |
+| 261226-220545-a66567 | D11: the same, through test_release_imports (passes) |
+| 261226-220546-6b33b0 | D10: a field under a shipped flavor's flag, against both bindings |
+| 261226-223715-c301b1 | the architect's first P-probe run at Detent:2f367ba1 (superseded by 224209, 224212, 224221) |
 
 ## Next
 
