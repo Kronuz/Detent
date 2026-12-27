@@ -10,7 +10,7 @@ consensus-lazy-learner-rest's F-pre (its journal, `.campaign/detent/journal/cons
 ## Acceptance criteria
 
 - A1 A test in consensus_quiescence_test (its existing ctest, no new registration) commits a membership change at three voters and a learner, lets the leader rest, and checks by value that each replica rests with no timer armed and that the term is unchanged after twice the election timeout; it passes at the head.
-- A2 The same test fails without the fix: a `--fails-without` job at the head with the fix reverted (a mutant under refs/mutants/hunt-rest-config-commit/, or a test/driver_mutants.py entry), and the journal names the comparison with file:line.
+- A2 The same test fails without the fix: a `--fails-without` job at the head with the fix reverted (a mutant commit under refs/mutants/hunt-rest-config-commit/), and the journal names the comparison with file:line.
 - A3 The quiescence, membership, lazy_noop and driver tests pass under TSan at the head (a job).
 - A4 [artifact] docs/mechanisms/quiescence.md states the rest rule after a membership commit.
 - A5 The suite check passes at the landed code.
