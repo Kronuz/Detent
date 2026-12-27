@@ -12,18 +12,6 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 3, the authority (Detent:0da6271e, doc 2e28658f): `process::configure` returns
-  `variant<Answer, Configured>`, Configured = {Host, Request, Settings}. Request: Location
-  (--config, --system), detach, status, LoggingWords, each value flag's word. `merged(host,
-  request, file, logging)` is parse's body after check; `settings(host, request)` = load + logging
-  parse + merged, run's call after founding (both founding's lookup and the reread). configure
-  keeps parse's refusal order (--workers, --config's word, the file, logging words, other words,
-  values). `detent_cli::load_config` takes a `Location`; `detent_cli::location(Args<ConfigInputs>)`
-  reads it (the relay and detent_agent::load_config call it). Settings lost system/detach/status
-  (Request holds them). Dumper binds Configured, Request, Location, LoggingWords, Settings;
-  test_state_door calls configure. X7-X9 regenerated (Detent:6d77bbab). Probe
-  261226-164632-2d8f84 (build, ctest -R authority|founding|relay|release|state_census|cli|state_door).
-
 - Fix round 1 of the correctness review (Detent:e7826b56, CHANGES; F1-F3 blocking), at
   Detent:d6ba6414 after merging main. F1, invariant "no word and no argv[0] is read outside the
   table": sites (1) `split().positionals` (now `Split::positional(entry)` over `Table::positionals`,
