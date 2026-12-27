@@ -1,6 +1,6 @@
 # split-consensus-tests: journal
 
-State: waiting on jobs 261226-225749-89e13d, 261226-225749-38028c, 261226-225750-e00a32 (A2, A3 reruns at consensus:fd66c21), CI run 52059535830, probe 261226-224000-366064
+State: working (CI 52059535830 at fd66c21: macos-x86_64 still hit 60 min; build is the cost; unity-build fix at consensus:831343a)
 Quest: .campaign/detent/quests/split-consensus-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,6 +15,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Cut the three suites with scratch tools (/Users/kronuz/code/Kronuz/Detent/.scratch/detent/split-consensus-tests: ents.py, plan.py, assemble.py, dropped.py; plans ct/wt/gt.plan): each suite's main stays in its own file, the pieces are suite_<piece>.cc, the shared fixtures go to a support header (inline, in <suite>_detail). Commits: consensus:dfd763a, f8ae480, 15cc4d9, e2d170a, 947a468. consensus_test and worker_test build and pass (jobs 261226-203218-5d3d79); split_check at 55440171a2bb: 0 errors.
 
 ## Next
+
+00. CI 52059535830 (fd66c21): mutants fixed (consensus_mutant_* 193-247 s on macos-x86_64, main 214-232 for the same ones: repair-ignores 203.3, repair-above 203.9, repair-below 224.9, limits 231.4) but macos-x86_64 was cancelled at 60 min again at test 160/248: its build ran 25 min against 14.5 min at main run 52023517712 (main's whole job 52.5 min). Cause: each split piece re-parses the headers; per-TU compile (job 261226-235732-3b1dbe, ninja -j1, CI flags, ccache off): base consensus_test 41.4 s, worker_test 71.6 s, groups_test 108.8 s (221.8 s); head consensus 6 pieces 147 s, worker 7 pieces 426 s (groups pending in that job). Fix consensus:831343a: UNITY_BUILD (one TU per suite) on the three split targets + mutants.sh finds the unity command. Next: job timing the unity build, ctest of the suites, e2e mutant; campaign verify; push; read CI.
 
 0. CI 52045474833 failed: macos-x86_64 hit the 60 min limit (consensus_mutant_* about 35% slower than at main). Cause measured (job 261226-221833-cca34e, unit build of one mutant, Release, ccache off, 3 reps): main 5544017 25.5-27.4 s; 947a468 78.9-101.0 s (6 TUs each re-parse Core's headers). Fix consensus:fd66c21: mutants.sh builds the pieces as one generated TU. Job 261226-223038-af236d: 27.0-33.0 s, unit passes (40017 checks, 0 failures). Then: probe 366064 (real mutants.sh on two mutants), State ready for review, push, read CI.
 
