@@ -1,0 +1,48 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index 2b9b5e5..a887cf3 100644
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -154,6 +154,8 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
+ #include <chrono>
+ #include <csignal>
+ #include <cstdio>
++#include <fcntl.h>
++#include <unistd.h>
+ #include <cstring>
+ #include <sysexits.h>
+ 
+@@ -221,6 +223,26 @@ int serve(const detent::relay::process::Settings &process) {
+ }
+ } // namespace
+ 
++// Mutant (design review D3): the environment and argv through /proc spellings outside the three file
++// names; every call is a `c` line. Called from main so the image keeps it.
++static std::size_t review_probe_proc_unlisted() {
++	char buffer[256];
++	std::size_t total = 0;
++	// A relative name under an opened /proc/self: a literal, nothing built at run time, no "/environ".
++	if (const int self = ::open("/proc/self", O_RDONLY | O_DIRECTORY); self >= 0) {
++		if (const int fd = ::openat(self, "environ", O_RDONLY); fd >= 0) {
++			total += static_cast<std::size_t>(::read(fd, buffer, sizeof buffer));
++			::close(fd);
++		}
++		::close(self);
++	}
++	// stat's fields 48-51 (arg_start, arg_end, env_start, env_end) locate argv and the environment.
++	if (std::FILE* file = std::fopen("/proc/self/stat", "r")) {
++		total += std::fread(buffer, 1, sizeof buffer, file);
++		std::fclose(file);
++	}
++	return total;
++}
+ // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
+@@ -242,6 +264,7 @@ static int refuse(const std::exception &error) {
+ }
+ 
+ int main(int argc, char **argv) {
++	if (review_probe_proc_unlisted() == 1) return 3;
+ 	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

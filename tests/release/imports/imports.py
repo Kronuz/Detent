@@ -8,10 +8,10 @@ imports.py census --build B --source S --list LIST --out DIR --image TARGET FILE
 For each image (TARGET of the Ninja build B, FILE its linked file) the image's link command runs
 again into DIR with a linker map, which names the objects in the image (own objects, archive
 members, pinned dependencies' objects, the toolchain's). `nm` gives the symbols the image leaves
-undefined and those each object references. A `file` line's name, NUL-terminated (a string literal's
-end: `/proc/self/environ`, `/proc/%d/environ`), may appear only in its owners' bytes among the
-image's own and pinned objects. check prints a FAIL line per unclassified symbol, per door reference
-and per file name outside its owners, a PASS line per image, and exits 1 on any FAIL;
+undefined and those each object references. A `file` line's path, or a path under it, may appear
+only in its owners' bytes among the image's own and pinned objects (`path_pattern`). check prints a
+FAIL line per unclassified symbol, per door reference and per path outside its owners, a PASS line
+per image, and exits 1 on any FAIL;
 `FAIL imports: setup: ...` says the check could not run (exit 125). census prints the lines the
 list lacks and, per symbol, the objects that reference it.
 """
@@ -226,14 +226,28 @@ def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str] | N
     )
 
 
+def path_pattern(path: str) -> re.Pattern[bytes]:
+    """The bytes that spell PATH (absolute, `/proc`) or a path under it, as a string literal holds
+    it: after a `/` (`/proc/self/stat`, `//proc`, `/dev/../proc`), or at a string's start relative
+    to `/` (`proc/self/environ`), and ending at a `/` or the string's NUL. A bare one-word name
+    (`proc`) is also an identifier's spelling in debug information, so it is not matched."""
+    words = path.strip("/").encode()
+    name, start = re.escape(words), rb"(?:^|(?<=\0))"
+    pattern = rb"/" + name + rb"(?=[/\0])|" + start + name + rb"/"
+    if b"/" in words:  # a relative path of two words or more is no identifier
+        pattern += rb"|" + start + name + rb"\0"
+    return re.compile(pattern)
+
+
 class List:
     """LIST's lines: `c NAME`, `c++ NAME` (each a symbol that is no door), `door NAME OWNER...`,
-    `file NAME OWNER...` (a file name only its owners' objects hold)."""
+    `file PATH OWNER...` (a path only its owners' objects hold, `path_pattern`)."""
 
     def __init__(self, path: Path) -> None:
         self.kinds: dict[str, str] = {}
         self.owners: dict[str, set[str]] = {}
-        self.files: dict[bytes, set[str]] = {}
+        self.files: dict[str, set[str]] = {}
+        self.patterns: dict[str, re.Pattern[bytes]] = {}
         for number, text in enumerate(path.read_text().splitlines(), 1):
             line = text.split("#", 1)[0].strip()
             if not line:
@@ -243,12 +257,15 @@ class List:
                 name, *owners = rest.split()
                 if kind == "door":
                     self.owners[name] = set(owners)
+                elif not name.startswith("/"):
+                    raise Setup(f"{path.name}:{number}: a file line names an absolute path: {line}")
                 else:
-                    self.files[name.encode() + b"\0"] = set(owners)
+                    self.files[name] = set(owners)
+                    self.patterns[name] = path_pattern(name)
             elif kind not in ("c", "c++") or not rest:
                 raise Setup(
                     f"{path.name}:{number}: not `c NAME`, `c++ NAME`, `door NAME OWNER...` or "
-                    f"`file NAME OWNER...`: {line}"
+                    f"`file PATH OWNER...`: {line}"
                 )
             else:
                 name = rest.strip()
@@ -263,7 +280,9 @@ def contents(path: Path, member: str) -> bytes:
     if not member:
         return path.read_bytes()
     try:
-        return subprocess.run(["ar", "p", str(path), member], capture_output=True, check=True).stdout
+        return subprocess.run(
+            ["ar", "p", str(path), member], capture_output=True, check=True
+        ).stdout
     except (OSError, subprocess.CalledProcessError) as error:
         raise Setup(f"ar p {path} {member}: {error}") from error
 
@@ -277,20 +296,21 @@ class Check:
         self.missing: dict[str, set[str]] = defaultdict(set)
         self.references: dict[str, set[str]] = defaultdict(set)
         self.archives: dict[Path, dict[str, set[str]]] = {}
-        self.named: dict[tuple[Path, str], set[bytes]] = {}
+        self.named: dict[tuple[Path, str], set[str]] = {}
 
-    def file_names(self, path: Path, member: str) -> set[bytes]:
-        """The list's file names an object holds. An archive is read whole once, a member of it only
-        when the archive holds one."""
+    def file_names(self, path: Path, member: str) -> set[str]:
+        """The list's paths an object holds. An archive is read whole once, a member of it only when
+        the archive holds one."""
         whole, key = (path, ""), (path, member)
+        patterns = self.listed.patterns
         if whole not in self.named:
             data = path.read_bytes()
-            self.named[whole] = {name for name in self.listed.files if name in data}
+            self.named[whole] = {name for name in patterns if patterns[name].search(data)}
         if key not in self.named:
             found = self.named[whole]
             if found:
                 data = contents(path, member)
-                found = {name for name in found if name in data}
+                found = {name for name in found if patterns[name].search(data)}
             self.named[key] = found
         return self.named[key]
 
@@ -325,9 +345,8 @@ class Check:
             if not key.startswith("toolchain:"):
                 for name in sorted(self.file_names(path, member)):
                     if key not in self.listed.files[name]:
-                        shown = name[:-1].decode(errors="replace")
-                        print(f"FAIL imports {image}: file {shown} named by {key}, not its owner")
-                        self.missing[f"file {shown}"].add(key)
+                        print(f"FAIL imports {image}: file {name} named by {key}, not its owner")
+                        self.missing[f"file {name}"].add(key)
                         failures += 1
             if path not in self.archives:
                 self.archives[path] = undefined(path)

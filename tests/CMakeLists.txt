@@ -131,6 +131,12 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600
                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
                        ENVIRONMENT "LOGGER_SOURCES=${detent_logger_SOURCE_DIR}:${term_color_SOURCE_DIR}")
+  # A5 in the shipped detent's flavor: detent's configure result bound whole with DETENT_READER, so a
+  # field only that flavor compiles, which the dumper cannot print, does not build.
+  add_library(release_reader_bindings OBJECT release/compat/reader_bindings.cc)
+  target_compile_definitions(release_reader_bindings PRIVATE DETENT_READER=1)
+  target_include_directories(release_reader_bindings PRIVATE "${PROJECT_SOURCE_DIR}/src")
+  target_link_libraries(release_reader_bindings PRIVATE detent_cli detent::local_view detent::reader)
 endif()
 
 # The import list (docs/mechanisms/operator-input-freeze.md): every symbol a shipped image or the dumper
@@ -151,6 +157,12 @@ if(Python3_FOUND AND CMAKE_GENERATOR MATCHES "Ninja" AND NOT release_imports_fla
                    --list ${PROJECT_SOURCE_DIR}/tests/release/imports/imports.txt
                    --out ${CMAKE_CURRENT_BINARY_DIR}/imports ${release_images})
   set_tests_properties(test_release_imports PROPERTIES TIMEOUT 600)
+endif()
+if(Python3_FOUND)
+  add_test(NAME test_release_imports_names
+           COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/release/imports/test_path_pattern.py
+                   ${PROJECT_SOURCE_DIR}/tests/release/imports/imports.py)
+  set_tests_properties(test_release_imports_names PROPERTIES TIMEOUT 60)
 endif()
 
 # config_dump.py's own checks: a later corpus keeps release 1's table and corpus. With the dumper and the

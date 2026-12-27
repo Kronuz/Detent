@@ -80,6 +80,7 @@ struct Settings {
 struct Inputs {
 	using E = detent_cli::Entry<Inputs>;
 	using Refusal = usage_error;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
 		version{"--version", detent_cli::Kind::mode}, workers{"--workers", detent_cli::Kind::refused};

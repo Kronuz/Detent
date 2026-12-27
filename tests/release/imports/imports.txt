@@ -1,8 +1,8 @@
 # The import list (docs/mechanisms/operator-input-freeze.md, "Import list"), read by imports.py:
 # `c NAME` and `c++ NAME` are symbols that are no door; `door NAME OWNER...` is a door and the
-# objects that may reference it, none for a door no object may use; `file NAME OWNER...` is a file
-# name (a string literal's end) only its owners' objects may hold. Add lines from `imports.py
-# census`; a new door, or an owner, is a reviewed edit.
+# objects that may reference it, none for a door no object may use; `file PATH OWNER...` is a path,
+# and every path under it, only its owners' objects may spell (imports.py's path_pattern). Add lines
+# from `imports.py census`; a new door, or an owner, is a reviewed edit.
 
 # The environment: read only through detent_cli's environment door (and the pinned logger's and the
 # dumper's own); nothing writes it or scans it.
@@ -20,11 +20,11 @@ door clearenv
 door _NSGetArgv
 door _NSGetArgc
 
-# argv, the environment and the auxiliary vector (AT_EXECFN) read as files: /proc/self/cmdline,
-# /proc/PID/environ...
-file /cmdline
-file /environ
-file /auxv
+# argv, the environment and the auxiliary vector (AT_EXECFN) read as files: any /proc path
+# (/proc/self/cmdline, /proc/PID/environ, /proc/self/stat, a name under an opened /proc), and
+# /dev/fd, which is /proc/self/fd. detent's own executable is /proc/self/exe on Linux.
+file /proc detent-reader:detent_agent/main.cc.o
+file /dev/fd
 
 # A launch: the sibling's exec and where it is found; no shell (popen stays unlisted).
 door execv detent_cli:args.cc.o

@@ -17,10 +17,14 @@ status=0
 names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a computed name" \
 	"an entry made beside the table" "an entry copied out of the table" \
 	"split() in a table with no positionals" "split()'s words compared" "split()'s words bound and indexed" \
-	"a forwarded argv compared whole" "argv[0] through the host")
-for shape in 1 2 3 4 5 6 7 8 9 10 11; do
-	first=$(grep -n "SHAPE == $shape " "$src" | cut -d: -f1)
-	last=$(awk -v from="$first" 'NR > from && /^#(elif|endif)/ { print NR; exit }' "$src")
+	"a forwarded argv compared whole" "argv[0] through the host" \
+	"a table the program's table does not list (as<Spy>)" "an entry spelled at run time" \
+	"an explicit specialization of Args, reading a forwarded argv")
+for shape in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
+	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
+		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }
+		' "$src")
 	log=$out/shape$shape.log
 	if "$cxx" "${flags[@]}" -DSHAPE=$shape -fsyntax-only "$src" >"$log" 2>&1; then
 		echo "FAIL ${names[$shape]}: compiles ($cxx)"
@@ -29,8 +33,12 @@ for shape in 1 2 3 4 5 6 7 8 9 10 11; do
 	fi
 	error=$(grep -m1 -E ':[0-9]+:[0-9]+: error' "$log")
 	line=$(sed -nE 's/.*args_probe\.cc:([0-9]+):[0-9]+: error.*/\1/p' <<<"$error")
-	if [ -z "$line" ] || [ "$line" -le "$first" ] || [ "$line" -ge "$last" ]; then
-		echo "FAIL ${names[$shape]}: the first error is outside its block ($first-$last): $error"
+	inside=
+	for block in $blocks; do
+		[ -n "$line" ] && [ "$line" -gt "${block%-*}" ] && [ "$line" -lt "${block#*-}" ] && inside=1
+	done
+	if [ -z "$inside" ]; then
+		echo "FAIL ${names[$shape]}: the first error is outside its blocks (${blocks//$'\n'/ }): $error"
 		status=1
 		continue
 	fi

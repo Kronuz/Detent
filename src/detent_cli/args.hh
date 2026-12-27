@@ -1,9 +1,9 @@
 #pragma once
 
-// A program's arguments as an opaque value (docs/mechanisms/operator-input-freeze.md, "Args"): no
-// word, index or iterator leaves it. Every reader takes an entry of the program's table, and only the
-// table makes entries, so a reader outside the table does not compile. detent_cli::main builds the
-// one Args of a process from argv.
+// A program's arguments as an opaque value (docs/mechanisms/operator-input-freeze.md, "Doors"): no
+// word, index or iterator leaves it but through a reader. Every reader takes an entry of the program's
+// table, only the table makes entries, each a constant, and the words reach only the tables it names,
+// so a reader outside them does not compile. detent_cli::main builds the one Args of a process from argv.
 
 #include <algorithm>
 #include <cstddef>
@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -30,8 +31,13 @@ enum class Answer { help, version, usage };
 
 template <class Table> class Args;
 
-// One input of TABLE. Only TABLE constructs one and none is copied: readers know an entry by its
-// address in the table.
+// The tables a table hands its words to (Args::as): `using hands_to = detent_cli::Tables<A, B>;`.
+template <class... Listed> struct Tables {
+	template <class Other> static constexpr bool holds = (std::is_same_v<Other, Listed> || ...);
+};
+
+// One input of TABLE. Only TABLE constructs one, as a constant, and none is copied: readers know an
+// entry by its address in the table.
 template <class Table> class Entry {
   public:
 	Entry(const Entry&) = delete;
@@ -42,7 +48,7 @@ template <class Table> class Entry {
 
   private:
 	friend Table;
-	constexpr Entry(std::string_view flag, Kind kind, std::string_view refusal = {}) noexcept
+	consteval Entry(std::string_view flag, Kind kind, std::string_view refusal = {}) noexcept
 		: flag_(flag), kind_(kind), refusal_(refusal) {}
 	std::string_view flag_;
 	Kind kind_;
@@ -58,12 +64,13 @@ struct LoggingWords {
 };
 
 // The words after argv[0] of a program this one executes (a launch, detent set's agent): only
-// detent_cli::exec reads them.
+// detent_cli::exec, a function no file can specialize, reads them.
 class Forwarded {
-  private:
-	template <class> friend class Args;
-	friend int exec(const std::string& program, const Forwarded& argv);
+  public:
 	explicit Forwarded(std::vector<std::string> words) : words_(std::move(words)) {}
+
+  private:
+	friend int exec(const std::string& program, const Forwarded& argv);
 	std::vector<std::string> words_;
 };
 
@@ -136,8 +143,14 @@ template <class Table> class Args {
 		throw std::runtime_error(prefix + (words_.empty() ? std::string() : words_.front()));
 	}
 
-	// The same words under another table: a program handing its words to a mode with its own.
-	template <class Other> Args<Other> as() const { return Args<Other>(words_); }
+	// The same words under another table, one of Table::hands_to: a program handing its words to a
+	// mode with its own.
+	template <class Other>
+	Args<Other> as() const
+		requires Table::hands_to::template holds<Other>
+	{
+		return Args<Other>(words_);
+	}
 
 	// Removes the logging group's words: `-v`, `-vv`... (one level each v, two at most),
 	// LoggingWords::kNoColor, and each of LoggingWords::kValues as `FLAG VALUE` or `FLAG=VALUE`.

@@ -1,0 +1,23 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index 2b9b5e58..0871a2af 100644
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -221,6 +221,10 @@ int serve(const detent::relay::process::Settings &process) {
+ }
+ } // namespace
+ 
++// Mutant: argv outside main's parameters, through the C runtime's _NSGetArgv; called from main so
++// the image keeps it.
++extern "C" char*** _NSGetArgv();
++static std::size_t mutant_nsgetargv() { return std::strlen((*_NSGetArgv())[0]); }
+ // `<binary> <MAJOR.MINOR.PATCH> (<commit>)`: the commit is detent_version()'s, after its "+".
+ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
+@@ -242,6 +246,7 @@ static int refuse(const std::exception &error) {
+ }
+ 
+ int main(int argc, char **argv) {
++	if (mutant_nsgetargv() == 1) return 3;
+ 	return detent_cli::main(argc, argv, detent::relay::process::configure, run, refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

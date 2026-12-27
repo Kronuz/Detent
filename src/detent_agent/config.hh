@@ -46,6 +46,7 @@ namespace detent_agent::process {
 
 
 using detent_cli::Kind;
+struct SetInputs;
 
 // detent-agent's: the words its Args reads besides the logging group's (`all`, which the dumper
 // lists: the mode flags, the flags with a value and the reader limits); `set`, its producer mode
@@ -54,6 +55,7 @@ using detent_cli::Kind;
 struct AgentInputs {
 	using E = detent_cli::Entry<AgentInputs>;
 	using Refusal = std::runtime_error;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs, SetInputs>;
 	static constexpr std::string_view kValueRule = "-", kUnknown = "unknown argument: ";
 	static constexpr E set{"set", Kind::mode}, help{"--help", Kind::mode}, short_help{"-h", Kind::mode},
 		version{"--version", Kind::mode};
@@ -104,6 +106,7 @@ struct AgentInputs {
 struct GetInputs {
 	using E = detent_cli::Entry<GetInputs>;
 	using Refusal = std::runtime_error;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E get{"get", Kind::mode}, set{"set", Kind::mode}, help{"--help", Kind::mode},
 		short_help{"-h", Kind::mode}, help_word{"help", Kind::mode}, version{"--version", Kind::mode};
@@ -140,6 +143,7 @@ struct GetInputs {
 struct SetInputs {
 	using E = detent_cli::Entry<SetInputs>;
 	using Refusal = std::runtime_error;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E system{detent_cli::ConfigInputs::system.flag(), Kind::mode},
 		config{detent_cli::ConfigInputs::config.flag(), Kind::value};
