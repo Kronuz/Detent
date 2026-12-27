@@ -43154,6 +43154,34 @@
       "updated": "2026-12-27T08:53:56",
       "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
     },
+    "hunt-rotate-stream-both": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 45,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/transport/rotate_test.cc",
+        "include/consensus/transport/connection.h",
+        "include/consensus/transport/host_transport.h"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus rotate_stream-both's old link always closes gracefully",
+      "updated": "2026-12-27T08:54:38"
+    },
     "hunt-snapshot-catchup": {
       "accepted": {},
       "after": [],
