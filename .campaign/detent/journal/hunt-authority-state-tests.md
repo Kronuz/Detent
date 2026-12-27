@@ -1,6 +1,6 @@
 # hunt-authority-state-tests: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-authority-state-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,18 +9,18 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Confirmed on main (fd4f625c) both functions were uncalled (grep: one definition each, no call; main() lists 13 others).
+- Neither duplicates another test: `producers`/`namespaces` limits are set nowhere else in test_state.cc, and the other Conflict/Exhausted asserts (semantics, unique_generations) do not cover a stale multi-key CAS or the emptied-namespace slot. Kept both; called from main() of test_authority_state (registered as ctest `test_authority_state`; CMakeLists untouched).
+- Mutants (new patch files beside the existing ones; outside the one-file set, ruling below): namespace limit `>=` to `>`; stale expected revision `!=` to `<`.
+- Baselines at 0de14b82 (patches, no calls): mutants must survive there.
 
 ## Next
 
-1. <step>
+1. Jobs: baselines survive at 0de14b82, fails-without at head, verify A1.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -34,6 +34,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | <A1> | <from `campaign brief`> |
+
+## Rulings I made
+
+- Two new mutant patch files in tests/detent_authority/ (the convention for fails-without); the file set names only test_state.cc.
 
 ## Result
 
