@@ -1,6 +1,6 @@
 # hunt-turnlog-regrow: journal
 
-State: waiting on jobs 261227-025445-db1c30 261227-025447-567323 261227-025449-a32739 261227-025502-4cecba 261227-025510-5e10fc
+State: waiting on jobs 261227-033103-c3b3d2
 Quest: .campaign/detent/quests/hunt-turnlog-regrow.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,11 +37,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261227-025445-db1c30 (oscillation_keeps_pools at head); fails-without 261227-025447-567323 at mutant/hunt-turnlog-regrow/at-main |
 | A2 | 261227-025449-a32739 (lasting_drop_trims and the seven existing trim cases) |
-| A3 | 261227-025502-4cecba (strict turn_bench A/B vs main 435e516, A/A arm mainB) |
+| A3 | 261227-033103-c3b3d2 (strict turn_bench A/B vs main 435e516, A/A arm mainB, order rotated) |
 | A4 | [artifact] docs/mechanisms/turn-log-pools.md item 2-3: "Once the live groups are a quarter of what they were sized for"; "at most four times its live share"; CHANGELOG.md 2026-12-27 |
 | A5 | 261227-025510-5e10fc (suite) |
 
-Other jobs: 261227-025222-88d497 (experiment 1: the new cases at main's code, test-only commit 238e634; expected to FAIL oscillation checks).
+Passed: A1 db1c30 (3 / 184 B and 192 / 11,776 B per join cycle, equal to the held-count reference; steady 0), fails-without 567323 failed at the mutant with 6 FAIL lines (7 / 133,496 B, 259 / 157,184 B, 2 per steady turn), A2 a32739 (lasting_drop 4k->k 6,688 / 108,912 B vs fresh 6,544 / 92,352; 2k->k 8,368 / 137,728 B within 4x), suite 5e10fc (255 of 255).
+
+Other jobs: 261227-025502-4cecba (first A3, order main/head/mainB fixed: turns/s main 48.4-48.6, head 47.1-47.4, mainB 47.4-48.5; write p50 head 88-96 us, main 40-45, mainB 44-94: the A/A arm itself swings 2x, and head always ran second, so position is confounded; rerun rotated as c3b3d2). 261227-025222-88d497 (experiment 1: the new cases at main's code, test-only commit 238e634; expected to FAIL oscillation checks).
 
 ## Result
 
