@@ -1,6 +1,6 @@
 # hunt-faultfs-plain-keep: journal
 
-State: ready for review
+State: waiting on jobs 261227-000103-3dd597 261227-000105-9e4853
 Quest: .campaign/detent/quests/hunt-faultfs-plain-keep.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit the fails-without (850e5ba), campaign verify --for A3, then wait on the jobs.
+1. campaign wait 261227-000103-3dd597 261227-000105-9e4853; then write Result.
 
 ## Blocked on
 
@@ -35,11 +35,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | fails-without 261227-000103-3dd597 (test alone at 850e5ba, old code: must fail; locally 24 of 24 whole-epoch rows fail with base() only, all pass with the dirty fix too: GREEN 0 failures at 22bcb28) |
+| A2 | CHANGELOG.md "2026-12-26 / Fixed" in faultlab at 22bcb28 |
+| A3 | suite 261227-000105-9e4853 at 22bcb28 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
+<When the round's jobs pass (cause: keep measured pages against durable and set dirty=false, so plain-pushed bytes were over-lost and a crash that kept the point dropped them; fix: inode::base() + dirty while staged differs; docs: CHANGELOG): what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
