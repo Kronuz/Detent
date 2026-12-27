@@ -44050,13 +44050,15 @@
       "landed": [],
       "lenses": [],
       "milestone": "",
-      "needs": [],
+      "needs": [
+        "hunt-turndriver-trim"
+      ],
       "provides": [],
       "repo": "../journal",
       "risk": "low",
       "status": "planned",
       "title": "journal docs state TurnLog's descriptor cost, its warm-up regrowth and that it is one per loop",
-      "updated": "2026-12-27T15:56:06"
+      "updated": "2026-12-27T15:56:39"
     },
     "hunt-turnlog-regrow": {
       "accepted": {},
