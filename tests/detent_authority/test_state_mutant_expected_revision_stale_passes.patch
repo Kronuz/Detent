@@ -1,13 +1,13 @@
-diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
-index fc616aaa..93fd0824 100644
---- a/src/detent_authority/state_application.cc
-+++ b/src/detent_authority/state_application.cc
-@@ -238,7 +238,7 @@ void CommandApplication::step(CommandWorkBudget &budget) {
- 					auto old = d.source.find(op.key);
- 					if (op.expected &&
- 						((!*op.expected && (old || *op.absence_revision != d.result.namespace_revision)) ||
--						 (*op.expected && (!old || old->revision != *op.expected))))
-+						 (*op.expected && (!old || old->revision < *op.expected))))
- 						d.result.status = Status::Conflict;
- 					bool difference = false;
- 					if (!op.value)
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index c97cf040..78bc78d6 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -316,7 +316,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+ 	for (const auto &op : c.mutations) {
+ 		auto old = find(op.key);
+ 		if ((op.expected && ((!*op.expected && (old || *op.absence_revision != result.namespace_revision)) ||
+-							 (*op.expected && (!old || old->revision != *op.expected))))) {
++							 (*op.expected && (!old || old->revision < *op.expected))))) {
+ 			result.status = Status::Conflict;
+ 		}
+ 		if ((op.value && (!old || *old->value != *op.value)) || (!op.value && old)) {

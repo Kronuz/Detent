@@ -1,13 +1,13 @@
-diff --git a/src/detent_authority/state_application.cc b/src/detent_authority/state_application.cc
-index fc616aaa..bc40c392 100644
---- a/src/detent_authority/state_application.cc
-+++ b/src/detent_authority/state_application.cc
-@@ -99,7 +99,7 @@ struct CommandApplication::Impl {
- 			if (source.revision_ == maximum)
- 				result.status = Status::Exhausted;
- 			else if (!source.namespaces_.find(validated.command().name_space) &&
--					 source.namespaces_.size() >= validated.limits_.namespaces)
-+					 source.namespaces_.size() > validated.limits_.namespaces)
- 				result.status = Status::Capacity;
- 			else {
- 				const auto &name = validated.command().name_space;
+diff --git a/src/detent_authority/state.cc b/src/detent_authority/state.cc
+index c97cf040..5e46716e 100644
+--- a/src/detent_authority/state.cc
++++ b/src/detent_authority/state.cc
+@@ -326,7 +326,7 @@ Result State::apply(std::uint64_t index, const Command &c, std::uint64_t term) {
+ 	if (result.status == Status::Applied && changed) {
+ 		if (revision_ == maximum) {
+ 			result.status = Status::Exhausted;
+-		} else if (!namespaces_.find(c.name_space) && namespaces_.size() >= limits_.namespaces) {
++		} else if (!namespaces_.find(c.name_space) && namespaces_.size() > limits_.namespaces) {
+ 			result.status = Status::Capacity;
+ 		} else {
+ 			auto candidate = records_;
