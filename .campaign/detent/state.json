@@ -41987,17 +41987,48 @@
         "tests/detent_authority/test_state_mutant_*.patch"
       ],
       "hunt": "test_state.cc defines",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-27T02:31:37",
+          "ci_skipped": "CI 52071493785 green on every job but macos-x86_64, whose one failure is test_relay_seal_stamp (a relay seal race, hunt row); this branch changes only tests/detent_authority/test_state.cc and two mutant patches",
+          "commit": "9694ed83933d563f30c9361831170724051991d7",
+          "criteria": {
+            "A1": "261227-011654-445760 (passed at 5d047dda654e; only 1 merge from main since, none touching its files)",
+            "A2": "261227-011654-445760 (passed at 5d047dda654e; only 1 merge from main since, none touching its files); fails without: 261227-003330-7d3708, 261227-005242-130509, 261227-005245-6f39fc, 261227-013020-557e49, 261227-013022-d4f22f"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "b49383efe0b30300f538d8168bf928b48b0b2869",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-011654-445760",
+              "level": "light",
+              "seconds": 717.9,
+              "state": "done",
+              "what": "hunt-authority-state-tests check suite at b49383efe0b3"
+            }
+          ],
+          "final": true,
+          "from": "150b995ecc0642cb417d6b239a84b27e8a3a3ddf",
+          "reason": "",
+          "tested": "9694ed83933d563f30c9361831170724051991d7",
+          "waived": {
+            "261227-005248-596ef4": "the run failed only test_set, an agent http-deadline timing test under load (207 s); it passed in 261227-003338-917e67 and 261227-011654-445760, and this branch changes only tests/detent_authority/test_state.cc"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "test_state.cc's two uncalled tests run and check values",
-      "updated": "2026-12-27T00:05:19",
-      "worktree": "../Detent-wt/detent/hunt-authority-state-tests"
+      "updated": "2026-12-27T02:31:46",
+      "worktree": ""
     },
     "hunt-ctest-mutant-builddir": {
       "accepted": {},
