@@ -936,15 +936,15 @@ void registry_and_generation_limits() {
 	State session(context(), limits);
 	session.apply(1, open());
 	auto image = session.checkpoint();
-	auto position = image.find("writer");
-	assert(position != std::string::npos);
-	auto generation = position + 6;
+	auto counter = image.find("writer") - 24; // The generation counter precedes the producer count and the first name.
+	assert(counter < image.size());
 	for (std::size_t i = 0; i < 8; ++i)
-		image[generation + i] = static_cast<char>(255);
+		image[counter + i] = static_cast<char>(255);
 	auto restored = State::restore(image, context(), limits);
-	auto rotate = open(std::numeric_limits<std::uint64_t>::max(), 'b');
+	assert(restored.last_generation() == std::numeric_limits<std::uint64_t>::max());
+	auto rotate = open(1, 'b');
 	assert(restored.apply(2, rotate).status == Status::Exhausted);
-	assert(restored.producer("writer")->generation == std::numeric_limits<std::uint64_t>::max());
+	assert(restored.producer("writer")->generation == 1);
 	image = session.checkpoint();
 	image[152] = 1; // Nonzero revision with an empty root is legal.
 	auto decoder = ImageDecoder(context(), limits);
@@ -966,6 +966,7 @@ void concurrent_cas() {
 	assert(state.apply(3, a).revision == 1);
 	auto b = transaction(1, {{"ns:a", KnobDef{1}, 1, {}}, {"ns:b", KnobDef{3}, 1, {}}});
 	b.producer = "second";
+	b.generation = 2; // The second producer opened second.
 	assert(state.apply(4, b).revision == 2);
 	assert(state.find("ns:a")->revision == 1 && state.find("ns:b")->revision == 2);
 	auto stale = transaction(2, {{"ns:a", KnobDef{4}, 1, {}}, {"ns:b", KnobDef{5}, 1, {}}});
