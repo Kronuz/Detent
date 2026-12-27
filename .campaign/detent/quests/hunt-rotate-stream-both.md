@@ -5,16 +5,13 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus_transport_rotate_stream-both passes every run: after a rotation with streams both ways, the old link closes gracefully and each end establishes the next. It fails 'the old link closed gracefully: no link failed or dead' and 'each end established the next' on linux-asan-ubsan (run 52119386076 at consensus:639aef0) and linux-tsan (main's run 52113523676 at 97f4b87; run 52103348039 at 6b2c2ba, 'Bulk links host 1 4, host 2 3'), and passes 25 of 25 under TSan on this Mac (261227-060852-8c1d75). Find whether a link is counted or closed wrong (a defect) or the test reads its counts before the close settles, and fix the cause. D152: no check is loosened.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A job reproduces the failure at consensus main (load, sanitizer, a delay knob) and the journal names the cause with file:line and the counts behind it.
+- A2 The same reproducer passes at the fix and fails at main (a fails-without job).
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
@@ -23,7 +20,7 @@ quest depending on it can start before it lands.>
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead: exploration from hunt.md (stream-both row), 2026-12-27; it keeps consensus CI red on the sanitizer legs, which xapiand:consensus-incoming-deadline waits on. A change to connection.h or host_transport.h raises this quest to high risk with a correctness review.
 
 ## May land early
 
