@@ -84,14 +84,14 @@ that must tell the two apart reads `lookup` and decodes the integer itself.
 
 ## Shape
 
-`detent::ShortString` (`include/detent/short_string.hh`, header-only and `constexpr`) is a
+`detent::ShortString` (`include/detent/reader.hh`, beside `Reader`; header-only and `constexpr`) is a
 validated pair of a code and its text: an `int64` code, 12 bytes and a length, 24 bytes in all.
 It is the only way to hold one: `encode(text)` and `decode(code)` return `std::optional`, and the
 default value is the empty text. It owns its bytes, so a read never returns a view into a mapped
 page, and a warm read allocates nothing. `view()` returns the text while the object lives and is
 deleted on a temporary, so `get_as<ShortString>(...).view()` cannot dangle. Rust's `ShortString`
 is the same shape (`encode`, `decode`, `code`, `as_str`; `Copy`, as `Knob` requires). Python's
-codec is the C++ header compiled into the extension.
+codec is the C++ class compiled into the extension.
 
 ## Outside this note
 

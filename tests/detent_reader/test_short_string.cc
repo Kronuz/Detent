@@ -1,7 +1,7 @@
 // detent::ShortString against bindings/tests/short_string.json, the golden vectors Python and Rust also
 // run (docs/design/short-string.md), plus 100,000 random texts and 100,000 random codes each way.
 // Usage: test_short_string short_string.json
-#include "detent/short_string.hh"
+#include "detent/reader.hh"
 #include <rapidjson/document.h>
 #include <cstdint>
 #include <fstream>

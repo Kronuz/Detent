@@ -4,8 +4,8 @@
 
 A knob that holds a short string holds its code, an ordinary integer: `us-west-2` is
 140896577249549. The publisher sets the integer (by default, group override or rollout, as any
-knob); a caller reads it back as text through the typed read. Code: `include/detent/short_string.hh`
-(the codec), `include/detent/reader.hh` (`get_as`), `bindings/rust/src/lib.rs`,
+knob); a caller reads it back as text through the typed read. Code: `include/detent/reader.hh`
+(`detent::ShortString` and `get_as`), `bindings/rust/src/lib.rs`,
 `bindings/python/detent_python.cc`.
 
 ## C++

@@ -8,8 +8,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 
-#include "detent/reader.h"
-#include "detent/short_string.hh"
+#include "detent/reader.hh"
 
 #include <cstdint>
 #include <limits>
