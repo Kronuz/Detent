@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: ready for review
+State: waiting on jobs 261229-135841-da05a1 261229-135847-ad85f2 261229-135854-32d9dd 261229-135900-f23950 261229-135905-691c6c 261229-135910-6f033d 261229-135916-fd43f7 261229-135922-6e1db8 261229-135927-51f530 261229-135932-036f04 261229-135938-a3a296 261229-135942-3405ac 261229-135948-b5f923 261229-135953-c62ca3 261229-135959-5c560f 261229-140004-470e42 261229-140009-06bd1c 261229-140014-cdeeec 261229-140018-0fb86d 261229-140023-c0375f 261229-140027-60884b 261229-140031-d20f23 261229-140036-dc79c6 261229-140040-bccb49 261229-140045-4630ac 261229-140049-389df0 261229-140053-ec5e92 261229-140058-4ef3e3 261229-140102-f6d08d 261229-140107-b09dd0 261229-140111-36f72f 261229-140115-b5d98c 261229-140119-07be90 261229-140123-2da442 261229-140127-bfcb1c 261229-140132-50eace 261229-140136-89ed5c 261229-140141-ddc20d 261229-140146-97f7b5 261229-140150-4989e9
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -117,11 +117,11 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 
 | Criterion | Evidence |
 |---|---|
-| A1 | at Detent:67063e9f (pending): 261227-005216-1e1167 (clang++), 261227-005220-e0206a (g++-16); suite 261227-005333-5c183f |
-| A2 | at Detent:67063e9f (pending): suite 261227-005333-5c183f; fails without: 261227-005229-ebf57f (imports_x7_launch_shell), 261227-005232-e24cda (imports_x8_config_from_env), 261227-005234-df7e2c (imports_x9_setlocale), 261227-005237-a4b3c3 (imports_x10_dependency_environ), 261227-005240-9b3157 (imports_getenv_outside_owner), 261227-005243-9a42e1 (imports_proc_self_files), 261227-005247-12dbb2 (imports_proc_pid_environ), 261227-005250-4ec0b1 (imports_proc_self_auxv), 261227-005252-21bf36 (imports_proc_unlisted), 261227-005255-013aab (imports_dev_fd), 261227-005258-15f94f (imports_nsgetargv), 261227-005301-e4265c (p1b_constructor), 261227-005303-15085d (logger_constructor), 261227-005306-bf8c61 (p6_exec_shell), 261227-005308-9e3613 (imports_stdin), 261227-005311-f6fe82 (p3a_proc_tail), 261227-005314-68c874 (p3_proc_directory), 261227-005317-5f503f (p3_proc_path_join), 261227-005320-1d6b0b (p3_proc_root_join), 261227-005322-7f84a0 (p3_proc_append), 261227-005325-ffbd93 (census_environment_object); imports_getauxval is CI arm64's |
-| A3 | at Detent:67063e9f (pending): suite 261227-005333-5c183f (the golden); fails without 261227-005328-617901 (logging_flag_added); msg-1: test_set 261227-005330-fe6665 |
-| A5 | round 3 at Detent:67063e9f: 261227-005223-db0672 (binding probes, passed); 261227-005226-403275 failed in setup (no --ref BASE, D20); the review's 261227-011718-e33fbc against 2e7ad344 passed. Round 4: Next 5 |
-| A4 | CI on the push of the branch head (code at Detent:67063e9f) |
+| A1 | round 4 at Detent:5d0f6985 (code d0d845b5), pending: 261229-135841-da05a1 (args_probes clang++), 261229-135847-ad85f2 (g++-16); suite 261229-140150-4989e9 |
+| A2 | pending, mutant.sh with EXPECT: imports_stdin 261229-135916-fd43f7, p3_proc_path_join 261229-135922-6e1db8, p3_proc_root_join 261229-135927-51f530, p6_exec_shell 261229-135932-036f04, p1b_constructor 261229-135938-a3a296, defines_exec 261229-135942-3405ac, defines_testing_text 261229-135948-b5f923, defines_main 261229-135953-c62ca3, commands_value 261229-135959-5c560f, positional_added 261229-140004-470e42, image_table_spy 261229-140009-06bd1c, reader_literal_after_identifier 261229-140014-cdeeec, reader_offset_anchor 261229-140018-0fb86d, reader_nul_split 261229-140023-c0375f, reader_separator_collapse 261229-140027-60884b, reader_mod_init_funcs 261229-140031-d20f23, reader_shapes 261229-140036-dc79c6; round 3's: x7 261229-140040-bccb49, x8 261229-140045-4630ac, x9 261229-140049-389df0, x10 261229-140053-ec5e92, getenv_outside_owner 261229-140058-4ef3e3, proc_self_files 261229-140102-f6d08d, proc_pid_environ 261229-140107-b09dd0, proc_self_auxv 261229-140111-36f72f, proc_unlisted 261229-140115-b5d98c, dev_fd 261229-140119-07be90, nsgetargv 261229-140123-2da442, logger_constructor 261229-140127-bfcb1c, p3a_proc_tail 261229-140132-50eace, p3_proc_directory 261229-140136-89ed5c, p3_proc_append 261229-140141-ddc20d, census_environment_object 261229-140146-97f7b5; suite 261229-140150-4989e9; imports_getauxval is CI arm64's |
+| A3 | pending: suite 261229-140150-4989e9 (the golden); fails without 261229-135910-6f033d (logging_flag_added); test_set 261229-135905-691c6c |
+| A5 | pending: 261229-135854-32d9dd (binding probes), 261229-135900-f23950 (differential, --ref BASE=Detent@b3286931d9ee) |
+| A4 | CI on the push of the branch head |
 
 Probe 261229-131615-92c714 at Detent:e325e3a7 (no criterion): built; args_probes clang++ 30 of 30
 shapes, the control and the two-mains link pass; test_release_imports (defines main's new owners, no
