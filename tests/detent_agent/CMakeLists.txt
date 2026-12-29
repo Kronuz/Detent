@@ -58,7 +58,8 @@ add_dependencies(test_set_linkage detent-reader)
 add_test(NAME test_set_linkage COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_set_linkage.sh $<TARGET_FILE:detent-reader>)
 
 # The state census (design C5): no object built from src/ but config.cc's locates S. Its target
-# builds the programs whose objects it reads.
+# builds the programs whose objects it reads. It lexes every own and pinned source of each object,
+# as test_release_imports does, hence the same bound.
 find_package(Python3 3.12 COMPONENTS Interpreter QUIET)
 if(Python3_FOUND)
   add_custom_target(test_state_census)
@@ -69,7 +70,7 @@ if(Python3_FOUND)
   endforeach()
   add_test(NAME test_state_census COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/test_state_census.py
     ${PROJECT_BINARY_DIR}/src)
-  set_tests_properties(test_state_census PROPERTIES TIMEOUT 120)
+  set_tests_properties(test_state_census PROPERTIES TIMEOUT 600)
 endif()
 
 add_executable(test_logging test_logging.cc)
