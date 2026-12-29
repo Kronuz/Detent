@@ -340,6 +340,7 @@ Named limits, each with its class and why no check of the route can be sound:
 | another program run to read for the caller (an `exec` by an owner); the program's own output read back | C3 | the reading line reads a pipe or a file like any other data; telling them apart needs flow analysis across processes |
 | toolchain objects, the platform's shared libraries (Q1), the entry point and link flags | C4 | outside the objects and sources the build checks; their symbols are still classified |
 | a door's owner object reading more than its row (a second `getenv` in config.cc, `getauxval`'s other entries in its owner) | C5 | the list's unit is the object; a function-level unit (-ffunction-sections) is a cost choice, not soundness |
+| a spelling crafted to defeat the lexical source reader: a literal made by `#` (`STR(/proc/self/auxv)`), a macro's literal joined with the next (`ROOT "oc/self/stat"`), an attribute pasted by `##` (`CAT(constr, uctor)`) | C6 (D272) | the reader reads tokens as written, and only the preprocessor knows what a macro makes: a macro can build any spelling from pieces no lexical rule tells from ordinary tokens, so a lexical check of it is a pattern, never a rule. A literal or attribute spelled as written, after any token and at any offset, is read (test_release_imports_names) |
 
 Out of scope, not limits: FreeBSD, which runs no list.
 
