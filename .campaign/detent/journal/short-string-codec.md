@@ -1,6 +1,6 @@
 # short-string-codec: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/short-string-codec.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   over a `Knob` concept, Rust `ShortString: Knob`, Python `get_short_string` + `encode_short_string`
   / `decode_short_string`, golden file `bindings/tests/short_string.json`, scenario rows
   (`type: short_string`), allocation check in `test_reader_syscalls`, docs/design + docs/mechanisms.
-  Next: a probe job (bindings/tests/run.sh with the new tests) to compile and run, then mutants.
+  Probe 261229-125459-08b386 (run.sh: test_short_string, test_reader_scenarios, test_reader_syscalls,
+  Python, Rust; until-fail:3) passed at `Detent:71059237`. Mutants at refs/mutants/short-string-codec/
+  (pushed): cxx-digit-off-by-one c4af3783, cxx-decode-length 33eadce0, cxx-fallback b4f73d1d,
+  rust-digit-off-by-one 5bcb6059, rust-decode-length f9602025, rust-fallback ff920e58,
+  python-fallback 60eb9072. Script: .scratch/short-string-codec/mutants.py (untracked).
 
 ## Next
 
