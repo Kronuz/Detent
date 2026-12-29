@@ -4,6 +4,7 @@
 // not compile. args_probes.sh compiles each and checks the first error is inside one of its blocks (a
 // shape may have one at namespace scope and one in a function).
 #include "detent_cli/args.hh"
+#include "detent_cli/config.hh"
 #include "detent_cli/host.hh"
 #include "detent_cli/main.hh"
 #include "detent_cli/testing.hh"
@@ -48,7 +49,7 @@ struct Spy {
 	static constexpr const E* all[]{&any};
 	static constexpr E p0{"P0", detent_cli::Kind::positional};
 	static constexpr const E* positionals[]{&p0};
-	static constexpr E home{"HOME", detent_cli::Kind::variable};
+	static constexpr E home{"ARGS_PROBE_SPY", detent_cli::Kind::variable};
 	static constexpr const E* variables[]{&home};
 };
 
@@ -130,6 +131,25 @@ struct Quiet {
 	static constexpr std::string_view kValueRule = "--", kUnknown = "";
 	static constexpr E system{"--system", detent_cli::Kind::mode};
 	static constexpr const E* all[]{&system};
+};
+#elif SHAPE == 28 // a table's own entry named as a location variable, its name made by `#`
+#define ARGS_PROBE_NAME(x) #x
+struct Own {
+	using E = detent_cli::Entry<Own>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E any{"--any", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&any};
+	static constexpr E state{ARGS_PROBE_NAME(XDG_STATE_HOME), detent_cli::Kind::variable};
+	static constexpr const E* variables[]{&state};
+};
+#elif SHAPE == 29 // a table's own entry named as a location variable with a NUL after it
+struct Nul {
+	using E = detent_cli::Entry<Nul>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E any{"--any", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&any};
+	static constexpr E state{std::string_view("XDG_STATE_HOME\0", 15), detent_cli::Kind::variable};
+	static constexpr const E* variables[]{&state};
 };
 #endif
 
@@ -244,6 +264,12 @@ int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 	return args.take_logging().values[std::string("--verb") + "osity"].size();
 #elif SHAPE == 26 // a variable entry read as a flag
 	return args.present(Probe::home);
+#elif SHAPE == 27 // a location variable by index, through ConfigInputs
+	return detent_cli::testing::args<detent_cli::ConfigInputs>({}).environment(*detent_cli::ConfigInputs::locations[2]).has_value();
+#elif SHAPE == 28 // a table's own entry named as a location variable, its name made by `#`
+	return detent_cli::testing::args<Own>({}).environment(Own::state).has_value();
+#elif SHAPE == 29 // a table's own entry named as a location variable with a NUL after it
+	return detent_cli::testing::args<Nul>({}).environment(Nul::state).has_value();
 #endif
 	return 0;
 }

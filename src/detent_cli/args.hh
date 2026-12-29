@@ -122,10 +122,16 @@ template <class Table> class Positional {
 	friend Args<Table>;
 	std::size_t index_ = 0;
 };
+// The location variables, config.hh's ConfigInputs::locations: only config.cc's location functions
+// read them, so no table's Variable names one.
+inline constexpr std::string_view kLocationVariables[]{"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR"};
 template <class Table> class Variable {
   public:
 	consteval Variable(const Entry<Table>& entry) : entry_(&entry) {
 		if (!detail::variable_of(entry_)) throw "an entry outside the table's variables";
+		if (entry.flag().find('\0') != std::string_view::npos) throw "a variable name that holds a NUL";
+		for (const auto location : kLocationVariables)
+			if (entry.flag() == location) throw "a location variable: only config.cc's location functions read it";
 	}
 	constexpr std::string_view name() const noexcept { return entry_->flag(); }
 

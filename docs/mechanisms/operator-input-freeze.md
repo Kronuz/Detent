@@ -396,9 +396,12 @@ the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
    `detent_cli::Environment::read`, private, defined in config.cc (getenv's one owner among the
    shipped images' own objects), friend of `Args`. Unset and empty both answer none. Each table lists
    its `variables` (the authority's three and its removed one, detent-agent's and detent's runtime,
-   managed, generation and reader variables, set's `DETENT_PRODUCER_CONFIG`); `ConfigInputs` lists
-   `XDG_CONFIG_HOME`, `HOME`, `XDG_STATE_HOME` and `XDG_RUNTIME_DIR`, which config.cc's location
-   functions read through a file-static reader in the same object. configure stores each variable's
+   managed, generation and reader variables, set's `DETENT_PRODUCER_CONFIG`). `XDG_CONFIG_HOME`,
+   `HOME`, `XDG_STATE_HOME` and `XDG_RUNTIME_DIR` are `ConfigInputs::locations`, a list no token
+   accepts: only config.cc's location functions read them, through a file-static reader in the same
+   object (C5). `Variable`'s `consteval` constructor refuses any table's entry with one of those
+   names (`kLocationVariables`, args.hh) or with a NUL in its name, so the compiler checks the name
+   after `#`, `##` and joined literals (args_probe shapes 27-29). configure stores each variable's
    value in its result (detent-agent's and detent's `Settings::variables`, the authority's
    `Request::variables`), so `run` receives values, not the door; setenv, putenv, unsetenv and
    clearenv are doors with no owner, so the environment does not change within the process. The

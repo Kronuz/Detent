@@ -603,9 +603,10 @@ void producer(const std::string &file, const std::vector<std::string> &extra) {
 }
 
 // TABLE's inputs and those of each table its hands_to lists, once each: every entry of each list a
-// token accepts. Every flag of `all` (a refused one is no input), every word of `commands` and every
-// positional, every variable, and the logging group's spellings as take_logging matches them (each
-// value flag with its value after it or after `=`, --no-color, the -v counts to the clamp and past it).
+// token accepts and ConfigInputs' locations. Every flag of `all` (a refused one is no input), every
+// word of `commands`, every positional, every variable and location variable, and the logging group's
+// spellings as take_logging matches them (each value flag with its value after it or after `=`,
+// --no-color, the -v counts to the clamp and past it).
 template <class Table> void closure(std::set<std::string> &out);
 template <class... Listed> void closure_of(detent_cli::Tables<Listed...>, std::set<std::string> &out) {
 	(closure<Listed>(out), ...);
@@ -634,6 +635,9 @@ template <class Table> void closure(std::set<std::string> &out) {
 		for (const auto *entry : Table::variables)
 			if (entry->kind() == detent_cli::Kind::variable)
 				out.insert("env " + std::string(entry->flag()));
+	if constexpr (requires { Table::locations; })
+		for (const auto *entry : Table::locations)
+			out.insert("env " + std::string(entry->flag()));
 	if constexpr (requires { typename Table::hands_to; })
 		closure_of(typename Table::hands_to{}, out);
 }

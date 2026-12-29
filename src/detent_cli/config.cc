@@ -33,8 +33,8 @@ std::optional<std::string> Environment::read(std::string_view name) {
 namespace {
 // ConfigInputs' location variables, which the location functions read in this object (getenv's owner,
 // the state door's, the one test_state_census lets spell XDG_STATE_HOME).
-std::optional<std::string> location_variable(Variable<ConfigInputs> variable) {
-	const char* value = std::getenv(std::string(variable.name()).c_str());
+std::optional<std::string> location_variable(const ConfigInputs::E& location) {
+	const char* value = std::getenv(std::string(location.flag()).c_str());
 	if (!value || !*value) return std::nullopt;
 	return std::string(value);
 }

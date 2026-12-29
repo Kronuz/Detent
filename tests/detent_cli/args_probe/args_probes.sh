@@ -45,8 +45,10 @@ names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a comp
 	"a flag entry read as a positional" "another program's variable" "a hands_to that is no Tables<...>" \
 	"an Argv made outside detent_cli's main" "a refusal's text read by the program" \
 	"an Args made from words outside start" "take_logging under a table that names no LoggingInputs" \
-	"the logging words by a computed key" "a variable entry read as a flag")
-for shape in $(seq 1 26); do
+	"the logging words by a computed key" "a variable entry read as a flag" \
+	"a location variable by index, through ConfigInputs" "a table's own location variable named by #" \
+	"a table's own location variable with a NUL after it")
+for shape in $(seq 1 29); do
 	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
 	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
 		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }

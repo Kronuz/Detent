@@ -105,11 +105,12 @@ struct ConfigInputs {
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr E config{"--config", Kind::value}, system{"--system", Kind::mode};
 	static constexpr const E* all[]{&config, &system};
-	// The location variables: config.cc's location functions read them (user_config_dir,
-	// default_runtime_dir, locate_state_dir), each program through those.
-	static constexpr E xdg_config_home{"XDG_CONFIG_HOME", Kind::variable}, home{"HOME", Kind::variable},
-		xdg_state_home{"XDG_STATE_HOME", Kind::variable}, xdg_runtime_dir{"XDG_RUNTIME_DIR", Kind::variable};
-	static constexpr const E* variables[]{&xdg_config_home, &home, &xdg_state_home, &xdg_runtime_dir};
+	// The location variables: only config.cc's location functions read them (user_config_dir,
+	// default_runtime_dir, locate_state_dir), each program through those. `locations` is no list a
+	// token accepts, and Variable refuses these names in any table.
+	static constexpr E xdg_config_home{kLocationVariables[0], Kind::variable}, home{kLocationVariables[1], Kind::variable},
+		xdg_state_home{kLocationVariables[2], Kind::variable}, xdg_runtime_dir{kLocationVariables[3], Kind::variable};
+	static constexpr const E* locations[]{&xdg_config_home, &home, &xdg_state_home, &xdg_runtime_dir};
 };
 // Where load_config looks: --config's path, else the user or the system file by --system.
 struct Location {
