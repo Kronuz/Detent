@@ -8,7 +8,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 
-#include "detent/reader.h"
+#include "detent/reader.hh"
 
 #include <cstdint>
 #include <limits>
@@ -274,10 +274,10 @@ bool parse_call(PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames, Call
     return true;
 }
 
-// An int fallback (not bool) as int64; raises TypeError or OverflowError.
-bool integer_fallback(PyObject *object, std::int64_t *out) {
+// An int argument (not bool) as int64; raises TypeError or OverflowError.
+bool integer_arg(PyObject *object, const char *what, std::int64_t *out) {
     if (!PyLong_Check(object) || PyBool_Check(object)) {
-        PyErr_SetString(PyExc_TypeError, "fallback must be int");
+        PyErr_Format(PyExc_TypeError, "%s must be int", what);
         return false;
     }
     const long long value = PyLong_AsLongLong(object);
@@ -290,7 +290,7 @@ bool integer_fallback(PyObject *object, std::int64_t *out) {
 PyObject *reader_get(PyObject *object, PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames) {
     Call call;
     std::int64_t fallback = 0;
-    if (!parse_call(args, nargs, kwnames, &call) || !integer_fallback(call.fallback, &fallback))
+    if (!parse_call(args, nargs, kwnames, &call) || !integer_arg(call.fallback, "fallback", &fallback))
         return nullptr;
     std::int64_t out = fallback;
     detent_get(reinterpret_cast<ReaderObject *>(object)->handle, call.name, call.hash, call.switch_value, fallback,
@@ -314,10 +314,40 @@ PyObject *reader_get_bool(PyObject *object, PyObject *const *args, Py_ssize_t na
     return PyBool_FromLong(out == 0 || out == 1 ? out : fallback);
 }
 
+// A str argument that is a short string (detent::ShortString); raises TypeError or ValueError.
+bool short_string_arg(PyObject *object, const char *what, detent::ShortString *out) {
+    detent_str text;
+    if (!text_arg(object, what, false, &text))
+        return false;
+    const auto encoded = detent::ShortString::encode({text.data, text.size});
+    if (!encoded) {
+        PyErr_Format(PyExc_ValueError, "%s is not a short string: at most 12 of a-z, 0-9, '_', '-', '.', ':'", what);
+        return false;
+    }
+    *out = *encoded;
+    return true;
+}
+
+PyObject *short_string_object(const detent::ShortString &text) {
+    return PyUnicode_FromStringAndSize(text.view().data(), static_cast<Py_ssize_t>(text.size()));
+}
+
+// The knob as a short string: the fallback unless the value is a code, as C++'s get_as<ShortString>.
+PyObject *reader_get_short_string(PyObject *object, PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames) {
+    Call call;
+    detent::ShortString fallback;
+    if (!parse_call(args, nargs, kwnames, &call) || !short_string_arg(call.fallback, "fallback", &fallback))
+        return nullptr;
+    std::int64_t out = fallback.code();
+    detent_get(reinterpret_cast<ReaderObject *>(object)->handle, call.name, call.hash, call.switch_value,
+               fallback.code(), &out);
+    return short_string_object(detent::ShortString::decode(out).value_or(fallback));
+}
+
 PyObject *reader_lookup(PyObject *object, PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames) {
     Call call;
     std::int64_t fallback = 0;
-    if (!parse_call(args, nargs, kwnames, &call) || !integer_fallback(call.fallback, &fallback))
+    if (!parse_call(args, nargs, kwnames, &call) || !integer_arg(call.fallback, "fallback", &fallback))
         return nullptr;
     std::int64_t out = fallback;
     const detent_status status = detent_get(reinterpret_cast<ReaderObject *>(object)->handle, call.name, call.hash,
@@ -364,6 +394,8 @@ PyMethodDef reader_methods[] = {
      "get(name, fallback, hash=None, switch_value=None) -> int"},
     {"get_bool", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(reader_get_bool)),
      METH_FASTCALL | METH_KEYWORDS, "get_bool(name, fallback, hash=None, switch_value=None) -> bool"},
+    {"get_short_string", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(reader_get_short_string)),
+     METH_FASTCALL | METH_KEYWORDS, "get_short_string(name, fallback, hash=None, switch_value=None) -> str"},
     {"lookup", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(reader_lookup)),
      METH_FASTCALL | METH_KEYWORDS, "lookup(name, fallback, hash=None, switch_value=None) -> Lookup"},
     {"refresh", reader_refresh, METH_NOARGS, "refresh() -> Status"},
@@ -372,6 +404,31 @@ PyMethodDef reader_methods[] = {
     {nullptr, nullptr, 0, nullptr}};
 
 PyTypeObject reader_type = {PyVarObject_HEAD_INIT(nullptr, 0)};
+
+// The codec on its own (docs/design/short-string.md): text to the int64 a knob holds, and back.
+PyObject *encode_short_string(PyObject *, PyObject *arg) {
+    detent::ShortString text;
+    if (!short_string_arg(arg, "text", &text))
+        return nullptr;
+    return PyLong_FromLongLong(text.code());
+}
+
+PyObject *decode_short_string(PyObject *, PyObject *arg) {
+    std::int64_t code = 0;
+    if (!integer_arg(arg, "code", &code))
+        return nullptr;
+    const auto text = detent::ShortString::decode(code);
+    if (!text) {
+        PyErr_SetString(PyExc_ValueError, "code is past 12 characters: not a short string");
+        return nullptr;
+    }
+    return short_string_object(*text);
+}
+
+PyMethodDef module_methods[] = {
+    {"encode_short_string", encode_short_string, METH_O, "encode_short_string(text) -> int"},
+    {"decode_short_string", decode_short_string, METH_O, "decode_short_string(code) -> str"},
+    {nullptr, nullptr, 0, nullptr}};
 
 int module_exec(PyObject *module) {
     if (detent_abi_version() != DETENT_ABI_VERSION) {
@@ -414,8 +471,8 @@ PyModuleDef_Slot module_slots[] = {
 #endif
     {0, nullptr}};
 
-PyModuleDef module_def = {PyModuleDef_HEAD_INIT, "detent", "Detent reader binding (libdetent_reader).", 0, nullptr,
-                          module_slots, nullptr, nullptr, nullptr};
+PyModuleDef module_def = {PyModuleDef_HEAD_INIT, "detent", "Detent reader binding (libdetent_reader).", 0,
+                          module_methods, module_slots, nullptr, nullptr, nullptr};
 
 }  // namespace
 

@@ -1,3 +1,8 @@
+# detent::ShortString on bindings/tests/short_string.json, the vectors Python and Rust also run.
+add_executable(test_short_string test_short_string.cc)
+target_include_directories(test_short_string PRIVATE "${PROJECT_SOURCE_DIR}/include" "${rapidjson_SOURCE_DIR}/include")
+add_test(NAME test_short_string COMMAND test_short_string ${PROJECT_SOURCE_DIR}/bindings/tests/short_string.json)
+
 if(TARGET detent::testing_store)
   add_executable(test_reader_core test_reader_core.cc)
   target_include_directories(test_reader_core PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
