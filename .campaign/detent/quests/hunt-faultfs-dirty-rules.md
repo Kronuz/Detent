@@ -11,7 +11,7 @@ hunt-faultfs-plain-keep correctness review F2 (Detent:fb895d6e): on faultfs's ma
 
 - A1 A faultfs_test case runs the sequence above for keep and drop faults and checks by value the set of crash images it allows, including epoch 0's `x`; it passes at the head.
 - A2 It fails without the fix (a `--fails-without` job at a mutant commit under refs/mutants/hunt-faultfs-dirty-rules/).
-- A3 The journal sweeps every rule that reads only `staged.back()` (file:line each) and each is fixed or ruled sound with a reason.
+- A3 [manual] The journal sweeps every rule that reads only `staged.back()` (file:line each) and each is fixed or ruled sound with a reason; the lead checks the sweep against the code.
 - A4 The suite check passes at the landed code.
 
 ## Contracts
