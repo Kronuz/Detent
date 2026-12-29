@@ -71235,9 +71235,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
-      "updated": "2026-12-29T12:39:50",
+      "updated": "2026-12-29T15:31:49",
       "worktree": "../Detent-wt/detent/short-string-codec"
     },
     "split-consensus": {
