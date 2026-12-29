@@ -20651,6 +20651,21 @@
       "id": "msg-1647",
       "notice": "skill landed ff5b9df633f494e4e18b0017a72007c6c7005244",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:ff5b9df campaign: land todo-holds (#71)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T14:38:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T14:38:40",
+      "by": "campaign",
+      "closed": "its contributor is still running on those jobs; the correctness review launches when it reports ready for review",
+      "id": "msg-1648",
+      "settles": {
+        "todo": "7d0ac3e3"
+      },
+      "text": "to do, critical path first:\ntodo: review short-string-codec (its journal says waiting on jobs 261229-133742-230f4a 261229-133756-b1f310 261229-133803-8c900b 261229-133810-01f095 261229-133816-fc0daf 261229-133822-815860 261229-133830-2f3a3a 261229-133837-665371 261229-133845-0d1fb2 261229-133852-17429a 261229-133859-07f9d1 261229-133907-b2ee76 261229-133914-5ca41a; then launch its correctness review; new): `campaign set short-string-codec status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
