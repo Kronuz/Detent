@@ -1,7 +1,7 @@
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -261,7 +261,20 @@
- 	return 1;
+@@ -251,7 +251,20 @@ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
  }
  
 +// Mutant: the environment read as a file through /dev/fd, which is /proc/self/fd, by a source that
@@ -16,8 +16,8 @@
 +	return total;
 +}
 +
- int detent_cli::program(detent_cli::Argv argv) {
+ int detent::relay::process::run(const Configuration &configuration) {
 +	if (mutant_dev_fd() == 1) return 3;
- 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
- }
- #endif // DETENT_PROCESS_SETTINGS_ONLY
+ 	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+ 		return detent_cli::answer(*asked, kUsage, version_line());
+ 	return serve(*std::get_if<detent::relay::process::Settings>(&configuration));

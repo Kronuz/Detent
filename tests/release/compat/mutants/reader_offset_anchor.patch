@@ -1,0 +1,11 @@
+--- a/tests/release/imports/imports.py
++++ b/tests/release/imports/imports.py
+@@ -384,7 +384,7 @@ def path_pattern(path: str) -> re.Pattern[str]:
+         anywhere = words + r"(?=/|$)"
+     else:
+         return re.compile(bounded)
+-    return re.compile(f"{bounded}|{anywhere}")
++    return re.compile(bounded)  # Mutant: no path at an offset
+ 
+ 
+ def path_text(literal: str) -> list[str]:

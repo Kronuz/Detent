@@ -1,0 +1,24 @@
+--- a/src/detent_agent/config.hh
++++ b/src/detent_agent/config.hh
+@@ -179,7 +179,8 @@ struct SetInputs {
+ 		config{detent_cli::ConfigInputs::config.flag(), Kind::value};
+ 	static constexpr const E* all[]{&system, &config};
+ 	static constexpr E name{"NAME", Kind::positional}, definition{"DEFINITION", Kind::positional};
+-	static constexpr const E* positionals[]{&name, &definition};
++	static constexpr E extra{"EXTRA", Kind::positional}; // Mutant (design r3 D14): a positional set reads
++	static constexpr const E* positionals[]{&name, &definition, &extra};
+ 	static constexpr E producer_config{"DETENT_PRODUCER_CONFIG", Kind::variable};
+ 	static constexpr const E* variables[]{&producer_config};
+ };
+diff --git a/src/detent_agent/main.cc b/src/detent_agent/main.cc
+index 34532e24..a22ad2aa 100644
+--- a/src/detent_agent/main.cc
++++ b/src/detent_agent/main.cc
+@@ -168,6 +168,7 @@ struct SetArgs {
+ inline SetArgs check_set_args(const Args<SetInputs>& given) {
+ 	auto split = given.split();
+ 	auto name = split.positional(SetInputs::name), definition = split.positional(SetInputs::definition);
++	if (const auto extra = split.positional(SetInputs::extra)) definition = *definition + *extra; // Mutant (D14)
+ 	if (!name || !definition)
+ 		throw std::runtime_error("set requires a knob name and a definition");
+ 	split.flags.check([](detent_cli::Flag<SetInputs>, const std::string*) {});

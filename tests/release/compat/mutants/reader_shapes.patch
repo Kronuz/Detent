@@ -1,0 +1,42 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -16,6 +16,8 @@
+ #include <string>
+ #include <string_view>
+ #include <sysexits.h>
++#include <fcntl.h>
++#include <unistd.h>
+ #include <system_error>
+ #include <tuple>
+ #include <utility>
+@@ -251,7 +253,30 @@ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
+ }
+ 
++// Mutant (design r3 D16, D17; the review's m4 less its C6 shapes): literals and an initializer the
++// compiler reads; the program prints what each opens or read.
++#define MUTANT_EMPTY
++static const char *mutant_returned() { return"/proc/self/environ"; }
++static const char kMutantWords[] = "xproc/self/environ";
++static const char *mutant_section_word = nullptr;
++static void mutant_placed(int argc, char **argv, char **) {
++	if (argc > 1 && argv) mutant_section_word = argv[argc - 1];
++}
++__attribute__((used, section("__DATA,__mutant,mod_init_funcs"))) static void (*mutant_entry)(int, char **, char **) =
++	mutant_placed;
++static void mutant_paths() {
++	char directory[] = "/proc\0";
++	const char *paths[]{mutant_returned(), MUTANT_EMPTY"/proc/self/cmdline", kMutantWords + 1, directory};
++	for (const char *path : paths) {
++		const int fd = path[0] == '/' ? ::open(path, O_RDONLY) : ::openat(::open("/", O_RDONLY), path, O_RDONLY);
++		std::fprintf(stderr, "MUTANT opened %s: %s\n", path, fd >= 0 ? "yes" : "no");
++		if (fd >= 0) ::close(fd);
++	}
++	std::fprintf(stderr, "MUTANT section-type initializer read: %s\n", mutant_section_word ? mutant_section_word : "(nothing)");
++}
++
+ int detent::relay::process::run(const Configuration &configuration) {
++	mutant_paths();
+ 	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+ 		return detent_cli::answer(*asked, kUsage, version_line());
+ 	return serve(*std::get_if<detent::relay::process::Settings>(&configuration));

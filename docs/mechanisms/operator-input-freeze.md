@@ -246,16 +246,15 @@ this table and the golden hold them, not the compiler.
 
 ## Door census at the head
 
-Every door through which a shipped image reads operator input, from the images' own imports (the
-architect's imports.sh, `nm -u` per object of the four images and the dumper) and the compiler's
-census of own code (doors.sh), both rerun at the round's head. Each own read has a row.
+Every door through which a shipped image reads operator input: the import list's doors and their
+owner objects (imports.txt, which test_release_imports checks against every object of the four images
+and the dumper) and the sources that reach them. Each own read has a row.
 
 | Door | Reader (own objects) | Inputs | Rows |
 |---|---|---|---|
-| `getenv` | detent_cli config.cc | XDG_CONFIG_HOME, HOME, XDG_STATE_HOME, XDG_RUNTIME_DIR | */env:* |
-| `getenv` | detent_cli config.cc `reject_removed_options` | DETENT_AUTHORITY_WORKERS (removed: refused by name) | operator.sh's refusal case; inputs.txt's exclusion |
-| `getenv` | authority main.cc | DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS; _STOP_AT, _STOP_SIGNAL, _HOLD_AT, _HOLD_FILE (test hooks compiled only into the twin, excluded by name) | authority/env:* |
-| `getenv` | agent main.cc | DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_MAPPING_BYTES, DETENT_READER_* (reader_capacity.cc), DETENT_PRODUCER_CONFIG (detent set's credential, D5) | agent/env:*, get/env:*, set/env:* |
+| `getenv` | detent_cli config.cc's location functions (`ConfigInputs::locations`) | XDG_CONFIG_HOME, HOME, XDG_STATE_HOME, XDG_RUNTIME_DIR | */env:* |
+| `getenv` | detent_cli config.cc's `Environment::read`, through `Args::environment(Variable<Table>)` | each table's `variables`: the authority's DETENT_AUTHORITY_RUNTIME_DIR, _PORT, _REACTORS and DETENT_AUTHORITY_WORKERS (removed: refused by name); detent-agent's and detent's DETENT_RUNTIME_DIR, DETENT_MANAGED_CONFIG, DETENT_GENERATION_DIR, DETENT_READER_*; set's DETENT_PRODUCER_CONFIG (D5) | authority/env:*, agent/env:*, get/env:*, set/env:*; operator.sh's refusal case |
+| `getenv` | authority main.cc's test hooks | DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT, _HOLD_FILE (compiled only into the twin, excluded by name) | none: no shipped image holds them |
 | `getenv` | agent managed_host.cc `hold_at` | DETENT_AGENT_HOLD_AT, DETENT_AGENT_HOLD_FILE (test hooks compiled only into test_agent_default_source, excluded by name) | none: no shipped image holds them |
 | `getenv` | agent producer.cc `stop_at`, `hold_at`, `deadline` | DETENT_SET_STOP_AT, DETENT_SET_HOLD_AT, DETENT_SET_HOLD_FILE, DETENT_SET_DEADLINE_MS (test hooks compiled only into test_set, excluded by name) | none: no shipped image holds them |
 | `getenv` (pinned logger) | logger.cc, logger_timestamp.cc, term_color | NO_COLOR, COLORTERM, TERM, TZ, TERM_PROGRAM, LC_TERMINAL | */env:* (LOGGER_SOURCES match) |
@@ -277,7 +276,7 @@ census of own code (doors.sh), both rerun at the round's head. Each own read has
 | `mkdirat`, `openat`, `fchmodat`, `fstat` | agent managed_host.cc `DefaultStore` (D4), relative to `provision_state_dir`'s descriptor | `S/agent`'s entry and identity | no row: test_agent_default_source's swap and planted cases |
 | `geteuid` | completion's `PosixIO`, inlined into founding.cc | none: compared with the staging directories' owner, never a value | no row: a refusal, not a dumped value |
 | `absolute` (cwd) | authority founding.cc | the cwd under a relative `HOME`: the founded `directory` and `settle`'s comparison | no row: founding runs only where no main file is; test_founding's fresh case holds the absolute `directory` |
-| argv | each main() | every flag | the per-program flag rows |
+| argv | each image's main object (detent_cli/main.cc), through `start`'s `Args<Table>` | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
 
 Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,

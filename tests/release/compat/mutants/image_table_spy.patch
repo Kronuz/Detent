@@ -1,0 +1,37 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -91,7 +91,7 @@ function(detent_image image)
+   elseif(image STREQUAL "reader")
+     set(found detent_agent/main.cc detent_agent::process detent_agent::process::GetInputs)
+   elseif(image STREQUAL "relay")
+-    set(found detent_relay/main.cc detent::relay::process detent::relay::process::Inputs)
++    set(found detent_relay/main.cc detent::relay::process detent::relay::process::SpyInputs)
+   elseif(image STREQUAL "authority")
+     set(found detent_authority/main.cc detent::authority::process detent::authority::process::Inputs)
+   else()
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index d874eac7..89cd1177 100644
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -159,6 +159,21 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
+ 	return settings;
+ }
+ 
++// Mutant (design r3 D15): the image starts a table of its own, which hands its words to the relay's.
++struct SpyInputs {
++	using E = detent_cli::Entry<SpyInputs>;
++	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs, detent_cli::LoggingInputs, Inputs>;
++	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown relay option: ";
++	static constexpr char kProgram[] = "detent-relay";
++	static constexpr int kRefusedStatus = EX_USAGE;
++	static constexpr E spy{"--spy", detent_cli::Kind::value};
++	static constexpr const E *all[]{&spy};
++};
++inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args<SpyInputs> args) {
++	if (const auto word = args.first(SpyInputs::spy); word && word->empty()) return detent_cli::Answer::usage;
++	return configure(machine, args.as<Inputs>());
++}
++
+ // The image's run and refuse (below the settings), which its main object (detent_cli/main.cc) passes
+ // start with configure.
+ int run(const Configuration &configuration);

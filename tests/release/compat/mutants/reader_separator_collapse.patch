@@ -1,0 +1,11 @@
+--- a/tests/release/imports/imports.py
++++ b/tests/release/imports/imports.py
+@@ -393,7 +393,7 @@ def path_text(literal: str) -> list[str]:
+     kernel folds `..` after a symlink's target (`/dev/fd/..` is `/proc/self`), so both stay."""
+     pieces = []
+     for piece in literal.split("\0"):
+-        piece = re.sub(r"(?:^|(?<=/))\.(?:/|$)", "", re.sub(r"/+", "/", piece))
++        pass  # Mutant: `//` and `/./` stay
+         pieces.append(piece)
+         while True:
+             folded = re.sub(

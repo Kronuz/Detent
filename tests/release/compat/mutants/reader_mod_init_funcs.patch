@@ -1,0 +1,11 @@
+--- a/tests/release/imports/imports.py
++++ b/tests/release/imports/imports.py
+@@ -422,7 +422,7 @@ def spells(path: str, source: str) -> bool:
+ # section named in a literal, by its name or by Mach-O's section type (`"__DATA,__any,mod_init_funcs"`).
+ CONSTRUCTOR = {"constructor", "__constructor__"}
+ INIT_SECTION = re.compile(
+-    r"(?<![A-Za-z0-9_$])(?:\.preinit_array|\.init_array|\.ctors|\.init|(?:__)?mod_init_funcs?)(?![A-Za-z0-9_$])"
++    r"(?<![A-Za-z0-9_$])(?:\.preinit_array|\.init_array|\.ctors|\.init|__mod_init_func)(?![A-Za-z0-9_$])"
+ )
+ 
+ 

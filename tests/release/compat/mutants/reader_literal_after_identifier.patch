@@ -1,0 +1,12 @@
+--- a/tests/release/imports/imports.py
++++ b/tests/release/imports/imports.py
+@@ -322,7 +322,8 @@ def lex(text: str) -> tuple[list[str], list[str]]:
+             i = include.end()
+             continue
+         # Every identifier before i is read whole, so a quote here starts a literal (`return"..."`).
+-        string = STRING.match(text, i)
++        # Mutant: a quote right after an identifier or number character starts no literal.
++        string = STRING.match(text, i) if not (i and (text[i - 1].isalnum() or text[i - 1] in "_$")) else None
+         if string:
+             start = string.end()
+             if string.group(2):  # R"delimiter(...)delimiter"

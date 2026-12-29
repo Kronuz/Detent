@@ -9,8 +9,8 @@
  #include <system_error>
  #include <tuple>
  #include <utility>
-@@ -261,7 +263,24 @@
- 	return 1;
+@@ -251,7 +253,24 @@ static std::string version_line() {
+ 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
  }
  
 +// Mutant (architecture review 3.5, p3a): the environment as a file whose path a literal spells as
@@ -29,8 +29,8 @@
 +	return total;
 +}
 +
- int detent_cli::program(detent_cli::Argv argv) {
+ int detent::relay::process::run(const Configuration &configuration) {
 +	if (mutant_proc_tail() == 1) return 3;
- 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
- }
- #endif // DETENT_PROCESS_SETTINGS_ONLY
+ 	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
+ 		return detent_cli::answer(*asked, kUsage, version_line());
+ 	return serve(*std::get_if<detent::relay::process::Settings>(&configuration));

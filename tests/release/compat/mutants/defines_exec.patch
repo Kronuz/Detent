@@ -1,6 +1,6 @@
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -161,6 +161,11 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
+@@ -166,6 +166,11 @@ int refuse(const std::exception &error);
  } // namespace detent::relay::process
  
  #ifndef DETENT_PROCESS_SETTINGS_ONLY
