@@ -39,13 +39,21 @@ SPELLINGS = [
         True,
     ),  # 8
     ("/proc", 'constexpr std::string_view known = "/proc/self/environ";', True),  # 9
-    ("/proc", 'std::snprintf(path, sizeof path, "/proc/%d/cmdline", ::getpid());', True),  # 10
+    (
+        "/proc",
+        'std::snprintf(path, sizeof path, "/proc/%d/cmdline", ::getpid());',
+        True,
+    ),  # 10
     (
         "/proc",
         'static const char words[] = "--proc/self/environ"; ::openat(root, words + 2, 0);',
         True,
     ),  # 11
-    ("/proc", "std::array<char, 6> path{'/', 'p', 'r', 'o', 'c', '\\0'};", False),  # 12, C2
+    (
+        "/proc",
+        "std::array<char, 6> path{'/', 'p', 'r', 'o', 'c', '\\0'};",
+        False,
+    ),  # 12, C2
     ("/proc", 'std::string path = "/proc"; path += "/self/environ";', True),  # 13
     ("/proc", 'std::string variable = "XDG_STATE_HOME";', False),  # 14
     # Literals as the compiler reads them: joined, raw, escaped, prefixed, in a macro.
@@ -60,6 +68,28 @@ SPELLINGS = [
     ("/proc", 'const char* p = "/dev/../proc/self/environ";', True),
     ("/proc", 'const char* p = "//proc/1/environ";', True),
     ("/proc", 'const char* p = "proc/self/environ";', True),
+    # Design r3 D17: a literal after any token, a path at an offset after an identifier character, a
+    # NUL that ends the C string, and separators the kernel collapses.
+    ("/proc", 'static const char* path() { return"/proc/self/environ"; }', True),  # s1
+    ("/proc", '#define EMPTY\nstd::puts(EMPTY"/proc/self/cmdline");', True),  # s2
+    (
+        "/proc",
+        'static const char kWords[] = "xproc/self/environ"; std::puts(kWords + 1);',
+        True,
+    ),  # s3
+    ("/proc", 'char directory[] = "/proc\\0"; std::puts(directory);', True),  # s4
+    ("/proc", 'const char* p = "x\\0/proc/self/environ";', True),
+    ("/proc", 'const char* p = "xproc/thread-self/environ";', True),
+    ("/proc", 'const char* p = "xproc/%d/environ";', True),
+    ("/proc", 'const char* p = "/proc/./self//environ";', True),
+    ("/dev/fd", 'const char* path = "/dev/./fd/0";', True),  # s9
+    ("/dev/stdin", 'const char* path = "/dev//stdin";', True),  # s10
+    ("/dev/fd", 'const char* path = "/dev/x/../fd/0";', True),
+    ("/dev/stdin", 'const char* path = "xdev/stdin";', True),
+    # C6 (freeze.md, "Limits"): what only the preprocessor makes. The reader reads tokens as written,
+    # so a literal made by `#`, or joined from a macro's, is not read.
+    ("/proc", "#define STR(x) #x\nstd::puts(STR(/proc/self/auxv));", False),  # s5, C6
+    ("/proc", '#define ROOT "/pr"\nstd::puts(ROOT "oc/self/stat");', False),  # s6, C6
     # Not the path: another word, inside a word, not a literal.
     ("/proc", 'const char* p = "myproc/selfie";', False),
     ("/proc", 'const char* p = "/process";', False),
@@ -75,15 +105,21 @@ SPELLINGS = [
     ("/dev/fd", 'const char* p = "dev/fd/0";', True),
     ("/dev/fd", 'const char* p = "/dev/fd0";', False),
     ("/dev/fd", 'const char* p = "/dev/fdx/y";', False),
-    ("/dev/fd", 'const char* p = "xdev/fd";', False),
+    ("/dev/fd", 'const char* p = "xdev/fd";', True),  # read from its second character
     ("/dev/stdin", 'std::ifstream in("/dev/stdin");', True),
     ("/dev/tty", 'int fd = ::open("/dev/tty", O_RDONLY);', True),
     ("/dev/tty", 'int fd = ::open("/dev/ttys000", O_RDONLY);', False),
 ]
 # (a source, the initializers rule 4 reads in it)
 INITIALIZERS = [
-    ("__attribute__((constructor)) static void spy(int, char**, char**) {}", {"constructor"}),
-    ("__attribute__((constructor(200))) void spy(int, char**, char**) {}", {"constructor"}),
+    (
+        "__attribute__((constructor)) static void spy(int, char**, char**) {}",
+        {"constructor"},
+    ),
+    (
+        "__attribute__((constructor(200))) void spy(int, char**, char**) {}",
+        {"constructor"},
+    ),
     ("__attribute__((used, __constructor__)) void spy() {}", {"constructor"}),
     (
         "#define DETENT_INIT __attribute__((constructor))\nDETENT_INIT void spy() {}",
@@ -98,8 +134,14 @@ INITIALIZERS = [
         '__attribute__((section("__DATA,__mod_init_func"), used)) static void* placed = (void*)&spy;',
         {"__mod_init_func"},
     ),
-    ('__attribute__((section(".init_array"))) static void (*placed)() = spy;', {".init_array"}),
-    ('__attribute__((section(".init_array.200"))) static void (*placed)() = spy;', {".init_array"}),
+    (
+        '__attribute__((section(".init_array"))) static void (*placed)() = spy;',
+        {".init_array"},
+    ),
+    (
+        '__attribute__((section(".init_array.200"))) static void (*placed)() = spy;',
+        {".init_array"},
+    ),
     ('asm(".section .preinit_array");', {".preinit_array"}),
     ('asm(".section .ctors");', {".ctors"}),
     ("// __attribute__((constructor)) in a comment\nvoid spy() {}", set()),
@@ -108,6 +150,20 @@ INITIALIZERS = [
     ('const char* s = "the constructor runs";', set()),
     ('const char* s = "config.init_arrays";', set()),
     ("struct S { S(); }; S s;", set()),
+    # Design r3 D16: Mach-O's section type makes a section of any name an initializer list.
+    (
+        '__attribute__((used, section("__DATA,__spy,mod_init_funcs"))) static void (*placed)(int, char**, char**) = spy;',
+        {"mod_init_funcs"},
+    ),
+    (
+        '__attribute__((section("__DATA,__x,__mod_init_funcs"))) static void* placed;',
+        {"__mod_init_funcs"},
+    ),
+    # C6: an attribute pasted by `##` spells no `constructor` token.
+    (
+        "#define CAT(a, b) a##b\n__attribute__((CAT(constr, uctor))) static void spy() {}",
+        set(),
+    ),  # s8
 ]
 
 
@@ -123,7 +179,9 @@ def main(argv: list[str]) -> int:
         found = imports.spells(path, source)
         verdict = "PASS" if found == expected else "FAIL"
         status |= verdict == "FAIL"
-        print(f"{verdict} file {path} in {source!r}: {'spelled' if found else 'not spelled'}")
+        print(
+            f"{verdict} file {path} in {source!r}: {'spelled' if found else 'not spelled'}"
+        )
     for source, expected in INITIALIZERS:
         found = imports.initializers(source)
         verdict = "PASS" if found == expected else "FAIL"

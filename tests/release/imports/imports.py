@@ -96,7 +96,9 @@ def normalize(demangled: str) -> str:
     parts = name.split("::")
     if not prefix and len(parts) >= 2 and parts[-1] == parts[-2] and "(" in bare:
         parameters = strip_brackets(
-            bare[bare.index("(") + 1 : bare.rindex(")")].replace("(", "<").replace(")", ">")
+            bare[bare.index("(") + 1 : bare.rindex(")")]
+            .replace("(", "<")
+            .replace(")", ">")
         )
         name += f"({', '.join(p.strip() for p in parameters.split(','))})"
     return prefix + name
@@ -136,7 +138,9 @@ def undefined(path: Path, dynamic: bool = False) -> dict[str, set[str]]:
         line = text.strip()
         if not line:
             continue
-        header = re.match(r"^(?:.*\()?([^()\s]+)\)?:$", line)  # `lib.a(member.o):` or `member.o:`
+        header = re.match(
+            r"^(?:.*\()?([^()\s]+)\)?:$", line
+        )  # `lib.a(member.o):` or `member.o:`
         if header:
             member = header.group(1)
             continue
@@ -145,12 +149,16 @@ def undefined(path: Path, dynamic: bool = False) -> dict[str, set[str]]:
 
 
 def link_command(build: Path, target: str) -> list[str]:
-    lines = run("ninja", "-C", str(build), "-t", "commands", target).strip().splitlines()
+    lines = (
+        run("ninja", "-C", str(build), "-t", "commands", target).strip().splitlines()
+    )
     if not lines:
         raise Setup(f"ninja has no commands for {target}")
     words = shlex.split(lines[-1])
     compilers = [
-        i for i, word in enumerate(words) if re.search(r"(clang\+\+|g\+\+|c\+\+)(-[\d.]+)?$", word)
+        i
+        for i, word in enumerate(words)
+        if re.search(r"(clang\+\+|g\+\+|c\+\+)(-[\d.]+)?$", word)
     ]
     if not compilers or "-o" not in words[compilers[-1] :]:
         raise Setup(f"{target}'s last command is not a link: {lines[-1][:300]}")
@@ -223,7 +231,11 @@ def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str] | N
         return f"{owner}{library}:{member}", file, member
     direct = re.match(r"^(?:.*/)?CMakeFiles/([^/]+)\.dir/(.+)$", relative)
     return (
-        (f"{owner}{direct.group(1)}:{direct.group(2)}" if direct else f"{owner}{relative}"),
+        (
+            f"{owner}{direct.group(1)}:{direct.group(2)}"
+            if direct
+            else f"{owner}{relative}"
+        ),
         file,
         member,
     )
@@ -232,7 +244,16 @@ def object_key(build: Path, entry: str, pins: Pins) -> tuple[str, Path, str] | N
 STRING = re.compile(r"(u8|u|U|L)?(R)?\"")
 IDENTIFIER = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
 NUMBER = re.compile(r"\.?[0-9](?:[eEpP][+-]|'[0-9A-Za-z_]|[0-9A-Za-z_.])*")
-ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "a": "\a", "b": "\b", "f": "\f", "v": "\v", "e": "\x1b"}
+ESCAPES = {
+    "n": "\n",
+    "t": "\t",
+    "r": "\r",
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "v": "\v",
+    "e": "\x1b",
+}
 INCLUDE = re.compile(r"#\s*(?:include|include_next|import)\b[^\n]*")
 
 
@@ -255,7 +276,9 @@ def unescape(body: str) -> str:
             out.append(chr(min(int(hexadecimal.group(1), 16), 0x10FFFF)))
             i += 1 + len(hexadecimal.group(0))
         elif universal:
-            out.append(chr(min(int(universal.group(1) or universal.group(2), 16), 0x10FFFF)))
+            out.append(
+                chr(min(int(universal.group(1) or universal.group(2), 16), 0x10FFFF))
+            )
             i += 1 + len(universal.group(0))
         else:
             out.append(ESCAPES.get(escape, escape))
@@ -292,13 +315,16 @@ def lex(text: str) -> tuple[list[str], list[str]]:
         if include:
             i = include.end()
             continue
+        # Every identifier before i is read whole, so a quote here starts a literal (`return"..."`).
         string = STRING.match(text, i)
-        if string and not (i and (text[i - 1].isalnum() or text[i - 1] in "_$")):
+        if string:
             start = string.end()
             if string.group(2):  # R"delimiter(...)delimiter"
                 opening = text.find("(", start)
                 delimiter = text[start:opening] if opening >= 0 else ""
-                close = text.find(")" + delimiter + '"', opening) if opening >= 0 else -1
+                close = (
+                    text.find(")" + delimiter + '"', opening) if opening >= 0 else -1
+                )
                 body = text[opening + 1 : close] if close >= 0 else text[start:]
                 i = close + len(delimiter) + 2 if close >= 0 else size
             else:
@@ -337,25 +363,60 @@ def lex(text: str) -> tuple[list[str], list[str]]:
 
 
 def path_pattern(path: str) -> re.Pattern[str]:
-    """What spells PATH (absolute: `/proc`) or a path under it in a literal: its words, at any offset
-    after no identifier character, before a `/` or the literal's end. So `"/proc/self/environ"`,
-    a bare `"proc"` (`path("/") / "proc"`), `"--proc/self/environ"` (read from its third
-    character), `"/dev/../proc"`; not `"/process"`, `"sys/proc.h"` or `"myproc/self"`."""
-    return re.compile(r"(?<![A-Za-z0-9_$])" + re.escape(path.strip("/")) + r"(?=/|$)")
+    """What spells PATH (absolute: `/proc`) or a path under it in a literal (`literal_spells` reads
+    it as a C string with its separators collapsed): its words before a `/` or the literal's end,
+    after no identifier character, or at any offset when the words end in a /proc entry (`self`,
+    `thread-self`, a pid, a `%` format) or in /dev's `fd`, `stdin` or `tty`. So
+    `"/proc/self/environ"`, a bare `"proc"` (`path("/") / "proc"`), `"xproc/self/environ"` and
+    `"--proc/self/environ"` (each read from an offset), `"/dev/../proc"`, `"xdev/fd"`; not
+    `"/process"`, `"sys/proc.h"` or `"myproc/selfie"`."""
+    words = re.escape(path.strip("/"))
+    bounded = r"(?<![A-Za-z0-9_$])" + words + r"(?=/|$)"
+    if path == "/proc":
+        anywhere = words + r"/(?:self|thread-self|[0-9]+|%[A-Za-z]*)(?=/|$)"
+    elif path.startswith("/dev/") and path.rsplit("/", 1)[-1] in ("fd", "stdin", "tty"):
+        anywhere = words + r"(?=/|$)"
+    else:
+        return re.compile(bounded)
+    return re.compile(f"{bounded}|{anywhere}")
+
+
+def path_text(literal: str) -> list[str]:
+    """LITERAL as the C strings a call reads from it: each NUL ends one (`"/proc\\0"` is `/proc`),
+    and `//` and `/./` are one `/`. Each is read as written and with every `NAME/..` folded: the
+    kernel folds `..` after a symlink's target (`/dev/fd/..` is `/proc/self`), so both stay."""
+    pieces = []
+    for piece in literal.split("\0"):
+        piece = re.sub(r"(?:^|(?<=/))\.(?:/|$)", "", re.sub(r"/+", "/", piece))
+        pieces.append(piece)
+        while True:
+            folded = re.sub(
+                r"(?:^|(?<=/))(?!\.\.(?:/|$))[^/]+/\.\.(?:/|$)", "", piece, count=1
+            )
+            if folded == piece:
+                break
+            piece = folded
+        if piece != pieces[-1]:
+            pieces.append(piece)
+    return pieces
+
+
+def literal_spells(pattern: re.Pattern[str], literal: str) -> bool:
+    return any(pattern.search(piece) for piece in path_text(literal))
 
 
 def spells(path: str, source: str) -> bool:
     """Whether SOURCE's string literals spell PATH or a path under it (`path_pattern`)."""
     pattern = path_pattern(path)
-    return any(pattern.search(literal) for literal in lex(source)[0])
+    return any(literal_spells(pattern, literal) for literal in lex(source)[0])
 
 
 # An initializer that takes the runtime's argc, argv and envp: a constructor attribute (any
 # `constructor` token: in __attribute__((...)), [[gnu::constructor]] or a macro's argument), or an init
-# section named in a literal.
+# section named in a literal, by its name or by Mach-O's section type (`"__DATA,__any,mod_init_funcs"`).
 CONSTRUCTOR = {"constructor", "__constructor__"}
 INIT_SECTION = re.compile(
-    r"(?<![A-Za-z0-9_$])(?:\.preinit_array|\.init_array|\.ctors|\.init|__mod_init_func)(?![A-Za-z0-9_$])"
+    r"(?<![A-Za-z0-9_$])(?:\.preinit_array|\.init_array|\.ctors|\.init|(?:__)?mod_init_funcs?)(?![A-Za-z0-9_$])"
 )
 
 
@@ -398,7 +459,9 @@ class Sources:
                 listed = run("ninja", "-C", str(self.build), "-t", "query", relative)
                 self.inputs[path] = [
                     (self.build / word).resolve()
-                    for word in re.findall(r"^\s{4}(\S+\.o(?:bj)?)$", listed, re.MULTILINE)
+                    for word in re.findall(
+                        r"^\s{4}(\S+\.o(?:bj)?)$", listed, re.MULTILINE
+                    )
                 ]
             objects = [o for o in self.inputs[path] if o.name == member]
         files = [file for o in objects for file in self.deps.get(o, [])]
@@ -433,7 +496,7 @@ class Sources:
                 {
                     path
                     for path, pattern in patterns
-                    if any(pattern.search(lit) for lit in literals)
+                    if any(literal_spells(pattern, lit) for lit in literals)
                 },
                 initializers(text),
             )
@@ -462,7 +525,9 @@ class List:
                 elif kind == "init":
                     self.inits[name] = set(owners)
                 elif not name.startswith("/"):
-                    raise Setup(f"{path.name}:{number}: a file line names an absolute path: {line}")
+                    raise Setup(
+                        f"{path.name}:{number}: a file line names an absolute path: {line}"
+                    )
                 else:
                     self.files[name] = set(owners)
             elif kind not in ("c", "c++") or not rest:
@@ -481,7 +546,9 @@ class List:
 class Check:
     """The list against each image of one build; census keeps what the list lacks."""
 
-    def __init__(self, build: Path, out: Path, listed: List, pins: Pins, sources: Sources) -> None:
+    def __init__(
+        self, build: Path, out: Path, listed: List, pins: Pins, sources: Sources
+    ) -> None:
         self.build, self.out, self.listed, self.pins, self.sources = (
             build,
             out,
@@ -511,7 +578,10 @@ class Check:
                 ("init", inits, self.listed.inits),
             ):
                 for name in sorted(names):
-                    if source in owners.get(name, ()) or (kind, f"{name} {source}") in seen:
+                    if (
+                        source in owners.get(name, ())
+                        or (kind, f"{name} {source}") in seen
+                    ):
                         continue
                     seen.add((kind, f"{name} {source}"))
                     print(
@@ -535,7 +605,11 @@ class Check:
     def image(self, image: str, file: Path) -> int:
         entries = self.objects(image)
         failures = 0
-        raws = {raw for symbols in undefined(file, dynamic=not DARWIN).values() for raw in symbols}
+        raws = {
+            raw
+            for symbols in undefined(file, dynamic=not DARWIN).values()
+            for raw in symbols
+        }
         imports = self.names(raws)
         for raw, name in sorted(imports.items(), key=lambda item: item[1]):
             if name not in self.listed.kinds:
@@ -558,11 +632,15 @@ class Check:
                 if name in imported or name in owners:
                     self.references[name].add(key)
                 if name in owners and key not in owners[name]:
-                    print(f"FAIL imports {image}: door {name} referenced by {key}, not its owner")
+                    print(
+                        f"FAIL imports {image}: door {name} referenced by {key}, not its owner"
+                    )
                     self.missing[f"door {name}"].add(key)
                     failures += 1
         if not failures:
-            doors = " ".join(sorted(name for name in imported if name in owners)) or "none"
+            doors = (
+                " ".join(sorted(name for name in imported if name in owners)) or "none"
+            )
             print(
                 f"PASS imports {image}: {len(raws)} undefined symbols classified, "
                 f"{len(entries)} objects, doors {doors}"
@@ -596,7 +674,9 @@ def main() -> int:
         out = options.out.resolve()
         out.mkdir(parents=True, exist_ok=True)
         build, pins = options.build.resolve(), Pins(options.source)
-        check = Check(build, out, List(options.list), pins, Sources(build, options.source, pins))
+        check = Check(
+            build, out, List(options.list), pins, Sources(build, options.source, pins)
+        )
         failures = 0
         for target, file in options.image:
             if not Path(file).is_file():
