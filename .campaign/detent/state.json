@@ -20534,6 +20534,26 @@
         "todo": "d967f3b1"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-turndriver-trim (its journal waits on jobs 261229-110048-3b8768, 261229-110052-b910eb, 261229-110056-116e7c, 261229-110101-b3e313, 261229-110105-6f626f and 261229-110109-9de2f1, which passed 6 min ago; new): `campaign status hunt-turndriver-trim`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T11:25:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T11:25:21",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1640",
+      "items": {
+        "hunt-turnlog-docs": "hunt-turnlog-docs"
+      },
+      "settles": {
+        "start": [
+          "hunt-turnlog-docs"
+        ]
+      },
+      "text": "hunt-turndriver-trim landed: unlocks hunt-turnlog-docs"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -44212,6 +44232,8 @@
     "hunt-turnlog-docs": {
       "accepted": {},
       "after": [],
+      "base": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+      "branch": "quest/detent/hunt-turnlog-docs",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -44231,6 +44253,7 @@
         "docs/**",
         "README.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-turnlog-docs",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -44240,9 +44263,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "journal docs state TurnLog's descriptor cost, its warm-up regrowth and that it is one per loop",
-      "updated": "2026-12-27T15:56:39"
+      "updated": "2026-12-29T11:26:18",
+      "worktree": "../journal-wt/detent/hunt-turnlog-docs"
     },
     "hunt-turnlog-regrow": {
       "accepted": {},
