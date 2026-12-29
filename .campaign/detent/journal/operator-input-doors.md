@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 4, D272: code done; probe 261229-131152-d03648 before the round's jobs)
+State: working (round 4, D272: code done; probe 261229-131615-92c714 before the round's jobs)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,8 +44,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
     five patches insert a `[[gnu::used]]` block after `#include <vector>` (no getenv, no
     unclassified symbol). Generator: home .scratch/detent/operator-input-doors/make_mutants.py
     (rerun it after any relay main.cc change: `python3 make_mutants.py WORKTREE [NAMES]`).
-  - Probe 261229-125308-6ea944 was cancelled unrun (superseded); 261229-131152-d03648 at
-    Detent:bec19066 replaces it (build, args_probes clang++, imports, imports_names,
+  - Probes 261229-125308-6ea944 and 261229-131152-d03648 were cancelled unrun (head moved, not
+    cited in Evidence); 261229-131615-92c714 at Detent:e325e3a7 replaces them (build, args_probes clang++, imports, imports_names,
     config_effective, config_selftest, state census, agent_cli).
   - D14 (Detent:6a308682): inputs ROLE prints `command` and `positional` entries; inputs.txt
     excludes each answer, command word and positional by reason. Sites: relay, authority, agent,
@@ -82,7 +82,7 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Next
 
-1. Read probe 261229-131152-d03648 whole: a build or args_probe error is fixed first; a
+1. Read probe 261229-131615-92c714 whole: a build or args_probe error is fixed first; a
    `defines main` or door FAIL on `IMAGE:detent_cli/main.cc.o` (the main object compiles the process
    part) names an owner key to add to imports.txt; a coverage FAIL names an inputs.txt exclusion.
 2. Commit State "ready for review", then the round's jobs at that head (each its own build dir):
@@ -122,6 +122,8 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | A3 | at Detent:67063e9f (pending): suite 261227-005333-5c183f (the golden); fails without 261227-005328-617901 (logging_flag_added); msg-1: test_set 261227-005330-fe6665 |
 | A5 | round 3 at Detent:67063e9f: 261227-005223-db0672 (binding probes, passed); 261227-005226-403275 failed in setup (no --ref BASE, D20); the review's 261227-011718-e33fbc against 2e7ad344 passed. Round 4: Next 5 |
 | A4 | CI on the push of the branch head (code at Detent:67063e9f) |
+
+Pending probe (no criterion): 261229-131615-92c714 at Detent:e325e3a7, the round's code built and its targeted tests.
 
 ## Result
 
