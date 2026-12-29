@@ -14,7 +14,7 @@ Every journal doc sentence about TurnLog's descriptors, allocations and multipli
 ## Acceptance criteria
 
 - A1 [artifact] The journal docs (docs/mechanisms/turn-log-pools.md and any other page that states it) give TurnLog's descriptor count as one per data segment, with the lag example's numbers.
-- A2 [artifact] The warm-up exclusion names regrowth after a halving (2 allocations once per halving), checked against the allocation test's output (a job).
+- A2 [artifact] The warm-up exclusion names regrowth after a trim with its measured count (3 allocations on 2 turns per drop to a quarter at journal:24e38a3's quarter trim; the review's "2 per halving" predates it), checked against a job's output.
 - A3 [artifact] No journal doc says TurnLog is one per host; each says one per loop.
 - A4 The suite check passes at the landed code.
 
