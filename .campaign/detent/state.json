@@ -20666,6 +20666,18 @@
         "todo": "7d0ac3e3"
       },
       "text": "to do, critical path first:\ntodo: review short-string-codec (its journal says waiting on jobs 261229-133742-230f4a 261229-133756-b1f310 261229-133803-8c900b 261229-133810-01f095 261229-133816-fc0daf 261229-133822-815860 261229-133830-2f3a3a 261229-133837-665371 261229-133845-0d1fb2 261229-133852-17429a 261229-133859-07f9d1 261229-133907-b2ee76 261229-133914-5ca41a; then launch its correctness review; new): `campaign set short-string-codec status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T12:45:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T12:45:30",
+      "by": "short-string-codec",
+      "closed": "folded instead: ShortString goes in reader.hh, short_string.hh dropped; tests/release/** is held by operator-input-doors",
+      "id": "msg-1644",
+      "text": "short-string-codec asks for 4 paths in its file set: src/detent_reader/CMakeLists.txt (add include/detent/short_string.hh to the development install(FILES) beside reader.hh, line 38) and tests/release/install/expected/{sdk,agent,full}.txt (list include/detent/short_string.hh). reader.hh includes the new codec header, so an installed reader.hh without it would not compile. One line each, no other change. If you prefer not, I fold detent::ShortString into reader.hh instead and drop short_string.hh; say which."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
