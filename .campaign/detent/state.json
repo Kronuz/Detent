@@ -44312,6 +44312,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -44322,6 +44323,47 @@
         "docs/**",
         "README.md",
         "include/journal/journal.h"
+      ],
+      "history": [
+        {
+          "at": "2026-12-29T13:32:37",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "docs plus a one-line comment; GitHub's macos-arm64 runner never acquired (cancelled twice on run 52577939354); every other leg green, including macos-x86_64 on the rerun; the suite ran on this macOS arm64 host. Deferred to main's CI",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
       ],
       "journal": "../Detent-wt/detent/hunt-turnlog-docs",
       "landed": [],
@@ -44335,7 +44377,7 @@
       "risk": "low",
       "status": "active",
       "title": "journal docs state TurnLog's descriptor cost, its warm-up regrowth and that it is one per loop",
-      "updated": "2026-12-29T11:44:21",
+      "updated": "2026-12-29T13:32:37",
       "worktree": "../journal-wt/detent/hunt-turnlog-docs"
     },
     "hunt-turnlog-regrow": {
