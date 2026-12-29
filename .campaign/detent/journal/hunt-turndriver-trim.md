@@ -1,6 +1,6 @@
 # hunt-turndriver-trim: journal
 
-State: waiting on jobs 261229-110048-3b8768 261229-110052-b910eb 261229-110056-116e7c 261229-110101-b3e313 261229-110105-6f626f 261229-110109-9de2f1
+State: ready for review
 Quest: .campaign/detent/quests/hunt-turndriver-trim.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,7 +15,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Wait on the jobs: A1 3b8768 (warm at head), A2 b910eb (fails-without trim-nothing), A3 116e7c + b3e313 (evict_trims_pools; fails-without log-stage-untrimmed), A4 6f626f (seal, recycle, warm: no allocation on a steady turn), A6 9de2f1 (suite).
+1. Done; the lead lands. Jobs were: A1 3b8768 (warm at head), A2 b910eb (fails-without trim-nothing), A3 116e7c + b3e313 (evict_trims_pools; fails-without log-stage-untrimmed), A4 6f626f (seal, recycle, warm: no allocation on a steady turn), A6 9de2f1 (suite).
 2. Paste `campaign brief`'s table into Evidence; write Result.
 
 ## Blocked on
@@ -33,10 +33,18 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
+| A1 | 261229-110048-3b8768 |
+| A2 | 261229-110048-3b8768; fails without: 261229-110052-b910eb (trim-nothing, journal:b3648d1) |
+| A3 | 261229-110056-116e7c; fails without: 261229-110101-b3e313 (log-stage-untrimmed, journal:d51e9c9) |
+| A4 | 261229-110105-6f626f |
 | A5 | docs/mechanisms/turn-log-pools.md, section "TurnDriver's buffers" (journal:9c2563b) |
-| A1-A4, A6 | jobs above; paste `campaign brief` table when done |
+| A6 | 261229-110109-9de2f1 |
+
+Probe 261227-160519-bcb152 (586454f, untagged) passed too. CI at 9c2563b was running at brief time.
 
 ## Result
+
+TurnDriver::trim (turn_driver.h) cuts pending_, flight_, records_ and order_ to their share once the log's groups (new TurnLog::groups()) fall to a quarter of what they were sized for; at zero groups they are freed; skipped in flight or in a sealer, owed to completed(). A 4,096-record peak (4096 slots each, about 1 MB per loop) falls to 1024, 64, 1, 0 slots at 1024, 64, 1, 0 groups, and stays at 4096 at 1500 groups. evict_trims_pools bound is now peak*104 + 4096 (4096 groups: 425,344 B held against 430,080; the untrimmed stage vector gives 621,952 B and fails). Docs: docs/mechanisms/turn-log-pools.md.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
