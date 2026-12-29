@@ -20519,6 +20519,21 @@
         "todo": "c9fe3587"
       },
       "text": "to do, critical path first:\ntodo: land hunt-faultfs-dirty-rules (nothing keeps it from landing; new): `campaign land hunt-faultfs-dirty-rules`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T11:16:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T11:16:20",
+      "by": "campaign",
+      "closed": "all six jobs ended as required; the contributor is live and finishing the journal",
+      "id": "msg-1639",
+      "settles": {
+        "todo": "d967f3b1"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-turndriver-trim (its journal waits on jobs 261229-110048-3b8768, 261229-110052-b910eb, 261229-110056-116e7c, 261229-110101-b3e313, 261229-110105-6f626f and 261229-110109-9de2f1, which passed 6 min ago; new): `campaign status hunt-turndriver-trim`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
