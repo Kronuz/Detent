@@ -41,3 +41,5 @@ Lead, 2026-12-26 (converge): ruling: Architecture review reviews/operator-input-
 ## Tasks
 
 None planned; one contributor.
+
+Owner, 2026-12-29 (D272): option A. A sixth named limit, C6: a spelling crafted to defeat the lexical source reader (a literal or name split, joined or placed so the reader's lexer does not see what the compiler reads). Round 3 review D16-D18 rows cite C6 where their route is such a spelling; any part of them that is an ordinary read is a defect and is fixed. One bounded round fixes D13 (a program defining a friend detent_cli names), D14 (`Flag` over `commands`; `inputs ROLE` prints every table), D15 (the printed table is the table the image starts, not a hand mapping) and D20 (A5's differential with its `--ref BASE`, exiting 125 on setup), each class swept with a value-checking test per site; D19's five always-killed mutants are made to depend on their rule. Then a whole-mechanism re-review at max (V5) and landing. No further round: a new class goes to the owner.
