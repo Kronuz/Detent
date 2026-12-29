@@ -21366,17 +21366,46 @@
         "tests/support/**"
       ],
       "hunt": "test_agent_store_crash's heavy tail",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-29T13:42:04",
+          "ci_skipped": "test-only quest (tests/detent_agent/test_agent_store_crash.cc, tests/support); CI on the branch green (run 51958276800); the only red is the Bottles release workflow, whose macos-26 bottle job was cancelled without a runner",
+          "commit": "a43bd9c10c2a2b87b521e76dade5523bbf8ccc07",
+          "criteria": {
+            "A1": "261229-123823-6f5dc0, 261229-123823-8145d2, 261229-123824-a15ce1, 261229-123824-3361a5, 261229-123824-5535a7, 261229-123823-606130",
+            "A2": "261229-123823-6f5dc0, 261229-123823-8145d2, 261229-123824-a15ce1, 261229-123824-3361a5, 261229-123824-5535a7",
+            "A3": "261226-080220-d25488 (passed at a2729b6ac091; only 4 merges from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "c6b3663123677d681499363cfcc0118c4cb5a0fe",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-080220-d25488",
+              "level": "light",
+              "seconds": 828.1,
+              "state": "done",
+              "what": "agent-store-crash-tail check suite at c6b366312367"
+            }
+          ],
+          "final": true,
+          "from": "f654d07367ee03ec0286a7eb4e48b1b0db716170",
+          "reason": "",
+          "tested": "12fae3ab7919ef35ba6397ab17a3affa5c3b2bcc"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_agent_store_crash finishes in bounded time under a loaded suite",
-      "updated": "2026-12-29T12:35:31",
-      "worktree": "../Detent-wt/detent/agent-store-crash-tail"
+      "updated": "2026-12-29T13:42:27",
+      "worktree": ""
     },
     "api-unprefixed": {
       "accepted": {
