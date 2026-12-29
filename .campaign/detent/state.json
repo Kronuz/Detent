@@ -70943,6 +70943,47 @@
       "title": "sha256 AVX2 kernel for x86_64 without SHA-NI",
       "updated": "2026-11-08T15:38:38"
     },
+    "short-string-codec": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:CI",
+          "level": "light",
+          "minutes": 60,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/short-string.md",
+        "docs/mechanisms/short-string.md",
+        "include/detent/short_string.hh",
+        "include/detent/reader.hh",
+        "tests/detent_reader/**",
+        "bindings/python/**",
+        "bindings/rust/**",
+        "bindings/tests/**"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
+      "updated": "2026-12-29T12:39:29"
+    },
     "split-consensus": {
       "accepted": {},
       "after": [
