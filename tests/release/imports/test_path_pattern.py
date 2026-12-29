@@ -1,6 +1,7 @@
 """The import list's source reader by value (docs/mechanisms/operator-input-freeze.md, "Import
 list"): each spelling of a /proc or /dev/fd path a source can write, as `file` lines read it
-(`spells`), and each initializer spelling rule 4 reads (`initializers`).
+(`spells`), each initializer spelling rule 4 reads (`initializers`), and the `defines` line each
+defined symbol falls under (`defines_line`).
 
 test_path_pattern.py IMPORTS_PY
 """
@@ -166,6 +167,17 @@ INITIALIZERS = [
     ),  # s8
 ]
 
+# (a defined symbol's list name, the `defines` line it falls under)
+DEFINES = [
+    ("main", "main"),
+    ("detent_cli::exec", "detent_cli::exec"),
+    ("detent_cli::testing::text", "detent_cli::testing::"),
+    ("detent_cli::testing::args", "detent_cli::testing::"),
+    ("detent_cli::testing", None),
+    ("detent_cli::executable", None),
+    ("my::main", None),
+]
+
 
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
@@ -182,6 +194,12 @@ def main(argv: list[str]) -> int:
         print(
             f"{verdict} file {path} in {source!r}: {'spelled' if found else 'not spelled'}"
         )
+    lines = {"main": set(), "detent_cli::exec": set(), "detent_cli::testing::": set()}
+    for name, expected in DEFINES:
+        found = imports.defines_line(lines, name)
+        verdict = "PASS" if found == expected else "FAIL"
+        status |= verdict == "FAIL"
+        print(f"{verdict} defines {name}: {found or 'no line'}")
     for source, expected in INITIALIZERS:
         found = imports.initializers(source)
         verdict = "PASS" if found == expected else "FAIL"

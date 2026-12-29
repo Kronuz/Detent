@@ -1,0 +1,14 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -161,6 +161,11 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
+ } // namespace detent::relay::process
+ 
+ #ifndef DETENT_PROCESS_SETTINGS_ONLY
++
++// Mutant (design r3 D13): this object defines Forwarded's one reader for itself.
++int detent_cli::exec(const std::string &, const detent_cli::Forwarded &argv) {
++	return static_cast<int>(argv.words_.size());
++}
+ #include "../detent_cli/config.hh"
+ #include "../detent_cli/descriptors.hh"
+ #include "../detent_cli/main.hh"

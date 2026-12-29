@@ -3,7 +3,8 @@
 # objects that may reference it, none for a door no object may use; `file PATH OWNER...` is a path,
 # and every path under it, only its owner sources may spell in a string literal; `init NAME
 # OWNER...` is an initializer spelling (a constructor attribute, an init section) only its owner
-# sources may hold. Add lines from `imports.py census`; a new door, or an owner, is a reviewed edit.
+# sources may hold; `defines NAME OWNER...` is a symbol (every one under it, for a NAME ending in
+# `::`) only its owner objects may define. Add lines from `imports.py census`; a new door, or an owner, is a reviewed edit.
 
 # The environment: read only through detent_cli's environment door (and the pinned logger's and the
 # dumper's own); nothing writes it or scans it.
@@ -20,6 +21,16 @@ door clearenv
 # argv outside main's parameters.
 door _NSGetArgv
 door _NSGetArgc
+
+# The functions detent_cli befriends to read a private word, each defined only by its owner object, so
+# no program defines one for itself (design r3 D13, D16): main (argv), exec (Forwarded's words) and
+# the testing functions (a refusal's text, a test's Argv and Args), which only the dumper calls.
+defines main detent_cli_main:detent_cli/main.cc.o release_config_dump:release/compat/config_dump.cc.o
+defines detent_cli::exec detent_cli:args.cc.o
+defines detent_cli::testing:: detent_cli_testing:testing.cc.o release_config_dump:release/compat/config_dump.cc.o
+door detent_cli::testing::text release_config_dump:release/compat/config_dump.cc.o
+door detent_cli::testing::argv release_config_dump:release/compat/config_dump.cc.o
+door detent_cli::testing::words release_config_dump:release/compat/config_dump.cc.o
 
 # argv, the environment and the auxiliary vector (AT_EXECFN) read as files: any /proc path
 # (/proc/self/cmdline, /proc/PID/environ, /proc/self/stat, a name under an opened /proc), and

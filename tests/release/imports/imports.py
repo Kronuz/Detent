@@ -13,7 +13,9 @@ translation unit and headers, from Ninja's deps log) are read as C++ tokens (`le
 line's path, or a path under it, may be spelled in a string literal only by its owner sources
 (`spells`), and an initializer (a constructor attribute, an init section's name) only by an `init`
 line's owners (`initializers`). check prints a FAIL line per unclassified symbol, per door
-reference, per path and per initializer outside its owners, a PASS line per image, and exits 1 on
+reference, per path, per initializer and per definition outside its owners (a `defines` line: a
+function detent_cli befriends to read a private word is defined only by its owner object), a PASS
+line per image, and exits 1 on
 any FAIL;
 `FAIL imports: setup: ...` says the check could not run (exit 125). census prints the lines the
 list lacks and, per symbol, the objects that reference it.
@@ -129,9 +131,13 @@ class Names:
         return name[1:] if DARWIN and name.startswith("_") else name
 
 
-def undefined(path: Path, dynamic: bool = False) -> dict[str, set[str]]:
-    """Undefined symbols of an object, an image or each archive member, by member ("" else)."""
-    command = ["nm", "-u"] + (["-D"] if dynamic else []) + [str(path)]
+def undefined(
+    path: Path, dynamic: bool = False, defined: bool = False
+) -> dict[str, set[str]]:
+    """Undefined symbols of an object, an image or each archive member, by member ("" else); with
+    DEFINED, the external symbols each defines instead (weak ones too)."""
+    flags = ["-g", "--defined-only"] if defined else ["-u"]
+    command = ["nm", *flags] + (["-D"] if dynamic else []) + [str(path)]
     out: dict[str, set[str]] = defaultdict(set)
     member = ""
     for text in run(*command).splitlines():
@@ -505,23 +511,27 @@ class Sources:
 
 class List:
     """LIST's lines: `c NAME`, `c++ NAME` (each a symbol that is no door), `door NAME OWNER...`,
-    `file PATH OWNER...` (a path only its owner sources spell, `spells`) and `init NAME OWNER...` (an
-    initializer only its owner sources spell, `initializers`)."""
+    `file PATH OWNER...` (a path only its owner sources spell, `spells`), `init NAME OWNER...` (an
+    initializer only its owner sources spell, `initializers`) and `defines NAME OWNER...` (a symbol
+    only its owner objects define; a NAME ending in `::` is every symbol under it)."""
 
     def __init__(self, path: Path) -> None:
         self.kinds: dict[str, str] = {}
         self.owners: dict[str, set[str]] = {}
         self.files: dict[str, set[str]] = {}
         self.inits: dict[str, set[str]] = {}
+        self.defines: dict[str, set[str]] = {}
         for number, text in enumerate(path.read_text().splitlines(), 1):
             line = text.split("#", 1)[0].strip()
             if not line:
                 continue
             kind, _, rest = line.partition(" ")
-            if kind in ("door", "file", "init") and rest:
+            if kind in ("door", "file", "init", "defines") and rest:
                 name, *owners = rest.split()
                 if kind == "door":
                     self.owners[name] = set(owners)
+                elif kind == "defines":
+                    self.defines[name] = set(owners)
                 elif kind == "init":
                     self.inits[name] = set(owners)
                 elif not name.startswith("/"):
@@ -533,14 +543,28 @@ class List:
             elif kind not in ("c", "c++") or not rest:
                 raise Setup(
                     f"{path.name}:{number}: not `c NAME`, `c++ NAME`, `door NAME OWNER...`, "
-                    f"`file PATH OWNER...` or `init NAME OWNER...`: {line}"
+                    f"`file PATH OWNER...`, `init NAME OWNER...` or `defines NAME OWNER...`: {line}"
                 )
             else:
                 name = rest.strip()
-            key = f"{kind} {name}" if kind in ("file", "init") else name
+            key = f"{kind} {name}" if kind in ("file", "init", "defines") else name
             if key in self.kinds:
                 raise Setup(f"{path.name}:{number}: {name} is listed twice")
             self.kinds[key] = kind
+
+
+def defines_line(defines: dict[str, set[str]], name: str) -> str | None:
+    """The `defines` line NAME falls under: its own, or the longest `PREFIX::` it starts with."""
+    if name in defines:
+        return name
+    under = [line for line in defines if line.endswith("::") and name.startswith(line)]
+    return max(under, key=len) if under else None
+
+
+def mangled_hint(line: str) -> str:
+    """What a raw symbol under LINE holds: a C name itself, a C++ one its first name's `<len><name>`."""
+    first = line.split("::", 1)[0]
+    return f"{len(first)}{first}" if "::" in line else first
 
 
 class Check:
@@ -560,6 +584,7 @@ class Check:
         self.missing: dict[str, set[str]] = defaultdict(set)
         self.references: dict[str, set[str]] = defaultdict(set)
         self.archives: dict[Path, dict[str, set[str]]] = {}
+        self.definitions: dict[Path, dict[str, set[str]]] = {}
 
     def spelled(
         self, image: str, key: str, path: Path, member: str, seen: set[tuple[str, str]]
@@ -589,6 +614,30 @@ class Check:
                     )
                     self.missing[f"{kind} {name}"].add(source)
                     failures += 1
+        return failures
+
+    def defined(self, image: str, key: str, path: Path, member: str) -> int:
+        """FAIL lines for the symbols the object defines under a `defines` line it does not own."""
+        defines = self.listed.defines
+        if not defines:
+            return 0
+        if path not in self.definitions:
+            self.definitions[path] = undefined(path, defined=True)
+        hints = {mangled_hint(line) for line in defines}
+        raws = {
+            raw
+            for raw in self.definitions[path].get(member, set())
+            if Names.plain(raw) in hints
+            or any(hint in raw for hint in hints if hint[0].isdigit())
+        }
+        failures = 0
+        for name in sorted(set(self.names(raws).values())):
+            line = defines_line(defines, name)
+            if line is None or key in defines[line]:
+                continue
+            print(f"FAIL imports {image}: defines {name} by {key}, not its owner")
+            self.missing[f"defines {line}"].add(key)
+            failures += 1
         return failures
 
     def objects(self, image: str) -> list[str]:
@@ -628,6 +677,7 @@ class Check:
                 failures += self.spelled(image, key, path, member, seen)
             if path not in self.archives:
                 self.archives[path] = undefined(path)
+            failures += self.defined(image, key, path, member)
             for name in self.names(self.archives[path].get(member, set())).values():
                 if name in imported or name in owners:
                     self.references[name].add(key)
@@ -652,7 +702,9 @@ class Check:
             for name in sorted(self.missing.get(kind, ())):
                 print(f"CENSUS {kind} {name}")
         for door in sorted(
-            key for key in self.missing if key.startswith(("door ", "file ", "init "))
+            key
+            for key in self.missing
+            if key.startswith(("door ", "file ", "init ", "defines "))
         ):
             print(f"CENSUS {door} {' '.join(sorted(self.missing[door]))}")
         for name in sorted(self.references):

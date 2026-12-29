@@ -1,0 +1,12 @@
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -161,6 +161,9 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
+ } // namespace detent::relay::process
+ 
+ #ifndef DETENT_PROCESS_SETTINGS_ONLY
++
++// Mutant (design r3 D13): this object defines a refusal's text for itself.
++std::string detent_cli::testing::text(const detent_cli::Refused &refused) { return refused.text_; }
+ #include "../detent_cli/config.hh"
+ #include "../detent_cli/descriptors.hh"
+ #include "../detent_cli/main.hh"
