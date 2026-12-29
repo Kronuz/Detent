@@ -1,6 +1,6 @@
 # hunt-turnlog-docs: journal
 
-State: ready for review
+State: ready to land
 Quest: .campaign/detent/quests/hunt-turnlog-docs.md (the lead's; never edit it)
 
 ## Doing
@@ -11,7 +11,7 @@ Quest: .campaign/detent/quests/hunt-turnlog-docs.md (the lead's; never edit it)
 
 ## Next
 
-1. Lead: land (docs only; suite reused from 9c2563b).
+1. Lead: land once CI on journal:1284cec is green (docs only; suite reused from 9c2563b). All of A1-A4 met in `campaign status`.
 
 ## Blocked on
 
