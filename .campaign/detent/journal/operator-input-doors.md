@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 4, D272: D13-D20; D14, D15, D18 and the jobs remain)
+State: working (round 4, D272: code done; probe 261229-131152-d03648 before the round's jobs)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,8 +44,28 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
     five patches insert a `[[gnu::used]]` block after `#include <vector>` (no getenv, no
     unclassified symbol). Generator: home .scratch/detent/operator-input-doors/make_mutants.py
     (rerun it after any relay main.cc change: `python3 make_mutants.py WORKTREE [NAMES]`).
-  - Probe (not evidence) 261229-125308-6ea944 at Detent:7e9659ef: test_release_imports and _names,
-    to check the `defines` owner keys and `nm -g --defined-only` before the round's jobs.
+  - Probe 261229-125308-6ea944 was cancelled unrun (superseded); 261229-131152-d03648 at
+    Detent:bec19066 replaces it (build, args_probes clang++, imports, imports_names,
+    config_effective, config_selftest, state census, agent_cli).
+  - D14 (Detent:6a308682): inputs ROLE prints `command` and `positional` entries; inputs.txt
+    excludes each answer, command word and positional by reason. Sites: relay, authority, agent,
+    get commands; get's and set's (and agent's, via SetInputs) positionals. Tests: mutants
+    commands_value, positional_added (test_release_config_effective).
+  - D18 (Detent:4c2a395a): ConfigInputs::locations (no token accepts it); Variable's consteval
+    ctor refuses a location name or a NUL in any table (kLocationVariables, args.hh); census
+    objects from the deps log, sources incl. pinned (`_deps`), args.hh a door source (it spells
+    the names). Tests: args_probe shapes 27 (m3, by index), 28 (m6, `#x`), 29 (NUL).
+  - D15 (Detent:bec19066): program() goes; detent_image (src/CMakeLists.txt) names each image's
+    main.cc, namespace, table once; detent_cli_main compiles detent_cli/main.cc into the image,
+    which includes the process part and calls start<TABLE>(Argv, NS::configure, NS::run,
+    NS::refuse); run/refuse are declared in each process namespace. The dumper's DETENT_TABLE_*
+    come from the same function. Site 2: start requires ProgramTable (hands_to lists
+    ConfigInputs). Tests: shape 30, mutant image_table_spy. Not more than the per-image main
+    object: no new mechanism (D272 holds).
+  - Mutants (Detent:d78d3fc3): the 9 program()-hooked relay mutants rehooked into run (home
+    .scratch/detent/operator-input-doors/rehook.py); make_mutants.py also writes the D14/D15
+    mutants, five imports.py reverts and reader_shapes (m4 less s5, s6, s8). D22 census rows and
+    freeze.md row 310 refreshed; D21 by the census's deps-log objects.
 Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 | Job | Finding |
@@ -62,45 +82,26 @@ Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
 
 ## Next
 
-1. Read probe 261229-125308-6ea944 whole: a `defines` FAIL at the head means an owner key is wrong
-   (fix imports.txt by the FAIL's key); a setup FAIL means nm's flags. Then D14: config_dump.cc's
-   closure() (:605-633) prints `commands` and `positionals` entries too; inputs.txt excludes by
-   reason the answers (help, -h, --version) and each command word or positional it does not
-   freeze. Sites: every table with `commands` (relay main.cc:80, authority main.cc:103, the agent's
-   and detent's) and with `positionals` (SetInputs, GetInputs). Tests: the review's
-   m2_commands_value and a positional-read patch, each through test_release_config_effective.
-2. D18 (type, then census): ConfigInputs (config.hh:108-112) moves the four location variables
-   out of `variables` into a list the closure prints and no token accepts (`locations`);
-   Variable's consteval constructor (args.hh:130) refuses any table's entry whose name is a
-   location variable. m3 and m6 become args_probe must-not-compile shapes (clang++, g++-16).
-   test_state_census.py reads every own and pinned source of each object from Ninja's deps (as
-   imports.Sources), not src/ only (:105), and its objects from the deps log (D21).
-3. D15 site 1, the design I recommend: program() goes. Each image compiles detent_cli/main.cc
-   itself with its namespace (`target_compile_definitions(IMAGE PRIVATE
-   DETENT_IMAGE=detent::relay::process DETENT_IMAGE_HEADER=...)`), and main is
-   `start(Argv(argc, argv), NS::configure, NS::run, NS::refuse)`; run and refuse move into NS with
-   external linkage. The dumper deduces each role's table from `&NS::configure`'s parameter
-   (`Args<T>`), the role-to-NS list generated once by CMake for both. An overloaded configure is
-   ambiguous in both. `defines main`'s owners become each image's main object; regenerate every
-   relay mutant after (make_mutants.py; defines_main calls program()). Site 2: start
-   static_asserts that Table's closure lists ConfigInputs, since the location functions' callers
-   (founding.cc, producer.cc, managed_host.cc, outside the set) run after configure, where A5
-   forbids Args. Test: m2b as a must-not-compile shape or killed mutant; a table without
-   ConfigInputs as an args_probe shape. If this needs more than the per-image main object, it is
-   a new mechanism: write Blocked on and stop (D272).
-4. Reader-revert mutants (patches of imports.py, through test_release_imports_names, each with its
-   EXPECT): the literal-after-identifier guard, the any-offset anchor, the NUL split, the
-   separator collapse, mod_init_funcs; and the review's m4 relay patch minus s5, s6, s8 through
-   test_release_imports.
-5. The round's jobs at one head: args_probes (clang++, g++-16; A1), binding probes and
-   `differential.sh --ref BASE=/Users/kronuz/code/Kronuz/Detent@$(git merge-base main HEAD)` (A5;
-   b3286931d9ee now), the suite and test_set (A3), every A2 mutant with EXPECT: imports_stdin
-   `door (stdin|__stdinp) referenced by`, p3_proc_path_join and p3_proc_root_join `file /proc
-   spelled by src/detent_relay/main.cc`, p6_exec_shell `door detent_cli::exec referenced by`,
-   p1b_constructor `init constructor spelled by src/detent_relay/main.cc`, the defines_* above,
-   plus round 3's other 16. Then push (CI, A4).
-6. Nits D21 (mutant.sh `ninja -t cleandead`) and D22 (freeze.md:247-284, :310; main.hh:12, :27).
-7. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note).
+1. Read probe 261229-131152-d03648 whole: a build or args_probe error is fixed first; a
+   `defines main` or door FAIL on `IMAGE:detent_cli/main.cc.o` (the main object compiles the process
+   part) names an owner key to add to imports.txt; a coverage FAIL names an inputs.txt exclusion.
+2. Commit State "ready for review", then the round's jobs at that head (each its own build dir):
+   args_probes clang++ and g++-16 (A1); binding probes and `differential.sh` with
+   `--ref BASE=/Users/kronuz/code/Kronuz/Detent@b3286931d9ee` (A5); `campaign verify` suite (A1-A3);
+   test_set (A3); every A2 mutant with EXPECT (mutant.sh PATCH TEST EXPECT):
+   - imports_stdin `door (stdin|__stdinp) referenced by`; p3_proc_path_join, p3_proc_root_join
+     `file /proc spelled by src/detent_relay/main.cc`; p6_exec_shell `door detent_cli::exec
+     referenced by`; p1b_constructor `init constructor spelled by src/detent_relay/main.cc`;
+   - defines_exec, defines_testing_text, defines_main `defines (main|detent_cli::exec|detent_cli::testing::text) by`;
+   - commands_value `coverage: relay's command --review-secret has no row`; positional_added
+     `positional EXTRA has no row`; image_table_spy `coverage: relay's flag --spy has no row`
+     (all test_release_config_effective);
+   - reader_* (test_release_imports_names): literal_after_identifier `(return|EMPTY)"/proc`;
+     offset_anchor `in '.*x(proc|dev)/`; nul_split `"/proc\\0`; separator_collapse
+     `/dev/(fd|stdin) in`; mod_init_funcs `FAIL init in .*mod_init_funcs`; reader_shapes
+     (test_release_imports) `(file /proc|init mod_init_funcs) spelled by src/detent_relay/main.cc`;
+   - round 3's other 16 as before (Evidence A2). Then commit State "waiting on jobs", push (CI, A4).
+3. For the lead: about 45 mutant patches of landed quests no longer apply (round 2's note).
 
 ## Blocked on
 
