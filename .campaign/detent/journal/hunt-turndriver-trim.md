@@ -1,6 +1,6 @@
 # hunt-turndriver-trim: journal
 
-State: ready for review
+State: waiting on jobs 261229-110048-3b8768 261229-110052-b910eb 261229-110056-116e7c 261229-110101-b3e313 261229-110105-6f626f 261229-110109-9de2f1
 Quest: .campaign/detent/quests/hunt-turndriver-trim.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,7 +15,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Submit the A1-A6 jobs (below), set State "waiting on jobs <ids>", wait.
+1. Wait on the jobs: A1 3b8768 (warm at head), A2 b910eb (fails-without trim-nothing), A3 116e7c + b3e313 (evict_trims_pools; fails-without log-stage-untrimmed), A4 6f626f (seal, recycle, warm: no allocation on a steady turn), A6 9de2f1 (suite).
 2. Paste `campaign brief`'s table into Evidence; write Result.
 
 ## Blocked on
@@ -33,7 +33,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A5 | docs/mechanisms/turn-log-pools.md, section "TurnDriver's buffers" (journal:9c2563b) |
+| A1-A4, A6 | jobs above; paste `campaign brief` table when done |
 
 ## Result
 
