@@ -31,6 +31,8 @@ None.
 - Lead (2026-12-26): opened from hunt.md row 85 after it timed out reader-switch-thread-identity's
   suite (923a44); fix the test's cost, not ctest's timeout or the suite's budget.
 
+Lead, 2026-12-29 (converge): extended by 2 rounds: D273.
+
 ## May land early
 
 None.

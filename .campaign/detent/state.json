@@ -2,6 +2,19 @@
   "campaign": "detent",
   "ci": "github",
   "converge": {
+    "agent-store-crash-tail": {
+      "at": 1798569331.75142,
+      "base": {},
+      "decisions": [
+        {
+          "at": "2026-12-29T12:35:31",
+          "was": "converge agent-store-crash-tail: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge agent-store-crash-tail --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 2 rounds: D273"
+        }
+      ],
+      "evidence": 6,
+      "extend": 2
+    },
     "authority-founding": {
       "at": 1797997629.323206,
       "base": {
@@ -21317,7 +21330,7 @@
       "risk": "normal",
       "status": "active",
       "title": "test_agent_store_crash finishes in bounded time under a loaded suite",
-      "updated": "2026-12-26T02:16:28",
+      "updated": "2026-12-29T12:35:31",
       "worktree": "../Detent-wt/detent/agent-store-crash-tail"
     },
     "api-unprefixed": {
