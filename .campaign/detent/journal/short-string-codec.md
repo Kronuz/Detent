@@ -1,6 +1,6 @@
 # short-string-codec: journal
 
-State: waiting on jobs 261229-133742-230f4a 261229-133756-b1f310 261229-133803-8c900b 261229-133810-01f095 261229-133816-fc0daf 261229-133822-815860 261229-133830-2f3a3a 261229-133837-665371 261229-133845-0d1fb2 261229-133852-17429a 261229-133859-07f9d1 261229-133907-b2ee76 261229-133914-5ca41a
+State: ready for review
 Quest: .campaign/detent/quests/short-string-codec.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,6 +21,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (pushed): cxx-digit-off-by-one c4af3783, cxx-decode-length 33eadce0, cxx-fallback b4f73d1d,
   rust-digit-off-by-one 5bcb6059, rust-decode-length f9602025, rust-fallback ff920e58,
   python-fallback 60eb9072. Script: .scratch/short-string-codec/mutants.py (untracked).
+- Round 1 jobs: all 5 head jobs and 7 fails-without passed (each mutant killed by value: e.g.
+  cxx-digit "decode(149094710658345) is not v2:canary", cxx-decode-length "decode(-1239343048068525975)
+  accepted", fallback mutants on the t:not_text row). Suite 261229-133742-230f4a failed 1 of 270:
+  test_installed_testing_component, "fatal error: 'detent/short_string.hh' file not found" (the
+  installed reader.hh included a header the install list lacks).
+- Round 2 (msg-1644 answered by the lead: fold): ShortString moved into include/detent/reader.hh,
+  short_string.hh deleted (`Detent:514b033b`); main merged (`Detent:3bedb532`). Mutants remade at
+  3bedb532 and force-pushed: cxx-digit-off-by-one 59af9a84, cxx-decode-length dcc0b28d, cxx-fallback
+  5aa3e34b, rust-digit-off-by-one e8758d2e, rust-decode-length 96174650, rust-fallback b44af6d4,
+  python-fallback 57f325db.
 
 ## Next
 
@@ -30,10 +40,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-msg-1644 (to the lead, not blocking the code): add src/detent_reader/CMakeLists.txt and
-tests/release/install/expected/{sdk,agent,full}.txt to the file set so the installed SDK ships
-include/detent/short_string.hh beside reader.hh (which includes it). Alternative: fold ShortString into
-reader.hh. Until ruled, an installed reader.hh does not compile without the new header.
+Nothing. msg-1644: the lead ruled the fold (no install-list change; tests/release/** is
+operator-input-doors'); done in `Detent:514b033b`, docs name reader.hh.
 
 ## Evidence
 
@@ -81,5 +89,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - R6 test_detent.py is not ruff-formatted at main (233-line format diff; two ruff-check findings, both
   pre-existing at lines 35 and the threads test). I keep its hand style and leave those; the new
   blocks add no ruff-check finding.
+- R8 (lead's ruling on msg-1644) ShortString lives in reader.hh beside Lookup: the public C++ surface
+  stays one header and the install lists are unchanged.
 - R7 Golden file sits beside scenarios.json; Rust reads it via CARGO_MANIFEST_DIR, Python via
   `__file__`, C++ via a CTest argument (no CMake change in the bindings).
