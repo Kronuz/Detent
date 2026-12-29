@@ -1,6 +1,6 @@
 # hunt-turnlog-docs: journal
 
-State: ready to land
+State: ready for review at journal:ab094e6 (the lead's comment fix); evidence rerun 261229-124236-7d49fd
 Quest: .campaign/detent/quests/hunt-turnlog-docs.md (the lead's; never edit it)
 
 ## Doing
