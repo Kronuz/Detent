@@ -71358,19 +71358,53 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-29T17:15:18",
+          "ci_skipped": "macos-arm64 never got a runner on CI run 52610817715 (cancelled twice); all other legs green; the ci check is deferred to main",
+          "commit": "9f887b6a79c171ce872ad629811e2237be671c9c",
+          "criteria": {
+            "A1": "`docs/design/short-string.md` (\"The alphabet's order is the encoding\", \"**Length.**\", \"**Bits.**\", \"**Invalid.**\", \"**No type tag.**\", \"## Golden vectors\"); `docs/mechanisms/short-string.md` (\"# Reading a knob as a short string\")",
+            "A2": "261229-144700-288eff, 261229-144715-c965b7, 261229-144722-18a822",
+            "A3": "261229-144700-288eff, 261229-144715-c965b7, 261229-144722-18a822",
+            "A4": "261229-144707-034ee0, 261229-144715-c965b7, 261229-144722-18a822",
+            "A5": "261229-144729-7f2951",
+            "A6": "261229-144700-288eff, 261229-144707-034ee0, 261229-144715-c965b7, 261229-144722-18a822; fails without: 261229-133845-0d1fb2, 261229-133852-17429a, 261229-133859-07f9d1, 261229-133907-b2ee76, 261229-133914-5ca41a, 261229-144739-56acf8, 261229-144747-e78449, 261229-144757-f96872, 261229-144806-b2a767, 261229-144815-680481, 261229-144823-6b8646, 261229-144831-c68a59",
+            "A7": "261229-144838-a4c7f1"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "cfa0128d44a14a30373282918f0f9da0aa6d1b43",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-144838-a4c7f1",
+              "level": "light",
+              "seconds": 800.8,
+              "state": "done",
+              "what": "short-string-codec check suite at cfa0128d44a1"
+            }
+          ],
+          "final": true,
+          "from": "637ed97c3aa55f2b66db5c4c2dc0711f189c66b3",
+          "later": [],
+          "reason": "",
+          "tested": "032187f000df0d89ba5468dfbca61e569476edec"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
-      "updated": "2026-12-29T17:15:06",
-      "worktree": "../Detent-wt/detent/short-string-codec"
+      "updated": "2026-12-29T17:15:26",
+      "worktree": ""
     },
     "split-consensus": {
       "accepted": {},
