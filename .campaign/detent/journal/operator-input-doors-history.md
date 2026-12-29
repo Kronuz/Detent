@@ -211,3 +211,36 @@ a09456, A5 7f07e2 29dd4d; 261226-200709-b0c896 (probe, failed: the correctness r
 vectors, only --version lines differ). The design review's probes at d29c6948: 83f244 (failed),
 966c69 (survived), 812edd (failed): the findings, D1-D4. Older: see the history file.
 
+- Round 2's entry: operator-input-doors-history.md.
+
+- Round 3 (reviews/operator-input-doors-architecture.md at Detent:01591c31, adopted Detent:b0f80de5).
+  Invariant (its section 2): every route by which operator input reaches program code passes one
+  check the toolchain runs where the input is delivered; a named limit cites one of C1-C5.
+  3.7 (D12) Detent:ca89ed07: `c bzero`; the authority's table takes the removed worker flag from
+  detent_cli (kRemovedWorkers); freeze.md says Clang and GCC 16. check_docs.py (D12c) is outside the
+  file set: msg-1614 asks the lead to widen it.
+  3.1-3.6 and 3.4's lines in one commit (below). Each class, its invariant and its sites:
+  - 3.1 argv and envp reach only detent_cli's main: detent_cli_main (main.cc, OBJECT, linked whole) in
+    detent, detent-agent, detent-authority, detent-relay and the twins (detent-authority-stop-hooked,
+    test_set's, test_agent_default_source's); `Argv` (main.hh) made only by `::main` and
+    `testing::argv`; initializers by rule 4 over every own and pinned source (census: none at the
+    head). The dumper keeps its own main (no image links it).
+  - 3.2 a reader takes only a listed entry of its own table: `present`, `first_of`, `first`,
+    `required`, `after`, `command`, `check`'s visit, `forward`'s except (Flag); `split`'s
+    `positional` (Positional); `environment` (Variable); `as` and `take_logging` (`lists`).
+  - 3.3 the environment and refusals go through the program's Args: the authority's three variables
+    and DETENT_AUTHORITY_WORKERS (refused), detent-agent's and get's 13, set's
+    DETENT_PRODUCER_CONFIG, ConfigInputs' four (config.cc's file-static reader); refusals of `check`,
+    `check_positionals`, `unknown_command` are `Refused`, printed by `start`.
+  - 3.5 a file is spelled only by its owner sources: `file /proc`, `/dev/fd`, `/dev/stdin`,
+    `/dev/tty` over every own and pinned object's sources (Ninja's deps log). A second site of A1's
+    class, test_state_census's LITERALS, is outside the set: msg-1616.
+  - 3.6 every configure-result struct is bound whole beside it: Location, LoggingWords, Host,
+    logging Settings, ManagedSettings; the relay's Settings and HostSettings; the authority's
+    Request, Settings, Configured; the agent's Settings<Table> (both tables, settings_fields),
+    SetSettings, ManagedRun, ExecSet, Get, Produce, Status, Daemon. reader_bindings.cc and the hand
+    lists go: binding_probes.py finds the structs by their fields().
+  - 3.4 running a program, getauxval, stdin: `door detent_cli::exec` (detent's main.cc, its one
+    reference by the census), `door getauxval` and `__getauxval` with no owner until CI's Linux
+    census names them, `door stdin`, `__stdinp`, `std::cin`, `file /dev/stdin`, `file /dev/tty`.
+
