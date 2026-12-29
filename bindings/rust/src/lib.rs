@@ -191,7 +191,7 @@ impl ShortString {
         let mut value = code as u64;
         while value != 0 {
             if out.len as usize == Self::MAX_LEN {
-                return None;
+                break;
             }
             value -= 1;
             out.bytes[out.len as usize] = Self::ALPHABET.as_bytes()[(value % Self::RADIX) as usize];
