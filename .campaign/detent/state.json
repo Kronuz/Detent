@@ -71240,7 +71240,52 @@
       "updated": "2026-11-08T15:38:38"
     },
     "short-string-codec": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-29T17:15:06",
+          "base": "87397100b5e05141b6ce294be3bd7011b6577d68",
+          "blobs": {
+            "bindings/python/detent_python.cc": "100644:868b996b22ee8515a1213f75322841aebdae6d18",
+            "bindings/python/tests/test_detent.py": "100644:3d87d7dcaf0b22c5eadde54e80835b4016a9354d",
+            "bindings/rust/src/lib.rs": "100644:0f1ff8ae1e4576da6d912797a76e9232bc9ee84c",
+            "bindings/rust/tests/integration.rs": "100644:ea99e3571822e595bab3a2e0c582042ea8d9881d",
+            "bindings/rust/tests/short_string.rs": "100644:88bc92e8e2d212e5fc47a459f4ba4218bf1467a3",
+            "bindings/tests/scenarios.json": "100644:c9cca62d1a4626064775d3ae7647efe77c1d3e01",
+            "bindings/tests/short_string.json": "100644:6ce80b99dba989a417081e9145eebf1c21bb0969",
+            "docs/design/short-string.md": "100644:19c825f6713ec615bc1c798c5a84a18d35930dcf",
+            "docs/mechanisms/short-string.md": "100644:82720f27617919c7987aab6d9d275947f210bebe",
+            "include/detent/reader.hh": "100644:18c876789ad3da9dd1355d820773df811d61830e",
+            "tests/detent_reader/CMakeLists.txt": "100644:83d3c1883d4eabdfa3ecfa743e7755a0999713ba",
+            "tests/detent_reader/test_reader_scenarios.cc": "100644:182ab86836a1cc139af3e87977633e14918d77f6",
+            "tests/detent_reader/test_reader_syscalls.cc": "100644:443faa83e62ef8263b5da00611ecc7dddb7c5b28",
+            "tests/detent_reader/test_short_string.cc": "100644:0556ad0517531de365e0b81f8dc5b612048e4560"
+          },
+          "by": "review",
+          "commit": "032187f000df0d89ba5468dfbca61e569476edec",
+          "criteria": "7634c267e6b98667",
+          "diffs": {
+            "bindings/python/detent_python.cc": "08279e5fa4b589fc",
+            "bindings/python/tests/test_detent.py": "2da45101f1443277",
+            "bindings/rust/src/lib.rs": "30264f5cefb1dd24",
+            "bindings/rust/tests/integration.rs": "40c251cf5983d960",
+            "bindings/rust/tests/short_string.rs": "c47f1804f8f4c6dc",
+            "bindings/tests/scenarios.json": "e776150b19a32a4f",
+            "bindings/tests/short_string.json": "3591c9aae549d8a8",
+            "docs/design/short-string.md": "0914ba4d96f860eb",
+            "docs/mechanisms/short-string.md": "b32f274de79b3eb3",
+            "include/detent/reader.hh": "726794f469493b5e",
+            "tests/detent_reader/CMakeLists.txt": "255829846f6a49b6",
+            "tests/detent_reader/test_reader_scenarios.cc": "c815a08e15f0d663",
+            "tests/detent_reader/test_reader_syscalls.cc": "8191f1f487ab3959",
+            "tests/detent_reader/test_short_string.cc": "fb3cfaac705bc38c"
+          },
+          "findings": {},
+          "note": "",
+          "review": "4c64a8e4f16a5885adc37e1f25aa94f002cbf1d9",
+          "reviewed": "6560c9b4ee5df597139b0650d4e0646a9968a7e1",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "e21943861f67ccad85972891a836d56e178d49e4",
       "branch": "quest/detent/short-string-codec",
@@ -71324,7 +71369,7 @@
       "risk": "high",
       "status": "review",
       "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
-      "updated": "2026-12-29T17:14:45",
+      "updated": "2026-12-29T17:15:06",
       "worktree": "../Detent-wt/detent/short-string-codec"
     },
     "split-consensus": {
