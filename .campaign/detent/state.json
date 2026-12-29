@@ -42615,18 +42615,59 @@
         "docs/**",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-faultfs-dirty-rules",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-29T11:05:50",
+          "ci": {
+            "commit": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+            "runs": [
+              52178147127
+            ]
+          },
+          "commit": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+          "criteria": {
+            "A1": "261227-160301-7b5211",
+            "A2": "261227-160301-7b5211; fails without: 261227-160305-ba0e04, 261227-160309-e7f09b, 261227-160313-c209bd",
+            "A3": "[manual] lead checked the sweep (A3 sweep section) against include/faultlab/faultfs at b3a0c6c, 2026-12-29",
+            "A4": "261227-160316-19ebde"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261227-160316-19ebde",
+              "level": "light",
+              "seconds": 44.9,
+              "state": "done",
+              "what": "hunt-faultfs-dirty-rules check suite at b3a0c6cbd36a"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "35004c530b7a549be86c943b2312ec77a1777ef4",
+          "reason": "",
+          "tested": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "faultfs's dirty rules after a failed sync judge every staged entry, not only the newest",
-      "updated": "2026-12-29T10:59:05",
-      "worktree": "../faultlab-wt/detent/hunt-faultfs-dirty-rules"
+      "updated": "2026-12-29T11:05:59",
+      "worktree": ""
     },
     "hunt-faultfs-mutant-rot": {
       "accepted": {},
