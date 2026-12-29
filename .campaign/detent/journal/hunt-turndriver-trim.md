@@ -1,6 +1,6 @@
 # hunt-turndriver-trim: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-turndriver-trim.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,14 +9,14 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code at journal:586454f (TurnDriver::trim, TurnLog::groups(), test `trim` run as part of turn_buffers_test `warm`, evict_trims_pools bound 104/group + 4096), docs at journal:9c2563b (docs/mechanisms/turn-log-pools.md, "TurnDriver's buffers"). Branch pushed.
+- Probe job 261227-160519-bcb152 (586454f, no tags) passed: warm (incl. trim) 5334 checks 0 failures, seal, recycle, evict_trims_pools. Capacities 4096/4096/4096/4096 -> 1024 (at 1024 groups), 64, 1, 0; none at 1500; during a turn they stay until completed().
+- Mutants under refs/mutants/hunt-turndriver-trim/: trim-nothing = journal:b3648d1 (TurnDriver::trim returns at once; A2), log-stage-untrimmed = journal:d51e9c9 (TurnLog::trim skips spare_.notes; A3).
 
 ## Next
 
-1. <step>
+1. Submit the A1-A6 jobs (below), set State "waiting on jobs <ids>", wait.
+2. Paste `campaign brief`'s table into Evidence; write Result.
 
 ## Blocked on
 
@@ -43,4 +43,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- TurnDriver sizes by the log's live groups (the rule of TurnLog's pools), so the driver needs the count: `TurnLog::groups()` (one accessor; the lead added turn_log.h to the file set).
+- The test is the `trim` function in turn_buffers_test.cc, run by the existing ctest case `warm` (`{"warm", [] { warm(); trim(); }}`): CMakeLists.txt is not in the file set, so no new ctest entry. It reads the four private buffers' capacities by explicit instantiation (Steal), as host_test does for Host.
+- `trim` skips while a turn is in flight or a sealer is called (the buffers are in use); the leaves since are owed to completed(), as TurnLog's.
+- A1/A2 test passes `survivors` 1500 (no trim: 4*1500 > 4096), 1024, 64, 1, 0, between turns and during a turn, and runs the survivors' next turn on the trimmed buffers.
