@@ -20638,6 +20638,19 @@
         "todo": "4a3ad491"
       },
       "text": "to do, critical path first:\ntodo: resume agent-store-crash-tail (the journal State is \"ready to land: the six reruns at 7975f0956751 passed (profile 1c0638; A2 p100 base a 337.57 s; fix a-d 156.46 / 159.93 / 139.85 / 157.03 s over 5 runs each, every T7 line 57572 / 948 / 131 / 53 with 0 violations); the land's merge of main at e6d2c301 asks for the same reruns\": set State ready for review at 1a7865424233; new): `campaign status agent-store-crash-tail`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T14:21:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T14:21:50",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:ff5b9df todo-holds landed, not installed here yet",
+      "id": "msg-1647",
+      "notice": "skill landed ff5b9df633f494e4e18b0017a72007c6c7005244",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:ff5b9df campaign: land todo-holds (#71)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
