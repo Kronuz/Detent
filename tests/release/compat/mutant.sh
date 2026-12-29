@@ -7,13 +7,16 @@
 # build, TEST failed on a setup line (a recorder that does not build, a missing fixture), or it did not
 # run or failed without a FAIL line (Not Run, a crash, a timeout). Builds RelWithDebInfo -O2 -g (D224).
 # A patch of a pinned dependency's source (paths `_deps/NAME-src/...`) applies in the build directory
-# after the configure that fetches it, and is reverted there.
-#   tests/release/compat/mutant.sh PATCH TEST
+# after the configure that fetches it, and is reverted there. With EXPECT (an extended regular
+# expression), a kill counts only when TEST's every FAIL line matches it: a kill by another rule is no
+# verdict, so the mutant shows the rule it names.
+#   tests/release/compat/mutant.sh PATCH TEST [EXPECT]
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/verdict.sh"
-test $# -eq 2 || { echo "NO VERDICT: usage: $0 PATCH TEST"; exit 126; }
+test $# -eq 2 -o $# -eq 3 || { echo "NO VERDICT: usage: $0 PATCH TEST [EXPECT]"; exit 126; }
 patch=$1
 name=$2
+expect=${3:-}
 build=${RELEASE_MUTANT_BUILD:-.scratch/build-release-mutant}
 python=${PYTHON:-python3}
 dependency= applied=
@@ -82,6 +85,12 @@ case $result in
 	case $verdict in
 	"setup "*) no_verdict "$name failed on a harness setup line: ${verdict#setup }" ;;
 	"named "*)
+		if [ -n "$expect" ]; then
+			fails=$(grep '^FAIL' <<<"$own")
+			grep -qE -- "$expect" <<<"$fails" || no_verdict "no FAIL line matches $expect"
+			other=$(grep -vE -- "$expect" <<<"$fails" | head -n 1)
+			[ -z "$other" ] || no_verdict "killed by a FAIL line outside $expect: $other"
+		fi
 		echo "MUTANT KILLED: $patch by $name: ${verdict#named }"
 		exit 1
 		;;

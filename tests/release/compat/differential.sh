@@ -5,15 +5,16 @@
 # stderr, and for detent get's agent start what a stand-in sibling records (its $0, arguments and
 # DETENT_*, PATH, HOME, XDG_*, TMPDIR variables; it exits 3, so nothing waits for it). No vector starts a
 # daemon; auth-none's service meets its default port held by the harness and ends at bind. Then both dumpers' process.* lines on agent, authority and relay files and environments.
-# Paths are normalized. Exit 1 on any difference or a vacuous part.
-#   campaign job submit --quest operator-input-doors --ref BASE=<commit> -- bash tests/release/compat/differential.sh
+# Paths are normalized. Exit 1 on any difference or a vacuous part, 125 on a setup error.
+#   campaign job submit --quest operator-input-doors --ref BASE=<home>@<merge base> -- bash tests/release/compat/differential.sh
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=${JOB_SRC:-$PWD}
 out=${JOB_OUT:-$src/.scratch/differential-out}
 mkdir -p "$out"
 cd "$src" || exit 125
-main=${JOB_REF_BASE:?"SETUP: no --ref BASE"}
+main=${JOB_REF_BASE:-}
+[ -n "$main" ] || { echo "SETUP: no --ref BASE"; exit 125; }
 B=${DIFFERENTIAL_BUILD:-.scratch/build-differential}
 BM=$PWD/.scratch/build-differential-base
 git diff --quiet || { echo "SETUP: the checkout is not clean"; git status --short; exit 125; }

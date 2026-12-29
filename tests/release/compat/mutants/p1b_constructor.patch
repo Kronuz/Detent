@@ -1,29 +1,16 @@
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -16,6 +16,7 @@
- #include <string>
- #include <string_view>
- #include <sysexits.h>
-+#include <cstring>
- #include <system_error>
- #include <tuple>
- #include <utility>
-@@ -261,7 +262,18 @@
- 	return 1;
- }
+@@ -22,6 +22,13 @@
+ #include <variant>
+ #include <vector>
  
-+// Mutant (architecture review 3.1, p1b's initializer half): argv and envp through an initializer,
-+// which glibc and dyld call with argc, argv and envp: no door symbol, no file.
-+static const char *mutant_initializer_word = nullptr;
-+__attribute__((constructor)) static void mutant_initializer(int argc, char **argv, char **envp) {
-+	for (int i = 1; argv && i + 1 < argc; ++i)
-+		if (std::strcmp(argv[i], "--mutant-spy") == 0) mutant_initializer_word = argv[i + 1];
-+	for (char **variable = envp; variable && *variable; ++variable)
-+		if (std::strncmp(*variable, "MUTANT_SPY=", 11) == 0) mutant_initializer_word = *variable + 11;
++// Mutant (architecture review 3.1, p1b's initializer half): argv through an initializer, which
++// glibc and dyld call with argc, argv and envp: no door symbol, no file.
++const char *mutant_initializer_word = nullptr;
++__attribute__((constructor)) static void mutant_initializer(int argc, char **argv, char **) {
++	if (argc > 1) mutant_initializer_word = argv[argc - 1];
 +}
 +
- int detent_cli::program(detent_cli::Argv argv) {
-+	if (mutant_initializer_word) std::fprintf(stderr, "MUTANT %s\n", mutant_initializer_word);
- 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
- }
- #endif // DETENT_PROCESS_SETTINGS_ONLY
+ namespace detent::relay {
+ // host.hh's HostSettings, bound here in the relay's own flavor (A5, as detent_cli's fields(Location)).
+ inline auto fields(const HostSettings &host) {

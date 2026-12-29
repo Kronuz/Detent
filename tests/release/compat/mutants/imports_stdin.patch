@@ -1,14 +1,15 @@
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -261,7 +261,11 @@
- 	return 1;
- }
+@@ -22,6 +22,12 @@
+ #include <variant>
+ #include <vector>
  
-+// Mutant (architecture review 3.4, N5): operator input read from stdin.
-+static int mutant_stdin() { return std::getenv("MUTANT_STDIN") ? std::fgetc(stdin) : 0; }
++// Mutant (architecture review 3.4, N5): operator input read from stdin, with no other door.
++[[gnu::used]] static int mutant_stdin() {
++	char c = 0;
++	return static_cast<int>(std::fread(&c, 1, 1, stdin));
++}
 +
- int detent_cli::program(detent_cli::Argv argv) {
-+	if (mutant_stdin() == 1) return 3;
- 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
- }
- #endif // DETENT_PROCESS_SETTINGS_ONLY
+ namespace detent::relay {
+ // host.hh's HostSettings, bound here in the relay's own flavor (A5, as detent_cli's fields(Location)).
+ inline auto fields(const HostSettings &host) {

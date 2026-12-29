@@ -1,21 +1,15 @@
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -16,6 +16,8 @@
- #include <string>
- #include <string_view>
- #include <sysexits.h>
+@@ -21,6 +21,30 @@
+ #include <utility>
+ #include <variant>
+ #include <vector>
 +#include <sys/wait.h>
 +#include <unistd.h>
- #include <system_error>
- #include <tuple>
- #include <utility>
-@@ -261,7 +263,30 @@
- 	return 1;
- }
- 
++
 +// Mutant (architecture review 3.4, p6): a shell run through detent_cli::exec, which prints $HOME
 +// into a pipe this object reads (C3); exec's one owner is detent's main.cc.
-+static std::string mutant_shell_home() {
++[[gnu::used]] static std::string mutant_shell_home() {
 +	int ends[2];
 +	if (::pipe(ends) != 0) return {};
 +	const pid_t child = ::fork();
@@ -34,9 +28,6 @@
 +	::waitpid(child, &status, 0);
 +	return out;
 +}
-+
- int detent_cli::program(detent_cli::Argv argv) {
-+	if (std::getenv("MUTANT_SHELL") && mutant_shell_home().empty()) return 3;
- 	return detent_cli::start(std::move(argv), detent::relay::process::configure, run, refuse);
- }
- #endif // DETENT_PROCESS_SETTINGS_ONLY
+ 
+ namespace detent::relay {
+ // host.hh's HostSettings, bound here in the relay's own flavor (A5, as detent_cli's fields(Location)).
