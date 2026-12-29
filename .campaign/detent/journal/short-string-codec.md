@@ -1,6 +1,6 @@
 # short-string-codec: journal
 
-State: ready for review
+State: waiting on jobs 261229-144838-a4c7f1 261229-144700-288eff 261229-144707-034ee0 261229-144715-c965b7 261229-144722-18a822 261229-144729-7f2951 261229-144739-56acf8 261229-144747-e78449 261229-144757-f96872 261229-144806-b2a767 261229-144815-680481 261229-144823-6b8646 261229-144831-c68a59
 Quest: .campaign/detent/quests/short-string-codec.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,9 +34,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the jobs pass: paste `campaign brief`'s table below, write the Result; launch nothing else
-   (the lead runs the correctness review). msg-1644 (install list) is the lead's.
-2. If msg-1644 is refused: fold ShortString into reader.hh, drop short_string.hh, rerun.
+1. `campaign wait --quest short-string-codec`; read each log whole (grep FAIL/terminating/panicked).
+   All pass: paste `campaign brief`'s Evidence table here, write the Result (below), State "ready for
+   review"; the lead runs the correctness review. A suite failure: check it at main's commit first.
+2. CI: the branch is pushed at the round-2 head; A7 also needs CI green there.
 
 ## Blocked on
 
@@ -54,21 +55,25 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | `docs/design/short-string.md` ("The alphabet's order is the encoding", "## Golden vectors", "**No type tag.**", "**Invalid.**", "**Bits.**"); `docs/mechanisms/short-string.md` ("# Reading a knob as a short string") |
-| A2 | C++ 261229-133756-b1f310, Python 261229-133810-01f095, Rust 261229-133816-fc0daf (pending) |
-| A3 | same three (pending) |
-| A4 | C++ 261229-133803-8c900b, Python 261229-133810-01f095, Rust 261229-133816-fc0daf (pending) |
-| A5 | 261229-133822-815860 (pending) |
-| A6 | fails-without: cxx-digit-off-by-one 261229-133830-2f3a3a, cxx-decode-length 261229-133837-665371, cxx-fallback 261229-133845-0d1fb2, rust-digit-off-by-one 261229-133852-17429a, rust-decode-length 261229-133859-07f9d1, rust-fallback 261229-133907-b2ee76, python-fallback 261229-133914-5ca41a (pending) |
-| A7 | suite 261229-133742-230f4a (pending); CI on push |
+| A1 | `docs/design/short-string.md` ("The alphabet's order is the encoding", "**Length.**", "**Bits.**", "**Invalid.**", "**No type tag.**", "## Golden vectors"); `docs/mechanisms/short-string.md` ("# Reading a knob as a short string") |
+| A2 | C++ 261229-144700-288eff, Python 261229-144715-c965b7, Rust 261229-144722-18a822 (pending) |
+| A3 | the same three (pending) |
+| A4 | C++ 261229-144707-034ee0, Python 261229-144715-c965b7, Rust 261229-144722-18a822 (pending) |
+| A5 | 261229-144729-7f2951 (pending) |
+| A6 | fails-without: cxx-digit-off-by-one 261229-144739-56acf8, cxx-decode-length 261229-144747-e78449, cxx-fallback 261229-144757-f96872, rust-digit-off-by-one 261229-144806-b2a767, rust-decode-length 261229-144815-680481, rust-fallback 261229-144823-6b8646, python-fallback 261229-144831-c68a59 (pending) |
+| A7 | suite 261229-144838-a4c7f1 (pending); CI at the pushed head |
 
-Examined: probe 261229-125459-08b386 passed at `Detent:71059237`; probe 261229-125150-33fedc cancelled (superseded).
+Examined: round 1 (`Detent:e023f28d`): 12 targeted jobs passed (261229-133756-b1f310 .. 261229-133914-5ca41a); suite 261229-133742-230f4a failed on test_installed_testing_component (short_string.hh not installed), fixed by the fold. Probe 261229-125459-08b386 passed at `Detent:71059237`; probe 261229-125150-33fedc cancelled (superseded).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+(Draft; final once round 2 passes.) `detent::ShortString` in include/detent/reader.hh: the #104
+bijective base-40 codec (encode/decode -> optional, 24-byte owning value), read by
+`get_as<ShortString>` over a `detent::Knob` concept; Rust `ShortString: Knob`; Python
+`get_short_string`, `encode_short_string`, `decode_short_string`. Golden file
+bindings/tests/short_string.json (53 vectors, 14 refused texts, 4 refused codes) run by all three;
+short_string scenario rows; allocation check over 1M warm reads. Docs: docs/design/short-string.md,
+docs/mechanisms/short-string.md. No storage, wire, C ABI or CLI change.
 
 ## Rulings I made
 
