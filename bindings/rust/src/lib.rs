@@ -242,7 +242,7 @@ impl Knob for ShortString {
         self.code
     }
     fn from_knob(value: i64) -> Option<Self> {
-        ShortString::decode(value)
+        Some(ShortString::decode(value).unwrap_or_default())
     }
 }
 
