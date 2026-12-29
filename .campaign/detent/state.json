@@ -42578,7 +42578,8 @@
         "include/faultlab/faultfs/**",
         "test/faultfs_test.cc",
         "test/query_mutant.sh",
-        "docs/**"
+        "docs/**",
+        "CHANGELOG.md"
       ],
       "journal": "../Detent-wt/detent/hunt-faultfs-dirty-rules",
       "landed": [],
@@ -42590,7 +42591,7 @@
       "risk": "normal",
       "status": "active",
       "title": "faultfs's dirty rules after a failed sync judge every staged entry, not only the newest",
-      "updated": "2026-12-27T15:56:48",
+      "updated": "2026-12-29T10:59:05",
       "worktree": "../faultlab-wt/detent/hunt-faultfs-dirty-rules"
     },
     "hunt-faultfs-mutant-rot": {
