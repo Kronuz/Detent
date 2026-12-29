@@ -59,8 +59,7 @@ class ShortString {
 		for (auto value = std::bit_cast<std::uint64_t>(code); value != 0; value /= radix) {
 			if (out.size_ == max_size)
 				return std::nullopt;
-			--value;
-			out.bytes_[out.size_++] = alphabet[value % radix];
+			out.bytes_[out.size_++] = alphabet[(value - 1) % radix];
 		}
 		std::reverse(out.bytes_.begin(), out.bytes_.begin() + out.size_);
 		return out;
