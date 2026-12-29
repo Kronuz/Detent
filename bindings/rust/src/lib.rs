@@ -193,8 +193,7 @@ impl ShortString {
             if out.len as usize == Self::MAX_LEN {
                 return None;
             }
-            value -= 1;
-            out.bytes[out.len as usize] = Self::ALPHABET.as_bytes()[(value % Self::RADIX) as usize];
+            out.bytes[out.len as usize] = Self::ALPHABET.as_bytes()[((value - 1) % Self::RADIX) as usize];
             out.len += 1;
             value /= Self::RADIX;
         }
