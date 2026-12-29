@@ -70946,6 +70946,8 @@
     "short-string-codec": {
       "accepted": {},
       "after": [],
+      "base": "e21943861f67ccad85972891a836d56e178d49e4",
+      "branch": "quest/detent/short-string-codec",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -70980,9 +70982,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
-      "updated": "2026-12-29T12:39:29"
+      "updated": "2026-12-29T12:39:50",
+      "worktree": "../Detent-wt/detent/short-string-codec"
     },
     "split-consensus": {
       "accepted": {},
