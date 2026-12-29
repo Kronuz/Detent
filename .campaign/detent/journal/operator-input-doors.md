@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 4, D272: code done; census probe 261229-135341-feb063 before the round's jobs)
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -127,7 +127,7 @@ Probe 261229-131615-92c714 at Detent:e325e3a7 (no criterion): built; args_probes
 shapes, the control and the two-mains link pass; test_release_imports (defines main's new owners, no
 door FAIL on a main object), _names, config_effective, config_selftest, agent_cli pass;
 test_state_census timed out at 120 s (it now lexes pinned sources), bound raised to 600 s at
-Detent:d0d845b5. Pending probe: 261229-135341-feb063, the census alone at the head.
+Detent:d0d845b5; probe 261229-135341-feb063 there: the census passes in 109 s.
 
 ## Result
 
