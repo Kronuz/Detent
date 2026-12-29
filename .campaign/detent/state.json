@@ -20444,6 +20444,19 @@
         "todo": "55957592"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-mutant-leader-sync (its journal waits on jobs 261227-145318-e4bd20, 261227-145334-381819, 261227-145338-d2fd56, 261227-145342-d5a648, 261227-145346-ca6b05, 261227-145351-59788b, 261227-145355-d1a6f8, 261227-145359-6df356, 261227-145403-b4d704, 261227-145407-0a2d54, 261227-145415-64e6f8, 261227-145423-458539 and 261227-145430-87a117, which ended (done, failed) 10 min ago; new): `campaign status hunt-mutant-leader-sync`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T10:58:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T10:58:42",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:1a468c6 meta-off-main installed",
+      "id": "msg-1634",
+      "notice": "skill landed 1a468c662c7e4a62dbf2e7a03c5dc0ad6f0fbd6c",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:1a468c6 campaign: land meta-off-main (#68)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
