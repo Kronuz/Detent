@@ -244,3 +244,47 @@ vectors, only --version lines differ). The design review's probes at d29c6948: 8
     reference by the census), `door getauxval` and `__getauxval` with no owner until CI's Linux
     census names them, `door stdin`, `__stdinp`, `std::cin`, `file /dev/stdin`, `file /dev/tty`.
 
+## Round 2's design-review probes (moved from the journal in round 4)
+
+Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
+
+| Job | Finding |
+|---|---|
+| 261226-222033-123377 | D5: main's argv and envp, an initializer's (relay mutant survived) |
+| 261226-220540-6ff674 | D6 (shapes 3-4), D7 (shape 5), D11 (shapes 1-2 take_logging), N7 (shape 6) |
+| 261226-220541-a7a757 | D8: a shell through detent_cli::exec reading HOME (survived) |
+| 261226-220542-7cd495 | D9: proc/self/environ as a literal's tail (survived) |
+| 261226-220543-42a644 | N2: /proc/self/environ from two literals joined at run time (C2) |
+| 261226-220544-e3fe6b | D11: the relay reads DETENT_RUNTIME_DIR (config_effective passes) |
+| 261226-220545-a66567 | D11: the same, through test_release_imports (passes) |
+| 261226-220546-6b33b0 | D10: a field under a shipped flavor's flag, against both bindings |
+| 261226-223715-c301b1 | the architect's first P-probe run at Detent:2f367ba1 (superseded by 224209, 224212, 224221) |
+
+## Round 3's rulings (moved in round 4)
+
+- Round 3 (msg-1614): Docs CI builds nothing, so check_docs reads the closure's keys from the
+  schema entries that name each key's flag (`flag(Inputs::x)` or `"--x"`), not from `inputs ROLE`.
+- Round 3 (msg-1616): test_state_census's door sources are config.cc and config.hh (ConfigInputs,
+  the variable's table, which every includer reads): a source reader cannot tell a header's
+  constant from its use, so naming the `xdg_state_home` entry outside them is refused instead.
+- Round 3: `commands` (help, version, detent's and detent-agent's commands) is a table list beside
+  `all` that `Flag` accepts: the review's "help, version, set are in all already" does not hold
+  (they are read before `check`, which must refuse them). GetInputs' daemonize, status and
+  initialize_managed entries were unlisted (D6's shape): they go, and load reads them for
+  AgentInputs only (check_get_args already refused them).
+- Round 3: Argv and the `int main(int, char**)` declaration live in main.hh, not args.hh: a TU that
+  includes args.hh and defines `int main()` (tests/detent_authority's, outside the set) would
+  otherwise not compile.
+- Round 3: p1b's main half is args_probes.sh's link check (a program's own main beside detent_cli's:
+  `duplicate symbol '_main'`), not a mutant.sh job, which scores a build failure as no verdict.
+  p4's patch is args_probe shape 19 (`Variable<Agent>` against `Args<Probe>`).
+- Round 3: `fields(const S&)` returns `std::tie` of the bound members (the review's `fields(s,
+  visit)`): the dumper binds the tuple, so its arity is checked twice and no visitor is written.
+- Round 3: rule 4 refuses every `constructor`/`__constructor__` token outside comments and
+  literals, not only inside `__attribute__`: an attribute built by a macro's argument is caught; the
+  census found none at the head.
+- Round 3: inputs.txt excludes the closure's four entries no lookup reads (authority and relay
+  XDG_STATE_HOME, set's XDG_RUNTIME_DIR, the agent's DETENT_PRODUCER_CONFIG, set's own row).
+- Round 3: the cited round-2 mutants are regenerated at the round's code (their hook is
+  `detent_cli::program`); census_environment_object moves the door and S's variable read into
+  environment.cc.

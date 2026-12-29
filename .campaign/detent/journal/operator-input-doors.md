@@ -66,20 +66,6 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
     .scratch/detent/operator-input-doors/rehook.py); make_mutants.py also writes the D14/D15
     mutants, five imports.py reverts and reader_shapes (m4 less s5, s6, s8). D22 census rows and
     freeze.md row 310 refreshed; D21 by the census's deps-log objects.
-Design-review probes (r2 at Detent:f47f9d0b), each the finding it shows:
-
-| Job | Finding |
-|---|---|
-| 261226-222033-123377 | D5: main's argv and envp, an initializer's (relay mutant survived) |
-| 261226-220540-6ff674 | D6 (shapes 3-4), D7 (shape 5), D11 (shapes 1-2 take_logging), N7 (shape 6) |
-| 261226-220541-a7a757 | D8: a shell through detent_cli::exec reading HOME (survived) |
-| 261226-220542-7cd495 | D9: proc/self/environ as a literal's tail (survived) |
-| 261226-220543-42a644 | N2: /proc/self/environ from two literals joined at run time (C2) |
-| 261226-220544-e3fe6b | D11: the relay reads DETENT_RUNTIME_DIR (config_effective passes) |
-| 261226-220545-a66567 | D11: the same, through test_release_imports (passes) |
-| 261226-220546-6b33b0 | D10: a field under a shipped flavor's flag, against both bindings |
-| 261226-223715-c301b1 | the architect's first P-probe run at Detent:2f367ba1 (superseded by 224209, 224212, 224221) |
-
 ## Next
 
 1. Read probe 261229-131615-92c714 whole: a build or args_probe error is fixed first; a
@@ -131,12 +117,34 @@ Detent:d0d845b5; probe 261229-135341-feb063 there: the census passes in 109 s.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Round 4 (D272), pending its jobs. What changed: inputs ROLE prints every list a token accepts
+(D14); each image starts the table CMake's detent_image names, which the dumper prints, and start
+requires a table that hands to ConfigInputs (D15); the location variables are a list no token
+accepts and Variable refuses their names after the preprocessor, and the state census reads every
+own and pinned source of the deps log's live objects (D18); the import list's `defines` line holds
+main, exec and the testing functions to their owners (D13, D16 1); the source reader takes a literal
+after any token, a /proc entry at any offset, a NUL-ended C string, collapsed separators and the
+mod_init_funcs type (D16 2b, D17 1-4); C6 names what only the preprocessor spells (D16 2a, D17 5);
+each mutant is scored by its own rule (D19); the differential exits 125 without BASE (D20). How it
+works: docs/mechanisms/operator-input-freeze.md (Args items 1-6, the doors table, Limits). Open: CI
+(A4), and the lead's note on landed quests' mutants that no longer apply.
 
 ## Rulings I made
 
+- Round 4 (D15): the table an image starts is named once, in CMake's detent_image; the main object
+  includes the process part of the image's main.cc (as the dumper does) and calls start<TABLE> with
+  the namespace's configure, run and refuse. run and refuse are declared in each process namespace.
+  The table is explicit, not deduced from configure, because the agent's namespace overloads
+  configure for both of its images; deduction then picks the overload by the table.
+- Round 4 (D15 site 2): start requires ProgramTable (hands_to lists ConfigInputs), not
+  Args<ConfigInputs> on the location functions: their callers outside the set (founding.cc,
+  producer.cc, managed_host.cc) run after configure, where A5 forbids Args.
+- Round 4 (D18): kLocationVariables lives in args.hh (Variable must see it), so args.hh joins the
+  census's door sources; ConfigInputs spells its entries from it. Variable also refuses a NUL in a
+  name: getenv would read `XDG_STATE_HOME\0` as the location variable.
+- Round 4 (D14): commands and positionals print as `command WORD` and `positional NAME`, kinds of
+  their own, since no row can give them; inputs.txt excludes each by reason.
+- Round 4: test_state_census's bound is test_release_imports' 600 s: it lexes the same sources.
 - Round 4: a part of D16-D18 cites C6 only where its spelling exists only after the preprocessor
   (`#`, `##`, a macro's literal joined); a literal or token as written is read, so its misses are
   fixed. D18 2 (`#x`) is fixed by the type, which the compiler checks after `#`.
@@ -148,30 +156,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Round 4: the reviewer's C6 shapes (s5, s6, s8) are test_path_pattern cases asserting the miss, so
   the limit is stated by value.
 
-- Round 3 (msg-1614): Docs CI builds nothing, so check_docs reads the closure's keys from the
-  schema entries that name each key's flag (`flag(Inputs::x)` or `"--x"`), not from `inputs ROLE`.
-- Round 3 (msg-1616): test_state_census's door sources are config.cc and config.hh (ConfigInputs,
-  the variable's table, which every includer reads): a source reader cannot tell a header's
-  constant from its use, so naming the `xdg_state_home` entry outside them is refused instead.
-- Round 3: `commands` (help, version, detent's and detent-agent's commands) is a table list beside
-  `all` that `Flag` accepts: the review's "help, version, set are in all already" does not hold
-  (they are read before `check`, which must refuse them). GetInputs' daemonize, status and
-  initialize_managed entries were unlisted (D6's shape): they go, and load reads them for
-  AgentInputs only (check_get_args already refused them).
-- Round 3: Argv and the `int main(int, char**)` declaration live in main.hh, not args.hh: a TU that
-  includes args.hh and defines `int main()` (tests/detent_authority's, outside the set) would
-  otherwise not compile.
-- Round 3: p1b's main half is args_probes.sh's link check (a program's own main beside detent_cli's:
-  `duplicate symbol '_main'`), not a mutant.sh job, which scores a build failure as no verdict.
-  p4's patch is args_probe shape 19 (`Variable<Agent>` against `Args<Probe>`).
-- Round 3: `fields(const S&)` returns `std::tie` of the bound members (the review's `fields(s,
-  visit)`): the dumper binds the tuple, so its arity is checked twice and no visitor is written.
-- Round 3: rule 4 refuses every `constructor`/`__constructor__` token outside comments and
-  literals, not only inside `__attribute__`: an attribute built by a macro's argument is caught; the
-  census found none at the head.
-- Round 3: inputs.txt excludes the closure's four entries no lookup reads (authority and relay
-  XDG_STATE_HOME, set's XDG_RUNTIME_DIR, the agent's DETENT_PRODUCER_CONFIG, set's own row).
-- Round 3: the cited round-2 mutants are regenerated at the round's code (their hook is
-  `detent_cli::program`); census_environment_object moves the door and S's variable read into
-  environment.cc.
-- Rulings of rounds 1-2: operator-input-doors-history.md.
+- Rulings of rounds 1-3 and round 2's design-review probes: operator-input-doors-history.md.
