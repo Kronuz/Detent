@@ -20593,6 +20593,79 @@
       "id": "msg-1642",
       "notice": "skill landed 9e26507537faec16d36658e4a4b4d3183c928598",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:9e26507 campaign: land review-gates (#72)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T12:40:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T12:40:56",
+      "by": "campaign",
+      "closed": "the D272 round is in progress (contributor launched 2026-12-29); the whole-mechanism design re-review follows its fixes, not the round-3 jobs",
+      "id": "msg-1643",
+      "settles": {
+        "todo": "b9745621"
+      },
+      "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T12:52:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T12:52:38",
+      "by": "campaign",
+      "closed": "journal State set to ready for review at ab094e6; evidence rerun 7d49fd passed; landing waits on CI 52577939354",
+      "id": "msg-1645",
+      "settles": {
+        "todo": "a96ca319"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-turnlog-docs (the journal State is 'ready to land': set State ready for review at ab094e6297f9; new): `campaign status hunt-turnlog-docs`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T13:41:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T13:41:11",
+      "by": "campaign",
+      "closed": "State set to ready for review at 1a786542",
+      "id": "msg-1646",
+      "settles": {
+        "todo": "4a3ad491"
+      },
+      "text": "to do, critical path first:\ntodo: resume agent-store-crash-tail (the journal State is \"ready to land: the six reruns at 7975f0956751 passed (profile 1c0638; A2 p100 base a 337.57 s; fix a-d 156.46 / 159.93 / 139.85 / 157.03 s over 5 runs each, every T7 line 57572 / 948 / 131 / 53 with 0 violations); the land's merge of main at e6d2c301 asks for the same reruns\": set State ready for review at 1a7865424233; new): `campaign status agent-store-crash-tail`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T14:21:50",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T14:21:50",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:ff5b9df todo-holds landed, not installed here yet",
+      "id": "msg-1647",
+      "notice": "skill landed ff5b9df633f494e4e18b0017a72007c6c7005244",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:ff5b9df campaign: land todo-holds (#71)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T14:38:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T14:38:40",
+      "by": "campaign",
+      "closed": "its contributor is still running on those jobs; the correctness review launches when it reports ready for review",
+      "id": "msg-1648",
+      "settles": {
+        "todo": "7d0ac3e3"
+      },
+      "text": "to do, critical path first:\ntodo: review short-string-codec (its journal says waiting on jobs 261229-133742-230f4a 261229-133756-b1f310 261229-133803-8c900b 261229-133810-01f095 261229-133816-fc0daf 261229-133822-815860 261229-133830-2f3a3a 261229-133837-665371 261229-133845-0d1fb2 261229-133852-17429a 261229-133859-07f9d1 261229-133907-b2ee76 261229-133914-5ca41a; then launch its correctness review; new): `campaign set short-string-codec status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -21321,17 +21394,46 @@
         "tests/support/**"
       ],
       "hunt": "test_agent_store_crash's heavy tail",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-29T13:42:04",
+          "ci_skipped": "test-only quest (tests/detent_agent/test_agent_store_crash.cc, tests/support); CI on the branch green (run 51958276800); the only red is the Bottles release workflow, whose macos-26 bottle job was cancelled without a runner",
+          "commit": "a43bd9c10c2a2b87b521e76dade5523bbf8ccc07",
+          "criteria": {
+            "A1": "261229-123823-6f5dc0, 261229-123823-8145d2, 261229-123824-a15ce1, 261229-123824-3361a5, 261229-123824-5535a7, 261229-123823-606130",
+            "A2": "261229-123823-6f5dc0, 261229-123823-8145d2, 261229-123824-a15ce1, 261229-123824-3361a5, 261229-123824-5535a7",
+            "A3": "261226-080220-d25488 (passed at a2729b6ac091; only 4 merges from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "c6b3663123677d681499363cfcc0118c4cb5a0fe",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261226-080220-d25488",
+              "level": "light",
+              "seconds": 828.1,
+              "state": "done",
+              "what": "agent-store-crash-tail check suite at c6b366312367"
+            }
+          ],
+          "final": true,
+          "from": "f654d07367ee03ec0286a7eb4e48b1b0db716170",
+          "reason": "",
+          "tested": "12fae3ab7919ef35ba6397ab17a3affa5c3b2bcc"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "test_agent_store_crash finishes in bounded time under a loaded suite",
-      "updated": "2026-12-29T12:35:31",
-      "worktree": "../Detent-wt/detent/agent-store-crash-tail"
+      "updated": "2026-12-29T13:42:27",
+      "worktree": ""
     },
     "api-unprefixed": {
       "accepted": {
@@ -44282,6 +44384,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -44293,9 +44396,81 @@
         "README.md",
         "include/journal/journal.h"
       ],
+      "history": [
+        {
+          "at": "2026-12-29T13:32:37",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "docs plus a one-line comment; GitHub's macos-arm64 runner never acquired (cancelled twice on run 52577939354); every other leg green, including macos-x86_64 on the rerun; the suite ran on this macOS arm64 host. Deferred to main's CI",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
+      ],
       "journal": "../Detent-wt/detent/hunt-turnlog-docs",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-29T13:34:32",
+          "ci_skipped": "macos-arm64 never got a runner on run 52577939354 (cancelled twice); all other legs green; the ci check is deferred to main",
+          "commit": "ab094e6297f911c6fd2bb687f706728b74208e61",
+          "criteria": {
+            "A1": "`docs/mechanisms/turn-log-pools.md`, new section \"Descriptors\": \"it holds one open descriptor per data segment, not a fixed few\" and \"rounds 500 to 1,499 held 26 data segments and 26 log descriptors; the same run with `begin_segment` not keeping the writer (readers opened on demand) held 2 (job 261229-113354-7b3bfb, `lag`)\". `docs/design/host-layout.md` (\"What the host holds\"): \"each loop's turn log, one descriptor per data segment and per spare\". Job log: `lag: retain 2, spares 1, 300 cold groups x 300 B: rounds 500-1499 most data segments 26, most log fds 26` (head) / `most log fds 2` (mutant).",
+            "A2": "`docs/mechanisms/turn-log-pools.md` item 5: \"Regrowth after a trim, once per trim: ... Dropping from 80 groups to 20 (a quarter) with forwarding running (retain 2, 600 B slices) allocates 3 times on 2 turns, once per drop: 1 on a turn that forwards nothing and 2 on the first turn that forwards a slice\". Job 261229-113354-7b3bfb log: `regrow to 20: cycle 1: turn 0 allocated 2, started or ran a forwarding slice` / `turn 7 allocated 1, forwarded nothing` / `after the halving, 3 allocations on 2 non-rotating turns` (cycles 2, 3 the same: turns 7 and 97, 1 and 7); `regrow to 40: ... 0 allocations` (no trim); `back at 80 groups, 0 allocations` each cycle. Reopen line: `reopen 1: 4 segments found, 212 allocations on 4 turns ... (last at round 14)`.",
+            "A3": "`docs/mechanisms/append.md`: \"group's batches are in its loop's turn log\" (it said \"the host's turn log\"); `docs/mechanisms/turn-log-pools.md`, \"Descriptors\": \"A `TurnLog` is one per loop\". A grep of docs, README.md and ARCHITECTURE.md for per-host turn log phrasing finds no other; the \"One directory per host\" hits name the directory.",
+            "A4": "261229-114445-aff811"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "ab094e6297f911c6fd2bb687f706728b74208e61",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-114445-aff811",
+              "level": "light",
+              "seconds": 119.5,
+              "state": "done",
+              "what": "hunt-turnlog-docs check suite at ab094e6297f9"
+            }
+          ],
+          "final": true,
+          "from": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+          "later": [],
+          "reason": "",
+          "tested": "ab094e6297f911c6fd2bb687f706728b74208e61"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [
         "hunt-turndriver-trim"
@@ -44303,9 +44478,9 @@
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "journal docs state TurnLog's descriptor cost, its warm-up regrowth and that it is one per loop",
-      "updated": "2026-12-29T11:44:21",
+      "updated": "2026-12-29T13:34:35",
       "worktree": "../journal-wt/detent/hunt-turnlog-docs"
     },
     "hunt-turnlog-regrow": {
@@ -60309,9 +60484,9 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2026-12-29T12:35:28",
+      "updated": "2026-12-29T14:05:21",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
@@ -70946,6 +71121,8 @@
     "short-string-codec": {
       "accepted": {},
       "after": [],
+      "base": "e21943861f67ccad85972891a836d56e178d49e4",
+      "branch": "quest/detent/short-string-codec",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -70980,9 +71157,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "Short string-valued knobs as one integer: the 64-bit bijective base-40 codec, read through get_as in C++, Python and Rust (D274)",
-      "updated": "2026-12-29T12:39:29"
+      "updated": "2026-12-29T12:39:50",
+      "worktree": "../Detent-wt/detent/short-string-codec"
     },
     "split-consensus": {
       "accepted": {},
