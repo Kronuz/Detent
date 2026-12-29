@@ -20593,6 +20593,21 @@
       "id": "msg-1642",
       "notice": "skill landed 9e26507537faec16d36658e4a4b4d3183c928598",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:9e26507 campaign: land review-gates (#72)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T12:40:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T12:40:56",
+      "by": "campaign",
+      "closed": "the D272 round is in progress (contributor launched 2026-12-29); the whole-mechanism design re-review follows its fixes, not the round-3 jobs",
+      "id": "msg-1643",
+      "settles": {
+        "todo": "b9745621"
+      },
+      "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
