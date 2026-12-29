@@ -134,7 +134,7 @@ class Reader {
 	         std::optional<std::string_view> switch_value = {}) const noexcept {
 		const auto found = lookup(name, knob(fallback), hash, switch_value);
 		if constexpr (std::is_same_v<T, ShortString>)
-			return ShortString::decode(found.value).value_or(fallback);
+			return ShortString::decode(found.value).value_or(ShortString{});
 		else if constexpr (std::is_same_v<T, bool>)
 			return found.value == 0 || found.value == 1 ? found.value == 1 : fallback;
 		else
