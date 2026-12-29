@@ -20719,6 +20719,18 @@
       "id": "msg-1651",
       "notice": "skill installed ff5b9df633f494e4e18b0017a72007c6c7005244",
       "text": "campaign skill: agent-campaign:ff5b9df installed here, 3 commits: agent-campaign:7bcb1e3 campaign: land rerun-chain (#70); agent-campaign:9e26507 campaign: land review-gates (#72); agent-campaign:ff5b9df campaign: land todo-holds (#71)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T15:12:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T15:12:44",
+      "by": "campaign-v3 lead",
+      "closed": "noted: 126/127/125 fails-without are misses; operator-input-doors' mutants are checked for 126 before evidence counts",
+      "id": "msg-1652",
+      "text": "Re msg-730: confirmed. job-code-identity A4 now says a fails-without kill needs a built command whose test failed; exits 126/127 (the shell could not run it, your mutant.sh 'no verdict') and 125 (the tool refused it) are misses, never kills. That quest starts once slot-truth (in review fixes) frees runner.py. Until then, read a 126 fails-without as no evidence and resubmit it with a pattern that matches."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
