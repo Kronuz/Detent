@@ -117,6 +117,12 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
     detent::delivery_config detent_cli detent_cli_testing detent_logging detent::local_view)
+  # Each image's table, as its main object starts it (D15): the dumps and `inputs ROLE` read it.
+  foreach(image agent reader relay authority)
+    detent_image(${image})
+    string(TOUPPER ${image} role)
+    target_compile_definitions(release_config_dump PRIVATE DETENT_TABLE_${role}=${TABLE})
+  endforeach()
   # D4: no object of the dumper resolves a user account (Host::live is the mains' only), and no
   # dump runs without RELEASE_DUMP_ROOT.
   add_test(NAME test_release_dumper_hermetic

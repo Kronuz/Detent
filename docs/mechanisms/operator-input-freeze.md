@@ -307,11 +307,13 @@ it can be sound:
 
 | Route | Door and owner | Check | Test |
 |---|---|---|---|
-| argv to `main` | detent_cli's main object (detent_cli/main.cc, linked whole into each image), `Argv`'s one maker | link: a program's own `main` is a duplicate symbol | mutant p1b_main_duplicate (the build fails naming `main`) |
+| argv to `main` | each image's main object (detent_cli/main.cc, compiled into it by `detent_cli_main`), the process's `Argv` | link: a program's own `main` is a duplicate symbol; the import list's `defines main` | args_probes.sh's link check; mutant defines_main |
 | argv and envp to initializers | none; an `init NAME OWNER...` line for a listed exception | import list rule 4: a constructor attribute or an init section's name in an own or pinned source | mutants p1b_constructor (relay main.cc), logger_constructor (the pinned logger.cc); test_release_imports_names |
 | the words after argv[0], compared, indexed, matched by character or named at run time (X1-X4) | `Args<Table>`, made only by `start` from the `Argv` (tests: `detent_cli_testing`, which no image links) | access: no word, index or iterator leaves Args | args_probe shapes 1-4, 21, 23 |
 | an entry made beside the table, copied out of it or spelled at run time | `Entry`: its table's `consteval` constant, never copied | access, `consteval` | shapes 5, 6, 13 |
 | an entry outside the table's lists (unlisted, a member template, a flag as a positional, a variable as a flag) | `Flag`, `Positional`, `Variable` tokens: each `consteval`, from an entry of `all` (or `commands`), `positionals` or `variables` | `consteval` membership | shapes 15-19, 26 |
+| the table an image starts | `detent_image` (src/CMakeLists.txt), once per image: its main object starts that table, and the dumper prints it for the role; `start` requires `ProgramTable` (hands to `ConfigInputs`) | compile, and the golden's coverage | shape 30; mutant image_table_spy |
+| a location variable (`XDG_CONFIG_HOME`, `HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR`) | `ConfigInputs::locations`, read only by config.cc's location functions (C5); no token accepts the list, and `Variable` refuses the names in any table | `consteval` | shapes 27-29; test_state_census |
 | the words under a table the program does not name | `as<Other>()` requires `lists<hands_to, Other>`, over `detent_cli::Tables<...>` only | compile | shapes 12, 20 |
 | a command's positionals | `Split::positional(Positional<Table>)`; a table without positionals has no `split` | access | shapes 7-9 |
 | a forwarded argv | `Forwarded`, read only by `exec`, a function | access | shapes 10, 14 |
@@ -349,13 +351,19 @@ Out of scope, not limits: FreeBSD, which runs no list.
 A reader outside a program's table does not compile, and only detent_cli holds argv (operator-input-doors,
 the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
 
-1. detent_cli owns the process's one `main` (src/detent_cli/main.cc, the OBJECT library
-   `detent_cli_main` each image links whole): it makes the move-only `Argv` (main.hh; its one maker
-   is `::main`, and it drops argv[0]) and calls `detent_cli::program(Argv)`, which each program's
-   main.cc defines as one line, `return detent_cli::start(std::move(argv), configure, run, refuse);`.
-   A program's own `main` is a duplicate symbol at link time. `start` deduces the table from
-   `configure`'s parameter, builds `Host::live()` and the program's one `Args<Table>` from the Argv,
-   and calls `run(configure(host, args))`. The dumper keeps its own `main` and links no main object.
+1. detent_cli owns the process's one `main` (src/detent_cli/main.cc), which `detent_cli_main`
+   (src/CMakeLists.txt) compiles into each image with the image's table: `detent_image` names, once
+   per image, its main.cc, the namespace of its `configure`, `run` and `refuse` and its table
+   (detent-agent's `AgentInputs`, detent's `GetInputs`, each daemon's `process::Inputs`). The main
+   object includes the process part of that main.cc, makes the move-only `Argv` (main.hh; its one
+   maker in an image is `::main`, and it drops argv[0]) and calls
+   `start<TABLE>(Argv, NS::configure, NS::run, NS::refuse)`, so no program chooses the table its
+   image starts. A program's own `main` is a duplicate symbol at link time, and the import list's
+   `defines main` names each image's main object. `start` requires a table that hands its words to
+   `ConfigInputs` (`ProgramTable`: the location variables print in every program's closure), builds
+   `Host::live()` and the program's one `Args<Table>` from the Argv, and calls
+   `run(configure(host, args))`. A4's dumper reads the same `detent_image` list for its roles, so
+   `inputs ROLE` prints the table the image starts. The dumper keeps its own `main` and links no main object.
    Tests make their words with `detent_cli_testing` (`testing::args`, `testing::argv`,
    `testing::text`), non-inline in testing.cc, which no image links.
 2. `detent_cli::Args<Table>` (src/detent_cli/args.hh) holds the words; no word, index or iterator

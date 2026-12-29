@@ -128,8 +128,8 @@ if(DETENT_BUILD_AUTHORITY)
   add_test(NAME test_authority_daemon_ready COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_ready.sh $<TARGET_FILE:detent-authority>)
   set_tests_properties(test_authority_daemon_ready PROPERTIES TIMEOUT 90)
   # Test-only twin of detent-authority that stops itself at a named startup phase; never installed.
-  add_executable(detent-authority-stop-hooked ${CMAKE_CURRENT_SOURCE_DIR}/../../src/detent_authority/main.cc
-    $<TARGET_OBJECTS:detent_cli_main>)
+  add_executable(detent-authority-stop-hooked ${CMAKE_CURRENT_SOURCE_DIR}/../../src/detent_authority/main.cc)
+  detent_cli_main(detent-authority-stop-hooked authority)
   target_compile_definitions(detent-authority-stop-hooked PRIVATE REACTOR_TRACE_HEADER="logger.h" DETENT_AUTHORITY_STOP_HOOK=1)
   target_link_libraries(detent-authority-stop-hooked PRIVATE detent_authority_service detent_cli detent_cli_host detent_logging http::http reactor::tls logger::logger task::asio)
   add_test(NAME test_authority_daemon_stop COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_stop.sh $<TARGET_FILE:detent-authority> $<TARGET_FILE:detent-authority-stop-hooked> ${Python3_EXECUTABLE})

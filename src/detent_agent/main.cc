@@ -458,6 +458,15 @@ inline AgentConfiguration configure(const detent_cli::Host& host, Args<AgentInpu
 	if (settings.system && settings.daemonize) throw std::runtime_error("system services must run in the foreground");
 	return Daemon{host, std::move(settings)};
 }
+
+// The image's run and refuse (below the settings), detent's (DETENT_READER) or detent-agent's, which
+// its main object (detent_cli/main.cc) passes start with the configure of the image's table.
+#ifdef DETENT_READER
+int run(const DetentConfiguration& configuration);
+#else
+int run(const AgentConfiguration& configuration);
+#endif
+int refuse(const std::exception& error);
 } // namespace detent_agent::process
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
@@ -759,9 +768,8 @@ static std::string version_line() {
 
 #ifdef DETENT_READER
 using Inputs = GetInputs;
-using Configuration = detent_agent::process::DetentConfiguration;
 // detent COMMAND ARGS...: get or set; help and version as the command.
-static int run(const Configuration &configuration) {
+int detent_agent::process::run(const DetentConfiguration &configuration) {
 	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
 		return detent_cli::answer(*asked, kUsage, version_line());
 	if (const auto *set = std::get_if<detent_agent::process::ExecSet>(&configuration)) exec_set(*set);
@@ -769,9 +777,8 @@ static int run(const Configuration &configuration) {
 }
 #else
 using Inputs = AgentInputs;
-using Configuration = detent_agent::process::AgentConfiguration;
 // detent-agent [ARGS...], or detent-agent set ARGS... (detent set's mode, D252).
-static int run(const Configuration &configuration) {
+int detent_agent::process::run(const AgentConfiguration &configuration) {
 	if (const auto *asked = std::get_if<detent_cli::Answer>(&configuration))
 		return detent_cli::answer(*asked, kUsage, version_line());
 	if (const auto *produce = std::get_if<detent_agent::process::Produce>(&configuration)) return cmd_set(*produce);
@@ -780,12 +787,8 @@ static int run(const Configuration &configuration) {
 }
 #endif
 
-static int refuse(const std::exception &error) {
-	std::fprintf(stderr, "%s: %s\n", Inputs::kProgram, error.what());
+int detent_agent::process::refuse(const std::exception &error) {
+	std::fprintf(stderr, "%s: %s\n", ::Inputs::kProgram, error.what());
 	return 1;
-}
-
-int detent_cli::program(detent_cli::Argv argv) {
-	return detent_cli::start<Inputs, Configuration>(std::move(argv), detent_agent::process::configure, run, refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

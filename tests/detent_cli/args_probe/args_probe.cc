@@ -20,7 +20,7 @@
 struct Command;
 struct Probe {
 	using E = detent_cli::Entry<Probe>;
-	using hands_to = detent_cli::Tables<Command, detent_cli::LoggingInputs>;
+	using hands_to = detent_cli::Tables<detent_cli::ConfigInputs, Command, detent_cli::LoggingInputs>;
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr char kProgram[] = "probe";
 	static constexpr int kRefusedStatus = 9;
@@ -53,12 +53,14 @@ struct Spy {
 	static constexpr const E* variables[]{&home};
 };
 
+#ifndef DETENT_PROCESS_SETTINGS_ONLY
 // The probe's environment door; config.cc's in the images.
 std::optional<std::string> detent_cli::Environment::read(std::string_view name) {
 	const char* value = std::getenv(std::string(name).c_str());
 	if (!value || !*value) return std::nullopt;
 	return std::string(value);
 }
+#endif
 
 #if SHAPE == 13 // a table's entry spelled at run time
 struct Named {
@@ -151,9 +153,24 @@ struct Nul {
 	static constexpr E state{std::string_view("XDG_STATE_HOME\0", 15), detent_cli::Kind::variable};
 	static constexpr const E* variables[]{&state};
 };
+#elif SHAPE == 30 // a program's table that hands no words to ConfigInputs
+struct Unlocated {
+	using E = detent_cli::Entry<Unlocated>;
+	using hands_to = detent_cli::Tables<detent_cli::LoggingInputs>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
+	static constexpr char kProgram[] = "unlocated";
+	static constexpr int kRefusedStatus = 9;
+	static constexpr E system{"--system", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&system};
+};
+inline int configure_unlocated(const detent_cli::Host&, detent_cli::Args<Unlocated>) { return 0; }
 #endif
 
-int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
+// The probe image's configure, run and refuse: inline, so args_probes.sh's link of detent_cli's main
+// object (which includes this file as the image's) duplicates only main.
+inline int run(const int& status);
+inline int refuse(const std::exception& error);
+inline int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 #if SHAPE == 0
 	bool system = false;
 	std::string config;
@@ -270,20 +287,23 @@ int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 	return detent_cli::testing::args<Own>({}).environment(Own::state).has_value();
 #elif SHAPE == 29 // a table's own entry named as a location variable with a NUL after it
 	return detent_cli::testing::args<Nul>({}).environment(Nul::state).has_value();
+#elif SHAPE == 30 // a program's table that hands no words to ConfigInputs
+	return detent_cli::start(detent_cli::testing::argv({}), configure_unlocated, run, refuse);
 #endif
 	return 0;
 }
 
-int run(const int& status) { return status; }
-int refuse(const std::exception& error) {
+inline int run(const int& status) { return status; }
+inline int refuse(const std::exception& error) {
 	std::printf("FAIL control: refused %s\n", error.what());
 	return 1;
 }
 
-int detent_cli::program(detent_cli::Argv argv) { return detent_cli::start(std::move(argv), configure, run, refuse); }
-
+#ifndef DETENT_PROCESS_SETTINGS_ONLY
 // The probe's own main, which args_probes.sh also links beside detent_cli's main object: a duplicate.
 int main(int, char**) {
 	::setenv("ARGS_PROBE_HOME", "probe-home", 1);
-	return detent_cli::program(detent_cli::testing::argv({"--config", "file.json", "--color=never", "-v", "--system"}));
+	return detent_cli::start(detent_cli::testing::argv({"--config", "file.json", "--color=never", "-v", "--system"}),
+		configure, run, refuse);
 }
+#endif

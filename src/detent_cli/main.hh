@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-int main(int argc, char** argv); // detent_cli's main object defines it, Argv's one maker
+int main(int argc, char** argv); // each image's main object (main.cc) defines it: the process's Argv
 
 namespace detent_cli {
 
@@ -25,7 +25,7 @@ class Argv {
   private:
 	friend int ::main(int, char**);
 	friend Argv testing::argv(std::vector<std::string> words);
-	template <class Table, class Configuration>
+	template <ProgramTable Table, class Configuration>
 	friend int start(Argv, Configuration (*)(const Host&, Args<Table>), int (*)(const Configuration&),
 		int (*)(const std::exception&));
 	Argv(int argc, char** argv) : words_(argc > 1 ? argv + 1 : argv, argc > 1 ? argv + argc : argv) {}
@@ -33,15 +33,11 @@ class Argv {
 	std::vector<std::string> words_;
 };
 
-// Each program's one definition, which detent_cli's main (main.cc) calls with the process's Argv:
-// `return detent_cli::start(std::move(argv), configure, run, refuse);`.
-int program(Argv argv);
-
 // The one reader of the Argv: CONFIGURE alone receives the program's Args (its table, Table, is
 // configure's) with the live host; RUN receives only its result. A refusal of the words prints as
 // `Table::kProgram: TEXT` on stderr and exits Table::kRefusedStatus; REFUSE answers what else either
-// throws.
-template <class Table, class Configuration>
+// throws. Each image's main object calls it with the image's table (main.cc).
+template <ProgramTable Table, class Configuration>
 int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
 	const auto host = Host::live();

@@ -42,16 +42,20 @@ template <class Table> Args<Table> args(Words words);
 Argv argv(std::vector<std::string> words);
 std::string text(const Refused& refused);
 } // namespace testing
-template <class Table, class Configuration>
-int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
-	int (*refuse)(const std::exception&));
-
 // The tables a table hands its words to (Args::as): `using hands_to = detent_cli::Tables<A, B>;`.
 // Membership is detent_cli's own: `lists` is false for any other type.
 template <class... Listed> struct Tables {};
 template <class List, class Other> inline constexpr bool lists = false;
 template <class... Listed, class Other>
 inline constexpr bool lists<Tables<Listed...>, Other> = (std::is_same_v<Listed, Other> || ...);
+
+struct ConfigInputs; // config.hh
+// A table start runs: it hands its words to ConfigInputs, whose locations the location functions read
+// (config.hh) for every program, so the census prints them in each program's closure.
+template <class Table> concept ProgramTable = lists<typename Table::hands_to, ConfigInputs>;
+template <ProgramTable Table, class Configuration>
+int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
+	int (*refuse)(const std::exception&));
 
 // One input of TABLE. Only TABLE constructs one, as a constant, and none is copied: readers know an
 // entry by its address in the table.
@@ -146,7 +150,7 @@ class Refused {
 	explicit Refused(std::string text) : text_(std::move(text)) {}
 	template <class> friend class Args;
 	friend std::string testing::text(const Refused& refused);
-	template <class Table, class Configuration>
+	template <ProgramTable Table, class Configuration>
 	friend int start(Argv, Configuration (*)(const Host&, Args<Table>), int (*)(const Configuration&),
 		int (*)(const std::exception&));
 	std::string text_;
@@ -350,7 +354,7 @@ template <class Table> class Args {
 
   private:
 	template <class> friend class Args;
-	template <class T, class Configuration>
+	template <ProgramTable T, class Configuration>
 	friend int start(Argv, Configuration (*)(const Host&, Args<T>), int (*)(const Configuration&),
 		int (*)(const std::exception&));
 	template <class T> friend Args<T> testing::args(testing::Words);

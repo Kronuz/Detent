@@ -233,6 +233,11 @@ inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<In
 	auto settled = merged(host, request, std::move(file), std::move(logging));
 	return Configured{host, std::move(request), std::move(settled)};
 }
+
+// The image's run and refuse (below the settings), which its main object (detent_cli/main.cc) passes
+// start with configure.
+int run(const Configuration& configuration);
+int refuse(const std::exception& error);
 } // namespace detent::authority::process
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
@@ -598,20 +603,16 @@ static std::string version_line() {
 	return std::string(kBinary) + " " DETENT_VERSION_STRING " (" + (std::strchr(detent_version(), '+') + 1) + ")\n";
 }
 
-static int run(const detent::authority::process::Configuration& configuration) {
+int detent::authority::process::run(const Configuration& configuration) {
 	if (const auto* asked = std::get_if<detent_cli::Answer>(&configuration))
 		return detent_cli::answer(*asked, kUsage, version_line());
 	return serve(*std::get_if<detent::authority::process::Configured>(&configuration));
 }
 
-static int refuse(const std::exception& error) {
-	std::fprintf(stderr, "%s: %s\n", detent::authority::process::Inputs::kProgram, error.what());
+int detent::authority::process::refuse(const std::exception& error) {
+	std::fprintf(stderr, "%s: %s\n", Inputs::kProgram, error.what());
 	if (dynamic_cast<const usage_error*>(&error)) return EX_USAGE;
 	if (dynamic_cast<const detent_cli::config_error*>(&error)) return EX_CONFIG;
 	return 1;
-}
-
-int detent_cli::program(detent_cli::Argv argv) {
-	return detent_cli::start(std::move(argv), detent::authority::process::configure, run, refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

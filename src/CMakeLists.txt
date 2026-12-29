@@ -82,18 +82,45 @@ target_link_libraries(detent_cli PUBLIC detent::detent detent::local_directory)
 target_link_libraries(detent_cli PUBLIC task::task detent::version)
 # Host::live, the user database and the effective UID: the programs link it, A4's dumper does not (D4).
 add_library(detent_cli_host detent_cli/host.cc)
-# The process's one main (detent_cli/main.cc): every image links its object whole, so a program's own
-# main is a duplicate symbol. detent_cli_testing makes a test's Args; no image links it.
-add_library(detent_cli_main OBJECT detent_cli/main.cc)
-target_link_libraries(detent_cli_main PRIVATE detent_cli)
+# Each image's table and the namespace of its configure, run and refuse, in the process part of its
+# main.cc (design r3 D15): IMAGE's main object starts that table, and A4's dumper prints it for the
+# image's role. Sets SOURCE (from src/), NAMESPACE and TABLE in the caller.
+function(detent_image image)
+  if(image STREQUAL "agent")
+    set(found detent_agent/main.cc detent_agent::process detent_agent::process::AgentInputs)
+  elseif(image STREQUAL "reader")
+    set(found detent_agent/main.cc detent_agent::process detent_agent::process::GetInputs)
+  elseif(image STREQUAL "relay")
+    set(found detent_relay/main.cc detent::relay::process detent::relay::process::Inputs)
+  elseif(image STREQUAL "authority")
+    set(found detent_authority/main.cc detent::authority::process detent::authority::process::Inputs)
+  else()
+    message(FATAL_ERROR "detent_image: no image ${image}")
+  endif()
+  list(GET found 0 source)
+  list(GET found 1 namespace)
+  list(GET found 2 table)
+  set(SOURCE ${source} PARENT_SCOPE)
+  set(NAMESPACE ${namespace} PARENT_SCOPE)
+  set(TABLE ${table} PARENT_SCOPE)
+endfunction()
+# The process's one main (detent_cli/main.cc), compiled into TARGET with IMAGE's table: a program's own
+# main is a duplicate symbol, and no program chooses the table its image starts.
+function(detent_cli_main target image)
+  detent_image(${image})
+  target_sources(${target} PRIVATE ${PROJECT_SOURCE_DIR}/src/detent_cli/main.cc)
+  target_compile_definitions(${target} PRIVATE DETENT_IMAGE_SOURCE="../${SOURCE}" DETENT_IMAGE=${NAMESPACE}
+    DETENT_IMAGE_TABLE=${TABLE})
+endfunction()
+# detent_cli_testing makes a test's Args; no image links it.
 add_library(detent_cli_testing detent_cli/testing.cc)
 
 ########################################################################
 # detent-agent: the host-local managed agent (see README's "detent-agent"
 # section). detent (the reader) shares its configuration and capacity code.
 ########################################################################
-add_executable(detent-agent detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc
-  $<TARGET_OBJECTS:detent_cli_main>)
+add_executable(detent-agent detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc)
+detent_cli_main(detent-agent agent)
 target_link_libraries(detent-agent PRIVATE detent_cli detent_cli_host detent_logging)
 if(DETENT_BUILD_MANAGED_AGENT)
   add_library(detent_managed_agent detent_agent/managed_host.cc)
@@ -117,7 +144,8 @@ if(DETENT_BUILD_RELAY)
   find_package(OpenSSL 3.0 REQUIRED)
   add_library(detent_relay_host detent_relay/host.cc)
   target_link_libraries(detent_relay_host PUBLIC detent::relay_http detent::relay_config PRIVATE detent_logging detent_cli reactor::tls)
-  add_executable(detent-relay detent_relay/main.cc $<TARGET_OBJECTS:detent_cli_main>)
+  add_executable(detent-relay detent_relay/main.cc)
+  detent_cli_main(detent-relay relay)
   target_link_libraries(detent-relay PRIVATE detent_relay_host detent_cli detent_cli_host detent_logging http::client_tls)
   install(TARGETS detent-relay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
@@ -126,8 +154,8 @@ install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/ DESTINATION ${CMAKE_INSTALL_D
   PATTERN rpm EXCLUDE) # RPM build tooling, read from the source tree by rpm.yml
 install(FILES ${PROJECT_SOURCE_DIR}/docs/SERVICES.md DESTINATION ${CMAKE_INSTALL_DATADIR}/detent)
 
-add_executable(detent-reader detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc
-  $<TARGET_OBJECTS:detent_cli_main>)
+add_executable(detent-reader detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc)
+detent_cli_main(detent-reader reader)
 set_target_properties(detent-reader PROPERTIES OUTPUT_NAME detent)
 target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
 target_link_libraries(detent-reader PRIVATE detent_cli detent_cli_host)
@@ -141,7 +169,8 @@ add_subdirectory(detent_authority)
 
 # detent-authority: the durable authority daemon (detent_authority/main.cc; its lifecycle is detent_cli's).
 if(DETENT_BUILD_AUTHORITY)
-  add_executable(detent-authority detent_authority/main.cc $<TARGET_OBJECTS:detent_cli_main>)
+  add_executable(detent-authority detent_authority/main.cc)
+  detent_cli_main(detent-authority authority)
   target_compile_definitions(detent-authority PRIVATE REACTOR_TRACE_HEADER="logger.h")
   target_link_libraries(detent-authority PRIVATE detent_authority_service detent_cli detent_cli_host detent_logging http::http http::client_tls logger::logger)
   install(TARGETS detent-authority RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

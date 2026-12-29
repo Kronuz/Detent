@@ -205,7 +205,7 @@ template <class Table> detent_cli::Args<Table> words(const std::string &file, co
 
 void authority(const std::string &file, const std::vector<std::string> &args) {
 	const auto configured =
-		detent::authority::process::configure(dump_host(), words<detent::authority::process::Inputs>(file, args));
+		detent::authority::process::configure(dump_host(), words<DETENT_TABLE_AUTHORITY>(file, args));
 	// One binding per struct: a field without its line does not compile. The host is the dumper's own.
 	const auto *start = std::get_if<detent::authority::process::Configured>(&configured);
 	if (!start)
@@ -328,7 +328,7 @@ void authority(const std::string &file, const std::vector<std::string> &args) {
 }
 
 void relay(const std::string &file, const std::vector<std::string> &args) {
-	const auto configured = detent::relay::process::configure(dump_host(), words<detent::relay::process::Inputs>(file, args));
+	const auto configured = detent::relay::process::configure(dump_host(), words<DETENT_TABLE_RELAY>(file, args));
 	// One binding per struct: a field without its line does not compile.
 	const auto *settings = std::get_if<detent::relay::process::Settings>(&configured);
 	if (!settings)
@@ -404,7 +404,7 @@ agent_settings(const detent_agent::process::AgentConfiguration &configured) {
 // process::managed_run, run_agent's own call.
 void managed(const std::string &file, const std::vector<std::string> &extra) {
 	const auto configured =
-		detent_agent::process::configure(dump_host(), words<detent_agent::process::AgentInputs>(file, extra));
+		detent_agent::process::configure(dump_host(), words<DETENT_TABLE_AGENT>(file, extra));
 	const auto &settings = agent_settings(configured);
 	put("process.config_path", settings.config_path);
 	const auto run = detent_agent::process::managed_run(settings);
@@ -477,7 +477,7 @@ template <class Table> void put_system_publisher(const detent_agent::process::Se
 
 void agent(const std::string &file, const std::vector<std::string> &extra) {
 	const auto host = dump_host();
-	const auto configured = detent_agent::process::configure(host, words<detent_agent::process::AgentInputs>(file, extra));
+	const auto configured = detent_agent::process::configure(host, words<DETENT_TABLE_AGENT>(file, extra));
 	const auto &p = agent_settings(configured);
 	// The words and the file's values are held by the settings they give, each a line below.
 	const auto &[system, daemonize, status, initialize_managed, request, variables, values, config_path, logging,
@@ -537,7 +537,7 @@ void get(const std::string &file, const std::vector<std::string> &extra) {
 	auto words = arguments(file, extra);
 	words.insert(words.begin(), {"get", "svc:feature"});
 	const auto host = dump_host();
-	const auto configured = detent_agent::process::configure(host, detent_cli::testing::args<detent_agent::process::GetInputs>(words));
+	const auto configured = detent_agent::process::configure(host, detent_cli::testing::args<DETENT_TABLE_READER>(words));
 	const auto *read = std::get_if<detent_agent::process::Get>(&configured);
 	if (!read)
 		throw std::runtime_error("detent answered before reading its inputs");
@@ -568,12 +568,12 @@ detent_agent::process::AgentConfiguration set_configured(const std::string &file
 	auto words = arguments(file, extra);
 	words.insert(words.begin(), {"set", "svc:feature", "{\"default\":1}"});
 	// detent set's configure forwards these words, untouched, to the agent's set mode read below.
-	const auto forwarded = detent_agent::process::configure(dump_host(), detent_cli::testing::args<detent_agent::process::GetInputs>(words));
+	const auto forwarded = detent_agent::process::configure(dump_host(), detent_cli::testing::args<DETENT_TABLE_READER>(words));
 	const auto *exec_set = std::get_if<detent_agent::process::ExecSet>(&forwarded);
 	if (!exec_set)
 		throw std::runtime_error("detent set answered before reading its inputs");
 	[[maybe_unused]] const auto &[set_words] = fields(*exec_set);
-	return detent_agent::process::configure(dump_host(), detent_cli::testing::args<detent_agent::process::AgentInputs>(words));
+	return detent_agent::process::configure(dump_host(), detent_cli::testing::args<DETENT_TABLE_AGENT>(words));
 }
 void set_settings(const std::string &file, const std::vector<std::string> &extra) {
 	const auto configured = set_configured(file, extra);
@@ -642,19 +642,21 @@ template <class Table> void closure(std::set<std::string> &out) {
 		closure_of(typename Table::hands_to{}, out);
 }
 
+// Each role's table is its image's, as the image's main object starts it (src/CMakeLists.txt's
+// detent_image, D15); set's is the table detent-agent's hands its set mode's words to.
+static_assert(detent_cli::lists<DETENT_TABLE_AGENT::hands_to, detent_agent::process::SetInputs>);
 int inputs(const std::string &role) {
-	namespace a = detent_agent::process;
 	std::set<std::string> out;
 	if (role == "authority")
-		closure<detent::authority::process::Inputs>(out);
+		closure<DETENT_TABLE_AUTHORITY>(out);
 	else if (role == "relay")
-		closure<detent::relay::process::Inputs>(out);
+		closure<DETENT_TABLE_RELAY>(out);
 	else if (role == "set")
-		closure<a::SetInputs>(out);
+		closure<detent_agent::process::SetInputs>(out);
 	else if (role == "agent")
-		closure<a::AgentInputs>(out);
+		closure<DETENT_TABLE_AGENT>(out);
 	else if (role == "get") {
-		closure<a::GetInputs>(out);
+		closure<DETENT_TABLE_READER>(out);
 		out.insert("env PATH"); // execvp's lookup of the agent it starts: operator.sh's launch record
 	} else
 		return 2;

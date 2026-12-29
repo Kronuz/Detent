@@ -25,7 +25,7 @@ door _NSGetArgc
 # The functions detent_cli befriends to read a private word, each defined only by its owner object, so
 # no program defines one for itself (design r3 D13, D16): main (argv), exec (Forwarded's words) and
 # the testing functions (a refusal's text, a test's Argv and Args), which only the dumper calls.
-defines main detent_cli_main:detent_cli/main.cc.o release_config_dump:release/compat/config_dump.cc.o
+defines main detent-agent:detent_cli/main.cc.o detent-reader:detent_cli/main.cc.o detent-relay:detent_cli/main.cc.o detent-authority:detent_cli/main.cc.o release_config_dump:release/compat/config_dump.cc.o
 defines detent_cli::exec detent_cli:args.cc.o
 defines detent_cli::testing:: detent_cli_testing:testing.cc.o release_config_dump:release/compat/config_dump.cc.o
 door detent_cli::testing::text release_config_dump:release/compat/config_dump.cc.o

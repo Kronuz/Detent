@@ -24,9 +24,12 @@ if [ "$code" != 9 ] || [ "$(cat "$out/control.err")" != "probe: unknown argument
 else
 	echo "PASS control: start printed the refusal ($(cat "$out/control.err")) and exited 9"
 fi
-# p1b's main half: a program's own main beside detent_cli's main object is a duplicate symbol.
-if "$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/two-mains" "$src" "$root/src/detent_cli/main.cc" "$root/src/detent_cli/args.cc" \
-	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >"$out/two-mains.log" 2>&1; then
+# p1b's main half: a program's own main beside detent_cli's main object, compiled as the probe's
+# image (src/CMakeLists.txt's detent_cli_main), is a duplicate symbol.
+if "$cxx" "${flags[@]}" -DSHAPE=0 -DDETENT_IMAGE_SOURCE="\"$src\"" -DDETENT_IMAGE= -DDETENT_IMAGE_TABLE=Probe \
+	-c -o "$out/main.o" "$root/src/detent_cli/main.cc" >"$out/two-mains.log" 2>&1 &&
+	"$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/two-mains" "$src" "$out/main.o" "$root/src/detent_cli/args.cc" \
+	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >>"$out/two-mains.log" 2>&1; then
 	echo "FAIL a program's own main beside detent_cli's: links ($cxx)"
 	status=1
 elif grep -qE "duplicate symbol '?_main'?|multiple definition of .main'" "$out/two-mains.log"; then
@@ -47,8 +50,8 @@ names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a comp
 	"an Args made from words outside start" "take_logging under a table that names no LoggingInputs" \
 	"the logging words by a computed key" "a variable entry read as a flag" \
 	"a location variable by index, through ConfigInputs" "a table's own location variable named by #" \
-	"a table's own location variable with a NUL after it")
-for shape in $(seq 1 29); do
+	"a table's own location variable with a NUL after it" "a program's table that lists no ConfigInputs")
+for shape in $(seq 1 30); do
 	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
 	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
 		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }
