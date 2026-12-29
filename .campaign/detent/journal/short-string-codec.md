@@ -1,6 +1,6 @@
 # short-string-codec: journal
 
-State: waiting on jobs 261229-144838-a4c7f1 261229-144700-288eff 261229-144707-034ee0 261229-144715-c965b7 261229-144722-18a822 261229-144729-7f2951 261229-144739-56acf8 261229-144747-e78449 261229-144757-f96872 261229-144806-b2a767 261229-144815-680481 261229-144823-6b8646 261229-144831-c68a59
+State: ready to land: round 2 passed at cfa0128d (13 of 13 as required), correctness APPROVE at 6560c9b4 (accepted); CI green but macos-arm64, which had no runner (rerun queued)
 Quest: .campaign/detent/quests/short-string-codec.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -67,13 +67,16 @@ Examined: round 1 (`Detent:e023f28d`): 12 targeted jobs passed (261229-133756-b1
 
 ## Result
 
-(Draft; final once round 2 passes.) `detent::ShortString` in include/detent/reader.hh: the #104
+`detent::ShortString` in include/detent/reader.hh: the #104
 bijective base-40 codec (encode/decode -> optional, 24-byte owning value), read by
 `get_as<ShortString>` over a `detent::Knob` concept; Rust `ShortString: Knob`; Python
 `get_short_string`, `encode_short_string`, `decode_short_string`. Golden file
 bindings/tests/short_string.json (53 vectors, 14 refused texts, 4 refused codes) run by all three;
 short_string scenario rows; allocation check over 1M warm reads. Docs: docs/design/short-string.md,
 docs/mechanisms/short-string.md. No storage, wire, C ABI or CLI change.
+Round 2 (cfa0128d): suite 261229-144838-a4c7f1, C++, Python, Rust and A5 jobs passed; the seven
+fails-without mutants each failed by a value assertion (exit 8). The correctness review (Detent:6560c9b4)
+matched all three languages against an independent oracle on 748,854 codes and 250,024 texts.
 
 ## Rulings I made
 
