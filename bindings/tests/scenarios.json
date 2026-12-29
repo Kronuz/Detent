@@ -1,5 +1,5 @@
 {
- "comment": "Shared by the C++, Python and Rust reader tests. The runner publishes publishes[0], opens a Reader over `namespaces`, runs the cases with after=1, publishes publishes[1], then runs after=2. get checks the returned integer, and get_as the value read as `type` (C++ get_as<T>, Rust get_as::<T>; Python runs the bool rows through get_bool, its ints having no width): the fallback on any error or when the value is out of the type's range, for bool other than 0 or 1; lookup checks the status name (detent_status_name) and the value, the fallback on any error; revision checks the namespace revision or null.",
+ "comment": "Shared by the C++, Python and Rust reader tests. The runner publishes publishes[0], opens a Reader over `namespaces`, runs the cases with after=1, publishes publishes[1], then runs after=2. get checks the returned integer, and get_as the value read as `type` (C++ get_as<T>, Rust get_as::<T>; Python runs the bool rows through get_bool, its ints having no width): the fallback on any error or when the value is out of the type's range, for bool other than 0 or 1; lookup checks the status name (detent_status_name) and the value, the fallback on any error; revision checks the namespace revision or null. short_string rows read the value as a ShortString (Python get_short_string): the text, or the fallback text on any error or when the value is not a code of at most 12 characters.",
  "namespaces": [
   "checkout",
   "search",
@@ -65,6 +65,23 @@
     },
     "t:two": {
      "default": 2
+    },
+    "t:region": {
+     "default": 140896577249549
+    },
+    "t:region_group": {
+     "default": 140894723809548,
+     "overrides": {
+      "canary": 140896577249549
+     }
+    },
+    "t:region_rollout": {
+     "default": 140894723809548,
+     "rollout_pct": 100,
+     "rollout_value": 140896577249549
+    },
+    "t:not_text": {
+     "default": -1
     }
    }
   },
@@ -126,6 +143,23 @@
     },
     "t:two": {
      "default": 2
+    },
+    "t:region": {
+     "default": 149094710658345
+    },
+    "t:region_group": {
+     "default": 140894723809548,
+     "overrides": {
+      "canary": 140896577249549
+     }
+    },
+    "t:region_rollout": {
+     "default": 140894723809548,
+     "rollout_pct": 100,
+     "rollout_value": 140896577249549
+    },
+    "t:not_text": {
+     "default": -1
     }
    }
   }
@@ -578,6 +612,163 @@
    "op": "revision",
    "namespace": "search",
    "value": 2
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region",
+   "fallback": "none",
+   "value": "us-west-2"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_group",
+   "fallback": "none",
+   "value": "us-east-1"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_group",
+   "fallback": "none",
+   "switch": "canary",
+   "value": "us-west-2"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_group",
+   "fallback": "none",
+   "switch": "other_group",
+   "value": "us-east-1"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_rollout",
+   "fallback": "none",
+   "value": "us-east-1"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_rollout",
+   "fallback": "none",
+   "hash": "user-1",
+   "value": "us-west-2"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region_rollout",
+   "fallback": "none",
+   "hash": "user-1",
+   "switch": "canary",
+   "value": "us-west-2"
+  },
+  {
+   "after": 1,
+   "op": "get",
+   "name": "t:region",
+   "fallback": -1,
+   "value": 140896577249549
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:not_text",
+   "fallback": "none",
+   "value": "none"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:not_text",
+   "fallback": "",
+   "hash": "user-1",
+   "value": ""
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:nope",
+   "fallback": "fallback",
+   "value": "fallback"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "no-colon",
+   "fallback": "fallback",
+   "value": "fallback"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "other:hidden",
+   "fallback": "fallback",
+   "value": "fallback"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:two",
+   "fallback": "fallback",
+   "value": "b"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "search:max_results",
+   "fallback": "fallback",
+   "value": "y"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:min",
+   "fallback": "fallback",
+   "value": "u.xn8m0po78h"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:max",
+   "fallback": "fallback",
+   "value": "u.xn8m0po78g"
+  },
+  {
+   "after": 1,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "checkout:killswitch_new_path",
+   "fallback": "fallback",
+   "value": ""
+  },
+  {
+   "after": 2,
+   "op": "get_as",
+   "type": "short_string",
+   "name": "t:region",
+   "fallback": "none",
+   "value": "v2:canary"
   }
  ]
 }

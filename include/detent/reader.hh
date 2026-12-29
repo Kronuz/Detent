@@ -2,6 +2,7 @@
 // Header-only C++ face of libdetent_reader (docs/design/reader.md D7; docs/mechanisms/reader-core.md).
 // Every lookup returns the caller's default on any error; lookup() also gives the status (Q2 (a)).
 #include "detent/reader.h"
+#include "detent/short_string.hh"
 #include <concepts>
 #include <cstdint>
 #include <optional>
@@ -21,6 +22,9 @@ class ReaderError : public std::runtime_error {
   private:
 	detent_status status_;
 };
+// A type Reader::get_as reads a knob as: a fixed-width integer, bool or ShortString.
+template <typename T>
+concept Knob = std::integral<T> || std::same_as<T, ShortString>;
 struct Lookup {
 	detent_status status;
 	std::int64_t value; // the caller's default for any status but DETENT_OK
@@ -62,12 +66,15 @@ class Reader {
 	                 std::optional<std::string_view> switch_value = {}) const noexcept {
 		return lookup(name, fallback, hash, switch_value).value;
 	}
-	// The value as T, or `fallback` when it is out of T's range (for bool, other than 0 or 1).
-	template <std::integral T>
+	// The value as T, or `fallback` when it is not one: out of T's range, for bool other than 0 or 1,
+	// for ShortString a code past 12 characters.
+	template <Knob T>
 	T get_as(std::string_view name, T fallback, std::optional<std::string_view> hash = {},
 	         std::optional<std::string_view> switch_value = {}) const noexcept {
-		const auto found = lookup(name, std::int64_t(fallback), hash, switch_value);
-		if constexpr (std::is_same_v<T, bool>)
+		const auto found = lookup(name, knob(fallback), hash, switch_value);
+		if constexpr (std::is_same_v<T, ShortString>)
+			return ShortString::decode(found.value).value_or(fallback);
+		else if constexpr (std::is_same_v<T, bool>)
 			return found.value == 0 || found.value == 1 ? found.value == 1 : fallback;
 		else
 			return std::in_range<T>(found.value) ? T(found.value) : fallback;
@@ -88,6 +95,13 @@ class Reader {
 	detent_reader *native() const noexcept { return handle_; }
 
   private:
+	template <Knob T>
+	static std::int64_t knob(T value) noexcept {
+		if constexpr (std::is_same_v<T, ShortString>)
+			return value.code();
+		else
+			return std::int64_t(value);
+	}
 	static detent_str str(std::string_view s) noexcept { return {s.data() ? s.data() : "", s.size()}; }
 	static detent_str str(std::optional<std::string_view> s) noexcept {
 		return s ? str(*s) : detent_str{nullptr, 0};

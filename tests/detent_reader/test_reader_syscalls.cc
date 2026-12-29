@@ -2,8 +2,8 @@
 // Linux: a forked child installs a seccomp filter that allows only `write` on its result pipe and
 // `exit`/`exit_group` (any other call kills the whole process, sanitizer threads included), runs 1M
 // lookups and reports. macOS: the task's BSD syscall count over 1M lookups. Both: the allocation
-// probe counts zero allocations across 1M lookups.
-#include "detent/reader.h"
+// probe counts zero allocations across 1M lookups, and across 1M get_as<ShortString> reads.
+#include "detent/reader.hh"
 #include "detent_testing/generation_writer.hh"
 #include <atomic>
 #include <cstddef>
@@ -78,7 +78,8 @@ int main() {
 		detent::testing::GenerationWriter writer(root, detent::testing::GenerationWriter::Layout::PerNamespace);
 		CHECK(writer.publish_json(R"({"schema_version":1,"knobs":{"t:rev":{"default":3},)"
 		                          R"("t:flag":{"default":0,"overrides":{"vip":1}},)"
-		                          R"("u:ramp":{"default":0,"rollout_pct":100,"rollout_value":1}}})") == 1);
+		                          R"("u:ramp":{"default":0,"rollout_pct":100,"rollout_value":1},)"
+		                          R"("t:region":{"default":140896577249549},"t:not_text":{"default":-1}}})") == 1);
 	}
 	const auto path = root.string();
 	detent_open_options options{sizeof options, S(path), nullptr, 0, uint32_t(::getuid())};
@@ -93,6 +94,24 @@ int main() {
 	CHECK(total == std::int64_t((calls + 2) / 3) * 3 + std::int64_t(calls - (calls + 2) / 3));
 	std::cout << "allocations in " << calls << " warm lookups: " << detent::test::allocations.load() << "\n";
 	CHECK(detent::test::allocations.load() == 0);
+	{
+		// A short string decodes into the caller's fixed buffer: a valid code and an invalid one's
+		// fallback allocate nothing either (docs/design/short-string.md).
+		const detent::Reader reader(path, uint32_t(::getuid()));
+		const auto fallback = *detent::ShortString::encode("none");
+		std::size_t matched = 0;
+		for (int pass = 0; pass != 2; ++pass) {
+			detent::test::counting = pass == 1;
+			for (std::size_t i = 0; i != calls; ++i) {
+				const auto got = reader.get_as<detent::ShortString>(i % 2 ? "t:region" : "t:not_text", fallback);
+				matched += got == (i % 2 ? "us-west-2" : "none");
+			}
+		}
+		detent::test::counting = false;
+		CHECK(matched == 2 * calls);
+		std::cout << "allocations in " << calls << " warm short-string reads: " << detent::test::allocations.load() << "\n";
+		CHECK(detent::test::allocations.load() == 0);
+	}
 #if defined(__linux__)
 	int result[2];
 	CHECK(::pipe(result) == 0);

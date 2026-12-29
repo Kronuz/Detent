@@ -4,7 +4,7 @@
 mod common;
 
 use common::{fresh, knobs, uid, Writer};
-use detent::{Reader, Status};
+use detent::{Reader, ShortString, Status};
 use serde_json::Value as Json;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -46,6 +46,10 @@ fn run(reader: &Reader, case: &Json) {
                 }
                 "int64" => reader.get_as(name, fallback.as_i64().unwrap(), hash, switch) == want.as_i64().unwrap(),
                 "uint64" => reader.get_as(name, fallback.as_u64().unwrap(), hash, switch) == want.as_u64().unwrap(),
+                "short_string" => {
+                    let fallback = ShortString::encode(fallback.as_str().unwrap()).expect("a short-string fallback");
+                    reader.get_as(name, fallback, hash, switch) == want.as_str().unwrap()
+                }
                 other => panic!("{case}: unknown type {other}"),
             };
             assert!(same, "{case}");
