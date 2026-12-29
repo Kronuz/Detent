@@ -7,7 +7,8 @@
 # not run (Not Run: an executable not built, a fixture's setup failed), timed out, or failed on setup
 # lines only. `campaign job submit --fails-without` passes on a nonzero status but 124, 126 and 127.
 # PATCH "-" runs the target unmutated. MUTANT_SANITIZE=address (or address,undefined) builds with
-# those sanitizers, in its own build directory.
+# those sanitizers. Each run builds in a new directory under .scratch, removed when it ends, so no
+# run reuses another mutant's build; CTEST_MUTANT_BUILD names a directory the caller owns instead.
 #   tests/ctest_mutant.sh PATCH TARGET
 set -uo pipefail
 
@@ -15,7 +16,12 @@ test $# -eq 2 || { echo "NO VERDICT: usage: $0 PATCH TARGET"; exit 126; }
 patch=$1
 target=$2
 sanitize=${MUTANT_SANITIZE:-}
-build=${CTEST_MUTANT_BUILD:-.scratch/build-ctest-mutant${sanitize:+-${sanitize//,/-}}}
+if test -n "${CTEST_MUTANT_BUILD:-}"; then
+    build=$CTEST_MUTANT_BUILD
+else
+    mkdir -p .scratch && build=$(mktemp -d .scratch/build-ctest-mutant.XXXXXX) || { echo "NO VERDICT: no build directory"; exit 126; }
+    trap 'rm -rf "$build"' EXIT
+fi
 flags=${sanitize:+-fsanitize=$sanitize -fno-sanitize-recover=all -fno-omit-frame-pointer}
 revert() { test "$patch" = - || git apply -R "$patch"; }
 no_verdict() {

@@ -1,12 +1,12 @@
 #pragma once
-// One session answer (W5/W6) on the owner: the frames encoded in bounded steps into chunks the
-// delivery ledger admits, then sent as DTDIST01 fragments of UpdateKind::Frames once the body's
-// length is known. docs/status/namespace-s6-cutover.md.
+// One session answer (W5/W6) on the owner, in two passes over the same frozen histories: the first
+// encodes the body only to count it, the second encodes it again and frames each chunk as DTDIST01
+// fragments of UpdateKind::Frames, so the delivery ledger holds one chunk, not the body.
+// docs/status/namespace-s6-cutover.md, docs/mechanisms/agent-start-at-scale.md.
 #include "detent_distribution/framing.hh"
 #include "detent_distribution/grants.hh"
 #include "detent_distribution/session_frames.hh"
 #include "namespace_history.hh"
-#include <deque>
 #include <stdexcept>
 #include <string_view>
 
@@ -61,9 +61,10 @@ class FramesExport {
 	FramesExport &operator=(const FramesExport &) = delete;
 	// True when no namespace has a frame and the directory has no change: the session waits.
 	bool empty() const noexcept { return empty_; }
-	// Encodes, then frames; throws std::length_error past `maximum_bytes`.
+	// Counts, then encodes and frames; throws std::length_error past `maximum_bytes`, and
+	// std::logic_error when the second pass's bytes differ in length from the first's.
 	void step(distribution::WorkBudget &);
-	// The body is encoded: its length is known and fragments follow.
+	// The body is counted: its length is known and fragments follow.
 	bool counted() const noexcept { return counted_; }
 	std::uint64_t encoded_length() const noexcept { return total_; }
 	bool frame_ready() const noexcept;
@@ -71,15 +72,17 @@ class FramesExport {
 	bool done() const noexcept;
 
   private:
-	void seal_chunk();
+	void count(distribution::WorkBudget &);
+	void fill(distribution::WorkBudget &);
 	std::vector<FramesRequest> owned_;
 	std::vector<distribution::NamespaceRequest> requests_;
+	std::optional<distribution::DirectoryUpdate> directory_; // the second pass's
 	std::optional<distribution::SessionFramesEncoder> encoder_;
 	std::shared_ptr<distribution::StorageLedger> account_;
 	std::size_t maximum_;
 	std::string scratch_;
+	std::size_t consumed_ = 0; // scratch_'s bytes already in chunks
 	std::shared_ptr<distribution::OwnedBuffer> chunk_;
-	std::deque<std::shared_ptr<const distribution::OwnedBuffer>> chunks_;
 	std::optional<distribution::OwnedFragmentEncoder> fragments_;
 	distribution::Identity update_;
 	bool compress_, counted_ = false, empty_ = false, active_ = false, done_ = false;
