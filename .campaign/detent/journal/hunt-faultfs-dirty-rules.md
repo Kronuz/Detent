@@ -1,6 +1,6 @@
 # hunt-faultfs-dirty-rules: journal
 
-State: waiting on jobs 261227-160301-7b5211 261227-160305-ba0e04 261227-160309-e7f09b 261227-160313-c209bd 261227-160316-19ebde
+State: ready to land
 Quest: .campaign/detent/quests/hunt-faultfs-dirty-rules.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -59,26 +59,34 @@ Also read, not `staged.back()`: file.h:221 (a persisting sync: staged cleared, d
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| A1 | 261227-160301-7b5211 (faultfs_test at b3a0c6c) |
-| A2 | fails-without at both 261227-160305-ba0e04, keep-only 261227-160309-e7f09b, drop-only 261227-160313-c209bd |
-| A3 | journal sweep above |
-| A4 | suite 261227-160316-19ebde |
+| A1 | jobs: 261227-160301-7b5211 (faultfs_test at faultlab:b3a0c6c, 35 cases ok, GREEN) |
+| A2 | jobs: 261227-160301-7b5211; fails without: 261227-160305-ba0e04 (both rules reverted, 262 failures), 261227-160309-e7f09b (keep rule only, 131), 261227-160313-c209bd (drop rule only, 131) |
+| A3 | [manual] lead checked the sweep (A3 sweep section) against include/faultlab/faultfs at b3a0c6c, 2026-12-29 |
+| A4 | jobs: 261227-160316-19ebde (suite at b3a0c6c) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Cause: after a failed sync both dirty rules read only the newest staged entry (file.h keep:
+`staged.back() != durable`; types.h `drop_unstaged`: `current != durable`). With the newest push
+equal to the durable bytes and an older one different (macOS plain: x, sync_data, o, sync_data,
+failed sync), the file went clean and epoch 0's `x` became unreachable.
+
+Fix (faultlab:b3a0c6c): both rules are `dirty = !staged.empty()`: a failed sync un-pushes
+nothing, so the file stays dirty as without the fault. Test: faultfs_test "a failed sync keeps every
+pushed epoch reachable, behind a newest one equal to the durable bytes": 4 crash policies x 64
+seeds = 256 images per run, for keep and drop, with and without a write after the last push (1024
+images). Checks: each image 8192 bytes of only x/o sectors (never b); epochs=none,sectors=fresh
+gives `x` whole in all 64 seeds; all-epochs and none/old give `o`; some image mixes x and o; with no
+write after the push, every image equals the no-fault image seed by seed. Mutants fail it: both
+rules back 262 checks, keep rule only 131, drop rule only 131 (each half has its own
+fails-without). The sweep above rules the other `staged.back()` readers sound.
+Docs: docs/mechanisms/crash-model.md (a failed plain sync un-pushes nothing), CHANGELOG.md
+(2026-12-27). Open: a keep fault on a file with only mapped (`unmapped`) sectors stays clean
+(pre-existing, outside this class). Branch pushed; CI not run at head.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The test lives in faultfs_test.cc (the quest's wording), not model_test.cc where the sibling keep tests are.
+- Three mutants (both, keep-only, drop-only) so each half of the fix has its own fails-without.
