@@ -51,8 +51,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | before: 261226-070121-c11444 (at 96251d50); after: 261226-075103-226f06 (at c36b9a6f) and the A2 jobs' spent lines; table below |
-| A2 | fix a-d at c6b36631 (code of c36b9a6f): 261226-080212-470562, 261226-080214-73cd44, 261226-080216-b0035d, 261226-080218-9c9de1; main: 261226-041134-918e89 (p100 342.79 s, same counts) |
+| A1 | before: 261226-070121-c11444 (at 96251d50); after: 261226-104207-1c0638 (profile, fix at 7975f095) and the A2 jobs' spent lines; table below |
+| A2 | fix a-d at 7975f095: 261226-104209-3e5544, 261226-104210-1e7aae, 261226-104209-e58591, 261226-104211-a6db17; main: 261226-104208-ddb576 (p100 337.57 s, same counts) |
 | A3 | suite 261226-080220-d25488 |
 
 Other jobs examined: 261226-041120-914a12 and 261226-041124-eec807 (profile, failed: sampled the `time` wrapper), 261226-041131-8c7517 (A2 at c3b80261, p100 337.84 s > 300, failed by design), 261226-043923-3843d0 (idle profile, wrong pid), 261226-070122-211893, -072217-bde7cf, -072218-8b12e3, -074319-fc17d3, -074321-39eb69 (cancelled: superseded). CI at 9f174bdc failed only bindings-macos-15: runner not acquired.
