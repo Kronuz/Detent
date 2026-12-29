@@ -1,6 +1,6 @@
 # short-string-codec: journal
 
-State: ready for review
+State: waiting on jobs 261229-133742-230f4a 261229-133756-b1f310 261229-133803-8c900b 261229-133810-01f095 261229-133816-fc0daf 261229-133822-815860 261229-133830-2f3a3a 261229-133837-665371 261229-133845-0d1fb2 261229-133852-17429a 261229-133859-07f9d1 261229-133907-b2ee76 261229-133914-5ca41a
 Quest: .campaign/detent/quests/short-string-codec.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,9 +24,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Probe job: build + run test_short_string, test_reader_scenarios, test_reader_syscalls, Python, Rust.
-2. Mutant commits under refs/mutants/short-string-codec/ (C++ and Rust: off-by-one digit, decode length
-   check, fallback on invalid code; Python: fallback), then the round's evidence jobs.
+1. When the jobs pass: paste `campaign brief`'s table below, write the Result; launch nothing else
+   (the lead runs the correctness review). msg-1644 (install list) is the lead's.
+2. If msg-1644 is refused: fold ShortString into reader.hh, drop short_string.hh, rerun.
 
 ## Blocked on
 
@@ -46,7 +46,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | `docs/design/short-string.md` ("The alphabet's order is the encoding", "## Golden vectors", "**No type tag.**", "**Invalid.**", "**Bits.**"); `docs/mechanisms/short-string.md` ("# Reading a knob as a short string") |
+| A2 | C++ 261229-133756-b1f310, Python 261229-133810-01f095, Rust 261229-133816-fc0daf (pending) |
+| A3 | same three (pending) |
+| A4 | C++ 261229-133803-8c900b, Python 261229-133810-01f095, Rust 261229-133816-fc0daf (pending) |
+| A5 | 261229-133822-815860 (pending) |
+| A6 | fails-without: cxx-digit-off-by-one 261229-133830-2f3a3a, cxx-decode-length 261229-133837-665371, cxx-fallback 261229-133845-0d1fb2, rust-digit-off-by-one 261229-133852-17429a, rust-decode-length 261229-133859-07f9d1, rust-fallback 261229-133907-b2ee76, python-fallback 261229-133914-5ca41a (pending) |
+| A7 | suite 261229-133742-230f4a (pending); CI on push |
+
+Examined: probe 261229-125459-08b386 passed at `Detent:71059237`; probe 261229-125150-33fedc cancelled (superseded).
 
 ## Result
 
