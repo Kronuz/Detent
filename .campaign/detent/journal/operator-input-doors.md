@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 4, D272: code done; probe 261229-131615-92c714 before the round's jobs)
+State: working (round 4, D272: code done; census probe 261229-135341-feb063 before the round's jobs)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -123,7 +123,11 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | A5 | round 3 at Detent:67063e9f: 261227-005223-db0672 (binding probes, passed); 261227-005226-403275 failed in setup (no --ref BASE, D20); the review's 261227-011718-e33fbc against 2e7ad344 passed. Round 4: Next 5 |
 | A4 | CI on the push of the branch head (code at Detent:67063e9f) |
 
-Pending probe (no criterion): 261229-131615-92c714 at Detent:e325e3a7, the round's code built and its targeted tests.
+Probe 261229-131615-92c714 at Detent:e325e3a7 (no criterion): built; args_probes clang++ 30 of 30
+shapes, the control and the two-mains link pass; test_release_imports (defines main's new owners, no
+door FAIL on a main object), _names, config_effective, config_selftest, agent_cli pass;
+test_state_census timed out at 120 s (it now lexes pinned sources), bound raised to 600 s at
+Detent:d0d845b5. Pending probe: 261229-135341-feb063, the census alone at the head.
 
 ## Result
 
