@@ -1,6 +1,6 @@
 # agent-store-crash-tail: journal
 
-State: ready to land: the six reruns at 7975f0956751 passed (profile 1c0638; A2 p100 base a 337.57 s; fix a-d 156.46 / 159.93 / 139.85 / 157.03 s over 5 runs each, every T7 line 57572 / 948 / 131 / 53 with 0 violations); the land's merge of main at e6d2c301 asks for the same reruns
+State: ready for review at 1a786542 (main merged by the land; D273 extends two rounds): its six reruns 261229-123823-606130, -8145d2, -6f5dc0, 261229-123824-3361a5, -a15ce1, -5535a7
 Quest: .campaign/detent/quests/agent-store-crash-tail.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
