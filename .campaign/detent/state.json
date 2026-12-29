@@ -44251,7 +44251,8 @@
       "consumes": [],
       "files": [
         "docs/**",
-        "README.md"
+        "README.md",
+        "include/journal/journal.h"
       ],
       "journal": "../Detent-wt/detent/hunt-turnlog-docs",
       "landed": [],
@@ -44265,7 +44266,7 @@
       "risk": "low",
       "status": "active",
       "title": "journal docs state TurnLog's descriptor cost, its warm-up regrowth and that it is one per loop",
-      "updated": "2026-12-29T11:26:18",
+      "updated": "2026-12-29T11:44:21",
       "worktree": "../journal-wt/detent/hunt-turnlog-docs"
     },
     "hunt-turnlog-regrow": {
