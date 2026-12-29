@@ -1,0 +1,18 @@
+name: Unprefixed API
+# Runs test_unprefixed_api's scan on the pushes ci.yml's paths-ignore skips.
+on:
+  push:
+    branches: [main, 'quest/**', 'track*/**', 'phase*/**', 'design/**']
+    paths: ['docs/**', 'site/**', 'diagrams/**', '**/*.md', '.github/workflows/unprefixed.yml']
+permissions:
+  contents: read
+concurrency:
+  group: unprefixed-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check-unprefixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I tests/docs/check_unprefixed.py .

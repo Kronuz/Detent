@@ -16,6 +16,12 @@ on:
       - packaging/rc.d/**
       - tests/release/services/**
       - .github/workflows/release-services.yml
+      # check_routes.sh scans these, and checks_test.sh runs packaging/rpm/smoke-test.sh.
+      - packaging/homebrew/**
+      - packaging/rpm/**
+      - .github/workflows/bottles.yml
+      - .github/workflows/rpm.yml
+      - .github/actions/build-bottle/**
 
 permissions:
   contents: read
