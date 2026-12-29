@@ -113,7 +113,7 @@ def read_table(path: Path) -> tuple[list[Row], dict[tuple[str, str, str], str]]:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        match = re.fullmatch(r"exclude (\w+) (flag|env|key) (\S+): (.+)", line)
+        match = re.fullmatch(r"exclude (\w+) (flag|env|key|command|positional) (\S+): (.+)", line)
         if line.startswith("exclude "):
             if not match:
                 raise SystemExit(f"FAIL config-effective: setup: inputs.txt: bad exclusion: {line}")

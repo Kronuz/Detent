@@ -2,7 +2,7 @@
 // the configuration it parsed from a file, flags and the environment, one `key=value` line per
 // setting, defaults included. The daemons' process settings (`process.` keys) come from each
 // main.cc's own process namespace, the code the binary runs, compiled here without the rest of
-// main.cc; `inputs ROLE` lists the flags and variables that namespace reads, from its tables. Every run
+// main.cc; `inputs ROLE` lists every entry of that namespace's tables a reader can take. Every run
 // also prints what the strict loaders report through detent::internal::input_observer: `observe<TAB>key
 // <TAB>SCOPE<TAB>ACCEPTED<TAB>PRESENT` for each key list a loader runs on. The command line, key
 // names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
@@ -602,10 +602,10 @@ void producer(const std::string &file, const std::vector<std::string> &extra) {
 	put("ca", c.ca);
 }
 
-// TABLE's inputs and those of each table its hands_to lists, once each: every flag of `all` (a refused
-// one is no input), every variable, and the logging group's spellings as take_logging matches them
-// (each value flag with its value after it or after `=`, --no-color, the -v counts to the clamp and
-// past it).
+// TABLE's inputs and those of each table its hands_to lists, once each: every entry of each list a
+// token accepts. Every flag of `all` (a refused one is no input), every word of `commands` and every
+// positional, every variable, and the logging group's spellings as take_logging matches them (each
+// value flag with its value after it or after `=`, --no-color, the -v counts to the clamp and past it).
 template <class Table> void closure(std::set<std::string> &out);
 template <class... Listed> void closure_of(detent_cli::Tables<Listed...>, std::set<std::string> &out) {
 	(closure<Listed>(out), ...);
@@ -624,6 +624,12 @@ template <class Table> void closure(std::set<std::string> &out) {
 		} else if (entry->kind() != detent_cli::Kind::refused)
 			out.insert("flag " + flag);
 	}
+	if constexpr (requires { Table::commands; })
+		for (const auto *entry : Table::commands)
+			out.insert("command " + std::string(entry->flag()));
+	if constexpr (requires { Table::positionals; })
+		for (const auto *entry : Table::positionals)
+			out.insert("positional " + std::string(entry->flag()));
 	if constexpr (requires { Table::variables; })
 		for (const auto *entry : Table::variables)
 			if (entry->kind() == detent_cli::Kind::variable)

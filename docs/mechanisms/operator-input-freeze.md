@@ -329,7 +329,7 @@ it can be sound:
 | configuration files | `Location` through `ConfigInputs`; the strict loaders refuse a key their schema lacks | the golden, the census of fields | test_release_config_effective |
 | a dependency's own reads | the same rules over its objects and sources, at its pin | import list | mutants imports_x10_dependency_environ, logger_constructor |
 | a configure result's fields | `fields()` beside each struct, which every TU that defines it compiles | compile, in every flavor | binding_probes.py |
-| coverage | `inputs ROLE` prints the closure of the program's table over `hands_to` | the golden, config_dump.py | test_release_config_effective |
+| coverage | `inputs ROLE` prints the closure of the program's table over `hands_to`, every list a token accepts | the golden, config_dump.py | test_release_config_effective |
 
 Named limits, each with its class and why no check of the route can be sound:
 
@@ -366,7 +366,8 @@ the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
    `Variable<Table>` (of `variables`). Each token's constructor from an entry is `consteval` and
    fails unless the entry's address is in its list, so an entry in no list, a member-template entry,
    a flag read as a positional or a variable read as a flag does not compile, and `inputs ROLE`
-   prints every entry a reader can take. The entry itself is its table's `consteval` constant, never
+   prints every entry a reader can take: each list's (`flag`, `command`, `positional`, `env`), which
+   inputs.txt names by a row or excludes with its reason. The entry itself is its table's `consteval` constant, never
    copied.
 3. The tables: detent-authority's and detent-relay's `process::Inputs` (their main.cc), detent-agent's
    `AgentInputs`, detent's `GetInputs` and detent set's `SetInputs` (src/detent_agent/config.hh),

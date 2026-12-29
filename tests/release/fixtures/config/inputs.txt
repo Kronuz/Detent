@@ -396,8 +396,7 @@ producer/key:port | full/producer.json | key:producer.json:port=40034 | port | s
 producer/key:ca | full/producer.json | key:producer.json:ca="@TLS2@/ca.pem" | ca | src/detent_agent/producer.hh:90
 
 # Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
-# lists: --help, -h, --version and detent's `help` exit before any setting is read (cli_flags.sh holds
-# their exit codes); --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
+# lists: --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
 # cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and
 # DETENT_AGENT_HOLD_AT and _HOLD_FILE, and DETENT_SET_STOP_AT, _HOLD_AT, _HOLD_FILE and
 # _DEADLINE_MS, are test hooks compiled only into the test twins (D235).
@@ -424,6 +423,29 @@ exclude get key reader_segments: as reader_records
 exclude get key reader_heap_bytes: as reader_records
 exclude get key reader_owners: as reader_records
 exclude set flag --config: as authority's --config
+# Each table's commands and positionals: an answer exits before any setting is read, a command word
+# picks the table whose rows read its words, and a positional is a knob, not a setting.
+exclude authority command --help: an answer: usage on stdout before any setting is read; cli_flags.sh holds its exit code (release-1/cli)
+exclude authority command -h: as --help
+exclude authority command --version: an answer: cli_flags.sh holds its line and exit code (release-1/cli)
+exclude relay command --help: as authority's --help
+exclude relay command -h: as authority's --help
+exclude relay command --version: as authority's --version
+exclude agent command --help: as authority's --help
+exclude agent command -h: as authority's --help
+exclude agent command --version: as authority's --version
+exclude agent command set: detent-agent's producer mode; its words are SetInputs', the set rows'
+exclude agent positional NAME: set's (SetInputs), the knob set publishes: operator.sh's detent-set golden (operator/detent-set.txt)
+exclude agent positional DEFINITION: as NAME
+exclude get command --help: as authority's --help
+exclude get command -h: as authority's --help
+exclude get command help: as authority's --help
+exclude get command --version: as authority's --version
+exclude get command get: detent's lookup; its words are the get rows'
+exclude get command set: detent set hands its words untouched to detent-agent set, whose table is the set rows'
+exclude get positional NAME: the knob a lookup reads, not a setting: operator.sh's detent-get golden (operator/detent-get.txt)
+exclude set positional NAME: the knob set publishes, not a setting: operator.sh's detent-set golden (operator/detent-set.txt)
+exclude set positional DEFINITION: as NAME
 # The location variables are ConfigInputs' and print in every program's inputs; these a program's
 # location functions never read, or read only where no dump row reaches.
 exclude authority env XDG_STATE_HOME: S is read only by a start with no main file, which founds or refuses (test_founding, test_state_door); every row's dump has a main file
