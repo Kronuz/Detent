@@ -44153,18 +44153,61 @@
         "test/turn_log_test.cc",
         "docs/mechanisms/turn-log-pools.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-turndriver-trim",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-29T11:25:14",
+          "ci": {
+            "commit": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+            "runs": [
+              52569785372
+            ]
+          },
+          "commit": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+          "criteria": {
+            "A1": "261229-110048-3b8768",
+            "A2": "261229-110048-3b8768; fails without: 261229-110052-b910eb",
+            "A3": "261229-110056-116e7c; fails without: 261229-110101-b3e313",
+            "A4": "261229-110105-6f626f",
+            "A5": "docs/mechanisms/turn-log-pools.md, section \"TurnDriver's buffers\" (journal:9c2563b)",
+            "A6": "261229-110109-9de2f1"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-110109-9de2f1",
+              "level": "light",
+              "seconds": 372.0,
+              "state": "done",
+              "what": "hunt-turndriver-trim check suite at 9c2563b2d1c5"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "24e38a366bea4fdc7163b5f510940a5fdeac17c1",
+          "reason": "",
+          "tested": "9c2563b2d1c5e53c79285d203e11f3e8f812caa5"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "journal TurnDriver gives back its peak buffers as groups leave, and evict_trims_pools bounds what an evicted group keeps",
-      "updated": "2026-12-29T10:59:48",
-      "worktree": "../journal-wt/detent/hunt-turndriver-trim"
+      "updated": "2026-12-29T11:25:21",
+      "worktree": ""
     },
     "hunt-turnlog-docs": {
       "accepted": {},
