@@ -341,7 +341,7 @@ PyObject *reader_get_short_string(PyObject *object, PyObject *const *args, Py_ss
     std::int64_t out = fallback.code();
     detent_get(reinterpret_cast<ReaderObject *>(object)->handle, call.name, call.hash, call.switch_value,
                fallback.code(), &out);
-    return short_string_object(detent::ShortString::decode(out).value_or(fallback));
+    return short_string_object(detent::ShortString::decode(out).value_or(detent::ShortString{}));
 }
 
 PyObject *reader_lookup(PyObject *object, PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames) {
