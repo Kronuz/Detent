@@ -67429,6 +67429,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -67444,6 +67445,47 @@
         "tests/detent_reader/get_identity.sh",
         "src/detent_testing/generation_writer.cc"
       ],
+      "history": [
+        {
+          "at": "2026-12-30T02:15:21",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "CI green at dae6647a (run 52684889269); later commits are journal-only and CI's path filter skips them, so no CI run exists at the head",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -67453,7 +67495,7 @@
       "risk": "low",
       "status": "active",
       "title": "detent get matches the pre-reader-core binary on a 2,000-knob identity table, and the core matches ReadView at 5M (reader T5)",
-      "updated": "2026-12-29T23:13:29",
+      "updated": "2026-12-30T02:15:21",
       "worktree": "../Detent-wt/detent/reader-get-identity"
     },
     "reader-s1-s4": {
