@@ -33,8 +33,12 @@
 #include <source_location>
 #include <sstream>
 #include <string>
+#include <spawn.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
+
+extern char **environ;
 #include <vector>
 
 namespace d = detent::distribution;
@@ -379,6 +383,7 @@ std::string describe(const Digests &a, const Digests &b) {
 }
 
 // One case: two writer runs and an agent's build of the same frames, compared file by file.
+std::string self; // this program, for the second writer run
 Digests run(std::uint64_t keys, unsigned count, const std::filesystem::path &scratch) {
 	const auto all = spaces(keys, count);
 	const auto frames = body(all);
@@ -390,7 +395,14 @@ Digests run(std::uint64_t keys, unsigned count, const std::filesystem::path &scr
 	check_reads(image, all);
 	const auto first = digests(image);
 	std::filesystem::remove_all(image);
-	l::write_seeded_image(image, frames, options);
+	// The second run is another process, so no process state (a salt, an address) passes as identity.
+	const auto keys_arg = std::to_string(keys), count_arg = std::to_string(count), image_arg = image.string();
+	const char *child[] = {self.c_str(), "--write-image", image_arg.c_str(), "--keys", keys_arg.c_str(),
+						   "--namespaces", count_arg.c_str(), nullptr};
+	pid_t pid = -1;
+	check(::posix_spawn(&pid, self.c_str(), nullptr, nullptr, const_cast<char *const *>(child), environ) == 0, "spawn");
+	int status = 0;
+	check(::waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0, "the second writer run");
 	const auto second = digests(image);
 	std::filesystem::remove_all(image);
 	check(first == second, "two writer runs: " + describe(first, second));
@@ -439,11 +451,17 @@ void refusals(const std::filesystem::path &scratch) {
 
 int main(int argc, char **argv) {
 	std::uint64_t keys = 10000;
-	std::optional<std::filesystem::path> compare, write;
+	unsigned count = 0;
+	std::optional<std::filesystem::path> compare, write, image;
+	self = std::filesystem::absolute(argv[0]).string();
 	for (int i = 1; i < argc; ++i) {
 		const std::string_view arg = argv[i];
 		if (arg == "--keys" && i + 1 < argc)
 			keys = std::stoull(argv[++i]);
+		else if (arg == "--write-image" && i + 1 < argc) // run()'s second writer run
+			image = argv[++i];
+		else if (arg == "--namespaces" && i + 1 < argc)
+			count = unsigned(std::stoul(argv[++i]));
 		else if (arg == "--digests" && i + 1 < argc)
 			compare = argv[++i];
 		else if (arg == "--write-digests" && i + 1 < argc)
@@ -451,6 +469,15 @@ int main(int argc, char **argv) {
 		else {
 			std::cerr << "usage: " << argv[0] << " [--keys N] [--digests FILE | --write-digests FILE]\n";
 			return 2;
+		}
+	}
+	if (image) {
+		try {
+			l::write_seeded_image(*image, body(spaces(keys, count)));
+			return 0;
+		} catch (const std::exception &error) {
+			std::cerr << error.what() << "\n";
+			return 1;
 		}
 	}
 	const auto scratch = std::filesystem::current_path() / ".scratch" / ("seeded-image-" + std::to_string(::getpid()));
