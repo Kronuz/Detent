@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: working (round 1 jobs queued behind host load; resume when they finish)
+State: waiting on jobs 261229-214150-c8ec9e (A1 BASE record at the head; do not move the head until it ends: a commit cancels it)
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,10 +18,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-0. Round-1 results at 97b343a2: head record 261229-192654-badace PASSED (compiled; 12,586 rows; out/head.tsv, 442 KB). A1 BASE record 261229-192652-9e0f76 failed: `$base/.scratch` missing in the ref checkout; fixed in get_identity.sh (mkdir -p), resubmit with `--ref BASE=e7f56ae7`. 5M job 261229-192657-12744c failed: `GenerationWriter::publish_json` returned "invalid knob definitions" for the 5M JSON (likely the parser's size limit; reader_bench --generate was only ever used at 100K). Fix: in get_identity_5m.cc build a `detent::Snapshot` (`knobs` is a kronuz flat_map; check its bulk-build API, e.g. flat_map_builder, to avoid O(n^2) inserts) and call `writer.publish(snapshot)`, or publish in smaller steps. Earlier note: neither has run beyond compile
-0b. (old) Not yet built anywhere: neither test_get_identity nor get_identity_5m has compiled; expect compile fixes first.
-1. When the record job passes, copy out/base.tsv to tests/detent_reader/get_identity.tsv, commit; compare with head.tsv (record at HEAD) for differences.
-2. Replay job `head.sh replay`/ctest for A2; mutants for A3; State ready for review, then A4 job `--for A4`.
+1. Fixes at round 2: get_identity_5m publishes through parse_defaults(5M knobs, 1 GiB) (the defaults cap 100K knobs/16 MiB); get_identity.sh drops the stale `WrongType` case from BASE's errors.cc (e7f56ae7's header lacks it; first build failed there) and has a `replay` mode.
+2. When 261229-214150-c8ec9e passes: copy out/base.tsv to tests/detent_reader/get_identity.tsv, commit, compare with out/head.tsv (diff must be empty or explained).
+3. Then State ready for review; submit `get_identity.sh replay` --for A2, three mutants (refs/mutants/reader-get-identity/{default-untrusted,hash-ignored,exit0-missing}, one-line edits to cmd_get in src/detent_agent/main.cc) --fails-without --for A3, and `get_identity.sh scale` --for A4.
 
 ## Blocked on
 
@@ -38,7 +37,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | record job 261229-192652-9e0f76 (BASE=e7f56ae7, pending; writes .scratch/detent/reader-get-identity/out/base.tsv); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
+| A1 | record job 261229-214150-c8ec9e (BASE=e7f56ae7, pending; writes .scratch/detent/reader-get-identity/out/base.tsv; 261229-192652-9e0f76 and 261229-211842-1f9534 failed to build/stage BASE, fixed); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
 | A4 | 5M job 261229-192657-12744c (pending; resubmit `--for A4` after State ready for review) |
 
 ## Result
