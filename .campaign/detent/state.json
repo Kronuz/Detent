@@ -21182,6 +21182,21 @@
         "todo": "f329d2c2"
       },
       "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261229-233914-beb31a, which passed 38 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:42:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:42:55",
+      "by": "campaign",
+      "closed": "reruns done (one new miss, f6340c); D276 restated; fresh contributor adds the A4 profile and the A1 artifact rows",
+      "id": "msg-1686",
+      "settles": {
+        "todo": "d8483342"
+      },
+      "text": "to do, critical path first:\ntodo: finish rc2-first-read-repeat (nothing moved it for 3 h: ready for review (lead: evidence reruns at the head, the probe fix changed the code); to land: criteria without evidence at f77b86178079: A1 (A1: names no file (an artifact criterion names a path in the repository); `campaign status rc2-first-read-repeat` lists them); new): `campaign status rc2-first-read-repeat`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
