@@ -63279,6 +63279,8 @@
     "rc2-first-read-repeat": {
       "accepted": {},
       "after": [],
+      "base": "67c9f76500a9c001784ad0856f1cca62b6fc0b2d",
+      "branch": "quest/detent/rc2-first-read-repeat",
       "checks": [
         {
           "cmd": "/usr/local/bin/python3 -I docs/perf/first-read-repeat.py selftest",
@@ -63300,9 +63302,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-29T19:07:59"
+      "updated": "2026-12-29T19:09:16",
+      "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
