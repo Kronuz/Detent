@@ -92,3 +92,72 @@ Non-blocking notes:
 - A kept point staging a file whose bytes change between its open and its check. The probe keeps `h` constant, because the model's semantics there (stage at check time) are pre-existing.
 - TSan on the probe. Its threads are fully sequenced, so I claim no race result.
 - A3 (memory_io_gen) and the design lens on the lifecycle table: not this review.
+
+## Round 3
+
+Commit: faultlab:659e99f2f150b2c7b7db18a9f05fb8e598053363
+Verdict: CHANGES
+Date: 2026-12-30
+
+The behavior at 659e99f is right on every path I ran. The shards partition the oracle exactly,
+the F7 reference is exact, journal's suite passes on this faultlab, and every CI leg is green.
+One new branch has no test. io.h's new catch also drops the point when a listed foreign file's
+sync throws, and the CHANGELOG and the lifecycle row claim that. A mutant that skips that drop
+passes the whole suite (F12). The fix is test-only.
+
+## Evidence I relied on
+
+- Head 261230-100958-f8db67: 93,324 configs, 0 differ. Suite 261230-101101-b99531: 50/50. CI run
+  52788374018: every leg green, slowest oracle shard 77.1 s (asan), 29.96 s (tsan).
+- Fails-without jobs, logs read whole, each RED only on its named case:
+  - 72e382 (stage-keeps-mark): the oracle, 20,904 differ, how=stage.
+  - c7171f (drop-staged): the oracle, 9,256, how=dir_h.
+  - abd6ee (stage-drop-staged): the oracle, 9,256, how=stage.
+  - 2e18cb (stage-no-erase): only the value case, model_test.cc:1179.
+- Round 2's F8 is confirmed by 261230-035930-03c862 (stage-by-epoch: RED, `stage_h` configs).
+  F9 is confirmed by 261230-035934-11d488 (next-point-true) and 261230-035937-630c78
+  (no-push-bytes). All three ran at ce71b9a-based mutants. Since ce71b9a the headers changed only
+  in io.h, and the oracle's `dir` configs are round 3's 45,024 unchanged, so those mutants' kills
+  still hold at 659e99f. The passing side is f8db67 and b99531.
+- Round 1's design D1, D3 and D5 are confirmed. D1 by CI run 52788374018 and 261230-122006-1d9048.
+  D3 by 72e382 and f8db67. D5 by c7171f, abd6ee and 2e18cb.
+
+## What I checked myself
+
+Scripts are in `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-hunt-faultlab-barrier-mark-r3/`
+(design round 2 lists them).
+
+1. **The shards and the memo.** In 261230-122006-1d9048, the 32 shards sum to 93,324. The sorted
+   config lists of the shards and of the whole run are equal, with 0 repeated. All 81,174 memo
+   hits recompute to their stored reference. The model's drops match `settled`/`lists_h` in every
+   config.
+2. **The catch's branches, as mutants of io.h run through the whole suite.**
+   - staged-before-stage (261230-110101-3b967a): killed, every oracle shard RED.
+   - foreign-no-drop (261230-110059-c86650): **survives**, 50/50.
+     - The mutant sets a flag around `f->sync()` in the else arm and skips the drop when it is
+       set.
+     - The path is reachable. Probe `foreign_throw.cc` lists a foreign File whose sync throws
+       EIO, alone or after a dirty g that stages. At head (261230-122008-055bbe), 24 scenarios
+       match the reference, 0 differ.
+     - At the mutant (261230-122010-a06609), 12 differ: every scenario with nothing staged, in
+       plain and full mode.
+3. **A dirty failing file and main.** dirty_stage passes at head, 48 scenarios, 0 differ
+   (261230-110303-7d830f). At main (261230-110304-0aad6f) the first-file scenarios differ.
+4. **Downstream.** Journal main's whole suite runs on faultlab 659e99f (261230-110103-719c2e) and on
+   main (261230-110106-81662d), 257/257 on each.
+
+## Findings
+
+| ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
+|---|---|---|---|---|---|---|---|---|
+| F12 | yes | gap | this branch | io.h's catch (`order_files_and_directory`, the `catch (...)` around the listed-files loop) also drops the point when a listed foreign file's `sync()` throws. CHANGELOG ("or a foreign file's sync") and the lifecycle row claim this. No test fails without it: the oracle's only foreign file, the window injector, never throws. The head is right. | 261230-110059-c86650 (foreign-no-drop: suite 50/50); 261230-122008-055bbe (head: 0 of 24 differ); 261230-122010-a06609 (mutant: 12 of 24 differ) | Add a test where a listed foreign file's sync throws before anything staged, and one where it throws after an own file staged. That can be an oracle `how` (the window's `on_sync` throws after its op) or a value case like `foreign_throw.cc`. Add a fails-without job at a foreign-no-drop mutant (`mutants/foreign-no-drop.py`). | a dropped point leaves the crash model as if it never happened | round 4 |
+
+Non-blocking notes:
+- Design round 2 has D6 (the power-cut caveat in the lifecycle row) and D7 (the `reference()` key
+  in barrier mode).
+- I am a subagent, not a session of my own, so the session-title rule does not apply.
+
+## Not run
+
+- n ≥ 4, mapped stores and keep faults in the oracle.
+- TSan beyond CI's linux-tsan leg (green).
