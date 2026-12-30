@@ -1,6 +1,6 @@
 # hunt-peers-close-throw: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-peers-close-throw.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- consensus:545592f: peers.h release_session() helper (open and closed each in own try); test close-throw in peers_test.cc; close-throw mutant in peers_mutants.py. Callback sequence normal open+close, before and after: session_open, session_closed (unchanged); open throws, before: session_open only; after: session_open, session_closed.
 
 ## Next
 
