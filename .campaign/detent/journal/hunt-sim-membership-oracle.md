@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: ready for review
+State: waiting on jobs 261229-195119-cc49e7 261229-195123-185260 261229-195126-f02691 261229-195129-51eee2
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
