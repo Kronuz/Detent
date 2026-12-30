@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261230-035911-cdf808 261230-035915-e3563e 261230-035918-3e3dd5 261230-035921-983abc 261230-035924-e57d82 261230-035927-b9b08f 261230-035930-03c862 261230-035934-11d488 261230-035937-630c78 261230-035940-70dee4 261230-035943-ce8c4a 261230-035946-df9f1f 261230-035950-c1358c
+State: working
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,32 +9,31 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 3 (converge ruling 2026-12-30 on round 2 CHANGES, F8-F11). Head faultlab:ce71b9a.
-Class (one line): a dropped point leaves the crash model as if it never happened. Its sites:
-drop_mark (guard, lookup by id, erase), inode::forget (at_mark bytes, pushed-bytes fallback,
-repush erase, next_point, dup guard, later/flushed, previous, shift), file::stage's lookup by id.
+Round 4 (design review CHANGES at ce71b9a: D1-D5). Head faultlab:083e422.
+Class (one line): a failed point that staged nothing leaves the crash model as if it never
+happened; one that staged, as if it returned. Its sites: the directory check's drop (io.h `if
+(!staged)` after check), the stage/sync throw path (new catch in order_files_and_directory, both
+branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (round 3's oracle).
 
-- Test only, no product change (faultlab:ce71b9a): model_test's drop_oracle is the reviewer's
-  ext_oracle: every interleaving of opens and checks for up to 3 points (opens in order, each check
-  after its open; a point opens after a drop), an op after each open and optionally each check,
-  kept ordering points listing h and staging it at their check (plain only), plus kind `split`
-  (writes every other op, pushes with no write in between: the reviewer's push_bytes shape, 1ef7b4).
-  Reference: the same events in sequence, kept points only. Local Release run: 45024 configs, 0
-  differ; model_test 126 s on this machine (CI asan ran the old one in 4.5 s; ctest TIMEOUT 300).
-- F10: the full-mode mixed skip is now exactly F7's condition (`settles_names`: a failing point
-  after the first), and there the data projection must still match (792 such configs, data equal);
-  the other full-mode mixed configs run whole.
-- F11: crash-model.md lifecycle table gains the stage row and the supersede clause; "A dropped or
-  settled point's call fails" reworded to "A settled point's call fails"; oracle paragraph updated.
-- F5 nit: model_test line-buffers stdout, so a crash names the case before it.
-- Mutants rebuilt on ce71b9a (refs/mutants/hunt-faultlab-barrier-mark/*): the 8 earlier ones
-  cherry-picked, plus the reviewer's stage-by-epoch (F8), next-point-true, no-push-bytes (F9),
-  no-repush-erase, always-flushed, dup-next. no-at-guard is equivalent (reviewer), no job.
+- D3 fix (io.h): the stage loop is in a try; a throw drops the point unless an earlier listed file
+  staged, then rethrows. Partial case ruled: kept, as the directory check already keeps a point
+  that staged.
+- Oracle gains `how`: dir (round 3's 45,024 configs, unchanged), dir_h (failing points list h,
+  stage it, then fail at the check: kept in the reference), stage (failing points list h if
+  stage_h, then g; g's stage faults, armed at the window's end: kept iff h staged).
+- D1: `faultlab_model_test oracle K N` runs shard K of N (by FNV of the reference key, so each
+  reference is computed once and memoized); `cases` runs all but the oracle; no argument runs
+  all. CMakeLists registers faultlab_model (cases) and faultlab_model_oracle_0..31, TIMEOUT 300.
+- D5b: value case "a listed file's stage holds the point's bytes for it": h pushed, rewritten,
+  rewritten in the call; must equal the run with the last write before the point.
+- D4: lifecycle row "A listed file's sync or stage fails"; CHANGELOG line.
+- Mutants on 083e422: stage-keeps-mark a2db620 (D3), drop-staged 7b15369 (D5a, 60aa28's),
+  stage-drop-staged 96cb8ec (catch's !staged), stage-no-erase f24d6ba (D5b, b16d38's).
 
 ## Next
 
-1. Jobs (Evidence, round 3), then lead: re-review correctness and the design lens on the ruling's
-   code. CI: branch pushed at faultlab:ce71b9a.
+1. Probes dfffad (Release whole run, timing) and 12bde5 (ASan Debug shards 0,1 timing); pick the
+   shard count from them; push; then the round's jobs.
 
 ## Blocked on
 
