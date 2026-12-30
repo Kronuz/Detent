@@ -1,6 +1,6 @@
 # rc2-first-read-5m: journal
 
-State: waiting on jobs 261230-111517-54dbd6 -111525-e513a5 -111531-1e1cbb -111536-9a3bf3 -111542-d501f3 (5m-stopped), 261230-111548-1cbcf8 -111555-cb8293 -111603-c7f352 -111610-7a239b -111619-3a946b (5m-running), 261230-111627-8476ac (A1), 261230-111635-958ff9 (A4 suite)
+State: ready for review (lead: all 12 jobs passed; 5M results in docs/results/first-read-repeat.md)
 Quest: .campaign/detent/quests/rc2-first-read-5m.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,13 +42,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261230-111627-8476ac |
+| A2 | 5m-stopped 261230-111517-54dbd6, 261230-111525-e513a5, 261230-111531-1e1cbb, 261230-111536-9a3bf3, 261230-111542-d501f3; 5m-running 261230-111548-1cbcf8, 261230-111555-cb8293, 261230-111603-c7f352, 261230-111610-7a239b, 261230-111619-3a946b; results in docs/results/first-read-repeat.md, "## 5M" |
+| A3 | the same ten jobs (each log's slowest-sample phases) |
+| A4 | 261230-111635-958ff9 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The export writes one entry per namespace; GenerationWriter takes one limits value for open and recovery (the publisher could not open 5M records under the 500,000 default). 5M first read, 20 strict runs: publisher stopped 1,996/2,000 below 1 ms, p99 715-983 us in 10/10; running 1,989/2,000, p99 under 1 ms in 9/10 (775-987 us), 1,223 us in one. The 5M tail is lookup CPU and faults, not stalls. Results: docs/results/first-read-repeat.md (lead wrote the section). Earlier failed jobs: 261230-095856-223881, -095904-38da7c, -095911-57e6a4, -095917-710c63, -095922-b343ac (the publisher's limits).
 
 ## Rulings I made
 
