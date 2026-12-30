@@ -21470,6 +21470,21 @@
       "id": "msg-1705",
       "notice": "skill landed 737a5bba073d7397f9e718135fd06b864754a0dd",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:737a5bb campaign: land drain-outside-holds (#80)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T11:04:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T11:04:38",
+      "by": "campaign",
+      "closed": "answered: writer limits decision in the quest file, file set widened, contributor launched",
+      "id": "msg-1706",
+      "settles": {
+        "todo": "2eb90c94"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc2-first-read-5m (its journal waits on the lead: blocked on lead: the 5m-running cells need GenerationWriter limits for 5M records (src/detent_testing/generation_writer.cc, outside the file set); it asks: 5m-running (A2/A3) jobs 261230-095856-223881, -095904-38da7c, -095911-57e6a4, -095917-710c63, -095922-b343ac failed: `first_read_phases --publish-into` opens the 5M store through `detent::testing::GenerationWriter`, whose recovery limits are the defaults (`src/detent_testing/generation_writer.cc:12\u2026; new): `campaign status rc2-first-read-5m`, answer it (`campaign message rc2-first-read-5m TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
