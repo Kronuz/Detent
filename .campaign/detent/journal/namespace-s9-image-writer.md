@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: ready for review (fix round: F1, F2, N3; code and digests at 00446420)
+State: waiting on jobs 261230-012813-6111c7 (suite), 261230-012815-22f44f (10K), 261230-012817-09f43d (fails-without), 261230-012804-93a01c (P2 probe); CI on push
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,6 +25,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Fix round at `e0a9c47c` (review CHANGES at 61e6fcf0): F1 uid dropped (lchown path and its refusal test removed; doc: ownership for another account is S9.3's). F2 owner.lock is now the last step (lease removals, layout check, then owner.lock; the hook `SeededImageTesting::install` throws before each of those steps; any throw earlier leaves owner.lock beside selected, so nothing adoptable); test `failed_writes` checks each step (4 faults with 2 namespaces). N3: selected and change join the two-writer-run comparison (the agent comparison excludes them); the digest file needs regenerating (its 44 lines gain selected/change: 4 x 2... run prints them).
 - CORRECTION: `e0a9c47c` lacked the test's `failed_writes` (the edit did not apply); job 261229-224913-372c29 failed to build for it. `aeb2e9c1` adds it. Iteration job 261229-233914-beb31a (build + `--write-digests`, prints between DIGESTS-BEGIN/END) at `aeb2e9c1` has queued for hours behind other quests' holds.
+
+- Digests regenerated from beb31a (48 lines: selected and change added) at `00446420`. Mutant (owner.lock first, hooks kept) 2a8fd6a7, branch mutant-lock-first. Fixed-head round jobs: suite 261230-012813-6111c7, 10K 261230-012815-22f44f, fails-without 261230-012817-09f43d, reviewer's P2 probe 261230-012804-93a01c (script stray-during-write.sh, must exit 0). Classes: F2 invariant 'a failed write leaves no adoptable image', sites: each lease removal, layout check, owner.lock removal (one fault each, `failed_writes`); F1 removed.
 
 ## Next
 
