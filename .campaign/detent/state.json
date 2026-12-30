@@ -34471,7 +34471,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-transport-budgets",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-08T07:27:57",
@@ -34517,8 +34517,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "HostTransport's window and data queue count wire bytes, and the defaults hold the frames they name",
-      "updated": "2026-12-08T07:28:34",
-      "worktree": "../consensus-wt/detent/consensus-transport-budgets"
+      "updated": "2026-12-30T10:46:28",
+      "worktree": ""
     },
     "consensus-transport-test-flakes": {
       "accepted": {},
