@@ -63392,9 +63392,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T19:09:25",
+      "updated": "2026-12-29T19:46:50",
       "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
