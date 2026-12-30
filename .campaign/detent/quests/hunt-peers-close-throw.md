@@ -21,6 +21,8 @@ None.
 
 Lead, 2026-12-29: hunt.md row 51.
 
+Lead, 2026-12-29, after the correctness review (F2): A1 holds at the `release_session` helper. `PeerHost` takes a concrete `SnapshotChannel&`, whose `session_open` cannot throw, so no test can drive `close()` with a throwing channel without widening the transport contract, which this hunt does not do. `close()`'s own path is held by close-stop and refused-hellos (a host whose `channel()` throws), which fail at a8123ac (review F1).
+
 ## May land early
 
 None.
