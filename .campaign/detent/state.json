@@ -59398,6 +59398,8 @@
     "namespace-s9-image-writer": {
       "accepted": {},
       "after": [],
+      "base": "9a90fdfaa9b9cd2a308f00329e379fd508e3d4f8",
+      "branch": "quest/detent/namespace-s9-image-writer",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -59429,9 +59431,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-29T19:07:54"
+      "updated": "2026-12-29T19:09:07",
+      "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
     },
     "namespace-s9-s10": {
       "accepted": {},
