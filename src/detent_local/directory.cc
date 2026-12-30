@@ -38,15 +38,15 @@ struct stat inspect(int descriptor) {
 DirectoryIdentity identity_of(const struct stat &value) {
 	return {std::uint64_t(value.st_dev), std::uint64_t(value.st_ino)};
 }
-// The walk's rule for every directory it enters (docs/mechanisms/directory-provisioning.md): owned by
-// the caller or root, no access control list grant beyond its mode, and writable by no one else, except
-// a sticky ancestor, where others cannot rename or remove what they do not own. Empty when it holds.
-std::string refusal(int descriptor, const struct stat &status, bool leaf) {
+// The walk's rule for every ancestor it enters (docs/mechanisms/directory-provisioning.md): owned by
+// the caller or root, no access control list grant beyond its mode, and writable by no one else unless
+// sticky, where others cannot rename or remove what they do not own. Empty when it holds.
+std::string refusal(int descriptor, const struct stat &status) {
 	const auto caller = ::geteuid();
 	if (status.st_uid != 0 && status.st_uid != caller)
 		return "is owned by uid " + std::to_string(status.st_uid) + ", not the caller (uid " +
 			   std::to_string(caller) + ") or root";
-	if ((status.st_mode & 0022) && (leaf || !(status.st_mode & S_ISVTX))) {
+	if ((status.st_mode & 0022) && !(status.st_mode & S_ISVTX)) {
 		char mode[8];
 		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
 		return std::string("is group- or other-writable (mode ") + mode + ")";
@@ -55,8 +55,9 @@ std::string refusal(int descriptor, const struct stat &status, bool leaf) {
 		return "has an access control list that grants beyond its mode";
 	return {};
 }
-void enter(int descriptor, const std::filesystem::path &component, bool leaf) {
-	if (auto reason = refusal(descriptor, inspect(descriptor), leaf); !reason.empty())
+// The leaf is its caller's to judge (R2, the store's owner check), by their stricter rule and words.
+void enter(int descriptor, const struct stat &status, const std::filesystem::path &component, bool leaf) {
+	if (auto reason = leaf ? std::string() : refusal(descriptor, status); !reason.empty())
 		refuse(component, reason);
 }
 int open_anchor(const std::filesystem::path &anchor) {
@@ -121,7 +122,7 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	// `walked` names the directory `parent` holds, as the walk reached it.
 	std::filesystem::path walked = path.root_path();
 	File parent{open_anchor(walked)};
-	enter(parent.descriptor, walked.empty() ? "." : walked, pending.empty());
+	enter(parent.descriptor, inspect(parent.descriptor), walked.empty() ? "." : walked, pending.empty());
 	std::optional<dev_t> created_device;
 #ifdef __APPLE__
 	std::optional<dev_t> writable_device;
@@ -173,14 +174,13 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			if (resolved.is_absolute()) {
 				walked = "/";
 				File anchor{open_anchor(walked)};
-				enter(anchor.descriptor, walked, pending.empty());
+				enter(anchor.descriptor, inspect(anchor.descriptor), walked, pending.empty());
 				std::swap(parent.descriptor, anchor.descriptor);
 			}
 			continue;
 		}
 		const auto before = inspect(parent.descriptor), current = inspect(child.descriptor);
-		if (auto reason = refusal(child.descriptor, current, final); !reason.empty())
-			refuse(named, reason);
+		enter(child.descriptor, current, named, final);
 		const bool child_readonly = readonly(child.descriptor), parent_readonly = readonly(parent.descriptor);
 #ifdef __APPLE__
 		// Also cover retries whose names survived an earlier incomplete attempt.

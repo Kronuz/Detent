@@ -137,8 +137,6 @@ void walk_cases(const std::filesystem::path &root) {
 	fs::create_directories(root / "sticky");
 	fs::permissions(root / "sticky", perms::all | perms::sticky_bit);
 	provisions("sticky shared ancestor", [&] { l::provision_directory(root / "sticky" / "a", 0700).verify_name(); });
-	refused_with("sticky shared leaf", component(physical / "sticky") + " is group- or other-writable (mode 1777)",
-				 [&] { l::provision_directory(root / "sticky", 0700); });
 	const auto temporary = fs::temp_directory_path() / ("detent-walk-" + std::to_string(::getpid()));
 	provisions("system temporary directory", [&] { l::provision_directory(temporary / "a", 0700).verify_name(); });
 	fs::remove_all(temporary);

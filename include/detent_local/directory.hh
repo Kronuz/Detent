@@ -28,9 +28,10 @@ class ProvisionedDirectory {
 // Creates missing components without changing existing permissions. Directory
 // namespace barriers precede handoff; the store's platform device flush still
 // must succeed before readiness. Each component is opened relative to the one
-// before (O_NOFOLLOW): one owned by neither the caller nor root, writable by
-// others, or a link other than a root-owned ancestor in a root-owned directory
-// is refused, naming it (docs/mechanisms/directory-provisioning.md).
+// before (O_NOFOLLOW): a link, unless a root-owned ancestor in a root-owned
+// directory, or an ancestor owned by neither the caller nor root or writable by
+// others is refused, naming it; the leaf's owner and mode are the caller's to
+// check (docs/mechanisms/directory-provisioning.md).
 ProvisionedDirectory provision_directory(const std::filesystem::path &, unsigned mode);
 // Opens an existing directory, creating nothing; a final symlink is refused (O_NOFOLLOW).
 // Throws std::system_error with the open's errno.
