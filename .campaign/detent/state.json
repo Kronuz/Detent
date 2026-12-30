@@ -35244,7 +35244,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/crossing-dials-design",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-27T12:09:58",
@@ -35283,8 +35283,8 @@
       "risk": "low",
       "status": "landed",
       "title": "Design: crossing dials settle to one link at both ends in every order (links.h F1, F2)",
-      "updated": "2026-12-27T12:10:09",
-      "worktree": "../consensus-wt/detent/crossing-dials-design"
+      "updated": "2026-12-30T10:46:36",
+      "worktree": ""
     },
     "daemon-ready-leader": {
       "accepted": {
