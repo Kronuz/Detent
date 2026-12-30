@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review (all jobs done; nothing owed)
+State: ready for review (lead: write-up moved to docs/results/; evidence stands at f77b8617)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
