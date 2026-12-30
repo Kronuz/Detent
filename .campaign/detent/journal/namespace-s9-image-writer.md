@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: working
+State: working (code written, not yet compiled: iteration job 261229-195057-5ff716 queued)
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,17 +12,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- 2026-12-29 Writer `write_seeded_image` (W6 body -> FrameInput -> PagedSnapshotPlanBuilder, no base -> one FreshEmpty DiskStore cycle -> owner.lock and leases unlinked -> chown) and test `test_local_seeded_image` (two writer runs, the second in a child process, vs an agent build one namespace per cycle; A4 contents; reader core) written. Iteration job 261229-192225-78fc57 builds it and writes the digest file to `.scratch/s9-image/`.
+- 2026-12-29 Writer `write_seeded_image` (`src/detent_local/seeded_image.cc`: W6 body -> FrameInput -> PagedSnapshotPlanBuilder with no base, as coordinator.cc's records full copy -> one FreshEmpty DiskStore cycle, recover, confirm -> `owner.lock` and each `.lease` unlinked -> chown when the uid differs) and test `test_local_seeded_image` (two writer runs, the second a child process, vs an agent build one namespace per cycle under the agent's default limits; A4 contents; reader core bare and with leases; refusals) and `docs/mechanisms/seeded-image.md` written at `04f38085`. Nothing compiled yet: the machine's queue held every job.
+- Iteration job 261229-195057-5ff716 (queued, untagged) builds the test and prints this platform's digests between DIGESTS-BEGIN/END. CI run 52657730839 (pushed `04f38085`) runs the suite on Linux and macOS; `test_local_seeded_image` fails there by design (no digest file yet) and prints each platform's digests in its failure message.
+- Unverified claim in the doc and test: the reader core on a bare image answers DETENT_UNAVAILABLE (PreparedReader::attach needs the `.lease`, `src/detent_local/prepared_reader.cc:81-84`). See Blocked on.
 
 ## Next
 
-1. Read the iteration job; fix; commit `tests/detent_local/seeded_image.sha256` from its output.
-2. Mutant refs `refs/mutants/namespace-s9-image-writer/{ordinal-1,random-generation-id,stray-lease}`.
-3. Round: suite (A2, A4, A6), 5M light job (A2), fails-without x3 (A5), push for CI (A3, A6).
+1. Read job 261229-195057-5ff716's log (and CI 52657730839's test output). Fix compile or test failures. If the bare-image reader status is not UNAVAILABLE, fix the test's check and the doc's "What S9.2's adoption relies on" item 2 to what it is.
+2. Commit `tests/detent_local/seeded_image.sha256` from the DIGESTS block; confirm Linux CI prints the same lines (A3).
+3. Mutants: `python3 .scratch/s9-image/mutants.py <worktree>` builds `refs/mutants/namespace-s9-image-writer/{ordinal-1,random-generation-id,stray-lease}` from HEAD (re-run after the last code commit; the script is untracked scratch, copy it if `.scratch` is gone).
+4. Round: commit State ready for review; suite job `--for A2,A4,A6`; 5M job `test_local_seeded_image --keys 5000000` light `--for A2` (no `--digests`); three `--fails-without --for A5 --commit refs/mutants/...` jobs running the 10K test; push for CI (A3, A6); State waiting on jobs.
 
 ## Blocked on
 
-Nothing yet.
+Lead: A4's reader clause. "The reader core, opened read-only on the image with no agent running, answers every key" conflicts with "no `.lease`" and "reader unchanged": the reader core attaches a generation only through its `.lease`, which it holds shared while reading (prepared_reader.cc:81-84; a missing one retries, then GenerationUnavailable). Options:
+1. (Recommended) A4's read runs on the image plus one empty `.lease` per entry, the file S9.2's adoption creates first; the bare image's answer is checked as DETENT_UNAVAILABLE. The test does both.
+2. Readers read a generation with no `.lease`: a reader change, and it breaks the collector's lease protocol. Not recommended.
 
 ## Evidence
 
