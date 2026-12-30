@@ -1,13 +1,8 @@
 #include "directory_internal.hh"
-#include "detent/config_trust_internal.hh"
-#include <array>
 #include <cerrno>
-#include <cstdio>
-#include <deque>
 #include <fcntl.h>
+#include <iterator>
 #include <optional>
-#include <stdexcept>
-#include <string>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <system_error>
@@ -18,9 +13,6 @@ namespace detent::local {
 namespace {
 [[noreturn]] void failure(const char *operation) {
 	throw std::system_error(errno, std::generic_category(), operation);
-}
-[[noreturn]] void refuse(const std::filesystem::path &component, const std::string &reason) {
-	throw std::runtime_error("managed directory component " + component.string() + " " + reason);
 }
 struct File {
 	int descriptor = -1;
@@ -37,34 +29,6 @@ struct stat inspect(int descriptor) {
 }
 DirectoryIdentity identity_of(const struct stat &value) {
 	return {std::uint64_t(value.st_dev), std::uint64_t(value.st_ino)};
-}
-// The walk's rule for every ancestor it enters (docs/mechanisms/directory-provisioning.md): owned by
-// the caller or root, no access control list grant beyond its mode, and writable by no one else unless
-// sticky, where others cannot rename or remove what they do not own. Empty when it holds.
-std::string refusal(int descriptor, const struct stat &status) {
-	const auto caller = ::geteuid();
-	if (status.st_uid != 0 && status.st_uid != caller)
-		return "is owned by uid " + std::to_string(status.st_uid) + ", not the caller (uid " +
-			   std::to_string(caller) + ") or root";
-	if ((status.st_mode & 0022) && !(status.st_mode & S_ISVTX)) {
-		char mode[8];
-		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
-		return std::string("is group- or other-writable (mode ") + mode + ")";
-	}
-	if (!internal::acceptable_acl(descriptor, internal::AclPolicy::DenialsAllowed))
-		return "has an access control list that grants beyond its mode";
-	return {};
-}
-// The leaf is its caller's to judge (R2, the store's owner check), by their stricter rule and words.
-void enter(int descriptor, const struct stat &status, const std::filesystem::path &component, bool leaf) {
-	if (auto reason = leaf ? std::string() : refusal(descriptor, status); !reason.empty())
-		refuse(component, reason);
-}
-int open_anchor(const std::filesystem::path &anchor) {
-	const int descriptor = ::open(anchor.empty() ? "." : anchor.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-	if (descriptor < 0)
-		failure("open provisioning ancestor");
-	return descriptor;
 }
 bool readonly(int descriptor) {
 	struct statvfs status{};
@@ -107,37 +71,22 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	auto path = input;
 	while (path.filename().empty() && path.has_relative_path())
 		path = path.parent_path();
-	// Components still to enter, the input's and those of the root-owned links it crosses.
-	std::deque<std::filesystem::path> pending;
-	auto prepend = [&](const std::filesystem::path &target) {
-		std::deque<std::filesystem::path> parts;
-		for (const auto &part : target.relative_path())
-			if (!part.empty())
-				parts.push_back(part);
-		if (parts.size() + pending.size() > 256)
-			throw std::runtime_error("managed directory path has too many components");
-		pending.insert(pending.begin(), parts.begin(), parts.end());
-	};
-	prepend(path);
-	// `walked` names the directory `parent` holds, as the walk reached it.
-	std::filesystem::path walked = path.root_path();
-	File parent{open_anchor(walked)};
-	enter(parent.descriptor, inspect(parent.descriptor), walked.empty() ? "." : walked, pending.empty());
+	File parent{::open(path.is_absolute() ? "/" : ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC)};
+	if (parent.descriptor < 0)
+		failure("open provisioning ancestor");
 	std::optional<dev_t> created_device;
 #ifdef __APPLE__
 	std::optional<dev_t> writable_device;
 #endif
-	unsigned links = 0;
-	while (!pending.empty()) {
-		const auto component = pending.front().native();
-		pending.pop_front();
-		const bool final = pending.empty();
-		const auto named = walked / component;
+	for (auto iterator = path.begin(); iterator != path.end(); ++iterator) {
+		if (*iterator == path.root_directory() || iterator->empty())
+			continue;
+		const auto component = iterator->native();
+		const bool final = std::next(iterator) == path.end();
 		const bool created = ::mkdirat(parent.descriptor, component.c_str(), mode) == 0;
 		if (!created && errno != EEXIST)
 			failure("create managed directory component");
-		// Every component is opened relative to the descriptor of the one before, never through a link.
-		constexpr int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+		const int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC | ((created || final) ? O_NOFOLLOW : 0);
 		File child{::openat(parent.descriptor, component.c_str(), flags)};
 		// A umask that clears the owner's bits leaves a new component unopenable: set its mode on
 		// the entry itself, never through a link, and open it again.
@@ -146,41 +95,9 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 				failure("set new managed directory permissions");
 			child.descriptor = ::openat(parent.descriptor, component.c_str(), flags);
 		}
-		if (child.descriptor < 0) {
-			// O_NOFOLLOW on a link fails ELOOP, or EMLINK on FreeBSD; O_DIRECTORY on a file, ENOTDIR.
-			if (created || (errno != ELOOP && errno != EMLINK && errno != ENOTDIR))
-				failure("open managed directory component");
-			struct stat entry{};
-			if (::fstatat(parent.descriptor, component.c_str(), &entry, AT_SYMLINK_NOFOLLOW))
-				failure("inspect managed directory component");
-			if (!S_ISLNK(entry.st_mode))
-				refuse(named, S_ISDIR(entry.st_mode) ? "was replaced while it was opened" : "is not a directory");
-			// Only the system's own aliases (a root-owned link in a root-owned directory, as /var and /tmp
-			// on macOS) lead the walk elsewhere, and never as the last component.
-			if (final || entry.st_uid != 0 || inspect(parent.descriptor).st_uid != 0)
-				refuse(named, "is a symbolic link");
-			if (++links > 40)
-				refuse(named, "leads through too many symbolic links");
-			std::array<char, 4097> target{};
-			struct stat after{};
-			const auto count = ::readlinkat(parent.descriptor, component.c_str(), target.data(), target.size());
-			if (count <= 0 || std::size_t(count) >= target.size() ||
-				::fstatat(parent.descriptor, component.c_str(), &after, AT_SYMLINK_NOFOLLOW) ||
-				identity_of(after) != identity_of(entry) || after.st_uid != entry.st_uid ||
-				after.st_mode != entry.st_mode)
-				refuse(named, "changed while it was read");
-			const std::filesystem::path resolved(std::string(target.data(), std::size_t(count)));
-			prepend(resolved);
-			if (resolved.is_absolute()) {
-				walked = "/";
-				File anchor{open_anchor(walked)};
-				enter(anchor.descriptor, inspect(anchor.descriptor), walked, pending.empty());
-				std::swap(parent.descriptor, anchor.descriptor);
-			}
-			continue;
-		}
+		if (child.descriptor < 0)
+			failure("open managed directory component");
 		const auto before = inspect(parent.descriptor), current = inspect(child.descriptor);
-		enter(child.descriptor, current, named, final);
 		const bool child_readonly = readonly(child.descriptor), parent_readonly = readonly(parent.descriptor);
 #ifdef __APPLE__
 		// Also cover retries whose names survived an earlier incomplete attempt.
@@ -209,12 +126,12 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			sync(child.descriptor);
 		if (created || !parent_readonly)
 			sync(parent.descriptor);
-		struct stat entry{};
-		if (::fstatat(parent.descriptor, component.c_str(), &entry, AT_SYMLINK_NOFOLLOW))
+		struct stat named{};
+		if (::fstatat(parent.descriptor, component.c_str(), &named,
+					  (created || final) ? AT_SYMLINK_NOFOLLOW : 0))
 			failure("verify provisioned name");
-		if (!S_ISDIR(entry.st_mode) || identity_of(entry) != identity_of(current))
+		if (!S_ISDIR(named.st_mode) || identity_of(named) != identity_of(current))
 			throw std::runtime_error("managed directory component was replaced");
-		walked = named;
 		::close(parent.descriptor);
 		parent.descriptor = std::exchange(child.descriptor, -1);
 	}
