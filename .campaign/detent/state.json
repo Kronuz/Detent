@@ -63308,9 +63308,7 @@
       "files": [
         "docs/perf/first-read-repeat.md",
         "docs/perf/first-read-repeat.py",
-        "tests/detent_system/first_read_phases.cc",
-        "tests/detent_system/first_read_export.cc",
-        "tests/detent_local/trusted_records.hh"
+        "tests/detent_system/first_read_phases.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -63321,7 +63319,7 @@
       "risk": "low",
       "status": "active",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-29T20:16:25",
+      "updated": "2026-12-29T20:16:42",
       "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
     },
     "rc3-sustained-capacity": {
