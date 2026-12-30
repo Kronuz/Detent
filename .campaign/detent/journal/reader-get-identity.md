@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: waiting on jobs 261229-231215-a8e456 261229-231218-c18309 261229-231221-ee692a 261229-231223-b75aa9 261229-231226-c227fc
+State: ready to land
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,11 +44,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A3 | fails-without 261229-231218-c18309 (hash-ignored), 261229-231221-ee692a (exit0-missing), 261229-231223-b75aa9 (untrusted-open; default-untrusted is equivalent, see Rulings) |
 | A4 | scale 261229-231226-c227fc (725cf3 failed on the writer ledger, fixed at 9db53532) |
 
+| A5 | [decision] PLAN.md row D275 |
+| A6 | CI (brief: green at dae6647a) |
+
+Logs read whole: a8e456 100% passed; c18309 (hash-ignored) 1,111 of 12,586 rows differ, hash rows get the wrong value; ee692a (exit0-missing) 124 differ, want exit 1 got 0 on missing/invalid names; b75aa9 (untrusted-open) 100 differ, foreign rows with --default want exit 1 got 7; c227fc prints ok, differ 0 in all four kinds at 5M. Jobs cee027, c4d38b, 323144 ran the superseded mutants and are replaced by the three above.
+
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The identity table has 12,586 rows (2,000 knobs, 6 flag combos each, missing/invalid names, foreign/empty/absent stores), recorded from the head binary (tests/detent_reader/get_identity.tsv) and replayed by test_get_identity on every build. BASE (e7f56ae7) answers 0 rows without --default; its 6,284 exit-0 rows are --default fallbacks and 6,302 exit 1, so the byte comparison is vacuous and the causes are listed by `get_identity.sh compare` (28507e). A3 uses three mutants (hash-ignored, exit0-missing, untrusted-open); default-untrusted was replaced because it is equivalent at the CLI (open fails before the fallback). A4: at 5M knobs core and ReadView::try_get agree on 1M sampled keys (0 differ), after raising the test writer's recovery mapping ledger from 64 to 512 MiB in src/detent_testing/generation_writer.cc (test infrastructure, no product limit). Docs: none beyond the test headers.
 
 ## Lead's answers (2026-12-29)
 
