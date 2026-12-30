@@ -12,15 +12,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- f86e5a78/505f69cf: stale docs/perf md deleted, script docstring points at docs/results.
+- 6d6ad7e6: first_read_export writes one generation and one table entry per namespace (D8);
+  trusted_records.hh select/stage/derive/install take an optional entry name (default keeps the
+  one-entry table); script gains `verify OUT` (40 keys on the 1-ns store, then a 1,000-ns export:
+  the 40 keys plus one knob of each side1..side999). Probe job 261230-094131-3bdefb (no --for) compiles
+  and runs it: A1 submits once it passes.
 
 ## Next
 
-1. <step>
+1. Probe passes -> State ready for review, submit A1 (same command with --for A1) and the strict
+   A2/A3 cells (5m-stopped, 5m-running, 5 jobs each, REPEAT=1..5, --build prepare ... 5m) all at once; A4
+   `campaign verify rc2-first-read-5m --for A4`.
+2. Write the results into docs/results/first-read-repeat.md (5M section, every job id; slowest-sample phases for runs under 200/200).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
