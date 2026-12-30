@@ -6,6 +6,9 @@
       converted to the paged varint body and exported as one namespace, with 40 integer keys.
   measure OUT CELL      strict: RUNS runs (default 2, an A/A pair) of 200 fresh-process first reads
       of CELL: stopped:1, running:1, stopped:1000, running:1000, 5m-stopped or 5m-running.
+  verify OUT             light, after prepare OUT 5m: detent_get of the 40 sampled keys on the 1-namespace
+      store, then on the 5m corpus exported as 1,000 namespaces (primary and side1..side999, one table
+      entry each): the 40 keys again and one knob of each side namespace, by value.
   selftest              the counting rule on fixed numbers.
   report LOG...         the cell lines of the jobs' logs as the results note's rows.
 
@@ -285,6 +288,25 @@ def prepare(out: Path, parts: list[str]) -> None:
             print("REPEAT 5m store " + json.dumps(record), flush=True)
 
 
+def verify(out: Path) -> None:
+    core = out / "bin" / "first_read_core"
+    manifest = json.loads((out / "manifest.json").read_text())
+    keys = [(name, value) for name, value in json.loads((out / "store-5m.json").read_text())["keys"]]
+    for name, value in keys:
+        sample(core, out / "store-5m", name, value)
+    varint, store = out / "corpus-5m-varint.bin", out / "store-5m-1000"
+    convert = [PYTHON, "-I", Path.cwd() / "docs/perf/one-knob-type-corpus.py", "convert", CORPUS, varint, "--varint"]
+    subprocess.run(convert, check=True)
+    shutil.rmtree(store, ignore_errors=True)
+    exported = json.loads(output([str(out / "bin" / "first_read_export"), str(varint), str(store), "1000"]))
+    varint.unlink()
+    side = [(f"side{i}:key{i % 100}", 17) for i in range(1, 1000)]
+    for name, value in [*keys, *side]:
+        sample(core, store, name, value)
+    done = {"commit": manifest["commit"], "export": exported, "values": len(keys) + len(keys) + len(side)}
+    print("REPEAT verify " + json.dumps(done), flush=True)
+
+
 def sample(core: Path, store: Path, name: str, expected: int) -> Row:
     result = subprocess.run(
         [core, "--core", store, name, str(expected)], capture_output=True, text=True, timeout=10, check=False
@@ -400,6 +422,8 @@ def main() -> None:
         selftest()
     elif command == "prepare" and len(sys.argv) > 3 and set(sys.argv[3:]) <= {"10k", "5m"}:
         prepare(Path(sys.argv[2]).resolve(), sys.argv[3:])
+    elif command == "verify" and len(sys.argv) == 3:
+        verify(Path(sys.argv[2]).resolve())
     elif command == "measure" and len(sys.argv) == 4:
         measure(Path(sys.argv[2]).resolve(), sys.argv[3])
     elif command == "report":

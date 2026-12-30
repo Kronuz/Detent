@@ -16,6 +16,7 @@
 #include "reader_metadata.hh"
 #include "recovery_context.hh"
 #include "segment_names.hh"
+#include <algorithm>
 #include <cstring>
 #include <fcntl.h>
 #include <filesystem>
@@ -61,23 +62,39 @@ inline std::array<char, 32> sha(std::span<const char> bytes) {
 	std::memcpy(out.data(), digest.data(), 32);
 	return out;
 }
-// Writes the table naming `descriptor` as the one namespace, replaced by rename so a reader sees the old
-// table or the new one. The entry binds `read`, the reader metadata's digest (empty for a staged generation).
+// Writes the table naming `descriptor` as the entry `name` (the store's one namespace by default), replaced
+// by rename so a reader sees the old table or the new one. The entry binds `read`, the reader metadata's
+// digest (empty for a staged generation). A named entry joins the table's others, in the next slot.
 inline void select(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
-				   std::span<const char> read = {}) {
+				   std::span<const char> read = {}, std::string_view name = detent::local::disk_store_entry) {
 	namespace l = detent::local;
 	l::StoreTable table;
 	table.sequence = 1;
 	table.profile = descriptor.profile;
+	std::uint32_t slot = 0;
+	if (name != l::disk_store_entry && std::filesystem::exists(directory / "selected")) {
+		const auto bytes = slurp(directory / "selected");
+		table = l::decode_table(std::span<const char>(bytes.data(), bytes.size()));
+		slot = static_cast<std::uint32_t>(table.entries.size());
+	}
 	l::TableEntry entry;
-	entry.name = l::disk_store_entry;
+	entry.name = std::string(name);
+	if (const auto at = std::find_if(table.entries.begin(), table.entries.end(),
+									 [&](const auto &other) { return other.name == entry.name; });
+		at != table.entries.end()) {
+		slot = at->slot;
+		table.entries.erase(at);
+	}
+	entry.slot = slot;
 	entry.cursor = descriptor.cursor;
 	entry.generation = descriptor.generation;
 	entry.ordinal = descriptor.ordinal;
 	entry.root_length = descriptor.length;
 	entry.root = descriptor.checksum;
 	entry.read = sha(read);
-	table.entries.push_back(entry);
+	table.entries.insert(std::lower_bound(table.entries.begin(), table.entries.end(), entry,
+										  [](const auto &a, const auto &b) { return a.name < b.name; }),
+						 entry);
 	const auto bytes = l::encode_table(table);
 	put(directory / ".tmp-selected", bytes);
 	std::filesystem::rename(directory / ".tmp-selected", directory / "selected");
@@ -85,7 +102,8 @@ inline void select(const std::filesystem::path &directory, const detent::local::
 // Writes a generation's `.image` (`root`, then zeros where its metadata goes), empty `.lease` and segments,
 // and selects it: what a full recovery reads.
 inline void stage(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
-				  std::span<const char> root, std::span<const Segment> segments = {}) {
+				  std::span<const char> root, std::span<const Segment> segments = {},
+				  std::string_view name = detent::local::disk_store_entry) {
 	namespace l = detent::local;
 	namespace x = l::detail;
 	const auto id = descriptor.generation;
@@ -98,12 +116,12 @@ inline void stage(const std::filesystem::path &directory, const detent::local::D
 		put(directory / names.owner_name(), l::encode_segment_ownership(segment.ownership));
 		put(directory / names.payload_name(), segment.bytes);
 	}
-	select(directory, descriptor);
+	select(directory, descriptor, {}, name);
 }
 // The reader metadata (written after the root in `.image`) and `.live` of the generation `directory`
 // selects, from one full recovery.
 inline void derive(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
-				   detent::local::ViewLimits limits) {
+				   detent::local::ViewLimits limits, std::string_view name = detent::local::disk_store_entry) {
 	namespace d = detent::distribution;
 	namespace l = detent::local;
 	namespace x = l::detail;
@@ -115,6 +133,8 @@ inline void derive(const std::filesystem::path &directory, const detent::local::
 		limits.retirement_domain = &domain;
 		limits.mapping_account = mappings;
 		x::RecoveryContext context{domain.factory(), heap, mappings, limits, {}, {}};
+		if (name != l::disk_store_entry)
+			context.name = std::string(name);
 		auto generation = x::RecoveryEngine::recover(directory, context);
 		const auto &root = x::RecoveredTesting::root(generation);
 		const auto &registry = *root.registry();
@@ -139,7 +159,7 @@ inline void derive(const std::filesystem::path &directory, const detent::local::
 		std::copy(metadata.begin(), metadata.end(), image.begin() + l::paged::root_bytes);
 		put(image_path, image);
 		put(directory / std::string(x::GenerationName(id, x::GenerationFile::Live).view()), bytes);
-		select(directory, descriptor, metadata);
+		select(directory, descriptor, metadata, name);
 	}
 	domain.close().wait();
 }
@@ -147,16 +167,16 @@ inline void derive(const std::filesystem::path &directory, const detent::local::
 // generation's `.image`, `.lease` and `.live`, and every segment's pack and owner record.
 inline void install(const std::filesystem::path &directory, const detent::local::Descriptor &descriptor,
 					std::span<const char> image, std::span<const Segment> segments = {},
-					detent::local::ViewLimits limits = {}) {
+					detent::local::ViewLimits limits = {}, std::string_view name = detent::local::disk_store_entry) {
 	namespace l = detent::local;
 	namespace x = l::detail;
 	std::filesystem::create_directories(directory);
 	if (::chmod(directory.c_str(), 0700) != 0)
 		throw std::runtime_error("cannot chmod " + directory.string());
 	put(directory / "owner.lock", {});
-	stage(directory, descriptor, image, segments);
+	stage(directory, descriptor, image, segments, name);
 	try {
-		derive(directory, descriptor, limits);
+		derive(directory, descriptor, limits, name);
 	} catch (const std::exception &error) {
 		throw std::runtime_error("install: cannot derive the records of " + directory.string() + ": " +
 								 error.what());
@@ -164,11 +184,11 @@ inline void install(const std::filesystem::path &directory, const detent::local:
 }
 // A built paged image as the store's one namespace.
 inline void install(const std::filesystem::path &directory, const detent::local::detail::PagedImage &image,
-					detent::local::ViewLimits limits = {}) {
+					detent::local::ViewLimits limits = {}, std::string_view name = detent::local::disk_store_entry) {
 	std::vector<Segment> segments;
 	for (const auto &s : image.segments())
 		segments.push_back({s.ownership, s.bytes->view()});
-	install(directory, image.descriptor(), image.bytes()->view(), segments, limits);
+	install(directory, image.descriptor(), image.bytes()->view(), segments, limits, name);
 }
 // A full copy of `source` as a paged image, named as a publication over no base names it.
 inline detent::local::detail::PagedImage build(std::shared_ptr<const detent::distribution::ValidatedSnapshot> source,
