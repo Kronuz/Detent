@@ -49897,7 +49897,7 @@
         "CHANGELOG.md",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/journal-record-order",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-08T08:06:03",
@@ -49962,8 +49962,8 @@
       "risk": "high",
       "status": "landed",
       "title": "No power cut in any mode leaves a journal record naming a file that is missing or torn",
-      "updated": "2026-12-08T08:06:09",
-      "worktree": "../journal-wt/detent/journal-record-order"
+      "updated": "2026-12-30T10:44:02",
+      "worktree": ""
     },
     "journal-recovery-refill": {
       "accepted": {
