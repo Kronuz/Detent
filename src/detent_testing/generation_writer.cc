@@ -111,7 +111,7 @@ struct GenerationWriter::Impl {
 	std::shared_ptr<l::DiskStore> disk;
 	d::Cursor cursor;
 
-	Impl(std::filesystem::path path, Layout table, Limits sized) : store(std::move(path)), layout(table) {
+	Impl(std::filesystem::path path, Layout table, WriterLimits sized) : store(std::move(path)), layout(table) {
 		std::filesystem::create_directories(store);
 		::chmod(store.c_str(), 0700);
 		options.mode = std::filesystem::exists(store / "owner.lock") ? l::StoreOpenMode::ExistingManaged
@@ -364,7 +364,7 @@ struct GenerationWriter::Impl {
 		publish_plan(builder.take());
 	}
 };
-GenerationWriter::GenerationWriter(std::filesystem::path store, Layout layout, Limits limits)
+GenerationWriter::GenerationWriter(std::filesystem::path store, Layout layout, WriterLimits limits)
     : impl_(std::make_unique<Impl>(std::move(store), layout, limits)) {}
 GenerationWriter::~GenerationWriter() = default;
 std::uint64_t GenerationWriter::publish(const Snapshot &knobs) { return impl_->publish(knobs); }

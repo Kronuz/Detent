@@ -188,7 +188,7 @@ void generate(char **argv) {
 // A running publisher: a one-knob delta to `target` every 20 ms, collected every 16, until killed.
 // `names` is every namespace of the store, sorted.
 [[noreturn]] void publish(const char *store, const std::vector<std::string> &names, const std::string &target,
-						  detent::testing::GenerationWriter::Limits limits = {}) {
+						  detent::testing::WriterLimits limits = {}) {
 	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace, limits);
 	for (std::int64_t tick = 1;; ++tick) {
 		writer.publish_delta(names, target, {{target + ":tick", tick}}, {});
