@@ -1,6 +1,6 @@
 # hunt-peers-close-throw: journal
 
-State: ready for review
+State: waiting on jobs 261229-195123-4ad606 261229-195127-966b67 261229-195130-f0c07c
 Quest: .campaign/detent/quests/hunt-peers-close-throw.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
