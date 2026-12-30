@@ -65523,8 +65523,8 @@
       "risk": "critical",
       "status": "landed",
       "title": "Freeze release 1: fixtures, transcript, ABI asserts, the relay rule, refusal text, upgrade and rollback",
-      "updated": "2026-12-21T12:56:09",
-      "worktree": "../Detent-wt/detent/rc5-freeze"
+      "updated": "2026-12-30T10:44:31",
+      "worktree": ""
     },
     "rc5-install": {
       "accepted": {
