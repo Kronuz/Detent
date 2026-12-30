@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261230-035900-51613d 261230-035908-17bc24 261230-035911-cdf808 261230-035915-e3563e 261230-035918-3e3dd5 261230-035921-983abc 261230-035924-e57d82 261230-035927-b9b08f 261230-035930-03c862 261230-035934-11d488 261230-035937-630c78 261230-035940-70dee4 261230-035943-ce8c4a 261230-035946-df9f1f 261230-035950-c1358c 261230-035956-d0e6b9 261230-035959-3847db
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,8 @@ repush erase, next_point, dup guard, later/flushed, previous, shift), file::stag
 
 ## Next
 
-1. Jobs (below), then lead: re-review correctness and the design lens on the ruling's code.
+1. Jobs (Evidence, round 3), then lead: re-review correctness and the design lens on the ruling's
+   code. CI: branch pushed at faultlab:ce71b9a.
 
 ## Blocked on
 
@@ -44,6 +45,13 @@ repush erase, next_point, dup guard, later/flushed, previous, shift), file::stag
   Recommend (a) as its own hunt quest; not needed for this quest's outcome.
 
 ## Rulings I made
+
+- Round 3: the oracle's extra kind `split` carries the reviewer's push_bytes case (a push with no
+  write since the point before it) inside the one oracle instead of a separate case.
+- Round 3: under F7's condition the oracle still compares the data projection, stricter than a
+  skip; the reviewer measured 0 data differences there.
+- Round 3: model_test jobs build Release: the 45024-config oracle runs 126 s Release locally; a
+  default (unoptimized) build ran past 15 min.
 
 - docs/mechanisms/crash-model.md is outside the brief's file set (it lists a nonexistent
   test/CMakeLists.txt); the lifecycle table belongs with the crash model's doc, so it went there.
@@ -57,6 +65,14 @@ repush erase, next_point, dup guard, later/flushed, previous, shift), file::stag
 None listed by brief.
 
 ## Evidence
+
+Round 3 at faultlab:ce71b9a (mutants rebuilt on it; each job builds model_test Release in its own
+dir). Pending: head 261230-035900-51613d (A1, A2); fails-without, A1: drop-last-mark 17bc24,
+f1-next-point-bytes cdf808, f2-empty-cut e3563e, f3-no-shift 3e3dd5, previous-point 983abc,
+f4-by-epoch e57d82, f5-no-guard b9b08f, stage-by-epoch 03c862 (F8), next-point-true 11d488 (F9),
+no-push-bytes 630c78 (F9), no-repush-erase 70dee4, always-flushed ce8c4a, dup-next df9f1f; A2:
+no-order-pushed c1358c (all 261230-0359xx). Suite 261230-035956-d0e6b9 (A5); A3
+261230-035959-3847db. Round 1-2 evidence below stands for the record.
 
 All read whole: head model_test GREEN, oracle 5916 configs 0 differ; each fails-without RED on
 its named case (oracle diffs: f1 102, f2 1542, f3 1726, previous-point 230, f4 1428 plus the
