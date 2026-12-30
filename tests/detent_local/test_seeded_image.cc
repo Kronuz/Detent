@@ -55,7 +55,7 @@ d::Identity identity(char byte) {
 	return out;
 }
 const d::Identity cluster = identity('c');
-const d::DirectoryCursor directory_at{cluster, 7};
+const d::DirectoryCursor directory_at{cluster, 64}; // past one directory change per namespace
 
 // The corpus: key i of namespace `ns` is "ns:k<i>", with a default, every 7th a group override and
 // every 11th a full rollout.
