@@ -43295,9 +43295,9 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-29T18:56:07",
+      "updated": "2026-12-29T19:56:03",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
