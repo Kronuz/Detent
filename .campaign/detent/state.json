@@ -45043,7 +45043,61 @@
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-sim-membership-oracle": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-30T02:17:17",
+          "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "blobs": {
+            "test/simulation_test.cc": "100644:45fb2792841e933ab5362ab9b8584ac0f55e14b5"
+          },
+          "by": "review",
+          "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+          "criteria": "cbb3322f3bbf2dc9",
+          "diffs": {
+            "test/simulation_test.cc": "c18d17e2cd7df454"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "build-sim/consensus_simulation_test 2000 10000",
+                  "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-231341-0eb1d8",
+                  "level": "light",
+                  "seconds": 103.3,
+                  "state": "done",
+                  "what": "build-sim/consensus_simulation_test 2000 10000 at bd4820c7da9c"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "build-sim/consensus_simulation_test 2000 10000",
+                  "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-231341-0eb1d8",
+                  "level": "light",
+                  "seconds": 103.3,
+                  "state": "done",
+                  "what": "build-sim/consensus_simulation_test 2000 10000 at bd4820c7da9c"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "a2f6a6f39ea9234fae8a6de578e91ec97cb4a28e",
+          "reviewed": "f9f3a195443ed9713575db037098f41ba784c632",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
       "branch": "quest/detent/hunt-sim-membership-oracle",
@@ -45069,7 +45123,9 @@
       ],
       "journal": "../Detent-wt/detent/hunt-sim-membership-oracle",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -45077,7 +45133,7 @@
       "risk": "normal",
       "status": "review",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-29T19:21:50",
+      "updated": "2026-12-30T02:17:17",
       "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
     },
     "hunt-snapshot-catchup": {
