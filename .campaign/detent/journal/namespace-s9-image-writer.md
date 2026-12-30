@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: ready for review
+State: waiting on jobs 261229-205010-51b449 261229-205026-257686 261229-205028-5029a8 261229-205031-32e8df 261229-205033-ae130d 261229-205035-a8da3b
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -22,10 +22,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read iteration job 261229-200952-a7191d's log (macOS digests between DIGESTS-BEGIN/END) and CI at `82b49c7d` (Linux digests in `test_local_seeded_image`'s failure message). Fix what they show.
-2. Commit `tests/detent_local/seeded_image.sha256` once macOS and Linux print the same lines (A3).
-3. Mutants: `python3 .scratch/s9-image/mutants.py <worktree>` builds `refs/mutants/namespace-s9-image-writer/{ordinal-1,random-generation-id,stray-lease}` from HEAD (re-run after the last code commit).
-4. Round: commit State ready for review; suite job `--for A2,A4,A6`; 5M job `test_local_seeded_image --keys 5000000` light `--for A2` (no `--digests`); three `--fails-without --for A5 --commit refs/mutants/...` jobs running the 10K test; push for CI (A3, A6); State waiting on jobs.
+1. Read the round's jobs (all at `61e6fcf0`'s code): suite 261229-205010-51b449 (`--for A2,A4,A6`, the macOS digest check); 5M 261229-205026-257686 (`--for A2`); ctest at head 261229-205028-5029a8 (`--for A5`); fails-without (`--for A5`) ordinal-1 261229-205031-32e8df, random-generation-id 261229-205033-ae130d, stray-lease 261229-205035-a8da3b. CI at the pushed head (A3: the macOS legs reproduce the digest file; A6).
+2. Fill the Evidence table from `campaign brief`; write the Result.
 
 ## Blocked on
 
