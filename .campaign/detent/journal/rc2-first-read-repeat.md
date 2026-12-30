@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review (lead: reruns at f350c503 recorded in docs/results/first-read-repeat.md)
+State: ready for review (lead: reruns at 54f8f679 recorded)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
