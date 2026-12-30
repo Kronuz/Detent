@@ -41297,7 +41297,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/follower-read-availability",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-26T15:01:28",
@@ -41343,8 +41343,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Follower ReadIndex reads complete under slow storage and steady writes",
-      "updated": "2026-12-26T15:02:18",
-      "worktree": "../consensus-wt/detent/follower-read-availability"
+      "updated": "2026-12-30T10:46:40",
+      "worktree": ""
     },
     "frames-next-slot-flake": {
       "accepted": {},
