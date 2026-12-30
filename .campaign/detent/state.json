@@ -21437,6 +21437,26 @@
         "todo": "6662b9ac"
       },
       "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (State 'ready for review (lead: reruns at f350c503 recorded in docs/results/first-read-repeat.md)' was set before the head 54f8f679b35d: set State at 54f8f679b35d; new): `campaign status rc2-first-read-repeat`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T09:28:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T09:28:57",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1704",
+      "items": {
+        "rc2-first-read-5m": "rc2-first-read-5m"
+      },
+      "settles": {
+        "start": [
+          "rc2-first-read-5m"
+        ]
+      },
+      "text": "rc2-first-read-repeat landed: unlocks rc2-first-read-5m"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -64239,6 +64259,8 @@
     "rc2-first-read-5m": {
       "accepted": {},
       "after": [],
+      "base": "3392a0cb7f7d0201d5d7b5a7fa3e313e356a1026",
+      "branch": "quest/detent/rc2-first-read-5m",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -64265,9 +64287,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The 5M first-read cell: an export that writes one entry per namespace, and 200 fresh reads at 5M (RC-2)",
-      "updated": "2026-12-30T09:29:40"
+      "updated": "2026-12-30T09:29:44",
+      "worktree": "../Detent-wt/detent/rc2-first-read-5m"
     },
     "rc2-first-read-repeat": {
       "accepted": {},
