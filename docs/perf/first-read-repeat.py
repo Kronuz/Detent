@@ -154,16 +154,18 @@ target_link_libraries(first_read_phases PRIVATE detent::local_view detent::testi
 add_executable(first_read_core "{tree}/tests/detent_system/first_read_phases.cc")
 target_compile_definitions(first_read_core PRIVATE FIRST_READ_CORE=1)
 target_link_libraries(first_read_core PRIVATE detent::reader)
-add_executable(first_read_export "{tree}/tests/detent_system/first_read_export.cc")
+"""
+# Only a 5m prepare builds the exporter, so a 10k job never reads its source.
+EXPORT = """add_executable(first_read_export "{tree}/tests/detent_system/first_read_export.cc")
 target_include_directories(first_read_export PRIVATE "${{PROJECT_SOURCE_DIR}}/src/detent_local"
   "${{PROJECT_SOURCE_DIR}}/tests/detent_local")
 target_link_libraries(first_read_export PRIVATE detent::local_publication)
 """
 
 
-def build(tree: Path, out: Path, tools: Row) -> Row:
+def build(tree: Path, out: Path, tools: Row, export: bool) -> Row:
     # The targets join the tree after its top-level CMakeLists.txt, which stays untouched.
-    (out / "targets.cmake").write_text(TARGETS.format(tree=tree))
+    (out / "targets.cmake").write_text((TARGETS + (EXPORT if export else "")).format(tree=tree))
     (out / "defer.cmake").write_text(f'cmake_language(DEFER CALL include "{out / "targets.cmake"}")\n')
     directory = tree / BUILD
     subprocess.run(
@@ -191,7 +193,7 @@ def build(tree: Path, out: Path, tools: Row) -> Row:
         stdout=subprocess.DEVNULL,
     )
     check(directory, tools)
-    names = ("first_read_phases", "first_read_core", "first_read_export")
+    names = ("first_read_phases", "first_read_core", *(("first_read_export",) if export else ()))
     subprocess.run(["cmake", "--build", directory, "-j4", "--target", *names], check=True)
     binaries: Row = {}
     (out / "bin").mkdir(exist_ok=True)
@@ -240,7 +242,7 @@ def prepare(out: Path, parts: list[str]) -> None:
         },
         "toolchain": tools,
         "host": host(),
-        "binaries": build(tree, out, tools),
+        "binaries": build(tree, out, tools, "5m" in parts),
     }
     print("REPEAT manifest " + json.dumps(manifest), flush=True)
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))

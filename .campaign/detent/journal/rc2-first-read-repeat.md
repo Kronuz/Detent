@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: waiting on jobs 261229-195624-c6b538 to 261229-195722-944d4b (26, listed in Evidence)
+State: working
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,7 +31,23 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Nothing yet.
+A2 (the 5M cell) only, on the lead: a file outside my set. Main has no writer of a 5M store that
+the reader core reads. `first_read_export` writes the pre-D8 one-entry table (one entry named
+`namespace`, `disk_store_entry`, through `tests/detent_local/trusted_records.hh` `select`), so
+`detent_get` on `primary:*` answers `unavailable` (jobs 261229-193500-f37cf1, 261229-195627-7e0531:
+"first value differs: unavailable"). The test writer opens that store, but its limits (64 MiB
+heap ledger, default view records) cannot publish 5M records itself.
+
+1. Recommended: add `tests/detent_system/first_read_export.cc` and
+   `tests/detent_local/trusted_records.hh` to this quest's set. The export writes one table
+   entry per namespace, named after it, as the agent writes them (D8); `select` takes the entry
+   name and keeps `disk_store_entry` as its default for the store-level tests. Small, and it
+   also gives reader-get-identity's A4 a 5M store the core reads.
+2. Add `src/detent_testing/generation_writer.cc`: writer limits sized from the store, publishing
+   the corpus through `Snapshot`. Larger and slower (5M knobs through one snapshot).
+3. Move A2 to a follow-up quest.
+
+The 10K cells (A1, A3, A4, A5) do not wait on this: their jobs build neither file.
 
 ## Evidence
 
