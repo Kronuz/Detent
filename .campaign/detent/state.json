@@ -21252,6 +21252,21 @@
         "todo": "15c46318"
       },
       "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261230-012813-6111c7, 261230-012815-22f44f, 261230-012817-09f43d and 261230-012804-93a01c, which passed 4 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T03:18:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T03:18:59",
+      "by": "campaign",
+      "closed": "round-2 correctness review of faultlab:90ddf64 is running (probes queued); F3 and F4 are fixed in this quest by the one-mechanism fix, not hunt rows",
+      "id": "msg-1693",
+      "settles": {
+        "todo": "154ab0e8"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-faultlab-barrier-mark (nothing moved it for 2 h: ready for review; to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept hunt-faultlab-barrier-mark correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): F3, F4: a hunt.md row each; new): `campaign accept hunt-faultlab-barrier-mark correctness --confirm FINDING=JOB ...`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
