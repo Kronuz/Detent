@@ -32,8 +32,12 @@ if [ "${1:-}" = replay ]; then
 	ctest --test-dir "$build" -R test_get_identity --output-on-failure
 	exit
 fi
-[ "${1:-}" = record ] && [ -n "${2:-}" ] || { echo "usage: get_identity.sh record OUT | scale" >&2; exit 2; }
 branch=$PWD
+mode=${1:-}
+if [ "$mode" = compare ]; then
+	set -- record "$branch/.scratch/get-identity-base.tsv"
+fi
+[ "${1:-}" = record ] && [ -n "${2:-}" ] || { echo "usage: get_identity.sh record OUT | compare | replay | scale" >&2; exit 2; }
 base=${JOB_REF_BASE:?--ref BASE=e7f56ae7}
 build=$base/.scratch/get-identity-build
 mkdir -p "$(dirname "$2")" "$base/.scratch"
@@ -57,3 +61,30 @@ cd "$base"
 detent=$(find "$build" -name detent -type f -perm -u+x | head -1)
 "$build/test_get_identity" record "$detent" "$branch/tests/detent_reader/get_identity.json" "$out" \
 	"Detent:$(git -C "$base" rev-parse --short=8 HEAD), detent get built Release by get_identity.sh"
+
+[ "$mode" = compare ] || exit 0
+# A1: the committed table (the head's record) against BASE's. A BASE row with no --default that exits 0 is an
+# answer and must match byte for byte; the rest is listed by cause.
+python3 - "$branch/tests/detent_reader/get_identity.tsv" "$out" <<'PY'
+import collections, sys
+def rows(path):
+    return [l.rstrip(b"\n").split(b"\t") for l in open(path, "rb") if not l.startswith(b"#")]
+head, base = rows(sys.argv[1]), rows(sys.argv[2])
+assert len(head) == len(base) and all(h[:5] == b[:5] for h, b in zip(head, base)), "tables list different requests"
+count, bad = collections.Counter(), []
+for h, b in zip(head, base):
+    if b[5] == b"0" and b[4] == b"\\N":
+        count["answered, identical" if h == b else "answered, DIFFERENT"] += 1
+        if h != b:
+            bad.append((h, b))
+    elif b[5] == b"0":
+        count["exit 0 by --default fallback: BASE read no knob (per-namespace entry unpublished by its writer)"] += 1
+    else:
+        count["exit %s: BASE found no per-namespace entry (or refused the name)" % b[5].decode()] += 1
+for cause, n in sorted(count.items()):
+    print(n, cause)
+for h, b in bad[:20]:
+    print("DIFF head", h, "base", b)
+print("rows", len(head))
+sys.exit(1 if bad else 0)
+PY
