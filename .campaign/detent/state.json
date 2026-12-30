@@ -76154,8 +76154,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Voters serve history only after a leader-confirmed read",
-      "updated": "2026-12-16T09:09:45",
-      "worktree": "../Detent-wt/detent/voter-read-freshness"
+      "updated": "2026-12-30T10:47:44",
+      "worktree": ""
     },
     "w2-leftovers": {
       "accepted": {},
