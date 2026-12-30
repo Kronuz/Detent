@@ -63349,6 +63349,8 @@
     "rc4-restore-design": {
       "accepted": {},
       "after": [],
+      "base": "26dd8df59c3b4a1be33fe88b64e126cd89f9858d",
+      "branch": "quest/detent/rc4-restore-design",
       "checks": [
         {
           "cmd": "test -s docs/design/restore.md",
@@ -63391,9 +63393,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T19:08:26"
+      "updated": "2026-12-29T19:09:25",
+      "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
       "accepted": {},
