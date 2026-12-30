@@ -21624,6 +21624,21 @@
       "id": "msg-1716",
       "notice": "skill landed 8154a50f4a5e377bba3ab9c09f6217f6651e7e5b",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:8154a50 campaign: land answer-counts (#83)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T15:39:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T15:39:59",
+      "by": "campaign",
+      "closed": "answered as hunt-provision-directory-walk message; D280",
+      "id": "msg-1717",
+      "settles": {
+        "todo": "90857b44"
+      },
+      "text": "to do, critical path first:\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file set for two door tests and the docs, and the caller-link layout ruling (Blocked on 3); it asks: Lead, the file set. The rule moves two existing door tests' refusals from the leaf (R2) to an ancestor (the quest's own A1 case), so their expected values change; both files are outside my set: 1. tests/detent_cli/test_state_door.cc, macOS \"acl A\": S's parent carries an inheritable `everyone allow`\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
