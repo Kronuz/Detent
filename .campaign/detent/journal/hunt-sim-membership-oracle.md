@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: ready for review
+State: waiting on jobs 261229-231341-0eb1d8 (A1/A2 head) 261229-231344-7c7c64 261229-231347-3701e8 (A2 mutants) 261229-231349-1a688d (suite) 261229-231351-63a614 (A3 strict head, pairs with base 261229-223838-9be1bd real 31.66 s)
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
