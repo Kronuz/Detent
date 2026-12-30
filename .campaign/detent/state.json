@@ -21422,6 +21422,21 @@
       "id": "msg-1702",
       "notice": "skill landed 57decd78e364c57eb2ae3262a4fdb637083a9a9c",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:57decd7 campaign: land job-code-identity (#79)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T09:05:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T09:05:10",
+      "by": "campaign",
+      "closed": "State set at the head; landing after the selftest rerun at c74a11fa",
+      "id": "msg-1703",
+      "settles": {
+        "todo": "6662b9ac"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (State 'ready for review (lead: reruns at f350c503 recorded in docs/results/first-read-repeat.md)' was set before the head 54f8f679b35d: set State at 54f8f679b35d; new): `campaign status rc2-first-read-repeat`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
