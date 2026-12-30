@@ -44525,6 +44525,8 @@
     "hunt-sim-membership-oracle": {
       "accepted": {},
       "after": [],
+      "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+      "branch": "quest/detent/hunt-sim-membership-oracle",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -44545,6 +44547,7 @@
         "test/simulation*.h",
         "test/*simulation*mutants*.py"
       ],
+      "journal": "../Detent-wt/detent/hunt-sim-membership-oracle",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -44552,9 +44555,10 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-29T18:53:46"
+      "updated": "2026-12-29T18:56:11",
+      "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
