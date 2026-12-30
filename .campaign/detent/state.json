@@ -63340,6 +63340,39 @@
       "title": "RC-4: failure and restoration",
       "updated": "2026-12-25T23:23:43"
     },
+    "rc4-restore-design": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "test -s docs/design/restore.md",
+          "level": "none",
+          "minutes": 5,
+          "name": "doc"
+        },
+        {
+          "cmd": "/usr/local/bin/python3 -I docs/design/restore-model.py",
+          "level": "light",
+          "minutes": 10,
+          "name": "model"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/restore.md",
+        "docs/design/restore-model.py"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Design of a fresh three-voter restore on today's code (RC-4)",
+      "updated": "2026-12-29T19:08:07"
+    },
     "rc5-docs": {
       "accepted": {},
       "after": [],
