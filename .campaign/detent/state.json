@@ -43950,8 +43950,8 @@
       "risk": "normal",
       "status": "dropped",
       "title": "test_authority_frames_service byte-for-byte failure at :389",
-      "updated": "2026-12-22T12:48:09",
-      "worktree": "../Detent-wt/detent/hunt-frames-service-invariant"
+      "updated": "2026-12-30T10:43:04",
+      "worktree": ""
     },
     "hunt-hello-refusal": {
       "accepted": {
