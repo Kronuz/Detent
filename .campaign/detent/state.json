@@ -43244,6 +43244,43 @@
       "updated": "2026-12-27T01:28:33",
       "worktree": ""
     },
+    "hunt-faultlab-barrier-mark": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/faultlab/faultfs/**",
+        "test/model_test.cc",
+        "test/fixtures/memory_io_gen.cc",
+        "test/fixtures/memory_io_gen.cmake",
+        "test/CMakeLists.txt",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../faultlab",
+      "risk": "normal",
+      "status": "planned",
+      "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
+      "updated": "2026-12-29T18:53:44"
+    },
     "hunt-frames-service-invariant": {
       "accepted": {},
       "after": [],
