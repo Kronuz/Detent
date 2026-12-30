@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: working (iterating: A1 record 261229-191636-7bb7f6, head record 261229-191700-bada33, 5M probe 261229-192252-2cb274, all queued)
+State: working (round 1 jobs queued behind host load; resume when they finish)
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,6 +18,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
+0. Not yet built anywhere: neither test_get_identity nor get_identity_5m has compiled; expect compile fixes first.
 1. When the record job passes, copy out/base.tsv to tests/detent_reader/get_identity.tsv, commit; compare with head.tsv (record at HEAD) for differences.
 2. Replay job `head.sh replay`/ctest for A2; mutants for A3; State ready for review, then A4 job `--for A4`.
 
@@ -36,8 +37,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | record job (pending), then get_identity.tsv |
-| A4 | 5M job (pending) |
+| A1 | record job 261229-192652-9e0f76 (BASE=e7f56ae7, pending; writes .scratch/detent/reader-get-identity/out/base.tsv); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
+| A4 | 5M job 261229-192657-12744c (pending; resubmit `--for A4` after State ready for review) |
 
 ## Result
 
