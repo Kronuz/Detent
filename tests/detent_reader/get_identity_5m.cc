@@ -5,6 +5,7 @@
 //   get_identity_5m --store DIR --keys FILE [--count N] [--seed S] [--namespaces M]
 // Each sampled `ns:iK` (value K) is read with its rollout twin `ns:bK` (with and without a hash) and a
 // missing `ns:zK`. Exits 1 unless every pair agrees and every plain key reads its value.
+#include "detent/json_schema.hh"
 #include "detent/reader.h"
 #include "detent_testing/generation_writer.hh"
 #include "prepared_reader.hh"
@@ -54,7 +55,11 @@ int generate(const Options &o) {
 		        R"(":{"default":0,"rollout_pct":50,"rollout_value":1})";
 		keys << ns << ":i" << n << '\n';
 	}
-	writer.publish_json(json + "}}");
+	// The parser's defaults cap at 100K knobs and 16 MiB; the 5M store lifts both.
+	auto parsed = detent::parse_defaults(json + "}}", "scale", 5'000'000, 1ull << 30);
+	if (!parsed)
+		throw std::runtime_error("invalid knob definitions");
+	writer.publish(parsed.value());
 	std::cout << "generated " << o.generate * 2 << " knobs\n";
 	return 0;
 }
