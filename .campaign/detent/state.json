@@ -26621,7 +26621,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-append-answer-overlap",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-15T07:16:33",
@@ -26669,8 +26669,8 @@
       "risk": "high",
       "status": "landed",
       "title": "A follower answers appends and lease grants while a persist is outstanding",
-      "updated": "2026-12-15T07:16:35",
-      "worktree": "../consensus-wt/detent/consensus-append-answer-overlap"
+      "updated": "2026-12-30T10:42:22",
+      "worktree": ""
     },
     "consensus-batch-turn-room": {
       "accepted": {},
