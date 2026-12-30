@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review
+State: waiting on jobs 261229-213659-ac254b (A4 profile, stopped, 1 and 1000 namespaces)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -65,12 +65,17 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/first-read-repeat.md` (results pending); five jobs per cell, two runs each (pending): stopped:1 261229-200247-b7a531 261229-200253-f675e0 261229-200258-0f86d1 261229-200304-6b8bbc 261229-200310-5f16d0; running:1 261229-200315-97c3d6 261229-200320-6a02cb 261229-200325-45c986 261229-200330-5f2fd2 261229-200335-bdf343; stopped:1000 261229-200340-76387f 261229-200345-2f4a12 261229-200350-48dae7 261229-200355-c8de18 261229-200400-a3b1c8; running:1000 261229-200405-059420 261229-200410-37d047 261229-200416-0a1d64 261229-200422-389938 261229-200427-e1db53 |
+| A1 | [artifact] `docs/perf/first-read-repeat.md` Results: the 20 cell jobs of 6ce44687 (listed there and in Result), all done |
 | A2 | blocked (see Blocked on) |
-| A3 | every A1 job is an A/A pair of runs (pending) |
-| A4 | 261229-200432-f8da80 gate profile, both states, 1 and 1,000 namespaces (pending); each run's `slowest` samples with phases |
-| A5 | 261229-200241-0d8694 selftest (pending) |
-| A6 | [decision] pending the numbers |
+| A3 | the same 20 jobs, each an A/A pair; table in Result |
+| A4 | 261229-213659-ac254b gate profile (queued); the slowest-sample phases are in Result |
+| A5 | 261229-200241-0d8694 selftest, done at 6ce44687 |
+| A6 | [decision] lead's; the supported statement is in Next |
+
+`campaign brief` at ba0fb43f marks A1, A3 and A5's jobs "ran other code": the only code change since
+6ce44687 is `docs/perf/first-read-probe.py` (the profile patch), which they do not use. The lead may
+accept them or ask `campaign verify`; A4's failed 261229-200432-f8da80 and 261229-195722-944d4b
+(cancelled) are superseded by 261229-213659-ac254b.
 
 Other jobs: 261229-192211-263ab2 and 261229-195611-d15051 (smokes, cancelled before they ran); 261229-193445-736b96 (selftest, passed at ccad24ec); 261229-193500-f37cf1 (5m-stopped at ccad24ec, superseded by the publisher change: its build showed the test writer opens the 5M store and refused only the `n0` delta target); the 22 round-1 jobs at ccad24ec and the 25 of the 5717162e round cancelled before they ran, superseded by the exporter decoupling; 261229-195627-7e0531 (5m-stopped at 5717162e, failed: unavailable); 261229-195629-ed5fab (cancelled while running, same store).
 
