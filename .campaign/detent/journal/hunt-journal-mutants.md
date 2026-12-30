@@ -42,12 +42,14 @@ Nothing.
 | A1 | 261229-215612-73de71 |
 | A2 | 261229-220735-77f416 |
 | A3 | head 261229-215608-93752b; fails without: 261229-190807-f49648, 261229-190822-7e77f6, 261229-190832-5cd805, 261229-190840-23248c, 261229-190848-765a0e, 261229-190903-9fae6b, 261229-190911-c1543c, 261229-190919-e4779e, 261229-190926-4f35e9, 261229-190933-748fee, 261229-190940-076e8c, 261229-190947-662bf5, 261229-190954-427833, 261229-191003-987c68, 261229-215404-572ded (15 mutants plus the dropped open-skips-mark) |
-| A4 | test/mutants_apply_test.py, ctest journal_mutants_apply; at b4b6b4a (a broken search text) it fails, job 261229-191618-06d46c |
+| A4 | `test/mutants_apply_test.py` (ctest journal_mutants_apply; its failing run at a broken search text is in Result) |
 | A5 | 261229-215612-73de71 |
 
 Also examined: probes 261229-205953-ff169d, 261229-210004-3bcc1d, 261229-211413-06ab2a, 261229-211414-484284; 261229-191414-747384 and 261229-215425-89dc89 cancelled (superseded).
 
 ## Result
+
+A4's failing run: at b4b6b4a (one search text broken) journal_mutants_apply fails naming it: job 261229-191618-06d46c.
 
 Every mutant in test/mutants.py applies (ctest journal_mutants_apply) and is killed by its named test. Repaired, with where the fault now lives:
 - wake-ignores-claim: include/journal/turn_driver.h:510, journal_driver_test cancel_races_barrier
