@@ -451,6 +451,37 @@ void refusals(const std::filesystem::path &scratch) {
 	check(written.namespaces == std::vector<std::string>{"ns01"}, "the selected namespace");
 	check_contents(scratch / "one", {all[1]}, ::geteuid());
 }
+// A write that throws at any step before it returns leaves `owner.lock` beside `selected` (D211).
+struct FaultAt {
+	unsigned at = 0, calls = 0;
+};
+void throw_at(void *context) {
+	auto &fault = *static_cast<FaultAt *>(context);
+	if (fault.calls++ == fault.at)
+		throw std::runtime_error("injected fault");
+}
+void failed_writes(const std::filesystem::path &scratch) {
+	const auto frames = body(spaces(100, 2));
+	FaultAt fault;
+	l::SeededImageTesting::install(throw_at, &fault);
+	unsigned failures = 0;
+	for (;; ++fault.at) {
+		fault.calls = 0;
+		const auto where = scratch / ("failed-" + std::to_string(fault.at));
+		try {
+			l::write_seeded_image(where, frames);
+		} catch (const std::runtime_error &) {
+			++failures;
+			check(!std::filesystem::exists(where / "selected") || std::filesystem::exists(where / "owner.lock"),
+				  "an adoptable image after the fault at step " + std::to_string(fault.at));
+			continue;
+		}
+		check(!std::filesystem::exists(where / "owner.lock"), "the finished write keeps owner.lock");
+		break;
+	}
+	l::SeededImageTesting::install(nullptr, nullptr);
+	check(failures == 4, "a fault before each lease removal, the layout check and the owner.lock removal");
+}
 } // namespace
 
 int main(int argc, char **argv) {
