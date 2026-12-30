@@ -64289,17 +64289,53 @@
         "docs/perf/first-read-probe.py",
         "docs/results/first-read-repeat.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-30T09:28:46",
+          "ci": {
+            "commit": "c74a11faf0ebb7eda94581939c8fc4613c00f28d",
+            "runs": [
+              52776917223
+            ]
+          },
+          "commit": "dafef1c4d01161521a065d32f0728b6e7058fe5d",
+          "criteria": {
+            "A1": "docs/results/first-read-repeat.md (both rounds' tables and every job id); rerun jobs at f77b8617: 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd",
+            "A3": "261230-065720-823d78, 261230-065721-73b24f, 261230-065722-bdd97f, 261230-065723-67e0b3, 261230-065723-825902, 261230-065724-7bd2c1, 261230-065724-0664b1, 261230-065725-0824ed, 261230-065726-675d8d, 261230-065726-2bbe83, 261230-065727-190aae, 261230-065728-ce66c2, 261230-065728-49aea6, 261230-065729-24242d, 261230-065730-9ede83, 261230-065730-0b0d2b, 261230-065731-574199, 261230-065732-736159, 261230-065733-f73e60, 261230-065720-e14ae3",
+            "A4": "261230-065733-f026f6, 261230-065736-b07777",
+            "A5": "261230-090711-319b5d, 261230-090706-1f3b77",
+            "A6": "D276"
+          },
+          "evidence": [
+            {
+              "cmd": "/usr/local/bin/python3 -I docs/perf/first-read-repeat.py selftest",
+              "commit": "c74a11faf0ebb7eda94581939c8fc4613c00f28d",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-090711-319b5d",
+              "level": "none",
+              "seconds": 2.9,
+              "state": "done",
+              "what": "rc2-first-read-repeat check selftest at c74a11faf0eb"
+            }
+          ],
+          "final": true,
+          "from": "7f709039a3a2e4161b69dae04ca2f8009be22e77",
+          "reason": "",
+          "tested": "c74a11faf0ebb7eda94581939c8fc4613c00f28d"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-30T07:02:57",
-      "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
+      "updated": "2026-12-30T09:28:57",
+      "worktree": ""
     },
     "rc3-sustained-capacity": {
       "accepted": {},
