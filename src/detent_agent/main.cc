@@ -562,7 +562,7 @@ int cmd_get(const std::vector<std::string> &args) {
 			if (text) return std::string_view(*text);
 			return std::nullopt;
 		};
-		return reader.lookup(name, 0, view(hash), view(switch_value));
+		return reader.lookup(name, 0, std::nullopt, view(switch_value));
 	};
 	auto found = read();
 	// A durable selected generation remains useful with the daemon stopped.
