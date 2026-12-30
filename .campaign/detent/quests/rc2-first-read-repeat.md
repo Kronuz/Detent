@@ -29,6 +29,8 @@ Owner decisions this step flags, not decided here:
 1. A6, the reader metadata capsule (D27 was the owner's). Adopting it changes refusal behavior. Retiring it ends a prototype the owner commissioned (5M acceptance fails three of four rows). The choice belongs to the owner.
 2. The milestone wording conflicts with D135. The M3 validation row says "exclusive" and D135 says strict. The lead reconciles this, not the owner.
 
+Lead, 2026-12-30 (converge): extended by 1 rounds: D277.
+
 ## May land early
 
 None.
