@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review
+State: waiting on jobs 261229-200241-0d8694 to 261229-200432-f8da80 (22, in Evidence)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,14 +60,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/first-read-repeat.md` (results pending); five jobs per cell, two runs each: stopped:1 261229-195637-157442 261229-195639-648379 261229-195641-5256b5 261229-195644-0e675d 261229-195646-30bd8d; running:1 261229-195648-ba8eb7 261229-195650-d8ed97 261229-195653-b44661 261229-195655-e97765 261229-195658-cac4d6; stopped:1000 261229-195700-d3e87a 261229-195702-0bb1f2 261229-195704-32dd7a 261229-195707-a2ae9f 261229-195709-cf1a2f; running:1000 261229-195711-ecef8b 261229-195714-edd75b 261229-195716-174cb9 261229-195718-4bc72a 261229-195720-862628 (pending) |
-| A2 | 5m-stopped 261229-195627-7e0531 261229-195629-ed5fab; 5m-running 261229-195632-a591d8 261229-195634-7ce2b3 (pending) |
-| A3 | every A1 and A2 job is an A/A pair of runs (pending) |
-| A4 | 261229-195722-944d4b gate profile, both states, 1 and 1,000 namespaces (pending); each run's `slowest` samples with phases |
-| A5 | 261229-195624-c6b538 selftest (pending) |
+| A1 | [artifact] `docs/perf/first-read-repeat.md` (results pending); five jobs per cell, two runs each (pending): stopped:1 261229-200247-b7a531 261229-200253-f675e0 261229-200258-0f86d1 261229-200304-6b8bbc 261229-200310-5f16d0; running:1 261229-200315-97c3d6 261229-200320-6a02cb 261229-200325-45c986 261229-200330-5f2fd2 261229-200335-bdf343; stopped:1000 261229-200340-76387f 261229-200345-2f4a12 261229-200350-48dae7 261229-200355-c8de18 261229-200400-a3b1c8; running:1000 261229-200405-059420 261229-200410-37d047 261229-200416-0a1d64 261229-200422-389938 261229-200427-e1db53 |
+| A2 | blocked (see Blocked on) |
+| A3 | every A1 job is an A/A pair of runs (pending) |
+| A4 | 261229-200432-f8da80 gate profile, both states, 1 and 1,000 namespaces (pending); each run's `slowest` samples with phases |
+| A5 | 261229-200241-0d8694 selftest (pending) |
 | A6 | [decision] pending the numbers |
 
-Other jobs: 261229-192211-263ab2 and 261229-195611-d15051 (smokes, cancelled before they ran); 261229-193445-736b96 (selftest, passed at ccad24ec); 261229-193500-f37cf1 (5m-stopped at ccad24ec, superseded by the publisher change: its build showed the test writer opens the 5M store and refused only the `n0` delta target); the 22 round-1 jobs at ccad24ec cancelled before they ran.
+Other jobs: 261229-192211-263ab2 and 261229-195611-d15051 (smokes, cancelled before they ran); 261229-193445-736b96 (selftest, passed at ccad24ec); 261229-193500-f37cf1 (5m-stopped at ccad24ec, superseded by the publisher change: its build showed the test writer opens the 5M store and refused only the `n0` delta target); the 22 round-1 jobs at ccad24ec and the 25 of the 5717162e round cancelled before they ran, superseded by the exporter decoupling; 261229-195627-7e0531 (5m-stopped at 5717162e, failed: unavailable); 261229-195629-ed5fab (cancelled while running, same store).
 
 ## Result
 
