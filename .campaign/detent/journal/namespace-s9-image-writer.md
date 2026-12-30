@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: fixing F1, F2, N3 (code at e0a9c47c; digest file not yet regenerated; waiting on jobs 261229-224913-372c29, queued)
+State: waiting on jobs 261229-233914-beb31a (queued; fix round F1, F2, N3 code at aeb2e9c1, digest file not yet regenerated)
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,11 +24,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - CI 52666103069 at `61402f61`: green on every leg; Linux x86_64 gcc, x86_64 clang, arm64 gcc and macOS x86_64, arm64 each pass `test_local_seeded_image` against `tests/detent_local/seeded_image.sha256`.
 
 - Fix round at `e0a9c47c` (review CHANGES at 61e6fcf0): F1 uid dropped (lchown path and its refusal test removed; doc: ownership for another account is S9.3's). F2 owner.lock is now the last step (lease removals, layout check, then owner.lock; the hook `SeededImageTesting::install` throws before each of those steps; any throw earlier leaves owner.lock beside selected, so nothing adoptable); test `failed_writes` checks each step (4 faults with 2 namespaces). N3: selected and change join the two-writer-run comparison (the agent comparison excludes them); the digest file needs regenerating (its 44 lines gain selected/change: 4 x 2... run prints them).
-- Iteration job 261229-224913-372c29 (build + `--write-digests`, prints between DIGESTS-BEGIN/END) queued 40+ minutes behind exclusive holds, never started.
+- CORRECTION: `e0a9c47c` lacked the test's `failed_writes` (the edit did not apply); job 261229-224913-372c29 failed to build for it. `aeb2e9c1` adds it. Iteration job 261229-233914-beb31a (build + `--write-digests`, prints between DIGESTS-BEGIN/END) at `aeb2e9c1` has queued for hours behind other quests' holds.
 
 ## Next
 
-1. When 372c29 runs: put its printed digests in `tests/detent_local/seeded_image.sha256`, commit; mutant commit restoring the old order (owner.lock removed first; hook calls kept before each removal) for the fails-without; submit suite, 10K ctest, fails-without, the reviewer's P2 probe (`.scratch/detent/review-namespace-s9-image-writer/stray-during-write.sh`, 261229-220546-3a22ed's) at the fixed head; push, CI.
+1. When beb31a runs: put its printed digests in `tests/detent_local/seeded_image.sha256`, commit; mutant commit restoring the old order (owner.lock removed first; hook calls kept before each removal) for the fails-without; submit suite, 10K ctest, fails-without, the reviewer's P2 probe (`.scratch/detent/review-namespace-s9-image-writer/stray-during-write.sh`, 261229-220546-3a22ed's) at the fixed head; push, CI.
 2. The test currently fails against the old digest file by design until step 1.
 
 ## Blocked on
