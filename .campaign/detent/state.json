@@ -65781,8 +65781,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Clean install per profile, pinned dependencies, --version and library version exports",
-      "updated": "2026-12-15T07:15:21",
-      "worktree": "../Detent-wt/detent/rc5-install"
+      "updated": "2026-12-30T10:44:36",
+      "worktree": ""
     },
     "rc5-operator-values": {
       "accepted": {
