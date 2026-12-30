@@ -21568,6 +21568,21 @@
         "todo": "9234c708"
       },
       "text": "to do, critical path first:\ntodo: land rc2-first-read-5m (nothing keeps it from landing; new): `campaign land rc2-first-read-5m`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T13:11:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T13:11:05",
+      "by": "campaign",
+      "closed": "read (D5 mutants red, confirmed by the round-3 review); contributor resumed for F12",
+      "id": "msg-1713",
+      "settles": {
+        "todo": "aa6bc326"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-faultlab-barrier-mark (its journal waits on jobs 261230-101020-c7171f, 261230-101031-abd6ee and 261230-101043-2e18cb, which passed 60 min ago; new): `campaign status hunt-faultlab-barrier-mark`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
