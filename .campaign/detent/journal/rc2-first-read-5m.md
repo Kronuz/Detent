@@ -1,6 +1,6 @@
 # rc2-first-read-5m: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc2-first-read-5m.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   trusted_records.hh select/stage/derive/install take an optional entry name (default keeps the
   one-entry table); script gains `verify OUT` (40 keys on the 1-ns store, then a 1,000-ns export:
   the 40 keys plus one knob of each side1..side999). Probe job 261230-094131-3bdefb (no --for) compiles
-  and runs it: A1 submits once it passes.
+  and runs it: Probe passed (done exit 0, 178 s): REPEAT verify records 5,099,900, namespaces 1000, values 1079 read by value (40 + 40 + 999).
 
 ## Next
 
