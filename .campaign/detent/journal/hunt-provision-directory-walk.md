@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 261230-154441-b38a6b 261230-155015-6f7440
+State: ready for review
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,8 +20,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Suite 261230-154441-b38a6b at 32f82990 (round 2: door tests, docs). Pass: CI on every leg (pushed);
-   the container case runs in rpm.yml. Then the security review.
+1. CI at aca93823 to a terminal state on every leg (rpm.yml runs the container door test); the lead's
+   security review. Journal commits after aca93823 are unpushed so CI is not cancelled.
 
 ## Blocked on
 
@@ -38,10 +38,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261230-155015-6f7440 (rerun of 261230-150018-6b46af at aca93823, pending; the original passed at 3f1d90fc, every case ok, foreign-owner case skipped as non-root: the 0777 and 0770 ancestor cases stand in); fails-without 261230-150025-534b1c at mutant a53321c1: every refusal case FAIL (links first/middle/last/trailing slash, other- and group-writable ancestor, both swaps), compliant tree, sticky ancestor and system temp ok |
+| A1 | 261230-155015-6f7440 passed at aca93823 (rerun of 261230-150018-6b46af; every case ok, foreign-owner case skipped as non-root: the 0777 and 0770 ancestor cases stand in); fails-without 261230-150025-534b1c at mutant a53321c1: every refusal case FAIL (links first/middle/last/trailing slash, other- and group-writable ancestor, both swaps), compliant tree, sticky ancestor and system temp ok |
 | A2 | the same jobs: "swap between walks" and "swap during the walk" ok at head, FAIL at the mutant |
 | A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat); docs/mechanisms/agent-store.md (its provisioning section, under the table naming --initialize-managed, states the walk and links the page); check_docs.py clean but the pre-existing seeded-image.md:29 finding (file unchanged here) |
-| A4 | round 2 suite 261230-154441-b38a6b pending at 32f82990; round 1 suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
+| A4 | suite 261230-154441-b38a6b passed at 32f82990, 272/272 (test_local_trusted_paths skipped as before: needs root); CI at aca93823 running (pushed; this journal commit is not pushed so that run completes); round 1 suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
 
 Other jobs: probe 261230-145555-297758 cancelled (superseded).
 
