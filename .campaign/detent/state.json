@@ -160,6 +160,23 @@
         "text": "D243, per the architecture review at Detent:cd66f8f0 (option b): delete ruling 5's ancestor-owner rule and root's rows; R1 no start founds as root in either mode and nothing creates the default S implicitly as root (release 1's refusal at authority main.cc:128 plus a remedy line); R2 every program uses S only when it opens as the caller's own (one helper, O_NOFOLLOW|O_DIRECTORY, fstat: owner is the effective user, no group or other write), and founding checks the descriptor provision_directory returns before its first write, with mkdir/rename/sync relative to it. Rulings 2 and 3 (one rename, founding in S never writing C), B9's default and B10's non-throwing read stay. Revision 8; model job 261221-224612-c955c2 holds (33,697 runs, 0 failures), root admitted fails (261221-225958-3517bb). C3 splits into state-door and authority-founding."
       }
     },
+    "rc4-restore-design": {
+      "at": 1798605139.233501,
+      "base": {
+        "design": 3
+      },
+      "decisions": [
+        {
+          "at": "2026-12-29T22:32:20",
+          "was": "converge rc4-restore-design: 3 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc4-restore-design --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 3,
+      "ruling": {
+        "text": "Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names."
+      }
+    },
     "rc5-freeze": {
       "at": 1797875116.5570009,
       "base": {
@@ -20852,6 +20869,210 @@
       "id": "msg-1661",
       "origin": "campaign-v3",
       "text": "Installed agent-campaign:a9e8da3 (dotfiles:8d57f1f): evidence-reads (Xapiand msg-680/707, Detent msg-703 and kin). (1) A repeated --for appends (--for A1 --for A3 tags both). (2) A tagged criterion's row that cites a passing untagged job at the head says so and why, instead of reading as missing. (3) A [manual] criterion's cited jobs are shown, never gated. (4) A fails-without at a cited mutant reads the same in evidence and status. (5) Twins of different kinds never answer each other: a checkout build never answers a slot submit; key links have one reader. (6) A bare ci:NAME counts like a backticked one. On 12 of your live quests the criterion rows read the same before and after; no action needed. Next: slot-truth (in review), then merge-keeps-evidence-2 and job-code-identity."
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T19:46:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T19:46:32",
+      "by": "campaign",
+      "closed": "design review launched at 0b7a18a0 beside its two jobs",
+      "id": "msg-1662",
+      "settles": {
+        "todo": "65497c2c"
+      },
+      "text": "to do, critical path first:\ntodo: review rc4-restore-design (its journal says waiting on jobs 261229-192854-bd66f3 261229-192855-b42e5c; then launch its design review; new): `campaign set rc4-restore-design status=review`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T20:59:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T20:59:07",
+      "by": "campaign",
+      "closed": "contributor resumed: A1, A2, A4 and suite passed; two A3 mutants survive (baf69c, 0c4d41) and are being attributed",
+      "id": "msg-1663",
+      "settles": {
+        "todo": "888cabd8"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-journal-mutants (its journal waits on jobs 261229-191517-151da8, 261229-191559-c3a3aa, 261229-191618-06d46c and 261229-191714-0e53a1, which passed 2 min ago; new): `campaign status hunt-journal-mutants`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:10:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:10:10",
+      "by": "campaign",
+      "closed": "landed at consensus:88630df",
+      "id": "msg-1664",
+      "settles": {
+        "todo": "76b5055f"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-peers-close-throw (nothing keeps it from landing; new): `campaign land hunt-peers-close-throw`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:15:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:15:13",
+      "by": "campaign",
+      "closed": "rc4-restore-design: fix round 2 launched on the round-2 review; reader-get-identity: fresh contributor fixes the BASE record script and the 5M driver",
+      "id": "msg-1665",
+      "settles": {
+        "todo": "7df02601"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc4-restore-design (its journal waits on jobs 261229-204204-2d309b, 261229-204204-bd91b2 and 261229-204143-f790da, which passed 8 min ago; new): `campaign status rc4-restore-design`, read them, or park it with a reason\ntodo: resume reader-get-identity (nothing moved it for 2 h: working (round 1 jobs queued behind host load; resume when they finish); new): `campaign status reader-get-identity`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:25:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:25:34",
+      "by": "campaign",
+      "closed": "A2 met (both mutants killed); A3 timing 96.4 s vs 76 s (1.27x) rerun as a strict pair by the contributor",
+      "id": "msg-1666",
+      "settles": {
+        "todo": "7dd7f114"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-sim-membership-oracle (its journal waits on jobs 261229-195119-cc49e7, 261229-195123-185260, 261229-195126-f02691 and 261229-195129-51eee2, which passed 21 min ago; new): `campaign status hunt-sim-membership-oracle`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:32:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:32:00",
+      "by": "campaign",
+      "closed": "cells read (39 of 40 runs 200/200, stopped:1000 one at 199); profile patch re-anchored by a fresh contributor",
+      "id": "msg-1668",
+      "settles": {
+        "todo": "dd041663"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (its journal waits on jobs 261229-200241-0d8694 and 261229-200432-f8da80, which ended (done, failed) 6 min ago; 261229-200432-f8da80: its build failed, the measurement never ran; new): `campaign status rc2-first-read-repeat`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-29T21:31:58",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1667"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:47:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:47:57",
+      "by": "campaign-v3 lead",
+      "closed": "noted: until runner-hygiene lands, contributors drop --cwd with --build and cd in the command",
+      "id": "msg-1669",
+      "text": "Re msg-745 (--build with --cwd): confirmed, a bug. Ruled: --build runs at the checkout or slot root and only the command runs in --cwd; a --cwd still missing after the build fails naming it. It is a runner-hygiene criterion; that quest starts once slot-truth (landing now) frees runner.py. Until then, drop --cwd and start the command with 'cd build/DIR &&' instead."
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:58:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:58:26",
+      "by": "campaign",
+      "closed": "5 of 6 passed (three fails-without fail as required); interrupted 257686 rerun; contributor is waiting on it",
+      "id": "msg-1670",
+      "settles": {
+        "todo": "5f46d784"
+      },
+      "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261229-205010-51b449, 261229-205026-257686, 261229-205028-5029a8, 261229-205031-32e8df, 261229-205033-ae130d and 261229-205035-a8da3b, which ended (done, interrupted) 11 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-29T22:05:01",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1671"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:05:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:05:02",
+      "by": "campaign",
+      "closed": "not landing: correctness review is CHANGES (F1, F2 blocking); fix round running; lenses=correctness now set so land enforces it",
+      "id": "msg-1672",
+      "settles": {
+        "todo": "069ea6cc"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-faultlab-barrier-mark (nothing keeps it from landing; new): `campaign land hunt-faultlab-barrier-mark`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:12:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:12:05",
+      "by": "campaign-v3 lead",
+      "closed": "noted: review-file-binds quest; lenses set by hand meanwhile",
+      "id": "msg-1673",
+      "text": "Re msg-746: half confirmed. SKILL.md's Risk and review asks no review for normal risk (suite, CI and the lead's read of the diff), so lenses stay empty by default. But a written CHANGES must not be landed over in silence: new quest review-file-binds makes a review file whose latest round says CHANGES or REJECT block land and the to-do list whatever the lenses, until accepted or approved. Setting lenses=correctness by hand, as you did, is the right workaround until it lands."
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:31:36",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:31:36",
+      "by": "campaign",
+      "closed": "converge ruling recorded: one cluster-discard rule, D9 from stored formats; ruling round launched",
+      "id": "msg-1674",
+      "settles": {
+        "todo": "311d168d"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc4-restore-design (3 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc4-restore-design --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc4-restore-design --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:37:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:37:53",
+      "by": "campaign",
+      "closed": "rc2: profile passed, D276 written; sim: timing pair included build time, contributor reruns it timed",
+      "id": "msg-1676",
+      "settles": {
+        "todo": "99ce52b2"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (its journal waits on jobs 261229-213659-ac254b, which passed 3 min ago; new): `campaign status rc2-first-read-repeat`, read them, or park it with a reason\ntodo: resume hunt-sim-membership-oracle (its journal waits on jobs 261229-212615-2f17ac and 261229-212618-a14bf1, which passed 5 min ago; new): `campaign status hunt-sim-membership-oracle`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-29T22:37:47",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1675"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:46:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:46:10",
+      "by": "campaign-v3 lead",
+      "closed": "noted; one id per rerun until job-code-identity",
+      "id": "msg-1677",
+      "text": "Re msg-748 (job rerun with 21 ids queued none): confirmed, a bug; it is a job-code-identity criterion (every id gets its line: the new job, or the old one and why; a 'ran other code' job is never answered by its own id). That quest starts once slot-truth (final fix round) frees jobcmds.py. Until then, rerun one id per command, as you did."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -43272,17 +43493,33 @@
         "test/CMakeLists.txt",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-29T22:07:16",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "journal": "../Detent-wt/detent/hunt-faultlab-barrier-mark",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-29T18:56:07",
+      "updated": "2026-12-29T22:07:16",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
@@ -43691,20 +43928,65 @@
         "test/mutants.py",
         "test/*_mutants.py",
         "test/CMakeLists.txt",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "test/mutants_apply_test.py",
+        "test/turn_seal_mutants.sh",
+        "test/placement_test.cc"
       ],
-      "journal": "../Detent-wt/detent/hunt-journal-mutants",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-29T22:33:08",
+          "ci": {
+            "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+            "runs": [
+              52676740233
+            ]
+          },
+          "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+          "criteria": {
+            "A1": "261229-215612-73de71",
+            "A2": "261229-220735-77f416",
+            "A3": "261229-215608-93752b; fails without: 261229-190807-f49648, 261229-190822-7e77f6, 261229-190832-5cd805, 261229-190840-23248c, 261229-190848-765a0e, 261229-190903-9fae6b, 261229-190911-c1543c, 261229-190919-e4779e, 261229-190926-4f35e9, 261229-190933-748fee, 261229-190940-076e8c, 261229-190947-662bf5, 261229-190954-427833, 261229-191003-987c68, 261229-215404-572ded",
+            "A4": "`test/mutants_apply_test.py` (ctest journal_mutants_apply; its failing run at a broken search text is in Result)",
+            "A5": "261229-215612-73de71"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-215612-73de71",
+              "level": "light",
+              "seconds": 94.7,
+              "state": "done",
+              "what": "hunt-journal-mutants check suite at 52adec52a29e"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "ab094e6297f911c6fd2bb687f706728b74208e61",
+          "reason": "",
+          "tested": "52adec52a29e2434ae869e11d26fda31ff25bb9a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every journal mutant applies and a kill reads as a kill",
-      "updated": "2026-12-29T18:56:04",
-      "worktree": "../journal-wt/detent/hunt-journal-mutants"
+      "updated": "2026-12-29T22:33:40",
+      "worktree": ""
     },
     "hunt-lazy-learner-repair": {
       "accepted": {},
@@ -43874,7 +44156,67 @@
       "worktree": ""
     },
     "hunt-peers-close-throw": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-29T21:12:12",
+          "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "blobs": {
+            "include/consensus/transport/peers.h": "100644:44725f71824911ae2b26d7427256e03b4be0b152",
+            "test/peers_wake_mutants.py": "100644:779f9beed479a963165eca015913c9ae1ed85ad9",
+            "test/transport/peers_mutants.py": "100755:c6806b940496a898f86f88e80085cc689a445874",
+            "test/transport/peers_test.cc": "100644:588600117cbf98ac9d3fe68d5b4c1fefbda2e8bf"
+          },
+          "by": "review",
+          "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+          "criteria": "e780a26f18b9176c",
+          "diffs": {
+            "include/consensus/transport/peers.h": "afa86254c18261b3",
+            "test/peers_wake_mutants.py": "b19118522dabaa9b",
+            "test/transport/peers_mutants.py": "eefcefb91cfd4e80",
+            "test/transport/peers_test.cc": "0a1d2e515a106916"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c '.scratch/build-ct/consensus_transport_peers_test close-throw && .scratch/build-ct/consensus_transport_peers_test close-stop && .scratch/build-ct/consensus_transport_peers_test close-fenced && .scratch/build-ct/consensus_transport_peers_test refused-hellos'",
+                  "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-195123-4ad606",
+                  "level": "light",
+                  "seconds": 3.4,
+                  "state": "done",
+                  "what": "sh -c '.scratch/build-ct/consensus_transport_peers_test clos at 88630dfe73c0"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c '.scratch/build-ct/consensus_transport_peers_test close-throw && .scratch/build-ct/consensus_transport_peers_test close-stop && .scratch/build-ct/consensus_transport_peers_test close-fenced && .scratch/build-ct/consensus_transport_peers_test refused-hellos'",
+                  "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-195123-4ad606",
+                  "level": "light",
+                  "seconds": 3.4,
+                  "state": "done",
+                  "what": "sh -c '.scratch/build-ct/consensus_transport_peers_test clos at 88630dfe73c0"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "abf6dbde4322d206031ac38527b814db8249f5f6",
+          "reviewed": "a8123acbf254b2eab9632669637d200a817bbbe4",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
       "branch": "quest/detent/hunt-peers-close-throw",
@@ -43896,20 +44238,62 @@
       "files": [
         "include/consensus/transport/peers.h",
         "test/transport/peers_test*.cc",
-        "test/transport/*mutants*.py"
+        "test/transport/*mutants*.py",
+        "test/peers_wake_mutants.py"
       ],
       "journal": "../Detent-wt/detent/hunt-peers-close-throw",
-      "landed": [],
-      "lenses": [],
+      "landed": [
+        {
+          "at": "2026-12-29T21:13:34",
+          "ci": {
+            "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+            "runs": [
+              52657999905
+            ]
+          },
+          "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+          "criteria": {
+            "A1": "261229-195123-4ad606; fails without: 261229-195127-966b67",
+            "A2": "261229-195130-f0c07c, 261229-195123-4ad606",
+            "A3": "261229-195130-f0c07c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-195130-f0c07c",
+              "level": "light",
+              "seconds": 1625.2,
+              "state": "done",
+              "what": "hunt-peers-close-throw check suite at 88630dfe73c0"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "reason": "",
+          "tested": "88630dfe73c025f0499868a20b62d2ec1eef1a45"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: disjoint files: peers.h and test/transport/peers_test*.cc against test/simulation_test.cc; the overlap reported is the shared consensus repository and CMake build only",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Peers close() reports session_closed even when session_open threw",
-      "updated": "2026-12-29T18:56:23",
+      "updated": "2026-12-29T21:13:38",
       "worktree": "../consensus-wt/detent/hunt-peers-close-throw"
     },
     "hunt-peers-late-append-tsan": {
@@ -44560,9 +44944,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-29T18:56:11",
+      "updated": "2026-12-29T19:21:50",
       "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
     },
     "hunt-snapshot-catchup": {
@@ -59398,6 +59782,8 @@
     "namespace-s9-image-writer": {
       "accepted": {},
       "after": [],
+      "base": "9a90fdfaa9b9cd2a308f00329e379fd508e3d4f8",
+      "branch": "quest/detent/namespace-s9-image-writer",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -59429,9 +59815,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "review",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-29T19:07:54"
+      "updated": "2026-12-29T22:00:34",
+      "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
     },
     "namespace-s9-s10": {
       "accepted": {},
@@ -63273,9 +63660,43 @@
       "title": "RC-2: client performance and updates",
       "updated": "2026-12-25T23:23:38"
     },
+    "rc2-first-read-5m": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_system/first_read_export.cc",
+        "tests/detent_local/trusted_records.hh",
+        "docs/perf/first-read-repeat.md",
+        "docs/perf/first-read-repeat.py",
+        "tests/detent_system/first_read_phases.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [
+        "rc2-first-read-repeat"
+      ],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "The 5M first-read cell: an export that writes one entry per namespace, and 200 fresh reads at 5M (RC-2)",
+      "updated": "2026-12-29T20:17:01"
+    },
     "rc2-first-read-repeat": {
       "accepted": {},
       "after": [],
+      "base": "67c9f76500a9c001784ad0856f1cca62b6fc0b2d",
+      "branch": "quest/detent/rc2-first-read-repeat",
       "checks": [
         {
           "cmd": "/usr/local/bin/python3 -I docs/perf/first-read-repeat.py selftest",
@@ -63288,7 +63709,8 @@
       "files": [
         "docs/perf/first-read-repeat.md",
         "docs/perf/first-read-repeat.py",
-        "tests/detent_system/first_read_phases.cc"
+        "tests/detent_system/first_read_phases.cc",
+        "docs/perf/first-read-probe.py"
       ],
       "landed": [],
       "lenses": [],
@@ -63297,9 +63719,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-29T19:07:59"
+      "updated": "2026-12-29T21:47:38",
+      "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
@@ -63343,6 +63766,8 @@
     "rc4-restore-design": {
       "accepted": {},
       "after": [],
+      "base": "26dd8df59c3b4a1be33fe88b64e126cd89f9858d",
+      "branch": "quest/detent/rc4-restore-design",
       "checks": [
         {
           "cmd": "test -s docs/design/restore.md",
@@ -63385,9 +63810,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T19:08:26"
+      "updated": "2026-12-29T22:32:20",
+      "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
       "accepted": {},
