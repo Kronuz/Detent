@@ -21141,6 +21141,19 @@
         "todo": "bf5640af"
       },
       "text": "to do, critical path first:\ntodo: resume reader-get-identity (its journal waits on jobs 261229-231215-a8e456, 261229-231218-c18309, 261229-231221-ee692a, 261229-231223-b75aa9 and 261229-231226-c227fc, which passed 3 min ago; new): `campaign status reader-get-identity`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:21:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:21:16",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: review-binds and slot-truth installed",
+      "id": "msg-1683",
+      "notice": "skill installed 419fd144ea0d7a415c508f571cee7aae09056016",
+      "text": "campaign skill: agent-campaign:419fd14 installed here, 2 commits: agent-campaign:878d34f campaign: land review-binds (#76); agent-campaign:419fd14 campaign: land slot-truth (#74)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
