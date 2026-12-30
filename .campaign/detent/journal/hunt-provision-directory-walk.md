@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: ready for review
+State: waiting on jobs 261230-154441-b38a6b
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,9 +20,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. After the lead's ruling: update test_state_door.cc (acl A), test_state_door_container.sh (alice-parent),
-   test_founding.py (retargeted) to the new refusals; write A3 from the .scratch draft
-   (.scratch/hunt-provision-directory-walk/directory-provisioning.md); rerun the suite (A4); push for CI.
+1. Suite 261230-154441-b38a6b at 32f82990 (round 2: door tests, docs). Pass: CI on every leg (pushed);
+   the container case runs in rpm.yml. Then the security review.
 
 ## Blocked on
 
@@ -41,8 +40,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261230-150018-6b46af passed at 3f1d90fc (every case `ok`; foreign-owner case skipped, not root: the 0777 and 0770 ancestor cases stand in); fails-without 261230-150025-534b1c at mutant a53321c1: every refusal case prints FAIL (links first/middle/last/trailing slash, other- and group-writable ancestor, both swaps), the compliant tree, sticky ancestor and system temp cases `ok` |
 | A2 | the same two jobs: "swap between walks" and "swap during the walk" `ok` at head, FAIL at the mutant |
-| A3 | blocked: docs outside the file set |
-| A4 | suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
+| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat); docs/mechanisms/agent-store.md names `--initialize-managed` and links it; check_docs.py clean but the pre-existing seeded-image.md:29 finding (file unchanged here) |
+| A4 | round 2 suite 261230-154441-b38a6b pending at 32f82990; round 1 suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
 
 Other jobs: probe 261230-145555-297758 cancelled (superseded).
 
@@ -53,9 +52,12 @@ Other jobs: probe 261230-145555-297758 cancelled (superseded).
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+provision_directory (src/detent_local/directory.cc) walks one component at a time, each opened
+O_NOFOLLOW|O_DIRECTORY relative to the held parent, and refuses, naming the component: an ancestor
+owned by neither the caller nor root, writable by others (sticky excepted) or with an ACL grant, and
+any link but a root-owned alias in a root-owned directory before the leaf (D280). The leaf stays its
+caller's (R2, the store's check). Door tests moved to the earlier refusals (test_state_door acl A,
+container alice-parent, test_founding retargeted). Doc: docs/mechanisms/directory-provisioning.md.
 
 ## Rulings I made
 
