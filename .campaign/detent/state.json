@@ -20897,6 +20897,21 @@
         "todo": "76b5055f"
       },
       "text": "to do, critical path first:\ntodo: land hunt-peers-close-throw (nothing keeps it from landing; new): `campaign land hunt-peers-close-throw`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:15:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:15:13",
+      "by": "campaign",
+      "closed": "rc4-restore-design: fix round 2 launched on the round-2 review; reader-get-identity: fresh contributor fixes the BASE record script and the 5M driver",
+      "id": "msg-1665",
+      "settles": {
+        "todo": "7df02601"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc4-restore-design (its journal waits on jobs 261229-204204-2d309b, 261229-204204-bd91b2 and 261229-204143-f790da, which passed 8 min ago; new): `campaign status rc4-restore-design`, read them, or park it with a reason\ntodo: resume reader-get-identity (nothing moved it for 2 h: working (round 1 jobs queued behind host load; resume when they finish); new): `campaign status reader-get-identity`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
