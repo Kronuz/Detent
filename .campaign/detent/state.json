@@ -50709,7 +50709,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-running-cut",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-08T14:05:02",
@@ -50771,8 +50771,8 @@
       "risk": "high",
       "status": "landed",
       "title": "A plain two-disk power cut during a write racing a checkpoint keeps the group",
-      "updated": "2026-12-08T14:05:04",
-      "worktree": "../journal-wt/detent/journal-running-cut"
+      "updated": "2026-12-30T10:47:15",
+      "worktree": ""
     },
     "journal-store-found": {
       "accepted": {
