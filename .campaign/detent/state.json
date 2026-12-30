@@ -44975,8 +44975,8 @@
       "risk": "normal",
       "status": "dropped",
       "title": "test_relay_seal_stamp's seal check holds on a slow runner",
-      "updated": "2026-12-27T03:34:48",
-      "worktree": "../Detent-wt/detent/hunt-relay-seal-stamp"
+      "updated": "2026-12-30T10:43:34",
+      "worktree": ""
     },
     "hunt-rest-config-commit": {
       "accepted": {
