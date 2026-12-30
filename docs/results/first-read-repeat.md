@@ -113,3 +113,58 @@ The gate profile (A4), stopped, 1 and 1,000 namespaces: job 261230-014826-21b4ed
 p90 153 us at 1 namespace and 155 us at 1,000); open and lookup medians are 252 and 163 us (1
 namespace) and 237 and 129 us (1,000), p99 636 and 696 us. No phase has a millisecond tail in the
 profile, so the 2-17 ms samples above are not a slow phase.
+
+### At the landed merge (f350c503)
+
+Merging main brought in a test-library change, so every repeat ran again at
+f350c5035f91 (each job below is the rerun of its round-2 job, same cell and repeat).
+
+| Cell | Repeat | Job | Below 1 ms | p50 us | p99 us | Max us |
+|---|---|---|---|---|---|---|
+| running:1 | 1a | 261230-025617-215f15 | 200/200 | 341 | 499 | 598 |
+| running:1 | 1b | 261230-025617-215f15 | 200/200 | 428 | 499 | 544 |
+| running:1 | 2a | 261230-025618-b491fd | 200/200 | 332 | 598 | 800 |
+| running:1 | 2b | 261230-025618-b491fd | 200/200 | 429 | 606 | 625 |
+| running:1 | 3a | 261230-025619-5a0f43 | 200/200 | 343 | 553 | 673 |
+| running:1 | 3b | 261230-025619-5a0f43 | 200/200 | 339 | 570 | 708 |
+| running:1 | 4a | 261230-025620-f6c4f4 | 200/200 | 336 | 578 | 673 |
+| running:1 | 4b | 261230-025620-f6c4f4 | 200/200 | 342 | 478 | 772 |
+| running:1 | 5a | 261230-025621-3df1df | 200/200 | 437 | 602 | 617 |
+| running:1 | 5b | 261230-025621-3df1df | 200/200 | 467 | 567 | 726 |
+| running:1000 | 1a | 261230-025626-1e2470 | 200/200 | 432 | 493 | 548 |
+| running:1000 | 1b | 261230-025626-1e2470 | 200/200 | 433 | 488 | 697 |
+| running:1000 | 2a | 261230-025627-32f905 | 200/200 | 432 | 488 | 514 |
+| running:1000 | 2b | 261230-025627-32f905 | 200/200 | 432 | 480 | 517 |
+| running:1000 | 3a | 261230-025628-88270d | 200/200 | 476 | 756 | 812 |
+| running:1000 | 3b | 261230-025628-88270d | 181/200 | 430 | 6087 | 8036 |
+| running:1000 | 4a | 261230-025629-f2febb | 200/200 | 422 | 511 | 698 |
+| running:1000 | 4b | 261230-025629-f2febb | 200/200 | 353 | 610 | 812 |
+| running:1000 | 5a | 261230-025611-1b1162 | 200/200 | 405 | 546 | 585 |
+| running:1000 | 5b | 261230-025611-1b1162 | 200/200 | 384 | 513 | 632 |
+| stopped:1 | 1a | 261230-025612-cbc57a | 200/200 | 386 | 564 | 606 |
+| stopped:1 | 1b | 261230-025612-cbc57a | 200/200 | 365 | 499 | 552 |
+| stopped:1 | 2a | 261230-025613-6e42d0 | 200/200 | 337 | 488 | 635 |
+| stopped:1 | 2b | 261230-025613-6e42d0 | 200/200 | 446 | 494 | 502 |
+| stopped:1 | 3a | 261230-025614-0fe4de | 200/200 | 346 | 601 | 643 |
+| stopped:1 | 3b | 261230-025614-0fe4de | 200/200 | 416 | 642 | 670 |
+| stopped:1 | 4a | 261230-025615-009758 | 200/200 | 379 | 662 | 676 |
+| stopped:1 | 4b | 261230-025615-009758 | 200/200 | 437 | 496 | 521 |
+| stopped:1 | 5a | 261230-025616-2d730b | 200/200 | 337 | 672 | 921 |
+| stopped:1 | 5b | 261230-025616-2d730b | 200/200 | 431 | 548 | 667 |
+| stopped:1000 | 1a | 261230-025622-5c8551 | 200/200 | 423 | 475 | 487 |
+| stopped:1000 | 1b | 261230-025622-5c8551 | 200/200 | 413 | 480 | 485 |
+| stopped:1000 | 2a | 261230-025622-eb3025 | 200/200 | 358 | 587 | 676 |
+| stopped:1000 | 2b | 261230-025622-eb3025 | 200/200 | 378 | 680 | 841 |
+| stopped:1000 | 3a | 261230-025623-b5d93f | 200/200 | 326 | 607 | 877 |
+| stopped:1000 | 3b | 261230-025623-b5d93f | 200/200 | 330 | 593 | 710 |
+| stopped:1000 | 4a | 261230-025624-601e8d | 200/200 | 434 | 505 | 569 |
+| stopped:1000 | 4b | 261230-025624-601e8d | 200/200 | 433 | 497 | 623 |
+| stopped:1000 | 5a | 261230-025625-88e127 | 200/200 | 432 | 482 | 557 |
+| stopped:1000 | 5b | 261230-025625-88e127 | 200/200 | 442 | 565 | 581 |
+
+7,981 of 8,000 samples below 1 ms; p99 below 1 ms in 39 of 40 runs; p50 326-476 us, p99
+475-756 us in those 39. The miss is running:1000 repeat 3, second run (181/200, p99 6,087 us,
+max 8,036 us). It is a stall like round 2's: its slowest samples spend 290-444 us of CPU in
+open (median 286) at the median 41-50 faults, while their wall time is 2.5-7.8 ms.
+
+All three rounds: 23,975 of 24,000 samples below 1 ms, p99 below 1 ms in 118 of 120 runs.
