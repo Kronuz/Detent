@@ -70954,7 +70954,7 @@
         "docs/perf/**",
         "test/resources.cc"
       ],
-      "journal": "../Detent-wt/detent/resource-admission-cost",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-01T00:00:44",
@@ -71016,8 +71016,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "allocators: recover the admission and account costs resource-adoption measured",
-      "updated": "2026-12-01T00:00:47",
-      "worktree": "../allocators-wt/detent/resource-admission-cost"
+      "updated": "2026-12-30T10:44:42",
+      "worktree": ""
     },
     "resource-adoption": {
       "accepted": {
