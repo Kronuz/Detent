@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: waiting on jobs 261229-213637-fb531d (model, A3), 261229-213636-486e59 (doc, A3), 261229-213638-7d27cf (F9 probe)
+State: ready for review
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Jobs: round-3 model and doc checks (A3) and the F9 probe; paste results here when they end.
+1. Done: model 261229-213637-fb531d at `35838e0e` (RESULT pass; 61,369 runs at `none`, 0
+   failures; 29 ablations each fail, 0 UNEXPECTED; log read whole); doc 261229-213636-486e59
+   exit 0; F9 probe 261229-213638-7d27cf: with every relay on a fresh directory, `none`,
+   `keep-cluster` and `mirror-unlabelled` hold (61,368 runs each), `old-ca` fails (I1, I6).
 2. Lead: `design` re-review of round 3 (F7-F16 below).
 3. Owner: rule Q1-Q6 in `docs/design/restore.md` (A5, PLAN.md rows).
 
@@ -66,7 +69,7 @@ journal, wiped journal, rolled-back store; each a row of D5 and a recovery in th
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | model 261229-213637-fb531d, doc 261229-213636-486e59 at `35838e0e` (pending); F9 probe 261229-213638-7d27cf (keep-cluster with fresh relay directories) |
+| A3 | 261229-213637-fb531d (model, pass), 261229-213636-486e59 (doc) at `35838e0e`; F9 probe 261229-213638-7d27cf |
 | A4 | round 2 CHANGES; round 3 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6 |
 
