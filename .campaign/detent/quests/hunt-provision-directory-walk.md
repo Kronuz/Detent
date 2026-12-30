@@ -16,8 +16,7 @@ Risk: high. The lead writes this quest; contributors read it and never edit it. 
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
@@ -25,8 +24,7 @@ Lead, 2026-12-30: high risk, security lens; the rule matches the leaf's trust ch
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
