@@ -160,6 +160,23 @@
         "text": "D243, per the architecture review at Detent:cd66f8f0 (option b): delete ruling 5's ancestor-owner rule and root's rows; R1 no start founds as root in either mode and nothing creates the default S implicitly as root (release 1's refusal at authority main.cc:128 plus a remedy line); R2 every program uses S only when it opens as the caller's own (one helper, O_NOFOLLOW|O_DIRECTORY, fstat: owner is the effective user, no group or other write), and founding checks the descriptor provision_directory returns before its first write, with mkdir/rename/sync relative to it. Rulings 2 and 3 (one rename, founding in S never writing C), B9's default and B10's non-throwing read stay. Revision 8; model job 261221-224612-c955c2 holds (33,697 runs, 0 failures), root admitted fails (261221-225958-3517bb). C3 splits into state-door and authority-founding."
       }
     },
+    "rc4-restore-design": {
+      "at": 1798605139.233501,
+      "base": {
+        "design": 3
+      },
+      "decisions": [
+        {
+          "at": "2026-12-29T22:32:20",
+          "was": "converge rc4-restore-design: 3 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc4-restore-design --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names.; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 3,
+      "ruling": {
+        "text": "Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names."
+      }
+    },
     "rc5-freeze": {
       "at": 1797875116.5570009,
       "base": {
@@ -63705,7 +63722,7 @@
       "risk": "low",
       "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T19:46:50",
+      "updated": "2026-12-29T22:32:20",
       "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {

@@ -29,6 +29,8 @@ Owner decisions this step flags, not decided here:
 3. The restore command, a new public CLI. Building it also waits for operator-input-doors, because a new program or subcommand needs its `Args` table and import list.
 4. The semantics of agent reset authorization, which are user-visible.
 
+Lead, 2026-12-29 (converge): ruling: Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.
