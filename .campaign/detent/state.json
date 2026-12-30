@@ -20927,6 +20927,27 @@
         "todo": "7dd7f114"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-sim-membership-oracle (its journal waits on jobs 261229-195119-cc49e7, 261229-195123-185260, 261229-195126-f02691 and 261229-195129-51eee2, which passed 21 min ago; new): `campaign status hunt-sim-membership-oracle`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:32:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:32:00",
+      "by": "campaign",
+      "closed": "cells read (39 of 40 runs 200/200, stopped:1000 one at 199); profile patch re-anchored by a fresh contributor",
+      "id": "msg-1668",
+      "settles": {
+        "todo": "dd041663"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (its journal waits on jobs 261229-200241-0d8694 and 261229-200432-f8da80, which ended (done, failed) 6 min ago; 261229-200432-f8da80: its build failed, the measurement never ran; new): `campaign status rc2-first-read-repeat`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-29T21:31:58",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1667"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
