@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261230-131439-7f7425 261230-131449-c35ba5 261230-131456-a43c6c; CI run 52821024790
+State: waiting on jobs CI run 52821024790 (jobs read)
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,6 +110,10 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 None listed by brief.
 
 ## Evidence
+
+Round 5 read whole: head 7f7425 GREEN (0 failures, every case ok); foreign-no-drop c35ba5 RED, exit 1, only the new case
+(model_test.cc:1258 `seen[0] == seen[1]`, 12 failed checks; every other case ok); suite a43c6c exit 0. CI 52821024790:
+freebsd, tsan (5m32s), macos-x86_64, gcc green; asan, arm64 legs still running when this ran.
 
 Round 5 at faultlab:8573a87 (F12, A1 drop class): head `cases` 261230-131439-7f7425 (must pass); fails-without
 foreign-no-drop (faultlab:28032082) 261230-131449-c35ba5 (must FAIL only the new case); suite 261230-131456-a43c6c
