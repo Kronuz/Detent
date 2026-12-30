@@ -50,3 +50,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Code consensus:040c896: check_committed_memberships runs at the end of every quiet_round (heal's forced installs) and at heal's end, with check_memberships; the base's configuration (core membership_at(base), limits resolved by carry-forward as the Core inherits them) is compared with the group's at every check (F3, F4), not only when no config lies above. Journal F5 corrected above.
 - Mutants: install-keeps-base consensus:b30fa5b (core stale, durable right: killed by the core-against-durable check, once it runs in heal); keep-durable consensus:e648b75 (core and durable both stale: killed by the group check). Refs refs/mutants/hunt-sim-membership-oracle/{install-keeps-base,keep-durable}.
 - Class: committed membership checked at every state a node reaches. Sites: heal rounds, heal end, base under newer config, limits.
+
+## Rulings I made (round 2)
+
+- Lead msg: a failing limits compare is never loosened (D152). Attribute it from the whole log first: a node whose resolved limits differ from the group's is a real defect (stop, Blocked on); a carry-forward in group_membership_at that differs from Core's limits_at is fixed to match Core's rule, with a case showing both agree.
