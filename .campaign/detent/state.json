@@ -45298,7 +45298,9 @@
     },
     "hunt-release-mutant-scoring": {
       "accepted": {},
-      "after": [],
+      "after": [
+        "operator-input-doors"
+      ],
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -45351,7 +45353,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Release mutants: only a value or record failure is a kill, and a rotted mutant fails loudly",
-      "updated": "2026-12-30T14:42:31"
+      "updated": "2026-12-30T14:43:34"
     },
     "hunt-rest-config-commit": {
       "accepted": {
