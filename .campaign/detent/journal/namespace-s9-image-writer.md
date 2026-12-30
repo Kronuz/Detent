@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: waiting on jobs 261229-205010-51b449 261229-205026-257686 261229-205028-5029a8 261229-205031-32e8df 261229-205033-ae130d 261229-205035-a8da3b
+State: ready for review (every criterion's evidence passed at `61e6fcf0`'s code; CI green at `61402f61`)
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,11 +19,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - CI 52660518668 at `82b49c7d`: 1x10000 passed T6 and A4 (bare reader UNAVAILABLE, leased reader every key); 10 namespaces threw "invalid directory update": the fixture's directory cursor (position 7) cannot hold 10 entries from 0. Fixed at `010fc582` (position 64).
 - CI 52664308948 at `010fc582`: Linux x86_64 gcc, x86_64 clang and arm64 gcc pass both cases (4 and 40 files equal across two writer runs and the agent's build) and print the same 44 digest lines (one SHA-256 of the three blocks: 7f8ea6905e8bd63a...). Committed as `tests/detent_local/seeded_image.sha256` at `61e6fcf0`; macOS reproduces it in the suite job and the CI macOS legs.
 - Mutants built from `61e6fcf0`: ordinal-1 27c99947, random-generation-id 5b61de14, stray-lease 4fd90e16.
+- Round at `61e6fcf0`'s code: suite 261229-205010-51b449 passed on macOS arm64 (271 of 271, `test_local_seeded_image` with the committed digests). The 10K ctest at head 261229-205028-5029a8 passed. Each fails-without failed the test for its own reason: ordinal-1 "build ordinal 0 for ns01" (32e8df), random-generation-id "two writer runs: generation-30f1...image only on one side" (ae130d), stray-lease "a name outside the store layout: generation-1db0...lease" (a8da3b). The 5M job 261229-214731-8688ad passed in 233 s: 248 files (1 x 5,000,000) and 280 files (10 x 500,000) equal across two writer runs and the agent's build.
+- 5M job 261229-205026-257686 interrupted, and the lead's rerun 261229-215916-53fe28 failed its build: `--cwd` inside the build directory makes the runner start `--build` there too (CMake "does not contain CMakeLists.txt"). Not code failures; 8688ad replaces both. Reported to campaign-v3 as msg-745.
+- CI 52666103069 at `61402f61`: green on every leg; Linux x86_64 gcc, x86_64 clang, arm64 gcc and macOS x86_64, arm64 each pass `test_local_seeded_image` against `tests/detent_local/seeded_image.sha256`.
 
 ## Next
 
-1. Read the round's jobs (all at `61e6fcf0`'s code): suite 261229-205010-51b449 (`--for A2,A4,A6`, the macOS digest check); 5M 261229-205026-257686 (`--for A2`); ctest at head 261229-205028-5029a8 (`--for A5`); fails-without (`--for A5`) ordinal-1 261229-205031-32e8df, random-generation-id 261229-205033-ae130d, stray-lease 261229-205035-a8da3b. CI at the pushed head (A3: the macOS legs reproduce the digest file; A6).
-2. Fill the Evidence table from `campaign brief`; write the Result.
+1. The lead's correctness review.
 
 ## Blocked on
 
@@ -40,13 +42,18 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [artifact] `docs/mechanisms/seeded-image.md`: "What an image holds" (names, ordinal 0, no `owner.lock` or `.lease`, owner and mode), "T6: identity" with its two exclusions, "What S9.2's adoption relies on" (trigger "no `owner.lock`", D211; leases; ordinal 0; owners; catch-up) |
+| A2 | 261229-205010-51b449, 261229-214731-8688ad |
+| A3 | CI green at 61402f610711 (run 52666103069; all five platform legs pass the digest check) |
+| A4 | 261229-205010-51b449 |
+| A5 | 261229-205028-5029a8; fails without: 261229-205031-32e8df, 261229-205033-ae130d, 261229-205035-a8da3b |
+| A6 | 261229-205010-51b449; CI green at 61402f610711 |
+
+Other jobs examined: 261229-205026-257686 (interrupted) and 261229-215916-53fe28 (build failed on the `--cwd` quirk), both replaced by 261229-214731-8688ad. Iteration jobs 261229-192225-78fc57, 261229-192756-342111, 261229-195057-5ff716, 261229-200939-bdc463, 261229-200952-a7191d, 261229-203717-620648: cancelled, never started.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+`detent::local::write_seeded_image` (`include/detent_local/seeded_image.hh`, `src/detent_local/seeded_image.cc`, library `detent::seeded_image`) writes a seeded store image from a W6 session body of full-copy frames: PagedSnapshotPlanBuilder with no base, one FreshEmpty DiskStore cycle, recovery and confirm, then `owner.lock` and each `.lease` unlinked and files chowned to the requested uid. Agent, reader, CLI and layout are unchanged. `test_local_seeded_image` proves T6 (every generation and segment file equal across two writer runs, the second in a child process, and an agent's one-namespace-per-cycle build) at 10K and 5M keys in 1 and 10 namespaces, and the committed `tests/detent_local/seeded_image.sha256` (44 lines) reproduces on Linux x86_64 gcc and clang, Linux arm64 gcc, and macOS x86_64 and arm64. A4: a reader on the bare image answers DETENT_UNAVAILABLE; with one empty `.lease` per entry it answers every key by value. How it works: `docs/mechanisms/seeded-image.md`. Open: S9.2 adoption, S9.3 the CLI, and the owner decisions the quest file lists.
 
 ## Rulings I made
 
