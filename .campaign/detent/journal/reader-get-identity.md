@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: ready to land
+State: ready for review
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
