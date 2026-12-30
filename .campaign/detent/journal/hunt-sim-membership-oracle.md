@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit evidence jobs; read results whole; paste brief's table.
+1. Jobs queued behind 45 (A1/A3 261229-190506-37749c, A2 fails-without 261229-190512-5833f5, suite 261229-190518-c06349; baseline 261229-190449-1884ac passed: 2000x10000 sim, run 76 s). Read each log whole when ended; A3 needs head run time <= 1.2x 76 s and seed counts; paste `campaign brief` table; write Result.
 
 ## Blocked on
 
