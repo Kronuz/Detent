@@ -60152,18 +60152,62 @@
         "tests/detent_local/CMakeLists.txt",
         "docs/mechanisms/seeded-image.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-30T03:00:43",
+          "ci": {
+            "carried": true,
+            "commit": "0044642010a419d834ba5ab9f372bbe36a209ce4",
+            "runs": [
+              52703173853
+            ]
+          },
+          "commit": "8b078b8a170d79d2b381826169934c4676c3e59b",
+          "criteria": {
+            "A1": "[artifact] `docs/mechanisms/seeded-image.md`: \"What an image holds\" (its sections T6 identity and What S9.2's adoption relies on name the lock and lease rules)",
+            "A2": "261230-012813-6111c7 (passed at 168d921975b3; only 1 merge from main since, none touching its files)",
+            "A3": "CI green at 0044642010a4 (carried to 8b078b8a170d across clean merges)",
+            "A4": "261230-012813-6111c7 (passed at 168d921975b3; only 1 merge from main since, none touching its files)",
+            "A5": "261230-012815-22f44f (passed at 168d921975b3; only 1 merge from main since, none touching its files); fails without: 261229-205031-32e8df, 261229-205033-ae130d, 261229-205035-a8da3b, 261230-012817-09f43d",
+            "A6": "261230-012813-6111c7 (passed at 168d921975b3; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "bb067406263ae8b282982c7464eaaa7b619ed653",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-012813-6111c7",
+              "level": "light",
+              "seconds": 921.7,
+              "state": "done",
+              "what": "namespace-s9-image-writer check suite at bb067406263a"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "0044642010a419d834ba5ab9f372bbe36a209ce4",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "2bb5e1907034b12ace5bd75faba6e7b5af8121e4",
+          "reason": "",
+          "tested": "8b078b8a170d79d2b381826169934c4676c3e59b"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-30T02:42:28",
+      "updated": "2026-12-30T03:01:41",
       "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
     },
     "namespace-s9-s10": {
