@@ -63362,8 +63362,24 @@
         "docs/design/restore.md",
         "docs/design/restore-model.py"
       ],
+      "history": [
+        {
+          "at": "2026-12-29T19:08:26",
+          "lenses": [
+            [],
+            [
+              "design"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "design"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -63371,7 +63387,7 @@
       "risk": "low",
       "status": "planned",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T19:08:07"
+      "updated": "2026-12-29T19:08:26"
     },
     "rc5-docs": {
       "accepted": {},
