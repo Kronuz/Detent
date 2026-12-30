@@ -12,15 +12,22 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 code at d6414b14 (src/detent_local/directory.cc, include/detent_local/directory.hh,
+  tests/detent_local/test_directory.cc). Mutant refs/mutants/hunt-provision-directory-walk/walk-unchecked
+  = 813b7348 (head with directory.cc at main). Probe 261230-145555-297758 (build + test) queued.
 
 ## Next
 
-1. <step>
+1. Probe passes: State "ready for review", submit A1/A2 (test at head, --fails-without at 813b7348),
+   `campaign verify --for A4`; then State "waiting on jobs".
+2. A3 once the lead extends the file set (Blocked on).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+- Lead: A3's docs are outside the file set. Needed: docs/mechanisms/directory-provisioning.md (new: the
+  walk's rule), docs/mechanisms/agent-store.md (one sentence under the provisioning table naming
+  `--initialize-managed`), and tests/docs/rule_exceptions.txt (check_docs.py refuses mode or ACL rule
+  wording outside the permissions table unless listed). Recommendation: add the three to the file set.
 
 ## Evidence
 
@@ -43,4 +50,17 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- One rule, the existing ones': owner caller-or-root and ACL `acceptable_acl(DenialsAllowed)` as R2 and
+  the publisher walk (generation_file_access.hh) apply; group/other write refused as R2 and the publisher
+  walk do, except in a sticky ancestor (never the leaf): Linux's /tmp is 1777 and the CLI's runtime
+  fallback and every Linux test HOME live there; others cannot rename or remove what they do not own
+  in it, and anything they plant there is refused by the owner rule.
+- Links: the quest says refuse a link at any position. A literal reading refuses macOS's /var and /tmp
+  (TMPDIR is /var/folders/...) and FreeBSD's /home, honest layouts the lead said must not be narrowed.
+  So the publisher walk's alias rule is kept: a root-owned link in a root-owned directory, never the
+  last component, is resolved component by component (absolute targets restart at /, checked); every
+  other link is refused. No caller-made link is followed, so the quest's tests (caller-made links) hold.
+- The anchor (/ or the working directory) is checked by the same rule.
+- The publisher walk is not changed (outside the file set, and it has no sticky exception).
+- Foreign-owner case runs only as root (chown); as non-root the writable cases (0777, 0770) stand in,
+  as A1 allows. The jobs here run as the user, so the foreign case is printed as skipped.
