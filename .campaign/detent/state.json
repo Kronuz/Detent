@@ -43961,7 +43961,42 @@
       "worktree": ""
     },
     "hunt-faultlab-barrier-mark": {
-      "accepted": {},
+      "accepted": {
+        "design": {
+          "at": "2026-12-30T13:08:16",
+          "base": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+          "blobs": {
+            "CHANGELOG.md": "100644:62d8d32c67e5be0b52b8ae3f63e1d0354e009f6d",
+            "CMakeLists.txt": "100644:b719aaa8e000dc52844794bb28f89686a31eae47",
+            "docs/mechanisms/crash-model.md": "100644:7500b47e74a1c09cc56897b91def1f537d6caf25",
+            "include/faultlab/faultfs/file.h": "100644:2094caf156d232ea1445503fe6997280f1e91c2f",
+            "include/faultlab/faultfs/filesystem.h": "100644:b086d10afab0d94a36f9e26cfbd80200df849aa3",
+            "include/faultlab/faultfs/io.h": "100644:39814caa5f98fae92488171a533a68501e1c73c6",
+            "include/faultlab/faultfs/types.h": "100644:34a8794d507519f3a83ef695bf48245cac23b4c9",
+            "test/fixtures/memory_io_gen.cc": "100644:42a019c10f3986b550e97962f9198ff58068438d",
+            "test/model_test.cc": "100644:cc483c72a8f6009851a9d78353f117e261c2cd7d"
+          },
+          "by": "review",
+          "commit": "659e99f2f150b2c7b7db18a9f05fb8e598053363",
+          "criteria": "163b213e9c8e818c",
+          "diffs": {
+            "CHANGELOG.md": "d987ca4217c951d1",
+            "CMakeLists.txt": "b7abb90c80e615c8",
+            "docs/mechanisms/crash-model.md": "5a64106e409e9388",
+            "include/faultlab/faultfs/file.h": "f44030d3d93af2f3",
+            "include/faultlab/faultfs/filesystem.h": "74d611de6b7c2fae",
+            "include/faultlab/faultfs/io.h": "4b7c36db0aa76fd0",
+            "include/faultlab/faultfs/types.h": "ade4b2dc2e155131",
+            "test/fixtures/memory_io_gen.cc": "71f83be52cafc04a",
+            "test/model_test.cc": "f73125578e2f25b2"
+          },
+          "findings": {},
+          "note": "",
+          "review": "4a92e331fbc5847e66cf9f3e791bbc5d8c92140e",
+          "reviewed": "",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
       "branch": "quest/detent/hunt-faultlab-barrier-mark",
@@ -44016,7 +44051,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-30T10:53:48",
+      "updated": "2026-12-30T13:08:16",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
