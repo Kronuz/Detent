@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261230-100958-f8db67 261230-101010-72e382 261230-101020-c7171f 261230-101031-abd6ee 261230-101043-2e18cb 261230-101101-b99531 261230-101110-e079aa
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -85,6 +85,16 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 None listed by brief.
 
 ## Evidence
+
+Round 4 at faultlab:659e99f (each job builds model_test Release in its own dir), pending: head
+whole run 261230-100958-f8db67 (A1, A2); fails-without, A1: stage-keeps-mark 261230-101010-72e382
+(D3), drop-staged 261230-101020-c7171f (D5a), stage-drop-staged 261230-101031-abd6ee (the
+catch's !staged), stage-no-erase 261230-101043-2e18cb (D5b); suite 261230-101101-b99531 (A5);
+A3 261230-101110-e079aa; CI on 659e99f (run id below once listed). Probes (read whole):
+0888f9 f7-exact 0 differ; dfffad and 0e2c20 0 differ of 93,324; CI 52783127410 at 083e422:
+linux-asan-ubsan green, oracle shards 36-84 s (TIMEOUT 300), freebsd and linux-arm64-gcc green,
+superseded by the push of 659e99f before TSan finished.
+
 
 Round 3 at faultlab:ce71b9a (mutants rebuilt on it; each job builds model_test Release in its own
 dir). Pending: head 261230-035900-51613d (A1, A2); fails-without, A1: drop-last-mark 17bc24,
