@@ -71,7 +71,7 @@ Still SURVIVES, explained:
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | round 2 model job pending |
+| A3 | round 2 model job pending; probe 261229-204143-f790da (retargeted review probe) at `ad470181` |
 | A4 | round 1 CHANGES; round 2 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6 |
 
