@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: waiting on jobs 261229-233914-beb31a (queued; fix round F1, F2, N3 code at aeb2e9c1, digest file not yet regenerated)
+State: ready for review (fix round: F1, F2, N3; code and digests at 00446420)
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
