@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261229-223815-a79b0d 261229-223820-87ca86 261229-223829-70329c 261229-223839-b76142 261229-223848-b07def 261229-223857-5fbf38 261229-223904-2d6c45 261229-223911-2e91a4 261229-223918-e376da 261229-223945-18ce24 261229-223950-f4d308
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,14 +32,16 @@ Round 2 (fix round for the correctness review, CHANGES at faultlab:7023e41,
 - F6: CHANGELOG entry rewritten (faultlab:abd7888).
 - Mutants (refs/mutants/hunt-faultlab-barrier-mark/*, each on 90ddf64, one part reverted); local
   sweep: every one RED:
-  drop-last-mark (A1: main's body), no-order-pushed (A2: barrier skips order_pushed),
+  drop-last-mark (A1: main's body, guarded on empty: unguarded it pops an empty vector, which hung
+  the oracle past the job's deadline, 261229-223820-87ca86 invalid), no-order-pushed (A2: barrier skips order_pushed),
   f1-next-point-bytes, f2-empty-cut (7023e41's emptied cut), f3-no-shift, previous-point,
   f4-by-epoch (drop by the epoch it opened at), f5-no-guard (crashes).
 
 ## Next
 
-1. Read each job whole when it ends (fails-without: a FAIL line or a crash); paste brief's table.
-2. Branch and mutant refs pushed after submit (see Evidence).
+1. Lead: re-review (correctness, and the design lens on the lifecycle table); rule on F7.
+2. CI at 90ddf64: every job green but macos-arm64, cancelled after 25 min with no log (it was
+   cancelled at 7023e41 too); rerun of run 52680809002 requested.
 
 ## Blocked on
 
@@ -68,11 +70,16 @@ None listed by brief.
 
 ## Evidence
 
+All read whole: head model_test GREEN, oracle 5916 configs 0 differ; each fails-without RED on
+its named case (oracle diffs: f1 102, f2 1542, f3 1726, previous-point 230, f4 1428 plus the
+settled-mark case, no-order-pushed 138 plus the A2 case, drop-last-mark 2796 plus the A1 case;
+f5-no-guard SIGSEGV, exit 139). Unfixed-model probe 261229-223953-139732 at faultlab:1e82b8f:
+RED, 1326 of 4176 differ.
+
 | Criterion | Evidence |
 |---|---|
-| A1 | 261229-223815-a79b0d (head 90ddf64); fails-without: drop-last-mark 261229-223820-87ca86, F1 f1-next-point-bytes 261229-223829-70329c, F2 f2-empty-cut 261229-223839-b76142, F3 f3-no-shift 261229-223848-b07def, F1/F2 previous-point 261229-223857-5fbf38, F4 f4-by-epoch 261229-223904-2d6c45, F5 f5-no-guard 261229-223911-2e91a4 |
-| A2 | 261229-223815-a79b0d; fails-without: no-order-pushed 261229-223918-e376da |
-| A3 | 261229-223945-18ce24 (head; earlier 261229-205800-aa2f54 at a89cc96) |
+| A1 | 261229-223815-a79b0d; fails without: 261229-223829-70329c (F1), 261229-223839-b76142 (F2), 261229-223848-b07def (F3), 261229-223857-5fbf38 (F1/F2 previous-point), 261229-223904-2d6c45 (F4), 261229-223911-2e91a4 (F5), 261230-005847-462b1d (drop-last-mark) |
+| A2 | 261229-223815-a79b0d; fails without: 261229-223918-e376da |
+| A3 | 261229-223945-18ce24 (FIXTURE EQUAL) |
 | A4 | CHANGELOG.md 2026-12-29 "A failed ordering point never happened" at faultlab:abd7888 |
-| A5 | suite 261229-223950-f4d308; CI on the pushed branch |
-| probe | 261229-223953-139732: drop oracle at faultlab:1e82b8f, the unfixed model (expect RED: 1326 of 4176 differ locally) |
+| A5 | 261229-223950-f4d308; CI run 52680809002 (macos-arm64 rerun pending) |
