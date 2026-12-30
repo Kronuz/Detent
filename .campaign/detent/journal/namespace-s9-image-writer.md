@@ -48,7 +48,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/mechanisms/seeded-image.md`: "What an image holds" (names, ordinal 0, no `owner.lock` or `.lease`, owner and mode), "T6: identity" with its two exclusions, "What S9.2's adoption relies on" (trigger "no `owner.lock`", D211; leases; ordinal 0; owners; catch-up) |
+| A1 | [artifact] `docs/mechanisms/seeded-image.md`: "What an image holds" (its sections T6 identity and What S9.2's adoption relies on name the lock and lease rules) |
 | A2 | 261229-205010-51b449, 261229-214731-8688ad |
 | A3 | CI green at 61402f610711 (run 52666103069; all five platform legs pass the digest check) |
 | A4 | 261229-205010-51b449 |
