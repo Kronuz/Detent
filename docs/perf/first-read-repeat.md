@@ -56,4 +56,21 @@ jobs' `REPEAT cell` lines into the table's rows.
 
 ## Results
 
-Pending.
+Ten runs per 10K cell (five jobs, an A/A pair each), at 6ce44687, strict. Times in us; ranges over the
+ten runs; the A/A column is the absolute difference between the two runs of a job (median, max over
+the five pairs).
+
+| Cell | Runs | Below 1 ms (min/max of 200) | p50 | p99 | max | A/A p50 | A/A p99 |
+|---|---|---|---|---|---|---|---|
+| stopped:1 | 10 | 200/200 | 352-472 | 509-712 | 605-804 | 49 (max 113) | 62 (max 113) |
+| running:1 | 10 | 200/200 | 338-494 | 496-763 | 510-927 | 83 (max 115) | 101 (max 239) |
+| stopped:1000 | 10 | 199/200 | 340-431 | 476-873 | 509-1,128 | 11 (max 37) | 59 (max 353) |
+| running:1000 | 10 | 200/200 | 340-446 | 513-700 | 559-899 | 70 (max 101) | 78 (max 155) |
+
+One of 2,000 samples per cell misses 1 ms: stopped:1000 job 261229-200355-c8de18 run 2 (1,128 us).
+Its slowest sample: open 788 us (user 275, system 514, 41 faults) and lookup 341 us (24 faults), against
+the cell's medians of open 232 us and lookup 132 us at the same fault counts: the same work with 2-3x
+the system time, a scheduling or syscall stall, not extra work. Jobs: stopped:1 b7a531 f675e0 0f86d1
+6b8bbc 5f16d0; running:1 97c3d6 6a02cb 45c986 5f2fd2 bdf343; stopped:1000 76387f 2f4a12 48dae7 c8de18
+a3b1c8; running:1000 059420 37d047 0a1d64 389938 e1db53 (all 261229-2002..2004, prefix 261229-20xxxx).
+The 5M cells are blocked (A2).

@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: waiting on jobs 261229-200241-0d8694 to 261229-200432-f8da80 (22, in Evidence)
+State: ready for review
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,14 +26,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. When the 10K round ends (strict jobs wait on the CPU speed limit, 58% at 20:15): read each
-   log's `REPEAT cell` lines (`first-read-repeat.py report LOG...`), fill the note's Results with
-   every job id, and paste `campaign brief`'s table here.
-2. Cells whose runs miss 200/200: their `slowest` phases plus the A4 profile job; more profile
-   jobs only if a miss needs finer phases.
-3. A6: propose the PLAN.md row (the measured limit as RC-2's first-read statement) to the lead;
-   PLAN.md is not in this quest's set.
-4. A2 after the lead rules on Blocked on: 5m-stopped and 5m-running, two jobs each, `--for A2,A3`.
+1. A4: profile job (stopped, 1 and 1,000 namespaces) at ba0fb43f; read its phase medians/p90 against
+   the slowest sample above. The stall shows as system time with equal faults.
+2. A6 (the lead's): the numbers support: a first read (open plus lookup, 40 integer keys, 10K
+   knobs, 1 or 1,000 namespaces, stopped or running publisher) is below 1 ms in 7,999 of 8,000 timed
+   samples over 40 runs (p50 340-494 us, p99 476-873 us); every run's p99 is below 1 ms and 39 of 40
+   runs hit 200/200; the one miss is a 1,128 us system-time stall. 5M cells (A2) are not measured.
+3. A2 after the lead rules on Blocked on.
 
 ## Blocked on
 
@@ -77,9 +76,28 @@ Other jobs: 261229-192211-263ab2 and 261229-195611-d15051 (smokes, cancelled bef
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Ten runs per 10K cell (five jobs, an A/A pair each), at 6ce44687, strict. Times in us; ranges over the
+ten runs; the A/A column is the absolute difference between the two runs of a job (median, max over
+the five pairs).
+
+| Cell | Runs | Below 1 ms (min/max of 200) | p50 | p99 | max | A/A p50 | A/A p99 |
+|---|---|---|---|---|---|---|---|
+| stopped:1 | 10 | 200/200 | 352-472 | 509-712 | 605-804 | 49 (max 113) | 62 (max 113) |
+| running:1 | 10 | 200/200 | 338-494 | 496-763 | 510-927 | 83 (max 115) | 101 (max 239) |
+| stopped:1000 | 10 | 199/200 | 340-431 | 476-873 | 509-1,128 | 11 (max 37) | 59 (max 353) |
+| running:1000 | 10 | 200/200 | 340-446 | 513-700 | 559-899 | 70 (max 101) | 78 (max 155) |
+
+One of 2,000 samples per cell misses 1 ms: stopped:1000 job 261229-200355-c8de18 run 2 (1,128 us).
+Its slowest sample: open 788 us (user 275, system 514, 41 faults) and lookup 341 us (24 faults), against
+the cell's medians of open 232 us and lookup 132 us at the same fault counts: the same work with 2-3x
+the system time, a scheduling or syscall stall, not extra work. Jobs: stopped:1 b7a531 f675e0 0f86d1
+6b8bbc 5f16d0; running:1 97c3d6 6a02cb 45c986 5f2fd2 bdf343; stopped:1000 76387f 2f4a12 48dae7 c8de18
+a3b1c8; running:1000 059420 37d047 0a1d64 389938 e1db53 (all 261229-2002..2004, prefix 261229-20xxxx).
+The 5M cells are blocked (A2).
+
+Profile patch: `first-read-probe.py` anchored `attach.decode_root` on `metadata_name(`, which left
+`attach()`; it now follows the `root.cursor` check (ba0fb43f). All other anchors verified against main.
+The patch file is outside the quest's set (the lead asked for it); the profile also runs 1 namespace.
 
 ## Rulings I made
 
