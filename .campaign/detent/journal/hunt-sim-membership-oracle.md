@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: waiting on jobs 261229-195119-cc49e7 261229-195123-185260 261229-195126-f02691 261229-195129-51eee2
+State: waiting on jobs 261229-212615-2f17ac 261229-212618-a14bf1 (A3 strict pair: baseline 37f981f, head 040c896)
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -54,3 +54,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made (round 2)
 
 - Lead msg: a failing limits compare is never loosened (D152). Attribute it from the whole log first: a node whose resolved limits differ from the group's is a real defect (stop, Blocked on); a carry-forward in group_membership_at that differs from Core's limits_at is fixed to match Core's rule, with a case showing both agree.
+
+## Next (round 2, after lead msg)
+
+1. A2 met (185260, f02691), cc49e7 and 51eee2 passed; cc49e7 took 96.4 s vs 76 s light (1.27x). Strict pair queued: base 2f17ac, head a14bf1. Compare run times (read logs whole).
+2. If head > 1.2x base: compute group_membership_at once per commit index (cache keyed by index, invalidated when memberships_ grows) without checking less; rerun the pair.
+3. Paste `campaign brief` Evidence table, write Result, commit State ready to land.
