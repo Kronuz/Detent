@@ -1,70 +1,69 @@
 # Restoring an authority into a fresh three-voter group
 
-- Status: revision 1, 2026-12-29, for review (lens `design`). Nothing is built. Read at Detent
-  `66a0f143`, consensus `7c51134`, journal `9e507b4` and completion `c4d6fabd` (Detent's pins,
-  `cmake/dependencies.json:158-191`). Citations without a repository are Detent's.
+- Status: revision 2, 2026-12-29, for review (lens `design`), folding in the design review's
+  F1-F6. Nothing is built. Read at Detent `66a0f143`, consensus `7c51134`, journal `9e507b4` and
+  completion `c4d6fabd` (Detent's pins, `cmake/dependencies.json:158-191`). Citations without a
+  repository are Detent's.
 - Supersedes `docs/RESTORE_ARCHITECTURE.md` (2026-10-16) and implements the restore half of
   `docs/STAGE6_ARCHITECTURE.md` component 3. "What changed" lists every difference.
 - Model: `docs/design/restore-model.py` ("Model" below).
-- Owner questions: Q1 to Q4. Each has a recommendation; no build step starts before they are ruled.
+- Owner questions: Q1 to Q6. Each has a recommendation; no build step starts before they are ruled.
 
 ## Abstract
 
 A restore rebuilds an authority's definitions from one voter's exported committed state into a new
-three-voter group with a fresh identity: new `cluster`, `group` and `epoch`. The new group starts
-quarantined: it accepts only a restore credential, on producer routes only. A restore host replays
-the export through ordinary bounded transactions, then each voter is stopped, recovered offline,
-compared with the export and checkpointed, and writes an attestation. One receipt, written only
-from three equal attestations, is the activation's single commit point; a voter serves ordinary
-credentials only with that receipt, bound to its own store.
+three-voter group with a fresh identity: new `cluster`, `group`, `epoch` and CA. The group starts
+quarantined, taking only a restore credential on producer routes. A restore host replays the export
+through ordinary bounded transactions and seals the restore session; each voter is then stopped,
+compared offline with the export, checkpointed, and attests. One receipt, built from three equal
+attestations and written atomically, is the single commit point; a voter serves ordinary
+credentials only with that receipt, bound to its own store and checkpoint.
 
-The recommendation for Q1 is a new `cluster`. Keeping it does not work on today's code: an agent
-whose stored position is above the new group's head gets `Ahead` and no frame, silently idle
-(`src/detent_distribution/session_frames.cc:35-38`), and a relay refuses the lower seal forever
-(`src/detent_relay/namespace_relay.cc:263-264`). That corrects `docs/design/post-release-compat.md`
-(rc4), which assumed agents reset as soon as they are re-pointed.
+Keeping `cluster` fails on today's code: an agent stored above the new head gets `Ahead` and no
+frame (`src/detent_distribution/session_frames.cc:35-38`), and a relay refuses the lower seal
+(`src/detent_relay/namespace_relay.cc:263-264`). That corrects `docs/design/post-release-compat.md`.
 
 ## Why
 
 RC-4's gate needs a restore under a new epoch (`docs/RELEASE_PLAN.md:18`), and none exists: the
 blueprint's `detent-authority-admin` and `admin_runtime` were removed (`CHANGELOG.md:293-295`), and
-no code path exports, restores or quarantines (no hits for `backup`, `quarantine` or `admin_runtime`
-under `src/`). Majority loss today leaves an operator with directories and no supported way back.
+nothing under `src/` exports, restores or quarantines. Majority loss leaves directories and no
+supported way back.
 
-## Why not copy the directories or load the image
-
-**Copying a surviving voter's directory** carries its consensus hard state, storage identity and
-ballots into the new group; three copies of one store are one failure domain with three names.
-**Loading the state image** is impossible across identities: the decoder refuses any other context
-("foreign application image", `src/detent_authority/state_image.cc:176`), and every namespace's
-incarnation digests that context (`src/detent_authority/state.cc:132-147`). Replaying definitions
-as transactions is the only path that gives each voter its own durable state and the new identity.
+Copying a survivor's directory makes three copies of one store, ballots included. Loading the state image across identities is refused ("foreign
+application image", `src/detent_authority/state_image.cc:176`), and each incarnation digests the
+identity (`src/detent_authority/state.cc:132-147`). Replay as transactions is the only path.
 
 ## Design
 
 ```
-source voter (stopped)            restore host                       new voters v1..v3
-  export ──artifact──▶ validate ─▶ found roots ─▶ bootstrap (txns) ─▶ quarantined
-                                                    stop ─▶ verify on each host ─▶ attestation
-                                   receipt ◀── three equal attestations
-                                   install ──────────────────────────▶ active
+source voter (stopped)        restore host                         new voters v1..v3
+  export ──artifact──▶ found: validate, triple, CA, roots ─▶ bootstrap (txns, seal) ─▶ quarantined
+                                                stop ─▶ compare, checkpoint, attest on each host
+                       receipt ◀── three equal attestations
+                       install ─────────────────────────────────────────────▶ active
 ```
 
-**D1. A restore takes a fresh identity triple.** `cluster`, `group` and `epoch` are each a fresh
-`transport::fresh_identity()`, as founding draws them (`src/detent_authority/founding.cc:310`). The
-producer fence refuses any request whose triple differs (`src/detent_authority/service.cc:302-308`),
-and peers bind the same triple (`src/detent_authority/peers.hh:10-18`), so old voters cannot join.
-Alternative (Q1 b): keep `cluster`; loses for the two reasons in the abstract.
+**D1. A restore founds fresh roots.** `restore found` (Q3) validates the artifact (D3), then draws
+the triple as founding does (`src/detent_authority/founding.cc:310`), a CA for the new cluster
+(`founding.cc:311`; Q5) and three node certificates under `spiffe://<cluster>/detent/node/`, which
+peer admission requires (`founding.cc:313-314`; consensus
+`include/consensus/transport/admission.h:49-58`). It publishes each root exclusively
+(`founding.cc:316-329`): configuration (the triple, `voters` with `spki_sha256` pins,
+`src/detent_authority/service_options.cc:269`, the `restore` stanza) and TLS files, plus the host's
+restore credential and client files. It is founding's one-voter `stage()` (`founding.cc:306-331`)
+generalized to three. The producer fence refuses another triple
+(`src/detent_authority/service.cc:302-308`), as peers do (`src/detent_authority/peers.hh:10-18`).
 
-**D2. Export is offline, from a stopped voter.** `detent-authority export` (Q3) opens a voter's
-directory under its owner lock, recovers the committed log with no election and no network, and
-streams the `ImageEncoder` (64 KiB chunks, `state_image.cc:121-142`). The offline runtime exists
-only as a test helper (`tests/detent_authority/offline_runtime.hh:8-64`); T1 moves it into `src/`.
-The export is one voter's durable committed cut and can lag the lost group's last commit.
+**D2. Export is offline, from a stopped voter.** `detent-authority export` opens a voter directory
+under its owner lock, recovers the committed log with no network, and streams the `ImageEncoder`
+(64 KiB chunks, `state_image.cc:121-142`); T1 moves the test-only offline runtime
+(`tests/detent_authority/offline_runtime.hh:8-64`) into `src/`. It prints the applied index:
+the operator exports from the most advanced survivor, and `restore found` shows the index again.
 A live export route loses: restore follows majority loss, when no leader serves.
 
-**D3. The artifact.** One file, written with `create_exclusive`, `write_at`, `sync` and
-`sync_directory` from completion (`include/completion/io.h:99-101,257,273` at `c4d6fabd`):
+**D3. The artifact.** Written to a temporary name, synced, linked to its name (`link` never
+replaces, `include/completion/io.h:259-261` at `c4d6fabd`), and the directory synced (`:273`):
 
 | Part | Content |
 | --- | --- |
@@ -72,29 +71,25 @@ A live export route loses: restore follows majority loss, when no leader serves.
 | Body | the `DTAIMG04` image (`state_image.cc:36-108`), length-framed chunks of at most 64 KiB |
 | Trailer | SHA-256 of every preceding byte |
 
-The image has no checksum of its own; the trailer supplies it. Validation reads the file once
-through one held descriptor, checks the trailer, and decodes into an owned `State` under the source
-triple, bounded by `Limits` (128 MiB state, 256 MiB image; `src/detent_authority/state.hh:41-50`),
-before any target root exists. Credentials never enter the artifact.
+Validation reads the file once through one descriptor, checks the trailer, and decodes into an owned
+`State` under the source triple, bounded by `Limits` (`src/detent_authority/state.hh:41-50`).
+Credentials never enter the artifact.
 
-**D4. Bootstrap is ordinary transactions.** A `RestoreBatchCursor` walks the validated state per
-namespace through `namespace_records` (`state.hh:259-261`), never `State::snapshot()`, which
-materializes every knob (`state.hh:300`). Each transaction holds one namespace's next records, at
-most 128 operations and 256 KiB (`service.cc:336-337`; `main.cc:443`). One producer session, one
-outstanding command, identical bytes on retry across leader changes, as the writers fixture does
-(`tests/detent_system/writers.py:100-105`). A conflict or capacity refusal fails the job. Revisions,
-positions, producer sessions and receipts are the new group's; tombstones (`live=false`,
-`src/detent_authority/state_administrative.cc:159`) are history and are not restored. A live
-namespace with no records, which a write makes live (`state.cc:170-175`), is recreated by two
-transactions, a set and a delete of one key; T3 tests it. Bootstrap does not resume: an
-interrupted job leaves its targets quarantined, and a new attempt takes fresh roots.
+**D4. Bootstrap is ordinary transactions in one sealed session.** A `RestoreBatchCursor` walks the
+state per namespace through `namespace_records` (`state.hh:259-261`), never `State::snapshot()`
+(`state.hh:300`). Each transaction holds at most 128 operations and 256 KiB (`service.cc:336-337`;
+`main.cc:443`), in one producer session with one outstanding command and identical bytes on retry
+(`tests/detent_system/writers.py:100-105`). Tombstones are not restored
+(`src/detent_authority/state_administrative.cc:159`); a live empty namespace is a set and a delete.
+The last entry closes the session (the seal), and the state refuses the restore principal a second
+open (a closed producer reopens today, `state.cc:256-268`; T2), so no restore write commits after
+the seal. Under Q6 (a) the first entry sets a revision floor. Bootstrap does not resume: an
+interrupted job's targets stay quarantined, and a new attempt founds fresh roots.
 
-**D5. Quarantine is bound to the store, not only to configuration.** On a voter whose
-configuration has a `restore` stanza (Q2) and no store yet, the runtime writes a durable marker
-`restore` into `directory.history`, where the format stamp lives
-(`src/detent_authority/service_runtime.cc:99-101,917-918`): the job id first, then, once the
-journal exists (`service_runtime.cc:1007-1019`), the store's identity, each by an atomic replace.
-Start-up then decides by files:
+**D5. Quarantine is bound to the store.** With a `restore` stanza (Q2) and no store, the runtime
+writes a marker `restore` into `directory.history` (`src/detent_authority/service_runtime.cc:917-918`):
+the job id, then, once the journal exists (`service_runtime.cc:1007-1019`), the store's identity,
+each by an atomic replace. Start-up decides by files:
 
 | Marker | Store | Start |
 | --- | --- | --- |
@@ -103,78 +98,71 @@ Start-up then decides by files:
 | job only | absent | with the stanza, creates the store as above; without it, refused |
 | job only | present | records the store's identity (a crash fell between), then as below |
 | names a store | absent, or another | refused: a store this voter had is never recreated (its votes would be forgotten) |
-| names this store | present | active if the receipt names this store and its recovered applied index is at least the attested one; else quarantined, with or without the stanza |
+| names this store | present | active if its receipt copy is intact, names this store, and its checkpoint is at least the attested one; else quarantined, with or without the stanza |
 
-Quarantined, the voter accepts only the restore credential, on `/open`, `/close`, `/transactions`,
-`/read` and `/result`; it refuses every other credential, every distribution session and
-`/history/*` route, and `/health` reports `"quarantined":true`. Active, it refuses the restore
-credential. Ordinary credentials may sit in the secrets file from the start: quarantine refuses
-them. The blueprint's stanza-only policy loses: removing the stanza activated an unproven group, a
-bypass it conceded.
+Quarantined, a voter takes only the restore credential, on `/open`, `/close`, `/transactions`,
+`/read` and `/result`, refuses sessions and `/history/*`, and `/health` reports
+`"quarantined":true`; active, it refuses the restore credential. Ordinary credentials may be
+configured from the start. Stanza-only quarantine loses: removing the stanza activated the group.
 
-**D6. Verification is offline and per voter.** After bootstrap the host waits on each voter's
-`/health` `applied` (`service_runtime.cc:838-848`) to reach the leader's `committed`, then stops all
-three. On each voter's host, `detent-authority restore verify` recovers the store offline, compares
-every definition, override and live empty namespace with the artifact, checkpoints, and writes an
-attestation: job, artifact digest, voter id, storage identity, recovered applied index, checkpoint
-index, and the comparison's result. A lagging voter attests unequal; the host restarts the group
-quarantined, waits and verifies again. This replaces the blueprint's restore-only barrier route:
-health guides the wait, the offline comparison is the proof, and no new route is needed.
+**D6. Verification is offline and per voter.** The host waits on each voter's `/health` `applied`
+(`service_runtime.cc:838-848`) to reach the leader's `committed`, then stops all three. On each
+host, `restore verify` recovers the store offline, compares every definition, override and live
+empty namespace, and the seal, with the artifact, writes a consensus checkpoint at the compared
+index, then the attestation: job, artifact digest, voter id, storage identity, checkpoint index,
+result. The checkpoint makes the compared cut the store's durable base: D5's floor reads its index
+from the checkpoint bundle (consensus `include/consensus/checkpoint.h:103`), not a log replay, and a
+store rolled back past it stays quarantined. A lagging voter attests unequal; the host restarts the
+group quarantined and verifies again. This replaces the blueprint's barrier route.
 
-**D7. One receipt is the commit point.** `restore activate` writes the receipt only from three
-attestations of one job and digest, distinct storage identities, the configured voter ids, and all
-equal. It writes it exclusively into the job directory and syncs; that write is the activation.
-`restore install` copies the same bytes into each voter's `directory.history`, and D5's last row
-reads them. Installation is idempotent and rerunnable after a crash; verification and
-activation are rerunnable while no receipt exists.
+**D7. One receipt is the commit point.** `restore activate` builds the receipt from three
+attestations of one job and digest, distinct storage identities, the configured voter ids, all
+equal, with a SHA-256 trailer. It writes a temporary name, syncs it, links it to `receipt` and syncs
+the directory: the link is the activation, and a torn temporary is never read. `restore install`
+writes each voter's copy the same way, renaming over a torn or absent copy. Attestations are
+written the same way. Verification and activation rerun while no `receipt` exists; installation
+reruns after.
 
-**D8. Clients reset by changing `cluster`.** A producer is reconfigured with the new triple and
-opens a fresh session. An agent's configured `cluster` (`src/detent_delivery/configuration.cc:100`)
-is the authorization (Q4): with the new value, its session still sends the stored old cluster
-(`src/detent_delivery/namespace_session.cc:62-69`), the authority answers a full copy for another
-cluster (`state.cc:152-156`), and frames of the new cluster pass the agent's check
-(`src/detent_delivery/coordinator.cc:455-456`). An agent not reconfigured refuses every new frame,
-fatally. Existing SDK leases stay readable (`src/detent_local/agent_store.cc:587-611`). A relay's
-mirror records no cluster (`src/detent_relay/layout.cc:122-155`) and refuses a lower seal, so a
-relay resets with a fresh mirror directory and the new `cluster`.
+**D8. Clients reset by changing `cluster` and `ca`.** A producer takes the new triple and opens a
+fresh session. An agent's configured `cluster` (`src/detent_delivery/configuration.cc:100`) is the
+authorization (Q4): its session sends the stored old cluster
+(`src/detent_delivery/namespace_session.cc:62-69`), the authority answers a full copy
+(`state.cc:152-156`), and new frames pass its check (`src/detent_delivery/coordinator.cc:455-456`).
+SDK leases stay readable (`src/detent_local/agent_store.cc:587-611`). A relay's mirror records no
+cluster (`src/detent_relay/layout.cc:122-155`) and refuses a lower seal, so it takes a fresh mirror
+directory. Layouts carry no identity (`src/detent_relay/http_upstream.cc:241-256`) and are adopted
+(`namespace_relay.cc:280`) before the only cluster check, on frames (`:231`): the new CA is a reset
+relay's only fence against an old voter it still lists (Q5).
 
 ## Contracts
 
-Frozen when rc4 ships, none read by release 1: D3's artifact layout, D5's start-up table and
-quarantine's route set, and D6-D7's attestation and receipt fields. Configuration grows on voters
-only, optional under X1 (the `restore` stanza and credential, Q2); producers, agents and relays
-gain no key.
+Frozen when rc4 ships, none read by release 1: D3's artifact, D5's start-up table and quarantine's
+route set, D6-D7's attestation and receipt. Voters gain the `restore` stanza and credential (Q2);
+producers, agents and relays gain no key.
 
 ## Model
 
-`/usr/local/bin/python3 -I docs/design/restore-model.py` runs the 28 primitives of a lag-free run
-(the export validation, three roots, three first starts of three primitives each, three bootstrap
-transactions, stop, three verifications, the receipt, three installs, three active starts, the
-client reset), plus a retry for each lost acknowledgement. It crashes after each, under every
-choice of lagging voter (4) and lost acknowledgement (4), then recovers five ways: restart with
-the stanza, restart without it, resume, wipe one voter's journal, roll one voter's store back.
-At every state every live component receives old- and new-identity producer requests with both
-credentials, a session, an old peer message and old frames. Seven invariants: I1 nothing of the
-old identity accepted, I2 ordinary credentials only on a proven active voter, I3 the restore
-credential only in quarantine and no session there, I4 each transaction once, I5 a refused
-artifact leaves no root, I6 the run ends active with clients on the new group, I7 no store
-recreated. On this commit: 2,637 runs, no failure. Each of 13 ablations fails, as it must:
+`/usr/local/bin/python3 -I docs/design/restore-model.py` runs the 53 primitives of a lag-free run,
+a file write being four. It crashes after each, tearing unsynced files and keeping or losing
+unsynced names, for every lagging voter and lost acknowledgement, then recovers five ways; the
+documented resume is crashed again at each of its primitives. Every live component is offered every
+old-identity request, an old-group revision and an old voter's layouts. Its docstring states I1-I7:
+fence, proof, restore credential, once, untouched, liveness after resumes, no store recreated. It
+follows Q1 (a), Q5 (a) and Q6 (a). On this commit: 53,233 runs, no failure; each of 19 ablations
+fails:
 
 | Ablation (choice removed) | Invariant broken |
 | --- | --- |
-| no fence on the identity triple (D1) | I1 |
-| keep `cluster` (Q1 b) | I1 (agent takes old frames), I6 (agent `Ahead`, idle) |
-| quarantine from the stanza alone (D5) | I2, after the stanza is removed |
-| marker written after the store (D5) | I2, a crash between leaves an ordinary voter |
-| recreate a missing store (D5) | I7 |
-| quorum read instead of per-voter comparison (D6) | I2, a lagging voter activates incomplete |
-| receipt from two attestations (D7) | I2 |
-| receipt bound to neither store nor floor (D7) | I2, after a rollback |
-| active voter takes the restore credential | I3 |
-| quarantined voter serves sessions | I3 |
-| retry with a new sequence (D4) | I4 |
-| roots created before validation (D3) | I5 |
-| relay keeps its mirror (D8) | I6 |
+| no fence on the triple (D1); keep `cluster` (Q1 b) | I1; I1 and I6 (agent `Ahead`) |
+| old CA (Q5 b); relay keeps its mirror (D8) | I1 (relay adopts old layouts) and I6; I6 |
+| revisions restart (Q6 b) | I1 (an old revision matches: a lost update) |
+| stanza-only quarantine; marker after the store; recreate a missing store (D5) | I2; I2; I7 |
+| no seal (D4) | I3 (a quorum takes restore writes after a partial install) |
+| quorum proof; no checkpoint (D6) | I2; I6 (no floor to read) |
+| two attestations; receipt unbound (D7) | I2; I2 after a rollback |
+| receipt in place; install in place (D7) | I6 (a torn receipt or copy, never repaired) |
+| restore credential when active; sessions in quarantine (D5) | I3; I3 |
+| retry with a new sequence (D4); roots before validation (D3) | I4; I5 |
 
 ## What changed since the blueprint and STAGE6
 
@@ -186,71 +174,98 @@ recreated. On this commit: 2,637 runs, no failure. Each of 13 ablations fails, a
 | stanza binds quarantine; removing it is a bypass | the store's marker binds it (D5) |
 | normal credentials configured after the receipt | present from the start, refused by quarantine |
 | agents reset with `reset_from` | key retired (`tests/detent_delivery/test_managed_config.cc:215-221`); `cluster` change (D8) |
-| keep or change `cluster` undecided | new `cluster` recommended (Q1) |
-| one completion receipt | three attestations, one receipt, per-voter copies (D7) |
-| pins `35d8e2a`, `57e6250`, `b7073bb` | today's pins; consensus's `Worker::found` is unused, each voter creates its store as today (`service_runtime.cc:1007-1019`) |
-| host layout (detent-on-drivers) | not built; files go in `directory.history` and move with the voter directory |
+| keep or change `cluster` undecided | new `cluster` and CA recommended (Q1, Q5) |
+| one completion receipt | three attestations, one atomic receipt, per-voter copies (D7) |
+| pins `35d8e2a`, `57e6250`, `b7073bb` | today's pins; consensus's `Worker::found` is unused, each voter creates its store (`service_runtime.cc:1007-1019`) |
 
 ## Gate rows for rc4-restoration
 
-| Quest criterion | Procedure | Job (check name, level) |
+| Quest criterion | Procedure | Job (check, level) |
 | --- | --- | --- |
-| A1 restore under a new epoch | `tests/detent_system/run_restore.py`: seed the mixed corpus (`mixed.py`), export from a stopped follower, restore into three fresh roots, activate; old-triple producer and peer requests refused; reset agents full-copy and `mixed_oracle` checks every value; negatives: malformed, truncated and swapped artifacts, premature active start, removed stanza, missing store, lagging voter, restore-token session, restart after post-activation writes | `test_system_restore`, `test_system_restore_negatives` (`restore`, light) |
-| A2 fixed-voter failures | leader death with pending writes (`test_system_authority_writer_failover`), minority isolation (`test_system_managed_partition`), majority loss (`test_system_managed_all-down`, `_no-quorum`), restart (`run_writers.py`), nonempty snapshot catch-up (`test_authority_snapshot_catchup`); new: delayed peers (`PeerMesh` gains delay, `network.py:103`) and leader death during bootstrap | `suite` plus `test_system_managed_delayed_peers` (light) |
-| A3 conservation under pressure | `run_pressure.py --kind` heap, mapping, disk, session, connection, history, pinned-reader, then `all`; at settled boundaries an independent census enumerates namespaces through an `all:0` session and the store's files (as `tests/detent_local/test_disk_store.cc:76-77`), compares them with producer receipts (`writers.py:216-240`) and returns to the recorded baseline (`run_writers.drained`) | `pressure-<kind>`, `pressure-all` (strict, 30 min each) |
-| A4 complete-state recovery | every A1-A3 run ends with the complete-state oracle; a power cut (`tests/support/power_cut.hh`) at every restore file write; damaged-pack repair (namespace-s3b); no open release-blocking row in `.campaign/detent/RELEASE_MAP.md` | `suite`, `campaign verify` (sanitizers, Linux in CI) |
+| A1 restore under a new epoch | `tests/detent_system/run_restore.py`: seed `mixed.py`, export from the most advanced stopped survivor, found, bootstrap, activate; old-triple producer and peer requests refused; reset agents full-copy and `mixed_oracle` checks every value. Negatives: malformed, truncated and swapped artifacts; premature active start; removed stanza; missing store; lagging voter; restore-token session; restore `/open` after the seal; a reset relay listing an old voter refuses it at TLS; a compare-and-set with an old revision answers `conflict`; a torn receipt temporary is ignored | `test_system_restore`, `test_system_restore_negatives` (light) |
+| A2 fixed-voter failures | leader death with pending writes (`test_system_authority_writer_failover`), minority isolation (`test_system_managed_partition`), majority loss (`test_system_managed_all-down`, `_no-quorum`), restart (`run_writers.py`), snapshot catch-up (`test_authority_snapshot_catchup`); new: delayed peers (`PeerMesh` gains delay, `tests/detent_system/network.py:120`) and `run_restore.py --kill-leader txn` (leader death during bootstrap, then the job completes) | `suite`, `test_system_managed_delayed_peers`, `test_system_restore_leader_death` (light) |
+| A3 conservation under pressure | the table below, each kind alone, then all at once | `pressure-<kind>`, `pressure-all` (strict, 30 min each) |
+| A4 complete-state recovery | every A1-A3 run ends with the complete-state oracle; `tests/detent_authority/test_restore_power_cut.cc` cuts power (`tests/support/power_cut.hh`) after each file event of export, found, marker, attestation, receipt and install, and asserts D5's row and D7's rerun at each; damaged-pack repair (namespace-s3b); every RC-4 row of `.campaign/detent/RELEASE_MAP.md` reads `landed` | `suite`, `test_restore_power_cut`, `campaign verify` (sanitizers, Linux in CI) |
+
+A3's runs (`tests/detent_system/run_pressure.py --kind K`) take a baseline at a settled boundary
+with the retained owners (pinned leases) in place, apply one stimulus, remove it, and settle. At each
+boundary they check three things, none read from the process under test. Selection: each configured
+namespace, read through the SDK, is served complete at a receipted position or refused naming its
+bound. Census: the namespaces of an `all:0` session and the store's files (as
+`tests/detent_local/test_disk_store.cc:76-77`) equal the producer receipts (`writers.py:216-240`).
+Return: RSS, mapping count and descriptor count (`ps`, `vmmap` or `/proc/PID/maps`, `lsof` or
+`/proc/PID/fd`), established TCP connections, and a directory walk of each store equal the baseline,
+RSS within max(8 MiB, 10%), disk within the named retained debt.
+
+| Kind | Bound | Stimulus | Pass |
+| --- | --- | --- | --- |
+| heap | agent `heap_bytes` (`configuration.cc:163`) at twice the largest image | one namespace grows past it | its build is refused naming the bound; it keeps its last generation; others advance |
+| mapping | agent `mapping_bytes` (`configuration.cc:164-165`) below the selection | readers open every namespace | admission refuses (`src/detent_local/segment_mapping.cc:27`); no partial read |
+| disk | agent `disk_bytes`, `disk_entries` | generations past both | compaction keeps under the bound; nothing served is lost |
+| session | `subscription_limits.sessions`, `per_principal` (`service_options.cc:176-177`) | N+4 agents open | 4 refused at `/open`; N served |
+| connection | `max_clients` (`src/detent_authority/main.cc:132`) | max+16 idle TCP connections | excess refused; writes on open connections continue |
+| history | layout `carry_bytes`, `carry_count` and `consensus_limits.log_entries` (`service_options.cc:113-122,216-223`) small | writes past them while a relay and an agent lag | both catch up from packs or a full copy, never a gap |
+| pinned-reader | SDK leases held over 8 generations | publish 16 | pinned generations kept as debt, the rest reclaimed; release returns to baseline |
 
 ## Build steps
 
-Each lands alone on its own tests; T5 waits for operator-input-doors (it holds `main.cc` and
-`src/detent_cli/**`).
+Each lands alone on its own tests; T5 waits for operator-input-doors (`main.cc`, `src/detent_cli/**`).
 
 | Step | What | Files | After |
 | --- | --- | --- | --- |
-| T1 | offline runtime in `src/`; artifact writer and validator | `src/detent_authority/{offline,restore_artifact}.*`, `tests/detent_authority/test_restore_artifact.cc` | Q1-Q4 |
-| T2 | D5: stanza, credential kind, marker, start-up table, quarantine routes | `service_options.cc`, `service.cc`, `service_runtime.cc`, their tests | Q2 |
+| T1 | offline runtime in `src/`; artifact writer and validator; `found` for three voters | `src/detent_authority/{offline,restore_artifact,founding}.*`, their tests | Q1-Q6 |
+| T2 | D5 and D4's rules: stanza, credential kind, marker, start-up table, quarantine routes, sealed session, floor (Q6) | `service_options.cc`, `service.cc`, `service_runtime.cc`, `state.cc`, their tests | Q2, Q6 |
 | T3 | D4: `RestoreBatchCursor` and bootstrap client | `src/detent_authority/restore_bootstrap.*`, tests | T1, T2 |
-| T4 | D6-D7: verify, attestation, receipt, install; `run_restore.py` | `src/detent_authority/restore_activation.*`, `tests/detent_system/run_restore.py` | T3 |
+| T4 | D6-D7: verify, checkpoint, attestation, receipt, install; `run_restore.py`; `test_restore_power_cut` | `src/detent_authority/restore_activation.*`, tests | T3 |
 | T5 | subcommands and their reference page | `src/detent_authority/main.cc`, docs | T4, operator-input-doors, Q3 |
-| T6 | D8 qualification: agent cluster change, relay fresh mirror, its refusal naming the remedy | `tests/detent_system/`, `src/detent_relay/namespace_relay.cc` | T4, Q4 |
+| T6 | D8 qualification: agent reset, relay fresh mirror, refusals naming the remedy | `tests/detent_system/`, `src/detent_relay/namespace_relay.cc` | T4, Q4, Q5 |
 | T7-T9 | gate rows A2, A3, A4 | `tests/detent_system/` | T4 |
 
 ## Limits
 
-1. Commits after the export's cut are lost, and producers' unknown outcomes from the lost group
-   stay unknown (`result_unavailable`). The gate checks receipts only up to the cut.
-2. The restore cannot fence the old group itself. If its voters still run, its own clients keep
-   using it; D1 fences only what talks to the new group. The operator must stop them. **Silent:**
-   a relay or agent still configured with the old `cluster` and pointed at a surviving old voter
-   keeps serving old data, correctly by its own rules.
-3. Validation holds the decoded state in memory: up to the 128 MiB state limit, plus bounded buffers.
-4. Removing the marker file from `directory.history` is still a privileged bypass; D5 closes the
-   configuration bypass, not file-level tampering by the voter's own account.
-5. Two local VMs are not three failure domains, and no device power loss is qualified here.
+1. Commits after the export's cut are lost; unknown outcomes stay unknown (`result_unavailable`).
+2. The restore cannot fence the old group; the operator stops it. **Silent:** a client still
+   configured with the old `cluster` and CA keeps serving old data, correctly by its own rules.
+3. Validation holds the decoded state in memory: up to the 128 MiB state limit.
+4. Removing the marker file is a privileged bypass; D5 closes the configuration bypass only.
+5. `found` generates every node key on the restore host; root i carries its key to host i.
+6. Two local VMs are not three failure domains, and no device power loss is qualified here.
 
 ## Owner questions
 
-**Q1. Does a restore keep `cluster`?** (a) New `cluster` (D1). (b) Keep it: needs positions that
-continue above the old head and an endpoint-only reset, which today stalls agents silently and
-blocks relays. Recommend (a).
+**Q1. Does a restore keep `cluster`?** (a) New `cluster` (D1). (b) Keep it: needs positions above
+the old head and an endpoint-only reset, which today stalls agents and blocks relays. Recommend (a).
 
 **Q2. The restore credential and stanza.** (a) A credential field `"restore": true`, beside
-`publish` (`src/detent_authority/service_options.cc:339`), and a voter stanza
-`"restore": {"job": HEX, "artifact_sha256": HEX}`, with D5's marker. (b) A separate restore secrets
-file. (c) The stanza alone, as the blueprint. Recommend (a): one credential shape, and the marker
-closes (c)'s bypass.
+`publish` (`service_options.cc:339`), and a stanza `"restore": {"job": HEX, "artifact_sha256": HEX}`,
+with D5's marker. (b) A separate restore secrets file. (c) The stanza alone. Recommend (a).
 
-**Q3. The commands.** (a) `detent-authority export`, `restore verify`, `restore activate`,
-`restore install`, plus the bootstrap driver `restore bootstrap`: one installed program that already
-owns the voter directory and its lock. (b) A new `detent-restore` program. (c) `detent restore` in
-the user CLI, which owns no voter directory. Recommend (a).
+**Q3. The commands.** (a) `detent-authority export`, `restore found`, `restore bootstrap`,
+`restore verify`, `restore activate`, `restore install`: the installed program that owns the voter
+directory and its lock. (b) A new `detent-restore` program. (c) `detent restore` in the user CLI,
+which owns no voter directory. Recommend (a).
 
-**Q4. Agent and relay reset.** (a) Changing `cluster` is the authorization; agents take full copies
-by themselves; a relay needs a fresh mirror directory, and T6 makes its refusal say so. (b) Relays
-record `cluster` in the mirror table and discard on a change: a relay storage format change. (c)
-An explicit reset flag on each client. Recommend (a): no client code, no format change.
+**Q4. Agent and relay reset.** (a) Changing `cluster` is the authorization; a relay takes a fresh
+mirror directory, and T6 makes its refusal say so. (b) Relays record `cluster` in the mirror and
+discard on a change: a storage format change. (c) A reset flag on each client. Recommend (a).
+
+**Q5. The restored group's CA.** Every producer, agent and relay `ca` follows it. (a) A new CA per
+restore, as founding draws one per cluster: TLS refuses old voters to every reset client. (b) The
+old CA with reissued node certificates: nothing fences a reset relay from an old voter, and the old
+CA key may be lost with the majority. (c) Relays check `cluster` on layouts: a wire change. Recommend
+(a): clients change `cluster` anyway, and the CA is the relay's only fence.
+
+**Q6. Revisions and namespace positions after a restore.** A producer's `expected_revision` and
+`expected_namespace` (`service.cc:333,339-342`) are plain numbers; renumbered from zero, one read in
+the old group can equal a new one, and the compare-and-set succeeds against another value: a silent
+lost update. (a) The first bootstrap entry sets the group revision and every namespace's first
+position to the next era, `((R >> 48) + 1) << 48` for the header's revision R, above anything the
+old group issued past the cut; a new entry kind and an image field, under the format rule
+(`service_runtime.cc:96-98`). (b) Document that revisions die with the `cluster` change and clients
+reread before any compare-and-set. (c) Preserve revisions: a restore-only write that sets them.
+Recommend (a): a stale precondition fails closed.
 
 ## What review should check
 
-1. D5's start-up table against every crash and recovery in the model.
-2. Whether D6's offline comparison may replace the barrier route.
+1. D5's table and D7's rerun rules against every crash, torn file and lost name in the model.
+2. Whether D4's seal and Q6's floor close the restore credential and stale preconditions.

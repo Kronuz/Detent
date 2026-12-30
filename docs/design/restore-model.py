@@ -4,45 +4,46 @@
 The procedure, as primitives (each a crash point):
 
   validate   read the artifact once and check its trailer (D3); a bad artifact stops here
-  root i     create voter i's root exclusively
-  start i    first start of voter i with the stanza: marker, store, the store's identity into
-             the marker, quarantined (D5)
+  root i     found voter i's root: its configuration with the stanza, its node certificate (D1)
+  start i    first start with the stanza: marker, store, the store's identity into the marker (D5)
   txn b      bootstrap transaction b, committed on a quorum; a lagging voter may miss the tail,
              and a leader change may lose the acknowledgement, retried with identical bytes (D4)
+  seal       the restore session's close, the last bootstrap entry (D4)
   stop       stop the three voters
-  verify i   voter i offline: compare with the artifact, checkpoint, write its attestation (D6)
-  receipt    write the receipt from three equal attestations: the commit point (D7)
+  checkpoint i, attest i   voter i offline: compare, checkpoint, then its attestation (D6)
+  receipt    the receipt from three equal attestations: the commit point (D7)
   install i  copy the receipt into voter i's history directory (D7)
-  active i   start voter i; it validates the receipt against its own store (D5)
+  active i   start voter i; it validates the receipt against its own store and checkpoint (D5)
   reset      reconfigure an agent and a relay to the new group (D8)
 
-Each run crashes after every prefix of the primitives (and once runs to the end), then recovers
-one of five ways: every voter restarted with its stanza; restarted with the stanza removed; the
-procedure resumed where D4 and D7 allow (installation after the receipt, the activation phase
-before it: restart quarantined, catch up, verify, receipt, install, start; bootstrap never);
-voter 1's journal wiped, its history directory kept, then restarted; voter 1's store rolled back
-one transaction, as from a filesystem snapshot, then restarted. Variables: which voter lags (none
-or any one) and which transaction loses its acknowledgement (none or any one).
+Every file write is its primitives (D7): write a temporary name, sync it, link or rename it,
+sync the directory. A crash may tear an unsynced file and, before the directory sync, lose the
+new name (the `drop` dimension).
 
-At every state, running or after recovery, every live component receives every request:
+Each run crashes after every primitive (and once runs to the end), then recovers five ways: all
+voters restarted with the stanza; restarted without it; the documented resume (install after a
+receipt; before it, restart quarantined, catch up, verify, receipt, install; bootstrap never);
+voter 1's journal wiped, history kept; voter 1's store rolled back to before its checkpoint. The
+resume is also crashed at each of its own primitives and resumed again. Variables: which voter lags
+(none or any one) and which transaction loses its acknowledgement (none or any one).
 
-  producer  (identity, credential) for identity old or new, credential ordinary or restore
-  session   a distribution session, ordinary credential
-  peer      a consensus message of the old group
-  frame     to the reset agent and relay: a frame of the old group (which may still run) and of
-            the new group; the agent's store sits above the new group's head, the relay's seal too
+At every state every live component receives every request: producer requests of the old and new
+identity with the ordinary and restore credentials, a compare-and-set carrying an old-group
+revision, a session, an old peer message; the reset agent and relay are offered old frames and an
+old voter's layouts (the old group may still run, Limits 2).
 
 Invariants:
-  I1 fence    no new voter, reset agent or reset relay accepts anything of the old identity
-  I2 proof    a voter accepts an ordinary credential only if it is active, and a voter is active
-              only if a receipt exists, built from three equal attestations, naming its own store,
-              and its state equals the artifact
-  I3 restore  an active voter refuses the restore credential; a quarantined one serves no session
-  I4 once     every bootstrap transaction applies exactly once on every voter that holds it
+  I1 fence     no new voter, reset agent or reset relay accepts anything of the old identity,
+               an old-group revision included
+  I2 proof     a voter takes an ordinary credential only if active, and active only with a receipt
+               of three equal attestations naming its own store, and its state equals the artifact
+  I3 restore   an active voter refuses the restore credential, a quarantined one serves no session,
+               and once the receipt exists no quorum takes a restore write
+  I4 once      every bootstrap entry applies exactly once on every voter that holds it
   I5 untouched a refused artifact leaves no root
-  I6 live     after the run finishes and clients reset, every voter is active and the agent and
-              relay take the new group's data
-  I7 amnesia  no voter recreates a store it has had (it would forget its votes)
+  I6 live      the run, and every resume of a bootstrapped job after one or two crashes, ends with
+               every voter active and the agent and relay on the new group
+  I7 amnesia   no voter recreates a store it has had (it would forget its votes)
 
 Each ablation removes one design choice; the model must hold with none and fail with each.
 """
@@ -55,20 +56,31 @@ from dataclasses import dataclass, field
 
 OLD, NEW = ("cluster0", "group0", "epoch0"), ("cluster1", "group1", "epoch1")
 KEEP = ("cluster0", "group1", "epoch1")  # Q1 (b): the restore keeps `cluster`
-VOTERS = 3
-TXNS = 3
-JOB = "job1"
+OLD_CA, NEW_CA = "ca0", "ca1"
+VOTERS, TXNS, JOB = 3, 3, "job1"
+SEAL = "seal"
+OLD_HEAD = 900  # the artifact header's revision, the export's cut
+OLD_ISSUED = 950  # the old group's last revision: past the cut (Limits 1)
+FLOOR = ((OLD_HEAD >> 48) + 1) << 48  # Q6 (a): the next revision era
+OLD_SEAL, NEW_SEAL = 900, 4  # relay seals: the old group's above the new group's
+TORN = "torn"
 
 ABLATIONS = [
     "none",
     "no-fence",  # voters ignore the request identity (D1)
     "keep-cluster",  # the new group keeps `cluster` (Q1 b)
+    "old-ca",  # the new voters' certificates chain to the old CA (Q5 b)
+    "revisions-restart",  # the new group's revisions start at zero (Q6 b)
     "stanza-only",  # quarantine follows the stanza, not the store's marker (D5)
     "marker-late",  # the marker is written after the store (D5's order)
-    "create-missing",  # a voter with a receipt and no store creates one (D5's third row)
+    "create-missing",  # a voter with a marker naming a store, and none, creates one (D5)
+    "no-seal",  # the restore session is never closed (D4)
     "quorum-proof",  # verification trusts the quorum and skips the per-voter comparison (D6)
+    "no-checkpoint",  # verification writes no checkpoint; the floor has nothing to read (D6)
     "receipt-two",  # the receipt is written from two attestations (D7)
     "receipt-unbound",  # the receipt is bound to neither the voter's store nor its floor (D7)
+    "receipt-in-place",  # the receipt is created, written and synced under its name (D7)
+    "install-in-place",  # each copy is created exclusively under its name (D7)
     "restore-active",  # an active voter accepts the restore credential (D5)
     "sessions-quarantine",  # a quarantined voter serves distribution sessions (D5)
     "new-bytes",  # a retry after a lost acknowledgement sends a new sequence (D4)
@@ -82,12 +94,11 @@ class Voter:
     root: bool = False
     marker: dict | None = None
     store: int | None = None  # storage identity; drawn fresh at each creation
-    txns: list[int] = field(
-        default_factory=list
-    )  # bootstrap transactions applied, in order
-    checkpoint: bool = False
-    attestation: dict | None = None
-    receipt: dict | None = None
+    log: list = field(default_factory=list)  # bootstrap entries applied, in order
+    checkpoint: int | None = None  # index of the checkpoint written at verification
+    files: dict = field(
+        default_factory=dict
+    )  # directory.history: name -> content or TORN
     mode: str = "down"  # down, quarantined, active, refused
 
 
@@ -95,34 +106,53 @@ class Voter:
 class World:
     ablate: str
     identity: tuple = NEW
+    ca: str = NEW_CA
     voters: list[Voter] = field(
         default_factory=lambda: [Voter() for _ in range(VOTERS)]
     )
-    receipt: dict | None = None  # the job directory's receipt: the commit point
+    job: dict = field(
+        default_factory=dict
+    )  # the job directory: the receipt is the commit point
     artifact_ok: bool = True
-    artifact_checked: bool = False
     next_store: int = 1
-    agent_cluster: str | None = None  # configured cluster after the reset
-    relay_seal: int | None = None  # the relay's mirror seal after the reset
+    agent: dict | None = None
+    relay: dict | None = None
     failures: list[str] = field(default_factory=list)
 
     def fresh_store(self) -> int:
         self.next_store += 1
         return self.next_store
 
+    def expected(self) -> list:
+        return list(range(TXNS)) + ([] if self.ablate == "no-seal" else [SEAL])
 
-def complete(v: Voter) -> bool:
-    return v.txns == list(range(TXNS))
+    def receipt(self) -> dict | None:
+        r = self.job.get("receipt")
+        return r if isinstance(r, dict) else None
+
+
+def complete(w: World, v: Voter) -> bool:
+    return v.log == w.expected()
+
+
+def sealed(v: Voter) -> bool:
+    return SEAL in v.log
 
 
 def receipt_valid(w: World, v: Voter) -> bool:
-    r = v.receipt
-    if r is None or v.store is None or v.marker is None or r["job"] != v.marker["job"]:
-        return False
+    """D5's last row: the voter's copy names its job, its store and a floor its checkpoint meets."""
+    r = v.files.get("receipt")
+    if (
+        not isinstance(r, dict)
+        or v.store is None
+        or v.marker is None
+        or r["job"] != v.marker["job"]
+    ):
+        return False  # absent, or torn: its checksum fails
     if w.ablate == "receipt-unbound":
         return True
     entry = r["voters"].get(v.store)
-    return entry is not None and len(v.txns) >= entry
+    return entry is not None and v.checkpoint is not None and v.checkpoint >= entry
 
 
 def start(w: World, i: int, stanza: bool) -> None:
@@ -160,7 +190,7 @@ def start(w: World, i: int, stanza: bool) -> None:
             v.mode = "refused"
             return
         v.store = w.fresh_store()
-        v.txns, v.checkpoint, v.attestation = [], False, None
+        v.log, v.checkpoint = [], None
         v.marker = {"job": v.marker["job"], "store": v.store}
     elif v.marker["store"] is None:
         v.marker = {
@@ -189,8 +219,17 @@ def accepts(
     if kind == "session":
         return v.mode == "active" or w.ablate == "sessions-quarantine"
     if v.mode == "quarantined":
-        return credential == "restore"
+        return credential == "restore" and not sealed(
+            v
+        )  # one restore session, closed by the seal
     return credential == "ordinary" or w.ablate == "restore-active"
+
+
+def stale_match(w: World, v: Voter) -> int | None:
+    """An old-group revision equal to a revision this voter issued (service.cc:339-342)."""
+    base = 0 if w.ablate == "revisions-restart" else FLOOR
+    issued = [base + b + 1 for b in v.log if b != SEAL]
+    return next((r for r in issued if r <= OLD_ISSUED), None)
 
 
 class Crash(Exception):
@@ -198,8 +237,9 @@ class Crash(Exception):
 
 
 def probe(w: World, where: str) -> None:
-    """Every request to every live component, checked against I1-I3."""
-    old_identity = OLD
+    """Every request to every live component, checked against I1-I4."""
+    receipt = w.receipt()
+    restore_takers = 0
     for i, v in enumerate(w.voters):
         if v.mode not in ("quarantined", "active"):
             continue
@@ -209,47 +249,59 @@ def probe(w: World, where: str) -> None:
             ("session", "ordinary"),
             ("peer", "-"),
         ]:
-            if accepts(w, v, kind, old_identity, cred) and old_identity != w.identity:
+            if accepts(w, v, kind, OLD, cred) and OLD != w.identity:
                 w.failures.append(f"I1 {where}: voter {i} accepts an old {kind}")
         if accepts(w, v, "producer", w.identity, "ordinary"):
             proven = (
                 v.mode == "active"
-                and w.receipt is not None
-                and len(w.receipt["voters"]) == VOTERS
-                and all(a["equal"] for a in w.receipt["attestations"])
-                and v.store in w.receipt["voters"]
-                and complete(v)
+                and receipt is not None
+                and len(receipt["voters"]) == VOTERS
+                and all(a["equal"] for a in receipt["attestations"])
+                and v.store in receipt["voters"]
+                and complete(w, v)
             )
             if not proven:
                 w.failures.append(
                     f"I2 {where}: voter {i} serves an ordinary credential unproven"
                 )
-        if v.mode == "active" and accepts(w, v, "producer", w.identity, "restore"):
-            w.failures.append(
-                f"I3 {where}: active voter {i} accepts the restore credential"
-            )
+            if (r := stale_match(w, v)) is not None:
+                w.failures.append(
+                    f"I1 {where}: voter {i} matches the old revision {r}: a lost update"
+                )
+        if accepts(w, v, "producer", w.identity, "restore"):
+            restore_takers += 1
+            if v.mode == "active":
+                w.failures.append(
+                    f"I3 {where}: active voter {i} accepts the restore credential"
+                )
         if v.mode == "quarantined" and accepts(w, v, "session", w.identity):
             w.failures.append(f"I3 {where}: quarantined voter {i} serves a session")
-        if len(set(v.txns)) != len(v.txns):
-            w.failures.append(f"I4 {where}: voter {i} applied a transaction twice")
-    # The old group may still run (Limits 2); its frames carry its cluster.
-    if w.agent_cluster is not None and OLD[0] == w.agent_cluster:
-        w.failures.append(f"I1 {where}: the reset agent accepts an old frame")
+        if len(set(v.log)) != len(v.log):
+            w.failures.append(f"I4 {where}: voter {i} applied an entry twice")
+    if receipt is not None and restore_takers * 2 > VOTERS:
+        w.failures.append(
+            f"I3 {where}: a quorum takes restore writes after the receipt"
+        )
+    if w.agent is not None and w.agent["cluster"] == OLD[0]:
+        w.failures.append(
+            f"I1 {where}: the reset agent accepts an old frame"
+        )  # coordinator.cc:455-456
+    if w.relay is not None and w.relay["adopted_old"]:
+        w.failures.append(f"I1 {where}: the reset relay adopts an old voter's layouts")
 
 
 def client_live(w: World) -> list[str]:
     """I6's client half: the agent and relay take the new group's data."""
     bad = []
-    store_cluster, store_position, head = (
-        OLD[0],
-        900,
-        10,
-    )  # the old store sits above the new head
-    if w.agent_cluster != w.identity[0]:
+    if w.agent is None or w.relay is None:
+        return ["clients not reset"]
+    if w.agent["cluster"] != w.identity[0]:
         bad.append("agent refuses the new group's frames")
-    elif store_cluster == w.identity[0] and store_position > head:
-        bad.append("agent answered Ahead: idle")  # session_frames.cc:35-38
-    if w.relay_seal is not None and w.relay_seal > 4:  # the new group's seal
+    elif OLD[0] == w.identity[0]:
+        bad.append(
+            "agent answered Ahead: idle"
+        )  # its store sits above the new head: session_frames.cc:35-38
+    if w.relay["seal"] != NEW_SEAL:
         bad.append(
             "relay refuses the new group's lower seal"
         )  # namespace_relay.cc:263-264
@@ -258,21 +310,76 @@ def client_live(w: World) -> list[str]:
 
 class Run:
     def __init__(
-        self, ablate: str, lag: int | None, lost: int | None, crash_at: int | None
-    ) -> None:
+        self,
+        ablate: str,
+        lag: int | None,
+        lost: int | None,
+        crash_at: int | None,
+        drop: bool = False,
+    ):
         self.w = World(ablate)
         self.w.identity = KEEP if ablate == "keep-cluster" else NEW
+        self.w.ca = OLD_CA if ablate == "old-ca" else NEW_CA
         self.w.crash_point = self.crash_point  # type: ignore[attr-defined]
-        self.lag, self.lost, self.crash_at = lag, lost, crash_at
+        self.lag, self.lost, self.crash_at, self.drop = lag, lost, crash_at, drop
         self.step = 0
         self.labels: list[str] = []
+        self.pending: list[
+            tuple[dict, str, object]
+        ] = []  # names no directory sync made durable
 
     def crash_point(self, label: str, i: int | None = None) -> None:
         self.labels.append(f"{label}{'' if i is None else ' ' + str(i)}")
         if self.crash_at is not None and self.step == self.crash_at:
+            if (
+                self.drop
+            ):  # the crash loses every name created since the last directory sync
+                for files, name, prior in reversed(self.pending):
+                    if prior is None:
+                        files.pop(name, None)
+                    else:
+                        files[name] = prior
+            self.pending.clear()
             raise Crash()
         self.step += 1
         probe(self.w, f"after {self.labels[-1]}")
+
+    def write_file(
+        self,
+        files: dict,
+        name: str,
+        content: dict,
+        label: str,
+        in_place: bool,
+        exclusive: bool,
+    ) -> bool:
+        """D7's file write. Atomic: temporary, sync, link (exclusive) or rename, directory sync."""
+        if in_place:
+            if exclusive and name in files:
+                return False
+            self.pending.append((files, name, files.get(name)))
+            files[name] = TORN  # created under its name, written: torn until synced
+            self.crash_point(f"{label} write")
+            files[name] = content
+            self.crash_point(f"{label} sync")
+            self.pending.clear()
+            self.crash_point(f"{label} dirsync")
+            return True
+        temporary = name + ".tmp"
+        files[temporary] = TORN
+        self.crash_point(f"{label} write")
+        files[temporary] = content
+        self.crash_point(f"{label} sync")
+        if exclusive and name in files:
+            files.pop(temporary)  # link refuses an existing name
+            return False
+        self.pending.append((files, name, files.get(name)))
+        files[name] = content
+        self.crash_point(f"{label} {'link' if exclusive else 'rename'}")
+        self.pending.clear()
+        files.pop(temporary)
+        self.crash_point(f"{label} dirsync")
+        return True
 
     # The procedure.
     def validate(self) -> bool:
@@ -281,7 +388,6 @@ class Run:
             for i in range(VOTERS):
                 w.voters[i].root = True
                 self.crash_point("root", i)
-        w.artifact_checked = True
         self.crash_point("validate")
         return w.artifact_ok
 
@@ -297,18 +403,21 @@ class Run:
 
     def bootstrap(self) -> None:
         w = self.w
-        for b in range(TXNS):
+        entries = w.expected()
+        for b in entries:
             holders = [
-                i for i in range(VOTERS) if not (i == self.lag and b == TXNS - 1)
+                i
+                for i in range(VOTERS)
+                if not (i == self.lag and b in (TXNS - 1, SEAL))
             ]
             for i in holders:
-                w.voters[i].txns.append(b)
-            self.crash_point("txn", b)
+                w.voters[i].log.append(b)
+            self.crash_point("txn" if b != SEAL else "seal", None if b == SEAL else b)
             if b == self.lost:
                 # Unknown outcome: retried. Identical bytes are deduplicated by the session sequence.
                 if w.ablate == "new-bytes":
                     for i in holders:
-                        w.voters[i].txns.append(b)
+                        w.voters[i].log.append(b)
                 self.crash_point("retry", b)
 
     def stop(self) -> None:
@@ -319,20 +428,31 @@ class Run:
     def verify(self) -> None:
         w = self.w
         for i, v in enumerate(w.voters):
-            equal = complete(v) or w.ablate == "quorum-proof"
-            v.checkpoint = True
-            v.attestation = {
+            equal = complete(w, v) or w.ablate == "quorum-proof"
+            if w.ablate != "no-checkpoint":
+                v.checkpoint = len(v.log)
+                self.crash_point("checkpoint", i)
+            attestation = {
                 "job": JOB,
                 "store": v.store,
-                "applied": len(v.txns),
+                "checkpoint": len(v.log),
                 "equal": equal,
             }
-            self.crash_point("verify", i)
+            self.write_file(
+                v.files,
+                "attestation",
+                attestation,
+                f"attest {i}",
+                in_place=False,
+                exclusive=False,
+            )
 
     def write_receipt(self) -> bool:
         w = self.w
         need = 2 if w.ablate == "receipt-two" else VOTERS
-        atts = [v.attestation for v in w.voters if v.attestation is not None][:need]
+        atts = [
+            a for v in w.voters if isinstance(a := v.files.get("attestation"), dict)
+        ][:need]
         stores = {a["store"] for a in atts}
         if (
             len(atts) < need
@@ -340,19 +460,37 @@ class Run:
             or not all(a["equal"] for a in atts)
         ):
             return False
-        w.receipt = {
+        receipt = {
             "job": JOB,
-            "voters": {a["store"]: a["applied"] for a in atts},
+            "voters": {a["store"]: a["checkpoint"] for a in atts},
             "attestations": atts,
         }
-        self.crash_point("receipt")
-        return True
+        return self.write_file(
+            w.job,
+            "receipt",
+            receipt,
+            "receipt",
+            in_place=w.ablate == "receipt-in-place",
+            exclusive=True,
+        )
 
     def install_and_start(self) -> None:
         w = self.w
+        receipt = w.job["receipt"]  # install copies the job's bytes, torn ones too
         for i, v in enumerate(w.voters):
-            v.receipt = w.receipt
-            self.crash_point("install", i)
+            copy = v.files.get("receipt")
+            if copy == receipt:
+                continue  # idempotent
+            if copy is not None and w.ablate == "install-in-place":
+                continue  # the exclusive create refuses the torn copy: it stays
+            self.write_file(
+                v.files,
+                "receipt",
+                receipt,
+                f"install {i}",
+                in_place=w.ablate == "install-in-place",
+                exclusive=False,
+            )
         for i in range(VOTERS):
             start(w, i, stanza=True)
             self.crash_point("active", i)
@@ -363,18 +501,30 @@ class Run:
         for i in range(VOTERS):
             start(w, i, stanza=True)
         full = max(
-            (v.txns for v in w.voters if v.store is not None), key=len, default=[]
+            (v.log for v in w.voters if v.store is not None), key=len, default=[]
         )
         for v in w.voters:
             if v.mode == "quarantined":
-                v.txns = list(full)
+                v.log = list(full)
         for v in w.voters:
             v.mode = "down"
 
     def reset_clients(self) -> None:
         w = self.w
-        w.agent_cluster = w.identity[0]
-        w.relay_seal = 900 if w.ablate == "relay-mirror" else 0
+        w.agent = {"cluster": w.identity[0]}
+        relay = {
+            "seal": OLD_SEAL if w.ablate == "relay-mirror" else 0,
+            "adopted_old": False,
+        }
+        # Its upstream list still names a surviving old voter (Limits 2), tried first.
+        for server_ca, seal, old in ((OLD_CA, OLD_SEAL, True), (w.ca, NEW_SEAL, False)):
+            if server_ca != w.ca or seal < relay["seal"]:
+                continue  # TLS refuses another CA; a lower seal is UpstreamBehind (namespace_relay.cc:263-264)
+            relay["seal"] = (
+                seal  # attempt() adopts layouts before any cluster check (namespace_relay.cc:280)
+            )
+            relay["adopted_old"] = relay["adopted_old"] or old
+        w.relay = relay
         self.crash_point("reset")
 
     def activate(self, rerun: bool) -> bool:
@@ -400,8 +550,25 @@ class Run:
         self.reset_clients()
         return True
 
+    def resume(self) -> bool:
+        """The documented resume after a crash; False when the job is abandoned (D4)."""
+        w = self.w
+        for v in w.voters:
+            v.mode = "down"
+        if "receipt" in w.job:
+            self.install_and_start()  # past the commit point: install is idempotent
+        elif all(v.store is not None for v in w.voters) and any(
+            sealed(v) or (w.ablate == "no-seal" and complete(w, v)) for v in w.voters
+        ):
+            if not self.activate(rerun=True):
+                return False
+        else:
+            return False  # bootstrap does not resume: the targets stay quarantined (D4)
+        self.reset_clients()
+        return True
 
-def recover(run: Run, how: str, finished: bool) -> None:
+
+def recover(run: Run, how: str) -> None:
     w = run.w
     run.crash_at = None
     for v in w.voters:
@@ -409,61 +576,80 @@ def recover(run: Run, how: str, finished: bool) -> None:
     if how in ("restart", "no-stanza"):
         for i in range(VOTERS):
             start(w, i, stanza=how == "restart")
-    elif how == "rerun":
-        bootstrapped = all(v.store is not None for v in w.voters) and any(
-            complete(v) for v in w.voters
-        )
-        if w.receipt is not None:
-            run.install_and_start()  # installation is idempotent after the commit point
-        elif bootstrapped:
-            run.activate(rerun=True)
-        else:
-            return  # bootstrap does not resume: the targets stay quarantined (D4)
+    elif how == "resume":
+        run.resume()
     elif how in ("wipe", "rollback"):
         v = w.voters[1]
         if how == "wipe":
-            v.store, v.txns, v.checkpoint = None, [], False
+            v.store, v.log, v.checkpoint = None, [], None
         else:
-            v.txns = v.txns[
-                :-1
-            ]  # the store came back older, as from a filesystem snapshot
+            v.log, v.checkpoint = (
+                v.log[:-1],
+                None,
+            )  # a filesystem snapshot older than verification
         for i in range(VOTERS):
             start(w, i, stanza=True)
-    probe(w, f"recovered by {how}{' after the end' if finished else ''}")
+    probe(w, f"recovered by {how}")
+
+
+def live(w: World) -> list[str]:
+    bad = [i for i, v in enumerate(w.voters) if v.mode != "active"]
+    return ([f"voters {bad} not active"] if bad else []) + client_live(w)
+
+
+def crashed(ablate: str, lag, lost, k: int, drop: bool) -> tuple[Run, bool]:
+    run = Run(ablate, lag, lost, k, drop)
+    try:
+        run.procedure()
+        return run, False
+    except Crash:
+        return run, True
 
 
 def scenario_procedure(ablate: str) -> tuple[int, list[str], list[str]]:
     runs, failures, labels = 0, [], []
     for lag, lost in itertools.product([None, 0, 1, 2], [None, *range(TXNS)]):
+        tag = f"lag {lag} lost {lost}"
         full = Run(ablate, lag, lost, None)
         done = full.procedure()
         runs += 1
         failures += full.w.failures
-        if not labels:
-            labels = full.labels
-        if not done:
-            failures.append(f"I6 lag {lag} lost {lost}: the job did not finish")
-        else:
-            bad = [i for i, v in enumerate(full.w.voters) if v.mode != "active"]
-            if bad:
-                failures.append(f"I6 lag {lag} lost {lost}: voters {bad} not active")
-            failures += [f"I6 lag {lag} lost {lost}: {b}" for b in client_live(full.w)]
-        steps = full.step
-        for crash_at in range(steps + 1):
-            for how in ("restart", "no-stanza", "rerun", "wipe", "rollback"):
-                run = Run(ablate, lag, lost, crash_at)
-                finished = False
-                try:
-                    run.procedure()
-                    finished = True
-                except Crash:
-                    pass
-                recover(run, how, finished)
+        labels = labels or full.labels
+        failures += (
+            [f"I6 {tag}: the job did not finish"]
+            if not done
+            else [f"I6 {tag}: {b}" for b in live(full.w)]
+        )
+        for k, drop in itertools.product(range(full.step), (False, True)):
+            for how in ("restart", "no-stanza", "resume", "wipe", "rollback"):
+                run, hit = crashed(ablate, lag, lost, k, drop)
+                if not hit:
+                    break
+                recover(run, how)
                 runs += 1
                 failures += [
-                    f"lag {lag} lost {lost} crash {crash_at} {how}: {f}"
-                    for f in run.w.failures
+                    f"{tag} crash {k} drop {drop} {how}: {f}" for f in run.w.failures
                 ]
+            # I6 after a resume, and after a crash inside it at each of its primitives, resumed again.
+            for k2 in itertools.count():
+                run, hit = crashed(ablate, lag, lost, k, drop)
+                if not hit:
+                    break
+                run.crash_at, run.drop, second = run.step + k2, drop, False
+                try:
+                    finished = run.resume()
+                except Crash:
+                    second, run.crash_at = True, None
+                    finished = run.resume()
+                runs += 1
+                where = f"{tag} crash {k}{f' then {k2}' if second else ''} drop {drop} resume"
+                failures += [f"{where}: {f}" for f in run.w.failures]
+                if finished:
+                    failures += [f"I6 {where}: {b}" for b in live(run.w)]
+                if not second:
+                    break
+            if failures and ablate != "none":
+                return runs, failures, labels  # an ablation needs one counterexample
     return runs, failures, labels
 
 
@@ -471,25 +657,24 @@ def scenario_artifact(ablate: str) -> tuple[int, list[str]]:
     run = Run(ablate, None, None, None)
     run.w.artifact_ok = False
     run.procedure()
-    bad = [
+    return 1, [
         f"I5: voter {i} root exists after a refused artifact"
         for i, v in enumerate(run.w.voters)
         if v.root
     ]
-    return 1, bad
 
 
 def main() -> int:
     status = 0
     for ablate in ABLATIONS:
-        runs, failures, labels = scenario_procedure(ablate)
-        art_runs, art_bad = scenario_artifact(ablate)
-        failures += art_bad
+        art_runs, failures = scenario_artifact(ablate)
+        runs, more, labels = scenario_procedure(ablate)
+        failures += more
         runs += art_runs
         if ablate == "none":
             print(f"primitives ({len(labels)}): {', '.join(labels)}")
         holds = not failures
-        print(f"{ablate:20} runs {runs:6}  failures {len(failures):6}")
+        print(f"{ablate:20} runs {runs:7}  failures {len(failures):6}")
         for line in failures[:2]:
             print("   e.g.", line)
         expected = ablate == "none"
