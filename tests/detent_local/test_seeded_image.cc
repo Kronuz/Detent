@@ -497,7 +497,7 @@ int main(int argc, char **argv) {
 		if (write)
 			std::ofstream(*write) << lines.str();
 		if (compare) {
-			const auto committed = slurp(*compare);
+			const auto committed = std::filesystem::exists(*compare) ? slurp(*compare) : std::string();
 			check(committed == lines.str(), "the per-file SHA-256 differ from " + compare->string() + ":\n" + lines.str());
 			std::cout << "seeded image: every file's SHA-256 equals " << compare->filename().string() << "\n";
 		}
