@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: blocked on lead: file set for two door tests and the docs, and the caller-link layout ruling (Blocked on 3)
+State: working
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,31 +26,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Lead, the file set. The rule moves two existing door tests' refusals from the leaf (R2) to an
-ancestor (the quest's own A1 case), so their expected values change; both files are outside my set:
-1. tests/detent_cli/test_state_door.cc, macOS "acl A": S's parent carries an inheritable `everyone allow`
-   write entry; expected `state directory S is not the caller's own: an access control list grants
-   beyond its mode` after S is created. Now refused at the parent, S not created: `state directory S:
-   managed directory component P has an access control list that grants beyond its mode`.
-2. tests/detent_cli/test_state_door_container.sh:131-140: bob provisions S below
-   /srv/states/alice-parent, alice's and mode 0777; expected "own". Now refused: alice-parent is owned
-   by alice (and other-writable), the A1 case. Recommendation: expect the refusal (an ancestor any user
-   can write is attacker-controlled, within the Decision), and keep the mask check on a bob-owned parent.
-3. tests/detent_authority/test_founding.py check_retargeted (review F3): HOME is a caller-made link
-   (home -> home-a) retargeted after provisioning; expected EX_CONFIG naming S/.founding after its
-   tries. Now refused at provisioning naming `.../retargeted/home is a symbolic link`, nothing written.
-   This is the one honest-layout question (Decision: "stop and ask"): a caller's own link on S's path
-   (a symlinked HOME or ~/.local) is refused. Options: (a) as the quest reads, refuse every link but the
-   system's root-owned aliases; this is already the reader's rule for the store (open_publisher_directory,
-   detent_reader core.cc:397), so a store under a caller link is unreadable today; (b) also follow a link
-   owned by the caller in a directory the walk already trusts (no attacker can plant one there: their
-   link fails the owner check), keeping symlinked homes, but A1's link cases then need root to chown -h.
-   Recommendation: (a), and change check_retargeted to expect the earlier refusal naming the link.
-4. A3: docs/mechanisms/directory-provisioning.md (new), docs/mechanisms/agent-store.md (a sentence under
-   its provisioning table naming `--initialize-managed`), tests/docs/rule_exceptions.txt (check_docs.py
-   refuses mode and ACL wording outside the permissions table unless listed).
-Recommendation: rule on 3, and add these six paths to the file set (operator-input-doors holds src/detent_cli/**,
-not tests/detent_cli/**).
+Nothing.
 
 ## Evidence
 
@@ -69,6 +45,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A4 | suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
 
 Other jobs: probe 261230-145555-297758 cancelled (superseded).
+
+- msg-1 (lead: file set extended to the three tests, the two docs and rule_exceptions.txt; door tests
+  as recommended; caller links option a, D280): taken. test_state_door acl A and the container's
+  alice-parent case expect the ancestor refusal, test_founding check_retargeted expects the refusal
+  naming the link, A3 written; then the suite again.
 
 ## Result
 
