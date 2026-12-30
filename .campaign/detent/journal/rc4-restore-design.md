@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,38 +9,50 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Round 1 (design): `docs/design/restore.md` and `docs/design/restore-model.py` written from a
+  survey of today's code (authority, delivery, relay, reader, system tests) at Detent `66a0f143`.
+  The model passes (2,637 runs, no failure) and each of its 13 ablations fails.
 
 ## Next
 
-1. <step>
+1. Lead: launch the `design` reviewer (A4: `.campaign/detent/reviews/rc4-restoration-design.md`).
+2. Owner: rule Q1-Q4 in `docs/design/restore.md` (A5, PLAN.md rows). Recommendations: Q1 new
+   `cluster`; Q2 `"restore": true` credential field plus `restore` stanza plus the store marker;
+   Q3 `detent-authority export|restore ...` subcommands; Q4 the `cluster` change is the
+   authorization, relays take a fresh mirror directory.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Owner: Q1-Q4 (A5). Nothing else.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
+| A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job |
+| A3 | job pending (`model` check) |
+| A4 | review pending |
+| A5 | [decision] pending owner rulings Q1-Q4 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+Design only, no product code. Findings that change earlier documents:
+
+1. Keeping `cluster` does not work on today's code: a same-cluster agent store above the new head
+   gets `Ahead` and no frame (`src/detent_distribution/session_frames.cc:35-38`), and a relay
+   refuses the new group's lower seal (`src/detent_relay/namespace_relay.cc:263-264`). This
+   corrects post-release-compat.md's rc4 assumption.
+2. The blueprint's restore-only barrier route is unnecessary: health guides, per-voter offline
+   comparison proves (D6).
+3. The blueprint's stanza bypass is closed by a store-bound marker (D5).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Fresh triple (cluster, group, epoch) as founding draws it, pending Q1.
+- No new HTTP route (barrier dropped); ordinary credentials may be configured from the start.
+- Marker in `directory.history` carries the store identity; a voter never recreates a store it
+  had (vote amnesia), modeled as I7.
+- The document is about 2,700 words with tables, over the design-doc 2,000 ceiling: A1-A2 require
+  the what-changed, gate-row and build-step tables, and the model's ablation table is its evidence.
+- Live empty namespaces are recreated by a set and a delete (D4); T3 tests it.
