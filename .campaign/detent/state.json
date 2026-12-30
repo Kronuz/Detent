@@ -66466,8 +66466,8 @@
       "risk": "critical",
       "status": "landed",
       "title": "Release 1's operator inputs by effective value: every flag, variable and key",
-      "updated": "2026-12-22T11:44:15",
-      "worktree": "../Detent-wt/detent/rc5-operator-values"
+      "updated": "2026-12-30T10:47:32",
+      "worktree": ""
     },
     "rc5-platforms": {
       "accepted": {
