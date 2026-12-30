@@ -4,8 +4,8 @@
 The procedure, as primitives (each a crash point):
 
   validate   read the artifact once and check its trailer (D3); a bad artifact stops here
-  root i     found voter i's root: its configuration with the stanza, its node certificate (D1)
-  start i    first start with the stanza: marker, store, the store's identity into the marker (D5)
+  root i     found voter i's root with its marker: job, voter id, a drawn store identity (D1, D5)
+  start i    first start: create the named store, mark it created, run quarantined (D5)
   txn b      bootstrap transaction b, committed on a quorum; a lagging voter may miss the tail,
              and a leader change may lose the acknowledgement, retried with identical bytes (D4)
   seal       the restore session's close, the last bootstrap entry (D4)
@@ -14,28 +14,30 @@ The procedure, as primitives (each a crash point):
   receipt    the receipt from three equal attestations: the commit point (D7)
   install i  copy the receipt into voter i's history directory (D7)
   active i   start voter i; it validates the receipt against its own store and checkpoint (D5)
-  reset      reconfigure an agent and a relay to the new group (D8)
+  late       an ordinary producer opens a session and writes a namespace the restore never wrote
+  reset      reconfigure an agent and a relay, whose mirror directory is kept, to the new group (D8)
 
 Every file write is its primitives (D7): write a temporary name, sync it, link or rename it,
 sync the directory. A crash may tear an unsynced file and, before the directory sync, lose the
 new name (the `drop` dimension).
 
-Each run crashes after every primitive (and once runs to the end), then recovers six ways: all
-voters restarted with the stanza; restarted without it; the documented resume (install after a
-receipt; before it, restart quarantined, catch up, verify, receipt, install; bootstrap never);
-voter 1's journal wiped, history kept; voter 1's store rolled back one entry, with an older checkpoint;
-voter 1's whole directory copied over voter 2's, then the resume. The
-resume is also crashed at each of its own primitives and resumed again. Variables: which voter lags
-(none or any one) and which transaction loses its acknowledgement (none or any one).
+Each run crashes after every primitive (and once runs to the end), then recovers seven ways: all
+voters restarted; restarted from a configuration with no restore fields; the documented resume
+(install after a receipt; before it, a receipt from the attestations on disk, else restart
+quarantined, catch up, verify, receipt, install; bootstrap never); voter 1's journal wiped,
+history kept; voter 1's store rolled back one entry, with an older checkpoint; voter 1's data
+directory copied over voter 2's (voter 2 keeps its configuration), then the resume; voter 1's
+journal swapped in under voter 2's history. The resume is also crashed at each of its own
+primitives and resumed again. Variables: which voter lags (none or any one) and which
+transaction loses its acknowledgement (none or any one).
 
-At every state every live component receives every request: producer requests of the old and new
-identity with the ordinary and restore credentials, a compare-and-set carrying an old-group
-revision, a session, an old peer message; the reset agent and relay are offered old frames and an
-old voter's layouts (the old group may still run, Limits 2).
+At every state every live component is offered every identifier the old group issued (the
+document's table R1-R12): requests of the old identity, old-group positions, absence revisions
+and generations, an old incarnation's cursor, a session, an old peer message; the reset agent
+and relay are offered old frames and an old voter's layouts (the old group may still run).
 
 Invariants:
-  I1 fence     no new voter, reset agent or reset relay accepts anything of the old identity,
-               an old-group revision included
+  I1 fence     no new voter, reset agent or reset relay accepts any identifier of the old group
   I2 proof     a voter takes an ordinary credential only if active, and active only with a receipt
                of three equal attestations naming its own store, and its state equals the artifact
   I3 restore   an active voter refuses the restore credential, a quarantined one serves no session,
@@ -45,7 +47,7 @@ Invariants:
   I6 live      the run, and every resume of a bootstrapped job after one or two crashes, ends with
                every voter active and the agent and relay on the new group
   I7 amnesia   no voter recreates a store it has had (it would forget its votes), and no two
-               active voters run one store
+               running voters run one store
 
 Each ablation removes one design choice; the model must hold with none and fail with each.
 """
@@ -53,52 +55,74 @@ Each ablation removes one design choice; the model must hold with none and fail 
 from __future__ import annotations
 
 import itertools
+import re
 import sys
 from dataclasses import dataclass, field
 
 OLD, NEW = ("cluster0", "group0", "epoch0"), ("cluster1", "group1", "epoch1")
 KEEP = ("cluster0", "group1", "epoch1")  # Q1 (b): the restore keeps `cluster`
 OLD_CA, NEW_CA = "ca0", "ca1"
+OLD_INC, NEW_INC = (
+    "inc0",
+    "inc1",
+)  # namespace incarnations, derived from context and seed
 VOTERS, TXNS, JOB = 3, 3, "job1"
 SEAL = "seal"
 OLD_HEAD = 900  # the artifact header's revision, the export's cut
-OLD_ISSUED = 950  # the old group's last revision: past the cut (Limits 1)
-FLOOR = ((OLD_HEAD >> 48) + 1) << 48  # Q6 (a): the next revision era
-OLD_SEAL, NEW_SEAL = 900, 4  # relay seals: the old group's above the new group's
+OLD_ISSUED = (
+    950  # every position and revision the old group issued is in 1..950 (Limits 1)
+)
+OLD_GENERATIONS = 40  # every generation the old group issued is in 1..40
+FLOOR = ((OLD_HEAD >> 48) + 1) << 48  # Q6 (a): the next era
+OLD_SEAL, NEW_SEAL = (
+    900,
+    4,
+)  # relay seals are log indexes: the old group's above the new group's
 TORN = "torn"
 
 ABLATIONS = [
     "none",
-    "no-fence",  # voters ignore the request identity (D1)
+    "no-fence",  # voters ignore the request identity (D1, R1)
     "keep-cluster",  # the new group keeps `cluster` (Q1 b)
-    "old-ca",  # the new voters' certificates chain to the old CA (Q5 b)
-    "revisions-restart",  # the new group's revisions start at zero (Q6 b)
-    "stanza-only",  # quarantine follows the stanza, not the store's marker (D5)
-    "marker-late",  # the marker is written after the store (D5's order)
-    "create-missing",  # a voter with a marker naming a store, and none, creates one (D5)
+    "old-ca",  # the new voters' certificates chain to the old CA (Q5 b, R2)
+    "revisions-restart",  # no floor: revisions, positions, generations restart (Q6 c, R3)
+    "floor-bootstrap-only",  # the floor covers namespaces the bootstrap wrote, not later ones (R4)
+    "absent-zero",  # a name the group never wrote answers position 0, not the floor (R5)
+    "generations-restart",  # generations restart at 0; positions keep the floor (R7)
+    "incarnation-kept",  # the new group reuses the old incarnations, as an image load would (R8)
+    "mirror-unlabelled",  # the relay mirror records no cluster, so a kept mirror is kept (R10)
+    "marker-at-start",  # the marker is written at first start, from a stanza, not by `found` (D5)
+    "marker-unsynced",  # `found` publishes the root before the marker is durable (D5)
+    "store-unnamed",  # the marker names no store until the store exists (D5)
+    "no-voter-id",  # the marker records no voter id (D5)
+    "no-store-mismatch",  # a marker naming another store is not refused (D5)
+    "create-missing",  # a voter with a created store, and none, creates one (D5)
     "no-seal",  # the restore session is never closed (D4)
     "quorum-proof",  # verification trusts the quorum and skips the per-voter comparison (D6)
     "no-checkpoint",  # verification writes no checkpoint; the floor has nothing to read (D6)
+    "checkpoint-after-attest",  # each voter checkpoints after its attestation (D6)
+    "checkpoint-after-receipt",  # each voter checkpoints after the receipt, not before (D6)
     "receipt-two",  # the receipt is written from two attestations (D7)
     "receipt-unbound",  # the receipt is bound to neither the voter's store nor its floor (D7)
     "same-stores",  # the receipt does not require distinct storage identities (D7)
-    "checkpoint-after-receipt",  # each voter checkpoints after the receipt, not before (D6)
     "receipt-in-place",  # the receipt is created, written and synced under its name (D7)
     "install-in-place",  # each copy is created exclusively under its name (D7)
     "restore-active",  # an active voter accepts the restore credential (D5)
     "sessions-quarantine",  # a quarantined voter serves distribution sessions (D5)
     "new-bytes",  # a retry after a lost acknowledgement sends a new sequence (D4)
     "validate-late",  # the roots are created before the artifact is validated (D3)
-    "relay-mirror",  # the relay keeps its mirror across the reset (D8)
 ]
 
 
 @dataclass
 class Voter:
     root: bool = False
-    marker: dict | None = None
-    store: int | None = None  # storage identity; drawn fresh at each creation
+    marker: dict | None = None  # job, voter id, store identity, created
+    store: int | None = None  # storage identity
     log: list = field(default_factory=list)  # bootstrap entries applied, in order
+    late: bool = (
+        False  # holds the ordinary write of a namespace the restore never wrote
+    )
     checkpoint: int | None = None  # index of the checkpoint written at verification
     files: dict = field(
         default_factory=dict
@@ -134,6 +158,22 @@ class World:
         r = self.job.get("receipt")
         return r if isinstance(r, dict) else None
 
+    def floor(self, kind: str) -> int:
+        """Q6 (a): the state's floor for one kind of counter (R3-R7)."""
+        a = self.ablate
+        if a == "revisions-restart":
+            return 0
+        if kind == "late" and a == "floor-bootstrap-only":
+            return 0
+        if kind == "absent" and a == "absent-zero":
+            return 0
+        if kind == "generation" and a == "generations-restart":
+            return 0
+        return FLOOR
+
+    def incarnation(self) -> str:
+        return OLD_INC if self.ablate == "incarnation-kept" else NEW_INC
+
 
 def complete(w: World, v: Voter) -> bool:
     return v.log == w.expected()
@@ -141,6 +181,11 @@ def complete(w: World, v: Voter) -> bool:
 
 def sealed(v: Voter) -> bool:
     return SEAL in v.log
+
+
+def head(w: World, v: Voter) -> int:
+    """The bootstrapped namespace's position on this voter."""
+    return w.floor("bootstrap") + sum(1 for b in v.log if b != SEAL)
 
 
 def receipt_valid(w: World, i: int) -> bool:
@@ -162,52 +207,46 @@ def receipt_valid(w: World, i: int) -> bool:
     )
 
 
-def start(w: World, i: int, stanza: bool) -> None:
-    """D5's start-up table. The marker holds the job and, once created, the store's identity."""
+def start(w: World, i: int, restore_config: bool = True) -> None:
+    """D5's start-up table, read from the marker `found` wrote and the store.
+
+    `restore_config` (the configuration still names the restore) matters only to marker-at-start."""
     v = w.voters[i]
     if not v.root:
         v.mode = "refused"
         return
-    if v.marker is None:
-        if v.store is not None:
-            v.mode = "active"  # an ordinary voter, as today
-            return
-        if not stanza:
-            v.mode = "refused"  # a restore target started without its stanza
-            return
-        if w.ablate == "marker-late":
-            v.store = w.fresh_store()
-            w.crash_point("store", i)
-            v.marker = {"job": JOB, "store": v.store}
-        else:
-            v.marker = {"job": JOB, "store": None}
+    m = v.marker
+    if m is None:
+        if w.ablate == "marker-at-start" and restore_config and v.store is None:
+            v.marker = {"job": JOB, "voter": i, "store": None, "created": False}
             w.crash_point("marker", i)
-            v.store = w.fresh_store()
-            w.crash_point("store", i)
-            v.marker = {"job": JOB, "store": v.store}
-        v.mode = "quarantined"
+            m = v.marker
+        else:
+            if v.store is None:
+                v.store = w.fresh_store()  # an ordinary first start, as today
+            v.mode = "active"
+            return
+    if m["voter"] != i and w.ablate != "no-voter-id":
+        v.mode = "refused"  # another voter's directory
         return
     if v.store is None:
-        if v.marker["store"] is not None:
+        if m["created"]:
             if w.ablate != "create-missing":
                 v.mode = "refused"  # a store this voter had is missing: never recreated
                 return
             w.failures.append(f"I7: voter {i} recreates its store (vote amnesia)")
-        elif not stanza:
-            v.mode = "refused"
-            return
-        v.store = w.fresh_store()
-        v.log, v.checkpoint = [], None
-        v.marker = {"job": v.marker["job"], "store": v.store}
-    elif v.marker["store"] is None:
-        v.marker = {
-            "job": v.marker["job"],
-            "store": v.store,
-        }  # crashed between store and marker
-    elif v.marker["store"] != v.store:
-        v.mode = "refused"
+        v.store = m["store"] or w.fresh_store()
+        v.log, v.checkpoint, v.late = [], None, False
+        w.crash_point("store", i)
+    elif m["store"] is None:
+        pass  # store-unnamed, marker-at-start: the store found is adopted
+    elif m["store"] != v.store and w.ablate != "no-store-mismatch":
+        v.mode = "refused"  # another store
         return
-    if receipt_valid(w, i) or (w.ablate == "stanza-only" and not stanza):
+    if not m["created"] or m["store"] != v.store:
+        v.marker = {**m, "store": v.store, "created": True}
+        w.crash_point("created", i)
+    if receipt_valid(w, i):
         v.mode = "active"
     else:
         v.mode = "quarantined"
@@ -232,11 +271,32 @@ def accepts(
     return credential == "ordinary" or w.ablate == "restore-active"
 
 
-def stale_match(w: World, v: Voter) -> int | None:
-    """An old-group revision equal to a revision this voter issued (service.cc:339-342)."""
-    base = 0 if w.ablate == "revisions-restart" else FLOOR
-    issued = [base + b + 1 for b in v.log if b != SEAL]
-    return next((r for r in issued if r <= OLD_ISSUED), None)
+def stale_identifiers(w: World, v: Voter) -> list[str]:
+    """R3-R8: each old-group value a client may hold, offered to a voter serving ordinary clients."""
+    bad = []
+    # R3: a key's revision is its namespace position (state.cc:380-382).
+    issued = [
+        w.floor("bootstrap") + k
+        for k in range(1, head(w, v) - w.floor("bootstrap") + 1)
+    ]
+    # R4: a namespace first written after the restore (state.cc:169-175).
+    if v.late:
+        issued.append(w.floor("late") + 1)
+    if any(1 <= p <= OLD_ISSUED for p in issued):
+        bad.append("an old position matches a new one: a lost update")
+    # R5: the absence revision of a name the group never wrote (state.cc:128-131,317).
+    if not v.late and w.floor("absent") <= OLD_ISSUED:
+        bad.append("an old absence revision matches")
+    # R7: the restore producer's and the late producer's generations (state.cc:286-290).
+    generations = ([w.floor("generation") + 1] if v.log else []) + (
+        [w.floor("generation") + 2] if v.late else []
+    )
+    if any(1 <= g <= OLD_GENERATIONS for g in generations):
+        bad.append("an old generation names a new session")
+    # R8: a cursor of an old incarnation, labelled with this cluster by a kept relay mirror.
+    if w.incarnation() == OLD_INC:
+        bad.append("an old incarnation's cursor is answered with a delta")
+    return bad
 
 
 class Crash(Exception):
@@ -244,7 +304,7 @@ class Crash(Exception):
 
 
 def probe(w: World, where: str) -> None:
-    """Every request to every live component, checked against I1-I4."""
+    """Every request to every live component, checked against I1-I4 and I7."""
     receipt = w.receipt()
     restore_takers = 0
     for i, v in enumerate(w.voters):
@@ -271,10 +331,8 @@ def probe(w: World, where: str) -> None:
                 w.failures.append(
                     f"I2 {where}: voter {i} serves an ordinary credential unproven"
                 )
-            if (r := stale_match(w, v)) is not None:
-                w.failures.append(
-                    f"I1 {where}: voter {i} matches the old revision {r}: a lost update"
-                )
+            for f in stale_identifiers(w, v):
+                w.failures.append(f"I1 {where}: voter {i}: {f}")
         if accepts(w, v, "producer", w.identity, "restore"):
             restore_takers += 1
             if v.mode == "active":
@@ -285,19 +343,18 @@ def probe(w: World, where: str) -> None:
             w.failures.append(f"I3 {where}: quarantined voter {i} serves a session")
         if len(set(v.log)) != len(v.log):
             w.failures.append(f"I4 {where}: voter {i} applied an entry twice")
-    active = [v.store for v in w.voters if v.mode == "active"]
-    if len(set(active)) != len(active):
-        w.failures.append(f"I7 {where}: two active voters run one store")
+    running = [v.store for v in w.voters if v.mode in ("quarantined", "active")]
+    if len(set(running)) != len(running):
+        w.failures.append(f"I7 {where}: two running voters run one store")
     if receipt is not None and restore_takers * 2 > VOTERS:
         w.failures.append(
             f"I3 {where}: a quorum takes restore writes after the receipt"
         )
-    if w.agent is not None and w.agent["cluster"] == OLD[0]:
-        w.failures.append(
-            f"I1 {where}: the reset agent accepts an old frame"
-        )  # coordinator.cc:455-456
-    if w.relay is not None and w.relay["adopted_old"]:
-        w.failures.append(f"I1 {where}: the reset relay adopts an old voter's layouts")
+    if w.agent is not None and w.agent["cluster"] == OLD[0] and w.ca == OLD_CA:
+        # TLS passes only with the old CA; then the frame check reads `cluster` (coordinator.cc:455-456).
+        w.failures.append(f"I1 {where}: the reset agent accepts an old voter's frame")
+    if w.relay is not None and w.relay["data"] == "old":
+        w.failures.append(f"I1 {where}: the reset relay serves the old group's data")
 
 
 def client_live(w: World) -> list[str]:
@@ -307,14 +364,10 @@ def client_live(w: World) -> list[str]:
         return ["clients not reset"]
     if w.agent["cluster"] != w.identity[0]:
         bad.append("agent refuses the new group's frames")
-    elif OLD[0] == w.identity[0]:
-        bad.append(
-            "agent answered Ahead: idle"
-        )  # its store sits above the new head: session_frames.cc:35-38
-    if w.relay["seal"] != NEW_SEAL:
-        bad.append(
-            "relay refuses the new group's lower seal"
-        )  # namespace_relay.cc:263-264
+    elif OLD[0] == w.identity[0] and OLD_HEAD > max(head(w, v) for v in w.voters):
+        bad.append("agent answered Ahead: idle")  # session_frames.cc:35-38
+    if w.relay["data"] != "new":
+        bad.append("relay does not serve the new group")  # namespace_relay.cc:263-264
     return bad
 
 
@@ -337,6 +390,7 @@ class Run:
         self.pending: list[
             tuple[dict, str, object]
         ] = []  # names no directory sync made durable
+        self.unsynced_markers: list[Voter] = []
 
     def crash_point(self, label: str, i: int | None = None) -> None:
         self.labels.append(f"{label}{'' if i is None else ' ' + str(i)}")
@@ -349,7 +403,10 @@ class Run:
                         files.pop(name, None)
                     else:
                         files[name] = prior
+                for v in self.unsynced_markers:
+                    v.marker = None
             self.pending.clear()
+            self.unsynced_markers.clear()
             raise Crash()
         self.step += 1
         probe(self.w, f"after {self.labels[-1]}")
@@ -391,13 +448,24 @@ class Run:
         self.crash_point(f"{label} dirsync")
         return True
 
+    def make_root(self, i: int) -> None:
+        """One root, published whole with its marker (founding.cc:316-329)."""
+        w, v = self.w, self.w.voters[i]
+        v.root = True
+        if w.ablate != "marker-at-start":
+            store = None if w.ablate == "store-unnamed" else w.fresh_store()
+            v.marker = {"job": JOB, "voter": i, "store": store, "created": False}
+            if w.ablate == "marker-unsynced":
+                self.unsynced_markers.append(v)
+        self.crash_point("root", i)
+        self.unsynced_markers.clear()
+
     # The procedure.
     def validate(self) -> bool:
         w = self.w
         if w.ablate == "validate-late":
             for i in range(VOTERS):
-                w.voters[i].root = True
-                self.crash_point("root", i)
+                self.make_root(i)
         self.crash_point("validate")
         return w.artifact_ok
 
@@ -405,10 +473,9 @@ class Run:
         w = self.w
         for i in range(VOTERS):
             if not w.voters[i].root:
-                w.voters[i].root = True
-                self.crash_point("root", i)
+                self.make_root(i)
         for i in range(VOTERS):
-            start(w, i, stanza=True)
+            start(w, i)
             self.crash_point("start", i)
 
     def bootstrap(self) -> None:
@@ -439,7 +506,12 @@ class Run:
         w = self.w
         for i, v in enumerate(w.voters):
             equal = complete(w, v) or w.ablate == "quorum-proof"
-            if w.ablate not in ("no-checkpoint", "checkpoint-after-receipt"):
+            early = w.ablate not in (
+                "no-checkpoint",
+                "checkpoint-after-receipt",
+                "checkpoint-after-attest",
+            )
+            if early:
                 v.checkpoint = len(v.log)
                 self.crash_point("checkpoint", i)
             attestation = {
@@ -457,6 +529,9 @@ class Run:
                 in_place=False,
                 exclusive=False,
             )
+            if w.ablate == "checkpoint-after-attest":
+                v.checkpoint = len(v.log)
+                self.crash_point("checkpoint", i)
 
     def write_receipt(self) -> bool:
         w = self.w
@@ -503,14 +578,24 @@ class Run:
                 exclusive=False,
             )
         for i in range(VOTERS):
-            start(w, i, stanza=True)
+            start(w, i)
             self.crash_point("active", i)
+
+    def late_write(self) -> None:
+        """An ordinary producer opens a session and writes a namespace the restore never wrote."""
+        w = self.w
+        active = [v for v in w.voters if v.mode == "active"]
+        if len(active) * 2 > VOTERS:
+            for v in active:
+                v.late = True
+        self.crash_point("late")
 
     def catch_up(self) -> None:
         """Restart quarantined; consensus brings a lagging voter to the leader's log."""
         w = self.w
         for i in range(VOTERS):
-            start(w, i, stanza=True)
+            start(w, i)
+            self.crash_point("catch-up", i)
         full = max(
             (v.log for v in w.voters if v.store is not None), key=len, default=[]
         )
@@ -523,18 +608,25 @@ class Run:
     def reset_clients(self) -> None:
         w = self.w
         w.agent = {"cluster": w.identity[0]}
-        relay = {
-            "seal": OLD_SEAL if w.ablate == "relay-mirror" else 0,
-            "adopted_old": False,
-        }
-        # Its upstream list still names a surviving old voter (Limits 2), tried first.
-        for server_ca, seal, old in ((OLD_CA, OLD_SEAL, True), (w.ca, NEW_SEAL, False)):
+        # The relay is reconfigured with the new `cluster` and `ca`, its mirror directory kept.
+        relay = {"cluster": w.identity[0], "seal": OLD_SEAL, "data": "old"}
+        recorded = None if w.ablate == "mirror-unlabelled" else OLD[0]
+        if recorded is not None and recorded != relay["cluster"]:
+            relay["seal"], relay["data"] = (
+                0,
+                None,
+            )  # a mirror of another cluster is discarded
+        # Its upstream list still names a surviving old voter, tried first.
+        for server_ca, seal, data in (
+            (OLD_CA, OLD_SEAL, "old"),
+            (w.ca, NEW_SEAL, "new"),
+        ):
             if server_ca != w.ca or seal < relay["seal"]:
                 continue  # TLS refuses another CA; a lower seal is UpstreamBehind (namespace_relay.cc:263-264)
-            relay["seal"] = (
-                seal  # attempt() adopts layouts before any cluster check (namespace_relay.cc:280)
-            )
-            relay["adopted_old"] = relay["adopted_old"] or old
+            relay["seal"], relay["data"] = (
+                seal,
+                data,
+            )  # layouts adopted before any cluster check (:280)
         w.relay = relay
         self.crash_point("reset")
 
@@ -553,6 +645,10 @@ class Run:
         self.install_and_start()
         return True
 
+    def finish(self) -> None:
+        self.late_write()
+        self.reset_clients()
+
     def procedure(self) -> bool:
         if not self.validate():
             return False
@@ -564,7 +660,7 @@ class Run:
             self.stop()
             if not self.activate(rerun=True):
                 return False
-        self.reset_clients()
+        self.finish()
         return True
 
     def resume(self) -> bool:
@@ -574,6 +670,11 @@ class Run:
             v.mode = "down"
         if "receipt" in w.job:
             self.install_and_start()  # past the commit point: install is idempotent
+        elif (
+            all(isinstance(v.files.get("attestation"), dict) for v in w.voters)
+            and self.write_receipt()
+        ):
+            self.install_and_start()  # `restore activate` alone, on the attestations on disk
         elif all(v.store is not None for v in w.voters) and any(
             sealed(v) or (w.ablate == "no-seal" and complete(w, v)) for v in w.voters
         ):
@@ -581,7 +682,7 @@ class Run:
                 return False
         else:
             return False  # bootstrap does not resume: the targets stay quarantined (D4)
-        self.reset_clients()
+        self.finish()
         return True
 
 
@@ -590,21 +691,32 @@ def recover(run: Run, how: str) -> None:
     run.crash_at = None
     for v in w.voters:
         v.mode = "down"
-    if how in ("restart", "no-stanza"):
+    if how in ("restart", "plain"):
         for i in range(VOTERS):
-            start(w, i, stanza=how == "restart")
+            start(w, i, restore_config=how == "restart")
     elif how == "resume":
         run.resume()
-    elif how == "clone":
-        # Voter 1's whole directory, history included, copied over voter 2's; the job resumes.
+    elif how in ("clone", "swap"):
         a, b = w.voters[1], w.voters[2]
-        b.store, b.log, b.checkpoint = a.store, list(a.log), a.checkpoint
-        b.marker, b.files = (dict(a.marker) if a.marker else None), dict(a.files)
-        run.resume()
+        if how == "clone":
+            # Voter 1's data directory, history included, over voter 2's; voter 2 keeps its configuration.
+            b.marker, b.files = (dict(a.marker) if a.marker else None), dict(a.files)
+        if a.store is not None:
+            b.store, b.log, b.checkpoint, b.late = (
+                a.store,
+                list(a.log),
+                a.checkpoint,
+                a.late,
+            )
+        if how == "clone":
+            run.resume()
+        else:
+            for i in range(VOTERS):
+                start(w, i)
     elif how in ("wipe", "rollback"):
         v = w.voters[1]
         if how == "wipe":
-            v.store, v.log, v.checkpoint = None, [], None
+            v.store, v.log, v.checkpoint, v.late = None, [], None, False
         else:
             # A filesystem snapshot one entry older: its checkpoint, if any, is at its own head.
             v.log = v.log[:-1]
@@ -612,8 +724,11 @@ def recover(run: Run, how: str) -> None:
                 None if v.checkpoint is None else min(v.checkpoint, len(v.log))
             )
         for i in range(VOTERS):
-            start(w, i, stanza=True)
+            start(w, i)
     probe(w, f"recovered by {how}")
+
+
+RECOVERIES = ("restart", "plain", "resume", "wipe", "rollback", "clone", "swap")
 
 
 def live(w: World) -> list[str]:
@@ -645,7 +760,7 @@ def scenario_procedure(ablate: str) -> tuple[int, list[str], list[str]]:
             else [f"I6 {tag}: {b}" for b in live(full.w)]
         )
         for k, drop in itertools.product(range(full.step), (False, True)):
-            for how in ("restart", "no-stanza", "resume", "wipe", "rollback", "clone"):
+            for how in RECOVERIES:
                 run, hit = crashed(ablate, lag, lost, k, drop)
                 if not hit:
                     break
@@ -690,7 +805,8 @@ def scenario_artifact(ablate: str) -> tuple[int, list[str]]:
 
 def main() -> int:
     status = 0
-    for ablate in ABLATIONS:
+    only = sys.argv[1:] or ABLATIONS
+    for ablate in only:
         art_runs, failures = scenario_artifact(ablate)
         runs, more, labels = scenario_procedure(ablate)
         failures += more
@@ -698,7 +814,12 @@ def main() -> int:
         if ablate == "none":
             print(f"primitives ({len(labels)}): {', '.join(labels)}")
         holds = not failures
-        print(f"{ablate:20} runs {runs:7}  failures {len(failures):6}")
+        kinds = sorted(
+            {m.group(0) for f in failures for m in re.finditer(r"\bI\d\b", f)}
+        )
+        print(
+            f"{ablate:26} runs {runs:7}  failures {len(failures):6}  {' '.join(kinds)}"
+        )
         for line in failures[:2]:
             print("   e.g.", line)
         expected = ablate == "none"
