@@ -5,30 +5,27 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+faultfs's `drop_last_mark` can pop a mark another, concurrent barrier pushed, so a crash model can lose an ordering point it should keep (hunt.md row 25, faultlab-plain-data-barrier durability review N2, N4 at faultlab:1e9cf69), and no test fails if `barrier()` stops calling `order_pushed`. Row 21 in the same seam: faultlab_memory_io_gen (FAULTLAB_REGENERATE_MEMORY_IO=ON) does not compile against faultlab's current IO seam (memory_io_gen.cc:24).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test with two barriers in flight drops one barrier's mark and checks by value that the other's mark and its ordering survive; a `--fails-without` job at main's drop_last_mark fails it.
+- A2 A test fails when `barrier()` stops calling `order_pushed`: a `--fails-without` job at that mutant (refs/mutants/hunt-faultlab-barrier-mark/<name>) fails.
+- A3 A job configures with FAULTLAB_REGENERATE_MEMORY_IO=ON, builds faultlab_memory_io_gen and regenerates the fixture; the regenerated fixture equals the checked-in one, or the change is committed with sector_test passing on it.
+- A4 [artifact] CHANGELOG.md names the drop_last_mark fix.
+- A5 The suite check passes at the landed code.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: hunt.md rows 25 and 21, one seam. Rows were "after release (D193)": v1.0.0 has shipped.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

@@ -5,30 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+consensus's simulation checks committed membership by comparing each node with its own durable log, so a node left on a stale base after a snapshot install passes it: 443 forced installs over a non-founding base, and mutant install-keeps-base survives (job 261207-131111-2e1ae4; hunt.md row 18, consensus-committed-membership review F3). An oracle of the group's committed configuration catches it.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The simulation keeps an oracle of the group's committed configuration (the configuration each commit index fixes) and checks every node's applied membership against it by value, at every step it checks today.
+- A2 Mutant install-keeps-base is killed: a `--fails-without` job at its mutant commit (refs/mutants/hunt-sim-membership-oracle/install-keeps-base) runs the simulation and fails, naming the node and index.
+- A3 The simulation at the head passes the seeds it ran before (the journal names the seed count and run time before and after; run time within 1.2x).
+- A4 The suite check passes at the landed code.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: hunt.md row 18. A test-strength fix: no production code changes unless the oracle finds a real defect, which goes to the lead first.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

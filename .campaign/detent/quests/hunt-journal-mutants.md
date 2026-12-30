@@ -5,30 +5,27 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A mutant whose search text no longer occurs proves nothing, and journal's test/mutants.py exits 0 when a mutant is killed, so a campaign `--fails-without` job reads a kill as "passed without the fix" (hunt.md rows 22, 26, 30: 16 entries match nothing at main; journal-recovery-sync worked around the exit code). This is consensus's hunt-mutant-leader-sync (consensus:1f288fc) for journal.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A job at the head applies every mutant in every journal mutant file to the head and reports each by name: 0 fail to apply. The journal lists each repaired or removed mutant with its file:line and why.
+- A2 test/mutants.py exits nonzero when a mutant is killed and 0 when it survives, so a `--fails-without` job at a mutant commit fails exactly when the test catches it; a job shows one killed mutant failing and one survivor passing.
+- A3 Each repaired mutant is killed: a `--fails-without` job at its mutant commit (refs/mutants/hunt-journal-mutants/<name>) runs the test the file names for it and fails.
+- A4 [artifact] A ctest in the suite applies every mutant to the checkout (no build) and fails naming any that does not apply; a job at a commit with one search text broken shows it failing.
+- A5 The suite check passes at the landed code.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: hunt.md rows 22, 26 and 30 as one class. Removing a mutant needs the code it mutated to be gone; a mutant whose fault still exists elsewhere is repaired to the new text. Rows were "after release (D193)": v1.0.0 has shipped.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

@@ -5,30 +5,25 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+In consensus's transport, Peers `close()` skips `session_closed` when `session_open` threw, so a channel whose open failed never hears its close (hunt.md row 51, peers-refusal-names re-review F8 at consensus:514f008). Unreachable with SnapshotChannel today, reachable by any channel whose session_open throws.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test with a channel whose `session_open` throws checks by value that `close()` calls `session_closed` exactly once for it and that the other sessions close as before; a `--fails-without` job at main's peers.h fails it.
+- A2 No other channel callback order changes: the peers tests pass, and the journal names the callback sequence before and after for a normal open and close.
+- A3 The suite check passes at the landed code.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: hunt.md row 51.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
