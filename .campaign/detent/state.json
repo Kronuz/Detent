@@ -45123,7 +45123,13 @@
         "src/detent_local/directory.hh",
         "include/detent_local/directory.hh",
         "tests/detent_local/test_directory*.cc",
-        "tests/detent_local/CMakeLists.txt"
+        "tests/detent_local/CMakeLists.txt",
+        "tests/detent_cli/test_state_door.cc",
+        "tests/detent_cli/test_state_door_container.sh",
+        "tests/detent_authority/test_founding.py",
+        "docs/mechanisms/directory-provisioning.md",
+        "docs/mechanisms/agent-store.md",
+        "tests/docs/rule_exceptions.txt"
       ],
       "landed": [],
       "lenses": [
@@ -45136,7 +45142,7 @@
       "risk": "high",
       "status": "active",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2026-12-30T14:43:07",
+      "updated": "2026-12-30T15:41:11",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
