@@ -20981,6 +20981,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1671"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:05:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:05:02",
+      "by": "campaign",
+      "closed": "not landing: correctness review is CHANGES (F1, F2 blocking); fix round running; lenses=correctness now set so land enforces it",
+      "id": "msg-1672",
+      "settles": {
+        "todo": "069ea6cc"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-faultlab-barrier-mark (nothing keeps it from landing; new): `campaign land hunt-faultlab-barrier-mark`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
