@@ -22,6 +22,8 @@ None.
 
 Lead, 2026-12-30: high risk, security lens; the rule matches the leaf's trust check so there is one ownership rule (no new user-visible refusal beyond paths an attacker controls: removal or narrowing of behavior for an honest operator is the owner's, so stop and ask if a legitimate layout is refused).
 
+Lead, 2026-12-30 (D280): option a, every link on S's path but root-owned system aliases is refused; check_retargeted expects the earlier refusal naming the link. File set adds the two door tests (their refusals move to the ancestor; operator-input-doors hands them over), test_founding.py, docs/mechanisms/directory-provisioning.md, docs/mechanisms/agent-store.md and tests/docs/rule_exceptions.txt. test_state_door_container.sh: expect the refusal for alice's other-writable parent and keep the mask check on a bob-owned parent.
+
 ## May land early
 
 None.
