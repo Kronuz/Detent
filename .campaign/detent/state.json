@@ -44118,21 +44118,63 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/hunt-faultlab-barrier-mark",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-30T14:22:17",
+          "ci": {
+            "commit": "8573a875371b845be7af0b782926b1146a5ca721",
+            "runs": [
+              52821024790
+            ]
+          },
+          "commit": "8573a875371b845be7af0b782926b1146a5ca721",
+          "criteria": {
+            "A1": "261230-134940-897880, 261230-131439-7f7425, 261230-131456-a43c6c; fails without: 261229-223829-70329c, 261229-223839-b76142, 261229-223848-b07def, 261229-223857-5fbf38, 261229-223904-2d6c45, 261229-223911-2e91a4, 261230-005847-462b1d, 261230-035908-17bc24, 261230-035911-cdf808, 261230-035915-e3563e, 261230-035918-3e3dd5, 261230-035921-983abc, 261230-035924-e57d82, 261230-035927-b9b08f, 261230-035934-11d488, 261230-035937-630c78, 261230-035940-70dee4, 261230-035943-ce8c4a, 261230-035946-df9f1f, 261230-101010-72e382, 261230-101020-c7171f, 261230-101031-abd6ee, 261230-101043-2e18cb, 261230-131449-c35ba5",
+            "A2": "261230-134940-897880; fails without: 261229-223918-e376da, 261230-035950-c1358c",
+            "A3": "261230-135005-00866e",
+            "A4": "CHANGELOG.md 2026-12-29 \"A failed ordering point never happened\" at faultlab:abd7888",
+            "A5": "261230-131456-a43c6c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "8573a875371b845be7af0b782926b1146a5ca721",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-131456-a43c6c",
+              "level": "light",
+              "seconds": 135.2,
+              "state": "done",
+              "what": "hunt-faultlab-barrier-mark check suite at 8573a875371b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "8573a875371b845be7af0b782926b1146a5ca721",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+          "reason": "",
+          "tested": "8573a875371b845be7af0b782926b1146a5ca721"
+        }
+      ],
       "lenses": [
         "correctness",
         "design"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-30T13:28:26",
-      "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
+      "updated": "2026-12-30T14:22:18",
+      "worktree": ""
     },
     "hunt-frames-service-invariant": {
       "accepted": {},
