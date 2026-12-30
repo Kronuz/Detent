@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261230-035900-51613d 261230-035908-17bc24 261230-035911-cdf808 261230-035915-e3563e 261230-035918-3e3dd5 261230-035921-983abc 261230-035924-e57d82 261230-035927-b9b08f 261230-035930-03c862 261230-035934-11d488 261230-035937-630c78 261230-035940-70dee4 261230-035943-ce8c4a 261230-035946-df9f1f 261230-035950-c1358c 261230-035956-d0e6b9 261230-035959-3847db
+State: waiting on jobs 261230-035911-cdf808 261230-035915-e3563e 261230-035918-3e3dd5 261230-035921-983abc 261230-035924-e57d82 261230-035927-b9b08f 261230-035930-03c862 261230-035934-11d488 261230-035937-630c78 261230-035940-70dee4 261230-035943-ce8c4a 261230-035946-df9f1f 261230-035950-c1358c
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,6 +73,11 @@ f4-by-epoch e57d82, f5-no-guard b9b08f, stage-by-epoch 03c862 (F8), next-point-t
 no-push-bytes 630c78 (F9), no-repush-erase 70dee4, always-flushed ce8c4a, dup-next df9f1f; A2:
 no-order-pushed c1358c (all 261230-0359xx). Suite 261230-035956-d0e6b9 (A5); A3
 261230-035959-3847db. Round 1-2 evidence below stands for the record.
+Read whole so far: head 51613d GREEN, oracle 45024 configs 0 differ (792 settled-names configs,
+data equal); drop-last-mark 17bc24 RED (A1 case, oracle 17544 differ, settled-mark case); suite
+d0e6b9 exit 0, 18/18, faultlab_model 196 s under ctest -j4 (TIMEOUT 300: a margin to watch on a
+loaded host); A3 3847db FIXTURE EQUAL. The 13 other mutant jobs were still queued at 05:41 (host
+busy with strict holds), so this run ended; read each log for its FAIL lines when they finish.
 
 All read whole: head model_test GREEN, oracle 5916 configs 0 differ; each fails-without RED on
 its named case (oracle diffs: f1 102, f2 1542, f3 1726, previous-point 230, f4 1428 plus the
