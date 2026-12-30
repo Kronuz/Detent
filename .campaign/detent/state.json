@@ -43904,12 +43904,11 @@
       "milestone": "",
       "needs": [],
       "provides": [],
-      "reason": "started by force: disjoint files: peers.h and test/transport/peers_test*.cc against test/simulation_test.cc; the overlap reported is the shared consensus repository and CMake build only",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "Peers close() reports session_closed even when session_open threw",
-      "updated": "2026-12-29T18:56:23",
+      "updated": "2026-12-29T19:17:09",
       "worktree": "../consensus-wt/detent/hunt-peers-close-throw"
     },
     "hunt-peers-late-append-tsan": {
