@@ -178,6 +178,19 @@
         "text": "D243, per the architecture review at Detent:cd66f8f0 (option b): delete ruling 5's ancestor-owner rule and root's rows; R1 no start founds as root in either mode and nothing creates the default S implicitly as root (release 1's refusal at authority main.cc:128 plus a remedy line); R2 every program uses S only when it opens as the caller's own (one helper, O_NOFOLLOW|O_DIRECTORY, fstat: owner is the effective user, no group or other write), and founding checks the descriptor provision_directory returns before its first write, with mkdir/rename/sync relative to it. Rulings 2 and 3 (one rename, founding in S never writing C), B9's default and B10's non-throwing read stay. Revision 8; model job 261221-224612-c955c2 holds (33,697 runs, 0 failures), root admitted fails (261221-225958-3517bb). C3 splits into state-door and authority-founding."
       }
     },
+    "rc2-first-read-repeat": {
+      "at": 1798635777.546208,
+      "base": {},
+      "decisions": [
+        {
+          "at": "2026-12-30T07:02:57",
+          "was": "converge rc2-first-read-repeat: 6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc2-first-read-repeat --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "extended by 1 rounds: D277"
+        }
+      ],
+      "evidence": 6,
+      "extend": 1
+    },
     "rc4-restore-design": {
       "at": 1798605139.233501,
       "base": {
@@ -21363,6 +21376,12 @@
       "id": "msg-1699",
       "origin": "campaign-v3",
       "text": "campaign-v3: installed agent-campaign:83ab43a (dotfiles:e9a2611), quest drain-backfill (for Detent msg-752, Xapiand msg-760); worker restarted. While a due drain (strict or exclusive) waits on light jobs the queue started, the worker now backfills queued light jobs that end by then, shortest first within the queue's own priority tiers; once that work overruns, only jobs ending within DRAIN_SLACK (10 min) start, until it reaches its --minutes. A job's length is its measured one, or its declared --minutes. The drain's ceiling is unchanged. Not yet covered: a drain pending behind a session's bare quiet light hold (msg-760's case): quest drain-outside-holds is in progress; until it lands, run long builds as campaign jobs (--level light), not bare quiet holds. No action."
+    },
+    {
+      "at": "2026-12-30T06:52:08",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1700"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -64224,7 +64243,7 @@
       "risk": "low",
       "status": "active",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-30T02:45:34",
+      "updated": "2026-12-30T07:02:57",
       "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
     },
     "rc3-sustained-capacity": {
