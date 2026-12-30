@@ -1,6 +1,6 @@
 # hunt-peers-hog-timing: journal
 
-State: ready for review
+State: waiting on jobs 261230-172830-9db434 261230-172837-c5ec88 261230-172913-e1786e 261230-172928-2333ff
 Quest: .campaign/detent/quests/hunt-peers-hog-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs: A1 plain + fails-without at the mutant, A2 20 runs under burners, A3 verify. Then report.
+1. campaign wait the four jobs (A1 plain 9db434, A1 mutant c5ec88, A2 e1786e, A3 suite 2333ff); paste brief table into Evidence; write Result.
 
 ## Blocked on
 
