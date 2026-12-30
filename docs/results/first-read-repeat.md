@@ -220,3 +220,41 @@ Main gained the S9.1 image writer's code, so every repeat ran again at 54f8f679b
 running:1000 repeat 4.
 
 All four rounds: 31,972 of 32,000 samples below 1 ms, p99 below 1 ms in 158 of 160 runs.
+
+## 5M (rc2-first-read-5m)
+
+The pinned 5M corpus exported as one table entry per namespace (D8): 5,099,900 records in
+1,000 namespaces. A1: job 261230-111627-8476ac reads sampled keys of every namespace by value.
+Strict runs at 05de4b219c6d, 200 fresh reads each (A2), the slowest samples' phases in each log (A3):
+
+| Cell | Repeat | Job | Below 1 ms | p50 us | p99 us | Max us |
+|---|---|---|---|---|---|---|
+| 5m-running | 1a | 261230-111548-1cbcf8 | 198/200 | 565 | 916 | 1175 |
+| 5m-running | 1b | 261230-111548-1cbcf8 | 200/200 | 595 | 796 | 984 |
+| 5m-running | 2a | 261230-111555-cb8293 | 196/200 | 641 | 1223 | 2665 |
+| 5m-running | 2b | 261230-111555-cb8293 | 199/200 | 588 | 987 | 1444 |
+| 5m-running | 3a | 261230-111603-c7f352 | 198/200 | 522 | 927 | 1060 |
+| 5m-running | 3b | 261230-111603-c7f352 | 199/200 | 491 | 784 | 1024 |
+| 5m-running | 4a | 261230-111610-7a239b | 200/200 | 506 | 823 | 993 |
+| 5m-running | 4b | 261230-111610-7a239b | 200/200 | 504 | 846 | 901 |
+| 5m-running | 5a | 261230-111619-3a946b | 199/200 | 626 | 875 | 1011 |
+| 5m-running | 5b | 261230-111619-3a946b | 200/200 | 624 | 775 | 839 |
+| 5m-stopped | 1a | 261230-111517-54dbd6 | 200/200 | 601 | 874 | 906 |
+| 5m-stopped | 1b | 261230-111517-54dbd6 | 199/200 | 502 | 918 | 1003 |
+| 5m-stopped | 2a | 261230-111525-e513a5 | 199/200 | 574 | 883 | 1114 |
+| 5m-stopped | 2b | 261230-111525-e513a5 | 200/200 | 624 | 790 | 918 |
+| 5m-stopped | 3a | 261230-111531-1e1cbb | 200/200 | 577 | 731 | 791 |
+| 5m-stopped | 3b | 261230-111531-1e1cbb | 200/200 | 520 | 919 | 975 |
+| 5m-stopped | 4a | 261230-111536-9a3bf3 | 199/200 | 498 | 715 | 1166 |
+| 5m-stopped | 4b | 261230-111536-9a3bf3 | 200/200 | 517 | 786 | 952 |
+| 5m-stopped | 5a | 261230-111542-d501f3 | 199/200 | 521 | 983 | 1081 |
+| 5m-stopped | 5b | 261230-111542-d501f3 | 200/200 | 505 | 942 | 989 |
+
+Publisher stopped: 1,996 of 2,000 samples below 1 ms; p99 below 1 ms in 10 of 10 runs; p50
+498-624 us, p99 715-983 us. Publisher running: 1,989 of 2,000 below 1 ms; p99 below 1 ms in 9
+of 10 runs; p50 491-641 us, p99 775-987 us in those 9, and 1,223 us in running repeat 2a.
+
+At 5M the tail is work, not stalls: in 261230-111555-cb8293 the slowest samples spend 617-776
+us of CPU in lookup against a median of 376, with up to 53 faults against 36 (one 2,665 us
+sample adds a 1.8 ms stall to that). p50 is about 0.1-0.2 ms above the 10K cells' and p99 sits
+at 0.7-1.0 ms, so the 1 ms p99 bound holds at 5M with little margin.
