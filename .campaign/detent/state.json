@@ -21197,6 +21197,12 @@
         "todo": "d8483342"
       },
       "text": "to do, critical path first:\ntodo: finish rc2-first-read-repeat (nothing moved it for 3 h: ready for review (lead: evidence reruns at the head, the probe fix changed the code); to land: criteria without evidence at f77b86178079: A1 (A1: names no file (an artifact criterion names a path in the repository); `campaign status rc2-first-read-repeat` lists them); new): `campaign status rc2-first-read-repeat`"
+    },
+    {
+      "at": "2026-12-30T02:10:34",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1687"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -67486,17 +67492,50 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-30T02:15:38",
+          "ci_skipped": "CI run 52684889269 green at dae6647a; the commits since change only the journal",
+          "commit": "ea822401f9678005187bba1a2fb3e308bdcac521",
+          "criteria": {
+            "A1": "[artifact] tests/detent_reader/get_identity.tsv (head record, Detent:97b343a2 code); comparison job 261230-011815-bb3479 (rerun of 28507e at the head) (`get_identity.sh compare`, BASE=e7f56ae7; the tool refuses `--for A1` on an artifact criterion); earlier c8ec9e: 6,052 of 12,136 exit 1",
+            "A2": "261229-231215-a8e456",
+            "A3": "261229-231215-a8e456; fails without: 261229-220103-c4d38b, 261229-220107-323144, 261229-231218-c18309, 261229-231221-ee692a, 261229-231223-b75aa9",
+            "A4": "261229-231226-c227fc",
+            "A5": "[decision] PLAN.md row D275",
+            "A6": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "dae3eb0837001c48fc80633bef3ab85b0bd4c810",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-011819-e3571c",
+              "level": "light",
+              "seconds": 1609.7,
+              "state": "done",
+              "what": "reader-get-identity check suite at dae3eb083700"
+            }
+          ],
+          "final": true,
+          "from": "4721a7adafa48e13a3dedefb396bc94321ccd9fc",
+          "later": [],
+          "reason": "",
+          "tested": "60d8b06eb45ff3c0b47f37dd06f8d522dd32ed50"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "detent get matches the pre-reader-core binary on a 2,000-knob identity table, and the core matches ReadView at 5M (reader T5)",
-      "updated": "2026-12-30T02:15:21",
-      "worktree": "../Detent-wt/detent/reader-get-identity"
+      "updated": "2026-12-30T02:16:43",
+      "worktree": ""
     },
     "reader-s1-s4": {
       "accepted": {},
