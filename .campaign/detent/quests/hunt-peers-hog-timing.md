@@ -5,30 +5,25 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+peers_test.cc:1355's "5 ms hog: commits" check (slowest 2,061 ms under a light hold, job 261222-145727-67ae03) holds under machine load without loosening what it proves (D152): it checks that a 5 ms hog does not stop commits, by progress or by a bound derived from the work done, not by a wall-clock limit a loaded host can exceed.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The check states what it proves and keeps catching its mutant: a fails-without job at a mutant where the hog does block commits (the test must fail there), tagged `--for A1`.
+- A2 It passes under load: the test run 20 times under a light job while another light job saturates the CPUs (a stress command in the same job), every run green, tagged `--for A2`.
+- A3 The consensus suite passes at the landed code, and CI on every leg.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-30: hunt row peers_test.cc:1355; low risk (one test). Never raise a timeout as the fix.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
