@@ -25345,8 +25345,8 @@
       "risk": "high",
       "status": "landed",
       "title": "detent set: the producer command, its state file through the door",
-      "updated": "2026-12-23T20:02:08",
-      "worktree": "../Detent-wt/detent/cli-set"
+      "updated": "2026-12-30T10:46:04",
+      "worktree": ""
     },
     "client-local-source": {
       "accepted": {},
