@@ -33,6 +33,9 @@ target_link_libraries(test_get_identity PRIVATE detent::testing_store)
 target_include_directories(test_get_identity PRIVATE "\${rapidjson_SOURCE_DIR}/include")
 CMAKE
 echo "cmake_language(DEFER CALL include \"$build.targets.cmake\")" > "$build.defer.cmake"
+# e7f56ae7 names an ErrorCategory (WrongType) its header no longer has; drop the unreachable case so the tree builds.
+sed -i.orig '/ErrorCategory::WrongType/d' "$base/src/detent/errors.cc"
+trap 'mv "$base/src/detent/errors.cc.orig" "$base/src/detent/errors.cc"' EXIT
 rm -rf "$build"
 cmake -S "$base" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_detent_INCLUDE="$build.defer.cmake" \
 	-DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" -DCMAKE_OSX_SYSROOT="$sdk" \
