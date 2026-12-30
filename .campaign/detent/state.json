@@ -66749,6 +66749,42 @@
       "title": "Reader design: libdetent_reader",
       "updated": "2026-11-08T15:38:04"
     },
+    "reader-get-identity": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_reader/test_get_identity.cc",
+        "tests/detent_reader/get_identity.json",
+        "tests/detent_reader/get_identity.tsv",
+        "tests/detent_reader/CMakeLists.txt",
+        "tests/detent_reader/get_identity_5m.*"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "detent get matches the pre-reader-core binary on a 2,000-knob identity table, and the core matches ReadView at 5M (reader T5)",
+      "updated": "2026-12-29T19:07:47"
+    },
     "reader-s1-s4": {
       "accepted": {},
       "after": [],
