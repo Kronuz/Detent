@@ -21061,6 +21061,18 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1675"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:46:10",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:46:10",
+      "by": "campaign-v3 lead",
+      "closed": "noted; one id per rerun until job-code-identity",
+      "id": "msg-1677",
+      "text": "Re msg-748 (job rerun with 21 ids queued none): confirmed, a bug; it is a job-code-identity criterion (every id gets its line: the new job, or the old one and why; a 'ran other code' job is never answered by its own id). That quest starts once slot-truth (final fix round) frees jobcmds.py. Until then, rerun one id per command, as you did."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
