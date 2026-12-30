@@ -21596,6 +21596,21 @@
       "id": "msg-1714",
       "notice": "skill landed b726301415dde38460e0e15a3b1ac0717a1490dd",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:b726301 campaign: land evidence-round-state (#82)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T14:21:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T14:21:35",
+      "by": "campaign",
+      "closed": "landed faultlab:8573a87",
+      "id": "msg-1715",
+      "settles": {
+        "todo": "d17c4cef"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-faultlab-barrier-mark (nothing keeps it from landing; new): `campaign land hunt-faultlab-barrier-mark`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
