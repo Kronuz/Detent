@@ -48094,7 +48094,7 @@
         "test/host_test.cc",
         "test/journal_test.cc"
       ],
-      "journal": "../Detent-wt/detent/journal-faultfs",
+      "journal": "",
       "landed": [
         {
           "at": "2026-11-18T11:57:36",
@@ -48141,8 +48141,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "journal: its MemoryIO tests and fuzzers run on faultlab's faultfs (faultlab step 5)",
-      "updated": "2026-11-18T11:57:38",
-      "worktree": "../journal-wt/detent/journal-faultfs"
+      "updated": "2026-12-30T10:47:11",
+      "worktree": ""
     },
     "journal-faultlab-repin": {
       "accepted": {},
