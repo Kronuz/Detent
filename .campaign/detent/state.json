@@ -63,6 +63,24 @@
         "text": "D258, per the architecture review (Detent:1de66c48), probes 261223-130533-bf97f2 and 261223-130656-6cc1ff: D256 and D257 stand. A request's identity is its body's bytes at (producer, generation, sequence); a resend in other bytes is identity_conflict, and exactly once rests on the sequence. A diverged status (identity_conflict, and unknown_session after a new producer name) clears the session as well as the request, so the remedy works (producer.cc:531, 541, 572). producer-state.md says both, and that /result's out_of_order is a read, not a fence (consensus core.h:1271). test_set adds kept_carried, same_bytes and remedy, with one mutant per case. The rest of the evidence is resubmitted at the new head. The unread canonical digest (state_codec.cc:511-520) is removed by its own quest; a per-request salt for identical bytes from a restored state goes to the owner."
       }
     },
+    "hunt-faultlab-barrier-mark": {
+      "at": 1798622546.015336,
+      "base": {
+        "correctness": 2,
+        "design": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-30T03:22:28",
+          "was": "converge hunt-faultlab-barrier-mark: a blocking correctness finding of class 'a dropped point leaves the crash model as if it never happened' again, after an earlier round's. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge hunt-faultlab-barrier-mark --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
+          "what": "ruling: Class: a dropped point leaves the crash model as if it never happened (round 1 F1-F4, round 2 F8-F9). It ends by one oracle, not more instance tests: the suite's drop_oracle becomes the reviewer's extended oracle (ext_oracle in .scratch/detent/review-hunt-faultlab-barrier-mark-r2/), every interleaving of open, stage, push, write, check and drop for up to three points, with points opening after drops, an op after each check and kept points staging a file, compared with the reference that runs only the kept points. Every branch of drop_mark, inode::forget (next_point, the pushed-bytes fallback) and file::stage's lookup has a mutant that this oracle kills, each a fails-without job. The F7 skip is narrowed to exactly F7's condition (F10).; the count resets after a design-lens APPROVE reviewed after it"
+        }
+      ],
+      "evidence": 3,
+      "ruling": {
+        "text": "Class: a dropped point leaves the crash model as if it never happened (round 1 F1-F4, round 2 F8-F9). It ends by one oracle, not more instance tests: the suite's drop_oracle becomes the reviewer's extended oracle (ext_oracle in .scratch/detent/review-hunt-faultlab-barrier-mark-r2/), every interleaving of open, stage, push, write, check and drop for up to three points, with points opening after drops, an op after each check and kept points staging a file, compared with the reference that runs only the kept points. Every branch of drop_mark, inode::forget (next_point, the pushed-bytes fallback) and file::stage's lookup has a mutant that this oracle kills, each a fails-without job. The F7 skip is narrowed to exactly F7's condition (F10)."
+      }
+    },
     "journal-turnlog-shrink": {
       "at": 1798323759.921088,
       "base": {
@@ -43705,7 +43723,8 @@
       "journal": "../Detent-wt/detent/hunt-faultlab-barrier-mark",
       "landed": [],
       "lenses": [
-        "correctness"
+        "correctness",
+        "design"
       ],
       "milestone": "",
       "needs": [],
@@ -43714,7 +43733,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-30T01:18:37",
+      "updated": "2026-12-30T03:22:28",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
