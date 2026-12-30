@@ -43887,7 +43887,7 @@
         "test/model_test.cc",
         "test/fixtures/memory_io_gen.cc",
         "test/fixtures/memory_io_gen.cmake",
-        "test/CMakeLists.txt",
+        "CMakeLists.txt",
         "CHANGELOG.md",
         "docs/mechanisms/crash-model.md"
       ],
@@ -43918,7 +43918,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-30T03:22:28",
+      "updated": "2026-12-30T10:53:48",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
