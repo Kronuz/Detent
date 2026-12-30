@@ -29,7 +29,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 0. Round 2 (f77b8617, 20 jobs): 7,995 of 8,000 below 1 ms; the one miss is f6340c stopped:1 run 1
    (195/200, five samples 2.1-16.7 ms): CPU per phase at the median, wall 8-64x: a stall, not work.
    Both rounds: 15,994 of 16,000, p99 under 1 ms in 79 of 80 runs. A4 profile 261230-014826-21b4ed passed: every mark's p90 under 160 us, p99 636/696 us; no slow phase,
-   so f6340c's slow samples are stalls (see docs/perf/first-read-repeat.md).
+   so f6340c's slow samples are stalls (see docs/results/first-read-repeat.md).
 
 1. A4: profile job (stopped, 1 and 1,000 namespaces) at ba0fb43f; read its phase medians/p90 against
    the slowest sample above. The stall shows as system time with equal faults.
@@ -70,9 +70,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | docs/perf/first-read-repeat.md (both rounds' tables and every job id); rerun jobs at f77b8617: 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
+| A1 | docs/results/first-read-repeat.md (both rounds' tables and every job id); rerun jobs at f77b8617: 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
 | A2 | moved to rc2-first-read-5m by the lead; not this quest's (quest file on main) |
-| A3 | the same 20 rerun jobs (A/A pair each, differences in docs/perf/first-read-repeat.md): 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
+| A3 | the same 20 rerun jobs (A/A pair each, differences in docs/results/first-read-repeat.md): 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
 | A4 | 261230-014826-21b4ed (profile at the head), 261229-213659-ac254b (profile before) |
 | A5 | 261229-224427-542c41 selftest at f77b8617 |
 | A6 | D276 |
@@ -109,7 +109,7 @@ Profile patch: `first-read-probe.py` anchored `attach.decode_root` on `metadata_
 `attach()`; it now follows the `root.cursor` check (ba0fb43f). All other anchors verified against main.
 The patch file is outside the quest's set (the lead asked for it); the profile also runs 1 namespace.
 
-Round-1 jobs (the 20 at 6ce44687, ids in docs/perf/first-read-repeat.md) are superseded in the rows by
+Round-1 jobs (the 20 at 6ce44687, ids in docs/results/first-read-repeat.md) are superseded in the rows by
 the rerun but stand as round 1.
 
 ## Rulings I made
