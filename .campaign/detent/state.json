@@ -33762,7 +33762,7 @@
         "test/driver_simulation.cc",
         "docs/mechanisms/simulation*.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-simulation-asan-timeout",
+      "journal": "",
       "landed": [
         {
           "at": "2026-11-24T00:37:03",
@@ -33810,8 +33810,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "consensus_simulation stays well inside its timeout under ASan",
-      "updated": "2026-11-24T00:37:28",
-      "worktree": "../consensus-wt/detent/consensus-simulation-asan-timeout"
+      "updated": "2026-12-30T10:46:23",
+      "worktree": ""
     },
     "consensus-snapshot-first-flight": {
       "accepted": {
