@@ -43247,6 +43247,8 @@
     "hunt-faultlab-barrier-mark": {
       "accepted": {},
       "after": [],
+      "base": "b3a0c6cbd36a390fbaf1c993e6c620c7e4419a8c",
+      "branch": "quest/detent/hunt-faultlab-barrier-mark",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -43270,6 +43272,7 @@
         "test/CMakeLists.txt",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-faultlab-barrier-mark",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -43277,9 +43280,10 @@
       "provides": [],
       "repo": "../faultlab",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-29T18:53:44"
+      "updated": "2026-12-29T18:56:07",
+      "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
       "accepted": {},
