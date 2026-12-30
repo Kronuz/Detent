@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261229-205800-aa2f54 261229-205807-e74c0e
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
