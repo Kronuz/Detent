@@ -21457,6 +21457,19 @@
         ]
       },
       "text": "rc2-first-read-repeat landed: unlocks rc2-first-read-5m"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T10:00:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T10:00:03",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:737a5bb (drain-outside-holds); campaign-v3 installs",
+      "id": "msg-1705",
+      "notice": "skill landed 737a5bba073d7397f9e718135fd06b864754a0dd",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:737a5bb campaign: land drain-outside-holds (#80)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
