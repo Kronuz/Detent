@@ -60824,8 +60824,8 @@
       "risk": "high",
       "status": "dropped",
       "title": "knob observability OB1-OB3 in the reader core",
-      "updated": "2026-12-01T03:24:30",
-      "worktree": "../Detent-wt/detent/observability-core"
+      "updated": "2026-12-30T10:44:23",
+      "worktree": ""
     },
     "observability-design": {
       "accepted": {
