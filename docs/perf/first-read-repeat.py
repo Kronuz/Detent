@@ -1,4 +1,4 @@
-"""RC-2 first-read repeatability on main (docs/perf/first-read-repeat.md, reader.md T2).
+"""RC-2 first-read repeatability on main (docs/results/first-read-repeat.md, reader.md T2).
 
   prepare OUT PART...   light, in the tree's checkout: a Release build of the tree (pinned LLVM
       23.1.2, DETENT_READ_COUNTERS=OFF, the first-read gate's checks) and the stores PART names:
