@@ -45150,7 +45150,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/hunt-rotate-held-tsan",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-27T08:53:46",
@@ -45191,8 +45191,8 @@
       "risk": "high",
       "status": "landed",
       "title": "consensus rotate_held-caller and -server pass under TSan",
-      "updated": "2026-12-27T08:53:56",
-      "worktree": "../consensus-wt/detent/hunt-rotate-held-tsan"
+      "updated": "2026-12-30T10:46:54",
+      "worktree": ""
     },
     "hunt-rotate-stream-both": {
       "accepted": {
