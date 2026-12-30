@@ -20,8 +20,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the three jobs whole. Expected: suite fails test_state_door's macOS "acl A" case (Blocked on 2).
-2. A3 and the two test expectations once the lead extends the file set (Blocked on).
+1. Read the A1/A2 jobs whole. Suite 261230-150031-16d1ab failed as predicted: 270/272, test_state_door
+   (acl A, Blocked on 1) and test_founding (retargeted, Blocked on 3); test_local_directory_provisioning
+   passed in it.
+2. A3 draft is in .scratch/hunt-provision-directory-walk/directory-provisioning.md (untracked); the test expectations and A3 once the lead extends the file set (Blocked on).
 
 ## Blocked on
 
@@ -35,10 +37,20 @@ ancestor (the quest's own A1 case), so their expected values change; both files 
    /srv/states/alice-parent, alice's and mode 0777; expected "own". Now refused: alice-parent is owned
    by alice (and other-writable), the A1 case. Recommendation: expect the refusal (an ancestor any user
    can write is attacker-controlled, within the Decision), and keep the mask check on a bob-owned parent.
-3. A3: docs/mechanisms/directory-provisioning.md (new), docs/mechanisms/agent-store.md (a sentence under
+3. tests/detent_authority/test_founding.py check_retargeted (review F3): HOME is a caller-made link
+   (home -> home-a) retargeted after provisioning; expected EX_CONFIG naming S/.founding after its
+   tries. Now refused at provisioning naming `.../retargeted/home is a symbolic link`, nothing written.
+   This is the one honest-layout question (Decision: "stop and ask"): a caller's own link on S's path
+   (a symlinked HOME or ~/.local) is refused. Options: (a) as the quest reads, refuse every link but the
+   system's root-owned aliases; this is already the reader's rule for the store (open_publisher_directory,
+   detent_reader core.cc:397), so a store under a caller link is unreadable today; (b) also follow a link
+   owned by the caller in a directory the walk already trusts (no attacker can plant one there: their
+   link fails the owner check), keeping symlinked homes, but A1's link cases then need root to chown -h.
+   Recommendation: (a), and change check_retargeted to expect the earlier refusal naming the link.
+4. A3: docs/mechanisms/directory-provisioning.md (new), docs/mechanisms/agent-store.md (a sentence under
    its provisioning table naming `--initialize-managed`), tests/docs/rule_exceptions.txt (check_docs.py
    refuses mode and ACL wording outside the permissions table unless listed).
-Recommendation: add these five paths to the file set (operator-input-doors holds src/detent_cli/**,
+Recommendation: rule on 3, and add these six paths to the file set (operator-input-doors holds src/detent_cli/**,
 not tests/detent_cli/**).
 
 ## Evidence
