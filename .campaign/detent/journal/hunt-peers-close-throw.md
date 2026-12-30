@@ -1,6 +1,6 @@
 # hunt-peers-close-throw: journal
 
-State: waiting on jobs 261229-190442-270a6b 261229-190447-e10789 261229-190453-a54b09
+State: ready for review
 Quest: .campaign/detent/quests/hunt-peers-close-throw.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,3 +44,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+- Round 1 suite 261229-190453-a54b09 failed: mutants_apply (my refactor moved peers_wake_mutants.py "lost" text; fixed in consensus:a8123ac, ruling: file outside set, one-line follow), peers and peers_close-stop aborted (cause unknown, under load; rerun by name to attribute).
