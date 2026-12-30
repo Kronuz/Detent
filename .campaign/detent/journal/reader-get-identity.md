@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: waiting on jobs 261229-214150-c8ec9e (A1 BASE record at the head; do not move the head until it ends: a commit cancels it)
+State: blocked on lead: A1's premise fails (BASE `detent get` cannot read a store BASE's own libdetent_testing wrote); scale job 261229-215804-947969 (untagged probe of A4) queued
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,7 +24,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Lead: A1 as written cannot be recorded. Record job 261229-214150-c8ec9e (BASE=e7f56ae7, built after dropping BASE's stale `WrongType` case) ran, but 6,052 of its 12,136 `ok` rows exit 1 with `ERR Uninitialized: (no durable local generation available)`: BASE's `detent get` reads no knob from the store BASE's own writer made. Cause (lldb): `read_selected(dir, uid, "n0")` throws because BASE's testing writer publishes a one-entry `selected` table and BASE's get asks the table for the knob's namespace entry; per-namespace tables came with 407e4410 (`Read namespace delivery's per-namespace table in the reader core`), which BASE lacks. A single-namespace JSON fails the same way. BASE also rejects the head writer's per-namespace store ("invalid local generation descriptor"). So the pre-S7 binary has no readable store from any writer in either tree, and the table would record the failure, not get's behaviour.
+Options: (1) retire A1 and pin the table from the head binary (a regression pin; drop "pre-S7 equals head"); recommended, since the quest's own narrower option says T5 may be covered by scenario rows and the head table is already recorded (12,586 rows, out/head.tsv, all `ok` rows exit 0). (2) Build BASE plus the one reader hunk of 407e4410 and its writer layout: no longer the pre-S7 binary. (3) Record BASE through a BASE agent publishing per-namespace entries: heavy, and BASE's agent needs a source to publish from.
+A2/A3 wait for this ruling (the replay needs the committed table; `get_identity.sh replay` exists). A4 is independent: scale job 261229-215804-947969 will say whether the 5M driver passes.
 
 ## Evidence
 
@@ -37,8 +39,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | record job 261229-214150-c8ec9e (BASE=e7f56ae7, pending; writes .scratch/detent/reader-get-identity/out/base.tsv; 261229-192652-9e0f76 and 261229-211842-1f9534 failed to build/stage BASE, fixed); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
-| A4 | 5M job 261229-192657-12744c (pending; resubmit `--for A4` after State ready for review) |
+| A1 | BLOCKED, see Blocked on: record job 261229-214150-c8ec9e (BASE=e7f56ae7, ran, rows unusable; writes .scratch/detent/reader-get-identity/out/base.tsv; 261229-192652-9e0f76 and 261229-211842-1f9534 failed to build/stage BASE, fixed); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
+| A4 | 5M probe 261229-215804-947969 (queued, untagged; resubmit `--for A4` once State is ready for review; 261229-192657-12744c failed on the parser cap, fixed) |
 
 ## Result
 
