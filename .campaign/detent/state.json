@@ -64289,7 +64289,9 @@
         "docs/perf/first-read-repeat.md",
         "docs/perf/first-read-repeat.py",
         "tests/detent_system/first_read_phases.cc",
-        "docs/results/first-read-repeat.md"
+        "docs/results/first-read-repeat.md",
+        "src/detent_testing/generation_writer.cc",
+        "include/detent_testing/generation_writer.hh"
       ],
       "landed": [],
       "lenses": [],
@@ -64302,7 +64304,7 @@
       "risk": "low",
       "status": "active",
       "title": "The 5M first-read cell: an export that writes one entry per namespace, and 200 fresh reads at 5M (RC-2)",
-      "updated": "2026-12-30T09:29:44",
+      "updated": "2026-12-30T11:02:03",
       "worktree": "../Detent-wt/detent/rc2-first-read-5m"
     },
     "rc2-first-read-repeat": {
