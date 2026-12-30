@@ -115,7 +115,7 @@ Scripts are in `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-hunt-fau
      = 1080. At head, 792 of them differ in names only, with data equal, and 360 match whole.
      Outside the predicate every config is compared whole, and all of them match.
    - Whether the 792 name differences are exactly F7's is probe `patches/f7-exact.py` (job
-     ac2a16, pending). It drops the tolerance and keeps, in the reference, each failing point
+     ac2a16, cancelled before it ran). It drops the tolerance and keeps, in the reference, each failing point
      whose window holds a full sync. That is exact, because such a sync clears every mark before
      the point's check.
 4. **A failed stage (D3, main).** A fault on a listed file's stage (op::sync, `file.h:183-192`)
@@ -148,7 +148,7 @@ Scripts are in `/Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-hunt-fau
 Non-blocking notes:
 - F10: the predicate is F7's static condition, and outside it every config is compared whole.
   Inside it, 360 of 1152 configs match whole, and in those a names-only regression would pass.
-  Job ac2a16 measures an exact reference. If it shows 0 differ, swapping it in tightens the
+  The f7-exact probe (ac2a16, cancelled before it ran) measures an exact reference. If it shows 0 differ, swapping it in tightens the
   check, which D152 allows, and removes the data-only tolerance.
 - Q5, confirm mapping for correctness. F8 = 261230-035930-03c862 (stage-by-epoch fails-without).
   F9's next_point = 261230-035934-11d488 (next-point-true). F9's pushed-bytes fallback =
@@ -159,8 +159,8 @@ Non-blocking notes:
 
 ## Not run
 
-- Pending, required next round: ac2a16 (f7-exact), which settles Q3. It was still queued when
-  this review was written.
+- Required next round: f7-exact (`patches/f7-exact.py`), which settles Q3. Job ac2a16 was
+  cancelled before it ran: `run.sh build|run f7-exact` reruns it.
 - Mapped stores, keep faults and power cuts in the oracle (D2).
 - h written between a kept point's open and its check. The model stages at check time, which is
   pre-existing.
