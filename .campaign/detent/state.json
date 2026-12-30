@@ -20960,6 +20960,21 @@
       "closed": "noted: until runner-hygiene lands, contributors drop --cwd with --build and cd in the command",
       "id": "msg-1669",
       "text": "Re msg-745 (--build with --cwd): confirmed, a bug. Ruled: --build runs at the checkout or slot root and only the command runs in --cwd; a --cwd still missing after the build fails naming it. It is a runner-hygiene criterion; that quest starts once slot-truth (landing now) frees runner.py. Until then, drop --cwd and start the command with 'cd build/DIR &&' instead."
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:58:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:58:26",
+      "by": "campaign",
+      "closed": "5 of 6 passed (three fails-without fail as required); interrupted 257686 rerun; contributor is waiting on it",
+      "id": "msg-1670",
+      "settles": {
+        "todo": "5f46d784"
+      },
+      "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261229-205010-51b449, 261229-205026-257686, 261229-205028-5029a8, 261229-205031-32e8df, 261229-205033-ae130d and 261229-205035-a8da3b, which ended (done, interrupted) 11 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
