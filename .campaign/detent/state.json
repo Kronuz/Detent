@@ -24151,8 +24151,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "authority tests: restart_wake fails 27 of 40 on main; daemon_ready's cleanup races the daemon's exit",
-      "updated": "2026-11-30T18:40:35",
-      "worktree": "../Detent-wt/detent/authority-test-reliability"
+      "updated": "2026-12-30T10:46:00",
+      "worktree": ""
     },
     "benchmarks-5m-rows": {
       "accepted": {},
