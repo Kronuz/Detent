@@ -8,6 +8,7 @@
 //        first_read_phases --micro DIR ITERATIONS                    warm per-operation means
 //        first_read_phases --generate DIR NAMESPACES KNOBS           the gate's store
 //        first_read_phases --publish DIR NAMESPACES                  a running publisher, until killed
+//        first_read_phases --publish-into DIR NAMESPACE              the same over a one-namespace store
 #include <charconv>
 #include <chrono>
 #include <filesystem>
@@ -184,12 +185,12 @@ void generate(char **argv) {
 	std::cout << "{\"revision\":" << writer.publish_json(json) << ",\"namespaces\":" << namespaces
 			  << ",\"knobs\":" << knobs << "}\n";
 }
-// A running publisher: a one-knob delta to `n0` every 20 ms, collected every 16, until killed.
-[[noreturn]] void publish(char **argv) {
-	detent::testing::GenerationWriter writer(argv[2], detent::testing::GenerationWriter::Layout::PerNamespace);
-	const auto names = scope(integer<std::uint64_t>(argv[3]));
+// A running publisher: a one-knob delta to `target` every 20 ms, collected every 16, until killed.
+// `names` is every namespace of the store, sorted.
+[[noreturn]] void publish(const char *store, const std::vector<std::string> &names, const std::string &target) {
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
 	for (std::int64_t tick = 1;; ++tick) {
-		writer.publish_delta(names, "n0", {{"n0:tick", tick}}, {});
+		writer.publish_delta(names, target, {{target + ":tick", tick}}, {});
 		if (tick == 1)
 			std::cout << "publishing" << std::endl;
 		if (tick % 16 == 0)
@@ -265,10 +266,12 @@ int main(int argc, char **argv) try {
 	else if (argc == 5 && mode == "--generate")
 		generate(argv);
 	else if (argc == 4 && mode == "--publish")
-		publish(argv);
+		publish(argv[2], scope(integer<std::uint64_t>(argv[3])), "n0");
+	else if (argc == 4 && mode == "--publish-into")
+		publish(argv[2], {argv[3]}, argv[3]);
 	else
 		throw std::invalid_argument("use --client|--phases DIR NAMESPACE KEY EXPECTED, --micro DIR ITERATIONS, "
-									"--generate DIR NAMESPACES KNOBS or --publish DIR NAMESPACES");
+									"--generate DIR NAMESPACES KNOBS, --publish DIR NAMESPACES or --publish-into DIR NAMESPACE");
 	return 0;
 } catch (const std::exception &e) {
 	std::cerr << "first_read_phases: " << e.what() << '\n';
