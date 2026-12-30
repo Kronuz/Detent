@@ -12,15 +12,26 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Driver `docs/perf/first-read-repeat.py` (prepare 10k|5m, measure CELL, selftest, report) at
+  b4e5b051. Branch code equals main 67c9f765 (only `.campaign/` differs). Smoke job
+  261229-192211-263ab2 (light, prepare 10k+5m, one run stopped:1, probes the test writer on the
+  5M store).
+- 5M store: the r12 store directory is gone; its records survive as the pinned corpus
+  `.scratch/dense/corpus-5m.bin` (SHA-256 bb87ae5d...c835, dense-pages-model's extract of
+  `5000000-restore-r12/agent-0/generations`). prepare converts it to the varint body
+  (`one-knob-type-corpus.py`) and exports it with main's `first_read_export` (1 namespace).
 
 ## Next
 
-1. <step>
+1. Read the smoke; then round 1: State ready for review, submit selftest (A5), 5 strict jobs per
+   10K cell (A1, A3), 5m-stopped (A2, A3); State waiting on jobs.
+2. 5m-running: needs a publisher over the 5M store (see Blocked on if the probe refuses).
+3. Misses: `first-read-gate.sh profile` strict jobs for the cells that miss (A4).
+4. Write `docs/perf/first-read-repeat.md` from the logs (`first-read-repeat.py report`).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet.
 
 ## Evidence
 
