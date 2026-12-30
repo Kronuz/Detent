@@ -45261,6 +45261,35 @@
       "updated": "2026-12-30T10:43:34",
       "worktree": ""
     },
+    "hunt-release-mutant-scoring": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "ctest --test-dir build -L release --output-on-failure",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/release/**",
+        "tests/**/*mutant*.patch",
+        "tests/ctest_mutant.sh",
+        "tests/**/mutants/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Release mutants: only a value or record failure is a kill, and a rotted mutant fails loudly",
+      "updated": "2026-12-30T14:42:06"
+    },
     "hunt-rest-config-commit": {
       "accepted": {
         "correctness": {
