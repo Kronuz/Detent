@@ -71376,8 +71376,8 @@
       "risk": "high",
       "status": "landed",
       "title": "EX-1: one resource-accounting implementation in allocators",
-      "updated": "2026-11-30T23:52:17",
-      "worktree": "../Detent-wt/detent/resource-adoption"
+      "updated": "2026-12-30T10:47:35",
+      "worktree": ""
     },
     "restart-capacity": {
       "accepted": {
