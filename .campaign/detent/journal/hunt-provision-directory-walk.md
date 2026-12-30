@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 261230-150018-6b46af 261230-150025-534b1c 261230-150031-16d1ab
+State: blocked on lead: file set for two door tests and the docs, and the caller-link layout ruling (Blocked on 3)
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,10 +20,9 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the A1/A2 jobs whole. Suite 261230-150031-16d1ab failed as predicted: 270/272, test_state_door
-   (acl A, Blocked on 1) and test_founding (retargeted, Blocked on 3); test_local_directory_provisioning
-   passed in it.
-2. A3 draft is in .scratch/hunt-provision-directory-walk/directory-provisioning.md (untracked); the test expectations and A3 once the lead extends the file set (Blocked on).
+1. After the lead's ruling: update test_state_door.cc (acl A), test_state_door_container.sh (alice-parent),
+   test_founding.py (retargeted) to the new refusals; write A3 from the .scratch draft
+   (.scratch/hunt-provision-directory-walk/directory-provisioning.md); rerun the suite (A4); push for CI.
 
 ## Blocked on
 
@@ -64,7 +63,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261230-150018-6b46af passed at 3f1d90fc (every case `ok`; foreign-owner case skipped, not root: the 0777 and 0770 ancestor cases stand in); fails-without 261230-150025-534b1c at mutant a53321c1: every refusal case prints FAIL (links first/middle/last/trailing slash, other- and group-writable ancestor, both swaps), the compliant tree, sticky ancestor and system temp cases `ok` |
+| A2 | the same two jobs: "swap between walks" and "swap during the walk" `ok` at head, FAIL at the mutant |
+| A3 | blocked: docs outside the file set |
+| A4 | suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
+
+Other jobs: probe 261230-145555-297758 cancelled (superseded).
 
 ## Result
 
