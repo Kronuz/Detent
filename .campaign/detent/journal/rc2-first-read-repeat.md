@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review
+State: waiting on jobs 261229-195624-c6b538 to 261229-195722-944d4b (26, listed in Evidence)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,14 +44,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/first-read-repeat.md`; 10K cell jobs, five per cell, two runs each, in order stopped:1, running:1, stopped:1000, running:1000: 261229-193524-fb52ba 261229-193528-6fe26e 261229-193533-e6c809 261229-193537-665dcc 261229-193541-f6c21f 261229-193545-ff8aa1 261229-193549-83915e 261229-193553-9df6e7 261229-193558-8162da 261229-193602-96c3df 261229-193605-f80cab 261229-193610-45b41f 261229-193614-2d4e3e 261229-193619-772df8 261229-193623-67dbf4 261229-193628-8e6ab8 261229-193632-312fab 261229-193635-df2905 261229-193640-f316b3 261229-193644-465b90 (pending) |
-| A2 | 5m-stopped: 261229-193500-f37cf1 261229-193504-3dec3a (pending); 5m-running: see Blocked on |
-| A3 | every cell job above is an A/A pair (pending) |
-| A4 | 261229-193507-6dd180 gate profile, stopped and running, 1 and 1,000 namespaces (pending); each run's `slowest` field |
-| A5 | 261229-193445-736b96 selftest, passed |
+| A1 | [artifact] `docs/perf/first-read-repeat.md` (results pending); five jobs per cell, two runs each: stopped:1 261229-195637-157442 261229-195639-648379 261229-195641-5256b5 261229-195644-0e675d 261229-195646-30bd8d; running:1 261229-195648-ba8eb7 261229-195650-d8ed97 261229-195653-b44661 261229-195655-e97765 261229-195658-cac4d6; stopped:1000 261229-195700-d3e87a 261229-195702-0bb1f2 261229-195704-32dd7a 261229-195707-a2ae9f 261229-195709-cf1a2f; running:1000 261229-195711-ecef8b 261229-195714-edd75b 261229-195716-174cb9 261229-195718-4bc72a 261229-195720-862628 (pending) |
+| A2 | 5m-stopped 261229-195627-7e0531 261229-195629-ed5fab; 5m-running 261229-195632-a591d8 261229-195634-7ce2b3 (pending) |
+| A3 | every A1 and A2 job is an A/A pair of runs (pending) |
+| A4 | 261229-195722-944d4b gate profile, both states, 1 and 1,000 namespaces (pending); each run's `slowest` samples with phases |
+| A5 | 261229-195624-c6b538 selftest (pending) |
 | A6 | [decision] pending the numbers |
 
-Other jobs: 261229-192211-263ab2 (smoke, cancelled by the tool before it ran).
+Other jobs: 261229-192211-263ab2 and 261229-195611-d15051 (smokes, cancelled before they ran); 261229-193445-736b96 (selftest, passed at ccad24ec); 261229-193500-f37cf1 (5m-stopped at ccad24ec, superseded by the publisher change: its build showed the test writer opens the 5M store and refused only the `n0` delta target); the 22 round-1 jobs at ccad24ec cancelled before they ran.
 
 ## Result
 
@@ -61,4 +61,13 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 The 5M `5000000-restore-r12` store is the pinned r12 corpus (`.scratch/dense/corpus-5m.bin`,
+  SHA-256 bb87ae5d...c835) converted to main's varint body and exported by main's
+  `first_read_export` as one namespace: the r12 store directory is gone and main reads only the
+  current format. 40 integer keys without overrides, sampled with seed 0x524541444552.
+- R2 A1 is an [artifact] criterion, so the 10K cell jobs are tagged A3; the A1 row cites them.
+- R3 Each job is one cell, two runs back to back (an A/A pair, A3); five jobs per 10K cell, two per
+  5M cell. Strict jobs are capped at 10 minutes by the tool (D135's 30 is the outer bound).
+- R4 A run below 200/200 still passes its job: the job fails only on a failed read or publisher.
+- R5 `first_read_phases --publish-into DIR NAMESPACE`: the gate's publisher over the 5M store's
+  `primary` namespace; `--publish DIR N` is unchanged, both one function.
