@@ -67343,7 +67343,9 @@
         "tests/detent_reader/get_identity.json",
         "tests/detent_reader/get_identity.tsv",
         "tests/detent_reader/CMakeLists.txt",
-        "tests/detent_reader/get_identity_5m.*"
+        "tests/detent_reader/get_identity_5m.*",
+        "tests/detent_reader/get_identity.sh",
+        "src/detent_testing/generation_writer.cc"
       ],
       "landed": [],
       "lenses": [],
@@ -67354,7 +67356,7 @@
       "risk": "low",
       "status": "active",
       "title": "detent get matches the pre-reader-core binary on a 2,000-knob identity table, and the core matches ReadView at 5M (reader T5)",
-      "updated": "2026-12-29T19:08:57",
+      "updated": "2026-12-29T23:13:29",
       "worktree": "../Detent-wt/detent/reader-get-identity"
     },
     "reader-s1-s4": {
