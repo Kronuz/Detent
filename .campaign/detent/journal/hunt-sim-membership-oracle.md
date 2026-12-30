@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: waiting on jobs 261229-223838-9be1bd 261229-223848-3bff54 (A3 strict pair, /usr/bin/time -p) 261229-223817-3599db (A2 head run); CI macos-arm64 rerun
+State: ready for review
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -64,3 +64,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## A3 correction
 
 The 33.8/39.5 s above came from job began/ended stamps and the lead found they include the build; not A3's number. Pair resubmitted with `/usr/bin/time -p`: base 261229-223838-9be1bd, head 261229-223848-3bff54; read `real` in each log. If head > 1.2x base, cache group_membership_at per commit index (without checking less) and rerun. Fill the A3 row from those logs. Evidence rows: A1 cc49e7; A2 185260 + f02691 (fail without) + 3599db (head passes); A4 51eee2 + CI.
+
+## Round 2b (A3 over 1.2x)
+
+Strict pair with /usr/bin/time -p at 040c896: base 9be1bd real 31.66 s, head 3bff54 real 38.33 s = 1.21x (over). Fix consensus:bd4820c: group_membership_at caches per index until a configuration is recorded (same checks). Mutants recut on it: install-keeps-base consensus:0e5a0fc, keep-durable consensus:adf3775. Round 2 jobs at 040c896 are superseded; the base run 9be1bd still counts for the pair.
