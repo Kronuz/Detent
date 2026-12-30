@@ -23515,8 +23515,8 @@
       "risk": "high",
       "status": "dropped",
       "title": "Design: should the authority build its own trie and pages, and serve pages or records by range",
-      "updated": "2026-11-24T12:05:41",
-      "worktree": "../Detent-wt/detent/authority-pages-design"
+      "updated": "2026-12-30T10:42:12",
+      "worktree": ""
     },
     "authority-restart-wake": {
       "accepted": {
