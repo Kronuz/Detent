@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: ready for review
+State: waiting on jobs 261229-231215-a8e456 261229-231218-c18309 261229-231221-ee692a 261229-231223-b75aa9 261229-231226-c227fc
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,9 +40,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] tests/detent_reader/get_identity.tsv (head record, Detent:97b343a2 code); comparison job 261229-220123-28507e (`get_identity.sh compare`, BASE=e7f56ae7; the tool refuses `--for A1` on an artifact criterion); earlier c8ec9e: 6,052 of 12,136 exit 1 |
-| A2 | replay 261229-220057-99d00c |
-| A3 | fails-without 261229-220100-cee027 (default-untrusted), 261229-220103-c4d38b (hash-ignored), 261229-220107-323144 (exit0-missing) |
-| A4 | scale 261229-220114-725cf3 (947969 cancelled, superseded) |
+| A2 | replay 261229-231215-a8e456 (earlier 261229-220057-99d00c at 71c5afad) |
+| A3 | fails-without 261229-231218-c18309 (hash-ignored), 261229-231221-ee692a (exit0-missing), 261229-231223-b75aa9 (untrusted-open; default-untrusted is equivalent, see Rulings) |
+| A4 | scale 261229-231226-c227fc (725cf3 failed on the writer ledger, fixed at 9db53532) |
 
 ## Result
 
