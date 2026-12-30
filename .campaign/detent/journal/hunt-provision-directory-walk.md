@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: ready for review
+State: waiting on jobs 261230-150018-6b46af 261230-150025-534b1c 261230-150031-16d1ab
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,20 +15,31 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round 1 code at 3f1d90fc (src/detent_local/directory.cc, include/detent_local/directory.hh,
   tests/detent_local/test_directory.cc). Mutant refs/mutants/hunt-provision-directory-walk/walk-unchecked
   = a53321c1 (head with directory.cc at main; 813b7348 superseded). Probe 261230-145555-297758 cancelled
-  (superseded by 3f1d90fc).
+  (superseded by 3f1d90fc). Round 1 jobs at 3f1d90fc: A1+A2 test 261230-150018-6b46af, fails-without at
+  a53321c1 261230-150025-534b1c, suite 261230-150031-16d1ab (--for A4).
 
 ## Next
 
-1. Probe passes: State "ready for review", submit A1/A2 (test at head, --fails-without at 813b7348),
-   `campaign verify --for A4`; then State "waiting on jobs".
-2. A3 once the lead extends the file set (Blocked on).
+1. Read the three jobs whole. Expected: suite fails test_state_door's macOS "acl A" case (Blocked on 2).
+2. A3 and the two test expectations once the lead extends the file set (Blocked on).
 
 ## Blocked on
 
-- Lead: A3's docs are outside the file set. Needed: docs/mechanisms/directory-provisioning.md (new: the
-  walk's rule), docs/mechanisms/agent-store.md (one sentence under the provisioning table naming
-  `--initialize-managed`), and tests/docs/rule_exceptions.txt (check_docs.py refuses mode or ACL rule
-  wording outside the permissions table unless listed). Recommendation: add the three to the file set.
+Lead, the file set. The rule moves two existing door tests' refusals from the leaf (R2) to an
+ancestor (the quest's own A1 case), so their expected values change; both files are outside my set:
+1. tests/detent_cli/test_state_door.cc, macOS "acl A": S's parent carries an inheritable `everyone allow`
+   write entry; expected `state directory S is not the caller's own: an access control list grants
+   beyond its mode` after S is created. Now refused at the parent, S not created: `state directory S:
+   managed directory component P has an access control list that grants beyond its mode`.
+2. tests/detent_cli/test_state_door_container.sh:131-140: bob provisions S below
+   /srv/states/alice-parent, alice's and mode 0777; expected "own". Now refused: alice-parent is owned
+   by alice (and other-writable), the A1 case. Recommendation: expect the refusal (an ancestor any user
+   can write is attacker-controlled, within the Decision), and keep the mask check on a bob-owned parent.
+3. A3: docs/mechanisms/directory-provisioning.md (new), docs/mechanisms/agent-store.md (a sentence under
+   its provisioning table naming `--initialize-managed`), tests/docs/rule_exceptions.txt (check_docs.py
+   refuses mode and ACL wording outside the permissions table unless listed).
+Recommendation: add these five paths to the file set (operator-input-doors holds src/detent_cli/**,
+not tests/detent_cli/**).
 
 ## Evidence
 
