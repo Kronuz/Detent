@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: waiting on jobs 261229-193500-f37cf1 261229-193504-3dec3a 261229-193507-6dd180 and the 20 10K cell jobs in Evidence
+State: working
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign

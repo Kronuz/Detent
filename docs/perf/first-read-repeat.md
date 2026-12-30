@@ -14,8 +14,9 @@ phases (open, lookup) with wall time, user and system CPU and minor faults.
 A run does the following:
 
 1. It clones the cell's store with `cp -c`.
-2. For a running cell, it starts `first_read_phases --publish` over the clone: a one-knob delta to
-   `n0` every 20 ms, collected every 16 publications.
+2. For a running cell, it starts the test writer's publisher over the clone: a one-knob delta every
+   20 ms, collected every 16 publications, to `n0` (`first_read_phases --publish`) or to the 5M
+   store's `primary` (`--publish-into`). The run records the publisher's CPU time.
 3. It reads every store file into the page cache, so the data is resident.
 4. It starts five warmup processes, then takes 200 samples over 40 keys in turn.
 

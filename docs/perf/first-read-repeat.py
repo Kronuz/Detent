@@ -229,31 +229,6 @@ def corpus_keys(path: Path, count: int) -> list[tuple[str, int]]:
     raise SystemExit("prepare: too few integer knobs in the corpus sample")
 
 
-def publisher_probe(out: Path) -> Row:
-    """Whether the test writer opens the 5M store and publishes to it (the 5m-running cell's publisher)."""
-    clone = out / "probe-5m"
-    shutil.rmtree(clone, ignore_errors=True)
-    subprocess.run(["cp", "-cR", out / "store-5m", clone], check=True)
-    try:
-        result = subprocess.run(
-            [out / "bin" / "first_read_phases", "--publish", clone, "1"],
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-        verdict = {
-            "started": False,
-            "exit": result.returncode,
-            "stdout": result.stdout[-400:],
-            "stderr": result.stderr[-400:],
-        }
-    except subprocess.TimeoutExpired as expired:
-        verdict = {"started": "publishing" in str(expired.stdout or ""), "exit": None}
-    shutil.rmtree(clone, ignore_errors=True)
-    return verdict
-
-
 def prepare(out: Path, parts: list[str]) -> None:
     tree = Path.cwd()
     out.mkdir(parents=True, exist_ok=True)
@@ -304,7 +279,6 @@ def prepare(out: Path, parts: list[str]) -> None:
                 "keys": corpus_keys(CORPUS, 40),
             }
             varint.unlink()
-            record["publisher_probe"] = publisher_probe(out)
             stamp.write_text(json.dumps(record))
             print("REPEAT 5m store " + json.dumps(record), flush=True)
 
@@ -337,8 +311,10 @@ def run(out: Path, cell: str, index: int) -> Row:
     core = out / "bin" / "first_read_core"
     try:
         if publisher == "running":
+            # The 5M store's one namespace is `primary`; the gate's stores publish to `n0`.
+            publish = ["--publish-into", store, "primary"] if big else ["--publish", store, str(namespaces)]
             agent = subprocess.Popen(
-                [out / "bin" / "first_read_phases", "--publish", store, str(namespaces)],
+                [out / "bin" / "first_read_phases", *publish],
                 stdout=subprocess.PIPE,
                 text=True,
             )
@@ -357,7 +333,9 @@ def run(out: Path, cell: str, index: int) -> Row:
     finally:
         if agent:
             agent.kill()
-            agent.wait()
+            usage = os.wait4(agent.pid, 0)[2]
+            agent.returncode = -9
+            marks["publisher_cpu_s"] = round(usage.ru_utime + usage.ru_stime, 3)
         shutil.rmtree(store, ignore_errors=True)
     marks["load_end"] = os.getloadavg()[0]
     totals = [s["total_ns"] for s in samples]
