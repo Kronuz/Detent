@@ -44235,8 +44235,8 @@
       "risk": "normal",
       "status": "dropped",
       "title": "macos-x86_64 test_authority_transport_https aborts on an uncaught write: Broken pipe",
-      "updated": "2026-12-22T01:04:16",
-      "worktree": "../Detent-wt/detent/hunt-https-broken-pipe"
+      "updated": "2026-12-30T10:43:22",
+      "worktree": ""
     },
     "hunt-init-fence-reason": {
       "accepted": {},
