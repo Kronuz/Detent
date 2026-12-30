@@ -20975,6 +20975,12 @@
         "todo": "5f46d784"
       },
       "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261229-205010-51b449, 261229-205026-257686, 261229-205028-5029a8, 261229-205031-32e8df, 261229-205033-ae130d and 261229-205035-a8da3b, which ended (done, interrupted) 11 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
+    },
+    {
+      "at": "2026-12-29T22:05:01",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1671"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -43395,9 +43401,25 @@
         "test/CMakeLists.txt",
         "CHANGELOG.md"
       ],
+      "history": [
+        {
+          "at": "2026-12-29T22:07:16",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "journal": "../Detent-wt/detent/hunt-faultlab-barrier-mark",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -43405,7 +43427,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-29T19:56:03",
+      "updated": "2026-12-29T22:07:16",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
