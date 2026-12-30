@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: ready for review
+State: waiting on jobs 261229-192854-bd66f3 261229-192855-b42e5c
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,7 +31,7 @@ Owner: Q1-Q4 (A5). Nothing else.
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job |
-| A3 | job pending (`model` check) |
+| A3 | `model` job 261229-192855-b42e5c (pending); `doc` 261229-192854-bd66f3 |
 | A4 | review pending |
 | A5 | [decision] pending owner rulings Q1-Q4 |
 
