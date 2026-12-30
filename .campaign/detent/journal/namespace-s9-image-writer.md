@@ -1,6 +1,6 @@
 # namespace-s9-image-writer: journal
 
-State: working (iteration job 261229-200952-a7191d queued at 82b49c7d; CI at 82b49c7d)
+State: ready for review
 Quest: .campaign/detent/quests/namespace-s9-image-writer.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -15,7 +15,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - 2026-12-29 Writer `write_seeded_image` (`src/detent_local/seeded_image.cc`: W6 body -> FrameInput -> PagedSnapshotPlanBuilder with no base, as coordinator.cc's records full copy -> one FreshEmpty DiskStore cycle, recover, confirm -> `owner.lock` and each `.lease` unlinked -> chown when the uid differs) and test `test_local_seeded_image` (two writer runs, the second a child process, vs an agent build one namespace per cycle under the agent's default limits; A4 contents; reader core bare and with leases; refusals) and `docs/mechanisms/seeded-image.md` written at `04f38085`. Nothing compiled yet: the machine's queue held every job.
 - Iteration job 261229-195057-5ff716 (queued, untagged) builds the test and prints this platform's digests between DIGESTS-BEGIN/END. CI run 52657730839 (pushed `04f38085`) runs the suite on Linux and macOS; `test_local_seeded_image` fails there by design (no digest file yet) and prints each platform's digests in its failure message.
 - Unverified claim in the doc and test: the reader core on a bare image answers DETENT_UNAVAILABLE (PreparedReader::attach needs the `.lease`, `src/detent_local/prepared_reader.cc:81-84`). The lead ruled A4 this way (Detent:cfb4d6b7); the job proves it.
-- CI 52657730839 at `04f38085`: everything compiles on GCC and clang (Linux x86_64 gcc/clang, arm64 gcc); `test_local_seeded_image` failed at once, "seeded image directory: No such file or directory": `run()` never created its case directory. Fixed at `82b49c7d` (plus a GCC -Wformat-truncation buffer). Iteration job 261229-195057-5ff716 (at `04f38085`) cancelled as superseded; 261229-200952-a7191d replaces it.
+- CI 52657730839 at `04f38085`: everything compiles on GCC and clang (Linux x86_64 gcc/clang, arm64 gcc); `test_local_seeded_image` failed at once, "seeded image directory: No such file or directory": `run()` never created its case directory. Fixed at `82b49c7d` (plus a GCC -Wformat-truncation buffer). Iteration jobs 261229-195057-5ff716, 261229-200952-a7191d and 261229-203717-620648 never started (queue) and were cancelled as superseded.
+- CI 52660518668 at `82b49c7d`: 1x10000 passed T6 and A4 (bare reader UNAVAILABLE, leased reader every key); 10 namespaces threw "invalid directory update": the fixture's directory cursor (position 7) cannot hold 10 entries from 0. Fixed at `010fc582` (position 64).
+- CI 52664308948 at `010fc582`: Linux x86_64 gcc, x86_64 clang and arm64 gcc pass both cases (4 and 40 files equal across two writer runs and the agent's build) and print the same 44 digest lines (one SHA-256 of the three blocks: 7f8ea6905e8bd63a...). Committed as `tests/detent_local/seeded_image.sha256` at `61e6fcf0`; macOS reproduces it in the suite job and the CI macOS legs.
+- Mutants built from `61e6fcf0`: ordinal-1 27c99947, random-generation-id 5b61de14, stray-lease 4fd90e16.
 
 ## Next
 
