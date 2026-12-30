@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261229-192626-bc00af
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,12 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
   file's later write at its point" (A2, by value: epochs none + fresh sectors reads `y`).
 - Mutants pushed: refs/mutants/hunt-faultlab-barrier-mark/drop-last-mark (A1: pops newest),
   /no-order-pushed (A2). CHANGELOG 2026-12-29 (A4).
-- A3 (row 21): not yet run; the first job shows whether memory_io_gen.cc:24 fails to compile.
+- Jobs done at 7023e41: A1/A2 model_test green 261229-190454-a8aae2; fails-without drop-last-mark
+  261229-190500-a41b75 (35 failures, the A1 case), no-order-pushed 261229-190506-8160fe (1 failure,
+  the A2 case); suite 261229-190527-dc8693 exit 0.
+- A3: regenerate_memory_io.sh fails in the build step (script hides cmake output). 261229-192626-bc00af
+  rebuilds verbosely to show the compile error (memory_io_gen.cc:24); fix goes in
+  test/fixtures/memory_io_gen.cc/.cmake, then rerun the regenerate and cmp.
 
 ## Next
 
