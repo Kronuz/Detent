@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review
+State: waiting on jobs 261229-193500-f37cf1 261229-193504-3dec3a 261229-193507-6dd180 and the 20 10K cell jobs in Evidence
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,7 +44,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | [artifact] `docs/perf/first-read-repeat.md`; 10K cell jobs, five per cell, two runs each, in order stopped:1, running:1, stopped:1000, running:1000: 261229-193524-fb52ba 261229-193528-6fe26e 261229-193533-e6c809 261229-193537-665dcc 261229-193541-f6c21f 261229-193545-ff8aa1 261229-193549-83915e 261229-193553-9df6e7 261229-193558-8162da 261229-193602-96c3df 261229-193605-f80cab 261229-193610-45b41f 261229-193614-2d4e3e 261229-193619-772df8 261229-193623-67dbf4 261229-193628-8e6ab8 261229-193632-312fab 261229-193635-df2905 261229-193640-f316b3 261229-193644-465b90 (pending) |
+| A2 | 5m-stopped: 261229-193500-f37cf1 261229-193504-3dec3a (pending); 5m-running: see Blocked on |
+| A3 | every cell job above is an A/A pair (pending) |
+| A4 | 261229-193507-6dd180 gate profile, stopped and running, 1 and 1,000 namespaces (pending); each run's `slowest` field |
+| A5 | 261229-193445-736b96 selftest, passed |
+| A6 | [decision] pending the numbers |
+
+Other jobs: 261229-192211-263ab2 (smoke, cancelled by the tool before it ran).
 
 ## Result
 
