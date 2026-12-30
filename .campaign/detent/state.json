@@ -44559,9 +44559,9 @@
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-29T18:56:11",
+      "updated": "2026-12-29T19:21:50",
       "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
     },
     "hunt-snapshot-catchup": {
