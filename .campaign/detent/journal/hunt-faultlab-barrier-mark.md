@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261230-100958-f8db67 261230-101010-72e382 261230-101020-c7171f 261230-101031-abd6ee 261230-101043-2e18cb 261230-101101-b99531 261230-101110-e079aa
+State: waiting on jobs 261230-101020-c7171f 261230-101031-abd6ee 261230-101043-2e18cb; CI run 52788374018
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,16 +40,34 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 
 ## Next
 
-1. Evidence jobs at faultlab:659e99f; CI at 659e99f (pushed). ASan shard times at 083e422 (CI run
-   52783127410, linux-asan-ubsan): 36-84 s each, Total Test 990 s at --parallel 2.
+1. Read the three queued fails-without logs whole (each must FAIL only its named case: drop-staged
+   and stage-drop-staged the oracle, stage-no-erase the value case) and CI run 52788374018's
+   linux-tsan shard times (each < 150 s) and every other leg; then lead: re-review (design).
 
 ## Blocked on
 
-- F7 (unchanged, same class, on main too): a full sync inside a point's call, before a later point
-  fails, has already applied the names logged before it; no drop takes it back. The oracle checks
-  data only there. Options: (a) marks get an open state (settle applies the log only up to the
-  newest closed mark; a new state machine, table first); (b) accept and keep it documented.
-  Recommend (a) as its own hunt quest; not needed for this quest's outcome.
+- F7 (unchanged, same class, on main too): a full sync inside a point's call, before the point
+  fails, has already applied the names logged before it; no drop takes it back. The oracle's
+  reference now keeps exactly those points (config::settled), every config compared whole.
+  Options: (a) marks get an open state (a new state machine, table first); (b) accept and keep it
+  documented. Recommend (a) as its own hunt quest; not needed for this quest's outcome.
+
+## Result (round 4, so far)
+
+- D1: the oracle runs as 32 ctest tests (faultlab_model_oracle_0..31) plus faultlab_model
+  (cases); at 659e99f CI linux-asan-ubsan (run 52788374018) 50/50 passed, shards 0.6-77.1 s
+  (max 26% of TIMEOUT 300), Total 914 s; local suite b99531 50/50, max shard 24.8 s, 130 s.
+  Shard configs sum to 93,324 = 45,024 (dir: round 3's configs, unchanged) + 9,660 dir_h +
+  38,640 stage; whole-run head f8db67 prints that breakdown.
+- D3: fixed in io.h (catch: drop unless staged, rethrow); the oracle's stage configs fail without
+  it (72e382: 20,904 differ).
+- D5: drop-staged and stage-no-erase (the reviewer's 60aa28/b16d38 mutants) as fails-without
+  jobs c7171f and 2e18cb; the catch's own !staged as abd6ee.
+- D4: lifecycle row in docs/mechanisms/crash-model.md; CHANGELOG line.
+- D2 stays a note: forget's at_mark-first choice is unobservable without a mapped store or a keep
+  fault (synced() == flushed() at every push the oracle makes), so staged-first survives; no
+  change, at_mark-first kept as it matches as_of.
+- Lead's addition: f7-exact 0888f9 showed 0 differ, adopted (659e99f).
 
 ## Rulings I made
 
@@ -86,11 +104,13 @@ None listed by brief.
 
 ## Evidence
 
-Round 4 at faultlab:659e99f (each job builds model_test Release in its own dir), pending: head
-whole run 261230-100958-f8db67 (A1, A2); fails-without, A1: stage-keeps-mark 261230-101010-72e382
-(D3), drop-staged 261230-101020-c7171f (D5a), stage-drop-staged 261230-101031-abd6ee (the
-catch's !staged), stage-no-erase 261230-101043-2e18cb (D5b); suite 261230-101101-b99531 (A5);
-A3 261230-101110-e079aa; CI on 659e99f (run id below once listed). Probes (read whole):
+Round 4 at faultlab:659e99f (each job builds model_test Release in its own dir). Read whole:
+head 261230-100958-f8db67 GREEN (93,324 configs, 0 differ, 7,824 settled); stage-keeps-mark
+261230-101010-72e382 RED, only the oracle (20,904 differ, how=stage configs); suite
+261230-101101-b99531 50/50 (A5); A3 261230-101110-e079aa FIXTURE EQUAL. Pending (A1
+fails-without): drop-staged 261230-101020-c7171f, stage-drop-staged 261230-101031-abd6ee,
+stage-no-erase 261230-101043-2e18cb. CI run 52788374018 at 659e99f: asan green (above),
+freebsd green, tsan and the rest queued. Probes (read whole):
 0888f9 f7-exact 0 differ; dfffad and 0e2c20 0 differ of 93,324; CI 52783127410 at 083e422:
 linux-asan-ubsan green, oracle shards 36-84 s (TIMEOUT 300), freebsd and linux-arm64-gcc green,
 superseded by the push of 659e99f before TSan finished.
