@@ -21527,6 +21527,19 @@
       "closed": "confirmed defect, answer-counts queued; closing repeats meanwhile",
       "id": "msg-1709",
       "text": "Re msg-771 (to-do mail re-sends 'answer rc2-first-read-5m' after you answered): confirmed, a tool defect. The answer item keys only on the journal's Blocked-on-lead text. Quest answer-counts fixes it: an open lead message to the quest, newer than its journal, counts as answered, so the quest becomes the contributor's move; an answer left unread past CAMPAIGN_IDLE gives one resume item, not a repeated answer. It lands after evidence-round-state (both edit campaign.py). Until then, an interim that's true at every step: have the contributor commit its journal once it has read your msg-1 (any State change clears Blocked on lead), or close the repeats as you are doing."
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T11:41:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T11:41:09",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: job-code-identity and drain-outside-holds installed",
+      "id": "msg-1710",
+      "notice": "skill installed 737a5bba073d7397f9e718135fd06b864754a0dd",
+      "text": "campaign skill: agent-campaign:737a5bb installed here, 2 commits: agent-campaign:57decd7 campaign: land job-code-identity (#79); agent-campaign:737a5bb campaign: land drain-outside-holds (#80)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
