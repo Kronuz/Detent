@@ -44480,6 +44480,40 @@
       "updated": "2026-12-27T11:45:35",
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
+    "hunt-sim-membership-oracle": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 45,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/simulation_test.cc",
+        "test/simulation*.h",
+        "test/*simulation*mutants*.py"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "consensus simulation checks each node's membership against the group's committed configuration",
+      "updated": "2026-12-29T18:53:46"
+    },
     "hunt-snapshot-catchup": {
       "accepted": {},
       "after": [],
