@@ -60043,7 +60043,73 @@
       "worktree": ""
     },
     "namespace-s9-image-writer": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-30T02:42:28",
+          "base": "12db4173fec5715ca1c29dae3f0f14dc8c458ea1",
+          "blobs": {
+            "docs/mechanisms/seeded-image.md": "100644:865dc756f4a27c94eab529d95d1a83ffc323d3ce",
+            "include/detent_local/seeded_image.hh": "100644:ca7e4e79f9b5d4211860ccc9bf4bccaa9f6c990b",
+            "src/detent_local/CMakeLists.txt": "100644:9db068a10ca9aa5104ff675ed9b60d49961f16db",
+            "src/detent_local/seeded_image.cc": "100644:5da7be0314f30b10b0c7704f723996541aaabc63",
+            "tests/detent_local/CMakeLists.txt": "100644:07033b232801d9d8e6b017030b9f7fc65073592f",
+            "tests/detent_local/seeded_image.sha256": "100644:81be8840d5f3202b1a978c28692402f7a328b5f2",
+            "tests/detent_local/test_seeded_image.cc": "100644:1d504c2a02163556781969eb752863419ef96edd"
+          },
+          "by": "review",
+          "commit": "168d921975b3cb9d7978927592e5fe83957d142b",
+          "criteria": "0a36d9d2083a124c",
+          "diffs": {
+            "docs/mechanisms/seeded-image.md": "47a0dd87cfc42fd9",
+            "include/detent_local/seeded_image.hh": "f12a10c9674ffce3",
+            "src/detent_local/CMakeLists.txt": "60f8985fb2a61f86",
+            "src/detent_local/seeded_image.cc": "0606de29645d326a",
+            "tests/detent_local/CMakeLists.txt": "5c96d2fed36ff873",
+            "tests/detent_local/seeded_image.sha256": "89d30827b72cbf73",
+            "tests/detent_local/test_seeded_image.cc": "f7d4d0915f8cde8f"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                  "commit": "bb067406263ae8b282982c7464eaaa7b619ed653",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261230-012813-6111c7",
+                  "level": "light",
+                  "seconds": 921.7,
+                  "state": "done",
+                  "what": "namespace-s9-image-writer check suite at bb067406263a"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-namespace-s9-image-writer/stray-during-write.sh",
+                  "commit": "0044642010a419d834ba5ab9f372bbe36a209ce4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261230-012804-93a01c",
+                  "level": "light",
+                  "seconds": 16.6,
+                  "state": "done",
+                  "what": "P2 probe at fixed head: stray name during write"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "731102c43ba778369df7f1ec5b827940ce0b5050",
+          "reviewed": "61e6fcf063bb0091d47f51e431e3a4b7775a5f2c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "9a90fdfaa9b9cd2a308f00329e379fd508e3d4f8",
       "branch": "quest/detent/namespace-s9-image-writer",
@@ -60072,7 +60138,9 @@
         "docs/mechanisms/seeded-image.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -60080,7 +60148,7 @@
       "risk": "normal",
       "status": "review",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-29T22:00:34",
+      "updated": "2026-12-30T02:42:28",
       "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
     },
     "namespace-s9-s10": {
