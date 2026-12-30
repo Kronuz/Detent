@@ -24,6 +24,8 @@ Lead, 2026-12-29: split from rc2-first-read-repeat (its former A2), option 1 of 
 
 Lead, 2026-12-30: the write-up lives in `docs/results/` (a doc beside `first-read-repeat.py` is an input of every job that runs it, msg-1692). First, before any evidence job: delete the stale `docs/perf/first-read-repeat.md` and point the script's docstring at `docs/results/first-read-repeat.md`.
 
+Lead, 2026-12-30: the publisher cannot open the 5M export because `GenerationWriter` recovers with `ViewLimits` defaults (500,000 records; `generation_writer.cc:120-122`, `paged_layout.cc:33-37`). `GenerationWriter` takes an optional limits value, default unchanged, and that one value sets both `options.limits` and `recovery_limits`' records and bytes; `--publish-into` passes the export's sizes. The probe script's publisher teardown uses `kill`, `wait` and child rusage, not `wait4` after Popen reaped it.
+
 ## May land early
 
 None.
