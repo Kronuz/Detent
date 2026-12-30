@@ -43626,6 +43626,41 @@
       "updated": "2026-12-22T14:28:08",
       "worktree": ""
     },
+    "hunt-journal-mutants": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/mutants.py",
+        "test/*_mutants.py",
+        "test/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "low",
+      "status": "planned",
+      "title": "Every journal mutant applies and a kill reads as a kill",
+      "updated": "2026-12-29T18:53:42"
+    },
     "hunt-lazy-learner-repair": {
       "accepted": {},
       "after": [],
