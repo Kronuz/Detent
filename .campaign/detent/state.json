@@ -44640,7 +44640,7 @@
         "test/transport/*mutants*.py",
         "test/peers_wake_mutants.py"
       ],
-      "journal": "../Detent-wt/detent/hunt-peers-close-throw",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-29T21:13:34",
@@ -44692,8 +44692,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "Peers close() reports session_closed even when session_open threw",
-      "updated": "2026-12-29T21:13:38",
-      "worktree": "../consensus-wt/detent/hunt-peers-close-throw"
+      "updated": "2026-12-30T10:46:49",
+      "worktree": ""
     },
     "hunt-peers-late-append-tsan": {
       "accepted": {},
