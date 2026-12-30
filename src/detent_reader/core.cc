@@ -401,7 +401,7 @@ void open_store(detent_reader &handle, Change *&change) {
 			struct stat info{};
 			if (::stat(handle.store.c_str(), &info) != 0 && errno == ENOENT)
 				throw l::GenerationUnavailable("store directory does not exist yet");
-			throw Failure{DETENT_UNTRUSTED};
+			throw l::GenerationUnavailable("store directory is not trusted");
 		}
 	}
 	x::ChangeMapping mapping;
