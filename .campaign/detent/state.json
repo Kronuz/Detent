@@ -47245,7 +47245,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/journal-delete-power-atomic",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-07T14:36:49",
@@ -47293,8 +47293,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Host::delete_group never tears its shard under a plain-mode power cut",
-      "updated": "2026-12-07T14:36:55",
-      "worktree": "../journal-wt/detent/journal-delete-power-atomic"
+      "updated": "2026-12-30T10:43:54",
+      "worktree": ""
     },
     "journal-delete-tail": {
       "accepted": {
