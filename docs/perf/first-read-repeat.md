@@ -108,5 +108,8 @@ stopped:1000 0340-76387f 0345-2f4a12 0350-48dae7 0355-c8de18 0400-a3b1c8; runnin
 4521-5f954a; running:1000 4410-60482a 4523-469e54 4526-e7b16f 4528-6fded5 4531-018edd. Selftests:
 261229-200241-0d8694 and 261229-224427-542c41. The 5M cells moved to rc2-first-read-5m (A2).
 
-The profile of the phases: job 261229-213659-ac254b (before) and the A4 job at the head, in the
-journal.
+The gate profile (A4), stopped, 1 and 1,000 namespaces: job 261230-014826-21b4ed at the head (and
+261229-213659-ac254b before it). Every mark's median and p90 is under 160 us (largest: trust_walk,
+p90 153 us at 1 namespace and 155 us at 1,000); open and lookup medians are 252 and 163 us (1
+namespace) and 237 and 129 us (1,000), p99 636 and 696 us. No phase has a millisecond tail in the
+profile, so the 2-17 ms samples above are not a slow phase.

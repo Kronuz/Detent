@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: waiting on jobs 261230-014826-21b4ed (A4 profile at the head)
+State: ready for review (all jobs done; nothing owed)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,8 +28,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 0. Round 2 (f77b8617, 20 jobs): 7,995 of 8,000 below 1 ms; the one miss is f6340c stopped:1 run 1
    (195/200, five samples 2.1-16.7 ms): CPU per phase at the median, wall 8-64x: a stall, not work.
-   Both rounds: 15,994 of 16,000, p99 under 1 ms in 79 of 80 runs. Read the new A4 profile when it
-   ends and add it to the Result.
+   Both rounds: 15,994 of 16,000, p99 under 1 ms in 79 of 80 runs. A4 profile 261230-014826-21b4ed passed: every mark's p90 under 160 us, p99 636/696 us; no slow phase,
+   so f6340c's slow samples are stalls (see docs/perf/first-read-repeat.md).
 
 1. A4: profile job (stopped, 1 and 1,000 namespaces) at ba0fb43f; read its phase medians/p90 against
    the slowest sample above. The stall shows as system time with equal faults.
