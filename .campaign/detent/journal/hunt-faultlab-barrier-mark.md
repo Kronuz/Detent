@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261229-192626-bc00af
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,3 +34,5 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 ## Blocked on
 
 Nothing.
+
+- A3 cause: MemoryIO is abstract (no flush_device) and final. Fix at the faultlab head below: memory_io_gen.cc drives Disk and MemoryFile directly; rerun regenerate + cmp.
