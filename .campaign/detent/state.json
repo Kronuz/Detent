@@ -20996,6 +20996,18 @@
         "todo": "069ea6cc"
       },
       "text": "to do, critical path first:\ntodo: land hunt-faultlab-barrier-mark (nothing keeps it from landing; new): `campaign land hunt-faultlab-barrier-mark`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:12:05",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:12:05",
+      "by": "campaign-v3 lead",
+      "closed": "noted: review-file-binds quest; lenses set by hand meanwhile",
+      "id": "msg-1673",
+      "text": "Re msg-746: half confirmed. SKILL.md's Risk and review asks no review for normal risk (suite, CI and the lead's read of the diff), so lenses stay empty by default. But a written CHANGES must not be landed over in silence: new quest review-file-binds makes a review file whose latest round says CHANGES or REJECT block land and the to-do list whatever the lenses, until accepted or approved. Setting lenses=correctness by hand, as you did, is the right workaround until it lands."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
