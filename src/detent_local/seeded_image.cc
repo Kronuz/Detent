@@ -29,6 +29,12 @@
 namespace detent::local {
 namespace d = distribution;
 namespace {
+void (*fault_hook)(void *) = nullptr;
+void *fault_context = nullptr;
+void fault() {
+	if (fault_hook)
+		fault_hook(fault_context);
+}
 [[noreturn]] void refuse(const std::string &message) { throw std::invalid_argument("seeded image: " + message); }
 // The body's full-copy frames of the requested namespaces, each a FrameInput as the coordinator's.
 class Frames final : public d::FrameSink {
@@ -94,6 +100,11 @@ bool layout_name(std::string_view name) {
 }
 } // namespace
 
+void SeededImageTesting::install(void (*hook)(void *), void *context) noexcept {
+	fault_hook = hook;
+	fault_context = context;
+}
+
 d::Limits SeededImageOptions::default_frame_limits() {
 	d::Limits limits;
 	limits.bytes = limits.string_bytes = std::numeric_limits<std::uint64_t>::max();
@@ -106,8 +117,6 @@ SeededImage write_seeded_image(const std::filesystem::path &directory, std::span
 							   const SeededImageOptions &options) {
 	if (options.mode != 0600 && options.mode != 0640 && options.mode != 0644)
 		refuse("mode must be 0600, 0640 or 0644");
-	if (options.uid != ::geteuid() && ::geteuid() != 0)
-		refuse("files owned by uid " + std::to_string(options.uid) + " need root");
 	auto heap = std::make_shared<d::StorageLedger>(options.heap_bytes);
 	auto limits = options.frames;
 	limits.storage_account = heap;
@@ -197,25 +206,25 @@ SeededImage write_seeded_image(const std::filesystem::path &directory, std::span
 	}
 	domain.close().wait();
 
-	// Host and process state goes: the owner lock and every generation's lease (T6's exclusions).
+	// Host and process state goes. owner.lock goes last, after every check: it is the adoption trigger
+	// (D211), so a write that throws before it leaves a directory no one adopts.
 	const auto table = decode_table(slurp(directory / "selected"));
 	if (table.sequence != 1)
 		throw std::logic_error("seeded image: the table is not at sequence 1");
-	std::filesystem::remove(directory / "owner.lock");
 	for (const auto &entry : table.entries) {
+		fault();
 		std::filesystem::remove(directory / detail::GenerationName(entry.generation, detail::GenerationFile::Lease).view());
 		image.namespaces.push_back(entry.name);
 	}
 	image.sequence = table.sequence;
+	fault();
 	for (const auto &entry : std::filesystem::directory_iterator(directory)) {
 		const auto name = entry.path().filename().string();
-		if (!layout_name(name) || !entry.is_regular_file())
+		if ((!layout_name(name) && name != "owner.lock") || !entry.is_regular_file())
 			throw std::logic_error("seeded image: a name outside the store layout: " + name);
-		if (options.uid != ::geteuid() && ::lchown(entry.path().c_str(), options.uid, gid_t(-1)) != 0)
-			throw std::system_error(errno, std::generic_category(), "seeded image owner: " + name);
 	}
-	if (options.uid != ::geteuid() && ::lchown(directory.c_str(), options.uid, gid_t(-1)) != 0)
-		throw std::system_error(errno, std::generic_category(), "seeded image directory owner");
+	fault();
+	std::filesystem::remove(directory / "owner.lock");
 	return image;
 }
 } // namespace detent::local

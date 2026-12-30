@@ -175,11 +175,16 @@ std::string file_digest(const std::filesystem::path &path) {
 	hash.getHash(sum);
 	return hex(sum, sizeof(sum));
 }
-// T6's files: every generation and segment file, `.lease` excluded (host and process state).
-Digests digests(const std::filesystem::path &directory) {
+// T6's files: every generation and segment file, `.lease` excluded (host and process state);
+// with `state`, `selected` and `change` too (equal across writer runs, not against the agent's build).
+Digests digests(const std::filesystem::path &directory, bool state = false) {
 	Digests out;
 	for (const auto &entry : std::filesystem::directory_iterator(directory)) {
 		const auto name = entry.path().filename().string();
+		if (state && (name == "selected" || name == "change")) {
+			out[name] = file_digest(entry.path());
+			continue;
+		}
 		const auto generation = l::detail::parse_generation_name(name);
 		if ((generation && generation->kind != l::detail::GenerationFile::Lease) || l::detail::parse_segment_name(name))
 			out[name] = file_digest(entry.path());
@@ -394,7 +399,7 @@ Digests run(std::uint64_t keys, unsigned count, const std::filesystem::path &scr
 	check(written.sequence == 1 && written.namespaces.size() == all.size(), "the writer's result");
 	check_contents(image, all, ::geteuid());
 	check_reads(image, all);
-	const auto first = digests(image);
+	const auto first = digests(image, true);
 	std::filesystem::remove_all(image);
 	// The second run is another process, so no process state (a salt, an address) passes as identity.
 	const auto keys_arg = std::to_string(keys), count_arg = std::to_string(count), image_arg = image.string();
@@ -404,13 +409,16 @@ Digests run(std::uint64_t keys, unsigned count, const std::filesystem::path &scr
 	check(::posix_spawn(&pid, self.c_str(), nullptr, nullptr, const_cast<char *const *>(child), environ) == 0, "spawn");
 	int status = 0;
 	check(::waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0, "the second writer run");
-	const auto second = digests(image);
+	const auto second = digests(image, true);
 	std::filesystem::remove_all(image);
 	check(first == second, "two writer runs: " + describe(first, second));
 	agent_build(agent, frames, keys);
 	const auto built = digests(agent);
 	std::filesystem::remove_all(agent);
-	check(first == built, "the writer and the agent's build: " + describe(first, built));
+	auto files = first;
+	files.erase("selected");
+	files.erase("change");
+	check(files == built, "the writer and the agent's build: " + describe(files, built));
 	std::cout << "seeded image: " << count << " x " << keys / count << " keys, " << first.size()
 			  << " files equal across two writer runs and the agent's build\n";
 	return first;
@@ -433,11 +441,6 @@ void refusals(const std::filesystem::path &scratch) {
 	l::SeededImageOptions mode;
 	mode.mode = 0666;
 	check(refused(mode, scratch / "mode") && !std::filesystem::exists(scratch / "mode"), "a writable mode");
-	if (::geteuid() != 0) {
-		l::SeededImageOptions foreign;
-		foreign.uid = ::geteuid() + 1;
-		check(refused(foreign, scratch / "foreign") && !std::filesystem::exists(scratch / "foreign"), "another uid without root");
-	}
 	std::filesystem::create_directory(scratch / "full");
 	std::ofstream(scratch / "full" / "stray") << "x";
 	check(refused({}, scratch / "full"), "a non-empty directory");
@@ -489,6 +492,7 @@ int main(int argc, char **argv) {
 	std::filesystem::create_directories(scratch);
 	try {
 		refusals(scratch);
+		failed_writes(scratch);
 		std::ostringstream lines;
 		for (const unsigned count : {1u, 10u}) {
 			const auto label = std::to_string(count) + "x" + std::to_string(keys / count);
