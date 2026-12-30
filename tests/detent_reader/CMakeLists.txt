@@ -42,6 +42,17 @@ if(TARGET detent::testing_store)
   endif()
   set_tests_properties(test_reader_scenarios PROPERTIES TIMEOUT 60)
 
+  # T5 (reader.md): `detent get` against the table recorded from the pre-S7 binary, on a 2,000-knob store.
+  if(TARGET detent-reader)
+    add_executable(test_get_identity test_get_identity.cc)
+    target_link_libraries(test_get_identity PRIVATE detent::testing_store)
+    target_include_directories(test_get_identity PRIVATE "${rapidjson_SOURCE_DIR}/include")
+    add_dependencies(test_get_identity detent-reader)
+    add_test(NAME test_get_identity COMMAND test_get_identity replay $<TARGET_FILE:detent-reader>
+             ${CMAKE_CURRENT_SOURCE_DIR}/get_identity.json ${CMAKE_CURRENT_SOURCE_DIR}/get_identity.tsv)
+    set_tests_properties(test_get_identity PROPERTIES TIMEOUT 600)
+  endif()
+
   # T1's syscall and allocation checks, on the release library rather than the hooked one.
   add_executable(test_reader_syscalls test_reader_syscalls.cc)
   target_link_libraries(test_reader_syscalls PRIVATE detent::reader detent::testing_store)
@@ -52,6 +63,11 @@ if(TARGET detent::testing_store)
   target_include_directories(reader_capacity_probe PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
   target_link_libraries(reader_capacity_probe PRIVATE detent_reader_hooked detent::testing_store
                         detent::local_publication)
+
+  # T5 at scale (reader.md): the core against ReadView::try_get on 1M keys of a 5M store; run as a job.
+  add_executable(get_identity_5m get_identity_5m.cc)
+  target_include_directories(get_identity_5m PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
+  target_link_libraries(get_identity_5m PRIVATE detent::reader detent::testing_store detent::local_publication)
 endif()
 
 if(TARGET detent::reader_shared)
