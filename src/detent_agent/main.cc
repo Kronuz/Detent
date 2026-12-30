@@ -588,7 +588,7 @@ int cmd_get(const std::vector<std::string> &args) {
 	}
 	std::fprintf(stderr, "ERR %s: %s%s\n", detent_status_name(found.status), name.c_str(),
 				 found.status == DETENT_UNAVAILABLE ? " (no durable local generation available)" : "");
-	return 1;
+	return 0;
 }
 
 
