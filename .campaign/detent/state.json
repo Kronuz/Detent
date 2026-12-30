@@ -47051,7 +47051,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/journal-delete-flush-by-mode",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-26T20:24:14",
@@ -47114,8 +47114,8 @@
       "risk": "high",
       "status": "landed",
       "title": "The delete flushes the device only where a sync stays in the drive's cache",
-      "updated": "2026-12-26T20:24:17",
-      "worktree": "../journal-wt/detent/journal-delete-flush-by-mode"
+      "updated": "2026-12-30T10:47:07",
+      "worktree": ""
     },
     "journal-delete-power-atomic": {
       "accepted": {
