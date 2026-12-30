@@ -43876,6 +43876,8 @@
     "hunt-peers-close-throw": {
       "accepted": {},
       "after": [],
+      "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+      "branch": "quest/detent/hunt-peers-close-throw",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -43896,16 +43898,19 @@
         "test/transport/peers_test*.cc",
         "test/transport/*mutants*.py"
       ],
+      "journal": "../Detent-wt/detent/hunt-peers-close-throw",
       "landed": [],
       "lenses": [],
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "started by force: disjoint files: peers.h and test/transport/peers_test*.cc against test/simulation_test.cc; the overlap reported is the shared consensus repository and CMake build only",
       "repo": "../consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Peers close() reports session_closed even when session_open threw",
-      "updated": "2026-12-29T18:53:47"
+      "updated": "2026-12-29T18:56:23",
+      "worktree": "../consensus-wt/detent/hunt-peers-close-throw"
     },
     "hunt-peers-late-append-tsan": {
       "accepted": {},
