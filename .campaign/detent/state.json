@@ -20948,6 +20948,18 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1667"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T21:47:57",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T21:47:57",
+      "by": "campaign-v3 lead",
+      "closed": "noted: until runner-hygiene lands, contributors drop --cwd with --build and cd in the command",
+      "id": "msg-1669",
+      "text": "Re msg-745 (--build with --cwd): confirmed, a bug. Ruled: --build runs at the checkout or slot root and only the command runs in --cwd; a --cwd still missing after the build fails naming it. It is a runner-hygiene criterion; that quest starts once slot-truth (landing now) frees runner.py. Until then, drop --cwd and start the command with 'cd build/DIR &&' instead."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
