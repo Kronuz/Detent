@@ -3,10 +3,25 @@
 # over a store its own libdetent_testing wrote from get_identity.json, writing the table to OUT.
 # test_get_identity.cc comes from this checkout and is compiled in that tree, as first-read-gate.sh does.
 #   get_identity.sh record OUT   light, in the branch checkout with --ref BASE=e7f56ae7
+#   get_identity.sh scale        light, in the branch checkout: builds get_identity_5m, writes a 5M-record
+#                                store (2.5M plain and 2.5M rollout knobs over 64 namespaces) and runs it
 set -euo pipefail
-[ "${1:-}" = record ] && [ -n "${2:-}" ] || { echo "usage: get_identity.sh record OUT" >&2; exit 2; }
 llvm=/usr/local/opt/llvm/bin
 sdk=$(sed -n 's/^-isysroot //p' "$("$llvm/clang++" --version | sed -n 's/^Configuration file: //p')")
+if [ "${1:-}" = scale ]; then
+	build=$PWD/.scratch/get-identity-scale
+	rm -rf "$build"
+	cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="$llvm/clang++" -DCMAKE_C_COMPILER="$llvm/clang" \
+		-DCMAKE_OSX_SYSROOT="$sdk" -DDETENT_BUILD_AUTHORITY=OFF -DDETENT_BUILD_RELAY=OFF -DDETENT_BUILD_EXAMPLES=OFF \
+		-DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON >/dev/null
+	cmake --build "$build" -j4 --target get_identity_5m
+	tool=$(find "$build" -name get_identity_5m -type f -perm -u+x | head -1)
+	trap 'rm -rf "$build/store" "$build/store.keys"' EXIT
+	"$tool" --store "$build/store" --generate 2500000 --namespaces 64
+	"$tool" --store "$build/store" --keys "$build/store.keys" --namespaces 64
+	exit
+fi
+[ "${1:-}" = record ] && [ -n "${2:-}" ] || { echo "usage: get_identity.sh record OUT | scale" >&2; exit 2; }
 branch=$PWD
 base=${JOB_REF_BASE:?--ref BASE=e7f56ae7}
 build=$base/.scratch/get-identity-build

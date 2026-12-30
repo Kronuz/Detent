@@ -63,6 +63,11 @@ if(TARGET detent::testing_store)
   target_include_directories(reader_capacity_probe PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
   target_link_libraries(reader_capacity_probe PRIVATE detent_reader_hooked detent::testing_store
                         detent::local_publication)
+
+  # T5 at scale (reader.md): the core against ReadView::try_get on 1M keys of a 5M store; run as a job.
+  add_executable(get_identity_5m get_identity_5m.cc)
+  target_include_directories(get_identity_5m PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
+  target_link_libraries(get_identity_5m PRIVATE detent::reader detent::testing_store detent::local_publication)
 endif()
 
 if(TARGET detent::reader_shared)
