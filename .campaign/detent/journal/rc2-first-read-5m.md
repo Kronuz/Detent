@@ -1,6 +1,6 @@
 # rc2-first-read-5m: journal
 
-State: ready for review
+State: waiting on jobs 261230-095744-55266f 261230-095827-eeb3ff 261230-095832-e07bd5 261230-095838-61f62c 261230-095844-74c063 261230-095849-9aa68a 261230-095856-223881 261230-095904-38da7c 261230-095911-57e6a4 261230-095917-710c63 261230-095922-b343ac 261230-095928-13525b
 Quest: .campaign/detent/quests/rc2-first-read-5m.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,9 +21,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Probe passes -> State ready for review, submit A1 (same command with --for A1) and the strict
-   A2/A3 cells (5m-stopped, 5m-running, 5 jobs each, REPEAT=1..5, --build prepare ... 5m) all at once; A4
-   `campaign verify rc2-first-read-5m --for A4`.
+1. Jobs submitted at 6d6ad7e6: A1 261230-095744-55266f (light); A2/A3 strict 5m-stopped 095827-eeb3ff,
+   095832-e07bd5, 095838-61f62c, 095844-74c063, 095849-9aa68a and 5m-running 095856-223881, 095904-38da7c,
+   095911-57e6a4, 095917-710c63, 095922-b343ac (prefix 261230-); A4 suite 261230-095928-13525b.
+   When they end: `campaign brief`, then step 2. Do not change code (strict evidence).
 2. Write the results into docs/results/first-read-repeat.md (5M section, every job id; slowest-sample phases for runs under 200/200).
 
 ## Blocked on
