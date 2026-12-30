@@ -43901,16 +43901,58 @@
         "test/placement_test.cc"
       ],
       "journal": "../Detent-wt/detent/hunt-journal-mutants",
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-29T22:33:08",
+          "ci": {
+            "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+            "runs": [
+              52676740233
+            ]
+          },
+          "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+          "criteria": {
+            "A1": "261229-215612-73de71",
+            "A2": "261229-220735-77f416",
+            "A3": "261229-215608-93752b; fails without: 261229-190807-f49648, 261229-190822-7e77f6, 261229-190832-5cd805, 261229-190840-23248c, 261229-190848-765a0e, 261229-190903-9fae6b, 261229-190911-c1543c, 261229-190919-e4779e, 261229-190926-4f35e9, 261229-190933-748fee, 261229-190940-076e8c, 261229-190947-662bf5, 261229-190954-427833, 261229-191003-987c68, 261229-215404-572ded",
+            "A4": "`test/mutants_apply_test.py` (ctest journal_mutants_apply; its failing run at a broken search text is in Result)",
+            "A5": "261229-215612-73de71"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-215612-73de71",
+              "level": "light",
+              "seconds": 94.7,
+              "state": "done",
+              "what": "hunt-journal-mutants check suite at 52adec52a29e"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "ab094e6297f911c6fd2bb687f706728b74208e61",
+          "reason": "",
+          "tested": "52adec52a29e2434ae869e11d26fda31ff25bb9a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Every journal mutant applies and a kill reads as a kill",
-      "updated": "2026-12-29T21:26:21",
+      "updated": "2026-12-29T22:33:13",
       "worktree": "../journal-wt/detent/hunt-journal-mutants"
     },
     "hunt-lazy-learner-repair": {
