@@ -16,6 +16,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
+Probe results: 261229-211413-06ab2a: at open-skips-mark only journal_mutants_apply fails (its own search text is gone); the other 178 tests pass, so ruling 1 applies: write the value test. 261229-211414-484284: `journal_host_delete_test refused` passes at head (45 checks, 0 failures), so ruling 2 applies: retarget update-keeps-change.
+
 Lead's rulings (2026-12-29):
 1. open-skips-mark: if probe 261229-211413-06ab2a (whole ctest at refs/mutants/hunt-journal-mutants/open-skips-mark) shows no test kills it, add a value test to test/placement_test.cc (in the file set): open a host over a log with a lost id and check by value that the table marks it lost (entry state lost) and that it stays so after retention; register it in the cases list; point the mutant's target+args in test/mutants.py at it. Never weaken the mutant.
 2. update-keeps-change: if probe 261229-211414-484284 (`journal_host_delete_test refused` at head) passes, retarget the mutant to journal_host_delete_test / ["refused"] in test/mutants.py (the mutant fails it per probe 261229-210004-3bcc1d).
