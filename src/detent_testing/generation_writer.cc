@@ -119,7 +119,7 @@ struct GenerationWriter::Impl {
 		// Room for 4,096 namespaces' generations and their next publish while readers hold the last.
 		options.limits = {8192 * segment, 1000000, 8192};
 		options.recovery_limits.retirement_domain = &domain;
-		options.recovery_limits.mapping_account = std::make_shared<d::StorageLedger>(64 * segment);
+		options.recovery_limits.mapping_account = std::make_shared<d::StorageLedger>(512 * segment);
 		cursor.cluster.fill('c');
 		cursor.group.fill('g');
 		cursor.restore_epoch.fill('e');

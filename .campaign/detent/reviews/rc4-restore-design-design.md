@@ -1,13 +1,13 @@
 # rc4-restore-design review: design
 
-Rounds 1 and 2 (CHANGES at `0b7a18a05b64`, F1-F6, and at `b50fc58e`, F7-F16) are in git at
-Detent:faf542c1, Detent:ad600c53 and Detent:053d3798.
+Rounds 1 to 3 (CHANGES at `0b7a18a05b64`, `b50fc58e` and `3c6510a6`, F1-F24) are in git at
+Detent:faf542c1, Detent:ad600c53, Detent:053d3798 and Detent:2076f9e7.
 
-## Round 3
+## Round 4
 
-Commit: 3c6510a6e757a0b916e62bad8a6848052ba0f4ac
+Commit: 4c79c64d7c736a27688b1404b98f0dc05d82a333
 Verdict: CHANGES
-Date: 2026-12-29
+Date: 2026-12-30
 
 APPROVE: lands as is, at this commit's code, with no blocking finding. CHANGES: lands once each
 blocking finding's fix and its test pass the suite at the fixed commit; with only nits, an APPROVE.
@@ -17,169 +17,178 @@ not pass, and reads it pending until then. A job still running is never a gap, n
 re-check after an APPROVE covers the diff since that APPROVE's commit; a new class outside the diff is
 a new quest or a hunt row, not a CHANGES.
 
-Round 2's F7-F16 are closed or carried into this round's rows (table below). D9's rows refuse as
-stated, though three name an ablation that does not test them (F19, F20). I swept what a client,
-agent, relay or producer holds across a restore from the stored and wire formats, not from D9, and
-found two rows missing. Both block, as missing rows:
+The rule closes round 3's sites at the agent, the relay and the producer, but it does not end the
+class by construction. It reaches only a holder that loads at reconfiguration and runs T0's code,
+and two holders do neither:
 
-1. F17: an `all` agent's directory position. It restarts with the new group, and a voter answers
-   from a stale position whose cluster matches its own. Q1 (a) refuses it through R1. Under (b) the
-   floor misses it, so Q1 (b)'s "the model passes" holds only because the model has no directory
-   cursor. This is the third site of round 1 F2's class.
-2. F18: an agent's entries for namespaces the new group never answers, lost after the cut or
-   dropped before it. No frame ever names them, so a reset agent serves the old group's data
-   indefinitely, under (a) and (b). Today's binaries do it (4b6bd2), and the model fails I1 in
-   57,968 of 61,369 runs once its agent holds such a namespace (de4a72 V2).
+1. F25: an application's reader handle. A namespace that leaves the agent's table keeps answering
+   from its last generation with `ok` for the handle's life, by the reader's own design. D8's
+   publish never reaches the handle, and D9 has no row for it.
+2. F27: release-1 agents and relays. Their code is this head's and never runs the rule.
 
-The design's shape is right, and so is the quest. Each fix is one D9 row, one rule and one model
-case, and D1-D7 do not change. The method is what failed: D9 was written from the model, and the
-model holds only what D9 names. Deriving D9 from the formats a client stores
-(`include/detent/cursor.hh`, `include/detent_local/store_table.hh:24-60`, the mirror table at
-`src/detent_relay/layout.cc:122-200`, the producer state at `src/detent_agent/producer.cc:156`), and
-the model's held client state from D9, closes the class rather than this round's two sites.
+Both are blocking and in the class the converge item ruled on, so the item opens again.
 
-Task 4: the relay gap is on main too, without a restore, by two paths (F22, a hunt candidate). The
-agent has the same gap on main when it is reconfigured to another cluster (F21).
+The lead's other questions:
 
-### Round-2 closure
+1. The D9 parse catches drift between the document and the model, not a state missing from both.
+   - In 741ca9, each of three single-side edits fails the run, naming `agent.lost` or the refusal:
+     dropping S3's row, dropping its key, or changing its refusal in the document alone.
+   - Removing S3 from both files passes every check, so D9 is as complete as the sweep behind it.
+     F25 is a row the sweep finds missing.
+   - Relabelling S3's refusal in both files also passes, because the label drives no mechanism.
+   - Attribution is loose (F29). `cursor-kept` holds without S1, so it tests S1, and
+     `cluster-blind` fails because no client compares. `dropped-only`, S3's ablation, takes its
+     first I1 from `ns` (S2) and its I8 from S4's files: with S4 gutted it breaks only I1.
+2. Q4 states the new clause's cost in neither direction. Attached handles see no gap; they see old
+   values (F25). New handles see the caller's default for a whole cold bootstrap, relay tier
+   included, and Q4 gives no size: 15.2 s at 100K records and 754 s at 5M, for one relay and one
+   agent (F28).
+3. Q1 (b)'s four items are right, but the list lacks the reader (F25) and release-1 clients (F27).
+   Q6's "two format changes" are three, and one is a wire change, because the mirror table is the
+   `/history/layouts` codec. Q1 (b) item 3's `ca` digest shares that codec (F26).
+4. The new class is format changes checked against release 1's frozen surfaces (F26). My reader
+   probe also found a defect on main, F32: a narrowed namespace list never drops a stored name. On
+   length, the 2,756 words are 1,606 of prose and 1,150 of tables; the cuts are in note 1.
+
+### Round-3 closure
 
 | ID | Closed? | How |
 |---|---|---|
-| F7 | yes | `found` writes the marker into each root (`restore.md:91-98`). The row "absent / any" is an ordinary voter as today, both founding's voters and members added later (`:103`). The model's markerless start is today's first start (`restore-model.py:219-228`), and `marker-at-start` fails I2 (fb531d). With no stanza there is no stanza bypass; Limits 4 names removing the marker as a privileged bypass. |
-| F8 | yes, with a missed site (F17) | F is a standing rule (`restore.md:165-167`), so R4 and R5 refuse; `floor-bootstrap-only` and `absent-zero` fail I1 (fb531d). The rule covers positions, the group revision and generations. It does not cover the directory position. |
-| F9 | partly (F17, F23) | Q1 (b)'s points 2 and 3 (`restore.md:271-273`) hold. Under (b) the CA is an agent's only fence: its frame check compares a cluster that (b) keeps (`coordinator.cc:455-456`), and Q5 (d) reads that same cluster. The per-cluster producer file is reused, and F refuses its old generation (`session_fenced`, `producer.cc:304`). Point 1 omits a discard that needs no wire change (F23). The list omits F17 and F18. Its opening claim, that the model passes with (b) once relays take fresh directories, holds only without a directory cursor (de4a72 V4). |
-| F10 | yes | The resume runs `restore activate` on the attestations already on disk first (`restore-model.py:677`), and `checkpoint-after-attest` fails I6 (fb531d). |
-| F11 | yes | The marker is published whole, as the format stamp is (`restore.md:94-98`, `service_runtime.cc:250-265`), and `marker-unsynced` fails I2 (fb531d). |
-| F12 | yes | `found` draws the voter id and the storage identity into the marker (`restore.md:94`). `store-unnamed`, `no-voter-id` and `no-store-mismatch` fail I7 (a swap, a clone, a swap), and `create-missing` fails I7 (a wipe) (fb531d). |
-| F13 | yes (F24 is a nit) | The quarantined leader proposes the floor entry before it admits `/open`, with R from the marker, and the entry names the restore producer (`restore.md:77-81`). The 2^48 bound is stated (`:166-167`). |
-| F14 | yes | Q5 (d) (`restore.md:298-301`). F22 answers its main half. |
-| F15 | yes | The pressure jobs run 25 minutes, A4 checks RC-4 row 5 by `grep`, and row 7 is left to its own quest (`restore.md:215-216`; `.campaign/detent/RELEASE_MAP.md:143,145`). |
-| F16 | yes | Catch-up starts are crash points (`restore-model.py:593-606`), the status line is in the present tense (`restore.md:3-5`), and D4 requires new voter directories (`:89-90`). |
+| F17 | yes | S1 (`restore.md:147`); D8 resets the directory cursor (`:120-121`); Q1 (b) item 1 names the directory floor (`:237`). The model holds `agent.directory`, and `cursor-kept` fails I6 and I8 (3a5791) and holds without S1 (741ca9) |
+| F18 | at the agent only (F25, F27) | S3 (`:149`) and D8 item 1. The model seeds `gone`, and `none` holds with it (3a5791). Its ablation is not S3's alone (F29) |
+| F19 | yes | `incarnation-kept` is gone from the model and the document; S2 names the rule, with F ruling out `Ahead` (`:148`) |
+| F20 | yes | W7 reads "none: no request takes it" (`:161`); R10's history files are in S7 (`:153`) |
+| F21, F22 | yes | `.campaign/detent/hunt.md:140-141`; T0 (`restore.md:134-138,212`) |
+| F23 | yes, but its "no wire change" premise falls with F26 (1) | Q1 (b) item 3 (`:239`) |
+| F24 | yes | F rides the enabling entry (`:65-67`). That makes the entry a replicated-command change (F26) |
 
 ### Evidence I relied on
 
-- 261229-213637-fb531d (model, done, exit 0, at `35838e0e`; its model and document equal this
-  head's, and only the journal differs): 54 primitives, 61,369 runs at `none` with no failure, and
-  each of the 29 ablations fails with the invariant D9 and the Model table name. I read its log
-  whole. Three of those failures are not for the stated reason (F19, F20).
-- 261229-213638-7d27cf, the contributor's Q1 probe (`.scratch/rc4/probe_q1_r3.py` in the
-  worktree): with every relay on a fresh directory, `none`, `keep-cluster` and `mirror-unlabelled`
-  hold (61,368 runs), and `old-ca` fails I1 and I6. I accept it for the model as committed. F17
-  shows that the model lacks the state that makes `keep-cluster` fail.
-- 261229-213636-486e59 (doc): `test -s` only. I read the document against the code myself.
+- 261229-230033-3a5791 (model, done, exit 0, at `a020040b`). Its model and document equal this
+  head's: `git diff --stat a020040b 4c79c64d` shows the journal only. I read its log whole: D9 has
+  17 rows and 17 keys, with 34 removals caught; 58 primitives; 70,233 runs at `none` with no failure;
+  each of the 31 ablations fails with the invariants the document names; RESULT pass.
+- 261229-230033-fc43bb (doc): `test -s` only. I read the document against the code myself.
+- 261229-205010-51b449 (namespace-s9-image-writer suite at `a3b4883a`, done, exit 0):
+  `test_reader_core` passed (test #242). Its `per_namespace` case asserts that "A namespace that
+  left the table keeps answering from its last generation; a new handle has none"
+  (`tests/detent_reader/test_reader_core.cc:392-395`). `src/detent_reader`, that test and
+  `docs/mechanisms/reader-core.md` are byte-identical at `a3b4883a` and `4c79c64d`.
+- 261229-220455-4b6bd2 (round 3's probe at `3c6510a6`, exit 1 by design, "PROBE DONE gaps=3"). Log
+  line 797 reads "GAP M2 (agent store, new cluster): gone:key=5: the reset agent serves the old
+  cluster's namespace the new cluster does not hold". `3c6510a6` and this head have the same
+  `src/` and `include/`. Since v1.0.0 the delivery, store, relay and reader sources are unchanged,
+  and the agent's `managed_host.cc` gained start-phase logging only.
 
 ### What I checked myself
 
-The sweep (task 1): every value a client, agent, relay or producer holds across a restore, read
-from the formats, against D9.
+The sweep. I read every state that a client, agent, relay or producer holds across a restore from
+`src/` and `include/`, not from D9. Main's copies equal the branch's: `git diff --stat 26dd8df5
+main -- src include` is empty, and the branch changes neither.
 
-| Held across a restore | Holder | Where | D9 |
-|---|---|---|---|
-| `cluster`, `group`, `epoch` | producer bodies, peers, the producer state file's name, agent and relay configuration | `service.cc:302-308`, `producer.cc:156`, `coordinator.cc:455-456` | R1 |
-| CA, node certificates, pins | every client, peers | `http_upstream.cc:85-140` (chain and hostname), `founding.cc:310-314` | R2 |
-| `expected_revision`, `expected_namespace`, `absent_namespace_revision` | SDK, producers | `service.cc:326-343`, `state.cc:313-319` | R3, R4, R5 |
-| group revision in results | SDK callers | `state.cc:380-382` | R6 |
-| generation, sequence, open nonce, the request in flight | the producer state file | `producer.cc:156,283-307` | R7 |
-| `NamespaceCursor` cluster, incarnation and position | agent store entries, relay rings | `cursor.hh:19`, `store_table.hh:24`, `namespace_relay.cc:189` | R8; the position through F (`session_frames.cc:36-37`) |
-| `DirectoryCursor` cluster and position | an `all` agent's store table | `cursor.hh:27-31`, `store_table.hh:58`, `namespace_session.cc:88-90` | none: F17 |
-| entries of a namespace the new group lacks | agent store | `frames_export.cc:42`, `coordinator.cc:612-616,725-741` | none: F18 |
-| mirror table (seal, layouts, files), rings, Next's seal stamp | relays | `layout.cc:122-200`, `namespace_relay.cc:146-151`, `namespace_session.hh:31-33` | R9, R10 |
-| term, index, votes, voter id | old voters | `peers.hh:10-18`; D5's voter id | R11 |
-| session ids, leases, agent-local generation ids | one process; the agent store (the ids digest cluster and incarnation, `derived_ids.cc:47-48`) | `namespace_sessions.cc:24-45`, `agent_store.cc:580-611` | R12 |
-| store sequence, slot, ordinal, root | agent store | `store_table.hh:24-60` | none needed: never compared with a voter's value |
-| rollout buckets | readers | `include/detent/hashing.hh`: a digest of the name and key, with no group identity | none needed: stable across a restore, as intended |
+| Held across a restore | Holder | Where | D9 | Does the rule reach it? |
+|---|---|---|---|---|
+| directory cursor | agent store | `store_table.hh:58` | S1 | yes |
+| entry cursor; slot, generation, root, digests, files | agent store | `store_table.hh:24-31`, `derived_ids.cc:41-52` | S2-S4 | yes |
+| table sequence, profile, `change` words | agent store | `store_table.hh:57,59`, `change_file.hh:10-11` | S5 | not needed: never compared with a voter's value |
+| mirror table, files, rings | relay | `layout.hh:44-50`, `mirror.cc:119-160`, `namespace_relay.cc:146-151` | S6, S7 | yes, once Q6 records the cluster |
+| `S/producer/<cluster>` | producer (`detent set`) | `producer.cc:156,500` | S8 | yes, by name; the old file stays on disk (F31) |
+| sessions, followed set, rings, readiness, seal stamp | agent and relay memory | `namespace_session.hh:31-33` | W9 | yes. Each process loads its options once (`managed_host.cc:328`; relay `main.cc:73-74`), so reconfiguration is a restart |
+| attached generations and their `.lease` locks | every reader handle: `detent_open`, `detent::Reader`, `detent get`, the Python and Rust bindings | `client-local-source.md:117`, `src/detent_reader/core.cc:566,591-596`, `agent_store.cc:588-611` | none; W9 calls leases "one process's memory" | no (F25) |
+| all of the above | v1.0.0 agents and relays | unchanged code; 4b6bd2; e1c58a | none | no (F27) |
+| revisions, positions, generations an application holds | applications | `state.cc:274,313-319,367` | W3-W6 | F |
+| trust | every client | `http_upstream.cc:129` | W2 | the CA. No client stores a pin or a TLS session: a search of the delivery, relay, agent and HTTP sources finds none |
 
-D9 row by row (task 2):
+Q6's formats (F26), from the code:
 
-| Row | What refuses it | Does its ablation fail for the stated reason? |
-|---|---|---|
-| R1 | `service.cc:302-308`, `peers.hh:10-18`, `coordinator.cc:455-456` | yes: `no-fence`, I1 (81) |
-| R2 | TLS against the configured `ca` | yes: `old-ca`, I1 and I6 at the relay (2) |
-| R3 | F (`restore-model.py:277-285`) | yes: `revisions-restart`, I1, "an old position matches" |
-| R4 | F as a standing rule | yes: `floor-bootstrap-only`, I1 after a late write (6) |
-| R5 | an unseen name answers F | yes: `absent-zero`, I1 (6) |
-| R6 | nothing needs to: no request takes it (`service.cc:326-343`) | no: the model never checks it (`restore-model.py:274-299`), and `revisions-restart` fails on R3 and R5 (F20) |
-| R7 | F on generations; under (a) the file is per cluster | yes: `generations-restart`, I1 (12) |
-| R8 | R1 under (a) (`state.cc:155`); F under both, which puts every old position below the new cut (`session_frames.cc:36-48`) | no: the check flags the old incarnation whatever a voter answers (`restore-model.py:296-298`). Conditioned on the floor, it holds (de4a72 V1) (F19) |
-| R9 | the mirror's recorded cluster (Q6 a) | yes: `mirror-unlabelled`, I1 and I6 (2). In the code a kept mirror's sessions answer 503 (`mirror_service.cc:223,306`; its sync is refused at `namespace_relay.cc:263-264`), while `/history/layouts` and `/history/file` serve it, ungated, to downstream relays (`mirror_service.cc:238-284`), so the model's I1 and I6 both hold |
-| R10 | nothing needs to: names carry the incarnation (`history_format.cc:199-204`), so they never repeat, and a changed file is refused (`mirror.cc:221`) | not its own: it shares R9's ablation (F20) |
-| R11 | R1 and R2 | yes: `no-fence` |
-| R12 | nothing is held | yes: none |
+- One codec serves two surfaces. `encode_mirror_table` and `decode_mirror_table`
+  (`src/detent_relay/layout.cc:122-200`) write and read the relay's stored `mirror`
+  (`mirror.cc:108,135`). They also carry the authority's `/history/layouts` answer
+  (`src/detent_authority/service.cc:573`), a relay's answer to downstream relays
+  (`mirror_service.cc:249`) and the relay's read of its upstream (`http_upstream.cc:253`).
+- A producer row in the image holds the generation, the previous generation, the high-water mark,
+  the active flag, the nonce and the receipts (`state_image.cc:84-96`). No field names a restore
+  producer.
+- Release 1 checks both replicated formats' magic exactly. An administrative entry must be
+  `DTAADM01` and decode to its end (`state_administrative.cc:63,75`), and an image must be
+  `DTAIMG04` (`state_image.cc:176`).
 
-Probes. The scripts are under `.scratch/detent/review-rc4-restore-design-r3/` in the home checkout.
+Probes. The scripts are under `.scratch/detent/review-rc4-restore-design-r4/` in the home
+checkout. I read both logs whole.
 
-1. 261229-220455-4b6bd2 (`probe_agent_reset_job.sh build`, then `run`). Its state reads "failed"
-   with exit 1, which is the probe finding gaps; exit 2 would be a setup failure. It builds
-   today's `detent-authority`, `detent-agent` and `detent` at this head and runs
-   `probe_agent_reset.sh`. I read the log whole.
-   1. Phase A: cluster 63 writes `ns:feature=42` and `gone:key=5`, and an `all` agent serves both.
-   2. Phase K: a fresh authority keeps cluster 63 with a new group and epoch (Q1 b) and writes
-      `ns:feature=84` and `fresh:key=9`. The agent takes `ns`'s full copy, but `fresh` is still
-      absent after 10 s (F17), and it still serves `gone:key=5` (F18).
-   3. Phase N: cluster 64 (Q1 a), with the agent reconfigured, writes `ns:feature=100`. The agent
-      takes it and still serves `gone:key=5` (F18, F21). `--status` lists `gone` as durable in
-      every phase.
-   One CA serves every phase. Each old authority stops before the next one starts, so the CA does
-   not change what the agent keeps.
-2. 261229-221356-de4a72 (`probe_d9.py docs/design/restore-model.py`, done, exit 0) edits the model
-   source and runs it:
-   1. V0: `incarnation-kept` as committed fails I1 (12).
-   2. V1: R8's check conditioned on the same cluster, the old incarnation and no floor. `none` and
-      `incarnation-kept` hold (61,369 runs each), and `revisions-restart` still fails I1 (30).
-   3. V2: the reset agent holds an old directory cursor and a namespace the new group never
-      writes. The design as written fails I1 in 57,968 of 61,369 runs.
-   4. V3: V2, plus an agent that drops entries of another cluster, with every relay on a fresh
-      directory. `none` holds (61,369 runs). `keep-cluster` fails I1, since an agent cannot tell an
-      old entry under a kept cluster, and I6 on the directory.
-   5. V4: F18 set aside, with fresh relays as in 7d27cf and the directory cursor modelled.
-      `keep-cluster` fails I6: "agent never learns the namespaces the restore created".
-   6. V5: V4 with the directory head starting at F. `keep-cluster` holds (61,369 runs).
+1. 261230-000123-741ca9 (`probe_d9_parse.py .`, done, exit 0) ran 11 variants on edited copies of
+   the document and the model. Ten matched their predictions:
+   - `drop-row-S3`, `drop-key-S3` and `refusal-doc-only` fail with a D9 CHECK: "the model holds
+     `agent.lost`, which no row names", "`agent.lost` names a field the model lacks", and "refused
+     by F, modelled as rule".
+   - `refusal-both-relabelled`, `S3-removed-consistently` and `S2-state-gutted` pass every check.
+   - In `S1-removed-consistently`, `cursor-kept` holds without S1.
+   - `discard-held-only`, a new ablation, fails I1 on `gone` and I8 on its files.
+   - In `reader-as-main`, `none` fails I1 at the attached reader, with 415,800 failures over 70,233
+     runs: "an attached reader serves gone, the old group's, after its entry left the table".
+   - In `reader-compares-cluster`, `none` holds.
 
-The branch changes nothing under `src/`, `include/` or `tests/` (`git diff main...3c6510a6`), and
-main's copies of the cited files equal the branch's. Both probes and every citation therefore hold
-for main.
+   The eleventh, `S4-S7-S8-state-gutted`, I predicted would pass. It fails because `dropped-only`
+   then breaks only I1 ("the document names ['I1', 'I8'], it breaks ['I1']"). Its I8 rests on S4's
+   files, which root-causes to F29, not to the design.
+2. 261230-000124-e1c58a (`probe_reader_hold_job.sh`) failed with exit 2 after the build, a setup
+   failure.
+   - Phase A attached both names: `holder: ns ok 42 gone ok 5`.
+   - Phase D configured the agent to cluster 64 with `["other"]`. It served `other:key=1` and
+     still selected `gone`, `ns` and `other` (log lines 759-762). Fresh reads answered cluster
+     63's `ns:feature=42` and `gone:key=5`, while cluster 64 held `ns:feature=100` (line 763).
+
+   The probe stood in for D8's publish with a narrower list, and today's agent never drops a
+   narrowed name. That root-causes to F32. The probe never reached the state F25 needs (Not run).
 
 ### Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F17 | yes | gap | this branch | D9 has no row for the directory position: the `DirectoryCursor {cluster, position}` that an `all` agent stores (`cursor.hh:27-31`, `store_table.hh:58`) and sends as `all` (`namespace_session.cc:88-90`). The new group's directory starts again at 1 (`state.cc:172`, `state_administrative.cc:160,175`), and a voter announces only the entries above a stored position whose cluster is its own (`frames_export.cc:53-55`). Under Q1 (a), R1 refuses it: the cluster differs, so the voter answers from 0. Under (b), F misses it (`restore.md:165-167` floors positions, the group revision and generations): no namespace whose new directory position is at or below the stale one is ever announced, so the agent silently never learns it. Q1 (b)'s "the model passes with (b) once every relay takes a fresh directory" (`restore.md:265-266`) and 7d27cf both rest on a model with no directory cursor. | 4b6bd2 phase K: `fresh:key` is still absent after 10 s, and `--status` lists only `gone` and `ns`. de4a72 V4: `keep-cluster` with fresh relays fails I6. V5, with the directory head at F, holds (61,369 runs). | Add the row. R1 refuses it under (a) (`frames_export.cc:53`); under (b), the directory head also starts at F. Model an `all` agent's directory cursor (V4 is the fails-without) and add an ablation that restarts it. In Q1 (b), drop "the model passes" or add the directory floor to (b)'s cost. | restore-visible semantics (round 1 F2's class, third site) | F9's fix (the Q1 b claim); the row was never there |
-| F18 | yes | defect | this branch | D9 has no row for what an agent holds of a namespace the new group lacks, whether lost after the cut (Limits 1) or dropped before it (D4 restores no tombstones). A voter sends no frame for a name it never created (`frames_export.cc:42`; `State::answer` is `Absent`, `state.cc:153-154`). The agent follows every name it stores (`coordinator.cc:612-616`). It drops one only on a `Dropped` frame or once it stops following the name (`coordinator.cc:725-734`), and nothing compares an entry's cluster with the configured one. So a reset agent serves the old group's value indefinitely, under (a) and (b). D8's "the authority answers a full copy" (`restore.md:138-141`) holds only for names the new group holds. This is R9's agent twin, and R9's discard has no agent counterpart. | 4b6bd2 phases K and N: `gone:key=5` is still served after both resets, and `gone` is durable in `--status`. de4a72 V2: I1 fails in 57,968 of 61,369 runs. | The missing row blocks. Which refusal fills it is the owner's call, in Q4: (i) the agent stops serving an entry whose cursor names another cluster than its configured one, either at once or once a complete directory from that cluster omits the name. This works under Q1 (a) only: V3 holds under `none` and fails under `keep-cluster`. (ii) A voter answers `Dropped` for a followed name it lacks when the cursor names another cluster or a position below F. This works under both. It rides in the same response as the directory update, which the agent applies with it (`coordinator.cc:725-741`); after that response the agent no longer sends such cursors (`namespace_session.cc:79`). (iii) Keep the behavior and state it in Limits, with an operator step: delete the agent's store at reset. Whichever is chosen, add the model case (V2 is the fails-without) and a `run_restore.py` negative with a namespace the new group lacks. | held state the new group never answers (new; R9 is its other site) | |
-| F19 | no | nit | this branch | R8's ablation fails only because of its own premise. The check flags any cursor of the old incarnation (`restore-model.py:296-298`), whatever a voter would answer. In the code a delta needs the same cluster, the same incarnation and a position at or above the new history's cut (`session_frames.cc:36-48`). F puts every old position below the cut, so with the floor in place a kept incarnation still gets a full copy. R8's real refusals are R1 under (a) (`state.cc:155`) and F under both, as the row's `Ahead` clause already says. | de4a72 V0: the committed check fails I1 (12). V1: conditioned on the floor, `none` and `incarnation-kept` hold (61,369 runs), and `revisions-restart` still fails I1. | Name R1 and F as R8's refusal. Then either make the check conditional (V1) or drop `incarnation-kept` from the failing ablations (29 becomes 28). | model evidence matches the code | F8's fix (D9) |
-| F20 | no | nit | this branch | Two more rows name an ablation that does not test them. R6: no request takes the group revision (`service.cc:326-343` parses only `expected_namespace`, `expected_revision` and `absent_namespace_revision`), and the model never checks it, so `revisions-restart` fails on R3 and R5 instead. R10: history file names carry the incarnation and positions (`history_format.cc:199-204`, `layout_export.cc:9-14`), so they never repeat across a restore, and a changed file under one name is refused (`mirror.cc:221`). | file:line as cited; fb531d's `revisions-restart` failures read "an old position matches" and "an old absence revision matches" | Mark R6 and R10 "none: nothing to refuse", as R12 is, or fold both into R12's line. | model evidence matches the code | F8's fix (D9) |
-| F21 | no | defect | main | An agent reconfigured to another cluster, which is today's reset (W7), keeps serving the old cluster's namespaces that the new cluster lacks, by F18's mechanism (`frames_export.cc:42`, `coordinator.cc:612-616,725-734`). The W7 test (`tests/detent_delivery/test_managed_process.sh:184-206`) checks only `ns`, which the new cluster writes. | 4b6bd2 phase N, on main's code | Land F18's refusal where W7 lives, and give the W7 test a namespace the new cluster lacks. Hunt candidate. | held state the new group never answers | |
-| F22 | no | defect | main | Task 4: yes, the relay gap exists on main without a restore, by two paths. Path 1: a relay whose credential and TLS trust admit a voter of another cluster (a shared credentials file, and a shared or bundled `ca`) reads that voter's layouts. Founding gives every cluster's nodes `localhost`, `127.0.0.1` and `::1` (`founding.cc:313-314`), so a local hostname check passes. The layouts carry no cluster (`http_upstream.cc:241-256`, `layout.cc:122-200`), and their routes take no triple (`service.cc:373-397`). The relay adopts the files (`namespace_relay.cc:280`), drops its own names that a higher-sealed foreign answer lacks (`:265-270`), and resets its rings to foreign incarnations (`:283-297`). All of that comes before the only cluster check, on frames (`:231`). That check fails the sync, but a failed sync never clears readiness (`mirror_service.cc:289-292,306,329-333`). So a relay that was ready serves the foreign layouts under its own cluster (`namespace_relay.cc:189`) to agents, whose only check is that label (`coordinator.cc:455-456`), and serves them ungated to downstream relays (`mirror_service.cc:238-284`). Path 2: a relay reconfigured to another cluster keeps its mirror. The table records no cluster, start-up loads any table (`mirror.cc:119-160`), the rings are rebuilt from it (`namespace_relay.cc:146-151`), and the layouts and file routes keep serving it while every sync fails on the lower seal (`:263-264`). | file:line as cited; not run | Q5 (d), checking the upstream certificate's SPIFFE URI against the relay's `cluster` (`src/detent_relay/configuration.cc:85`), closes path 1 with no wire change. Q6 (a)'s mirror cluster closes path 2. Clearing readiness when a sync fails after adopting, or checking the frame cluster before adopting, stops the serving on both paths. Hunt candidate. | client fence on old identity (round 2 F14) | |
-| F23 | no | nit | this branch | Q1 (b)'s point 1 (`restore.md:268-270`) offers only an unenforced fresh directory or a wire change. A third option needs no wire change: the mirror table also records the digest of the relay's configured `ca`, which Q5 (a) changes at every restore, and a relay discards a mirror recorded under another `ca`. Its cost is that a CA rotation without a restore also discards the mirror. This weakens point 1, but F17 and F18 strengthen the case for (a) more, so the recommendation stands. | `layout.cc:122-200` (the table's fields); `restore.md:292-293` (Q5 a) | Name the option in point 1, or say why not. The owner's call. | owner-option evidence (round 2 F9) | F9's fix |
-| F24 | no | nit | this branch | D4 has the quarantined leader propose the floor entry "as a leader proposes the enabling entry today" (`restore.md:77-79`), but it does not say in which order the two land. An empty group's leader proposes the enabling entry too (`service_runtime.cc:1438-1452`). Before enabling, a write's position is the group revision plus one (`state.cc:165-166`). Enabling keeps each stored revision as the starting position, sets seal 0 and draws the incarnation seed (`state_administrative.cc:112-118`). Positions stay above F in either order once the floor sets the group revision, but under (b) F17's directory floor must land before the first directory entry. | file:line as cited | One sentence: the enabling entry, then the floor, then `/open`. Or carry F in the restored group's enabling entry, which removes one entry kind. | restore-visible semantics | F13's fix |
+| F25 | yes | gap | this branch | The rule cannot reach a reader handle, and D9 has no row for it. A namespace that leaves the agent's table answers "its last generation with OK, held for the handle's life" (`docs/design/client-local-source.md:117`; `reader-core.md:40`; `src/detent_reader/core.cc:566,591-596`). The handle keeps that generation's `.lease`, so collection keeps its files (`agent_store.cc:588-611`); W9 cites the same lines as "one process's memory". A handle reads no cluster, none is configured for it, and an agent's restart does not reopen it. After D8's publish, then, every open handle answers the old group's values with `ok`. It does so until the full copy lands for a name the new group holds, and for the handle's life for one it lacks (S3, F18's site). Only new handles get the default. Four statements are false at the point of service: D8's "nothing of the old group survives" (`restore.md:127-129`), Limits 2's "until its load" (`:223-224`, the agent's load), Limits 3's "unserved" (`:225`) and I1. Q1 (b)'s list lacks the reader too. The behavior is main's by design; the claims that contradict it are this branch's | 51b449: `per_namespace` passes at identical reader code, asserting `test_reader_core.cc:392-395`. 741ca9: with main's reader in the model, `none` fails I1 (`reader-as-main`), and with a cluster check it holds (`reader-compares-cluster`) | Blocking for the design's statements and D9's row. Whether readers change is the owner's call in Q4, and keeping today's rule is one option. Add `reader.attached` to D9 and the model, seeded from the agent's entries; `reader-as-main` must fail `none`. Then one of two. (i) A handle drops an attachment whose cursor's cluster differs from the cluster the table records; D8's publish sets the directory cursor's. This changes D7's Dropped row and works under Q1 (a) only. Its test is a `test_reader_core` case that answers `unavailable`, with `reader-compares-cluster` holding. (ii) Keep the row and state it in D8 and Limits, and make restarting every reader process a reset step. Either way, A1's `run_restore.py` holds a handle open across the reset, in e1c58a's shape | state a client holds across a restore that the new group never names (round 1 F2, round 2 F8, round 3 F17, F18) | |
+| F26 | yes | gap | this branch | Q6 (a)'s two format changes are three, and one is on the wire. (1) A layouts answer "is the same table" (`layout.hh:42-43`), so one codec serves the stored mirror and `/history/layouts` (Q6's formats, above). A cluster in `MirrorTable` changes the layouts answer, and a relay takes another layout's answer as a sync error (`layout.cc:160-162`, `layout.hh:55-56`). So v1.0.0 relays stop syncing from upgraded voters. That is Q5 (c), "a wire change", and Q1 (b) item 3's `ca` digest, round 3 F23's "no wire change", shares it. The other way is a stored-only layout: two codecs for one table. (2) D4's second-open refusal needs the restore producer in the image. No producer field holds it (`state_image.cc:84-96`), and Q6 (a) puts only F there. D6 checkpoints the voters while they are stopped. A voter that starts again without its receipt copy is quarantined and takes the restore credential (D5), on state loaded from that checkpoint. (3) F and the producer change a replicated command, the `EnablePositions` entry (`service_runtime.cc:1444`), and F changes the image. Release 1 refuses both (Q6's formats, above). post-release-compat's rc4 row reads "Replicated command. None." (`docs/design/post-release-compat.md:142`), and X1 rolls an activated group back to K-1 (`:167-168`), which an activated restored group then cannot do. Contracts' "none read by release 1" (`restore.md:171-173`) fails for (1) with one codec and for (3) on rollback | file:line as cited | Q6 (a) lists the three changes and says which codec carries the cluster. Contracts and post-release-compat's rc4 row follow, with the rollback limit. The owner chooses between a wire change (Q5 (c), a two-step rollout) and a split codec. No model change | format changes against release 1's frozen surfaces (new) | round 3's fixes: all three parts are new in revision 4 (Detent:55562a24), (3) as F24's fix |
+| F27 | yes | gap | this branch | Release-1 clients never run the rule, and the design names T0 for main only. v1.0.0's client code is this head's (Evidence, 4b6bd2). Reconfigured to the new cluster, a v1.0.0 agent keeps serving the names the new group lacks (round 3 F21). Narrowing its namespace list does not clear them either (F32). A v1.0.0 relay keeps its mirror: its sync fails as behind (`namespace_relay.cc:263-264`), and its layouts and files stay served downstream (round 3 F22 path 2). post-release-compat's rc4 row assumes "Either way release 1 works unchanged" (`post-release-compat.md:158`) | 4b6bd2 log line 797; e1c58a log lines 759-763: today's agent, reconfigured to cluster 64 with a narrower list, answered cluster 63's `ns:feature=42` while cluster 64 held 100 | State it in Limits and in the procedure: each agent and relay runs T0's release before its reset, or its store is removed at the reset. post-release-compat's rc4 row follows. One of A1's negatives resets a release-1 agent and shows the stale name the procedure warns of | state a client holds across a restore that the new group never names | |
+| F28 | yes | gap | this branch | Q4 (a)'s gap has no size, though the numbers exist. Under Q1 (a), D8 discards every mirror and every agent entry of a reconfigured fleet. A namespace then returns only after a cold bootstrap through a rebuilding relay. For one relay and one agent that took 15.2 s at 100K records and 754 s at 5M (`docs/perf/cold-bootstrap-5m.md:18-20`; one run each, the 5M one on binaries of 2026-10-25). A fleet rebuilding at once is unmeasured. Until then every new handle answers `unavailable`, and so the caller's default (`test_reader_core.cc:394-395`); `detent get` opens a new handle each call (`src/detent_agent/main.cc:557`). Unless F25's (i) lands, attached handles get old values under (a) too, which is (c)'s cost. Q4 contrasts "a gap" with "old values served", and (a) has both | file:line as cited | One sentence each in Q4 (a) and Limits 3, saying how long the gap lasts, who gets the default and who gets old values. No model change | owner-option evidence (round 3 F23) | round 3's fix: Limits 3 is new in revision 4 |
+| F29 | no | nit | this branch | D9's parse checks presence, not mechanism. "A refusal modelled otherwise" compares the row's label with a label in `HANDLERS` (`restore-model.py:261-279`) that no model code reads. An ablation passes the check when it breaks the invariants the document names for it anywhere (`named_invariants`, `:342-348`), whichever state breaks them. Nothing ties a failure to its row's key. `dropped-only`, S3's ablation, takes its first I1 from `ns` and its I8 from S4's files. `cluster-blind`, S2's ablation, still breaks I1 and I8 with S2's state gutted. `cursor-kept` and `mirror-unlabelled` do test S1 and S6. A state removed from both files passes, so D9's intro claims agreement, not completeness | 741ca9: `refusal-both-relabelled`, `S3-removed-consistently` and `S2-state-gutted` pass; with S4 gutted, `dropped-only` breaks only I1; `discard-held-only` fails I1 on `gone` | Give S3 an ablation that fails only through S3, such as `discard-held-only`, in which the load discards only the names the new group holds. Say "labelled" for the refusal check, and let D9's intro say that the sweep, not the parse, makes the list complete | model evidence matches the code (round 3 F19, F20) | round 3's fix: the D9 parse is new in revision 4 |
+| F30 | no | nit | this branch | D8 item 1 cites `agent_store.cc:332,465-466`, but 465-466 unlink an orphan. The publish sets the directory at `:496` and drops entries at `:501`. D8's "before it ... answers a reader" (`restore.md:115-116`) is also wrong, because readers read the agent's files without it (F25) | file:line | Fix the citation and drop "answers a reader" | | |
+| F31 | no | nit | this branch | I8 says that a reset client "stores nothing the old group issued" (`restore-model.py:55`). The producer keeps `S/producer/<old cluster>`: D8 item 3 opens another file and discards none (`producer.cc:500`). The agent keeps every generation a reader leases (F25). The model's I8 checks only the state each client loads (`restore-model.py:515-526`) | file:line | Say "uses" in I8, or have each client remove another cluster's files once no reader holds them | model evidence matches the code | round 3's fix: I8 is new in revision 4 |
+| F32 | no | defect | main | An agent whose namespace list narrows never drops the names it stops following. `note_published()` writes `followed[entry.name]` for every selected name (`src/detent_delivery/coordinator.cc:174-181`, `operator[]` at 176), and `following()` calls it (`:612-618`). So the `!options.all` drop of an unfollowed name (`:730-734`) never fires for a stored name, and the agent serves that name's last generation with no end. The drop is older (Detent:6906fb4a) than `note_published`, which came with D139 (Detent:11c155ce). No test narrows a list: the restart at `tests/detent_delivery/test_namespace_coordinator.cc:160-165` follows a server drop. This is e1c58a's setup failure, and it is why narrowing the list cannot work around F27 | e1c58a log lines 759-763 | A hunt row, outside this quest. Note `published` without inserting into `followed`, or test the configured names in the drop. The fix's test is a `test_namespace_coordinator` case that restarts with a narrower list and sees the name leave `selected`; e1c58a's phase D fails without the fix | the agent's selection follows its configuration (new) | |
 
 Non-blocking notes:
 
-1. Length: 3,813 words by `wc`, against the 2,000-word ceiling. These cuts lose no content:
-   1. The gate rows, the pressure table and the build steps (`restore.md:209-250`, 735 words) are
-      rc4-restoration's plan. Move them to a linked sibling, such as `docs/design/restore-gates.md`,
-      and keep one line per gate row, saving about 630 words. Whether a linked file satisfies A2
-      is the lead's call.
-   2. "What changed since the blueprint and STAGE6" (`:197-207`, 135 words) is history. The journal
-      and the commit carry it, and the status line already names what the design supersedes.
-   3. The Model table (`:184-195`) repeats each D-section's ablation. Name each ablation beside
-      its rule, as D9 does, and keep the run command and the counts, saving about 150 words.
-   4. Q2-Q6 (`:277-309`, 394 words) restate their D-sections. Make them one table (question,
-      options, recommendation) and keep Q1's paragraph, saving about 200 words.
-   5. D8 (`:136-145`) restates R1, R2 and R9 with their citations. Two sentences are enough,
-      saving about 60 words.
-   With F17's and F18's rows added, these reach about 2,600 words. What stays over the ceiling is
-   D5's and D9's tables, which the design-doc skill counts as dense.
-2. F17's class is round 1 F2's (its third site), so the converge item opens.
-3. `campaign status` lists 4b6bd2 as failed at this head. That failure is F17 and F18, the
-   probe's intended exit 1, not a setup or tool failure.
+1. Length: 2,756 words by `wc`, of which 1,150 are in tables and 1,606 are prose. The design-doc
+   skill's budget bites prose, and these cuts remove repetition, about 220 words:
+   1. D8's ablation sentence (`restore.md:129-132`, 31 words) repeats S1-S3's Ablation column. The
+      model describes each ablation.
+   2. D8's prerequisites paragraph (`:134-138`, 61 words) restates T0's row (`:212`). Move the hunt
+      and probe references into the row, for about 50 net.
+   3. D9's model sentence (`:140-142`, 29 words) restates the Model section, and so does the
+      header's model line (`:10`, 7 words). Keep one, in the Model section, for about 30 net.
+   4. A3's per-kind pressure table (`:196-204`, 130 words) can move to rc4-restoration's quest
+      file, where its criteria run. A2 needs only the row and the census, which stay. About 110 net.
+
+   F25-F28 add about 130 words, so the document lands near 2,670. The rest of the excess is D9's
+   382-word table, which the ruling requires. The 2,500 total holds only if the owner waives it for
+   that table.
+2. F25 and F27 are blocking, and their class is the one round 1 F2 through round 3 F18 had. The
+   converge item therefore opens again, and `references/review.md:84-86` sends a reopened item to
+   an architecture review before the next round.
+3. F32 is main's, so it blocks nothing. It goes to the hunt list.
 4. This review ran as a subagent, not as a session titled `detent · reviewer rc4-restore-design
    design`.
 
 ### Not run
 
-- F22 rests on file:line only. Nothing ran with two clusters sharing a CA and credentials, or with
-  a relay reconfigured over its old mirror. The hunt's first job is that run.
-- F18's option (ii) is argued from `coordinator.cc:725-741` and `namespace_session.cc:62-90`. It is
-  not modelled, and nothing ran against it.
-- No product code for D1-D7 exists. The probes ran today's binaries and the model.
-- I did not rerun fb531d, 7d27cf or 486e59, as the lead asked.
+These are the next round's required probes:
+
+- F25's restore-shaped run. e1c58a stopped at phase D on F32, before any table dropped the names. A
+  rerun needs another stand-in for D8's publish, such as a testing-writer publish into the agent's
+  store. The reader's half is 51b449's `per_namespace`, and the model's half is 741ca9's
+  `reader-as-main`.
+- F26 (1) needs a v1.0.0 relay syncing from a voter whose layouts carry the cluster, and F26 (3)
+  needs a rollback of an activated restored group to release 1. Neither ran; both rest on file:line.
+- F27 rests on 4b6bd2, e1c58a and the diff since v1.0.0. No v1.0.0 binary ran.
+- F32 has no same-cluster run. Its cause is file:line, and e1c58a changed the cluster in the same
+  step.
+- No product code for D1-D8 exists, so the probes run today's binaries and the model.
+- I did not rerun 3a5791 or fc43bb, as the lead asked.

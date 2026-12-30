@@ -9,7 +9,7 @@ Main's fresh first read with resident data is measured for repeatability, with n
 
 ## Acceptance criteria
 
-- A1 Repeatability in the four 10K cells: at least five runs of 200 per cell at one main commit, each a strict job of at most 30 minutes (D135), reporting count below 1 ms, p50, p99 and max. Evidence: strict jobs tagged `--for A1`, and [artifact] `docs/perf/first-read-repeat.md` citing every job id.
+- A1 Repeatability in the four 10K cells: at least five runs of 200 per cell at one main commit, each a strict job of at most 30 minutes (D135), reporting count below 1 ms, p50, p99 and max. Evidence: strict jobs tagged `--for A1`, and [artifact] `docs/results/first-read-repeat.md` citing every job id (outside the script directory, so the jobs stay docs-apart).
 - A3 A noise floor: two A/A runs at the same commit, and their difference recorded beside every cell: strict jobs.
 - A4 Every run that misses 200/200 has the phases of its slowest samples recorded (`first-read-gate.sh profile`): strict jobs.
 - A5 The runner's counting rule passes a self-test on fixed numbers: a job at level `none`.

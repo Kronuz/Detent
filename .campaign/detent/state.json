@@ -21073,6 +21073,185 @@
       "closed": "noted; one id per rerun until job-code-identity",
       "id": "msg-1677",
       "text": "Re msg-748 (job rerun with 21 ids queued none): confirmed, a bug; it is a job-code-identity criterion (every id gets its line: the new job, or the old one and why; a 'ran other code' job is never answered by its own id). That quest starts once slot-truth (final fix round) frees jobcmds.py. Until then, rerun one id per command, as you did."
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T22:49:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T22:49:27",
+      "by": "campaign",
+      "closed": "resumed: fresh contributor adds untrusted rows (mutant default-untrusted survived) and fixes the 5M byte-account failure",
+      "id": "msg-1678",
+      "settles": {
+        "todo": "0c23f4e7"
+      },
+      "text": "to do, critical path first:\ntodo: resume reader-get-identity (its journal waits on jobs 261229-220123-28507e, 261229-220057-99d00c, 261229-220100-cee027, 261229-220103-c4d38b, 261229-220107-323144 and 261229-220114-725cf3, which ended (done, failed) 5 min ago; new): `campaign status reader-get-identity`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T23:12:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T23:12:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:878d34f (review-binds); the lead never installs, campaign-v3 does",
+      "id": "msg-1679",
+      "notice": "skill landed 878d34f5e0bd0dd83203418b47bc804ce57d9f55",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:878d34f campaign: land review-binds (#76)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-29T23:48:06",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-29T23:48:06",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:419fd14 (slot-truth); campaign-v3 installs",
+      "id": "msg-1680",
+      "notice": "skill landed 419fd144ea0d7a415c508f571cee7aae09056016",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:419fd14 campaign: land slot-truth (#74)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T00:43:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T00:43:02",
+      "by": "campaign-v3 lead",
+      "closed": "soak resubmitted; idle slots were xapiand's exclusive drain, campaign-v3 files a HIGH hunt row",
+      "id": "msg-1681",
+      "text": "Re msg-752: (1) 261227-082327-f8cef1 was hung (runner alive 5 h 42 m, only child a git cat-file that never ended, after it stamped its slot): I cancelled it; resubmit it when you need its result. runner-hygiene A2 reaps that case. (2) The idle light slots: not the worker's head-of-line, but quiet's exclusive drain: Xapiand's exclusive footprint A/B (job 261229-235617-257a7e) waited for an outside light hold, and while an exclusive waits no new light hold starts. That is by design (an exclusive runs alone) but an hour of idle host is too much: it is a HIGH hunt row to measure and bound. (3) rc2 286734 and sim 63a614 are built and waiting for their strict hold behind that exclusive; they start when it ends."
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:10:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:10:16",
+      "by": "campaign",
+      "closed": "all five passed; contributor resumed to write Evidence and Result",
+      "id": "msg-1682",
+      "settles": {
+        "todo": "bf5640af"
+      },
+      "text": "to do, critical path first:\ntodo: resume reader-get-identity (its journal waits on jobs 261229-231215-a8e456, 261229-231218-c18309, 261229-231221-ee692a, 261229-231223-b75aa9 and 261229-231226-c227fc, which passed 3 min ago; new): `campaign status reader-get-identity`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:21:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:21:16",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: review-binds and slot-truth installed",
+      "id": "msg-1683",
+      "notice": "skill installed 419fd144ea0d7a415c508f571cee7aae09056016",
+      "text": "campaign skill: agent-campaign:419fd14 installed here, 2 commits: agent-campaign:878d34f campaign: land review-binds (#76); agent-campaign:419fd14 campaign: land slot-truth (#74)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:21:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:21:52",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: slot-truth (jobs reading a slot dir need --build or a whole-dir build in their --after job) and review-binds; prompts updated",
+      "id": "msg-1684",
+      "origin": "campaign-v3",
+      "text": "Installed agent-campaign:419fd14 (dotfiles:9296fa9), worker restarted. (1) slot-truth (Xapiand msg-674/701, Detent msg-686/711/714 and kin): a job runs on a slot build directory only when the directory's stamp is complete at the job's code, the build tool's dry run (ninja -n) saying it has no work, and, for a job run --after a build, only when a job of its own --after chain (the transitive closure) wrote it; equal code alone is not enough, since flags and env are not code. Uncommitted changes are part of the stamp. A docs-only difference is the same code. Every refusal names the directory, the verdict and only remedies that would then pass. ACTION: a one-target build (ninja -C build T) leaves its directory incomplete, and a CMake Makefiles tree never reads complete (make -q exits 1 after any build): a job that reads such a directory without its own build step is refused at submit; give it --build, or build the directory whole in the job it runs --after. (2) review-binds (Detent msg-746): a written review file whose latest round says CHANGES or REJECT blocks land and the to-do list whatever the quest's lenses, until accepted or approved. Detent: this now blocks hunt-sim-membership-oracle (its correctness review says CHANGES). Next: live-work (Xapiand msg-751: uncommitted work reads as working; closes hold), job-code-identity (Detent msg-730/748), then runner-hygiene (Detent msg-745/752)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:26:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:26:34",
+      "by": "campaign",
+      "closed": "beb31a passed; contributor resumed for digests, mutant, suite, probe and CI",
+      "id": "msg-1685",
+      "settles": {
+        "todo": "f329d2c2"
+      },
+      "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261229-233914-beb31a, which passed 38 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T01:42:55",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T01:42:55",
+      "by": "campaign",
+      "closed": "reruns done (one new miss, f6340c); D276 restated; fresh contributor adds the A4 profile and the A1 artifact rows",
+      "id": "msg-1686",
+      "settles": {
+        "todo": "d8483342"
+      },
+      "text": "to do, critical path first:\ntodo: finish rc2-first-read-repeat (nothing moved it for 3 h: ready for review (lead: evidence reruns at the head, the probe fix changed the code); to land: criteria without evidence at f77b86178079: A1 (A1: names no file (an artifact criterion names a path in the repository); `campaign status rc2-first-read-repeat` lists them); new): `campaign status rc2-first-read-repeat`"
+    },
+    {
+      "at": "2026-12-30T02:10:34",
+      "by": "campaign",
+      "closed": "a newer to-do replaced it",
+      "id": "msg-1687"
+    },
+    {
+      "at": "2026-12-30T02:15:48",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1688"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T02:28:08",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T02:28:08",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: queue stall, drain-backfill in progress; nothing resubmitted",
+      "id": "msg-1689",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: the shared job queue is stalled, a fix is in progress. Since 01:48 the worker starts no light job: Detent's strict 261230-014826-21b4ed is a due drain waiting on Xapiand's light build-test 261230-010627-71257d (hold until 03:40), and a due drain admits no new light work. 142 jobs queue; light slots ran 31% last hour. Quest drain-backfill (high risk, reviewed) lets light jobs that end before the drain could start run meanwhile. Nothing to do on your side: don't cancel or resubmit queued jobs (that only reorders them); for urgent local iteration, quiet light holds start now. I'll broadcast when it's installed."
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T02:37:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T02:37:07",
+      "by": "campaign",
+      "closed": "profile passed; contributor resumed to record phases and finish",
+      "id": "msg-1690",
+      "settles": {
+        "todo": "e6287c4c"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc2-first-read-repeat (its journal waits on jobs 261230-014826-21b4ed, which passed 0 min ago; new): `campaign status rc2-first-read-repeat`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T02:42:44",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T02:42:44",
+      "by": "campaign",
+      "closed": "all four passed; review accepted (F1=6111c7, F2=93a01c); landing waits on CI at 00446420",
+      "id": "msg-1691",
+      "settles": {
+        "todo": "15c46318"
+      },
+      "text": "to do, critical path first:\ntodo: resume namespace-s9-image-writer (its journal waits on jobs 261230-012813-6111c7, 261230-012815-22f44f, 261230-012817-09f43d and 261230-012804-93a01c, which passed 4 min ago; new): `campaign status namespace-s9-image-writer`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -43491,7 +43670,8 @@
         "test/fixtures/memory_io_gen.cc",
         "test/fixtures/memory_io_gen.cmake",
         "test/CMakeLists.txt",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "docs/mechanisms/crash-model.md"
       ],
       "history": [
         {
@@ -43519,7 +43699,7 @@
       "risk": "normal",
       "status": "review",
       "title": "faultfs drop_last_mark never pops another barrier's mark, and barrier's order_pushed is tested",
-      "updated": "2026-12-29T22:07:16",
+      "updated": "2026-12-30T01:18:37",
       "worktree": "../faultlab-wt/detent/hunt-faultlab-barrier-mark"
     },
     "hunt-frames-service-invariant": {
@@ -44912,7 +45092,61 @@
       "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
     },
     "hunt-sim-membership-oracle": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-30T02:17:17",
+          "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "blobs": {
+            "test/simulation_test.cc": "100644:45fb2792841e933ab5362ab9b8584ac0f55e14b5"
+          },
+          "by": "review",
+          "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+          "criteria": "cbb3322f3bbf2dc9",
+          "diffs": {
+            "test/simulation_test.cc": "c18d17e2cd7df454"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "build-sim/consensus_simulation_test 2000 10000",
+                  "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-231341-0eb1d8",
+                  "level": "light",
+                  "seconds": 103.3,
+                  "state": "done",
+                  "what": "build-sim/consensus_simulation_test 2000 10000 at bd4820c7da9c"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "build-sim/consensus_simulation_test 2000 10000",
+                  "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-231341-0eb1d8",
+                  "level": "light",
+                  "seconds": 103.3,
+                  "state": "done",
+                  "what": "build-sim/consensus_simulation_test 2000 10000 at bd4820c7da9c"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "a2f6a6f39ea9234fae8a6de578e91ec97cb4a28e",
+          "reviewed": "f9f3a195443ed9713575db037098f41ba784c632",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
       "branch": "quest/detent/hunt-sim-membership-oracle",
@@ -44936,18 +45170,62 @@
         "test/simulation*.h",
         "test/*simulation*mutants*.py"
       ],
-      "journal": "../Detent-wt/detent/hunt-sim-membership-oracle",
-      "landed": [],
-      "lenses": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-30T02:21:52",
+          "ci": {
+            "carried": true,
+            "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+            "runs": [
+              52685073150
+            ]
+          },
+          "commit": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed",
+          "criteria": {
+            "A1": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)",
+            "A2": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files); fails without: 261229-195123-185260, 261229-195126-f02691, 261229-231344-7c7c64, 261229-231347-3701e8",
+            "A3": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)",
+            "A4": "261229-231349-1a688d (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-231349-1a688d",
+              "level": "light",
+              "seconds": 1370.3,
+              "state": "done",
+              "what": "hunt-sim-membership-oracle check suite at bd4820c7da9c"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+          "reason": "",
+          "tested": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-29T19:21:50",
-      "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
+      "updated": "2026-12-30T02:22:08",
+      "worktree": ""
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
@@ -59780,7 +60058,73 @@
       "worktree": ""
     },
     "namespace-s9-image-writer": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-30T02:42:28",
+          "base": "12db4173fec5715ca1c29dae3f0f14dc8c458ea1",
+          "blobs": {
+            "docs/mechanisms/seeded-image.md": "100644:865dc756f4a27c94eab529d95d1a83ffc323d3ce",
+            "include/detent_local/seeded_image.hh": "100644:ca7e4e79f9b5d4211860ccc9bf4bccaa9f6c990b",
+            "src/detent_local/CMakeLists.txt": "100644:9db068a10ca9aa5104ff675ed9b60d49961f16db",
+            "src/detent_local/seeded_image.cc": "100644:5da7be0314f30b10b0c7704f723996541aaabc63",
+            "tests/detent_local/CMakeLists.txt": "100644:07033b232801d9d8e6b017030b9f7fc65073592f",
+            "tests/detent_local/seeded_image.sha256": "100644:81be8840d5f3202b1a978c28692402f7a328b5f2",
+            "tests/detent_local/test_seeded_image.cc": "100644:1d504c2a02163556781969eb752863419ef96edd"
+          },
+          "by": "review",
+          "commit": "168d921975b3cb9d7978927592e5fe83957d142b",
+          "criteria": "0a36d9d2083a124c",
+          "diffs": {
+            "docs/mechanisms/seeded-image.md": "47a0dd87cfc42fd9",
+            "include/detent_local/seeded_image.hh": "f12a10c9674ffce3",
+            "src/detent_local/CMakeLists.txt": "60f8985fb2a61f86",
+            "src/detent_local/seeded_image.cc": "0606de29645d326a",
+            "tests/detent_local/CMakeLists.txt": "5c96d2fed36ff873",
+            "tests/detent_local/seeded_image.sha256": "89d30827b72cbf73",
+            "tests/detent_local/test_seeded_image.cc": "f7d4d0915f8cde8f"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                  "commit": "bb067406263ae8b282982c7464eaaa7b619ed653",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261230-012813-6111c7",
+                  "level": "light",
+                  "seconds": 921.7,
+                  "state": "done",
+                  "what": "namespace-s9-image-writer check suite at bb067406263a"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh /Users/kronuz/code/Kronuz/Detent/.scratch/detent/review-namespace-s9-image-writer/stray-during-write.sh",
+                  "commit": "0044642010a419d834ba5ab9f372bbe36a209ce4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261230-012804-93a01c",
+                  "level": "light",
+                  "seconds": 16.6,
+                  "state": "done",
+                  "what": "P2 probe at fixed head: stray name during write"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "731102c43ba778369df7f1ec5b827940ce0b5050",
+          "reviewed": "61e6fcf063bb0091d47f51e431e3a4b7775a5f2c",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "9a90fdfaa9b9cd2a308f00329e379fd508e3d4f8",
       "branch": "quest/detent/namespace-s9-image-writer",
@@ -59809,7 +60153,9 @@
         "docs/mechanisms/seeded-image.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -59817,7 +60163,7 @@
       "risk": "normal",
       "status": "review",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-29T22:00:34",
+      "updated": "2026-12-30T02:42:28",
       "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
     },
     "namespace-s9-s10": {
@@ -63710,7 +64056,8 @@
         "docs/perf/first-read-repeat.md",
         "docs/perf/first-read-repeat.py",
         "tests/detent_system/first_read_phases.cc",
-        "docs/perf/first-read-probe.py"
+        "docs/perf/first-read-probe.py",
+        "docs/results/first-read-repeat.md"
       ],
       "landed": [],
       "lenses": [],
@@ -63721,7 +64068,7 @@
       "risk": "low",
       "status": "active",
       "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
-      "updated": "2026-12-29T21:47:38",
+      "updated": "2026-12-30T02:45:34",
       "worktree": "../Detent-wt/detent/rc2-first-read-repeat"
     },
     "rc3-sustained-capacity": {
@@ -67304,6 +67651,7 @@
         },
         {
           "cmd": "ci:ci",
+          "later": true,
           "level": "light",
           "minutes": 30,
           "name": "ci"
@@ -67315,19 +67663,95 @@
         "tests/detent_reader/get_identity.json",
         "tests/detent_reader/get_identity.tsv",
         "tests/detent_reader/CMakeLists.txt",
-        "tests/detent_reader/get_identity_5m.*"
+        "tests/detent_reader/get_identity_5m.*",
+        "tests/detent_reader/get_identity.sh",
+        "src/detent_testing/generation_writer.cc"
       ],
-      "landed": [],
+      "history": [
+        {
+          "at": "2026-12-30T02:15:21",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 90,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:ci",
+                "later": true,
+                "level": "light",
+                "minutes": 30,
+                "name": "ci"
+              }
+            ]
+          ],
+          "reason": "CI green at dae6647a (run 52684889269); later commits are journal-only and CI's path filter skips them, so no CI run exists at the head",
+          "voided": [],
+          "weakened": [
+            "gate check ci deferred"
+          ]
+        }
+      ],
+      "landed": [
+        {
+          "at": "2026-12-30T02:15:38",
+          "ci_skipped": "CI run 52684889269 green at dae6647a; the commits since change only the journal",
+          "commit": "ea822401f9678005187bba1a2fb3e308bdcac521",
+          "criteria": {
+            "A1": "[artifact] tests/detent_reader/get_identity.tsv (head record, Detent:97b343a2 code); comparison job 261230-011815-bb3479 (rerun of 28507e at the head) (`get_identity.sh compare`, BASE=e7f56ae7; the tool refuses `--for A1` on an artifact criterion); earlier c8ec9e: 6,052 of 12,136 exit 1",
+            "A2": "261229-231215-a8e456",
+            "A3": "261229-231215-a8e456; fails without: 261229-220103-c4d38b, 261229-220107-323144, 261229-231218-c18309, 261229-231221-ee692a, 261229-231223-b75aa9",
+            "A4": "261229-231226-c227fc",
+            "A5": "[decision] PLAN.md row D275",
+            "A6": "CI waived by --no-ci"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "dae3eb0837001c48fc80633bef3ab85b0bd4c810",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-011819-e3571c",
+              "level": "light",
+              "seconds": 1609.7,
+              "state": "done",
+              "what": "reader-get-identity check suite at dae3eb083700"
+            }
+          ],
+          "final": true,
+          "from": "4721a7adafa48e13a3dedefb396bc94321ccd9fc",
+          "later": [],
+          "reason": "",
+          "tested": "60d8b06eb45ff3c0b47f37dd06f8d522dd32ed50"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "detent get matches the pre-reader-core binary on a 2,000-knob identity table, and the core matches ReadView at 5M (reader T5)",
-      "updated": "2026-12-29T19:08:57",
-      "worktree": "../Detent-wt/detent/reader-get-identity"
+      "updated": "2026-12-30T02:16:43",
+      "worktree": ""
     },
     "reader-s1-s4": {
       "accepted": {},
@@ -68613,7 +69037,7 @@
           "final": true,
           "from": "3467bb37e83f56267dcccbe64100ffa58a246ee3",
           "later": [
-            "261227-082327-f8cef1"
+            "261230-004319-9546ae"
           ],
           "reason": "",
           "tested": "1f6af17dcbae015eff56b918daad123e21258044"
@@ -68632,7 +69056,7 @@
       "risk": "low",
       "status": "landed",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-27T08:23:27",
+      "updated": "2026-12-30T00:43:19",
       "worktree": ""
     },
     "reader-test-thread-count": {
