@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: ready for review
+State: waiting on jobs 261229-213637-fb531d (model, A3), 261229-213636-486e59 (doc, A3), 261229-213638-7d27cf (F9 probe)
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -66,7 +66,7 @@ journal, wiped journal, rolled-back store; each a row of D5 and a recovery in th
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | round 3 jobs pending (see State) |
+| A3 | model 261229-213637-fb531d, doc 261229-213636-486e59 at `35838e0e` (pending); F9 probe 261229-213638-7d27cf (keep-cluster with fresh relay directories) |
 | A4 | round 2 CHANGES; round 3 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6 |
 
