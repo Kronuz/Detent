@@ -1,6 +1,6 @@
 # rc2-first-read-5m: journal
 
-State: ready for review
+State: waiting on jobs 261230-111517-54dbd6 -111525-e513a5 -111531-1e1cbb -111536-9a3bf3 -111542-d501f3 (5m-stopped), 261230-111548-1cbcf8 -111555-cb8293 -111603-c7f352 -111610-7a239b -111619-3a946b (5m-running), 261230-111627-8476ac (A1), 261230-111635-958ff9 (A4 suite)
 Quest: .campaign/detent/quests/rc2-first-read-5m.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,6 +26,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
    (publisher started on the 5M store, 40 keys read by value). Round-1 jobs (52a117a1) are void.
 2. When the round's jobs end: `campaign brief`, then write docs/results/first-read-repeat.md (5M section, every job id;
    slowest-sample phases for runs under 200/200). Do not change code (strict evidence).
+
+## Blocked on
+
+Nothing. msg-1 (writer limits) answered by the lead; done at bbf71337.
 
 ## Evidence
 
