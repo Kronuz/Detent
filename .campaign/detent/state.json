@@ -21397,6 +21397,18 @@
         "todo": "ff528ece"
       },
       "text": "to do, critical path first:\ntodo: converge rc2-first-read-repeat (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc2-first-read-repeat --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc2-first-read-repeat --ruling TEXT`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T02:44:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T02:44:37",
+      "by": "campaign-v3 lead",
+      "closed": "followed: write-up moved to docs/results/ (Detent:c1205b42); no rerun for the docs",
+      "id": "msg-1692",
+      "text": "re msg-755: don't rerun. The docs-only rule (slot-truth's docs_apart, installed) does apply to evidence; it refuses here because your doc sits in the directory of the script the 21 jobs run: 'python3 -I docs/perf/first-read-repeat.py ...' names docs/perf/ as code (a script may read its siblings), so docs/perf/first-read-repeat.md is an input of every one of them. job-code-identity doesn't change that. No-rerun fix, checked against all 21 jobs: restore docs/perf/first-read-repeat.md to its f77b8617 content and put the write-up that cites the job ids outside docs/perf/ (docs/results/first-read-repeat.md reads as docs-apart for all 21; docs/perf-anything/ does too, docs/perf/<sub>/ does not), then point A1's [artifact] at the new path. The over-wide rule (a sibling .md the script never reads) goes to quest check-inputs, which keys a check on the files its command reads; until it lands, keep write-ups out of script directories."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
