@@ -5,30 +5,26 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`first_read_export` writes the pinned 5M corpus (`.scratch/dense/corpus-5m.bin`) as one table entry per namespace (D8), so the reader core reads it, and the 5M first-read cell is measured with the publisher stopped and running. The `trusted_records.hh` change is additive: every existing caller builds and behaves as before.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The exported 5M store answers `detent_get` for sampled keys in every namespace by value (no `unavailable`): a light job tagged `--for A1`.
+- A2 200 fresh first reads of the exported store, publisher running and stopped, measured from `detent_open` entry to the first checked value (reader.md T2): strict jobs tagged `--for A2`, results in `docs/perf/first-read-repeat.md` with every job id.
+- A3 Every run that misses 200/200 has the phases of its slowest samples recorded: strict jobs.
+- A4 The suite check passes at the landed code (every `trusted_records.hh` caller).
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: split from rc2-first-read-repeat (its former A2), option 1 of its contributor's report: the export writes one entry per namespace. reader-get-identity's A4 may use this store once it lands.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
