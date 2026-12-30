@@ -1,6 +1,6 @@
 # hunt-journal-mutants: journal
 
-State: ready for review
+State: waiting on jobs 261229-191517-151da8 (A2), 261229-191559-c3a3aa (A1), 261229-191618-06d46c (A4 broken-search probe), suite 261229-191714-0e53a1 (A5), and the 16 A3 fails-without/head pairs (campaign wait --quest hunt-journal-mutants)
 Quest: .campaign/detent/quests/hunt-journal-mutants.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit jobs; A3 jobs per mutant; fold results.
+1. campaign wait --quest hunt-journal-mutants; a mutant whose fails-without job does not fail: it survives its named test, repair or pick a killing test.
+2. Fill Evidence from campaign brief; list each repaired mutant (file:line, why) in Result.
 
 ## Blocked on
 
