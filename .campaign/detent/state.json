@@ -64441,8 +64441,59 @@
         "src/detent_testing/generation_writer.cc",
         "include/detent_testing/generation_writer.hh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-30T13:13:35",
+          "ci": {
+            "commit": "8af683c17bba98db6a95e1c96a13d81d24d70a38",
+            "runs": [
+              52817241601
+            ]
+          },
+          "commit": "692c2721a437dfebf9474ca12c9e4b70dfc30fb3",
+          "criteria": {
+            "A1": "261230-111627-8476ac (passed at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md)",
+            "A2": "261230-111517-54dbd6 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111525-e513a5 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111531-1e1cbb (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111536-9a3bf3 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111542-d501f3 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111548-1cbcf8 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111555-cb8293 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111603-c7f352 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111610-7a239b (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111619-3a946b (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md)",
+            "A3": "261230-111517-54dbd6 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111525-e513a5 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111531-1e1cbb (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111536-9a3bf3 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111542-d501f3 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111548-1cbcf8 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111555-cb8293 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111603-c7f352 (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111610-7a239b (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md), 261230-111619-3a946b (measured at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md)",
+            "A4": "261230-111635-958ff9 (passed at d28c3671663d; ignores docs-only docs/results/first-read-repeat.md)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "05de4b219c6db6300fc7c7c2ece13df126ac8d39",
+              "docs": [
+                "docs/results/first-read-repeat.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-111635-958ff9",
+              "level": "light",
+              "seconds": 854.4,
+              "state": "done",
+              "what": "rc2-first-read-5m check suite at 05de4b219c6d"
+            }
+          ],
+          "final": true,
+          "from": "7a631c2856774d205905d754b47524df408ffc9d",
+          "reason": "",
+          "tested": "8af683c17bba98db6a95e1c96a13d81d24d70a38"
+        }
+      ],
       "lenses": [],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-30T11:04:46",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "692c2721a437",
+          "at": "2026-12-30T11:04:46",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: answered in the quest file's Decisions (2026-12-30): GenerationWriter takes one optional limits value for open and recovery, default unchanged; --publish-into passes the export's sizes; file set widened to generation_writer.cc/.hh. A fresh contributor is doing it."
+        }
+      ],
       "milestone": "",
       "needs": [
         "rc2-first-read-repeat"
@@ -64450,10 +64501,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The 5M first-read cell: an export that writes one entry per namespace, and 200 fresh reads at 5M (RC-2)",
-      "updated": "2026-12-30T11:02:03",
-      "worktree": "../Detent-wt/detent/rc2-first-read-5m"
+      "updated": "2026-12-30T13:13:58",
+      "worktree": ""
     },
     "rc2-first-read-repeat": {
       "accepted": {},
