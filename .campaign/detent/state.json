@@ -21382,6 +21382,21 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1700"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T07:02:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T07:02:37",
+      "by": "campaign",
+      "closed": "extended by one round (D277): reruns forced by main merges, not fixes",
+      "id": "msg-1701",
+      "settles": {
+        "todo": "ff528ece"
+      },
+      "text": "to do, critical path first:\ntodo: converge rc2-first-read-repeat (6 evidence rounds since its last decision. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc2-first-read-repeat --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`; new): `campaign converge rc2-first-read-repeat --ruling TEXT`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
