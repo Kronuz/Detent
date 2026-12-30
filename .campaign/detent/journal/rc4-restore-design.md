@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: waiting on jobs 261229-230033-fc43bb 261229-230033-3a5791
+State: ready for review
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,9 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Next
 
-1. Jobs at `a020040b`: doc 261229-230033-fc43bb, model 261229-230033-3a5791 (A3).
+1. Done: model 261229-230033-3a5791 at `a020040b` (RESULT pass; D9 17 rows, 17 keys, 34 removals
+   caught; 70,233 runs at `none`, 0 failures; 31 ablations each fail, 0 UNEXPECTED, 0 D9 CHECK;
+   log read whole); doc 261229-230033-fc43bb exit 0.
 2. Lead: `design` re-review of round 4 (the ruling's six items, below).
 3. Owner: rule Q1-Q6 in `docs/design/restore.md` (A5, PLAN.md rows).
 
@@ -59,7 +61,7 @@ state (`cluster-blind`, I8); S5 is never compared.
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 and says what changed (status header) |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | 261229-230033-3a5791 (model), 261229-230033-fc43bb (doc) at `a020040b`, pending |
+| A3 | 261229-230033-3a5791 (model, pass), 261229-230033-fc43bb (doc) at `a020040b` |
 | A4 | round 3 CHANGES; round 4 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6 |
 
