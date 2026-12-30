@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- consensus:83da21e (test/simulation_test.cc): check_committed_memberships also compares a node at its base with the group's configuration (newest memberships_ entry at or below the base, else founding). Mutant refs/mutants/hunt-sim-membership-oracle/install-keeps-base = consensus:478313f (core_log.h, head + the fault).
 
 ## Next
 
-1. <step>
+1. Submit evidence jobs; read results whole; paste brief's table.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
