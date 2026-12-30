@@ -43904,7 +43904,67 @@
       "worktree": ""
     },
     "hunt-peers-close-throw": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2026-12-29T21:12:12",
+          "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
+          "blobs": {
+            "include/consensus/transport/peers.h": "100644:44725f71824911ae2b26d7427256e03b4be0b152",
+            "test/peers_wake_mutants.py": "100644:779f9beed479a963165eca015913c9ae1ed85ad9",
+            "test/transport/peers_mutants.py": "100755:c6806b940496a898f86f88e80085cc689a445874",
+            "test/transport/peers_test.cc": "100644:588600117cbf98ac9d3fe68d5b4c1fefbda2e8bf"
+          },
+          "by": "review",
+          "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+          "criteria": "e780a26f18b9176c",
+          "diffs": {
+            "include/consensus/transport/peers.h": "afa86254c18261b3",
+            "test/peers_wake_mutants.py": "b19118522dabaa9b",
+            "test/transport/peers_mutants.py": "eefcefb91cfd4e80",
+            "test/transport/peers_test.cc": "0a1d2e515a106916"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c '.scratch/build-ct/consensus_transport_peers_test close-throw && .scratch/build-ct/consensus_transport_peers_test close-stop && .scratch/build-ct/consensus_transport_peers_test close-fenced && .scratch/build-ct/consensus_transport_peers_test refused-hellos'",
+                  "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-195123-4ad606",
+                  "level": "light",
+                  "seconds": 3.4,
+                  "state": "done",
+                  "what": "sh -c '.scratch/build-ct/consensus_transport_peers_test clos at 88630dfe73c0"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c '.scratch/build-ct/consensus_transport_peers_test close-throw && .scratch/build-ct/consensus_transport_peers_test close-stop && .scratch/build-ct/consensus_transport_peers_test close-fenced && .scratch/build-ct/consensus_transport_peers_test refused-hellos'",
+                  "commit": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "261229-195123-4ad606",
+                  "level": "light",
+                  "seconds": 3.4,
+                  "state": "done",
+                  "what": "sh -c '.scratch/build-ct/consensus_transport_peers_test clos at 88630dfe73c0"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "abf6dbde4322d206031ac38527b814db8249f5f6",
+          "reviewed": "a8123acbf254b2eab9632669637d200a817bbbe4",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "1f288fc1a77c4adb69af47f93f3cf84ba7aeb281",
       "branch": "quest/detent/hunt-peers-close-throw",
@@ -43931,7 +43991,9 @@
       ],
       "journal": "../Detent-wt/detent/hunt-peers-close-throw",
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -43939,7 +44001,7 @@
       "risk": "normal",
       "status": "review",
       "title": "Peers close() reports session_closed even when session_open threw",
-      "updated": "2026-12-29T19:47:20",
+      "updated": "2026-12-29T21:12:12",
       "worktree": "../consensus-wt/detent/hunt-peers-close-throw"
     },
     "hunt-peers-late-append-tsan": {
