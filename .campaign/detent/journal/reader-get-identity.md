@@ -18,7 +18,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-0. Not yet built anywhere: neither test_get_identity nor get_identity_5m has compiled; expect compile fixes first.
+0. Round-1 results at 97b343a2: head record 261229-192654-badace PASSED (compiled; 12,586 rows; out/head.tsv, 442 KB). A1 BASE record 261229-192652-9e0f76 failed: `$base/.scratch` missing in the ref checkout; fixed in get_identity.sh (mkdir -p), resubmit with `--ref BASE=e7f56ae7`. 5M job 261229-192657-12744c failed: `GenerationWriter::publish_json` returned "invalid knob definitions" for the 5M JSON (likely the parser's size limit; reader_bench --generate was only ever used at 100K). Fix: in get_identity_5m.cc build a `detent::Snapshot` (`knobs` is a kronuz flat_map; check its bulk-build API, e.g. flat_map_builder, to avoid O(n^2) inserts) and call `writer.publish(snapshot)`, or publish in smaller steps. Earlier note: neither has run beyond compile
+0b. (old) Not yet built anywhere: neither test_get_identity nor get_identity_5m has compiled; expect compile fixes first.
 1. When the record job passes, copy out/base.tsv to tests/detent_reader/get_identity.tsv, commit; compare with head.tsv (record at HEAD) for differences.
 2. Replay job `head.sh replay`/ctest for A2; mutants for A3; State ready for review, then A4 job `--for A4`.
 

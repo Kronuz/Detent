@@ -25,7 +25,7 @@ fi
 branch=$PWD
 base=${JOB_REF_BASE:?--ref BASE=e7f56ae7}
 build=$base/.scratch/get-identity-build
-mkdir -p "$(dirname "$2")"
+mkdir -p "$(dirname "$2")" "$base/.scratch"
 out=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 cat > "$build.targets.cmake" <<CMAKE
 add_executable(test_get_identity "$branch/tests/detent_reader/test_get_identity.cc")
