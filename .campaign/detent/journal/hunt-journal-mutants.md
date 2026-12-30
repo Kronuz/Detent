@@ -1,6 +1,6 @@
 # hunt-journal-mutants: journal
 
-State: ready for review (open-skips-mark awaits the lead: see Blocked on)
+State: ready for review (head 52adec5)
 Quest: .campaign/detent/quests/hunt-journal-mutants.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,7 +31,9 @@ Lead's rulings (2026-12-29):
 
 ## Blocked on
 
-Lead: open-skips-mark (host.h open: `mark_lost(lost)` dropped) is an EQUIVALENT mutant. Probe 261229-211413-06ab2a: no test in the whole ctest kills it. A value test (placement_test lost_retention, journal:db24b8a: a lost group stays lost and refused after retention) passes at the mutant too. Reason: every driver's start() calls settle_damage, which already marks recovered().lost before the open's own pass; replacing that pass's mark_lost with an abort-if-any-entry-not-lost left the whole ctest (247 tests, less remap/shared_store_tasks/mutants_apply) green. Options: (a) delete the redundant `mark_lost(lost)` at host.h open (outside my file set) and drop the mutant; (b) drop the mutant from test/mutants.py only. Recommend (a)+(b). lost_retention stays as coverage.
+Nothing.
+
+- open-skips-mark dropped: equivalent, settle_damage in every driver's start() marks the lost ids first (probe 261229-211413-06ab2a, the abort-if-not-lost run). The redundant host.h pass is the lead's hunt row. lost_retention stays.
 
 ## Evidence
 
