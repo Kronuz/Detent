@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261229-223815-a79b0d 261229-223820-87ca86 261229-223829-70329c 261229-223839-b76142 261229-223848-b07def 261229-223857-5fbf38 261229-223904-2d6c45 261229-223911-2e91a4 261229-223918-e376da 261229-223945-18ce24 261229-223950-f4d308
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,9 +38,8 @@ Round 2 (fix round for the correctness review, CHANGES at faultlab:7023e41,
 
 ## Next
 
-1. Submit: model_test at head --for A1,A2; fails-without per mutant; verify --for A5; A3
-   regenerate at head; oracle at 1e82b8f (probe, expect RED). Then State waiting on jobs.
-2. Push the branch and the mutant refs; paste brief's Evidence table.
+1. Read each job whole when it ends (fails-without: a FAIL line or a crash); paste brief's table.
+2. Branch and mutant refs pushed after submit (see Evidence).
 
 ## Blocked on
 
@@ -71,8 +70,9 @@ None listed by brief.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
-| A2 | pending |
-| A3 | 261229-205800-aa2f54 (at a89cc96) |
+| A1 | 261229-223815-a79b0d (head 90ddf64); fails-without: drop-last-mark 261229-223820-87ca86, F1 f1-next-point-bytes 261229-223829-70329c, F2 f2-empty-cut 261229-223839-b76142, F3 f3-no-shift 261229-223848-b07def, F1/F2 previous-point 261229-223857-5fbf38, F4 f4-by-epoch 261229-223904-2d6c45, F5 f5-no-guard 261229-223911-2e91a4 |
+| A2 | 261229-223815-a79b0d; fails-without: no-order-pushed 261229-223918-e376da |
+| A3 | 261229-223945-18ce24 (head; earlier 261229-205800-aa2f54 at a89cc96) |
 | A4 | CHANGELOG.md 2026-12-29 "A failed ordering point never happened" at faultlab:abd7888 |
-| A5 | pending |
+| A5 | suite 261229-223950-f4d308; CI on the pushed branch |
+| probe | 261229-223953-139732: drop oracle at faultlab:1e82b8f, the unfixed model (expect RED: 1326 of 4176 differ locally) |
