@@ -135,6 +135,24 @@ directory. Layouts carry no identity (`src/detent_relay/http_upstream.cc:241-256
 (`namespace_relay.cc:280`) before the only cluster check, on frames (`:231`): the new CA is a reset
 relay's only fence against an old voter it still lists (Q5).
 
+**D9. Every identifier the old group issued is refused.** A client or relay may hold any of
+them across the restore. Every row refuses, and each has a model ablation that fails:
+
+| # | Identifier, and who holds it | Renumbered? | A stale value is refused by | Ablation (invariant) |
+| --- | --- | --- | --- | --- |
+| R1 | triple `cluster`, `group`, `epoch`: every request body, peer message, producer state file name (`src/detent_agent/producer.cc:500`) | drawn fresh (D1) | producer fence (`service.cc:302-308`), peer check (`peers.hh:10-18`), agent frame check (`coordinator.cc:455-456`) | no-fence (I1) |
+| R2 | CA and node certificates: every `ca`, every peer pin | new CA (Q5) | TLS | old-ca (I1, I6) |
+| R3 | key revision, `expected_revision`: under positions, the namespace position (`state.cc:367`) | restarts at 1 | the floor F (Q6): every position the group issues is above F, and F is above every old value | revisions-restart (I1) |
+| R4 | position of a namespace first written after the restore, `expected_namespace` (`state.cc:313`): one dropped before the cut (tombstones are not restored) or created after it | starts at 1 from `Namespace{}` (`state.cc:164`) | the floor as a standing rule: an unseen name's next position is F + 1 | floor-bootstrap-only (I1) |
+| R5 | `absent_namespace_revision` of a name the group has not written (`state.cc:318`) | answers 0 (`state.cc:128-131`) | the same rule: an unseen name answers F | absent-zero (I1) |
+| R6 | group revision in results (`writers.py:216-240`) | restarts | no request takes it (`service.cc:313-349`); it starts at F, so it only moves forward | revisions-restart (I1) |
+| R7 | producer generation, sequence, open nonce and `/result` key: the SDK's state file (`producer.cc:105-120`) | restarts at 1 (`state.cc:274`) | the floor: the last generation starts at F, so no old generation names a session, nor its sequences; under Q1 (a) the state file is per cluster and none is sent | generations-restart (I1) |
+| R8 | namespace incarnation in an agent cursor or relay ring (`state.cc:132-147`) | derived from the new context and seed | full copy (`state.cc:157`), relay frame check (`namespace_relay.cc:231`); `Ahead` (`session_frames.cc:38`) needs a stored position above the new head, which F rules out | incarnation-kept (I1) |
+| R9 | relay mirror: seal, a log index (`layout_export.cc:44`), layouts and rings, served under the relay's configured cluster (`namespace_relay.cc:189`) | log indexes restart | the mirror table records the cluster it mirrors, and a relay discards a mirror of another (Q6); otherwise a kept mirror serves old data under the new name | mirror-unlabelled (I1, I6) |
+| R10 | history file names `seal-<index>/...` (`layout_export.cc:9-14`) | repeat | each file's size and SHA-256 in its layout (`src/detent_relay/mirror.cc:94`); R9's discard | mirror-unlabelled (I1) |
+| R11 | consensus term, index and votes of an old voter | restart | peer check and pins (R1, R2) | no-fence (I1) |
+| R12 | subscription session id (agent-chosen, `namespace_sessions.cc:24-45`) and agent-local generation ids and leases (`agent_store.cc:580-611`) | not carried | held in one process's memory, or never sent to the authority: no state carries them across | none: no state to ablate |
+
 ## Contracts
 
 Frozen when rc4 ships, none read by release 1: D3's artifact, D5's start-up table and quarantine's
