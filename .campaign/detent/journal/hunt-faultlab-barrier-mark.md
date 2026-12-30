@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261230-101020-c7171f 261230-101031-abd6ee 261230-101043-2e18cb; CI run 52788374018
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,13 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+Round 5 (F12, D279; correctness r3). Head faultlab:8573a87: value case in model_test.cc "a listed foreign file's
+sync fails" (24 scenarios: plain/full x earlier point x g listed first x 3 tails; thrower vs the reference run
+where the point never happened, or only g's did). Mutant foreign-no-drop at faultlab:28032082 (local ref
+refs/mutants/hunt-faultlab-barrier-mark/foreign-no-drop; reviewer's script). Class: a failed point that staged
+nothing leaves the model as if it never happened; the foreign-throw site now has its value case.
+
 
 Round 4 (design review CHANGES at ce71b9a: D1-D5). Head faultlab:659e99f.
 Class (one line): a failed point that staged nothing leaves the crash model as if it never
