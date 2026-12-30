@@ -77,7 +77,8 @@ def mark(root, header):
          "		if (held.st_dev != named.st_dev || held.st_ino != named.st_ino)\n			continue;\n		FRP(\"attach.lease\");\n"),
         ("		require(checksum(image) == descriptor.checksum);\n",
          "		FRP(\"attach.image_read\");\n		require(checksum(image) == descriptor.checksum);\n		FRP(\"attach.image_sha\");\n"),
-        ("		const GenerationName metadata_name(", "		FRP(\"attach.decode_root\");\n		const GenerationName metadata_name("),
+        ("		require(root.cursor == descriptor.cursor && root.profile == descriptor.profile);\n",
+         "		require(root.cursor == descriptor.cursor && root.profile == descriptor.profile);\n		FRP(\"attach.decode_root\");\n"),
         ("		limits.bytes = metadata.physical_bytes;\n", "		FRP(\"attach.metadata\");\n		limits.bytes = metadata.physical_bytes;\n"),
     ])
     edit("src/detent_local/lazy_page_access.cc", [
