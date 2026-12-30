@@ -9,7 +9,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-Round 4 (design review CHANGES at ce71b9a: D1-D5). Head faultlab:083e422.
+Round 4 (design review CHANGES at ce71b9a: D1-D5). Head faultlab:659e99f.
 Class (one line): a failed point that staged nothing leaves the crash model as if it never
 happened; one that staged, as if it returned. Its sites: the directory check's drop (io.h `if
 (!staged)` after check), the stage/sync throw path (new catch in order_files_and_directory, both
@@ -27,13 +27,21 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 - D5b: value case "a listed file's stage holds the point's bytes for it": h pushed, rewritten,
   rewritten in the call; must equal the run with the last write before the point.
 - D4: lifecycle row "A listed file's sync or stage fails"; CHANGELOG line.
-- Mutants on 083e422: stage-keeps-mark a2db620 (D3), drop-staged 7b15369 (D5a, 60aa28's),
-  stage-drop-staged 96cb8ec (catch's !staged), stage-no-erase f24d6ba (D5b, b16d38's).
+- Lead's addition (Q3, f7-exact): probe 261230-093702-0888f9 at ce71b9a: 45,024 configs, 0 differ
+  with the exact reference (3,912 adjusted; all 1,152 settles_names configs adjusted, 0 differ).
+  Adopted (659e99f): config::settled(i) (a full sync in point i's call before its check) puts the
+  point in the reference; settles_names and the data-only tolerance are gone; every config is
+  compared whole.
+- Oracle at 659e99f (probe 261230-095211-0e2c20, Release, whole): 93,324 configs (dir 45,024,
+  dir_h 9,660, stage 38,640), 12,150 references, 0 differ (7,824 with a settled failing point);
+  model_test whole 262 s real on a loaded host. At 083e422 (dfffad): 93,324, 0 differ, 317 s.
+- Mutants on 659e99f: stage-keeps-mark b648b62 (D3), drop-staged 3288d17 (D5a, 60aa28's),
+  stage-drop-staged 2ddcadd (the catch's !staged), stage-no-erase ce8265f (D5b, b16d38's).
 
 ## Next
 
-1. Probes dfffad (Release whole run, timing) and 12bde5 (ASan Debug shards 0,1 timing); pick the
-   shard count from them; push; then the round's jobs.
+1. CI run 52783127410 at 083e422 (asan leg): read per-shard times; if each shard < 150 s under
+   ASan and TSan keep 32 shards; push 659e99f; then the round's jobs.
 
 ## Blocked on
 
@@ -44,6 +52,19 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
   Recommend (a) as its own hunt quest; not needed for this quest's outcome.
 
 ## Rulings I made
+
+- Round 4: CMakeLists.txt (root) is outside the brief's file set, which names a nonexistent
+  test/CMakeLists.txt; the shards must be ctest tests (lead's D1 scope), so the test block of the
+  root CMakeLists.txt is that file's stand-in.
+- Round 4: a point whose listed file's stage throws after an earlier listed file staged keeps its
+  point (the partial case), as the directory check already keeps a point that staged.
+- Round 4: the stage-failing file is g (clean), listed after h; failing at h itself would drop h's
+  unstaged bytes, which a stage-at-open reference cannot model (an op of its own, not the drop).
+- Round 4: D5b is a value case, not an oracle dimension: the erase is only observable when the
+  listed file is written inside the point's call, which the stage-at-open reference cannot
+  express; the case compares against the run with that write before the point.
+- Round 4: shards split by FNV-1a of the reference key, so each reference is computed once per
+  shard (memoized) and a shard holds the same configs on every platform.
 
 - Round 3: the oracle's extra kind `split` carries the reviewer's push_bytes case (a push with no
   write since the point before it) inside the one oracle instead of a separate case.
