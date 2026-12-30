@@ -21285,6 +21285,19 @@
         "todo": "154ab0e8"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-faultlab-barrier-mark (nothing moved it for 2 h: ready for review; to land: correctness review not accepted: verdict CHANGES; fix what blocks, a test each, then `campaign accept hunt-faultlab-barrier-mark correctness --confirm FINDING=JOB ...` (the suite job); hunt candidates (Introduced main): F3, F4: a hunt.md row each; new): `campaign accept hunt-faultlab-barrier-mark correctness --confirm FINDING=JOB ...`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T04:28:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T04:28:23",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:7e71b67 (live-work); campaign-v3 installs",
+      "id": "msg-1694",
+      "notice": "skill landed 7e71b67d05a6cee0307d3683245387c5d64c2ed2",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:7e71b67 campaign: land live-work (#78)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
