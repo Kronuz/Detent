@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready for review (lead: evidence reruns at the head, the probe fix changed the code)
+State: waiting on jobs 261230-014826-21b4ed (A4 profile at the head)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,6 +25,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (`one-knob-type-corpus.py`) and exports it with main's `first_read_export` (1 namespace).
 
 ## Next
+
+0. Round 2 (f77b8617, 20 jobs): 7,995 of 8,000 below 1 ms; the one miss is f6340c stopped:1 run 1
+   (195/200, five samples 2.1-16.7 ms): CPU per phase at the median, wall 8-64x: a stall, not work.
+   Both rounds: 15,994 of 16,000, p99 under 1 ms in 79 of 80 runs. Read the new A4 profile when it
+   ends and add it to the Result.
 
 1. A4: profile job (stopped, 1 and 1,000 namespaces) at ba0fb43f; read its phase medians/p90 against
    the slowest sample above. The stall shows as system time with equal faults.
@@ -65,11 +70,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261229-200247-b7a531, 261229-200253-f675e0, 261229-200258-0f86d1, 261229-200304-6b8bbc, 261229-200310-5f16d0, 261229-200315-97c3d6, 261229-200320-6a02cb, 261229-200325-45c986, 261229-200330-5f2fd2, 261229-200335-bdf343, 261229-200340-76387f, 261229-200345-2f4a12, 261229-200350-48dae7, 261229-200355-c8de18, 261229-200400-a3b1c8, 261229-200405-059420, 261229-200410-37d047, 261229-200416-0a1d64, 261229-200422-389938, 261229-200427-e1db53 |
+| A1 | docs/perf/first-read-repeat.md (both rounds' tables and every job id); rerun jobs at f77b8617: 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
 | A2 | moved to rc2-first-read-5m by the lead; not this quest's (quest file on main) |
-| A3 | 261229-200247-b7a531, 261229-200253-f675e0, 261229-200258-0f86d1, 261229-200304-6b8bbc, 261229-200310-5f16d0, 261229-200315-97c3d6, 261229-200320-6a02cb, 261229-200325-45c986, 261229-200330-5f2fd2, 261229-200335-bdf343, 261229-200340-76387f, 261229-200345-2f4a12, 261229-200350-48dae7, 261229-200355-c8de18, 261229-200400-a3b1c8, 261229-200405-059420, 261229-200410-37d047, 261229-200416-0a1d64, 261229-200422-389938, 261229-200427-e1db53 (each job is an A/A pair at one commit; differences in Result) |
-| A4 | 261229-213659-ac254b |
-| A5 | 261229-200241-0d8694 selftest, done at 6ce44687 |
+| A3 | the same 20 rerun jobs (A/A pair each, differences in docs/perf/first-read-repeat.md): 261229-224410-60482a, 261229-224430-1e2fb1, 261229-224433-f6340c, 261229-224437-1b5237, 261229-224441-7a32cf, 261229-224445-3c71ed, 261229-224449-9242e6, 261229-224452-0eeee6, 261229-224455-42a770, 261229-224458-a94e16, 261229-224503-0dcd72, 261229-224507-286734, 261229-224513-0ba190, 261229-224516-d80de2, 261229-224518-970d1e, 261229-224521-5f954a, 261229-224523-469e54, 261229-224526-e7b16f, 261229-224528-6fded5, 261229-224531-018edd |
+| A4 | 261230-014826-21b4ed (profile at the head), 261229-213659-ac254b (profile before) |
+| A5 | 261229-224427-542c41 selftest at f77b8617 |
 | A6 | D276 |
 
 `campaign brief` at ba0fb43f marks A1, A3 and A5's jobs "ran other code": the only code change since
@@ -103,6 +108,9 @@ The 5M cells are blocked (A2).
 Profile patch: `first-read-probe.py` anchored `attach.decode_root` on `metadata_name(`, which left
 `attach()`; it now follows the `root.cursor` check (ba0fb43f). All other anchors verified against main.
 The patch file is outside the quest's set (the lead asked for it); the profile also runs 1 namespace.
+
+Round-1 jobs (the 20 at 6ce44687, ids in docs/perf/first-read-repeat.md) are superseded in the rows by
+the rerun but stand as round 1.
 
 ## Rulings I made
 

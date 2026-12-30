@@ -96,7 +96,7 @@ slowest samples of that run (us; CPU is user plus system):
 
 The run's medians are open 256 us wall at 248 us CPU and 37 faults, lookup 180 us at 178 us CPU and
 27 faults. The slow phases keep the median CPU time (286-447 us for open, 309 us for lookup) and
-within 13 faults of the median, while their wall time is 8-65x longer in open and 11x in lookup: the
+within 13 faults of the median, while their wall time is 8-64x longer in open and 11x in lookup: the
 process was off the CPU, a stall, not extra work. Round 1's miss has the same shape.
 
 Jobs, round 1 (prefix 261229-20, at 6ce44687): stopped:1 0247-b7a531 0253-f675e0 0258-0f86d1
