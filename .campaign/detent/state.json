@@ -28711,7 +28711,7 @@
         "test/simulation_test.cc",
         "docs/mechanisms/simulation.md"
       ],
-      "journal": "../Detent-wt/detent/consensus-driver-pipelined-sim",
+      "journal": "",
       "landed": [
         {
           "at": "2026-11-24T22:01:00",
@@ -28762,8 +28762,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "The driver simulation runs pipelined appends end to end",
-      "updated": "2026-11-24T22:01:06",
-      "worktree": "../consensus-wt/detent/consensus-driver-pipelined-sim"
+      "updated": "2026-12-30T10:46:12",
+      "worktree": ""
     },
     "consensus-driver-pressure-rearm": {
       "accepted": {
