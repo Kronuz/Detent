@@ -6,6 +6,7 @@
       converted to the paged varint body and exported as one namespace, with 40 integer keys.
   measure OUT CELL      strict: RUNS runs (default 2, an A/A pair) of 200 fresh-process first reads
       of CELL: stopped:1, running:1, stopped:1000, running:1000, 5m-stopped or 5m-running.
+  probe OUT             light: the publisher on the 5M store, its 40 keys read by value while it runs
   verify OUT             light, after prepare OUT 5m: detent_get of the 40 sampled keys on the 1-namespace
       store, then on the 5m corpus exported as 1,000 namespaces (primary and side1..side999, one table
       entry each): the 40 keys again and one knob of each side namespace, by value.
@@ -26,6 +27,7 @@ import os
 import platform
 import random
 import re
+import resource
 import shutil
 import statistics
 import subprocess
@@ -307,6 +309,28 @@ def verify(out: Path) -> None:
     print("REPEAT verify " + json.dumps(done), flush=True)
 
 
+def probe(out: Path) -> None:
+    """Starts the publisher on a copy of the 5M store and reads its 40 keys by value while it publishes."""
+    store = out / "runs" / "probe"
+    shutil.rmtree(store, ignore_errors=True)
+    store.parent.mkdir(exist_ok=True)
+    subprocess.run(["cp", "-cR", out / "store-5m", store], check=True)
+    keys = json.loads((out / "store-5m.json").read_text())["keys"]
+    publish = [out / "bin" / "first_read_phases", "--publish-into", store, "primary"]
+    agent = subprocess.Popen(publish, stdout=subprocess.PIPE, text=True)
+    try:
+        if not agent.stdout or agent.stdout.readline().strip() != "publishing":
+            raise RuntimeError("the publisher did not start")
+        time.sleep(2)
+        for name, value in keys:
+            sample(out / "bin" / "first_read_core", store, name, value)
+    finally:
+        agent.kill()
+        agent.wait()
+        shutil.rmtree(store, ignore_errors=True)
+    print(f"REPEAT probe values {len(keys)} read while publishing", flush=True)
+
+
 def sample(core: Path, store: Path, name: str, expected: int) -> Row:
     result = subprocess.run(
         [core, "--core", store, name, str(expected)], capture_output=True, text=True, timeout=10, check=False
@@ -356,10 +380,11 @@ def run(out: Path, cell: str, index: int) -> Row:
         marks["timed_s"] = round(time.time() - timed, 3)
     finally:
         if agent:
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
             agent.kill()
-            usage = os.wait4(agent.pid, 0)[2]
-            agent.returncode = -9
-            marks["publisher_cpu_s"] = round(usage.ru_utime + usage.ru_stime, 3)
+            agent.wait()
+            after = resource.getrusage(resource.RUSAGE_CHILDREN)
+            marks["publisher_cpu_s"] = round(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 3)
         shutil.rmtree(store, ignore_errors=True)
     marks["load_end"] = os.getloadavg()[0]
     totals = [s["total_ns"] for s in samples]
@@ -424,6 +449,8 @@ def main() -> None:
         prepare(Path(sys.argv[2]).resolve(), sys.argv[3:])
     elif command == "verify" and len(sys.argv) == 3:
         verify(Path(sys.argv[2]).resolve())
+    elif command == "probe" and len(sys.argv) == 3:
+        probe(Path(sys.argv[2]).resolve())
     elif command == "measure" and len(sys.argv) == 4:
         measure(Path(sys.argv[2]).resolve(), sys.argv[3])
     elif command == "report":

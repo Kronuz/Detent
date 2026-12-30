@@ -111,13 +111,20 @@ struct GenerationWriter::Impl {
 	std::shared_ptr<l::DiskStore> disk;
 	d::Cursor cursor;
 
-	Impl(std::filesystem::path path, Layout table) : store(std::move(path)), layout(table) {
+	Impl(std::filesystem::path path, Layout table, Limits sized) : store(std::move(path)), layout(table) {
 		std::filesystem::create_directories(store);
 		::chmod(store.c_str(), 0700);
 		options.mode = std::filesystem::exists(store / "owner.lock") ? l::StoreOpenMode::ExistingManaged
 		                                                             : l::StoreOpenMode::FreshEmpty;
 		// Room for 4,096 namespaces' generations and their next publish while readers hold the last.
 		options.limits = {8192 * segment, 1000000, 8192};
+		if (sized.records) {
+			options.limits.bytes = std::max<std::uint64_t>(options.limits.bytes, sized.bytes);
+			options.limits.entries = std::max<std::uint64_t>(options.limits.entries, sized.records);
+			options.recovery_limits.records = static_cast<std::uint32_t>(sized.records);
+			options.recovery_limits.bytes = options.recovery_limits.strings = sized.bytes;
+			options.recovery_limits.pages = sized.bytes / l::paged::page_header_bytes;
+		}
 		options.recovery_limits.retirement_domain = &domain;
 		options.recovery_limits.mapping_account = std::make_shared<d::StorageLedger>(512 * segment);
 		cursor.cluster.fill('c');
@@ -357,8 +364,8 @@ struct GenerationWriter::Impl {
 		publish_plan(builder.take());
 	}
 };
-GenerationWriter::GenerationWriter(std::filesystem::path store, Layout layout)
-    : impl_(std::make_unique<Impl>(std::move(store), layout)) {}
+GenerationWriter::GenerationWriter(std::filesystem::path store, Layout layout, Limits limits)
+    : impl_(std::make_unique<Impl>(std::move(store), layout, limits)) {}
 GenerationWriter::~GenerationWriter() = default;
 std::uint64_t GenerationWriter::publish(const Snapshot &knobs) { return impl_->publish(knobs); }
 std::uint64_t GenerationWriter::publish_json(std::string_view json) {

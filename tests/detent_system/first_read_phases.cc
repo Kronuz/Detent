@@ -187,8 +187,9 @@ void generate(char **argv) {
 }
 // A running publisher: a one-knob delta to `target` every 20 ms, collected every 16, until killed.
 // `names` is every namespace of the store, sorted.
-[[noreturn]] void publish(const char *store, const std::vector<std::string> &names, const std::string &target) {
-	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace);
+[[noreturn]] void publish(const char *store, const std::vector<std::string> &names, const std::string &target,
+						  detent::testing::GenerationWriter::Limits limits = {}) {
+	detent::testing::GenerationWriter writer(store, detent::testing::GenerationWriter::Layout::PerNamespace, limits);
 	for (std::int64_t tick = 1;; ++tick) {
 		writer.publish_delta(names, target, {{target + ":tick", tick}}, {});
 		if (tick == 1)
@@ -268,7 +269,7 @@ int main(int argc, char **argv) try {
 	else if (argc == 4 && mode == "--publish")
 		publish(argv[2], scope(integer<std::uint64_t>(argv[3])), "n0");
 	else if (argc == 4 && mode == "--publish-into")
-		publish(argv[2], {argv[3]}, argv[3]);
+		publish(argv[2], {argv[3]}, argv[3], {5'099'900, 4ull << 30}); // the 5M export's records and bytes
 	else
 		throw std::invalid_argument("use --client|--phases DIR NAMESPACE KEY EXPECTED, --micro DIR ITERATIONS, "
 									"--generate DIR NAMESPACES KNOBS, --publish DIR NAMESPACES or --publish-into DIR NAMESPACE");
