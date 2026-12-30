@@ -45260,7 +45260,7 @@
           "weakened": []
         }
       ],
-      "journal": "../Detent-wt/detent/hunt-rotate-stream-both",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-27T11:45:30",
@@ -45307,8 +45307,8 @@
       "risk": "high",
       "status": "landed",
       "title": "consensus rotate_stream-both's old link always closes gracefully",
-      "updated": "2026-12-27T11:45:35",
-      "worktree": "../consensus-wt/detent/hunt-rotate-stream-both"
+      "updated": "2026-12-30T10:46:58",
+      "worktree": ""
     },
     "hunt-sim-membership-oracle": {
       "accepted": {
