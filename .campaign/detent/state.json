@@ -60426,8 +60426,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
-      "updated": "2026-12-30T03:01:41",
-      "worktree": "../Detent-wt/detent/namespace-s9-image-writer"
+      "updated": "2026-12-30T10:47:23",
+      "worktree": ""
     },
     "namespace-s9-s10": {
       "accepted": {},
