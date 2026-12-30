@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: waiting on jobs 261229-213659-ac254b (A4 profile, stopped, 1 and 1000 namespaces)
+State: ready to land
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -65,12 +65,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/first-read-repeat.md` Results: the 20 cell jobs of 6ce44687 (listed there and in Result), all done |
-| A2 | blocked (see Blocked on) |
-| A3 | the same 20 jobs, each an A/A pair; table in Result |
-| A4 | 261229-213659-ac254b gate profile (queued); the slowest-sample phases are in Result |
+| A1 | 261229-200247-b7a531, 261229-200253-f675e0, 261229-200258-0f86d1, 261229-200304-6b8bbc, 261229-200310-5f16d0, 261229-200315-97c3d6, 261229-200320-6a02cb, 261229-200325-45c986, 261229-200330-5f2fd2, 261229-200335-bdf343, 261229-200340-76387f, 261229-200345-2f4a12, 261229-200350-48dae7, 261229-200355-c8de18, 261229-200400-a3b1c8, 261229-200405-059420, 261229-200410-37d047, 261229-200416-0a1d64, 261229-200422-389938, 261229-200427-e1db53 |
+| A2 | moved to rc2-first-read-5m by the lead; not this quest's (quest file on main) |
+| A3 | 261229-200247-b7a531, 261229-200253-f675e0, 261229-200258-0f86d1, 261229-200304-6b8bbc, 261229-200310-5f16d0, 261229-200315-97c3d6, 261229-200320-6a02cb, 261229-200325-45c986, 261229-200330-5f2fd2, 261229-200335-bdf343, 261229-200340-76387f, 261229-200345-2f4a12, 261229-200350-48dae7, 261229-200355-c8de18, 261229-200400-a3b1c8, 261229-200405-059420, 261229-200410-37d047, 261229-200416-0a1d64, 261229-200422-389938, 261229-200427-e1db53 (each job is an A/A pair at one commit; differences in Result) |
+| A4 | 261229-213659-ac254b |
 | A5 | 261229-200241-0d8694 selftest, done at 6ce44687 |
-| A6 | [decision] lead's; the supported statement is in Next |
+| A6 | D276 |
 
 `campaign brief` at ba0fb43f marks A1, A3 and A5's jobs "ran other code": the only code change since
 6ce44687 is `docs/perf/first-read-probe.py` (the profile patch), which they do not use. The lead may
