@@ -35148,7 +35148,7 @@
         "docs/mechanisms/host-connection.md",
         "docs/design/crossing-dials.md"
       ],
-      "journal": "../Detent-wt/detent/crossing-dials",
+      "journal": "",
       "landed": [
         {
           "at": "2026-12-27T14:55:26",
@@ -35196,8 +35196,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Crossing dials settle to one link at both ends in every order (D271)",
-      "updated": "2026-12-27T14:56:34",
-      "worktree": "../consensus-wt/detent/crossing-dials"
+      "updated": "2026-12-30T10:46:32",
+      "worktree": ""
     },
     "crossing-dials-design": {
       "accepted": {},
