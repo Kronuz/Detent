@@ -1,6 +1,6 @@
 # reader-get-identity: journal
 
-State: ready for review
+State: waiting on jobs 261229-220123-28507e 261229-220057-99d00c 261229-220100-cee027 261229-220103-c4d38b 261229-220107-323144 261229-220114-725cf3
 Quest: .campaign/detent/quests/reader-get-identity.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -37,8 +37,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | BLOCKED, see Blocked on: record job 261229-214150-c8ec9e (BASE=e7f56ae7, ran, rows unusable; writes .scratch/detent/reader-get-identity/out/base.tsv; 261229-192652-9e0f76 and 261229-211842-1f9534 failed to build/stage BASE, fixed); head-side record 261229-192654-badace for comparison, then commit get_identity.tsv |
-| A4 | 5M probe 261229-215804-947969 (queued, untagged; resubmit `--for A4` once State is ready for review; 261229-192657-12744c failed on the parser cap, fixed) |
+| A1 | [artifact] tests/detent_reader/get_identity.tsv (head record, Detent:97b343a2 code); comparison job 261229-220123-28507e (`get_identity.sh compare`, BASE=e7f56ae7; the tool refuses `--for A1` on an artifact criterion); earlier c8ec9e: 6,052 of 12,136 exit 1 |
+| A2 | replay 261229-220057-99d00c |
+| A3 | fails-without 261229-220100-cee027 (default-untrusted), 261229-220103-c4d38b (hash-ignored), 261229-220107-323144 (exit0-missing) |
+| A4 | scale 261229-220114-725cf3 (947969 cancelled, superseded) |
 
 ## Result
 
