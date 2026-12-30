@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,38 +9,23 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
-open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
-
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code at faultlab:7023e41 (branch pushed): `drop_last_mark` becomes `drop_mark(epoch)`
+  (filesystem.h, io.h): pops its own mark when last, else empties it to the previous cut position
+  (epochs of in-flight callers stay valid); at_mark of its epoch only. Tests in test/model_test.cc:
+  "a failed ordering point drops its own mark, not one another barrier pushed meanwhile" (A1: injector
+  runs a second ordering point inside the first's call; fault on the first, nth 2; crash seeds
+  checked: never "b" without "a", reachable {"", a, ab}) and "macOS plain sync_data orders a pushed
+  file's later write at its point" (A2, by value: epochs none + fresh sectors reads `y`).
+- Mutants pushed: refs/mutants/hunt-faultlab-barrier-mark/drop-last-mark (A1: pops newest),
+  /no-order-pushed (A2). CHANGELOG 2026-12-29 (A4).
+- A3 (row 21): not yet run; the first job shows whether memory_io_gen.cc:24 fails to compile.
 
 ## Next
 
-1. <step>
+1. Jobs: A1/A2 (model_test at head), fails-without at both mutants, A3 regenerate, A5 suite.
+2. If A3 fails to compile, fix memory_io_gen.cc (and .cmake) to the current IO seam.
+3. Paste brief's Evidence table; Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
-
-## Evidence
-
-Jobs prove criteria by their tags (`--for A1`); paste `campaign brief`'s generated table here.
-Write the rows of [artifact], [decision] and [manual] criteria (a `path`, a decision id, who
-checked what). A row cites only what proves its criterion: every job it names passed at the code,
-or is a fails-without result that still holds; a proof job still running stays in its row, where
-`land` waits for it. Name the other jobs you examined, failures included, below the table (`campaign brief`
-lists failed jobs no journal names), and answer each message by its id (msg-N).
-
-| Criterion | Evidence |
-|---|---|
-| <A1> | <from `campaign brief`> |
-
-## Result
-
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
-
-## Rulings I made
-
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Nothing.
