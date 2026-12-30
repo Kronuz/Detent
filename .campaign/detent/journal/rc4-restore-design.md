@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: ready for review
+State: working
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,100 +9,94 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-- Round 1 (design) at `0b7a18a0`: CHANGES, F1-F6 (closed in round 2).
-- Round 2 at `39efd0fa`/`b50fc58e`: model 261229-204204-2d309b passed; review CHANGES: F7-F9
-  blocking, F10-F16 nits.
-- Round 3 (last fix round) at `471f1d1e`: identifier table first (`2b968ddb`), then the fixes.
-  Local `nice` run: 61,369 runs, no failure; each of 29 ablations fails (47 s).
+- Rounds 1-3 (design): CHANGES each; round 3 at `3c6510a6` (F17-F24). Converge ruling (lead,
+  2026-12-29, quest file Decisions) ends the class by D8's rule; this is round 4.
+- Round 4: D8 (the rule), D9 rederived from the formats (S1-S8 stored, W1-W9 wire/memory), the model
+  loads D9's table and generates the clients' held state from it; local run 70,233 runs at `none`,
+  0 failures; 31 ablations each fail with the invariants the doc names (61 s, `nice -n 19`).
 
 ## Next
 
-1. Done: model 261229-213637-fb531d at `35838e0e` (RESULT pass; 61,369 runs at `none`, 0
-   failures; 29 ablations each fail, 0 UNEXPECTED; log read whole); doc 261229-213636-486e59
-   exit 0; F9 probe 261229-213638-7d27cf: with every relay on a fresh directory, `none`,
-   `keep-cluster` and `mirror-unlabelled` hold (61,368 runs each), `old-ca` fails (I1, I6).
-2. Lead: `design` re-review of round 3 (F7-F16 below).
+1. Jobs: doc and model checks at the round-4 head (ids under State once queued).
+2. Lead: `design` re-review of round 4 (the ruling's six items, below).
 3. Owner: rule Q1-Q6 in `docs/design/restore.md` (A5, PLAN.md rows).
 
 ## Blocked on
 
 Owner: Q1-Q6 (A5). Recommendations:
-1. Q1: a new `cluster` (what (b) gives up: R9's enforced discard, the agents' second fence, fresh
-   producer state).
-2. Q2: `"restore": true` credential field; the marker `found` writes; no stanza.
+1. Q1: (a) a new `cluster`; the design is written for it. (b) is offered with its cost: D8 never
+   fires, so S1, S3, S6-S7 each need their own fence (directory head at F; `Dropped` for a lacked
+   name below F; a mirror key that changes); none is modelled, and `keep-cluster` fails I1, I6, I8.
+2. Q2: `"restore": true` credential field; the job in D5's marker; no stanza.
 3. Q3: `detent-authority export` and `restore found|bootstrap|verify|activate|install`.
-4. Q4: the `cluster` change authorizes the reset; a relay discards a mirror of another cluster.
-5. Q5: a new CA per restore; (d) SPIFFE check on relay upstreams as a hunt for main's gap.
-6. Q6: two format changes: the counter floor (entry and image field) and the mirror table's
-   cluster.
+4. Q4: (a) D8: a `cluster` change authorizes the reset; a discarded namespace is unserved until its
+   full copy lands (new user-visible gap, Limits 3); (c) keep-until-directory-omits is the no-gap
+   alternative, at the cost of serving old values (I1).
+5. Q5: a new CA per restore, and (d) the upstream certificate's cluster check in T0 (F22).
+6. Q6: two format changes: F in the enabling entry and image, and the mirror table's cluster.
 
-## Findings folded in (round 3)
+## Round 4: the converge ruling, item by item
 
-| ID | Fix | Where | Model |
+| Item | Done | Where | Model |
 | --- | --- | --- | --- |
-| F7 | `found` writes the marker into each root; no marker = today's first start (founding's voters, later members); no stanza | D1, D5, Q2 | `start` no-marker branch creates an ordinary store; `marker-at-start` (the row-2-as-today without marker-at-root case) fails I2 |
-| F8 | D9 table R1-R12 (table-first, `2b968ddb`); the floor is a standing state rule (unseen names answer F, first write F + 1, group revision and last generation start at F) | D4, D9, Q6 | `stale_identifiers` offers R3-R8; `floor-bootstrap-only` fails I1 after a namespace first written after activation (`late`); `absent-zero`, `generations-restart`, `incarnation-kept` fail I1 |
-| F8 class | a relay mirror is a site: it is labelled with the configured cluster (`namespace_relay.cc:189`), so a kept mirror serves old data under the new name; the mirror records its cluster (format change, Q6) | D8, D9 R9, Q4, Q6 | the relay keeps its mirror in every run; `mirror-unlabelled` fails I1, I6 |
-| F9 | Q1 (b) restated: with every relay on a fresh directory keep-cluster holds; what (b) gives up is R9's enforced discard, the agents' second fence (and Q5 d), fresh producer state | Q1 | agent checks follow the CA and the floor (`probe_q1.py`'s edits); keep-cluster fails only at the kept relay mirror (I1, I6); F9 probe job below |
-| F10 | the resume activates from attestations on disk first | D7 | `checkpoint-after-attest` now an ablation, fails I6 |
-| F11 | the marker is in the root, published whole; the created update is written as the format stamp, before the worker runs | D5 | `marker-unsynced` fails I2 |
-| F12 | the "another store" row kept; marker records voter id and a store identity drawn before the store exists; I7 over every running voter; swap recovery | D5, Limits 4 | `store-unnamed`, `no-voter-id`, `no-store-mismatch` fail I7 |
-| F13 | the quarantined leader proposes the floor entry (as EnablePositions, `service_runtime.cc:1442-1452`) before the restore `/open`; R from the marker; the entry names the restore producer; the 2^48 bound | D4, D9 | n/a (doc) |
-| F14 | Q5 (d) | Q5 | n/a |
-| F15 | pressure jobs 25 minutes; A4 checks RC-4 row 5 by `grep`; row 7 needs its own quest | gate rows | n/a |
-| F16 | catch-up starts are crash points; status line present tense; new attempt needs new directories | D4, model | `catch_up` crash points |
-| notes | cuts: Model prose, three What-changed rows, CA-only-fence once (Q5), "What review should check", status history | doc | n/a |
+| 1 the rule | D8: agent entries/directory (cluster recorded today), producer file by name, relay table by Q6's field; discard at load before serving or following; reconfiguration is a restart | D8 | `reset_clients`: agent load, relay load, producer open, each a crash point |
+| 2 D9 from the formats | S1-S8 from `cursor.hh`, `store_table.hh:24-60`, `layout.hh:44-50`/`layout.cc:122-153`, `producer.cc:108-120,156`; W1-W9 wire and memory; refusal per row is rule, triple fence, CA, F or none | D9 | `HANDLERS` |
+| 3 model from the list | `d9_rows` parses D9; `check_d9` fails a row without a key, a key without a row, a refusal mismatch, an unknown ablation; each of 34 removals is caught; an ablation missing a named invariant is UNEXPECTED. S1 (F17 cursor) and S3 (F18 lost namespace) are seeded; V2's state passes at `none` | model | `cluster-blind` (I1 I6 I8), `dropped-only` (I1 I8), `cursor-kept` (I6 I8) fail |
+| 4 Q1 (a), (b) costed | written for (a); (b)'s four per-row fences named, "not modelled" | Q1 | `keep-cluster` fails I1 I6 I8 |
+| 5 F21, F22 prerequisites | D8's last paragraph, T0 | D8, Build | n/a |
+| 6 nits, length | F19: R8 is now S2, refused by the rule and F; `incarnation-kept` dropped. F20: group revision is W7 none; file names fold into S7. F23: CA digest named in Q1 (b) item 3. F24: F rides the enabling entry (one entry). Note 1: What-changed table to the status line, Model table into each D-section, Q2-Q6 one table, D8 rewritten, gates and pressure tables cut | doc | n/a |
 
-Class F8 (F2's): an identifier a restore renumbers that a stale client expectation can match.
-Sites, each a D9 row with a value check in `stale_identifiers` or `reset_clients`: key revision
-(R3), first positions after the restore (R4), absence revisions (R5), group revision (R6),
-generations and sequences (R7), incarnations (R8), relay mirror seals and layouts (R9), file
-names (R10). Rows R1, R2, R11 refuse on today's code (`no-fence`, `old-ca`); R12 holds no state.
-
-Class F7/F12 (start-up table covers every voter): sites: ordinary first start, a member added
-later, target before first start, crash between store and marker, copied data directory, swapped
-journal, wiped journal, rolled-back store; each a row of D5 and a recovery in the model.
+Class (lead's ruling): state an agent, relay or producer holds across a restore that the new group
+renumbers or never names. Invariant: once loaded, a reset client stores nothing another cluster
+recorded (I8). Sites, each a D9 S row with its seeded value and ablation: S1 directory cursor
+(`cursor-kept`), S2 entry cursor (`cluster-blind`), S3 lost namespace (`dropped-only`), S4 derived
+files (`cluster-blind`, I8), S6-S7 mirror (`mirror-unlabelled`, `cluster-blind`), S8 producer
+state (`cluster-blind`, I8); S5 is never compared.
 
 ## Evidence
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 (status header), "What changed since the blueprint and STAGE6" table |
+| A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 and says what changed (status header) |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | 261229-213637-fb531d (model, pass), 261229-213636-486e59 (doc) at `35838e0e`; F9 probe 261229-213638-7d27cf |
-| A4 | round 2 CHANGES; round 3 review pending |
+| A3 | round-4 jobs pending (State); round 3: 261229-213637-fb531d, 261229-213636-486e59 |
+| A4 | round 3 CHANGES; round 4 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6 |
+
+Review probes at round 3: 261229-220455-4b6bd2 (failed = F17/F18 found on today's binaries, its
+intended exit 1; F21 is main's), 261229-221356-de4a72 (V0-V5; its textual edits target the round-3
+model and no longer apply: V2's held state is now the model's own S1/S3 seeding, and `none` holds).
 
 ## Result
 
 Design only, no product code. Findings that change earlier documents:
 
-1. Keeping `cluster` works on today's code only with the floor and fresh relay directories; it
-   gives up R9's enforced discard and the agents' second fence (Q1).
-2. The blueprint's restore-only barrier route is unnecessary (D6).
-3. The blueprint's stanza bypass is closed by a marker `found` writes (D5); no stanza remains.
-4. A reset relay adopts layouts with no identity check (`namespace_relay.cc:280`), and a kept
-   mirror is served under the new cluster (`namespace_relay.cc:189`): the CA and the mirror's
-   recorded cluster fence it (Q5, Q6).
-5. Renumbered revisions, positions and generations let stale preconditions succeed silently; the
-   floor is a standing rule (Q6).
+1. One rule resets clients: each stored state records its cluster, discarded at load when it
+   differs (D8); it is also main's fix for F21 and F22 (T0).
+2. Keeping `cluster` (Q1 b) disables that rule and needs a fence per stored field, none modelled.
+3. The blueprint's barrier route is unnecessary (D6); a marker `found` writes replaces the stanza
+   (D5).
+4. Renumbered revisions, positions and generations held by applications are refused by the floor F,
+   a standing rule carried in the enabling entry (D4, D9).
 
 ## Rulings I made
 
-- Fresh triple as founding draws it, pending Q1; the model follows Q1 (a), Q5 (a), Q6 (a).
-- No new HTTP route (barrier dropped); ordinary credentials may be configured from the start.
-- No restore stanza: the marker `found` writes holds job, digest, R, voter id and the store
-  identity; the stanza carried nothing more (F7's question).
-- The store identity is drawn by `found` (the runtime already passes it to `node.create(id)`),
-  so the job-only window that adopted any store is gone (F12).
-- A copied whole root, configuration and node key included, is impersonation, a privileged bypass
-  like removing the marker (Limits 4); a copied data directory is refused by the voter id.
-- The relay keeps its mirror directory in every model run: the design must refuse a kept mirror,
-  not rely on the procedure. That makes the round-2 `relay-mirror` ablation obsolete; it becomes
-  `mirror-unlabelled`.
-- Length: the review's listed cuts are made (about 500 words); D9 and F7-F16 add about 1,200, so
-  the document is about 3,800 words by `wc`. The tables are what A1-A2 and D9 require.
-- I3 after the receipt is a quorum rule (round 2, unchanged).
-- `restore found` generates every node key on the restore host (Limits 5).
-- Iterated with short local `nice -n 19` one-core runs; the evidence is the queued jobs.
+- Wire values held by applications (W3-W6) ride the new triple, so neither the rule nor the triple
+  fence reaches them; F does. The ruling's "rule or R1" holds for stored state (S rows).
+- The agent discards per entry (each cursor records its cluster); the relay discards the whole table
+  (one cluster field per table, Q6); the producer by file name. Granularity follows where the
+  cluster is recorded today, so the only new field is the mirror table's.
+- A discarded namespace is unserved until its full copy lands: a user-visible gap, named in Limits 3
+  and offered in Q4 with the no-gap alternative.
+- The model keeps Q5 (d) out: the reset relay's fence there is the CA, so `old-ca` still fails; (d)
+  is T0's fix for main, not credit the model takes.
+- I8 (discard) states the rule as an invariant; S4 and S8 have no harm beyond it (F and the triple
+  fence refuse their values), so their ablation fails I8 only, as D9 says.
+- `incarnation-kept` is dropped (F19): with S2 discarded under (a) and F above every old position,
+  no delta is reachable; the 31 ablations add `cluster-blind`, `dropped-only`, `cursor-kept`.
+- Length: 2,756 words by `wc`, against the 2,500 target; the excess is the D5 and D9 tables, and D9
+  is the machine-readable list the ruling requires. No sibling file: it would leave the file set.
+- No new file: the list lives in D9 itself, which the model parses (one place).
+- `restore found` generates every node key on the restore host (Limits 6).
+- Iterated with local `nice -n 19` one-core runs; the evidence is the queued jobs.
 - Session: ran as a subagent, not a session titled `detent · contributor rc4-restore-design`.

@@ -15,7 +15,8 @@ The procedure, as primitives (each a crash point):
   install i  copy the receipt into voter i's history directory (D7)
   active i   start voter i; it validates the receipt against its own store and checkpoint (D5)
   late       an ordinary producer opens a session and writes a namespace the restore never wrote
-  reset      reconfigure an agent and a relay, whose mirror directory is kept, to the new group (D8)
+  reset      reconfigure the agent, relay and producer, each holding what the old group left: load
+             (D8's discard), then follow the new group (agent follow, relay sync, producer open)
 
 Every file write is its primitives (D7): write a temporary name, sync it, link or rename it,
 sync the directory. A crash may tear an unsynced file and, before the directory sync, lose the
@@ -31,13 +32,15 @@ journal swapped in under voter 2's history. The resume is also crashed at each o
 primitives and resumed again. Variables: which voter lags (none or any one) and which
 transaction loses its acknowledgement (none or any one).
 
-At every state every live component is offered every identifier the old group issued (the
-document's table R1-R12): requests of the old identity, old-group positions, absence revisions
-and generations, an old incarnation's cursor, a session, an old peer message; the reset agent
-and relay are offered old frames and an old voter's layouts (the old group may still run).
+At every state every live component is offered every row of the document's D9 table, which the
+model loads (`d9_rows`): the rows it names seed the reset clients' stored state (S rows) and the
+identifiers offered on the wire (W rows). A row the model lacks, a model key no row names, a
+refusal modelled otherwise than the row says, or an ablation that fails without the invariants
+the document names beside it fails the run.
 
 Invariants:
-  I1 fence     no new voter, reset agent or reset relay accepts any identifier of the old group
+  I1 fence     no new voter, reset agent or reset relay accepts or serves anything the old group
+               issued
   I2 proof     a voter takes an ordinary credential only if active, and active only with a receipt
                of three equal attestations naming its own store, and its state equals the artifact
   I3 restore   an active voter refuses the restore credential, a quarantined one serves no session,
@@ -45,9 +48,11 @@ Invariants:
   I4 once      every bootstrap entry applies exactly once on every voter that holds it
   I5 untouched a refused artifact leaves no root
   I6 live      the run, and every resume of a bootstrapped job after one or two crashes, ends with
-               every voter active and the agent and relay on the new group
+               every voter active, the agent holding every namespace the new group serves, and the
+               relay on the new group
   I7 amnesia   no voter recreates a store it has had (it would forget its votes), and no two
                running voters run one store
+  I8 discard   a reset client, once loaded, stores nothing the old group issued (D8)
 
 Each ablation removes one design choice; the model must hold with none and fail with each.
 """
@@ -55,9 +60,13 @@ Each ablation removes one design choice; the model must hold with none and fail 
 from __future__ import annotations
 
 import itertools
+import pathlib
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
+
+DOC = pathlib.Path(__file__).resolve().with_name("restore.md")
 
 OLD, NEW = ("cluster0", "group0", "epoch0"), ("cluster1", "group1", "epoch1")
 KEEP = ("cluster0", "group1", "epoch1")  # Q1 (b): the restore keeps `cluster`
@@ -79,18 +88,22 @@ OLD_SEAL, NEW_SEAL = (
     4,
 )  # relay seals are log indexes: the old group's above the new group's
 TORN = "torn"
+OLD_DIRECTORY = 30  # the old group's directory head, held by an `all` agent (S1)
+LOST_POSITION = 500  # a namespace the new group never writes, held by the agent (S3)
 
 ABLATIONS = [
     "none",
-    "no-fence",  # voters ignore the request identity (D1, R1)
+    "no-fence",  # voters ignore the request identity (D1, W1)
     "keep-cluster",  # the new group keeps `cluster` (Q1 b)
-    "old-ca",  # the new voters' certificates chain to the old CA (Q5 b, R2)
-    "revisions-restart",  # no floor: revisions, positions, generations restart (Q6 c, R3)
-    "floor-bootstrap-only",  # the floor covers namespaces the bootstrap wrote, not later ones (R4)
-    "absent-zero",  # a name the group never wrote answers position 0, not the floor (R5)
-    "generations-restart",  # generations restart at 0; positions keep the floor (R7)
-    "incarnation-kept",  # the new group reuses the old incarnations, as an image load would (R8)
-    "mirror-unlabelled",  # the relay mirror records no cluster, so a kept mirror is kept (R10)
+    "old-ca",  # the new voters' certificates chain to the old CA (Q5 b, W2)
+    "revisions-restart",  # no floor: revisions, positions, generations restart (Q6 c, W3)
+    "floor-bootstrap-only",  # the floor covers namespaces the bootstrap wrote, not later ones (W4)
+    "absent-zero",  # a name the group never wrote answers position 0, not the floor (W5)
+    "generations-restart",  # generations restart at 0; positions keep the floor (W6)
+    "cluster-blind",  # no client compares a stored cluster with its configured one (D8)
+    "dropped-only",  # the agent drops an entry only on a Dropped frame, as today (D8, S3)
+    "cursor-kept",  # the directory position survives the discard, relabelled (D8, S1)
+    "mirror-unlabelled",  # the relay mirror records no cluster, so a kept mirror is kept (Q6, S6)
     "marker-at-start",  # the marker is written at first start, from a stanza, not by `found` (D5)
     "marker-unsynced",  # `found` publishes the root before the marker is durable (D5)
     "store-unnamed",  # the marker names no store until the store exists (D5)
@@ -143,8 +156,28 @@ class World:
     )  # the job directory: the receipt is the commit point
     artifact_ok: bool = True
     next_store: int = 1
-    agent: dict | None = None
-    relay: dict | None = None
+    # The clients as the old group left them; D9's rows fill them (seed_clients).
+    agent: dict = field(
+        default_factory=lambda: {
+            "configured": OLD[0],
+            "loaded": False,
+            "directory": Held(None, "new", 0),
+            "entries": {},
+            "files": {},
+        }
+    )
+    relay: dict = field(
+        default_factory=lambda: {"configured": OLD[0], "loaded": False, "table": None}
+    )
+    producer: dict = field(
+        default_factory=lambda: {
+            "configured": OLD[0],
+            "loaded": False,
+            "files": {},
+            "state": None,
+        }
+    )
+    offered: set = field(default_factory=set)  # the W rows the model offers
     failures: list[str] = field(default_factory=list)
 
     def fresh_store(self) -> int:
@@ -171,8 +204,157 @@ class World:
             return 0
         return FLOOR
 
-    def incarnation(self) -> str:
-        return OLD_INC if self.ablate == "incarnation-kept" else NEW_INC
+
+@dataclass
+class Held:
+    """A stored client value: the cluster recorded with it (None: none), and who issued it."""
+
+    cluster: str | None
+    origin: str  # "old" or "new": the model's ground truth, never read by a client
+    value: object = None
+
+
+# D9's Model keys: the refusal each row names, and what the row seeds. A key missing here, or a
+# row missing there, fails check_d9.
+def _directory(w: World) -> None:
+    w.agent["directory"] = Held(OLD[0], "old", OLD_DIRECTORY)
+
+
+def _entry(name: str, position: int) -> Callable[[World], None]:
+    def seed(w: World) -> None:
+        w.agent["entries"][name] = Held(OLD[0], "old", (OLD_INC, position))
+
+    return seed
+
+
+def _derived(w: World) -> None:
+    for name, entry in w.agent["entries"].items():
+        w.agent["files"][name] = (
+            entry.origin
+        )  # image files and `change` slot, named by the cursor
+
+
+def _mirror_seal(w: World) -> None:
+    recorded = None if w.ablate == "mirror-unlabelled" else OLD[0]
+    w.relay["table"] = {"cluster": recorded, "seal": OLD_SEAL, "origin": "old"}
+
+
+def _mirror_entries(w: World) -> None:
+    assert w.relay["table"] is not None, "S7 follows S6"
+    w.relay["table"]["entries"] = (
+        "old"  # layouts, files and rings: one origin with the table
+    )
+
+
+def _producer(w: World) -> None:
+    w.producer["files"][OLD[0]] = Held(OLD[0], "old", OLD_GENERATIONS)
+
+
+def _offer(key: str) -> Callable[[World], None]:
+    return lambda w: w.offered.add(key)
+
+
+def _nothing(w: World) -> None:
+    pass
+
+
+HANDLERS: dict[str, tuple[str, Callable[[World], None]]] = {
+    "agent.directory": ("rule", _directory),
+    "agent.entry": ("rule", _entry("ns", OLD_HEAD)),
+    "agent.lost": ("rule", _entry("gone", LOST_POSITION)),
+    "agent.derived": ("rule", _derived),
+    "agent.local": ("none", _nothing),
+    "relay.seal": ("rule", _mirror_seal),
+    "relay.entries": ("rule", _mirror_entries),
+    "producer.state": ("rule", _producer),
+    "wire.triple": ("triple", _offer("wire.triple")),
+    "wire.ca": ("CA", _offer("wire.ca")),
+    "wire.revision": ("F", _offer("wire.revision")),
+    "wire.late": ("F", _offer("wire.late")),
+    "wire.absent": ("F", _offer("wire.absent")),
+    "wire.generation": ("F", _offer("wire.generation")),
+    "wire.group-revision": ("none", _nothing),
+    "voter.consensus": ("triple", _offer("voter.consensus")),
+    "memory.session": ("none", _nothing),
+}
+REFUSALS = ("rule", "triple", "CA", "F", "none")
+
+
+def d9_rows(text: str) -> list[dict]:
+    """D9's table: id, Model key, refusal, and each ablation with the invariants it must break."""
+    rows, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("**D9."):
+            inside = True
+        elif inside and line.startswith(("**D", "## ")):
+            break
+        elif inside and re.match(r"\| [SW]\d+ \|", line):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            key = re.search(r"`([a-z.-]+)`", cells[3])
+            refusal = re.match(r"(\w+)", cells[4])
+            rows.append(
+                {
+                    "id": cells[0],
+                    "key": key.group(1) if key else cells[3],
+                    "refusal": refusal.group(1) if refusal else cells[4],
+                    "ablations": {
+                        name: set(re.findall(r"I\d", kinds))
+                        for name, kinds in re.findall(
+                            r"([a-z][a-z-]+) \(([^)]*)\)", cells[5]
+                        )
+                    },
+                }
+            )
+    return rows
+
+
+def check_d9(rows: list[dict], handlers: dict) -> list[str]:
+    bad = []
+    keys = [r["key"] for r in rows]
+    for r in rows:
+        modelled = handlers.get(r["key"])
+        if r["refusal"] not in REFUSALS:
+            bad.append(
+                f"D9 {r['id']}: refusal {r['refusal']!r} is not one of {REFUSALS}"
+            )
+        if modelled is None:
+            bad.append(f"D9 {r['id']}: `{r['key']}` names a field the model lacks")
+        elif modelled[0] != r["refusal"]:
+            bad.append(
+                f"D9 {r['id']}: refused by {r['refusal']}, modelled as {modelled[0]}"
+            )
+        if (r["refusal"] == "none") != (not r["ablations"]):
+            bad.append(f"D9 {r['id']}: a row names an ablation exactly when it refuses")
+        bad += [
+            f"D9 {r['id']}: no ablation {a}"
+            for a in r["ablations"]
+            if a not in ABLATIONS
+        ]
+    bad += [
+        f"D9: the model holds `{k}`, which no row names"
+        for k in handlers
+        if k not in keys
+    ]
+    bad += [f"D9: `{k}` repeats" for k in set(keys) if keys.count(k) > 1]
+    return bad
+
+
+def named_invariants(text: str) -> dict[str, set[str]]:
+    """Every `ablation (I..)` the document names, anywhere: the invariants each must break."""
+    named: dict[str, set[str]] = {}
+    for name, kinds in re.findall(r"`?([a-z][a-z-]+)`?\s+\((I\d(?:,\s*I\d)*)\)", text):
+        if name in ABLATIONS:
+            named.setdefault(name, set()).update(re.findall(r"I\d", kinds))
+    return named
+
+
+def seed_clients(w: World, rows: list[dict]) -> None:
+    for r in rows:
+        if r["key"] in HANDLERS:
+            HANDLERS[r["key"]][1](w)
+
+
+ROWS: list[dict] = []
 
 
 def complete(w: World, v: Voter) -> bool:
@@ -272,30 +454,76 @@ def accepts(
 
 
 def stale_identifiers(w: World, v: Voter) -> list[str]:
-    """R3-R8: each old-group value a client may hold, offered to a voter serving ordinary clients."""
+    """W3-W6: each old-group value an application may hold, sent under the new triple."""
     bad = []
-    # R3: a key's revision is its namespace position (state.cc:380-382).
-    issued = [
-        w.floor("bootstrap") + k
-        for k in range(1, head(w, v) - w.floor("bootstrap") + 1)
-    ]
-    # R4: a namespace first written after the restore (state.cc:169-175).
-    if v.late:
+    # W3: a key's revision is its namespace position (state.cc:380-382).
+    issued = []
+    if "wire.revision" in w.offered:
+        base = w.floor("bootstrap")
+        issued += [base + k for k in range(1, head(w, v) - base + 1)]
+    # W4: a namespace first written after the restore (state.cc:169-175).
+    if v.late and "wire.late" in w.offered:
         issued.append(w.floor("late") + 1)
     if any(1 <= p <= OLD_ISSUED for p in issued):
         bad.append("an old position matches a new one: a lost update")
-    # R5: the absence revision of a name the group never wrote (state.cc:128-131,317).
-    if not v.late and w.floor("absent") <= OLD_ISSUED:
+    # W5: the absence revision of a name the group never wrote (state.cc:128-131,317).
+    if "wire.absent" in w.offered and not v.late and w.floor("absent") <= OLD_ISSUED:
         bad.append("an old absence revision matches")
-    # R7: the restore producer's and the late producer's generations (state.cc:286-290).
+    # W6: the restore producer's and the late producer's generations (state.cc:286-290).
     generations = ([w.floor("generation") + 1] if v.log else []) + (
         [w.floor("generation") + 2] if v.late else []
     )
-    if any(1 <= g <= OLD_GENERATIONS for g in generations):
+    if "wire.generation" in w.offered and any(
+        1 <= g <= OLD_GENERATIONS for g in generations
+    ):
         bad.append("an old generation names a new session")
-    # R8: a cursor of an old incarnation, labelled with this cluster by a kept relay mirror.
-    if w.incarnation() == OLD_INC:
-        bad.append("an old incarnation's cursor is answered with a delta")
+    return bad
+
+
+def served(w: World, v: Voter) -> dict[str, tuple[int, int]]:
+    """The names voter v serves: directory position (from 1, state.cc:172) and namespace head."""
+    names = {}
+    if v.log:
+        names["ns"] = (1, head(w, v))
+    if v.late:
+        names["late"] = (len(names) + 1, w.floor("late") + 1)
+    return names
+
+
+def leader(w: World) -> Voter | None:
+    active = [v for v in w.voters if v.mode == "active"]
+    return max(active, key=lambda v: head(w, v)) if active else None
+
+
+def discards(w: World, recorded: str | None, configured: str) -> bool:
+    """D8: stored state recorded under another cluster is discarded at load."""
+    return (
+        w.ablate != "cluster-blind" and recorded is not None and recorded != configured
+    )
+
+
+def client_state(w: World) -> list[str]:
+    """I1 and I8 at the reset clients: what each serves and stores once loaded."""
+    bad = []
+    a, r, p = w.agent, w.relay, w.producer
+    if a["loaded"]:
+        bad += [
+            f"I1 the reset agent serves {n}, a namespace of the old group"
+            for n, e in a["entries"].items()
+            if e.origin == "old"
+        ]
+        if a["directory"].origin == "old":
+            bad.append("I8 the reset agent keeps the old group's directory position")
+        if "old" in a["files"].values():
+            bad.append("I8 the reset agent keeps the old group's files")
+        if "wire.ca" in w.offered and a["configured"] == OLD[0] and w.ca == OLD_CA:
+            # TLS passes only with the old CA; then the frame check reads `cluster` (coordinator.cc:455-456).
+            bad.append("I1 the reset agent accepts an old voter's frame")
+    if r["loaded"] and r["table"] is not None and r["table"]["origin"] == "old":
+        bad.append("I1 the reset relay serves the old group's data")
+        bad.append("I8 the reset relay keeps the old group's mirror")
+    if p["loaded"] and p["state"] is not None and p["state"].origin == "old":
+        bad.append("I8 the reset producer keeps the old group's session state")
     return bad
 
 
@@ -316,7 +544,12 @@ def probe(w: World, where: str) -> None:
             ("session", "ordinary"),
             ("peer", "-"),
         ]:
-            if accepts(w, v, kind, OLD, cred) and OLD != w.identity:
+            offered = "voter.consensus" if kind == "peer" else "wire.triple"
+            if (
+                offered in w.offered
+                and accepts(w, v, kind, OLD, cred)
+                and OLD != w.identity
+            ):
                 w.failures.append(f"I1 {where}: voter {i} accepts an old {kind}")
         if accepts(w, v, "producer", w.identity, "ordinary"):
             proven = (
@@ -350,23 +583,23 @@ def probe(w: World, where: str) -> None:
         w.failures.append(
             f"I3 {where}: a quorum takes restore writes after the receipt"
         )
-    if w.agent is not None and w.agent["cluster"] == OLD[0] and w.ca == OLD_CA:
-        # TLS passes only with the old CA; then the frame check reads `cluster` (coordinator.cc:455-456).
-        w.failures.append(f"I1 {where}: the reset agent accepts an old voter's frame")
-    if w.relay is not None and w.relay["data"] == "old":
-        w.failures.append(f"I1 {where}: the reset relay serves the old group's data")
+    w.failures += [
+        f"{f.split(' ', 1)[0]} {where}: {f.split(' ', 1)[1]}" for f in client_state(w)
+    ]
 
 
 def client_live(w: World) -> list[str]:
-    """I6's client half: the agent and relay take the new group's data."""
-    bad = []
-    if w.agent is None or w.relay is None:
+    """I6's client half: the agent holds every namespace the new group serves; the relay serves it."""
+    a, r, p = w.agent, w.relay, w.producer
+    if not (a["loaded"] and r["loaded"] and p["loaded"]):
         return ["clients not reset"]
-    if w.agent["cluster"] != w.identity[0]:
-        bad.append("agent refuses the new group's frames")
-    elif OLD[0] == w.identity[0] and OLD_HEAD > max(head(w, v) for v in w.voters):
-        bad.append("agent answered Ahead: idle")  # session_frames.cc:35-38
-    if w.relay["data"] != "new":
+    v = leader(w)
+    bad = [
+        f"agent never learns {n} from the new group"
+        for n in (served(w, v) if v else {})
+        if n not in a["entries"] or a["entries"][n].origin != "new"
+    ]
+    if r["table"] is None or r["table"]["origin"] != "new":
         bad.append("relay does not serve the new group")  # namespace_relay.cc:263-264
     return bad
 
@@ -383,6 +616,7 @@ class Run:
         self.w = World(ablate)
         self.w.identity = KEEP if ablate == "keep-cluster" else NEW
         self.w.ca = OLD_CA if ablate == "old-ca" else NEW_CA
+        seed_clients(self.w, ROWS)
         self.w.crash_point = self.crash_point  # type: ignore[attr-defined]
         self.lag, self.lost, self.crash_at, self.drop = lag, lost, crash_at, drop
         self.step = 0
@@ -606,29 +840,94 @@ class Run:
             v.mode = "down"
 
     def reset_clients(self) -> None:
+        """Each client is reconfigured with the new `cluster` and `ca`, its stored state kept (D8)."""
         w = self.w
-        w.agent = {"cluster": w.identity[0]}
-        # The relay is reconfigured with the new `cluster` and `ca`, its mirror directory kept.
-        relay = {"cluster": w.identity[0], "seal": OLD_SEAL, "data": "old"}
-        recorded = None if w.ablate == "mirror-unlabelled" else OLD[0]
-        if recorded is not None and recorded != relay["cluster"]:
-            relay["seal"], relay["data"] = (
-                0,
-                None,
-            )  # a mirror of another cluster is discarded
+        c = w.identity[0]
+        # The agent's load: one publish drops every entry, file and slot of another cluster, and
+        # resets a directory cursor of another cluster (agent_store.cc:332).
+        a = w.agent
+        a["configured"] = c
+        for name, entry in list(a["entries"].items()):
+            if discards(w, entry.cluster, c) and w.ablate != "dropped-only":
+                del a["entries"][name]
+                a["files"].pop(name, None)
+        d = a["directory"]
+        if discards(w, d.cluster, c):
+            a["directory"] = (
+                Held(c, d.origin, d.value)
+                if w.ablate == "cursor-kept"
+                else Held(c, "new", 0)
+            )
+        a["loaded"] = True
+        self.crash_point("agent load")
+        self.agent_follow()
+        # The relay's load: a table of another cluster is refused as another layout is (mirror.cc:136-143).
+        r = w.relay
+        r["configured"] = c
+        if r["table"] is not None and discards(w, r["table"]["cluster"], c):
+            r["table"] = None
+        r["loaded"] = True
+        self.crash_point("relay load")
         # Its upstream list still names a surviving old voter, tried first.
-        for server_ca, seal, data in (
+        for server_ca, seal, origin in (
             (OLD_CA, OLD_SEAL, "old"),
             (w.ca, NEW_SEAL, "new"),
         ):
-            if server_ca != w.ca or seal < relay["seal"]:
+            if server_ca == OLD_CA and "wire.ca" not in w.offered:
+                continue
+            at = r["table"]["seal"] if r["table"] is not None else 0
+            if server_ca != w.ca or seal < at:
                 continue  # TLS refuses another CA; a lower seal is UpstreamBehind (namespace_relay.cc:263-264)
-            relay["seal"], relay["data"] = (
-                seal,
-                data,
-            )  # layouts adopted before any cluster check (:280)
-        w.relay = relay
-        self.crash_point("reset")
+            recorded = None if w.ablate == "mirror-unlabelled" else c
+            r["table"] = {
+                "cluster": recorded,
+                "seal": seal,
+                "origin": origin,
+            }  # adopted (:280)
+        self.crash_point("relay sync")
+        # The producer opens the state file its cluster names (producer.cc:500).
+        p = w.producer
+        p["configured"] = c
+        if w.ablate == "cluster-blind":
+            state = next(
+                iter(p["files"].values()), None
+            )  # one file, whatever its cluster
+        else:
+            state = p["files"].get(c)
+        p["state"] = state if state is not None else Held(c, "new", None)
+        p["files"][c] = p["state"]
+        p["loaded"] = True
+        self.crash_point("producer open")
+
+    def agent_follow(self) -> None:
+        """An `all` agent's session with the new group (frames_export.cc:30-66, session_frames.cc:34-48)."""
+        w, a = self.w, self.w.agent
+        v = leader(w)
+        if v is None:
+            return
+        c, names = w.identity[0], served(w, v)
+
+        def take(name: str) -> None:  # a full copy (state.cc:157)
+            a["entries"][name] = Held(c, "new", (NEW_INC, names[name][1]))
+            a["files"][name] = "new"
+
+        for name, entry in list(a["entries"].items()):
+            if name not in names:
+                continue  # never created on this voter: no frame (frames_export.cc:41-43)
+            incarnation, position = entry.value
+            if entry.cluster == c and position > names[name][1]:
+                continue  # Ahead: the agent idles (session_frames.cc:38)
+            if entry.cluster != c or incarnation != NEW_INC:
+                take(name)
+        held_cluster, held_position = a["directory"].cluster, a["directory"].value
+        since = held_position if held_cluster == c else 0  # frames_export.cc:53
+        for name, (position, _) in names.items():
+            if position > since and name not in a["entries"]:
+                take(name)
+        top = max((position for position, _ in names.values()), default=0)
+        if top > since:
+            a["directory"] = Held(c, "new", top)
+        self.crash_point("agent follow")
 
     def activate(self, rerun: bool) -> bool:
         if rerun:
@@ -804,7 +1103,33 @@ def scenario_artifact(ablate: str) -> tuple[int, list[str]]:
 
 
 def main() -> int:
+    text = DOC.read_text(encoding="utf-8")
+    ROWS[:] = d9_rows(text)
     status = 0
+    # D9 against the model: every row modelled, every handler a row; any removal is caught.
+    problems = check_d9(ROWS, HANDLERS)
+    missed = [
+        k
+        for k in HANDLERS
+        if not check_d9(ROWS, {h: HANDLERS[h] for h in HANDLERS if h != k})
+    ] + [
+        r["id"] for r in ROWS if not check_d9([x for x in ROWS if x is not r], HANDLERS)
+    ]
+    named = named_invariants(text)
+    problems += [
+        f"the document never names {a} with its invariants"
+        for a in ABLATIONS[1:]
+        if a not in named
+    ]
+    problems += [f"a removal is not caught: {m}" for m in missed]
+    print(
+        f"D9: {len(ROWS)} rows, {len(HANDLERS)} model keys; "
+        f"{len(HANDLERS) + len(ROWS)} removals, each caught: {'no' if missed else 'yes'}"
+    )
+    for line in problems:
+        print("   D9 CHECK:", line)
+    if problems:
+        status = 1
     only = sys.argv[1:] or ABLATIONS
     for ablate in only:
         art_runs, failures = scenario_artifact(ablate)
@@ -827,6 +1152,11 @@ def main() -> int:
             status = 1
             print(
                 f"   UNEXPECTED: the design {'fails' if expected else 'holds without this choice'}"
+            )
+        elif not expected and not named.get(ablate, set()) <= set(kinds):
+            status = 1
+            print(
+                f"   UNEXPECTED: the document names {sorted(named[ablate])}, it breaks {kinds}"
             )
     print("RESULT", "pass" if status == 0 else "FAIL")
     return status
