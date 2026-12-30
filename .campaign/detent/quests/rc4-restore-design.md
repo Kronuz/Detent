@@ -12,7 +12,7 @@ A design for a fresh three-voter restore on today's code. It covers the host tha
 - A1 [artifact] `docs/design/restore.md`, in the design-doc skill's structure. It cites RESTORE_ARCHITECTURE.md and STAGE6 component 3, and says what changed since them.
 - A2 Gate rows for the quest's A1 to A4: restore under a new epoch, fixed-voter failures, conservation under pressure with an independent census, and complete-state recovery. Each row names its procedure and the job that will run it: [artifact] the same file.
 - A3 A model of activation and fencing that crashes at every primitive and shows no old-epoch request accepted after activation: a job running `docs/design/restore-model.py`.
-- A4 A design-lens review returns APPROVE: `.campaign/detent/reviews/rc4-restoration-design.md`.
+- A4 A design-lens review returns APPROVE: `.campaign/detent/reviews/rc4-restore-design-design.md`.
 - A5 [decision] The owner approves the design and the choices flagged below, recorded as PLAN.md rows.
 
 ## Contracts
