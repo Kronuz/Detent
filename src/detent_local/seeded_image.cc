@@ -133,6 +133,8 @@ SeededImage write_seeded_image(const std::filesystem::path &directory, std::span
 	std::error_code error;
 	if (!std::filesystem::create_directory(directory, error) && error)
 		throw std::system_error(error, "seeded image directory");
+	if (!std::filesystem::is_empty(directory))
+		refuse("the directory is not empty: " + directory.string());
 	if (::chmod(directory.c_str(), directory_mode) != 0)
 		throw std::system_error(errno, std::generic_category(), "seeded image directory mode");
 
