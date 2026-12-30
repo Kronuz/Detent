@@ -27,8 +27,10 @@ class ProvisionedDirectory {
 };
 // Creates missing components without changing existing permissions. Directory
 // namespace barriers precede handoff; the store's platform device flush still
-// must succeed before readiness. Trusted existing ancestor links are followed,
-// while newly created components and the final component reject symlinks.
+// must succeed before readiness. Each component is opened relative to the one
+// before (O_NOFOLLOW): one owned by neither the caller nor root, writable by
+// others, or a link other than a root-owned ancestor in a root-owned directory
+// is refused, naming it (docs/mechanisms/directory-provisioning.md).
 ProvisionedDirectory provision_directory(const std::filesystem::path &, unsigned mode);
 // Opens an existing directory, creating nothing; a final symlink is refused (O_NOFOLLOW).
 // Throws std::system_error with the open's errno.
