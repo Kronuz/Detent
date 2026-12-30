@@ -43666,6 +43666,8 @@
     "hunt-journal-mutants": {
       "accepted": {},
       "after": [],
+      "base": "ab094e6297f911c6fd2bb687f706728b74208e61",
+      "branch": "quest/detent/hunt-journal-mutants",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -43687,6 +43689,7 @@
         "test/CMakeLists.txt",
         "CMakeLists.txt"
       ],
+      "journal": "../Detent-wt/detent/hunt-journal-mutants",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -43694,9 +43697,10 @@
       "provides": [],
       "repo": "../journal",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Every journal mutant applies and a kill reads as a kill",
-      "updated": "2026-12-29T18:53:42"
+      "updated": "2026-12-29T18:56:04",
+      "worktree": "../journal-wt/detent/hunt-journal-mutants"
     },
     "hunt-lazy-learner-repair": {
       "accepted": {},
