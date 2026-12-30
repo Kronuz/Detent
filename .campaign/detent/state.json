@@ -59395,6 +59395,44 @@
       "updated": "2026-11-18T02:11:55",
       "worktree": ""
     },
+    "namespace-s9-image-writer": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "level": "light",
+          "minutes": 90,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/detent_local/seeded_image.hh",
+        "src/detent_local/seeded_image.cc",
+        "src/detent_local/CMakeLists.txt",
+        "tests/detent_local/test_seeded_image.cc",
+        "tests/detent_local/seeded_image.sha256",
+        "tests/detent_local/CMakeLists.txt",
+        "docs/mechanisms/seeded-image.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A library call writes a seeded store image from saved full-copy frames, byte-identical to the agent's own build (S9.1, T6)",
+      "updated": "2026-12-29T19:07:54"
+    },
     "namespace-s9-s10": {
       "accepted": {},
       "after": [],
