@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,9 +12,10 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- Round 1 code at d6414b14 (src/detent_local/directory.cc, include/detent_local/directory.hh,
+- Round 1 code at 3f1d90fc (src/detent_local/directory.cc, include/detent_local/directory.hh,
   tests/detent_local/test_directory.cc). Mutant refs/mutants/hunt-provision-directory-walk/walk-unchecked
-  = 813b7348 (head with directory.cc at main). Probe 261230-145555-297758 (build + test) queued.
+  = a53321c1 (head with directory.cc at main; 813b7348 superseded). Probe 261230-145555-297758 cancelled
+  (superseded by 3f1d90fc).
 
 ## Next
 
