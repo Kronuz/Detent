@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: ready for review
+State: waiting on jobs 261230-131439-7f7425 261230-131449-c35ba5 261230-131456-a43c6c; CI run 52821024790
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -110,6 +110,11 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 None listed by brief.
 
 ## Evidence
+
+Round 5 at faultlab:8573a87 (F12, A1 drop class): head `cases` 261230-131439-7f7425 (must pass); fails-without
+foreign-no-drop (faultlab:28032082) 261230-131449-c35ba5 (must FAIL only the new case); suite 261230-131456-a43c6c
+(A5); CI run 52821024790 (push of 8573a87; asan/tsan shards each < 150 s to read). The reviewer's probe, for the
+record: head 055bbe 0 of 24 differ, mutant a06609 12 of 24.
 
 Round 4 at faultlab:659e99f (each job builds model_test Release in its own dir). Read whole:
 head 261230-100958-f8db67 GREEN (93,324 configs, 0 differ, 7,824 settled); stage-keeps-mark
