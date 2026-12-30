@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: waiting on jobs 261229-190506-37749c 261229-190512-5833f5 261229-190518-c06349 (baseline 261229-190449-1884ac)
+State: ready for review
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- consensus:83da21e (test/simulation_test.cc): check_committed_memberships also compares a node at its base with the group's configuration (newest memberships_ entry at or below the base, else founding). Mutant refs/mutants/hunt-sim-membership-oracle/install-keeps-base = consensus:478313f (core_log.h, head + the fault).
+- consensus:f9f3a19 (test/simulation_test.cc; round 1, review CHANGES): check_committed_memberships also compares a node at its base with the group's configuration (newest memberships_ entry at or below the base, else founding). Mutant refs/mutants/hunt-sim-membership-oracle/install-keeps-base = consensus:478313f (core_log.h, head + the fault).
 
 ## Next
 
@@ -44,3 +44,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+## Round 2 (review F1-F5)
+
+- Code consensus:040c896: check_committed_memberships runs at the end of every quiet_round (heal's forced installs) and at heal's end, with check_memberships; the base's configuration (core membership_at(base), limits resolved by carry-forward as the Core inherits them) is compared with the group's at every check (F3, F4), not only when no config lies above. Journal F5 corrected above.
+- Mutants: install-keeps-base consensus:b30fa5b (core stale, durable right: killed by the core-against-durable check, once it runs in heal); keep-durable consensus:e648b75 (core and durable both stale: killed by the group check). Refs refs/mutants/hunt-sim-membership-oracle/{install-keeps-base,keep-durable}.
+- Class: committed membership checked at every state a node reaches. Sites: heal rounds, heal end, base under newer config, limits.
