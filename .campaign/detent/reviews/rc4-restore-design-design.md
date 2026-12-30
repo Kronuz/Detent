@@ -44,7 +44,7 @@ written (F3). The A3 and A4 gate rows cannot be run as written (F4).
   3. Schedules the model does not run: a second crash inside the resumed procedure, liveness of the
      documented resume after a crash past the receipt, and states where one voter is active while a
      quarantined majority remains.
-  It was still queued when I wrote this review (see Not run). Rerun it with
+  It was cancelled before it ran (see Not run). Rerun it with
   `/usr/local/bin/python3 -I probe_model.py docs/design/restore-model.py` at the fixed commit.
 - What I could establish by reading, without the run:
   1. `v.checkpoint` is written at `restore-model.py:323` and read nowhere, so the checkpoint is not
@@ -86,7 +86,8 @@ Non-blocking notes:
 
 ## Not run
 
-- Probe 261229-195247-1a4bc5 was queued, not run, when I wrote this. Its results settle F5 and
+- Probe 261229-195247-1a4bc5 was cancelled before it ran: its state is `cancelled` and it left no
+  log. Someone other than me cancelled it. Resubmit the same script. Its results settle F5 and
   note 3, and show whether the double-crash and resume-liveness schedules hold. Each line that
   reads SURVIVES, and each failure in `double-crash` or `rerun-liveness`, is a required probe for
   the next round.
