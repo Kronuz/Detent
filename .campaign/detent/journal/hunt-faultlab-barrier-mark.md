@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: waiting on jobs 261229-205800-aa2f54 261229-205807-e74c0e
+State: waiting on jobs 261229-210250-7d2a36 261229-205800-aa2f54 261229-205807-e74c0e
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,3 +36,13 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 Nothing.
 
 - A3 cause: MemoryIO is abstract (no flush_device) and final. Fix at the faultlab head below: memory_io_gen.cc drives Disk and MemoryFile directly; rerun regenerate + cmp.
+
+## Evidence
+
+| Criterion | Evidence |
+|---|---|
+| A1 | 261229-210250-7d2a36 (head); fails-without 261229-190500-a41b75 |
+| A2 | 261229-210250-7d2a36 (head); fails-without 261229-190506-8160fe |
+| A3 | 261229-205800-aa2f54 |
+| A4 | CHANGELOG.md 2026-12-29 "A failed ordering point drops its own mark" at faultlab:7023e41 |
+| A5 | 261229-205807-e74c0e |
