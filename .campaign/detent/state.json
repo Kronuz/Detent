@@ -43766,7 +43766,10 @@
         "test/mutants.py",
         "test/*_mutants.py",
         "test/CMakeLists.txt",
-        "CMakeLists.txt"
+        "CMakeLists.txt",
+        "test/mutants_apply_test.py",
+        "test/turn_seal_mutants.sh",
+        "test/placement_test.cc"
       ],
       "journal": "../Detent-wt/detent/hunt-journal-mutants",
       "landed": [],
@@ -43778,7 +43781,7 @@
       "risk": "low",
       "status": "active",
       "title": "Every journal mutant applies and a kill reads as a kill",
-      "updated": "2026-12-29T18:56:04",
+      "updated": "2026-12-29T21:26:21",
       "worktree": "../journal-wt/detent/hunt-journal-mutants"
     },
     "hunt-lazy-learner-repair": {
