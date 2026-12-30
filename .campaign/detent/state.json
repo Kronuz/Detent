@@ -45009,6 +45009,8 @@
     "hunt-peers-hog-timing": {
       "accepted": {},
       "after": [],
+      "base": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed",
+      "branch": "quest/detent/hunt-peers-hog-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -45021,6 +45023,7 @@
       "files": [
         "test/transport/peers_test.cc"
       ],
+      "journal": "../Detent-wt/detent/hunt-peers-hog-timing",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -45028,9 +45031,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "peers_test's 5 ms hog commit check holds under machine load",
-      "updated": "2026-12-30T16:43:45"
+      "updated": "2026-12-30T16:48:08",
+      "worktree": "../consensus-wt/detent/hunt-peers-hog-timing"
     },
     "hunt-peers-late-append-tsan": {
       "accepted": {},
