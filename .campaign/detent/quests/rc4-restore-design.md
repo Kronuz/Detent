@@ -5,30 +5,33 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+A design for a fresh three-voter restore on today's code. It covers the host that replaces the removed admin tool, the validated export artifact, bounded bootstrap transactions into a quarantined group, activation after semantic comparison and per-voter checkpoints, old-epoch fencing, and a separately authorized agent reset. It makes the one choice post-release-compat leaves to rc4: whether a restore keeps `cluster`. It names its build steps, each landable alone, with RC-4's gate rows. No code changes.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 [artifact] `docs/design/restore.md`, in the design-doc skill's structure. It cites RESTORE_ARCHITECTURE.md and STAGE6 component 3, and says what changed since them.
+- A2 Gate rows for the quest's A1 to A4: restore under a new epoch, fixed-voter failures, conservation under pressure with an independent census, and complete-state recovery. Each row names its procedure and the job that will run it: [artifact] the same file.
+- A3 A model of activation and fencing that crashes at every primitive and shows no old-epoch request accepted after activation: a job running `docs/design/restore-model.py`.
+- A4 A design-lens review returns APPROVE: `.campaign/detent/reviews/rc4-restoration-design.md`.
+- A5 [decision] The owner approves the design and the choices flagged below, recorded as PLAN.md rows.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: first step of rc4-restoration. RESTORE_ARCHITECTURE.md is stale (its admin tool is gone). The owner rules on the flagged choices before any build step.
+
+Owner decisions this step flags, not decided here:
+1. Whether a restore keeps `cluster` or takes a new one. This is user-visible for release-1 agents and relays: they reset, or they refuse until their key changes (post-release-compat.md rc4).
+2. The restore credential kind and the `RestorePolicy` configuration stanza, which are public configuration.
+3. The restore command, a new public CLI. Building it also waits for operator-input-doors, because a new program or subcommand needs its `Args` table and import list.
+4. The semantics of agent reset authorization, which are user-visible.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

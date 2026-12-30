@@ -5,30 +5,32 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+Main's fresh first read with resident data is measured for repeatability, with no code change. Each run is 200 fresh processes under strict, and runs repeat at one main commit for 1 and 1,000 namespaces, publisher stopped and running, plus a 5M cell. Each run records its count below 1 ms, p50, p99 and max, with commit, host and toolchain. A run below 200/200 is a result: its phases are recorded and it is never retried to get a pass.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 Repeatability in the four 10K cells: at least five runs of 200 per cell at one main commit, each a strict job of at most 30 minutes (D135), reporting count below 1 ms, p50, p99 and max. Evidence: strict jobs tagged `--for A1`, and [artifact] `docs/perf/first-read-repeat.md` citing every job id.
+- A2 The 5M cell: 200 fresh first reads of an agent-prepared `5000000-restore-r12` store, publisher running and stopped, measured from `detent_open` entry to the first checked value (reader.md T2): strict jobs tagged `--for A2`.
+- A3 A noise floor: two A/A runs at the same commit, and their difference recorded beside every cell: strict jobs.
+- A4 Every run that misses 200/200 has the phases of its slowest samples recorded (`first-read-gate.sh profile`): strict jobs.
+- A5 The runner's counting rule passes a self-test on fixed numbers: a job at level `none`.
+- A6 [decision] A PLAN.md row records the measured limit as RC-2's first-read statement, or names a follow-up quest for the cell that misses.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: first step of rc2-client-performance, measurement only. Runs are strict (D135); the M3 row's "exclusive" reads as strict under D135. A miss is a result, never retried to a pass.
+
+Owner decisions this step flags, not decided here:
+1. A6, the reader metadata capsule (D27 was the owner's). Adopting it changes refusal behavior. Retiring it ends a prototype the owner commissioned (5M acceptance fails three of four rows). The choice belongs to the owner.
+2. The milestone wording conflicts with D135. The M3 validation row says "exclusive" and D135 says strict. The lead reconciles this, not the owner.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

@@ -5,30 +5,31 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+`detent get` gives the same stdout and exit status as the last binary before it moved onto the reader core. The comparison covers a fixed 2,000-knob store, every key across the hash, switch and `--default` combinations, and missing and invalid names. The table is committed and replayed on every build. At 5M, the core and `ReadView::try_get` agree on 1M sampled keys.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The identity table is recorded once. The pre-S7 binary (`Detent:e7f56ae7`, the parent of `Detent:f0306167`) reads a store that its own tree's `libdetent_testing` wrote from the committed knob JSON. The JSON uses reader.md T5's inputs: 0/1 and integer defaults, global rollouts, forced and rollout switch overrides, `INT64_MIN` and `INT64_MAX`. Each tree writes its own store because the store layout has moved since then, which is how `docs/perf/first-read-gate.sh prepare` works too. Evidence: a light job with `--ref BASE=e7f56ae7`, tagged `--for A1`, and [artifact] `tests/detent_reader/get_identity.tsv`.
+- A2 `test_get_identity` replays every row through the landed `detent` binary (`$<TARGET_FILE:detent-reader>`) and matches stdout and exit status byte for byte: the suite check.
+- A3 The replay fails when `get` changes. Three `--fails-without` jobs at `refs/mutants/reader-get-identity/`: `--default` printed on `DETENT_UNTRUSTED`, `--hash` ignored, and exit 0 on a missing name.
+- A4 At 5M, the core and `ReadView::try_get` return the same value, or both refuse, on 1M keys sampled with seed `0x524541444552` from `5000000-restore-r12` (reader.md T5 "At scale"). Evidence: a light job tagged `--for A4`. It checks correctness, not time.
+- A5 [decision] A PLAN.md row closes S7, S8 and S9 as delivered by legacy-h (A3, A4, A18; D148) and leaves T5 as this quest.
+- A6 [ci] CI is green at the landed commit.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-29: first step of reader-s7-s9 (S7-S9 delivered by legacy-h, Detent:f0306167; T5 remains). Split plan .scratch/detent/held-quest-splits/plan.md.
+
+Owner decisions this step flags, not decided here:
+None. A narrower option: if T5 is judged already covered by the 41 scenario rows run through the CLI, the lead can retire the quest by a decision row.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
