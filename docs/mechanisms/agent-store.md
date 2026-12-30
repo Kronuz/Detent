@@ -42,6 +42,11 @@ A store that is created or initialized is provisioned by its kind:
 | the default user store `S/agent` | `provision_state_dir` (R1, then R2 on its descriptor), then `agent` created `0700` (`mkdirat`) or opened (`openat`, `O_NOFOLLOW \| O_DIRECTORY`) relative to it |
 | a named directory, the system store | release 1's `provision_directory` by path, `0700` (`0755` under `--system`) |
 
+`provision_directory` walks the path one component at a time relative to the descriptor it holds and
+refuses an ancestor another user owns or may write in, and any link but the system's root-owned
+aliases, naming it, so `--initialize-managed` never creates a store where another user could redirect
+it (`docs/mechanisms/directory-provisioning.md`).
+
 Either way the descriptor is held while the store opens its directory by name, and the store's
 `(st_dev, st_ino)` must equal it, else `managed store differs from provisioned root`. A name swapped
 after the door's check therefore redirects nothing.

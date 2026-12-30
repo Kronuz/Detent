@@ -737,26 +737,21 @@ def check_recheck() -> None:
 
 
 def check_retargeted() -> None:
-    """Review F3: S's path stops reaching the door's descriptor (an ancestor link retargeted, which R2
-    leaves out) between the provisioning call and the PosixIO: the start refuses naming S/.founding
-    after step 3's tries, writing nothing where the path now leads."""
+    """Review F3, D280: S's path through a link of the caller's own (HOME, here), which a retarget could
+    lead elsewhere, is refused by the provisioning walk naming the link; nothing is written below it."""
     case = Case("retargeted")
     try:
-        first, second = case.root / "home-a", case.root / "home-b"
+        first = case.root / "home-a"
         case.home.rename(first)
-        second.mkdir(mode=0o700)
         case.home.symlink_to(first.name)
-        process, hold = held(case, "founding-staging", "retargeted")
-        check("retargeted: the start held after S/.founding's mkdirat", reached(hold))
-        relink = case.root / "home.new"
-        relink.symlink_to(second.name)
-        relink.replace(case.home)
-        hold.touch()
-        code, err = finish(process)
-        check("retargeted: exits EX_CONFIG naming S/.founding, within its tries",
-              code == EX_CONFIG and f"cannot found an authority in {case.state / '.founding'}: " in err
-              and "tries" in err, (code, err))
-        check("retargeted: nothing written where the path leads", not any(second.iterdir()))
+        before = snapshot(first)
+        result = case.start()
+        link = case.root.resolve() / "home"
+        check("retargeted: exits EX_CONFIG naming HOME's link",
+              result.returncode == EX_CONFIG
+              and f"state directory {case.state}: managed directory component {link} is a symbolic link"
+              in result.stderr, (result.returncode, result.stderr))
+        check("retargeted: nothing written where the path leads", snapshot(first) == before)
     finally:
         case.close()
 
