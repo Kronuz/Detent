@@ -36,7 +36,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | record job (pending), then get_identity.tsv |
+| A4 | 5M job (pending) |
 
 ## Result
 
