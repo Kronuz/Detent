@@ -1,6 +1,6 @@
 # hunt-journal-mutants: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-journal-mutants.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,11 +12,11 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- journal:b36a8c4/5e0b74d: mutants.py exits 1 on kill, 0 survive, 2 hang, 126 no-apply/build-fail; test/mutants_apply_test.py + ctest journal_mutants_apply; 16 mutants repaired (see Rulings). Mutant commits at refs/mutants/hunt-journal-mutants/<name> (made by .scratch/mk.py from head).
 
 ## Next
 
-1. <step>
+1. Submit jobs; A3 jobs per mutant; fold results.
 
 ## Blocked on
 
