@@ -1,6 +1,6 @@
 # hunt-faultlab-barrier-mark: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/hunt-faultlab-barrier-mark.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -40,8 +40,8 @@ branches), file::stage's at_mark erase at the point's epoch, drop_mark/forget (r
 
 ## Next
 
-1. CI run 52783127410 at 083e422 (asan leg): read per-shard times; if each shard < 150 s under
-   ASan and TSan keep 32 shards; push 659e99f; then the round's jobs.
+1. Evidence jobs at faultlab:659e99f; CI at 659e99f (pushed). ASan shard times at 083e422 (CI run
+   52783127410, linux-asan-ubsan): 36-84 s each, Total Test 990 s at --parallel 2.
 
 ## Blocked on
 
