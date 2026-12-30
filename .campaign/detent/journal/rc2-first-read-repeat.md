@@ -1,6 +1,6 @@
 # rc2-first-read-repeat: journal
 
-State: ready to land
+State: ready for review (lead: evidence reruns at the head, the probe fix changed the code)
 Quest: .campaign/detent/quests/rc2-first-read-repeat.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
