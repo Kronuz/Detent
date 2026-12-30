@@ -1,6 +1,6 @@
 # hunt-journal-mutants: journal
 
-State: waiting on jobs 261229-211413-06ab2a, 261229-211414-484284 (probes of the two surviving A3 mutants, queued)
+State: working (a fresh contributor: the test for open-skips-mark and the retarget; see Next)
 Quest: .campaign/detent/quests/hunt-journal-mutants.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,8 +16,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read probes 261229-211413-06ab2a and 261229-211414-484284 (see Survivors); retarget or report as above; resubmit only the changed A3 pair.
-2. Fill Evidence from campaign brief; list each repaired mutant (file:line, why) in Result.
+Lead's rulings (2026-12-29):
+1. open-skips-mark: if probe 261229-211413-06ab2a (whole ctest at refs/mutants/hunt-journal-mutants/open-skips-mark) shows no test kills it, add a value test to test/placement_test.cc (in the file set): open a host over a log with a lost id and check by value that the table marks it lost (entry state lost) and that it stays so after retention; register it in the cases list; point the mutant's target+args in test/mutants.py at it. Never weaken the mutant.
+2. update-keeps-change: if probe 261229-211414-484284 (`journal_host_delete_test refused` at head) passes, retarget the mutant to journal_host_delete_test / ["refused"] in test/mutants.py (the mutant fails it per probe 261229-210004-3bcc1d).
+3. Remake the mutant refs with .scratch/mk.py (regenerate from the new head; the script lists the 16 names/targets, edit it for the changed targets), submit for each changed mutant a head job and a --fails-without --commit refs/mutants/hunt-journal-mutants/<name> job (--for A3; build dir .scratch/b-<target>), cancel superseded jobs, re-verify A5 (`campaign verify hunt-journal-mutants --for A5`) and the A1 job after the code commit.
+4. Then paste `campaign brief`'s Evidence table, write the Result (each of the 16 repaired mutants with file:line and why, see test/mutants.py; the moves to host_table.h, the rewrites where the fault now lives), commit State ready to land, push both branches.
 
 ## Survivors (lead's msg: baf69c, 0c4d41)
 
