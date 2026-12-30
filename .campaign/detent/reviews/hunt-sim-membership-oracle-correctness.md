@@ -23,10 +23,19 @@ install that names no membership also writes the node's old base into its durabl
 core_snapshot.h:123).
 
 - 261229-192540-f03fb7, mutant 2 (keep-durable on 478313f) at the head's check: exit 0, **survives**.
-- Still queued when I wrote this, and to be read by the next round: 261229-192542-2008bd (M1 with
-  heal-check, head check), 261229-192544-879cb7 (M1 with heal-check, main's check only),
-  261229-192547-7b0d3f (M2 with heal-check, head check), 261229-192549-9c8f2a (M2 with heal-check,
-  main's check only) and 261229-192551-3843a5 (head with heal-check, no mutant: the false-positive run).
+- These ended after the first draft of this file. Each log was read whole:
+  1. 261229-192542-2008bd, M1 with heal-check under the head's check: **killed**. It fails at seed 6:
+     `node 3 at commit 17: its committed membership is not its durable log's at 17` and `... not the group's at 17`.
+  2. 261229-192544-879cb7, M1 with heal-check under main's check only: **killed** at the same seed and
+     node, by the old core-against-durable line alone. F1's diagnosis holds: the gap is where the check
+     runs, not what it compares.
+  3. 261229-192547-7b0d3f, M2 with heal-check under the head's check: **killed**: `node 3 at commit 17:
+     its committed membership is not the group's at 17`. Only the new block fires.
+  4. 261229-192549-9c8f2a, M2 with heal-check under main's check only: survives (exit 0). The new block
+     is what kills M2, once the check runs in heal. 7b0d3f and 9c8f2a together are F2's fails-without
+     pair.
+  5. 261229-192551-3843a5, the head with heal-check and no mutant (the false-positive run): it was
+     cancelled before it ran (it was superseded), so it is still owed.
 
 Reading of the code (test/simulation_test.cc at f9f3a19):
 
@@ -57,17 +66,17 @@ Reading of the code (test/simulation_test.cc at f9f3a19):
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | yes | defect | this branch | A2 fails: mutant install-keeps-base survives the head. The check never runs where the forced unnamed installs happen (heal's `force_founding_install` and its `quiet_round`s), so neither the old check nor the new one observes the stale base. The hunt row's diagnosis ("compares each node with its own durable log") misnames the gap: it is where the check runs. | 261229-190512-5833f5 (failed: exit 0, `ok`, 302 forced); simulation_test.cc:376, 383-394, 397-402, 1700 | Run `check_committed_memberships()` through heal for membership seeds: at the end of every `quiet_round`, or at least after `force_founding_install` and at heal's end. Rerun A2's fails-without at 478313f (it must fail, naming the node and index), and remeasure A3 with the added checks. | committed membership checked at every state a node reaches | "" |
-| F2 | yes | gap | this branch | No test fails without the new block. Under M1, main's core-against-durable check (line 1152) implies it at `at == d.base`. Its own value is a stale base held by both core and durable, and mutant 2 of that class survives. | 261229-192540-f03fb7 (M2 survives); simulation_test.cc:1147-1158 | With F1's fix, add a second fails-without job at a mutant commit carrying core_snapshot.h:123 `keep-durable` (patch.py's text) on top of install-keeps-base. It must fail at the head and pass with the block removed: the queued probes 7b0d3f and 9c8f2a are that pair. | committed membership checked at every state a node reaches | "" |
+| F1 | yes | defect | this branch | A2 fails: mutant install-keeps-base survives the head. The check never runs where the forced unnamed installs happen (heal's `force_founding_install` and its `quiet_round`s), so neither the old check nor the new one observes the stale base. The hunt row's diagnosis ("compares each node with its own durable log") misnames the gap: it is where the check runs. | 261229-190512-5833f5 (failed: exit 0, `ok`, 302 forced); with checks in heal, M1 is killed at seed 6, node 3, index 17, under the head's check (261229-192542-2008bd) and under main's (261229-192544-879cb7); simulation_test.cc:376, 383-394, 397-402, 1700 | Run `check_committed_memberships()` through heal for membership seeds: at the end of every `quiet_round`, or at least after `force_founding_install` and at heal's end. Rerun A2's fails-without at 478313f (it must fail, naming the node and index), and remeasure A3 with the added checks. | committed membership checked at every state a node reaches | "" |
+| F2 | yes | gap | this branch | No test fails without the new block. Under M1, main's core-against-durable check (line 1152) implies it at `at == d.base`. Its own value is a stale base held by both core and durable, and mutant 2 of that class survives. | 261229-192540-f03fb7 (M2 survives); with checks in heal, the new block kills M2 (261229-192547-7b0d3f) and main's check does not (261229-192549-9c8f2a); simulation_test.cc:1147-1158 | With F1's fix, add a second fails-without job at a mutant commit carrying core_snapshot.h:123 `keep-durable` (patch.py's text) on top of install-keeps-base. It must fail at the head and pass with the block removed: the queued probes 7b0d3f and 9c8f2a are that pair. | committed membership checked at every state a node reaches | "" |
 | F3 | no | nit | main | `same` ignores `Membership::limits`, in this check and in the existing ones, so a base that kept old limits passes. The limits are inherited when absent (core_membership.h:67), so comparing them needs the resolved value. A hunt candidate. | simulation_test.cc:1141 | Compare the resolved limits (`limits_at`) as well. | committed membership by value | "" |
 | F4 | no | nit | this branch | The base is checked only when no configuration lies in (base, commit]. A stale base under a newer committed entry stays invisible to `committed_membership()`, though `membership_at(index)` and `limits_at` still read it for indices below that entry. | simulation_test.cc:1155 | Optionally compare `n.core->membership_at(d.base)` with the group's at every check. | committed membership by value | "" |
 | F5 | no | nit | this branch | The journal names consensus:83da21e. The branch head is consensus:f9f3a19. | journal "Doing" | Name f9f3a19. | journal | "" |
 
 ## Not run
 
-- The five queued probes above (2008bd, 879cb7, 7b0d3f, 9c8f2a, 3843a5). They are the next round's
-  required reads. 879cb7 should show that main's check alone kills M1 once it runs in heal, and
-  3843a5 that heal-checks raise no false positive at the head.
+- 261229-192551-3843a5 (the head with heal-check, no mutant) was cancelled. The fix round's own
+  passing simulation run, with checks through heal, answers whether those checks raise a false
+  positive in heal's rounds.
 - The lease and driver simulations' membership paths (not in scope; the quest names simulation_test.cc's
   oracle only).
 - Not CI. The quest's CI was still running at f9f3a19.
