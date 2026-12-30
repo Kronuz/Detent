@@ -92,7 +92,7 @@ std::vector<Space> spaces(std::uint64_t keys, unsigned count) {
 	std::vector<Space> out;
 	for (unsigned n = 0; n < count; ++n) {
 		Space space;
-		char name[8];
+		char name[16];
 		std::snprintf(name, sizeof(name), "ns%02u", n);
 		space.name = count == 1 ? "app" : name;
 		space.first = keys / count * n;
@@ -388,6 +388,7 @@ Digests run(std::uint64_t keys, unsigned count, const std::filesystem::path &scr
 	const auto all = spaces(keys, count);
 	const auto frames = body(all);
 	const auto image = scratch / "image", agent = scratch / "agent";
+	std::filesystem::create_directories(scratch);
 	l::SeededImageOptions options;
 	const auto written = l::write_seeded_image(image, frames, options);
 	check(written.sequence == 1 && written.namespaces.size() == all.size(), "the writer's result");
