@@ -46,6 +46,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
+## Lead's answers (2026-12-29)
+
+- A4 corpus substitution confirmed (quest A4 names reader_bench's 5M-shaped corpus, Detent:5db40ba3). A5 is PLAN.md row D275 (cite it). A1 as [artifact] citing the record job id is right.
+
 ## Rulings I made
 
 - A4 corpus: the preserved `5000000-restore-r12` store is gone from this host, so the driver writes a 5M-record store of reader_bench's shape (2.5M integer and 2.5M 50%-rollout knobs over 64 namespaces) and samples 1M keys with seed 0x524541444552 by reader_bench's reservoir. Lead: say so if the named corpus must be restored instead.
