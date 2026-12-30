@@ -1,6 +1,6 @@
 # hunt-sim-membership-oracle: journal
 
-State: waiting on jobs 261229-212615-2f17ac 261229-212618-a14bf1 (A3 strict pair: baseline 37f981f, head 040c896)
+State: waiting on jobs 261229-223838-9be1bd 261229-223848-3bff54 (A3 strict pair, /usr/bin/time -p) 261229-223817-3599db (A2 head run); CI macos-arm64 rerun
 Quest: .campaign/detent/quests/hunt-sim-membership-oracle.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,3 +60,7 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 1. A2 met (185260, f02691), cc49e7 and 51eee2 passed; cc49e7 took 96.4 s vs 76 s light (1.27x). Strict pair queued: base 2f17ac, head a14bf1. Compare run times (read logs whole).
 2. If head > 1.2x base: compute group_membership_at once per commit index (cache keyed by index, invalidated when memberships_ grows) without checking less; rerun the pair.
 3. Paste `campaign brief` Evidence table, write Result, commit State ready to land.
+
+## A3 correction
+
+The 33.8/39.5 s above came from job began/ended stamps and the lead found they include the build; not A3's number. Pair resubmitted with `/usr/bin/time -p`: base 261229-223838-9be1bd, head 261229-223848-3bff54; read `real` in each log. If head > 1.2x base, cache group_membership_at per commit index (without checking less) and rerun. Fill the A3 row from those logs. Evidence rows: A1 cc49e7; A2 185260 + f02691 (fail without) + 3599db (head passes); A4 51eee2 + CI.
