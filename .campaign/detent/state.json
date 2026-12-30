@@ -21203,6 +21203,12 @@
       "by": "campaign",
       "closed": "a newer to-do replaced it",
       "id": "msg-1687"
+    },
+    {
+      "at": "2026-12-30T02:15:48",
+      "by": "campaign",
+      "closed": "its to-do is done",
+      "id": "msg-1688"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -45121,20 +45127,62 @@
         "test/simulation*.h",
         "test/*simulation*mutants*.py"
       ],
-      "journal": "../Detent-wt/detent/hunt-sim-membership-oracle",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-30T02:21:52",
+          "ci": {
+            "carried": true,
+            "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+            "runs": [
+              52685073150
+            ]
+          },
+          "commit": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed",
+          "criteria": {
+            "A1": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)",
+            "A2": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files); fails without: 261229-195123-185260, 261229-195126-f02691, 261229-231344-7c7c64, 261229-231347-3701e8",
+            "A3": "261229-231341-0eb1d8 (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)",
+            "A4": "261229-231349-1a688d (passed at bd4820c7da9c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261229-231349-1a688d",
+              "level": "light",
+              "seconds": 1370.3,
+              "state": "done",
+              "what": "hunt-sim-membership-oracle check suite at bd4820c7da9c"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "bd4820c7da9c27ee4579cf2c67640ec07596ee83",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "88630dfe73c025f0499868a20b62d2ec1eef1a45",
+          "reason": "",
+          "tested": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "../consensus",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "consensus simulation checks each node's membership against the group's committed configuration",
-      "updated": "2026-12-30T02:17:17",
-      "worktree": "../consensus-wt/detent/hunt-sim-membership-oracle"
+      "updated": "2026-12-30T02:22:08",
+      "worktree": ""
     },
     "hunt-snapshot-catchup": {
       "accepted": {},
