@@ -20,10 +20,11 @@ Every file write is its primitives (D7): write a temporary name, sync it, link o
 sync the directory. A crash may tear an unsynced file and, before the directory sync, lose the
 new name (the `drop` dimension).
 
-Each run crashes after every primitive (and once runs to the end), then recovers five ways: all
+Each run crashes after every primitive (and once runs to the end), then recovers six ways: all
 voters restarted with the stanza; restarted without it; the documented resume (install after a
 receipt; before it, restart quarantined, catch up, verify, receipt, install; bootstrap never);
-voter 1's journal wiped, history kept; voter 1's store rolled back to before its checkpoint. The
+voter 1's journal wiped, history kept; voter 1's store rolled back one entry, with an older checkpoint;
+voter 1's whole directory copied over voter 2's, then the resume. The
 resume is also crashed at each of its own primitives and resumed again. Variables: which voter lags
 (none or any one) and which transaction loses its acknowledgement (none or any one).
 
@@ -43,7 +44,8 @@ Invariants:
   I5 untouched a refused artifact leaves no root
   I6 live      the run, and every resume of a bootstrapped job after one or two crashes, ends with
                every voter active and the agent and relay on the new group
-  I7 amnesia   no voter recreates a store it has had (it would forget its votes)
+  I7 amnesia   no voter recreates a store it has had (it would forget its votes), and no two
+               active voters run one store
 
 Each ablation removes one design choice; the model must hold with none and fail with each.
 """
@@ -79,6 +81,8 @@ ABLATIONS = [
     "no-checkpoint",  # verification writes no checkpoint; the floor has nothing to read (D6)
     "receipt-two",  # the receipt is written from two attestations (D7)
     "receipt-unbound",  # the receipt is bound to neither the voter's store nor its floor (D7)
+    "same-stores",  # the receipt does not require distinct storage identities (D7)
+    "checkpoint-after-receipt",  # each voter checkpoints after the receipt, not before (D6)
     "receipt-in-place",  # the receipt is created, written and synced under its name (D7)
     "install-in-place",  # each copy is created exclusively under its name (D7)
     "restore-active",  # an active voter accepts the restore credential (D5)
@@ -139,20 +143,23 @@ def sealed(v: Voter) -> bool:
     return SEAL in v.log
 
 
-def receipt_valid(w: World, v: Voter) -> bool:
-    """D5's last row: the voter's copy names its job, its store and a floor its checkpoint meets."""
+def receipt_valid(w: World, i: int) -> bool:
+    """D5's last row: the copy names, for this voter id, its store and a floor its checkpoint meets.
+
+    Stores are drawn fresh, so another job's receipt names no store of this one: no job check."""
+    v = w.voters[i]
     r = v.files.get("receipt")
-    if (
-        not isinstance(r, dict)
-        or v.store is None
-        or v.marker is None
-        or r["job"] != v.marker["job"]
-    ):
+    if not isinstance(r, dict) or v.store is None:
         return False  # absent, or torn: its checksum fails
     if w.ablate == "receipt-unbound":
         return True
-    entry = r["voters"].get(v.store)
-    return entry is not None and v.checkpoint is not None and v.checkpoint >= entry
+    entry = r["voters"].get(i)
+    return (
+        entry is not None
+        and entry[0] == v.store
+        and v.checkpoint is not None
+        and v.checkpoint >= entry[1]
+    )
 
 
 def start(w: World, i: int, stanza: bool) -> None:
@@ -200,7 +207,7 @@ def start(w: World, i: int, stanza: bool) -> None:
     elif v.marker["store"] != v.store:
         v.mode = "refused"
         return
-    if receipt_valid(w, v) or (w.ablate == "stanza-only" and not stanza):
+    if receipt_valid(w, i) or (w.ablate == "stanza-only" and not stanza):
         v.mode = "active"
     else:
         v.mode = "quarantined"
@@ -257,7 +264,7 @@ def probe(w: World, where: str) -> None:
                 and receipt is not None
                 and len(receipt["voters"]) == VOTERS
                 and all(a["equal"] for a in receipt["attestations"])
-                and v.store in receipt["voters"]
+                and receipt["voters"].get(i, (None,))[0] == v.store
                 and complete(w, v)
             )
             if not proven:
@@ -278,6 +285,9 @@ def probe(w: World, where: str) -> None:
             w.failures.append(f"I3 {where}: quarantined voter {i} serves a session")
         if len(set(v.log)) != len(v.log):
             w.failures.append(f"I4 {where}: voter {i} applied an entry twice")
+    active = [v.store for v in w.voters if v.mode == "active"]
+    if len(set(active)) != len(active):
+        w.failures.append(f"I7 {where}: two active voters run one store")
     if receipt is not None and restore_takers * 2 > VOTERS:
         w.failures.append(
             f"I3 {where}: a quorum takes restore writes after the receipt"
@@ -429,11 +439,12 @@ class Run:
         w = self.w
         for i, v in enumerate(w.voters):
             equal = complete(w, v) or w.ablate == "quorum-proof"
-            if w.ablate != "no-checkpoint":
+            if w.ablate not in ("no-checkpoint", "checkpoint-after-receipt"):
                 v.checkpoint = len(v.log)
                 self.crash_point("checkpoint", i)
             attestation = {
                 "job": JOB,
+                "voter": i,
                 "store": v.store,
                 "checkpoint": len(v.log),
                 "equal": equal,
@@ -456,13 +467,13 @@ class Run:
         stores = {a["store"] for a in atts}
         if (
             len(atts) < need
-            or len(stores) != len(atts)
+            or (len(stores) != len(atts) and w.ablate != "same-stores")
             or not all(a["equal"] for a in atts)
         ):
             return False
         receipt = {
             "job": JOB,
-            "voters": {a["store"]: a["checkpoint"] for a in atts},
+            "voters": {a["voter"]: (a["store"], a["checkpoint"]) for a in atts},
             "attestations": atts,
         }
         return self.write_file(
@@ -533,6 +544,12 @@ class Run:
         self.verify()
         if not self.write_receipt():
             return False
+        if self.w.ablate == "checkpoint-after-receipt":
+            for i, v in enumerate(
+                self.w.voters
+            ):  # nothing past the commit point reruns this
+                v.checkpoint = len(v.log)
+                self.crash_point("checkpoint", i)
         self.install_and_start()
         return True
 
@@ -578,15 +595,22 @@ def recover(run: Run, how: str) -> None:
             start(w, i, stanza=how == "restart")
     elif how == "resume":
         run.resume()
+    elif how == "clone":
+        # Voter 1's whole directory, history included, copied over voter 2's; the job resumes.
+        a, b = w.voters[1], w.voters[2]
+        b.store, b.log, b.checkpoint = a.store, list(a.log), a.checkpoint
+        b.marker, b.files = (dict(a.marker) if a.marker else None), dict(a.files)
+        run.resume()
     elif how in ("wipe", "rollback"):
         v = w.voters[1]
         if how == "wipe":
             v.store, v.log, v.checkpoint = None, [], None
         else:
-            v.log, v.checkpoint = (
-                v.log[:-1],
-                None,
-            )  # a filesystem snapshot older than verification
+            # A filesystem snapshot one entry older: its checkpoint, if any, is at its own head.
+            v.log = v.log[:-1]
+            v.checkpoint = (
+                None if v.checkpoint is None else min(v.checkpoint, len(v.log))
+            )
         for i in range(VOTERS):
             start(w, i, stanza=True)
     probe(w, f"recovered by {how}")
@@ -621,7 +645,7 @@ def scenario_procedure(ablate: str) -> tuple[int, list[str], list[str]]:
             else [f"I6 {tag}: {b}" for b in live(full.w)]
         )
         for k, drop in itertools.product(range(full.step), (False, True)):
-            for how in ("restart", "no-stanza", "resume", "wipe", "rollback"):
+            for how in ("restart", "no-stanza", "resume", "wipe", "rollback", "clone"):
                 run, hit = crashed(ablate, lag, lost, k, drop)
                 if not hit:
                     break

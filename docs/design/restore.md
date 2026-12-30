@@ -98,7 +98,7 @@ each by an atomic replace. Start-up decides by files:
 | job only | absent | with the stanza, creates the store as above; without it, refused |
 | job only | present | records the store's identity (a crash fell between), then as below |
 | names a store | absent, or another | refused: a store this voter had is never recreated (its votes would be forgotten) |
-| names this store | present | active if its receipt copy is intact, names this store, and its checkpoint is at least the attested one; else quarantined, with or without the stanza |
+| names this store | present | active if its receipt copy is intact and names, for this voter id, this store and a checkpoint at most its own; else quarantined, with or without the stanza |
 
 Quarantined, a voter takes only the restore credential, on `/open`, `/close`, `/transactions`,
 `/read` and `/result`, refuses sessions and `/history/*`, and `/health` reports
@@ -117,7 +117,8 @@ group quarantined and verifies again. This replaces the blueprint's barrier rout
 
 **D7. One receipt is the commit point.** `restore activate` builds the receipt from three
 attestations of one job and digest, distinct storage identities, the configured voter ids, all
-equal, with a SHA-256 trailer. It writes a temporary name, syncs it, links it to `receipt` and syncs
+equal, with a SHA-256 trailer; it maps each voter id to its store and checkpoint. Stores are drawn
+fresh, so a receipt of another job names no store of this one. It writes a temporary name, syncs it, links it to `receipt` and syncs
 the directory: the link is the activation, and a torn temporary is never read. `restore install`
 writes each voter's copy the same way, renaming over a torn or absent copy. Attestations are
 written the same way. Verification and activation rerun while no `receipt` exists; installation
@@ -144,11 +145,12 @@ producers, agents and relays gain no key.
 
 `/usr/local/bin/python3 -I docs/design/restore-model.py` runs the 53 primitives of a lag-free run,
 a file write being four. It crashes after each, tearing unsynced files and keeping or losing
-unsynced names, for every lagging voter and lost acknowledgement, then recovers five ways; the
+unsynced names, for every lagging voter and lost acknowledgement, then recovers six ways (one
+copies a voter's whole directory over another's); the
 documented resume is crashed again at each of its primitives. Every live component is offered every
 old-identity request, an old-group revision and an old voter's layouts. Its docstring states I1-I7:
 fence, proof, restore credential, once, untouched, liveness after resumes, no store recreated. It
-follows Q1 (a), Q5 (a) and Q6 (a). On this commit: 53,233 runs, no failure; each of 19 ablations
+follows Q1 (a), Q5 (a) and Q6 (a). On this commit: 55,337 runs, no failure; each of 21 ablations
 fails:
 
 | Ablation (choice removed) | Invariant broken |
@@ -158,8 +160,8 @@ fails:
 | revisions restart (Q6 b) | I1 (an old revision matches: a lost update) |
 | stanza-only quarantine; marker after the store; recreate a missing store (D5) | I2; I2; I7 |
 | no seal (D4) | I3 (a quorum takes restore writes after a partial install) |
-| quorum proof; no checkpoint (D6) | I2; I6 (no floor to read) |
-| two attestations; receipt unbound (D7) | I2; I2 after a rollback |
+| quorum proof; no checkpoint; checkpoint after the receipt (D6) | I2; I6 (no floor to read); I6 |
+| two attestations; receipt unbound; stores not distinct (D7) | I2; I2 and I7 after a copied directory; I7 |
 | receipt in place; install in place (D7) | I6 (a torn receipt or copy, never repaired) |
 | restore credential when active; sessions in quarantine (D5) | I3; I3 |
 | retry with a new sequence (D4); roots before validation (D3) | I4; I5 |
