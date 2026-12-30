@@ -54857,8 +54857,8 @@
       "risk": "low",
       "status": "landed",
       "title": "Detent's authority tests count macOS file primitives where the queue counts none native",
-      "updated": "2026-12-08T19:39:20",
-      "worktree": "../Detent-wt/detent/macos-native-counts"
+      "updated": "2026-12-30T10:47:19",
+      "worktree": ""
     },
     "managed-failover": {
       "accepted": {},
