@@ -63273,6 +63273,34 @@
       "title": "RC-2: client performance and updates",
       "updated": "2026-12-25T23:23:38"
     },
+    "rc2-first-read-repeat": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "/usr/local/bin/python3 -I docs/perf/first-read-repeat.py selftest",
+          "level": "none",
+          "minutes": 5,
+          "name": "selftest"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/perf/first-read-repeat.md",
+        "docs/perf/first-read-repeat.py",
+        "tests/detent_system/first_read_phases.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Main's resident-data first read measured for repeatability at 1 and 1,000 namespaces and 5M (RC-2 A1)",
+      "updated": "2026-12-29T19:07:59"
+    },
     "rc3-sustained-capacity": {
       "accepted": {},
       "after": [],
