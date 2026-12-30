@@ -28120,7 +28120,7 @@
           ]
         }
       ],
-      "journal": "../Detent-wt/detent/consensus-dns-threads",
+      "journal": "",
       "landed": [
         {
           "at": "2026-11-19T05:32:53",
@@ -28162,8 +28162,8 @@
       "risk": "high",
       "status": "landed",
       "title": "Consensus: DNS lookups run on bounded, owned threads",
-      "updated": "2026-11-19T05:32:56",
-      "worktree": "../consensus-wt/detent/consensus-dns-threads"
+      "updated": "2026-12-30T10:46:08",
+      "worktree": ""
     },
     "consensus-driver": {
       "accepted": {
