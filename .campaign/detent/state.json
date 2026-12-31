@@ -46774,6 +46774,38 @@
       "updated": "2026-12-30T10:47:02",
       "worktree": ""
     },
+    "hunt-turnlog-forward-allocs": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/mechanisms/turn-log.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "../journal",
+      "risk": "low",
+      "status": "planned",
+      "title": "TurnLog: a steady forwarding stretch allocates nothing",
+      "updated": "2026-12-31T14:44:53"
+    },
     "hunt-turnlog-regrow": {
       "accepted": {},
       "after": [],
