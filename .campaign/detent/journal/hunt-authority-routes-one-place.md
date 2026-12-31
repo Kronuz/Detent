@@ -12,11 +12,11 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 297e27db test (A1, passes at its parent code); e498ddec route table in service.cc (Route enum, find_route, publishes); prepare's dead 404 branch gone. Local build running in .scratch/build.
 
 ## Next
 
-1. <step>
+1. Local test green, then State evidence round, submit A1 at head and at 297e27db (test on old code), A3 via campaign verify.
 
 ## Blocked on
 
