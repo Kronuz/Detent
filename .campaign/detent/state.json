@@ -22104,6 +22104,19 @@
       "id": "msg-1753",
       "notice": "skill installed bad2c79146b86ce55e6044a063a5d8aaffef19a0",
       "text": "campaign skill: agent-campaign:bad2c79 installed here, 1 commit: agent-campaign:bad2c79 campaign: land prune-clock (#94)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T13:04:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T13:04:27",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: daily prune; ci-runs-union confirms msg-844, will check the code commit's CI by hand until it lands",
+      "id": "msg-1754",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:bad2c79 (dotfiles, prune-clock), worker restarted. The job store now prunes on a daily clock whatever the queue holds (no more waiting for an empty queue, so no hand pruning needed); queued and running jobs, their slots, builds and the jobs a pending job runs --after are kept; a prune that leaves free disk under disk_warn notifies once. Also known, fix in flight as quest ci-runs-union: land reads CI at the first commit listing any run, so a journal-only head with one unfiltered workflow hides the code commit's other workflows; until it lands check the code commit's CI by hand."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
