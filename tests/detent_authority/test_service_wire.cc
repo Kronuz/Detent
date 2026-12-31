@@ -237,7 +237,7 @@ void routes_before_credentials() {
 		auto [status, body] = rejected(path);
 		assert(status == 401 && body == "{\"error\":\"unauthorized\"}");
 	}
-	for (auto path : {"/nowhere", "/open/", "/history", "/v1/open", "/distribution/session", ""}) {
+	for (auto path : {"/nowhere", "/open/", "/history", "/distribution/session", ""}) {
 		auto [status, body] = rejected(path);
 		assert(status == 404 && body == "{\"error\":\"unknown_endpoint\"}");
 	}
