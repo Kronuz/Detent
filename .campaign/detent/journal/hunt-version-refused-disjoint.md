@@ -1,6 +1,6 @@
 # hunt-version-refused-disjoint: journal
 
-State: working
+State: evidence round at 22da146
 Quest: .campaign/detent/quests/hunt-version-refused-disjoint.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Finding: the dialer already counts (links.h offer catches HelloRefused; N3 predates the disjoint reply). Added test `consensus_transport_hello_disjoint` (exact 1/1, no link) and the hello.md table. Mutant: branch mutant-dialer 11f2543 drops the dialer count.
 
 ## Next
 
