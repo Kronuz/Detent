@@ -44,3 +44,10 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+## State (contributor)
+Blocked on lead: the subject test no longer exists on main.
+
+## Blocked on
+tests/detent_authority/test_distribution_ownership.cc (and the ctest names test_authority_distribution_idle_*, _ownership, _poll_publisher, _held_header, _large_scope) was deleted by Detent:2eae2626 "Remove the one-shot route, v1 sessions and the authority's v1 export", which is in main after the CI run's b41e9550 (`git log b41e9550..main -- <file>` shows only that deletion; `git grep delivery_captures|distribution_idle -- tests src` finds nothing). No idle check at lines 322-337 exists to fix, so A1/A2 have no target.
+Recommendation: close the quest as obsolete (done by removal). If the lead wants the same "idle agent ships nothing" property covered by the successor (tests/detent_authority/test_distribution_service.cc), that is a new quest with its own criteria.
