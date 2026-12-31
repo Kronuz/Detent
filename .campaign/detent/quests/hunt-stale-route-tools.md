@@ -5,32 +5,22 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The tools under tools/w5 name only routes a Detent daemon serves today, or a tool that can only drive removed routes is removed. Today `http_replay.py` replays `/snapshot` requests against an authority that serves no `/snapshot` (hunt row 46, api-unprefixed review C4), and `w5_http_parser.cc`'s corpus names `/snapshot` and `/knobs`.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 No file under tools/ names `/snapshot` or `/knobs` as a route: a job runs `! grep -rnE '/(snapshot|knobs)([^A-Za-z_.-]|$)' tools` at the head and passes.
+- A2 If `http_replay.py` stays, a job builds detent-authority, runs it through `http_replay.py --daemon` and checks by value that each request meant to reach a route got that route's status (not 404); if it goes, A2 is a `` `path`: "quoted text" `` artifact row quoting the commit-free reason in tools/w5's README or the file that listed it, or a job showing nothing under tools/, tests/ or docs/ names it.
+- A3 The suite passes at the head.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-31: hunt row 46. Low risk: developer tooling, no product code, no user-visible behavior. A parser corpus needs no served route, but one obvious name per route: use served routes. If a fix needs a path outside tools/w5/**, stop and write it under Blocked on.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
-
-## Tasks
-
-<The steps that build the feature, one agent each: `T1 <what> (files; assignment, tier, effort;
-after T0)`. Each merges into the quest branch on its own tests.>
+None.
