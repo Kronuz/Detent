@@ -1,6 +1,6 @@
 # hunt-stale-route-tools: journal
 
-State: working
+State: working (probe job 261231-145351-1495de running)
 Quest: .campaign/detent/quests/hunt-stale-route-tools.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- A1: w5_http_parser.cc corpus paths now /health (GETs) and /transactions (PUT/PATCH/POST); case names and methods kept.
+- A2: http_replay.py kept and rewritten: three voters over the TLS fixture (tools/w5/run_replay.sh builds it), replays served routes, checks each routed request's status (401 no-auth, 403 reader on publishing routes, 400 bad JSON / GET, 404 for /nope and /v1/open, 200 for the open-transactions-read-result-close session). Expectations derived from src/detent_authority/service.cc; the probe job shows the real statuses, fix any expectation the code proves wrong.
 
 ## Next
 
-1. <step>
+1. Read the probe's expectations.txt; fix mismatches; commit; submit A2 job (build detent-authority, run_replay.sh, exit 0) and A1 grep job and the suite (`campaign verify hunt-stale-route-tools --for A3`).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. (docs/perf/pin-wave.md and m1-w5-evidence.md still say http_replay needs the classic profile; docs are outside my file set: lead may want a docs touch.)
 
 ## Evidence
 
