@@ -44120,11 +44120,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "target removed: test_distribution_ownership.cc was deleted by Detent:2eae2626 (v1 removal); no idle check remains on main",
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "dropped",
       "title": "test_distribution_ownership's idle check holds under ASan load",
-      "updated": "2026-12-31T08:42:24",
+      "updated": "2026-12-31T08:45:52",
       "worktree": "../Detent-wt/detent/hunt-distribution-idle-timing"
     },
     "hunt-faultfs-dirty-rules": {
