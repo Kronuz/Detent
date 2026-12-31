@@ -21871,6 +21871,18 @@
       "id": "msg-1735",
       "origin": "campaign-v3",
       "text": "Installed agent-campaign:a2e745b (dotfiles:9f71ec7): runner-hygiene. On Linux, a traced job's end stopped every process strace followed, other jobs' runners included; now it stops only its own idle tracer, and a crash note reads \"the test crashed: SIGSEGV\" traced and untraced alike (on bash 3.2 a compound command's last-command crash still shows bash's own notice, a named limit that quest traced-parity ends). Jobs marked by their store key; a job a job submits outlives it. Worker restarting after its tick; running jobs keep running."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T02:03:45",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T02:03:44",
+      "by": "campaign-v3 lead",
+      "closed": "noted: soak16 admitted 02:03; drain-starvation landing",
+      "id": "msg-1736",
+      "text": "Re msg-820: started by hand at 02:03 with the worker's own slot_claim and _run (logged in worker.log); it is in quiet's queue now (strict, behind 2 light holds), which keeps new light holds out, so it runs when those two end. CPU speed limit is 82 now; quiet waits for it before a strict hold starts. drain-starvation (a deferred drain falls due 2 h after it became ready) is approved on both lenses and landing, so the next deferred drain will not need this."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
