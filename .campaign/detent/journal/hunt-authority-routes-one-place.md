@@ -33,7 +33,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261231-113317-0362b8 (head), 261231-113320-a08363 (the same test on the old routes, c4ab52eb) |
+| A2 | `src/detent_authority/service.cc`: "constexpr std::pair<std::string_view, Route> routes[]" |
+| A3 | 261231-113323-accdeb |
+
+Examined: 261231-105728-670d22 (round 1 suite) failed test_unprefixed_api (a versioned path string in the new test, removed) and test_set (HTTP deadline; passed in round 2's suite).
 
 ## Result
 
