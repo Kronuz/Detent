@@ -70465,7 +70465,9 @@
           ],
           "final": true,
           "from": "3467bb37e83f56267dcccbe64100ffa58a246ee3",
-          "later": [],
+          "later": [
+            "261231-122423-ba25c1"
+          ],
           "reason": "",
           "tested": "1f6af17dcbae015eff56b918daad123e21258044"
         }
@@ -70483,7 +70485,7 @@
       "risk": "low",
       "status": "landed",
       "title": "test_reader_switch waits on thread identities, not an instant's count",
-      "updated": "2026-12-31T12:24:11",
+      "updated": "2026-12-31T12:24:23",
       "worktree": ""
     },
     "reader-test-thread-count": {
