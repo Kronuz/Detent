@@ -46798,18 +46798,53 @@
         "test/transport/hello_test.cc",
         "docs/mechanisms/hello.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-version-refused-disjoint",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-31T11:05:08",
+          "ci": {
+            "commit": "396cdd2a675d4bf4433f0209f459455ad5d4779e",
+            "runs": [
+              52985463037
+            ]
+          },
+          "commit": "396cdd2a675d4bf4433f0209f459455ad5d4779e",
+          "criteria": {
+            "A1": "261231-085318-267d02",
+            "A2": "261231-091726-c4c351; fails without: 261231-085321-ae710d, 261231-091729-f80dda",
+            "A3": "consensus docs/mechanisms/hello.md, per-end table (22da146) [artifact]",
+            "A4": "261231-085324-163de6"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "396cdd2a675d4bf4433f0209f459455ad5d4779e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-085324-163de6",
+              "level": "light",
+              "seconds": 1216.9,
+              "state": "done",
+              "what": "hunt-version-refused-disjoint check suite at 396cdd2a675d"
+            }
+          ],
+          "final": true,
+          "from": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a",
+          "reason": "",
+          "tested": "396cdd2a675d4bf4433f0209f459455ad5d4779e"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "A dialer with a disjoint wire range counts version_refused",
-      "updated": "2026-12-31T08:42:19",
-      "worktree": "../consensus-wt/detent/hunt-version-refused-disjoint"
+      "updated": "2026-12-31T11:05:22",
+      "worktree": ""
     },
     "hunt-workflow-paths": {
       "accepted": {},
