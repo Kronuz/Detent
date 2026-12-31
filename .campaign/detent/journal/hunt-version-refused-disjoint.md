@@ -33,9 +33,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261231-085318-267d02 |
+| A2 | 261231-085321-ae710d (fails-without at mutant 3ef77d015c16, branch mutant-dialer) |
+| A3 | consensus docs/mechanisms/hello.md, per-end table (22da146) [artifact] |
+| A4 | suite 261231-085324-163de6; CI on pushed 396cdd2 |
 
 ## Result
+
+Test only plus doc: the dialer already counted (N3 was stale). Pending jobs above; A4 needs suite and CI green.
 
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
