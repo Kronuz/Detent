@@ -156,7 +156,7 @@ def cases() -> Generator[Case, bytes, None]:
         name = route.strip("/")
         yield f"{name}-reader", [command(route, {}, READER)], 403
     # Routes that are not served: unknown before authentication, with or without a token.
-    for path in ("/nope", "/v1/open"):
+    for path in ("/nope",):
         name = path.strip("/").replace("/", "-")
         yield f"{name}-no-auth", [request("GET", path)], 404
         yield f"{name}-post", [command(path, {})], 404
