@@ -46661,6 +46661,37 @@
       "updated": "2026-12-22T15:15:24",
       "worktree": ""
     },
+    "hunt-version-refused-disjoint": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/consensus/transport/node_hello.h",
+        "include/consensus/transport/links.h",
+        "include/consensus/transport/peers.h",
+        "test/transport/node_hello_test.cc",
+        "test/transport/hello_test.cc",
+        "docs/mechanisms/hello.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/consensus",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A dialer with a disjoint wire range counts version_refused",
+      "updated": "2026-12-31T08:41:46"
+    },
     "hunt-workflow-paths": {
       "accepted": {},
       "after": [],
