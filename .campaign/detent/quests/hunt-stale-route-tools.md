@@ -10,7 +10,7 @@ The tools under tools/w5 name only routes a Detent daemon serves today, or a too
 ## Acceptance criteria
 
 - A1 No file under tools/ names `/snapshot` or `/knobs` as a route: a job runs `! grep -rnE '/(snapshot|knobs)([^A-Za-z_.-]|$)' tools` at the head and passes.
-- A2 If `http_replay.py` stays, a job builds detent-authority, runs it through `http_replay.py --daemon` and checks by value that each request meant to reach a route got that route's status (not 404); if it goes, A2 is a `` `path`: "quoted text" `` artifact row quoting the commit-free reason in tools/w5's README or the file that listed it, or a job showing nothing under tools/, tests/ or docs/ names it.
+- A2 If `http_replay.py` stays, a job builds detent-authority, runs it through `http_replay.py --daemon` and checks by value that each request meant to reach a route got that route's status, not 404. If it goes, a job shows nothing under tools/, tests/, docs/ or .github/ names it.
 - A3 The suite passes at the head.
 
 ## Contracts
