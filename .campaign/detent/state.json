@@ -22024,6 +22024,21 @@
       "id": "msg-1747",
       "notice": "skill landed 3462bdbf03df317ed898f6173dacc4bee7b3fc23",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:3462bdb campaign: land status-latency (#92)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T10:34:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T10:34:26",
+      "by": "campaign",
+      "closed": "lead handles it: A2 pair 091726-c4c351/091729-f80dda passed; landing after the macos-arm64 CI rerun",
+      "id": "msg-1748",
+      "settles": {
+        "todo": "e23ef661"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-version-refused-disjoint (its journal waits on jobs 261231-085318-267d02, 261231-085321-ae710d and 261231-085324-163de6, which passed 78 min ago; new): `campaign status hunt-version-refused-disjoint`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
