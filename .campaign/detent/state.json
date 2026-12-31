@@ -44101,6 +44101,8 @@
     "hunt-distribution-idle-timing": {
       "accepted": {},
       "after": [],
+      "base": "8c4638ef9d084d1051c530b80d84ee3e35236a74",
+      "branch": "quest/detent/hunt-distribution-idle-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -44120,9 +44122,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "test_distribution_ownership's idle check holds under ASan load",
-      "updated": "2026-12-31T08:41:50"
+      "updated": "2026-12-31T08:42:24",
+      "worktree": "../Detent-wt/detent/hunt-distribution-idle-timing"
     },
     "hunt-faultfs-dirty-rules": {
       "accepted": {},
