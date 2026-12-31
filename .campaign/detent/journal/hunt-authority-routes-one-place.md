@@ -49,6 +49,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
 
-| A2 | `src/detent_authority/service.cc`: "constexpr std::pair<std::string_view, Route> routes[]" |
-
 Note: first suite job failed test_unprefixed_api (my test held a versioned path string; removed) and test_set (HTTP deadline, a load flake; the rerun decides). Old-route A1 base is c4ab52eb (297e27db plus the test fix).
