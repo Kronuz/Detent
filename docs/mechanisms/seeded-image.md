@@ -26,7 +26,7 @@ This is the agent's own full-copy build of the same frames on an empty store, so
 
 Nothing else: no `owner.lock`, no `.lease`, no `.tmp-` name, no other file. The writer checks this before it returns. Each generation id is `derive_generation(profile, cursor, zero base, 0)`, the name an agent's first full copy of that cursor derives (D8.1).
 
-**Owner and mode.** Every file and the directory belong to the process that wrote them; ownership for another account is S9.3's (the CLI). Files take `mode`, the agent's `artifact_mode` (0600, 0640 or 0644; default 0644). The directory is 0700 plus the read and search bits that mode grants (0750, 0755). Nothing is group- or other-writable, and each file has one link, which is what the agent's file check requires (`generation_file_refusal`, completion's `validate_file`).
+**Owner and mode.** Every file and the directory belong to the process that wrote them; ownership for another account is S9.3's (the CLI). Files take `mode`, the agent's `artifact_mode`, one of the modes [file permissions](../../site/src/content/docs/reference/configuration.md#file-permissions) lists for managed generation artifacts. The directory gives its owner every bit, plus the read and search bits that mode grants. Nothing is group- or other-writable, and each file has one link, which is what the agent's file check requires (`generation_file_refusal`, completion's `validate_file`).
 
 ## T6: identity
 
