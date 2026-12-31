@@ -5,30 +5,25 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+The authority names its routes once: today the list lives in three places (create_extension's 404 list at service.cc:263, the dispatcher, and prepare), and prepare's last 404 branch (service.cc:401) is unreachable (api-unprefixed correctness review C3, Detent:bc424f98). One table serves create_extension, the dispatcher and prepare; every status a caller sees is unchanged. The relay's 404-versus-401 difference (C2) is out of scope: the relay is in operator-input-doors' file set.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test sends every route the authority serves, plus one unknown path, without credentials, and checks each status and error body by value (unknown: 404 unknown_endpoint before authentication; known: today's status): the suite job, passing at the head and, unchanged, at main (behavior preserved).
+- A2 The route names appear once in service.cc (one table the three users read) and the unreachable branch is gone [artifact]: `src/detent_authority/service.cc`.
+- A3 The Detent suite passes, and CI on every leg.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-31: hunt row 44, verified present at main (service.cc:263-268, :401). Low risk: a behavior-preserving refactor; any status change is out of scope and goes under Blocked on.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
