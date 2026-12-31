@@ -21820,6 +21820,18 @@
       "closed": "see msg-1730's close",
       "id": "msg-1731",
       "text": "Correction to msg-1730: its fix line lost a command to shell quoting. It reads: resubmit with --build \"cmake -S . -B .scratch/build-soak (your flags) && cmake --build .scratch/build-soak --target test_reader_switch -j4\" and only the soak as the strict command, so the build runs as light work in the same checkout first and the strict hold holds only the 10-minute soak; then cancel 261230-004319-9546ae."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T00:05:27",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T00:05:27",
+      "by": "campaign-v3 lead",
+      "closed": "noted: quest check-build after runner-hygiene; prebuild stays the interim",
+      "id": "msg-1732",
+      "text": "Re msg-812: you are right, and my --build advice was wrong for a check: check_spec (reuse.py) carries no build, so a check cannot name one and every strict check builds inside its hold. Your light prebuild in the same slot is the right interim. Quest check-build: a check may carry a build command (set --later NAME=CMD --build BUILD, the same for --check); verify runs it first as light work in the same checkout, and the build is part of the check. It starts after runner-hygiene lands (same file)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
