@@ -44029,6 +44029,8 @@
     "hunt-authority-routes-one-place": {
       "accepted": {},
       "after": [],
+      "base": "249fd36a68f39e395dc244d8d93d289e120bec6d",
+      "branch": "quest/detent/hunt-authority-routes-one-place",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -44050,9 +44052,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The authority's route list lives in one place",
-      "updated": "2026-12-31T10:43:52"
+      "updated": "2026-12-31T10:44:18",
+      "worktree": "../Detent-wt/detent/hunt-authority-routes-one-place"
     },
     "hunt-authority-state-tests": {
       "accepted": {},
