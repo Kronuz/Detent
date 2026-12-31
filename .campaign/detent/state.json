@@ -46793,7 +46793,11 @@
       ],
       "consumes": [],
       "files": [
-        "docs/mechanisms/turn-log.md"
+        "test/turn_log_test.cc",
+        "test/turn_buffers_probe.cc",
+        "test/turn_buffers_test.cc",
+        "test/CMakeLists.txt",
+        "docs/mechanisms/turn-log-pools.md"
       ],
       "landed": [],
       "lenses": [],
@@ -46804,7 +46808,7 @@
       "risk": "low",
       "status": "planned",
       "title": "TurnLog: a steady forwarding stretch allocates nothing",
-      "updated": "2026-12-31T14:44:53"
+      "updated": "2026-12-31T14:45:06"
     },
     "hunt-turnlog-regrow": {
       "accepted": {},
