@@ -1,6 +1,6 @@
 # hunt-version-refused-disjoint: journal
 
-State: evidence round at 396cdd2
+State: waiting on jobs 261231-085318-267d02 261231-085321-ae710d 261231-085324-163de6
 Quest: .campaign/detent/quests/hunt-version-refused-disjoint.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
