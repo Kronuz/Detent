@@ -21706,6 +21706,19 @@
         "todo": "4e56eec8"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (nothing moved it for 4 h: ready for review; to land: security review not accepted: approved; `campaign accept hunt-provision-directory-walk security`; new): `campaign accept hunt-provision-directory-walk security`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T20:11:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T20:11:53",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:f18fa87 (brief-usage-cache); campaign-v3 installs",
+      "id": "msg-1723",
+      "notice": "skill landed f18fa8751f388fafa53bea052839f2f7b40d724a",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:f18fa87 campaign: land brief-usage-cache (#86)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
