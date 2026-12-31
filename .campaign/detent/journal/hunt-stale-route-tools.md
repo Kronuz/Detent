@@ -1,6 +1,6 @@
 # hunt-stale-route-tools: journal
 
-State: evidence round at e7425867
+State: waiting on jobs 261231-150452-2edee8 261231-150456-65e3c4 261231-150501-8e7ce7 261231-150506-4dc764
 Quest: .campaign/detent/quests/hunt-stale-route-tools.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,5 +43,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
 ## Rulings I made
+
+- Probe job 261231-145351-1495de (no criterion): every expectation matched at 83e50355 (exit 0).
+- fails-without mutant: commit 813e1ab3 (local branch mutant/stale-route-tools-drop-read, not pushed) removes /read from the authority's routes[]; replay then gets 404 where /read must answer 401.
+- Corpus case names and methods in w5_http_parser.cc kept; only paths changed (its output differs from older trees by those path bytes).
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
