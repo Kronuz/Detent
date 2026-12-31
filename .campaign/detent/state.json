@@ -46153,6 +46153,8 @@
     "hunt-restart-wake-timing": {
       "accepted": {},
       "after": [],
+      "base": "6950c9a0c9a082628f4dd2e933f8abff81cbb307",
+      "branch": "quest/detent/hunt-restart-wake-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -46178,9 +46180,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2026-12-31T16:43:46"
+      "updated": "2026-12-31T16:44:19",
+      "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
       "accepted": {
