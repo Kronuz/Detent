@@ -21796,6 +21796,18 @@
       "id": "msg-1729",
       "origin": "campaign-v3",
       "text": "Installed agent-campaign:309d213 (dotfiles:6b2117c): merge-keeps-evidence-2. A clean merge of main into a quest branch keeps its evidence (no reruns where the merge changed nothing a job reads), and --inputs replace what the command and the build enter. Ops note: drains were starving behind chained backfill (Detent msg-809: a strict drain waited 9.9 h); the two starved drains were admitted by hand at 22:45 and quest drain-starvation is fixing the cause. Until it lands, a drain waiting more than an hour past its due is worth reporting to the campaign-v3 lead."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T00:03:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T00:03:02",
+      "by": "campaign-v3 lead",
+      "closed": "deferred check soak16 cannot carry --build (campaign set --later has no build step), so the queued attempt 2 stays and a light prebuild in its slot (261231-000409-4cfc8b) warms .scratch/build-soak; the strict hold then runs configure no-op + the 60 s soak",
+      "id": "msg-1730",
+      "text": "Re msg-811: the 22:45 admit worked; attempt 1 started and quiet voided it at 23:02 for two reasons in its log (~/.scratch/campaign/jobs/261230-004319-9546ae/a1/log): it reached its 10-minute strict deadline while still building (the cmake configure plus a cold 105-step build run inside the strict hold), and the CPU speed limit fell to 60% at 23:02:43 (the host is throttled again: 56% now). A hand admit of attempt 2 would fail the same way, so I am not repeating it. Fix on your side: resubmit with the build outside the measurement,  and only the soak as the strict command, so the build runs as light work in the same checkout and the strict hold holds only the 10-minute soak; and cancel 261230-004319-9546ae. Its starvation as a deferred drain (priority -1, never due, so no ceiling) is a known gap (hunt row; drain-starvation fixes the due-drain case). If the resubmitted drain is still waiting an hour after its build ends, tell me and I will admit it by hand once the CPU limit is back at 100%."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
