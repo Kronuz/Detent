@@ -1,6 +1,6 @@
 # hunt-peers-hog-timing: journal
 
-State: waiting on jobs 261230-172830-9db434 261230-172837-c5ec88 261230-172913-e1786e 261230-172928-2333ff
+State: ready for review
 Quest: .campaign/detent/quests/hunt-peers-hog-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -19,7 +19,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. campaign wait the four jobs (A1 plain 9db434, A1 mutant c5ec88, A2 e1786e, A3 suite 2333ff); paste brief table into Evidence; write Result.
+1. Lead: review and land; CI on every leg (A3) is the lead's.
 
 ## Blocked on
 
@@ -36,13 +36,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261230-172830-9db434 passes at 3bc54a7; fails-without 261230-172837-c5ec88 at ca7577e (drops late success): `CHECK failed: committed`, 102 appends sent against the 100 budget, 100 superseded (exit 134) |
+| A2 | 261230-172913-e1786e: 20/20 `commits ok` under 24 CPU burners (pipefail on), at most 13 appends for one commit |
+| A3 | 261230-172928-2333ff: consensus check suite at 3bc54a7 exit 0; CI legs are the lead's |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+late-append (consensus test/transport/peers_test.cc, 3bc54a7) no longer fails under load: it ran under `patient` timing (compact's heartbeat and 40 ms rpc_timeout, loaded's 400-800 ms elections) and bounds each commit by appends sent (100; 8-19 observed), not wall time. Old test under 24 burners: ~1 in 10 failed, 3 of 20 even with 20 s; the cause was election livelock. New: 40/40 and 20/20 pass. Open: other compact-timing scenarios share Cluster::pump's fixed per-voter election delays and could livelock the same way under heavy stalls; none observed.
 
 ## Rulings I made
 
