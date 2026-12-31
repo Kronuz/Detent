@@ -46690,6 +46690,8 @@
     "hunt-version-refused-disjoint": {
       "accepted": {},
       "after": [],
+      "base": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a",
+      "branch": "quest/detent/hunt-version-refused-disjoint",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -46707,6 +46709,7 @@
         "test/transport/hello_test.cc",
         "docs/mechanisms/hello.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-version-refused-disjoint",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -46714,9 +46717,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A dialer with a disjoint wire range counts version_refused",
-      "updated": "2026-12-31T08:41:46"
+      "updated": "2026-12-31T08:42:19",
+      "worktree": "../consensus-wt/detent/hunt-version-refused-disjoint"
     },
     "hunt-workflow-paths": {
       "accepted": {},
