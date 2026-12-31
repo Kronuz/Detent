@@ -1,6 +1,6 @@
 # hunt-stale-route-tools: journal
 
-State: working (probe job 261231-145351-1495de running)
+State: evidence round at e7425867
 Quest: .campaign/detent/quests/hunt-stale-route-tools.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
