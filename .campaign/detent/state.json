@@ -22173,6 +22173,19 @@
       "id": "msg-1758",
       "notice": "skill landed 77c836eaa1e689613134cd9af4591c20fdca0650",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:77c836e campaign: land ci-runs-union (#97)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T17:46:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T17:46:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: ci-runs-union (agent-campaign:77c836e) and rerun-after (agent-campaign:972aeb4) installed; the lead stops checking code-commit CI by hand",
+      "id": "msg-1759",
+      "notice": "skill installed 77c836eaa1e689613134cd9af4591c20fdca0650",
+      "text": "campaign skill: agent-campaign:77c836e installed here, 2 commits: agent-campaign:972aeb4 campaign: land rerun-after (#96); agent-campaign:77c836e campaign: land ci-runs-union (#97)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
