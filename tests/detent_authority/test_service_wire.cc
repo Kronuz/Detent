@@ -215,9 +215,42 @@ void keep_alive_on_the_wire() {
 	app.owner().destroy_roots();
 	std::filesystem::remove_all(dir);
 }
+
+// Every route the authority serves answers 401 unauthorized without credentials, an unknown path 404
+// unknown_endpoint before authentication, and /health needs none.
+void routes_before_credentials() {
+	const auto dir = directory("authority-wire-routes-");
+	Service s(options(dir, 1 << 16));
+	auto rejected = [&](std::string path) {
+		http::Request r;
+		r.method = "POST";
+		r.path = std::move(path);
+		try {
+			s.create_extension(r);
+		} catch (const http::RequestRejected &e) {
+			return std::pair{e.status(), std::string(e.what())};
+		}
+		return std::pair{0, std::string()};
+	};
+	for (auto path : {"/open", "/close", "/transactions", "/read", "/result", "/history/layouts", "/history/file",
+					  "/distribution/session/open", "/distribution/session/next", "/distribution/session/close"}) {
+		auto [status, body] = rejected(path);
+		assert(status == 401 && body == "{\"error\":\"unauthorized\"}");
+	}
+	for (auto path : {"/nowhere", "/open/", "/history", "/v1/open", "/distribution/session", ""}) {
+		auto [status, body] = rejected(path);
+		assert(status == 404 && body == "{\"error\":\"unknown_endpoint\"}");
+	}
+	http::Request health;
+	health.method = "GET";
+	health.path = "/health";
+	assert(s.create_extension(health) == nullptr);
+	std::filesystem::remove_all(dir);
+}
 } // namespace
 
 int main() {
+	routes_before_credentials();
 	keep_alive_headers();
 	over_budget_command();
 	write_deadline_margin();
