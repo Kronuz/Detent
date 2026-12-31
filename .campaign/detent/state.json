@@ -44084,17 +44084,51 @@
         "src/detent_authority/service.hh",
         "tests/detent_authority/test_service_wire.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-31T12:47:21",
+          "ci": {
+            "commit": "51e448f57dd50969d022eaf55b7e7fcc4577474a",
+            "runs": [
+              53018551249
+            ]
+          },
+          "commit": "b521b02bc85c7d745766942f060ab4557e260834",
+          "criteria": {
+            "A1": "261231-113317-0362b8",
+            "A2": "`src/detent_authority/service.cc`: \"constexpr std::pair<std::string_view, Route> routes[]\"",
+            "A3": "261231-113323-accdeb"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "c620a458c100a126f7db80dec884d22c0c53a683",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-113323-accdeb",
+              "level": "light",
+              "seconds": 638.0,
+              "state": "done",
+              "what": "hunt-authority-routes-one-place check suite at c620a458c100"
+            }
+          ],
+          "final": true,
+          "from": "5d57f6ef67368297fd2a1dbde3eb13741efdb606",
+          "reason": "",
+          "tested": "51e448f57dd50969d022eaf55b7e7fcc4577474a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The authority's route list lives in one place",
-      "updated": "2026-12-31T10:44:18",
-      "worktree": "../Detent-wt/detent/hunt-authority-routes-one-place"
+      "updated": "2026-12-31T12:47:43",
+      "worktree": ""
     },
     "hunt-authority-state-tests": {
       "accepted": {},
