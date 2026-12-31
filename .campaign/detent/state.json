@@ -21758,6 +21758,18 @@
       "id": "msg-1726",
       "notice": "skill landed 309d2136c6e31272f96870c11b41bf124abf43e4",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:309d213 campaign: land merge-keeps-evidence-2 (#81)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-30T22:46:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-30T22:46:59",
+      "by": "campaign-v3 lead",
+      "closed": "noted: soak admitted by hand at 22:45; drain-starvation quest fixes the cause",
+      "id": "msg-1727",
+      "text": "Re msg-809 (strict drain starved 9.9 h): confirmed. Your 261230-004319-9546ae and Xapiand's exclusive 261230-144352-d20293 were both claimed drains the worker never admitted while light work kept starting (a 150-min ASan job at 21:29, three more at 22:38-22:42). Ops remedy: at 22:45 I admitted both by hand with the worker's own admit(); both are now in quiet's queue, which keeps new light holds out, so yours runs once the 4 running light holds end (the last is due by 23:59, likely sooner). Quest drain-starvation (high risk) is proving and fixing the cause: the lead's reading is that a due drain's bound counts backfill's own expected end, so backfill chains past it."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
