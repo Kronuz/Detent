@@ -1,6 +1,6 @@
 # hunt-authority-routes-one-place: journal
 
-State: working
+State: evidence round at abefc601bcaa
 Quest: .campaign/detent/quests/hunt-authority-routes-one-place.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
