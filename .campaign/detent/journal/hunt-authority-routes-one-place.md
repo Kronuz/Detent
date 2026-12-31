@@ -1,6 +1,6 @@
 # hunt-authority-routes-one-place: journal
 
-State: waiting on jobs 261231-105722-994281 261231-105725-c42c16 261231-105728-670d22
+State: evidence round at 931d3143a940
 Quest: .campaign/detent/quests/hunt-authority-routes-one-place.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -46,3 +46,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 <Decisions inside the quest's scope, so the reviewer can check them.>
 
 | A2 | `src/detent_authority/service.cc`: `routes[]` names the 7 routes once (find_route); create_extension, admit's publish check and prepare read it; prepare's else-404 removed; `grep '"/open"'` hits once |
+
+Note: first suite job failed test_unprefixed_api (my test held a versioned path string; removed) and test_set (HTTP deadline, a load flake; the rerun decides). Old-route A1 base is c4ab52eb (297e27db plus the test fix).
