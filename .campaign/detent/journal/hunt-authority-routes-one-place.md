@@ -1,6 +1,6 @@
 # hunt-authority-routes-one-place: journal
 
-State: evidence round at 931d3143a940
+State: waiting on jobs 261231-113317-0362b8 261231-113320-a08363 261231-113323-accdeb
 Quest: .campaign/detent/quests/hunt-authority-routes-one-place.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
