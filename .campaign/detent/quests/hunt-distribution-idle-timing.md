@@ -5,30 +5,25 @@ Risk: low. The lead writes this quest; contributors read it and never edit it. I
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+test_distribution_ownership.cc:322-337's idle check (`knobs == idle_keys && delivery_captures == 0` after a fixed 300 ms sleep) failed 1 of 1 on linux-asan-ubsan (CI run 47934315110, startup 8,297 ms). It proves what it means (an idle agent ships nothing) by waiting on a state or event the code exposes, not a fixed sleep a slow host outruns, without loosening it (D152).
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 The check states what it proves and still catches its mutant: a fails-without job at a mutant where an idle agent ships a delivery, tagged `--for A1`.
+- A2 It holds under load: the test 20 times under ASan+UBSan in one light job beside a CPU-saturating stress command, every run green, tagged `--for A2`.
+- A3 The Detent suite passes, and CI on every leg.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-31: hunt row 19. Low risk (one test). Never raise the sleep as the fix.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 

@@ -5,30 +5,26 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Outcome
 
-<The behavior that exists when this quest lands, in one paragraph.>
+When the two ends' wire ranges are disjoint, the dialer records why: its Link counters count a `version_refused` (today it sees only a closed connection and counts nothing; consensus-compat review N3, consensus:1886e91). The listener's counting is unchanged.
 
 ## Acceptance criteria
 
-Three to five, at outcome level: `- A1 <criterion>: <the test that shows it>`. An untagged one
-needs a job tagged `--for A1` passing at the landed code, often the suite; tag one `[artifact]`
-(a committed `path`), `[decision]` (a PLAN.md Decisions id), `[manual]` (checked by hand) or `[ci]`
-(CI green at the landed commit) when no job can show it.
-
-- A1 <criterion>: <evidence>
+- A1 A test dials with a wire range disjoint from the listener's and checks the dialer's `version_refused` count is exactly 1 and the connection is refused, by value: the suite job.
+- A2 The test fails without the fix: a fails-without job at a mutant that drops the dialer's count, tagged `--for A2`.
+- A3 docs/mechanisms/hello.md states what each side counts on a disjoint range [artifact].
+- A4 The consensus suite passes, and CI on every leg.
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
-<Decisions made, and by whom; open questions, naming the owner or the lead.>
+Lead, 2026-12-31: hunt row 48 (consensus-compat review N3). Normal risk: a counter's meaning, no wire change; if the fix needs a wire or frame change, stop and write it under Blocked on.
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
