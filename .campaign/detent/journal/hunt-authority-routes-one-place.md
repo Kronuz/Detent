@@ -1,6 +1,6 @@
 # hunt-authority-routes-one-place: journal
 
-State: evidence round at abefc601bcaa
+State: waiting on jobs 261231-105722-994281 261231-105725-c42c16 261231-105728-670d22
 Quest: .campaign/detent/quests/hunt-authority-routes-one-place.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -44,3 +44,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 ## Rulings I made
 
 <Decisions inside the quest's scope, so the reviewer can check them.>
+
+| A2 | `src/detent_authority/service.cc`: `routes[]` names the 7 routes once (find_route); create_extension, admit's publish check and prepare read it; prepare's else-404 removed; `grep '"/open"'` hits once |
