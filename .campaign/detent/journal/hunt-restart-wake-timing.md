@@ -12,15 +12,18 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Target confirmed on main: the failure is Linux-only so far. Rows 70 and 109 (macOS, the stop's lower check, "published N ms of storage for M ms of syncs in its stop") ran at commits without the owner-stall fix (Detent:896e442e, Detent:81f4a1ad, authority-restart-wake-timeout): Detent:5e7f1d25 lacks both. The open failure is linux-tsan at Detent:aa89c8eb (run 53043562391, job 164248615248, log read whole): the default pass (io_uring, unhooked), round 1's start: `start 3 ms (75 ms, storage 72 ms, syncs 0 ms, cap 0 ms)`, jobs 33 native, 9 fallback. The cap is the owner's seam syncs plus the journal jobs' drive (`io_original_drive_ns`, observed when a job's last primitive is reaped). The same log has smaller starts over their cap: fallback rounds 1 and 3 (storage 1 ms, cap 0), default round 3 (storage 3 ms, cap 0).
+- Hypothesis (one): the start's figure counts the owner's sleep while a journal job's sync runs (StorageWait: asleep and `syncs[journal]`), and the start can end with that job still in flight (the owner slept for something else: history, or the loop's exit did not need that job), so the start's snapshot holds the job's counted sleep and not its drive. Since Detent:0a2929f5 a native (io_uring) sync counts from its submission to the poll that reaps it, which is why only the default pass on Linux shows it at size.
+- Experiment 1 (probe, macOS TSan, 24 burners): `.campaign/detent/probes/hunt-restart-wake-timing/runtime-probe.patch` prints at each start's end the figure split by kind (owner's own sync, asleep on a journal job's sync, asleep on history's), whether a storage job is still in flight and what it counted, the journal drive, and the start loops' sleeps by what was in flight; `soak.sh` runs the test N times beside burners and lists each run.
 
 ## Next
 
-1. <step>
+1. Read experiment 1's log: does a macOS start end with a counted storage job in flight? Then decide: runtime fix (the start's figure counts only jobs it awaited to their end, or the job's drive is published with it) or test fix (the cap counts the in-flight job's drive so far). Either is outside the file set (docs/mechanisms/restart-wake.md only): write it under Blocked on with the recommendation.
+2. If macOS never shows it: Linux evidence needs CI (a diag run on this branch), also outside the file set.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing yet (see Next 1: the fix's paths are outside the file set).
 
 ## Evidence
 
