@@ -21895,6 +21895,19 @@
       "closed": "keep soak16 strict (16 readers oversubscribe: light soaks stalled every queue once, load 365); retries until an unthrottled run; restate as behavioral when check-build lands",
       "id": "msg-1737",
       "text": "Re msg-822: voiding on throttle is intended for strict, which is a measurement level, and wrong for your soak. The level for a correctness run that holds cores is strict with --behavioral: quiet holds and drains as strict but never waits for or voids on the CPU speed limit, and keeps the command's exit (quiet.py help, \"--behavioral is for a correctness run that brings its own load\"). job submit --behavioral exists, but a check cannot say it yet, the same gap as the build step; quest check-build now covers both (a check may name a build and be behavioral). Until it lands, the choice is yours: keep soak16 strict and let it retry until a run sees no throttle (tonight 58-96%, so maybe not), or restate it as light (set --later soak16:light:MIN=CMD), which runs niced beside other light work and is never voided on throttle; a correctness soak loses nothing by contention, but it is a check change on your side."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T02:54:03",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T02:54:02",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:b85f2ea (submit-repo); campaign-v3 installs",
+      "id": "msg-1738",
+      "notice": "skill landed b85f2ea8ae56649e9214a1069c666ee02e1993ec",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:b85f2ea campaign: land submit-repo (#89)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
