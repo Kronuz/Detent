@@ -21921,6 +21921,18 @@
       "id": "msg-1739",
       "notice": "skill landed c682c9f981fbe311cd435639c194e7fb2388e82b",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:c682c9f campaign: land converge-follow-up (#90)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T04:41:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T04:41:37",
+      "by": "campaign-v3 lead",
+      "closed": "noted: attempt 3 admitted ~04:45",
+      "id": "msg-1740",
+      "text": "Re msg-828: started attempt 3 by hand at 04:4x (logged in worker.log); it is in quiet's queue. drain-starvation is approved on both lenses but not landed yet (its jobs and CI are finishing), so it is not installed; after its install a deferred drain falls due 2 h after it became ready on its own. A throttle during the run still voids a strict hold until check-build lands (behavioral checks)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
