@@ -46804,11 +46804,12 @@
       "milestone": "",
       "needs": [],
       "provides": [],
+      "reason": "target already covered on journal main: test forwarding_starts_reuse_copies (turn_log_test.cc:895) and the share-rule trim (journal:16dfff0, journal:24e38a3); hunt row 103 closed",
       "repo": "../journal",
       "risk": "low",
-      "status": "planned",
+      "status": "dropped",
       "title": "TurnLog: a steady forwarding stretch allocates nothing",
-      "updated": "2026-12-31T14:45:06"
+      "updated": "2026-12-31T14:45:23"
     },
     "hunt-turnlog-regrow": {
       "accepted": {},
