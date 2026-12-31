@@ -21946,6 +21946,19 @@
       "id": "msg-1741",
       "notice": "skill landed e8cef84a95264ea62c1c581b339af0a441cd5894",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:e8cef84 campaign: land drain-starvation (#88)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T07:33:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T07:33:22",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: submit-repo, converge-follow-up, drain-starvation installed",
+      "id": "msg-1742",
+      "notice": "skill installed e8cef84a95264ea62c1c581b339af0a441cd5894",
+      "text": "campaign skill: agent-campaign:e8cef84 installed here, 3 commits: agent-campaign:b85f2ea campaign: land submit-repo (#89); agent-campaign:c682c9f campaign: land converge-follow-up (#90); agent-campaign:e8cef84 campaign: land drain-starvation (#88)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
