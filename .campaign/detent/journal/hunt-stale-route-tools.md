@@ -1,6 +1,6 @@
 # hunt-stale-route-tools: journal
 
-State: evidence round at aa89c8ebef66
+State: done (lead), waiting on CI at aa89c8eb
 Quest: .campaign/detent/quests/hunt-stale-route-tools.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -36,7 +36,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261231-154909-adef7d |
+| A2 | 261231-154914-0dfe16; fails without: 261231-150501-8e7ce7, 261231-154919-524bc4 |
+| A3 | 261231-154924-396fbc |
+
+Examined: 261231-150506-4dc764 (suite at dec0ed95) failed test_unprefixed_api on the `/v1/open` probe, fixed at aa89c8eb; 261231-145351-1495de (untagged A2 probe at 83e50355) passed. 261231-154919-524bc4 fails exactly the five `/read` cases (404 for 401/400/200); 261231-154914-0dfe16 reads "43 checked, 0 mismatched".
 
 ## Result
 
