@@ -449,7 +449,7 @@ def main() -> int:
         for log in logs:
             log.close()
     for line in mismatches:
-        print(f"MISMATCH {line}", file=sys.stderr)
+        print(f"FAIL {line}", file=sys.stderr)
     print(f"{len(checks)} checked, {len(mismatches)} mismatched")
     return 1 if mismatches else 0
 
