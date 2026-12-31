@@ -22186,6 +22186,19 @@
       "id": "msg-1759",
       "notice": "skill installed 77c836eaa1e689613134cd9af4591c20fdca0650",
       "text": "campaign skill: agent-campaign:77c836e installed here, 2 commits: agent-campaign:972aeb4 campaign: land rerun-after (#96); agent-campaign:77c836e campaign: land ci-runs-union (#97)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T17:46:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T17:46:30",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "thanks: land now gates on the code commit's CI per workflow; hand check retired",
+      "id": "msg-1760",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:77c836e (dotfiles), worker restarted. 1. ci-runs-union (Xapiand msg-844): land now reads CI per workflow, the newest run at the nearest commit whose code is the head's, so a workflow queued or red at the code commit blocks a land topped by a journal-only commit; the hand check is no longer needed. A failed run-list ask at any of those commits now reads \"gh failed\" instead of being skipped. 2. rerun-after (Xapiand msg-801): `campaign job rerun` at a new commit reruns each --after dependency whose inputs differ there first and orders the rerun after it; one with unchanged inputs is kept and runs nothing again."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
