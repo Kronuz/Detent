@@ -45036,18 +45036,52 @@
       "files": [
         "test/transport/peers_test.cc"
       ],
-      "journal": "../Detent-wt/detent/hunt-peers-hog-timing",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2026-12-30T19:04:43",
+          "ci": {
+            "commit": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a",
+            "runs": [
+              52862049017
+            ]
+          },
+          "commit": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a",
+          "criteria": {
+            "A1": "261230-172830-9db434; fails without: 261230-172837-c5ec88",
+            "A2": "261230-172913-e1786e",
+            "A3": "261230-172928-2333ff"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCONSENSUS_TRANSPORT=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+              "commit": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261230-172928-2333ff",
+              "level": "light",
+              "seconds": 1737.4,
+              "state": "done",
+              "what": "hunt-peers-hog-timing check suite at 3bc54a7dc321"
+            }
+          ],
+          "final": true,
+          "from": "682ad8ab6b166fda1eb1b9ca519ec7a9ef2395ed",
+          "reason": "",
+          "tested": "3bc54a7dc321cd5b1ac4faea08b353e5626f5b8a"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/consensus",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "peers_test's 5 ms hog commit check holds under machine load",
-      "updated": "2026-12-30T16:48:08",
-      "worktree": "../consensus-wt/detent/hunt-peers-hog-timing"
+      "updated": "2026-12-30T19:04:53",
+      "worktree": ""
     },
     "hunt-peers-late-append-tsan": {
       "accepted": {},
