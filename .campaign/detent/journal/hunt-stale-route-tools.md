@@ -1,6 +1,6 @@
 # hunt-stale-route-tools: journal
 
-State: waiting on jobs 261231-150452-2edee8 261231-150456-65e3c4 261231-150501-8e7ce7 261231-150506-4dc764
+State: evidence round at aa89c8ebef66
 Quest: .campaign/detent/quests/hunt-stale-route-tools.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -14,6 +14,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - A1: w5_http_parser.cc corpus paths now /health (GETs) and /transactions (PUT/PATCH/POST); case names and methods kept.
 - A2: http_replay.py kept and rewritten: three voters over the TLS fixture (tools/w5/run_replay.sh builds it), replays served routes, checks each routed request's status (401 no-auth, 403 reader on publishing routes, 400 bad JSON / GET, 404 for /nope and /v1/open, 200 for the open-transactions-read-result-close session). Expectations derived from src/detent_authority/service.cc; the probe job shows the real statuses, fix any expectation the code proves wrong.
+
+- Lead, 2026-12-31: suite 261231-150506-4dc764 failed test_unprefixed_api on http_replay.py's `/v1/open` 404 probe; aa89c8eb drops it (`/nope` covers an unserved route). Mutant rebuilt on aa89c8eb as 8630f9d4 (same one-line /read removal as 813e1ab3).
 
 ## Next
 
