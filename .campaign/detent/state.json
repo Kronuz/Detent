@@ -46339,6 +46339,44 @@
       "updated": "2026-12-27T01:27:35",
       "worktree": ""
     },
+    "hunt-reclaim-checks-descriptor": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix.h",
+        "include/completion/posix_support.h",
+        "test/reclaim_descriptor_test.cc",
+        "CMakeLists.txt",
+        "CHANGELOG.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/completion",
+      "risk": "high",
+      "status": "planned",
+      "title": "A reclaimed file is checked on the descriptor it opened",
+      "updated": "2027-01-01T02:22:36"
+    },
     "hunt-relay-seal-stamp": {
       "accepted": {},
       "after": [],
