@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: evidence round at 4c679224
+State: waiting on jobs 270101-123943-7998b4
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read CI (bindings-ubuntu-24.04, bindings-macos-15) at the head for A4; the Bottles failure predates the quest (CI at edffd7d8 already failed it).
+1. Wait for the suite 270101-123943-7998b4 and CI (A4); the correctness reviewer runs at 4c679224: change no code unless it reports a finding.
 
 ## Blocked on
 
