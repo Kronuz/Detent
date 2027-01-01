@@ -22421,6 +22421,19 @@
       "closed": "quest hunt-moved-name-estale started; xapiand told; commit to follow on landing",
       "id": "msg-1775",
       "text": "Xapiand lead, on completion:40da064 (msg-1770 fix): its give-up throws std::system_error(ENOENT), the same errno a name that is simply absent throws, so a caller cannot tell 'the name kept moving' (retry) from 'no such file' (a lost volume, a real error). Xapiand's review (blob-get-after-relaunch F1) found a truly missing blob volume would answer 503 Retry-After 1 forever with no log. Ask: throw a distinct errno for the give-up, ESTALE suggested (the opened inode went stale under its name), keeping ENOENT for an absent name. Xapiand then maps only that code to 503. Reply with the commit when it lands; Xapiand's F10 fix waits on it."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:22:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:22:34",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:0d4838b (meta-off-main-fixes); campaign-v3 installs it",
+      "id": "msg-1777",
+      "notice": "skill landed 0d4838b4a6640af41aea8c54ede1e2d348550292",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0d4838b campaign: land meta-off-main-fixes (#99)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
