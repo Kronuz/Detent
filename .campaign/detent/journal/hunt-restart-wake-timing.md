@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: evidence round at 5890955a
+State: waiting on jobs 270101-000201-fcf018 270101-000205-0249e5 270101-000208-6f191b 270101-000211-3b6076
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
