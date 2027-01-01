@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: waiting on jobs 270101-005214-d8cd29
+State: ready for review
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,16 +31,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - A1 result, 261231-213124-2bb964 at Detent:ef8facab (head code, `old-window-probe.patch`, 40 runs TSan beside 24 burners): the soak passed 40 of 40 with the new windows, and 6 of 160 hooked rounds would fail the replaced window, all round 0, slack 64-99 ms: e.g. slack 99 ms (elapsed 226, start_ns 127), storage 113 ms, replaced window syncs 26 and cap 47 (UPPER and CAP), union 113 and cap 114, overlap 26.
 
 - Fix round 1 (correctness review CHANGES at Detent:ae4397ac, F1-F3): merged main (Detent:f708c903). Detent:5890955a: the start's lower check reads `[started, started + start_wall]` again (it ends by the start's end; no awaited sync precedes `run_began`), the upper and cap checks keep the union `[started, started + elapsed]`; the round line prints `syncs <lower> to <union> ms`. docs/mechanisms/restart-wake.md's lower row and paragraph follow (F3). F2's mutant: Detent:e0f8567f (branch mutant/hunt-restart-wake-timing/deflate, the reviewer's `deflate-mutant.patch` on the fix: the owner's own syncs never count in StorageWait). The reviewer's P2 (261231-230227-9d263a, at ae4397ac) fired the lower check in all 4 hooked rounds (e.g. round 2: 0 ms of storage for 1170 ms of syncs). P1 (261231-230226-469306) still running at submit.
-- Fix round 1 results at Detent:5890955a (code; head commits after it are journal and probe only). P1 261231-230226-469306 passed: 160 rounds, the start began 0.9-133 ms after `started`, ended 0.5-12 ms before the constructor returned, 0 awaited syncs before `run_began` and 0 placement failures, so F1 stands (the lower window holds only the start's syncs). F1/A3 fails-without 270101-000201-fcf018 at the mutant Detent:e0f8567f passed: the lower check fired (round 0: 19 ms of storage for 163 ms of syncs; round 2: 0 for 1126; round 3: 0 for 79). A3 head 270101-000205-0249e5 passed; A2 270101-000208-6f191b passed 40 of 40 beside 24 burners (strict behavioral, CPU limit 64%); suite 270101-000211-3b6076 passed (272 of 272). The A1 probe patch printed `start_sure_ms`; it prints the lower window now (Detent:1dbcd6f8), rerun at head as 270101-005214-d8cd29.
+- Fix round 1 results at Detent:5890955a (code; head commits after it are journal and probe only). P1 261231-230226-469306 passed: 160 rounds, the start began 0.9-133 ms after `started`, ended 0.5-12 ms before the constructor returned, 0 awaited syncs before `run_began` and 0 placement failures, so F1 stands (the lower window holds only the start's syncs). F1/A3 fails-without 270101-000201-fcf018 at the mutant Detent:e0f8567f passed: the lower check fired (round 0: 19 ms of storage for 163 ms of syncs; round 2: 0 for 1126; round 3: 0 for 79). A3 head 270101-000205-0249e5 passed; A2 270101-000208-6f191b passed 40 of 40 beside 24 burners (strict behavioral, CPU limit 64%); suite 270101-000211-3b6076 passed (272 of 272). The A1 probe patch printed `start_sure_ms`; it prints the lower window now (Detent:1dbcd6f8), rerun at head as 270101-005214-d8cd29: passed, 40 of 40 runs, 2 of 160 rounds fail the replaced window.
 - Confirms for the lead: `campaign accept hunt-restart-wake-timing correctness --confirm F1=270101-000201-fcf018 F2=270101-000201-fcf018 F3=270101-000211-3b6076` (F1's fix killed by the mutant job, with the suite 270101-000211-3b6076 at the fixed code; F3 is the doc at Detent:5890955a).
 
 ## Next
 
-1. 270101-005214-d8cd29 (A1 probe at head) and CI run 53097965546 to green; the lead accepts the correctness review (confirms above), waives 261231-185828-3ff2c8 (Blocked on 1), and lands.
+1. CI (run 53097965546 and the later push's runs, queued on shared runners) to green; the lead accepts the correctness review (confirms above), waives 261231-185828-3ff2c8 (Blocked on 1), and lands.
 
 ## Blocked on
 
-1. The lead: brief holds A1 on 261231-185828-3ff2c8, a tagged run at the pre-fix code that reproduced the failure (11 of 120 runs) but printed no `FAIL` line, so the tool scored it failed; the tool cancelled its rerun once the test changed. 261231-213124-2bb964 proves A1 at head. Recommendation: `land --waive 261231-185828-3ff2c8 --reason "superseded by 261231-213124-2bb964; reproduced the failure, printed no FAIL line"`.
+1. The lead: brief holds A1 on 261231-185828-3ff2c8, a tagged run at the pre-fix code that reproduced the failure (11 of 120 runs) but printed no `FAIL` line, so the tool scored it failed; the tool cancelled its rerun once the test changed. 270101-005214-d8cd29 proves A1 at head. Recommendation: `land --waive 261231-185828-3ff2c8 --reason "superseded by 270101-005214-d8cd29; reproduced the failure, printed no FAIL line"`.
 
 ## Evidence
 
@@ -53,7 +53,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 270101-005214-d8cd29 (pending; the rerun of 261231-213124-2bb964, which showed 6 of 160 rounds failing the replaced window at slack 64-99 ms) |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 270101-005214-d8cd29 passed (40 of 40 with the new checks; 2 of 160 rounds fail the replaced window) |
 | A2 | 270101-000208-6f191b passed (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
 | A3 | 270101-000205-0249e5 passed (plain test at head); fails without: 261231-212535-ac754f (Detent:50efc776, the owner's sync counted twice: upper, cap, wall) and 270101-000201-fcf018 (Detent:e0f8567f, the owner's syncs never count: the lower check) |
 | A4 | suite 270101-000211-3b6076 passed (272 of 272); ci:ci run 53097965546 (running) |
