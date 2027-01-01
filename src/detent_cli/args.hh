@@ -24,7 +24,8 @@ namespace detent_cli {
 // How an entry takes its words: a mode stands alone, a value takes the word after it, a refused entry
 // is a word the program names in its refusal (`FLAG` then the entry's refusal text), a positional is a
 // word that starts no flag, by its place among Table::positionals (its flag is its usage name), and a
-// variable is an environment variable of Table::variables (its flag is its name).
+// variable is an environment variable of Table::variables (its flag is its name). Each list holds
+// only its kinds (detail::admits).
 enum class Kind { mode, value, refused, positional, variable };
 
 // What a program answers before it reads its inputs: its usage on stdout (exit 0), its version line,
@@ -76,31 +77,77 @@ template <class Table> class Entry {
 	std::string_view refusal_;
 };
 
+// The location variables, config.hh's ConfigInputs::locations: only config.cc's location functions
+// read them, so no table's `variables` names one.
+inline constexpr std::string_view kLocationVariables[]{"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR"};
+
 namespace detail {
-template <class Table, class List> constexpr bool listed(const Entry<Table>* entry, const List& list) {
-	for (const auto* candidate : list)
-		if (candidate == entry) return true;
-	return false;
-}
-template <class Table> constexpr bool flag_of(const Entry<Table>* entry) {
+// A table's lists. `each` is the one enumeration of a table: the tokens, the lists' rule and the census
+// (census.hh) read a table only through it, so an entry a token takes is a line of the census.
+enum class List { all, commands, positionals, variables, locations };
+template <class Table, class Visit> constexpr void each(Visit&& visit) {
+	for (const Entry<Table>* entry : Table::all) visit(List::all, entry);
 	if constexpr (requires { Table::commands; })
-		if (listed(entry, Table::commands)) return true;
-	return listed(entry, Table::all);
+		for (const Entry<Table>* entry : Table::commands) visit(List::commands, entry);
+	if constexpr (requires { Table::positionals; })
+		for (const Entry<Table>* entry : Table::positionals) visit(List::positionals, entry);
+	if constexpr (requires { Table::variables; })
+		for (const Entry<Table>* entry : Table::variables) visit(List::variables, entry);
+	if constexpr (requires { Table::locations; })
+		for (const Entry<Table>* entry : Table::locations) visit(List::locations, entry);
 }
-template <class Table> constexpr bool variable_of(const Entry<Table>* entry) {
-	if constexpr (requires { Table::variables; }) return listed(entry, Table::variables);
+// Whether LIST of ENTRY's table holds it.
+template <class Table> constexpr bool listed(const Entry<Table>* entry, List list) {
+	bool found = false;
+	each<Table>([&](List in, const Entry<Table>* candidate) { found = found || (in == list && candidate == entry); });
+	return found;
+}
+// A name as POSIX spells an environment variable's: letters, digits and `_`, no digit first. It holds
+// no `=` and no NUL, so getenv reads exactly the variable it names on every libc.
+constexpr bool variable_name(std::string_view name) {
+	if (name.empty() || (name.front() >= '0' && name.front() <= '9')) return false;
+	for (const char c : name)
+		if (c != '_' && !(c >= 'A' && c <= 'Z') && !(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9')) return false;
+	return true;
+}
+constexpr bool location_name(std::string_view name) {
+	for (const auto location : kLocationVariables)
+		if (name == location) return true;
 	return false;
+}
+// Whether LIST holds an entry of KIND named NAME: `all` the flags (mode, value, refused), `commands`
+// mode words, `positionals` positionals, `variables` variable and refused entries named as variables
+// and no location, `locations` the location variables.
+constexpr bool admits(List list, Kind kind, std::string_view name) {
+	switch (list) {
+	case List::all: return kind == Kind::mode || kind == Kind::value || kind == Kind::refused;
+	case List::commands: return kind == Kind::mode;
+	case List::positionals: return kind == Kind::positional;
+	case List::variables:
+		return (kind == Kind::variable || kind == Kind::refused) && variable_name(name) && !location_name(name);
+	case List::locations: return kind == Kind::variable && location_name(name);
+	}
+	return false;
+}
+template <class Table> constexpr bool well_formed() {
+	bool ok = true;
+	each<Table>([&](List list, const Entry<Table>* entry) { ok = ok && admits(list, entry->kind(), entry->flag()); });
+	return ok;
 }
 } // namespace detail
 
-// What a reader takes: an entry of TABLE's `all` or `commands` (Flag), of its `positionals`
-// (Positional) or of its `variables` (Variable). Each is made from an entry only at compile time and
-// only when that list holds it, so an entry in no list, or in another, reaches no reader; it copies
-// freely afterwards.
+// What a reader takes, each made from an entry only at compile time, only when its list holds the
+// entry and only of its kind, so an entry in no list, in another or of another kind reaches no reader;
+// it copies freely afterwards. Flag: a mode or value entry of TABLE's `all` or `commands`. Positional:
+// an entry of `positionals`. Variable: a variable entry of `variables`. Removed: a refused entry of
+// `all` or `variables`, which only given() reads.
 template <class Table> class Flag {
   public:
 	consteval Flag(const Entry<Table>& entry) : entry_(&entry) {
-		if (!detail::flag_of(entry_)) throw "an entry outside the table's all and commands";
+		if (!detail::listed(entry_, detail::List::all) && !detail::listed(entry_, detail::List::commands))
+			throw "an entry outside the table's all and commands";
+		if (entry.kind() != Kind::mode && entry.kind() != Kind::value)
+			throw "no mode or value entry: check refuses a refused entry and only given reads it";
 	}
 	constexpr std::string_view flag() const noexcept { return entry_->flag(); }
 	constexpr Kind kind() const noexcept { return entry_->kind(); }
@@ -115,32 +162,48 @@ template <class Table> class Flag {
 template <class Table> class Positional {
   public:
 	consteval Positional(const Entry<Table>& entry) {
-		for (const auto* candidate : Table::positionals) {
-			if (candidate == &entry) return;
-			++index_;
-		}
-		throw "an entry outside the table's positionals";
+		std::size_t index = 0;
+		bool found = false;
+		detail::each<Table>([&](detail::List list, const Entry<Table>* candidate) {
+			if (list != detail::List::positionals || found) return;
+			if (candidate == &entry) found = true;
+			else ++index;
+		});
+		if (!found || entry.kind() != Kind::positional) throw "an entry outside the table's positionals";
+		index_ = index;
 	}
 
   private:
 	friend Args<Table>;
 	std::size_t index_ = 0;
 };
-// The location variables, config.hh's ConfigInputs::locations: only config.cc's location functions
-// read them, so no table's Variable names one.
-inline constexpr std::string_view kLocationVariables[]{"XDG_CONFIG_HOME", "HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR"};
 template <class Table> class Variable {
   public:
 	consteval Variable(const Entry<Table>& entry) : entry_(&entry) {
-		if (!detail::variable_of(entry_)) throw "an entry outside the table's variables";
-		if (entry.flag().find('\0') != std::string_view::npos) throw "a variable name that holds a NUL";
-		for (const auto location : kLocationVariables)
-			if (entry.flag() == location) throw "a location variable: only config.cc's location functions read it";
+		if (!detail::listed(entry_, detail::List::variables)) throw "an entry outside the table's variables";
+		if (entry.kind() != Kind::variable) throw "no variable entry: only given reads a refused one";
+		if (detail::location_name(entry.flag())) throw "a location variable: only config.cc's location functions read it";
+		if (!detail::variable_name(entry.flag())) throw "no variable's name: letters, digits and _, no digit first";
 	}
 	constexpr std::string_view name() const noexcept { return entry_->flag(); }
 
   private:
 	const Entry<Table>* entry_;
+};
+template <class Table> class Removed {
+  public:
+	consteval Removed(const Entry<Table>& entry)
+		: entry_(&entry), flag_(detail::listed(&entry, detail::List::all)) {
+		if (entry.kind() != Kind::refused) throw "an entry that is not refused";
+		if (!flag_ && !detail::listed(entry_, detail::List::variables)) throw "an entry outside the table's all and variables";
+		if (!flag_ && !detail::admits(detail::List::variables, entry.kind(), entry.flag()))
+			throw "no variable's name, or a location variable";
+	}
+
+  private:
+	friend Args<Table>;
+	const Entry<Table>* entry_;
+	bool flag_; // of `all`: given by its word; else of `variables`: given by the environment
 };
 
 // A refusal of the words: `check`, `check_positionals` and `unknown_command` throw one. It derives from
@@ -158,7 +221,7 @@ class Refused {
 
 
 // The environment door's one reader, defined in config.cc (getenv's owner object): NAME's value, unset
-// and empty both none. Only Args calls it.
+// and empty both none. Only Args calls it (environment, given).
 class Environment {
 	static std::optional<std::string> read(std::string_view name);
 	template <class> friend class Args;
@@ -205,9 +268,9 @@ template <class Table> class Args {
   public:
 	using E = Entry<Table>;
 	using Token = Flag<Table>;
-	static_assert(std::none_of(std::begin(Table::all), std::end(Table::all),
-						   [](const E* entry) { return entry->kind() == Kind::positional || entry->kind() == Kind::variable; }),
-				  "Table::all holds flags; positionals and variables are their own lists'");
+	static_assert(detail::well_formed<Table>(),
+				  "each list holds its own kinds: all flags, commands mode words, positionals positionals, "
+				  "variables variable and refused entries named as variables, none a location");
 
 	bool empty() const noexcept { return words_.empty(); }
 
@@ -264,6 +327,12 @@ template <class Table> class Args {
 	// VARIABLE's value in the environment; unset and empty both none.
 	std::optional<std::string> environment(Variable<Table> variable) const {
 		return Environment::read(variable.name());
+	}
+
+	// Whether REMOVED is given: its word among the words, or its variable set and not empty.
+	bool given(Removed<Table> removed) const {
+		if (removed.flag_) return std::find(words_.begin(), words_.end(), removed.entry_->flag()) != words_.end();
+		return Environment::read(removed.entry_->flag()).has_value();
 	}
 
 	// The same words under another table, one of Table::hands_to: a program handing its words to a

@@ -89,10 +89,12 @@ template <class Table> inline Config first_words(const Args<Table>& args) {
 	Config words;
 	[&]<std::size_t... I>(std::index_sequence<I...>) {
 		auto store = [&](detent_cli::Flag<Table> entry) {
-			if (entry.kind() == detent_cli::Kind::value)
-				if (auto value = args.first(entry)) words.emplace(entry.flag(), std::move(*value));
+			if (auto value = args.first(entry)) words.emplace(entry.flag(), std::move(*value));
 		};
-		(store(*Table::all[I]), ...);
+		auto value_entry = [&]<std::size_t J>() {
+			if constexpr (Table::all[J]->kind() == detent_cli::Kind::value) store(*Table::all[J]);
+		};
+		(value_entry.template operator()<I>(), ...);
 	}(std::make_index_sequence<std::size(Table::all)>{});
 	return words;
 }

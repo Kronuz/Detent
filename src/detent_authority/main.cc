@@ -212,8 +212,8 @@ inline Settings settings(const detent_cli::Host& host, const Request& request) {
 inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<Inputs> args) {
 	if (const auto asked = args.first_of({Inputs::help, Inputs::short_help, Inputs::version}))
 		return *asked == Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
-	detent_cli::reject_removed(detent_cli::kRemovedWorkers, args.present(Inputs::workers),
-		args.environment(Inputs::workers_variable).has_value());
+	detent_cli::reject_removed(detent_cli::kRemovedWorkers, args.given(Inputs::workers),
+		args.given(Inputs::workers_variable));
 	Request request;
 	auto snapshot = [&](detent_cli::Flag<Inputs> entry, detent_cli::Variable<Inputs> variable) {
 		if (auto value = args.environment(variable)) request.variables[flag(entry)] = std::move(*value);
