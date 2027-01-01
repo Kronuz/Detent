@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: change 3 and shapes 31-40 are committed and probed (Detent:7134b649); changes 2 and 1 are Next, nothing in flight
+State: working: change 2 is committed (Detent:26a076a3, its mutants Detent:14dbc884) and its five probes are queued (270101-162357-952a5e, 270101-162402-296924, 270101-162408-490051, 270101-162419-d038e4, 270101-162424-898dda); change 1 is Next
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,7 +60,7 @@ D15, invariant: the table the image starts, as its own compile made it, is the t
 | The dumper's role-to-table mapping (DETENT_TABLE_*, config_dump.cc:651-659; tests/CMakeLists.txt:121) | 1: the dumper names each table; equality with the image's record is the tie |
 | A second `start<T>` in the image (another table, moved-from Argv) | 1: the image's census is the union of its records |
 | The twins' hook defines (DETENT_AUTHORITY_STOP_HOOK, DETENT_AGENT_HOLD_HOOK, DETENT_SET_HOOK) | 1 for a table entry; their `getenv` is the import list's (unshipped images, not in its list) |
-| The test's image list and the import test's (two hand lists, tests/CMakeLists.txt:121, :148) | 2: `detent_cli_main(TARGET ROLE)` is the one place a target gets main; it records target and role, and both tests read that list |
+| The test's image list and the import test's (two hand lists, tests/CMakeLists.txt:121, :148) | 2: the import test lists every executable of src/ (BUILDSYSTEM_TARGETS), so an image with a main of its own is still read; `detent_cli_main(TARGET ROLE)` records TARGET=ROLE in DETENT_CLI_MAINS, which 1's census test reads (twins included) |
 | A link that drops the record (-dead_strip, --gc-sections, strip) | 1: no section or no record FAILs; the code reference keeps it (architecture A7) |
 | A forged record in the section | 1: it can only add lines |
 | `configure` differing under DETENT_PROCESS_SETTINGS_ONLY | not an input route (architecture 3.6): both read table entries; A5's differential and the golden hold it |
@@ -98,40 +98,33 @@ D18, invariant: a table entry reads only the input it names; every token kind, b
 
 ## Next
 
-Done and committed: the sites table; change 3 (Detent:df7b4069); the lists' rule as a concept on
-every maker of an Args and shapes 31-40 (Detent:7134b649). Nothing of changes 2 and 1 is written.
+Done and committed: the sites table; change 3 (Detent:df7b4069); the lists' rule as a concept and
+shapes 31-40 (Detent:7134b649); change 2 (Detent:26a076a3) and its mutants (Detent:14dbc884).
 Contributors take no holds: every compile is a job, so write a step whole, then probe it.
 
-1. Change 3 is probed. 270101-155049-9816e8 at Detent:df7b4069: the tree builds whole (291/291,
-   clang++), its nine targeted tests pass (test_release_imports, _names, config_effective,
-   config_selftest, agent_cli, state_door, set_sources, authority_daemon, bindir), and shapes 28 and
-   29 failed outside their blocks on Args' static_assert. Detent:7134b649 fixes that in args.hh
-   (`ListedTable`): 270101-160348-c29db0 (clang++) and 270101-160353-abc0ab (g++-16) pass the
-   control, two-mains and all 40 shapes, each of 31-40 naming its rule.
-2. Not probed: the tree's build at Detent:7134b649 (args.hh and testing.hh changed after 9816e8; only
-   args_probes ran). The next full-build probe covers it with change 2; it needs `--minutes 60` at
-   today's load (9816e8's build took 25 of its 30 minutes), its commands as 9816e8's
-   (`campaign job show 270101-155049-9816e8`).
-3. Change 2. Keep the name and signature `detent_cli_main(TARGET ROLE)` so the twins' three calls
-   stand (tests/detent_agent/CMakeLists.txt:12, :32; tests/detent_authority/CMakeLists.txt:132):
-   `add_library(detent_cli_main_object OBJECT detent_cli/main.cc)` (links nothing; it needs only
-   src/ on its include path), the function adds `$<TARGET_OBJECTS:detent_cli_main_object>` to TARGET
-   and appends TARGET and ROLE to a global property the census and import tests read
-   (tests/CMakeLists.txt:121, :148). main.cc is `#include "main.hh"` and
-   `int main(int argc, char** argv) { return detent_cli::program(detent_cli::Argv(argc, argv)); }`.
-   main.hh declares `int program(Argv);`. Each image's main.cc defines it inside its
-   `#ifndef DETENT_PROCESS_SETTINGS_ONLY` part, after `refuse` (relay :268, authority :618, agent
-   :796, where `::Inputs` is already GetInputs under DETENT_READER, else AgentInputs):
-   `int detent_cli::program(detent_cli::Argv argv) { return detent_cli::start<Inputs>(std::move(argv),
-   process::configure, process::run, process::refuse); }`. `detent_image`, DETENT_IMAGE* and
-   DETENT_TABLE_* go (src/CMakeLists.txt:88-114, tests/CMakeLists.txt:121-125); config_dump.cc names
-   the four tables (its 11 DETENT_TABLE_* uses, :208-:659). args_probes.sh's two-mains check (:29)
-   compiles the new main.cc beside the probe, which then defines `program` under
-   `#ifndef DETENT_PROCESS_SETTINGS_ONLY` beside its own main; its D25 check builds main.cc beside a
-   TU holding r4_main_argv_macro's `#define Argv(argc, argv) ...` and requires no captured word.
-   imports.txt's `defines main` names the OBJECT library's object in each image (the probe's FAIL
-   line gives the key imports.py derives). test_set_sources.cc:2 and test_state_door define
-   DETENT_PROCESS_SETTINGS_ONLY and are unaffected.
+1. Changes 3 and 2 as built. Change 3's probes: Evidence. Change 2: `add_library(detent_cli_main
+   OBJECT detent_cli/main.cc)` and `detent_cli_main(TARGET ROLE)`, which adds
+   `$<TARGET_OBJECTS:detent_cli_main>` to TARGET and appends TARGET=ROLE to the global property
+   DETENT_CLI_MAINS (written, not read yet: change 1's census test reads it). main.cc is main.hh's
+   include and `return detent_cli::program(detent_cli::Argv(argc, argv));`; main.hh declares
+   `int program(Argv argv);`; each image's main.cc defines it last in its
+   `#ifndef DETENT_PROCESS_SETTINGS_ONLY` part as `start<Table>(std::move(argv), configure, run,
+   refuse)` (agent: `::Inputs`). `detent_image`, DETENT_IMAGE* and DETENT_TABLE_* are gone;
+   config_dump.cc names the four tables. imports.txt: `defines main
+   detent_cli_main:detent_cli/main.cc.o release_config_dump:...`. args_probes.sh builds main.o once
+   (with ARGS_PROBE_ARGV_MACRO and round 4's three names defined, all unread at the head) and adds
+   two D25 checks: main's `-MM` sources are src/detent_cli's alone, and the probe image with the
+   Argv macro, run with `secret-1 secret-2`, prints nothing on stdout and is refused by its table
+   (exit 9). Shape 41: `program` reading `argv.words_`.
+2. Read change 2's probes whole (`campaign job show ID`, then its log), a fix first if one failed:
+   952a5e and 296924 must PASS control, two-mains, both D25 lines and shapes 1-41; 490051 exits 0
+   when the mutant's only FAIL lines are the two D25 ones; d038e4 builds the tree (first build of
+   args.hh at Detent:7134b649 too) and runs 13 tests, the three twins' among them; 898dda exits 0
+   when mutant.sh kills main_per_image and defines_main by `defines main by`. Not yet tried: g++-16's
+   `-MM` output through the script's parse, and imports.py's key for the OBJECT library's object (if
+   its FAIL line names another key, imports.txt's `defines main` takes that key).
+3. image_table_spy.patch is rewritten for `program` (the relay's program starts SpyInputs) and
+   applies; its killer is change 1's census equality (Next 5).
 4. Change 1. census.hh (from the architect's record/census.hh, its `lines<Table>` written over
    `detail::each` and `hands_to`; kinds flag, removed-flag, command, positional, env, removed-env;
    LoggingInputs as today's closure: `-v`, `-vv`, `-vvv`, each value flag as `FLAG` and `FLAG=`;
@@ -151,9 +144,12 @@ Contributors take no holds: every compile is a job, so write a step whole, then 
 5. Mutants, each killed by its own rule (patches to rebase: tests/release/compat/mutants/ and home
    .scratch/detent/review-operator-input-doors-design-r4/patches/; generator home
    .scratch/detent/operator-input-doors/make_mutants.py): r4_refused_kinds, r4_location_equals (no
-   build; EXPECT the rule's text), r4_main_argv_macro (args_probes' D25 check), image_table_spy,
-   r4_main_table_macro, r4_image_only_entry (`census: .* has flag`), record_dropped (`no census
-   record`), removed_entry (`removed-flag --x has no row`); defines_main and round 4's others rerun.
+   build; EXPECT the rule's text), image_table_spy, r4_main_table_macro (now the spy table started
+   by `program`: the same kill as image_table_spy), r4_image_only_entry (`census: .* has flag`),
+   record_dropped (`no census record`), removed_entry (`removed-flag --x has no row`); round 4's
+   others rerun. Written for change 2: main_includes_image (r4_main_argv_macro's successor: the
+   macro is the probe's, the mutant is main.cc's include; args_probes after `git apply`, as 490051's
+   command), main_per_image and defines_main (mutant.sh, test_release_imports, `defines main by`).
 6. freeze.md: the doors table's rows (main, the table an image starts, tokens, coverage), Args
    items 1-6, C1's wording (any detent_cli template), C6 narrowed to the `file` and `init` rules,
    and in C4's row "the build's own flags and definitions" (lead ruling 2: CMakeLists.txt:25, :58,
@@ -189,6 +185,7 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | A1 | none at this head yet (round 4's: history) |
 | probe | 270101-155049-9816e8 at Detent:df7b4069: 291/291 built, 9/9 targeted tests pass, shapes 1-27 and 30 PASS, 28 and 29 FAIL (first error in args.hh) |
 | probe | 270101-160348-c29db0 (clang++), 270101-160353-abc0ab (g++-16) at Detent:7134b649: control, two-mains and shapes 1-40 PASS; untagged, A1's jobs run at the round's head |
+| probe | change 2 at Detent:14dbc884, pending: 270101-162357-952a5e (args_probes clang++), 270101-162402-296924 (g++-16), 270101-162408-490051 (mutant main_includes_image by args_probes), 270101-162419-d038e4 (full build, 13 tests), 270101-162424-898dda (mutants main_per_image, defines_main by test_release_imports) |
 | A2 | none at this head yet |
 | A3 | none at this head yet |
 | A5 | none at this head yet |
@@ -196,7 +193,7 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 
 ## Result
 
-Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), the lists' rule on every maker of an Args and shapes 31-40 are committed; changes 2 and 1, the mutants, the docs and all evidence are open.
+Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), the lists' rule on every maker of an Args, shapes 31-41 and change 2 (main compiled once as an OBJECT library that calls the image's `program(Argv)`) are committed; change 1, its mutants, the docs and all evidence are open.
 
 ## Rulings I made
 
@@ -210,4 +207,15 @@ Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), t
   ProgramTable), `testing::args` and `Args::as`: a table that breaks it is refused at the line that
   names it, which keeps each shape's first error in its block; Args' static_assert stays as the
   backstop. Shapes 31-40 must also name their rule in the log (a check added, none loosened).
+- Round 5, change 2: the OBJECT library and the function share the name `detent_cli_main` (a target
+  and a command are separate names in CMake), so the import list's key is the architect's,
+  `detent_cli_main:detent_cli/main.cc.o`.
+- Round 5, change 2: the import test lists src/'s executables from CMake's BUILDSYSTEM_TARGETS, not
+  from DETENT_CLI_MAINS: an image that takes no detent_cli_main and defines its own main must still
+  be read (mutant defines_main), and a test's twin, which reads its hooks by getenv, is no shipped
+  image.
+- Round 5, change 2: args_probes passes main's compile the three names round 4's main read
+  (DETENT_IMAGE_SOURCE, DETENT_IMAGE, DETENT_IMAGE_TABLE). Nothing reads them at the head; with them
+  a main that includes its image again builds in the probe and is caught by what it captures, as
+  the architecture review's 3.3 asks, instead of by a compile error.
 - Rulings of rounds 1-4: operator-input-doors-history.md.
