@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: working
+State: evidence round at 4c67922418a3
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Mechanism: `links = "detent_reader"` + `cargo:libdir=` / `cargo:testing_libdir=` metadata from bindings/rust/build.rs; a dependent's build.rs turns DEP_DETENT_READER_LIBDIR into an rpath. Fixture bindings/rust/fixtures/dependent (bin, own workspace), started by run.sh with the library-path variables and RUSTFLAGS unset; CTest `detent_rust_test_dependent` (named so CI's `detent_rust_test` pattern selects it, no workflow change). README at bindings/rust/README.md.
+- Mutant for A1 fails-without: refs/mutants/hunt-rust-dependent-rpath (f36bc07be8ea) = head with main's build.rs and Cargo.toml.
 
 ## Next
 
-1. <step>
+1. Submit the evidence round (A1 head + mutant, A2 head and main), wait, fill Evidence and Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +44,6 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- Mechanism: cargo `links` metadata (DEP_DETENT_READER_LIBDIR) rather than an absolute macOS install name: one mechanism on both platforms, the installed library's install name and soname untouched (an install-name change would be macOS-only and would touch packaging, which the contract forbids). Cost: a dependent adds a three-line build.rs.
+- The fixture's build.rs emits the rpath only when the variable is present, so a build without the metadata fails on the load (the N2 symptom), not at build time.
+- build.rs canonicalizes the build directory when it exists, so a relative DETENT_BUILD_DIR or `../../build` gives a dependent an absolute rpath.
