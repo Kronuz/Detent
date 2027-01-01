@@ -22364,6 +22364,21 @@
         "todo": "7b73e853"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-restart-wake-timing (nothing moved it for 73 min: ready for review; to land: main changed 3 files since quest/detent/hunt-restart-wake-timing branched (e.g. .github/actions/build-bottle/attach_test.sh): merge main into it (`campaign land hunt-restart-wake-timing --merge-main`); new): `campaign land hunt-restart-wake-timing --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T02:23:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T02:23:12",
+      "by": "campaign",
+      "closed": "both started",
+      "id": "msg-1773",
+      "settles": {
+        "todo": "8569b27d"
+      },
+      "text": "to do, critical path first:\ntodo: start hunt-agent-narrowed-list (launchable; new): `campaign start hunt-agent-narrowed-list`, or park it with a reason\ntodo: start hunt-reclaim-checks-descriptor (launchable; new): `campaign start hunt-reclaim-checks-descriptor`, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
