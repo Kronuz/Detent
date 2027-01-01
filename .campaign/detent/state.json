@@ -48034,7 +48034,42 @@
       "worktree": ""
     },
     "hunt-rust-dependent-rpath": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T13:05:23",
+          "base": "a06ee423f553297278d630eaaba4907336018a07",
+          "blobs": {
+            "bindings/rust/CMakeLists.txt": "100644:3eb93ce32df749a9787dc6b4a64a9a35bd96e735",
+            "bindings/rust/Cargo.toml": "100644:b7ad53bf4d6c71c3b8bb635abaf42965690a00bc",
+            "bindings/rust/README.md": "100644:2e754efd127856c05a14831fd1f4d1d284a013ac",
+            "bindings/rust/build.rs": "100644:d7bce324526a0a14e32e3669a2ee759aa8f061d3",
+            "bindings/rust/fixtures/dependent/Cargo.lock": "100644:2d71b3a9ea51fda9352c4bb2ad95290c557b2f7a",
+            "bindings/rust/fixtures/dependent/Cargo.toml": "100644:096c84bfb349d75d994b970faa0bc392d360d772",
+            "bindings/rust/fixtures/dependent/build.rs": "100644:440407151b16d82a1161a50f8f17b0d8cb1488dc",
+            "bindings/rust/fixtures/dependent/run.sh": "100755:fbc0f12b5e1dcd3207ca639bb54ad22b1e962a08",
+            "bindings/rust/fixtures/dependent/src/main.rs": "100644:badf3e1d8bdc41da5b0dbb828d148e24214df48e"
+          },
+          "by": "review",
+          "commit": "932dc9440229a65ec72472bb652f75893f24e672",
+          "criteria": "5e0ae6bfb087c5b6",
+          "diffs": {
+            "bindings/rust/CMakeLists.txt": "dd3db04a05c52684",
+            "bindings/rust/Cargo.toml": "a3be3dddd5f869f3",
+            "bindings/rust/README.md": "280c571ca993689b",
+            "bindings/rust/build.rs": "5d609f843ab8da56",
+            "bindings/rust/fixtures/dependent/Cargo.lock": "e808e70952e2bc1b",
+            "bindings/rust/fixtures/dependent/Cargo.toml": "bad24abd935b6911",
+            "bindings/rust/fixtures/dependent/build.rs": "c730ad6c9c55686a",
+            "bindings/rust/fixtures/dependent/run.sh": "268e921a095fdcce",
+            "bindings/rust/fixtures/dependent/src/main.rs": "d17ce98ac599a9e0"
+          },
+          "findings": {},
+          "note": "",
+          "review": "967a20236aeba41d0ab9fed5474e8aee03bbb4bb",
+          "reviewed": "4c67922418a379f3ea95ece6a3bc73b2df2bc2f3",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "a06ee423f553297278d630eaaba4907336018a07",
       "branch": "quest/detent/hunt-rust-dependent-rpath",
@@ -48058,7 +48093,9 @@
         "src/detent_reader/CMakeLists.txt"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -48066,7 +48103,7 @@
       "risk": "normal",
       "status": "review",
       "title": "A binary that depends on detent-rust finds libdetent_reader at launch",
-      "updated": "2027-01-01T12:39:26",
+      "updated": "2027-01-01T13:05:23",
       "worktree": "../Detent-wt/detent/hunt-rust-dependent-rpath"
     },
     "hunt-sim-membership-oracle": {
