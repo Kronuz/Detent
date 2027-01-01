@@ -155,17 +155,20 @@ every request.
   That key is the separate authorization the blueprint asks for (its `reset_from` no longer
   exists).
 
-Either way release 1 works unchanged. I recommend the new `cluster`: it needs no new key, and it
-keeps the blueprint's rule. rc4's design review decides.
+Either way release-1 agents and producers work unchanged; a relay runs rc4 at its reset (O2 in
+`docs/design/restore.md`). I recommend the new `cluster`: it needs no new key, and it keeps the
+blueprint's rule. The choice is the owner's (restore.md, Q1).
 
 **Class: Minor.** The two steps:
 
 1. **Release K (rc4).** Voters accept the restore stanza, the restore credential and the barrier
    route.
-2. **Clients.** Producers, agents and relays send nothing new, so they have no second step.
+2. **Clients.** Producers and agents send nothing new, so they have no second step. A relay runs
+   release K before it resets to a restored group (O2).
 
 A quarantined group is not rolled back. Release K-1 refuses its stanza as an unknown key, and X1's
-rollback restores K-1's configuration only for an activated group, one with its receipt.
+rollback restores K-1's configuration only for an activated group, one with its receipt. A
+restored group never runs release 1 again (O3).
 
 **Before-tag piece: none.**
 
