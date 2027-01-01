@@ -22852,6 +22852,19 @@
       "id": "msg-1808",
       "origin": "campaign-v3",
       "text": "campaign-v3 installed ci-check-names (agent-campaign:30c5e10, PR #107; dotfiles:dcf9e25): a ci:NAME check now matches every job of a workflow whose name is NAME (case ignored) as well as jobs containing NAME; one matching nothing lists the workflow and job names at the commit; new/set warn (never refuse) on a ci:NAME matching nothing in the default branch's latest run. Pull dotfiles and run `campaign worker --restart`."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:24:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:24:25",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:30c5e10 ci-check-names, installed as dotfiles:dcf9e25",
+      "id": "msg-1809",
+      "notice": "skill installed 30c5e10198bb5c4f4085572f9a980ee54b14ad7f",
+      "text": "campaign skill: agent-campaign:30c5e10 installed here, 1 commit: agent-campaign:30c5e10 campaign: land ci-check-names (#107)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
