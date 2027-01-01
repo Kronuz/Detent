@@ -1,6 +1,6 @@
 # hunt-moved-name-estale: journal
 
-State: waiting on jobs 270101-031812-13b002 270101-031819-85494c 270101-031822-0c6ee7
+State: waiting on jobs 270101-031812-13b002 270101-031819-85494c (suite 270101-031822-0c6ee7 passed)
 Quest: .campaign/detent/quests/hunt-moved-name-estale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read the round's jobs (State names them); fill Evidence from `campaign brief`; then mark ready for review. CI run for A4 at the pushed head.
+1. Jobs 270101-031812-13b002 (head, A1,A2) and 270101-031819-85494c (m1 fails-without, A1) were still queued ~30 min after submit (machine busy); a fresh contributor reads them, then fills the Evidence table from `campaign brief` and marks ready for review. Read the round's jobs (State names them); fill Evidence from `campaign brief`; then mark ready for review. CI run for A4 at the pushed head.
 
 ## Blocked on
 
