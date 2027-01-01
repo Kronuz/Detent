@@ -46686,17 +46686,52 @@
       "files": [
         "tools/w5/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-31T18:03:50",
+          "ci": {
+            "commit": "9eb9100b00bdff1d57051f8691f09aefbf42a401",
+            "runs": [
+              53046281920,
+              53043562391
+            ]
+          },
+          "commit": "007b3e09377091b2917b0ba947bdfbcd9aa3e97b",
+          "criteria": {
+            "A1": "261231-154909-adef7d",
+            "A2": "261231-154914-0dfe16; fails without: 261231-150501-8e7ce7, 261231-154919-524bc4",
+            "A3": "261231-154924-396fbc"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "d56fe54e1c0c106a82b63b1c6b5c32d84a8890b5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-154924-396fbc",
+              "level": "light",
+              "seconds": 748.5,
+              "state": "done",
+              "what": "hunt-stale-route-tools check suite at d56fe54e1c0c"
+            }
+          ],
+          "final": true,
+          "from": "06ed8f3ff22ffb2a1f949a5343bdfa85b7a1f390",
+          "reason": "",
+          "tested": "9eb9100b00bdff1d57051f8691f09aefbf42a401"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Tools name only routes a daemon serves",
-      "updated": "2026-12-31T14:45:58",
-      "worktree": "../Detent-wt/detent/hunt-stale-route-tools"
+      "updated": "2026-12-31T18:04:13",
+      "worktree": ""
     },
     "hunt-turndriver-trim": {
       "accepted": {},
