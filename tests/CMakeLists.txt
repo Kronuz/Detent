@@ -117,12 +117,6 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
     "${PROJECT_SOURCE_DIR}/src/detent_authority")
   target_link_libraries(release_config_dump PRIVATE detent_authority_service detent::relay_config
     detent::delivery_config detent_cli detent_cli_testing detent_logging detent::local_view)
-  # Each image's table, as its main object starts it (D15): the dumps and `inputs ROLE` read it.
-  foreach(image agent reader relay authority)
-    detent_image(${image})
-    string(TOUPPER ${image} role)
-    target_compile_definitions(release_config_dump PRIVATE DETENT_TABLE_${role}=${TABLE})
-  endforeach()
   # D4: no object of the dumper resolves a user account (Host::live is the mains' only), and no
   # dump runs without RELEASE_DUMP_ROOT.
   add_test(NAME test_release_dumper_hermetic
@@ -144,12 +138,18 @@ endif()
 # relinks each image with a map from Ninja's link command; a sanitizer's runtime is no shipped image's.
 string(TOUPPER "${CMAKE_BUILD_TYPE}" release_imports_config)
 set(release_imports_flags "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${release_imports_config}} ${CMAKE_EXE_LINKER_FLAGS}")
+# The shipped images are src/'s executables, whichever object gives each its main.
 set(release_images)
-foreach(image detent-reader detent-agent detent-authority detent-relay release_config_dump)
-  if(TARGET ${image})
+get_property(release_targets DIRECTORY "${PROJECT_SOURCE_DIR}/src" PROPERTY BUILDSYSTEM_TARGETS)
+foreach(image ${release_targets})
+  get_target_property(image_type ${image} TYPE)
+  if(image_type STREQUAL "EXECUTABLE")
     list(APPEND release_images --image ${image} $<TARGET_FILE:${image}>)
   endif()
 endforeach()
+if(TARGET release_config_dump)
+  list(APPEND release_images --image release_config_dump $<TARGET_FILE:release_config_dump>)
+endif()
 if(Python3_FOUND AND CMAKE_GENERATOR MATCHES "Ninja" AND NOT release_imports_flags MATCHES "-fsanitize")
   add_test(NAME test_release_imports
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/release/imports/imports.py check

@@ -462,7 +462,7 @@ inline AgentConfiguration configure(const detent_cli::Host& host, Args<AgentInpu
 }
 
 // The image's run and refuse (below the settings), detent's (DETENT_READER) or detent-agent's, which
-// its main object (detent_cli/main.cc) passes start with the configure of the image's table.
+// its program (detent_cli/main.hh) passes start with the configure of the image's table.
 #ifdef DETENT_READER
 int run(const DetentConfiguration& configuration);
 #else
@@ -792,5 +792,11 @@ int detent_agent::process::run(const AgentConfiguration &configuration) {
 int detent_agent::process::refuse(const std::exception &error) {
 	std::fprintf(stderr, "%s: %s\n", ::Inputs::kProgram, error.what());
 	return 1;
+}
+
+// detent's table (DETENT_READER) or detent-agent's.
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start<::Inputs>(std::move(argv), detent_agent::process::configure, detent_agent::process::run,
+		detent_agent::process::refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

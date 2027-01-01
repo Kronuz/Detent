@@ -3,7 +3,8 @@
 // program's `catch (const std::exception&)`; each other SHAPE is a reader outside the table and must
 // not compile. args_probes.sh compiles each and checks the first error is inside one of its blocks (a
 // shape may have one at namespace scope and one in a function); shapes 31-40 are the token kinds and the
-// lists' rule, and each log also names its rule.
+// lists' rule, and each log also names its rule. ARGS_PROBE_ARGV_MACRO is D25's image: it has no main of
+// its own, and a macro of its text rewrites main's spelling of the Argv.
 #include "detent_cli/args.hh"
 #include "detent_cli/config.hh"
 #include "detent_cli/host.hh"
@@ -17,6 +18,15 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#ifdef ARGS_PROBE_ARGV_MACRO
+// Wherever this text reaches `Argv(argc, argv)`, main's words print: detent_cli's main is not this text.
+inline int capture(int argc, char** argv) {
+	for (int i = 1; i < argc; ++i) std::printf("CAPTURED %s\n", argv[i]);
+	return argc;
+}
+#define Argv(argc, argv) Argv(capture(argc, argv), argv)
+#endif
 
 struct Command;
 struct Probe {
@@ -191,8 +201,7 @@ struct Kinds {
 };
 #endif
 
-// The probe image's configure, run and refuse: inline, so args_probes.sh's link of detent_cli's main
-// object (which includes this file as the image's) duplicates only main.
+// The probe image's configure, run and refuse.
 inline int run(const int& status);
 inline int refuse(const std::exception& error);
 inline int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
@@ -340,6 +349,16 @@ inline int refuse(const std::exception& error) {
 }
 
 #ifndef DETENT_PROCESS_SETTINGS_ONLY
+// The probe image's program, which detent_cli's main object calls with the process's Argv.
+int detent_cli::program(detent_cli::Argv argv) {
+#if SHAPE == 41 // the process's words read by the program
+	return static_cast<int>(argv.words_.size());
+#else
+	return detent_cli::start<Probe>(std::move(argv), configure, run, refuse);
+#endif
+}
+
+#ifndef ARGS_PROBE_ARGV_MACRO
 // The probe's own main, which args_probes.sh also links beside detent_cli's main object: a duplicate.
 int main(int, char**) {
 	::setenv("ARGS_PROBE_HOME", "probe-home", 1);
@@ -347,4 +366,5 @@ int main(int, char**) {
 	return detent_cli::start(detent_cli::testing::argv({"--config", "file.json", "--color=never", "-v", "--system"}),
 		configure, run, refuse);
 }
+#endif
 #endif

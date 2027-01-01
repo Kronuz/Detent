@@ -9,12 +9,12 @@
 #include <utility>
 #include <vector>
 
-int main(int argc, char** argv); // each image's main object (main.cc) defines it: the process's Argv
+int main(int argc, char** argv); // detent_cli's main object (main.cc) defines it: the process's Argv
 
 namespace detent_cli {
 
 // The words after argv[0] (none for argc 0). detent_cli's main makes the process's one and only start
-// reads it; testing::argv makes a test's.
+// reads it; testing::argv makes a test's. Opaque and move-only to every other holder, program included.
 class Argv {
   public:
 	Argv(Argv&&) noexcept = default;
@@ -36,7 +36,7 @@ class Argv {
 // The one reader of the Argv: CONFIGURE alone receives the program's Args (its table, Table, is
 // configure's) with the live host; RUN receives only its result. A refusal of the words prints as
 // `Table::kProgram: TEXT` on stderr and exits Table::kRefusedStatus; REFUSE answers what else either
-// throws. Each image's main object calls it with the image's table (main.cc).
+// throws. Each image's program calls it with the image's table.
 template <ProgramTable Table, class Configuration>
 int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
@@ -50,6 +50,10 @@ int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (
 		return refuse(error);
 	}
 }
+
+// The image's entry, which detent_cli's main calls with the process's Argv: each image's main.cc
+// defines it, below its settings, as start<its table>(std::move(argv), configure, run, refuse).
+int program(Argv argv);
 
 // ASKED's answer: USAGE on stdout or stderr, or VERSION_LINE on stdout; its exit status.
 inline int answer(Answer asked, const char* usage, const std::string& version_line) {

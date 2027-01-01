@@ -2,7 +2,8 @@
 # A1: each reader shape outside a program's table fails to compile, in its own block of
 # args_probe.cc, and the control (SHAPE 0) compiles, runs through detent_cli::start and refuses an
 # unknown word past the program's own catch: start prints `probe: unknown argument: --bogus` and
-# exits the table's refusal status, 9; and a program's own main does not link beside detent_cli's.
+# exits the table's refusal status, 9; a program's own main does not link beside detent_cli's; and
+# detent_cli's main holds no text of its image, so an image's macro reads no word of main's (D25).
 #   tests/detent_cli/args_probe/args_probes.sh CXX OUT_DIR
 set -uo pipefail
 cxx=${1:?CXX}
@@ -24,12 +25,15 @@ if [ "$code" != 9 ] || [ "$(cat "$out/control.err")" != "probe: unknown argument
 else
 	echo "PASS control: start printed the refusal ($(cat "$out/control.err")) and exited 9"
 fi
-# p1b's main half: a program's own main beside detent_cli's main object, compiled as the probe's
-# image (src/CMakeLists.txt's detent_cli_main), is a duplicate symbol.
-if "$cxx" "${flags[@]}" -DSHAPE=0 -DDETENT_IMAGE_SOURCE="\"$src\"" -DDETENT_IMAGE= -DDETENT_IMAGE_TABLE=Probe \
-	-c -o "$out/main.o" "$root/src/detent_cli/main.cc" >"$out/two-mains.log" 2>&1 &&
-	"$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/two-mains" "$src" "$out/main.o" "$root/src/detent_cli/args.cc" \
-	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >>"$out/two-mains.log" 2>&1; then
+# detent_cli's main object, compiled as the build compiles it, apart from every image, and given
+# here every definition an image could lend it: the probe's own and the three names round 4's main
+# read, so a main that includes its image again builds here and is caught by what it does.
+main_flags=(-DSHAPE=0 -DARGS_PROBE_ARGV_MACRO -DDETENT_IMAGE_SOURCE="\"$src\"" -DDETENT_IMAGE= -DDETENT_IMAGE_TABLE=Probe)
+"$cxx" "${flags[@]}" "${main_flags[@]}" -c -o "$out/main.o" "$root/src/detent_cli/main.cc" >"$out/main.log" 2>&1 ||
+	{ echo "FAIL detent_cli's main: does not build apart from an image ($cxx):"; sed 's/^/  | /' "$out/main.log" | head -20; exit 1; }
+# p1b's main half: a program's own main beside detent_cli's main object is a duplicate symbol.
+if "$cxx" "${flags[@]}" -DSHAPE=0 -o "$out/two-mains" "$src" "$out/main.o" "$root/src/detent_cli/args.cc" \
+	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >"$out/two-mains.log" 2>&1; then
 	echo "FAIL a program's own main beside detent_cli's: links ($cxx)"
 	status=1
 elif grep -qE "duplicate symbol '?_main'?|multiple definition of .main'" "$out/two-mains.log"; then
@@ -37,6 +41,35 @@ elif grep -qE "duplicate symbol '?_main'?|multiple definition of .main'" "$out/t
 else
 	echo "FAIL a program's own main beside detent_cli's: the link fails on no duplicate main: $(grep -m1 error "$out/two-mains.log")"
 	status=1
+fi
+# D25, by the text: every file main's object is compiled from, the toolchain's aside, is detent_cli's.
+sources=$("$cxx" "${flags[@]}" "${main_flags[@]}" -MM "$root/src/detent_cli/main.cc" 2>"$out/main-sources.log" |
+	tr -d '\\' | tr -s ' \n' '\n\n' | sed '1d;/^$/d' | while read -r file; do (cd "$(dirname "$file")" && echo "$(pwd -P)/$(basename "$file")"); done)
+outside=$(grep -vE "^$(cd "$root/src/detent_cli" && pwd -P)/[a-z_]+\.(cc|hh)$" <<<"$sources" | tr '\n' ' ')
+if [ -z "$sources" ] || [ -n "$outside" ]; then
+	echo "FAIL detent_cli's main holds its image's text ($cxx): ${outside:-no source listed: $(head -1 "$out/main-sources.log")}"
+	status=1
+else
+	echo "PASS detent_cli's main holds no text but detent_cli's ($cxx): $(sed 's|.*/||' <<<"$sources" | sort | tr '\n' ' ')"
+fi
+# D25, by the run: the probe image's macro over `Argv(argc, argv)` prints no word of main's, and the
+# words reach the image's table alone, whose start refuses the first.
+if ! "$cxx" "${flags[@]}" -DSHAPE=0 -DARGS_PROBE_ARGV_MACRO -o "$out/macro" "$src" "$out/main.o" "$root/src/detent_cli/args.cc" \
+	"$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >"$out/macro.log" 2>&1; then
+	echo "FAIL an image's macro over main's Argv: the image does not link with detent_cli's main ($cxx): $(grep -m1 -E "error|Undefined|undefined" "$out/macro.log")"
+	status=1
+else
+	"$out/macro" secret-1 secret-2 >"$out/macro.out" 2>"$out/macro.err"
+	code=$?
+	if [ -s "$out/macro.out" ]; then
+		echo "FAIL an image's macro over main's Argv: main's words reached the image's text ($cxx): $(tr '\n' ' ' <"$out/macro.out")"
+		status=1
+	elif [ "$code" != 9 ] || [ "$(cat "$out/macro.err")" != "probe: unknown argument: secret-1" ]; then
+		echo "FAIL an image's macro over main's Argv: exit $code, stderr: $(cat "$out/macro.err")"
+		status=1
+	else
+		echo "PASS an image's macro over main's Argv: no word captured; the table refused the first ($(cat "$out/macro.err")), exit 9 ($cxx)"
+	fi
 fi
 names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a computed name" \
 	"an entry made beside the table" "an entry copied out of the table" \
@@ -54,7 +87,8 @@ names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a comp
 	"the word after a refused flag" "a refused variable's value" "a value entry among the variables" \
 	"a variable named HOME=" "a variable named XDG_STATE_HOME= by #" "a variable's name with a dot" \
 	"a variable's name with a digit first" "given() of an entry that is not refused" \
-	"a variable named HOME= in a table never read" "a location variable as written, among the variables")
+	"a variable named HOME= in a table never read" "a location variable as written, among the variables" \
+	"the process's words read by the program")
 # The rule each of shapes 31-40 breaks, as its log names it: a token's refusal text (args.hh) or the
 # lists' rule, ListedTable.
 rules=()
@@ -62,7 +96,7 @@ rules[31]="no mode or value entry"
 rules[32]="no variable entry"
 rules[38]="an entry that is not refused"
 for shape in 33 34 35 36 37 39 40; do rules[$shape]="ListedTable"; done
-for shape in $(seq 1 40); do
+for shape in $(seq 1 41); do
 	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
 	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
 		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }

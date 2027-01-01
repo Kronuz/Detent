@@ -159,8 +159,8 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
 	return settings;
 }
 
-// The image's run and refuse (below the settings), which its main object (detent_cli/main.cc) passes
-// start with configure.
+// The image's run and refuse (below the settings), which its program (detent_cli/main.hh) passes start
+// with configure.
 int run(const Configuration &configuration);
 int refuse(const std::exception &error);
 } // namespace detent::relay::process
@@ -264,5 +264,10 @@ int detent::relay::process::refuse(const std::exception &error) {
 	if (dynamic_cast<const detent_cli::config_error *>(&error))
 		return EX_CONFIG;
 	return 1;
+}
+
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start<detent::relay::process::Inputs>(std::move(argv), detent::relay::process::configure,
+		detent::relay::process::run, detent::relay::process::refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY

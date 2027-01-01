@@ -234,8 +234,8 @@ inline Configuration configure(const detent_cli::Host& host, detent_cli::Args<In
 	return Configured{host, std::move(request), std::move(settled)};
 }
 
-// The image's run and refuse (below the settings), which its main object (detent_cli/main.cc) passes
-// start with configure.
+// The image's run and refuse (below the settings), which its program (detent_cli/main.hh) passes start
+// with configure.
 int run(const Configuration& configuration);
 int refuse(const std::exception& error);
 } // namespace detent::authority::process
@@ -614,5 +614,10 @@ int detent::authority::process::refuse(const std::exception& error) {
 	if (dynamic_cast<const usage_error*>(&error)) return EX_USAGE;
 	if (dynamic_cast<const detent_cli::config_error*>(&error)) return EX_CONFIG;
 	return 1;
+}
+
+int detent_cli::program(detent_cli::Argv argv) {
+	return detent_cli::start<detent::authority::process::Inputs>(std::move(argv), detent::authority::process::configure,
+		detent::authority::process::run, detent::authority::process::refuse);
 }
 #endif // DETENT_PROCESS_SETTINGS_ONLY
