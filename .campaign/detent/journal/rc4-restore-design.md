@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: working
+State: ready for review
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,13 +16,14 @@ Main merged at Detent:587a05ea (pushed).
 
 ## Next
 
-1. Revise `docs/design/restore.md` to the table below (revision 5): D8 by answer, D9 by holder
-   (S1-S9, W1-W11), D6's history seal, Contracts and Q6 without the table cluster, O1-O3 as the
-   owner's accepted choices, T0 on the servers, Limits, Q1-Q6 each with a recommendation.
-2. Revise `docs/design/restore-model.py` to the model plan below; run it locally on one core.
-3. Commit, State "ready for review", `campaign verify rc4-restore-design` (doc, model), State
-   "waiting on jobs".
-4. Lead: design review at max effort; post-release-compat's rc4 row (Blocked on).
+1. Jobs: `campaign verify rc4-restore-design` (checks doc and model) at the round's head.
+2. Lead: design review of revision 5 at max effort (A4); post-release-compat's rc4 row (Blocked on).
+3. Owner: Q1-Q6 after the review (A5).
+
+Local run of the model at the round's code (one `nice -n 19` run, 4 processes, 283 s of CPU, 103 s
+of wall at a load of 35): D9 20 rows, 20 keys, 40 removals each caught; 32 client combinations; 64
+primitives in the first; 89,170 runs at `none`, 0 failures; each of the 41 ablations fails with the
+invariants the document names, at its D9 row's key; 0 UNEXPECTED, 0 D9 CHECK; RESULT pass.
 
 ## Round 5 table: every open finding and the rule that closes it
 
@@ -70,33 +71,21 @@ model generates its holders from it, and each ablation fails at its row's key.
 | N3 (this round): a layout the relay holds and cannot serve (`namespace_relay.cc:156-159,389`) is not a lacked name | R1's wording | relay | D8 |
 | N4 (this round): an agent keeps the empty entry of a lacked name | stated cost | agent store | Limits |
 
-## Model plan (restore-model.py, revision 5)
+## Model (restore-model.py, revision 5), as built
 
-Voter half unchanged but: the session's close is `close` (was `seal`, ablation `no-close`); a
-voter's `history` is how much of its log the newest durable history seal covers; a `history seal`
-primitive follows the close; verification attests equal only at that seal; a relay's table lists
-the names live at its upstream's history seal.
-
-Client half, rewritten from the architect's `probe_shapes.py`
-(`.scratch/detent/architecture-rc4-restore-design/`): names `ns` (restored), `dropme` (restored,
-dropped after activation), `gone` (held, never created), `again` (held, created after the
-restore), `late` (never held); holders seeded from D9's rows (agent store and directory, files,
-relay table and stamp, producer file, handles at each release W11 lists); combinations: agent
-release x relay release before the reset x topology (listed direct, listed through a relay,
-listed through two relays, `all` direct) x order (reset first, late writes first); each relay
-primitive (discard, stamp, sync) and each agent publish (one name at a time) is a crash point of
-the one run; other combinations than the first crash in the client phase only.
-
-Invariants: I1 fence; I6 live; I8 converge (a name's first answer resets every holder of it, and
-at quiescence no holder answers the old group's state); I9 one answer; I10 last values (O1: no
-handle answers the default for a name the restore wrote and the group still holds).
-
-Ablations, clients: `cursor-refused`, `answer-today`, `answer-dropped`, `directory-continues`,
-`drop-at-load` (round 4's D8), `replace-at-load` (O1 b), `store-removed`, `no-stamp`,
-`stamp-first`, `mirror-kept`, `relay-release1` (O2), `layouts-ungated` (N1), `seal-uncovered`
-(N2), `producer-one-file`, `keep-cluster`; the voters' and F's ablations stay. D9 check: a row's
-refusal names a mechanism, its ablation belongs to that mechanism, and the ablation fails each
-named invariant at the row's key.
+Voter half unchanged but: the session's close is `close` (was `seal`; ablation `no-close`), a
+voter's `history` is how much of its log the newest durable history seal covers, a `history seal`
+primitive follows the close, verification attests equal only at that seal, and a relay's table
+lists the names live at its upstream's history seal. Client half rewritten from the architect's
+`probe_shapes.py`: names `ns`, `dropme` (restored; dropped by the late writes), `gone` (held, never
+created), `again` (held, created late), `late` (never held); holders seeded from D9's rows;
+32 combinations (agent release x relay release before the reset x listed direct, one relay, two
+relays, `all` x reset first or late writes first); each relay discard, stamp and sync and each
+agent publish (one name at a time) is a crash point. The first combination runs every lag and lost
+pair and crashes everywhere; the others crash in the client phase, where they differ. D9 check: a
+refusal names a mechanism, the row's ablation belongs to it, and the ablation breaks each named
+invariant at the row's key (F29). I9 is scoped to the old group's values: a drop in the new group
+is main's Dropped row.
 
 ## Blocked on
 
@@ -113,7 +102,7 @@ named invariant at the row's key.
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 and says what changed (status header) |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | pending: revision 5's model job |
+| A3 | pending: the model job of `campaign verify` at the round's head |
 | A4 | round 4 CHANGES; round 5 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6; D283 accepts O1-O3 |
 
@@ -124,7 +113,16 @@ probe's own status spelling).
 
 ## Result
 
-Design only, no product code. Pending revision 5.
+Design only, no product code. Revision 5 of `docs/design/restore.md` and its model:
+
+1. Clients reset by the new group's answer (D8): a voter, and a ready rc4 relay, answers another
+   cluster's cursor in full, the empty namespace included. No agent, reader or producer code
+   changes; every handle follows a publish in its entry's slot. It is also main's fix for F21.
+2. A stamp beside the relay's mirror replaces the mirror-table cluster: no wire change.
+3. New this round: a relay's table must speak for absence, so a relay serves layouts only once
+   ready (N1) and D6 verifies and checkpoints at a history seal that covers the close (N2).
+4. D9 lists holders by process and release (S1-S9, W1-W11); O1-O3 are stated as accepted; F and the
+   restore producer ride a restored group's enabling entry and image only.
 
 ## Rulings I made
 
@@ -138,3 +136,10 @@ Design only, no product code. Pending revision 5.
   `docs/RELAY.md` names no drop.
 - Iterated with local `nice -n 19` one-core runs of the model; the evidence is the queued jobs.
 - Session: ran as a subagent, not a session titled `detent · contributor rc4-restore-design`.
+- Length: 3,827 words by `wc`, 1,367 in tables and 2,460 of prose, against the 2,500 target
+  (revision 4: 2,756). D8 carries the mechanism and O1's sizes, D9 has 20 rows; I cut the
+  ablation lists D9 repeats and kept the gates' pressure table, which has no other home in my set.
+- The model runs its tasks in a pool of four processes (the light limit), so the `model` check
+  stays inside its 10 minutes on a loaded machine.
+- Ablation `no-seal` is now `no-close`; `cluster-blind`, `dropped-only`, `cursor-kept` and
+  `mirror-unlabelled` went with the load rule and the table cluster they ablated.

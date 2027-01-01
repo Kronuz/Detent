@@ -1414,8 +1414,8 @@ def crashed(
 
 def signature(failure: str) -> tuple[str, str | None]:
     """A failure's invariant and, when it names one, the D9 key it fails at."""
-    key = re.search(r"\[([a-z.-]+)\]", failure)
-    return failure.split(" ", 1)[0].rstrip(":"), key.group(1) if key else None
+    kind, key = re.search(r"\bI\d+\b", failure), re.search(r"\[([a-z.-]+)\]", failure)
+    return kind.group(0) if kind else "I0", key.group(1) if key else None
 
 
 def satisfied(seen: set, need: set) -> bool:
@@ -1432,6 +1432,9 @@ def scenario_procedure(
 ) -> tuple[int, list[str], list[str], set]:
     """The runs of one ablation; an ablation stops once it broke what the document names."""
     runs, failures, labels, seen = 0, [], [], set()
+    if pairs[0] == PAIRS[0]:
+        runs, failures = scenario_artifact(ablate)
+        seen = {signature(f) for f in failures}
 
     def note(more: list[str]) -> None:
         failures.extend(more)
@@ -1441,6 +1444,8 @@ def scenario_procedure(
         return ablate != "none" and bool(failures) and satisfied(seen, need)
 
     for lag, lost in pairs:
+        if broken():
+            break
         plain = lag is None and lost is None
         for n, combo in enumerate(every if plain else every[:1]):
             whole = n == 0 and ablate not in CLIENT_PHASE
@@ -1567,16 +1572,15 @@ def main() -> int:
             else [PAIRS[:1] if a in CLIENT_PHASE else PAIRS]
         )
     ]
-    with multiprocessing.get_context("fork").Pool(min(4, os.cpu_count() or 1)) as pool:
-        results = pool.map(work, tasks, chunksize=1)
+    pool = multiprocessing.get_context("fork").Pool(min(4, os.cpu_count() or 1))
+    results = pool.imap(work, tasks, chunksize=1)  # in order, printed as they end
     for ablate in only:
         need = needs[ablate]
-        runs, failures = scenario_artifact(ablate)
-        count, seen, labels = len(failures), {signature(f) for f in failures}, []
-        for task, (more, found, examples, steps, kinds) in zip(tasks, results):
-            if task[0] == ablate:
-                runs, count, seen = runs + more, count + found, seen | kinds
-                failures, labels = failures + examples, labels or steps
+        runs, count, failures, seen, labels = 0, 0, [], set(), []
+        for _ in [task for task in tasks if task[0] == ablate]:
+            more, found, examples, steps, kinds = next(results)
+            runs, count, seen = runs + more, count + found, seen | kinds
+            failures, labels = failures + examples, labels or steps
         if ablate == "none":
             print(f"primitives ({len(labels)}): {', '.join(labels)}")
         holds = not count
@@ -1598,6 +1602,9 @@ def main() -> int:
                 if not satisfied(seen, {(kind, key)})
             )
             print(f"   UNEXPECTED: it never breaks {', '.join(missing)}")
+        sys.stdout.flush()
+    pool.close()
+    pool.join()
     print("RESULT", "pass" if status == 0 else "FAIL")
     return status
 
