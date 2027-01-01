@@ -168,7 +168,7 @@ void walk_cases(const std::filesystem::path &root) {
 	stays_absent("group-writable middle component", root / "group" / "a");
 	// Another user's directory or link: the rule by value, then the walk on a directory of the system's
 	// (macOS's /var/at) and, as root, on ones it gives away.
-	const auto caller = ::geteuid(), other = caller == 4242 ? 4243 : 4242;
+	const uid_t caller = ::geteuid(), other = caller == 4242 ? 4243 : 4242;
 	const auto owned_by = [&](const char *what) {
 		return std::string(what) + "owned by uid " + std::to_string(other) + ", not the caller (uid " +
 			   std::to_string(caller) + ") or root";
