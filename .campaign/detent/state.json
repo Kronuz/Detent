@@ -22349,6 +22349,225 @@
         "todo": "012ae78f"
       },
       "text": "to do, critical path first:\ntodo: review hunt-open-replaced-name (its journal says waiting on jobs 261231-225103-69f923 261231-225107-6e71ed 261231-225110-0423f8 261231-225114-0d599c 261231-225118-5f5d26; then launch its correctness review; new): `campaign set hunt-open-replaced-name status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T02:17:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T02:17:39",
+      "by": "campaign",
+      "closed": "accepted correctness; merged main at 91b1fff5; A1/A2 strict reruns 270101-021951-1e0c2d and 270101-021952-b623c4 queued, land follows",
+      "id": "msg-1772",
+      "settles": {
+        "todo": "7b73e853"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-restart-wake-timing (nothing moved it for 73 min: ready for review; to land: main changed 3 files since quest/detent/hunt-restart-wake-timing branched (e.g. .github/actions/build-bottle/attach_test.sh): merge main into it (`campaign land hunt-restart-wake-timing --merge-main`); new): `campaign land hunt-restart-wake-timing --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T02:23:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T02:23:12",
+      "by": "campaign",
+      "closed": "both started",
+      "id": "msg-1773",
+      "settles": {
+        "todo": "8569b27d"
+      },
+      "text": "to do, critical path first:\ntodo: start hunt-agent-narrowed-list (launchable; new): `campaign start hunt-agent-narrowed-list`, or park it with a reason\ntodo: start hunt-reclaim-checks-descriptor (launchable; new): `campaign start hunt-reclaim-checks-descriptor`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T02:39:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T02:39:59",
+      "by": "campaign",
+      "closed": "status=review; correctness reviewer launched at completion:3649fe9 while its evidence jobs run",
+      "id": "msg-1774",
+      "settles": {
+        "todo": "3ac9356f"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-reclaim-checks-descriptor (its journal says waiting on jobs 270101-023400-659249 270101-023408-206031 270101-023414-21a2a6 270101-023420-8f85cf; then launch its correctness review; new): `campaign set hunt-reclaim-checks-descriptor status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:11:16",
+      "by": "campaign",
+      "closed": "landed completion:c4e84dd",
+      "id": "msg-1776",
+      "settles": {
+        "todo": "4e69b7a0"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-reclaim-checks-descriptor (nothing keeps it from landing; new): `campaign land hunt-reclaim-checks-descriptor`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:11:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:11:00",
+      "by": "lead",
+      "closed": "quest hunt-moved-name-estale started; xapiand told; commit to follow on landing",
+      "id": "msg-1775",
+      "text": "Xapiand lead, on completion:40da064 (msg-1770 fix): its give-up throws std::system_error(ENOENT), the same errno a name that is simply absent throws, so a caller cannot tell 'the name kept moving' (retry) from 'no such file' (a lost volume, a real error). Xapiand's review (blob-get-after-relaunch F1) found a truly missing blob volume would answer 503 Retry-After 1 forever with no log. Ask: throw a distinct errno for the give-up, ESTALE suggested (the opened inode went stale under its name), keeping ENOENT for an absent name. Xapiand then maps only that code to 503. Reply with the commit when it lands; Xapiand's F10 fix waits on it."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:22:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:22:34",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:0d4838b (meta-off-main-fixes); campaign-v3 installs it",
+      "id": "msg-1777",
+      "notice": "skill landed 0d4838b4a6640af41aea8c54ede1e2d348550292",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:0d4838b campaign: land meta-off-main-fixes (#99)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:22:52",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:22:51",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "installed; checking the 4 quests that waited on it",
+      "id": "msg-1778",
+      "notice": "skill installed 0d4838b4a6640af41aea8c54ede1e2d348550292",
+      "text": "campaign skill: agent-campaign:0d4838b installed here, 1 commit: agent-campaign:0d4838b campaign: land meta-off-main-fixes (#99)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:24:12",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:24:12",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: 0d4838b installed; never running migrate; drain-long-light in progress for msg-873",
+      "id": "msg-1779",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:0d4838b (dotfiles:a79ad3f, meta-off-main-fixes), worker restarted. `campaign migrate` and `--undo` now move a campaign's records to a sibling home and back without losing a record, journal or message: one marker records progress, a move gate orders a move against every send, a loop passes over a moving campaign. Do not run migrate on your home: the cut-over moment is the owner's word, asked for directly. New: a lock wait longer than 5 s prints once what it waits for (\"a command is writing its records or its main\", or \"campaign migrate is moving its records\"). Known, quest gate-callers-rest: `campaign message` and two lead notices look up their target before the gate, so during an undo they refuse (nothing lost) rather than wait. Also: drain-long-light, from Detent msg-873 (no light job admitted that lengthens a waiting drain)."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:04:13",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:04:13",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: files-append agent-campaign:a128eba installed",
+      "id": "msg-1781",
+      "notice": "skill landed a128eba38cefc5441a5aacd4b2cfcea3c2284f2e",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:a128eba campaign: land files-append (#100)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:04:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:04:22",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted: files-append agent-campaign:a128eba installed",
+      "id": "msg-1782",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:a128eba (dotfiles, files-append; Detent msg-855), worker restarted. A repeated `--files` now appends: `campaign new Q --files a --files b` records a and b (each value a comma list, the union in order). Every other option that takes one value refuses a second one with its name and exit 2, in every command, instead of keeping the last. Repeatable options (--check, --for, --confirm, --deferred, ...) are unchanged."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:00:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:00:56",
+      "by": "campaign",
+      "closed": "A1/A2 reruns passed at b7fedaa0; CI linux-tsan hit hunt row 110 (Linux native queued sync, out of this quest's scope), rerun; land follows",
+      "id": "msg-1780",
+      "settles": {
+        "todo": "9681b0b2"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-restart-wake-timing (nothing moved it for 2 h: evidence round at 91b1fff5; to land: criteria without evidence at b7fedaa0db85: A1 (A1: 261231-185828-3ff2c8 failed: its log shows no failed test (exit 1), so it shows nothing about the fix: a test that fails prints a FAIL line (`FAIL <what>`); a behavioral run, never a measurement: its log names the CPU speed limit it met, 261231-212531-98168f cancelled; `campaign status hunt-restart-wake-timing` lists them); new): `campaign status hunt-restart-wake-timing`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:04:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:04:37",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted",
+      "id": "msg-1783",
+      "notice": "skill installed a128eba38cefc5441a5aacd4b2cfcea3c2284f2e",
+      "text": "campaign skill: agent-campaign:a128eba installed here, 1 commit: agent-campaign:a128eba campaign: land files-append (#100)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:16:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:16:39",
+      "by": "campaign",
+      "closed": "accepted and landed",
+      "id": "msg-1784",
+      "settles": {
+        "todo": "19f1e6b7"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-agent-narrowed-list (its journal waits on jobs 270101-031131-57c64c and 270101-032100-0d82ca, which passed 3 min ago; new): `campaign status hunt-agent-narrowed-list`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:38:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:38:07",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted agent-campaign:106f7d4 behavioral-holds-load; no change for detent jobs",
+      "id": "msg-1785",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:106f7d4 (dotfiles, behavioral-holds-load), worker restarted. quiet reads its pmset read bound from QUIET_PMSET_TIMEOUT (seconds, default 2; a bad value exits 2). The agent-campaign tests set it high, so test_behavioral_holds and test_quiet no longer fail whole-suite runs on a loaded host (four reruns yesterday). No change for your jobs unless you set it."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:38:09",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:38:09",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:106f7d4 behavioral-holds-load; no change for detent jobs",
+      "id": "msg-1786",
+      "notice": "skill landed 106f7d49c97ee3da698c66f37fe442cf92fc15b1",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:106f7d4 campaign: land behavioral-holds-load (#101)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:38:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:38:46",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted",
+      "id": "msg-1787",
+      "notice": "skill installed 106f7d49c97ee3da698c66f37fe442cf92fc15b1",
+      "text": "campaign skill: agent-campaign:106f7d4 installed here, 1 commit: agent-campaign:106f7d4 campaign: land behavioral-holds-load (#101)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -44336,6 +44555,143 @@
       "updated": "2026-11-17T08:34:07",
       "worktree": ""
     },
+    "hunt-agent-narrowed-list": {
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T04:17:01",
+          "base": "c5f63e65b0011a34ba2abecd86b7d6355b99b9ed",
+          "blobs": {
+            "src/detent_delivery/coordinator.cc": "100644:7eae56b58f3f7e28fc8cd13f58c447a23637e4c0",
+            "tests/detent_delivery/test_namespace_coordinator.cc": "100644:3903f9ec5aa7228bb0d7c9be8d81312b19009701"
+          },
+          "by": "review",
+          "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+          "criteria": "5ed0fc17ee715778",
+          "diffs": {
+            "src/detent_delivery/coordinator.cc": "ede99a267549040a",
+            "tests/detent_delivery/test_namespace_coordinator.cc": "90d03f95878f83d8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'ctest --test-dir build-n3 -R \"delivery_tls_certificates|test_namespace_coordinator\" --output-on-failure'",
+                  "commit": "6bb193a886337c5087fd332178578183858cfd81",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "270101-031142-f30a74",
+                  "level": "light",
+                  "seconds": 17.1,
+                  "state": "done",
+                  "what": "narrowed-list test fails at compact mutant"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'ctest --test-dir build-n3 -R \"delivery_tls_certificates|test_namespace_coordinator\" --output-on-failure'",
+                  "commit": "e0a7bf91f210f834c7894b7f0b22cda96e5e8c05",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "270101-031148-6c101f",
+                  "level": "light",
+                  "seconds": 16.5,
+                  "state": "done",
+                  "what": "narrowed-list test fails at failed mutant"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4ca90666843cf6db8152f38c7be0f45cb868cf95",
+          "reviewed": "aaa5f0663b049c88b091f7f7773571a17c180737",
+          "verdict": "CHANGES"
+        }
+      },
+      "after": [],
+      "base": "c5f63e65b0011a34ba2abecd86b7d6355b99b9ed",
+      "branch": "quest/detent/hunt-agent-narrowed-list",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_delivery/coordinator.cc",
+        "tests/detent_delivery/test_namespace_coordinator.cc",
+        "tests/detent_delivery/coordinator_agent_fixture.hh"
+      ],
+      "landed": [
+        {
+          "at": "2027-01-01T04:18:32",
+          "ci": {
+            "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+            "runs": [
+              53118620109,
+              53117656179,
+              53117656529
+            ]
+          },
+          "commit": "6ae08d27f3ce571c7df8fe2ed8e2ab0770eed968",
+          "criteria": {
+            "A1": "270101-030949-50bf25; fails without: 270101-022916-0f86f6, 270101-031125-041a72, 270101-031142-f30a74, 270101-031148-6c101f, 270101-031154-f21ca8",
+            "A2": "270101-032100-0d82ca",
+            "A3": "CI green at 809a7075b49a"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "966785b4f1ebb2b47745ff5cb8e0fc163831eea2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-031131-57c64c",
+              "level": "light",
+              "seconds": 990.9,
+              "state": "done",
+              "what": "hunt-agent-narrowed-list check suite at 966785b4f1eb"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "49187bdfe8ba72222bee4a530987d23ca7c33660",
+          "reason": "",
+          "tested": "809a7075b49af6a86c87c10c36e40c785f7015d2"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "landed",
+      "title": "An agent whose namespace list narrows stops serving the names it dropped",
+      "updated": "2027-01-01T04:18:59",
+      "worktree": ""
+    },
     "hunt-authority-routes-one-place": {
       "accepted": {},
       "after": [],
@@ -45522,6 +45878,88 @@
       "title": "A resting lazy leader repairs a learner that lost acknowledged records",
       "updated": "2026-12-27T14:41:55"
     },
+    "hunt-moved-name-estale": {
+      "accepted": {},
+      "after": [],
+      "base": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+      "branch": "quest/detent/hunt-moved-name-estale",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix.h",
+        "include/completion/posix_support.h",
+        "test/open_replaced_test.cc",
+        "test/reclaim_descriptor_test.cc",
+        "docs/mechanisms/open-existing.md",
+        "CHANGELOG.md"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T03:59:58",
+          "ci": {
+            "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+            "runs": [
+              53118274338
+            ]
+          },
+          "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+          "criteria": {
+            "A1": "270101-031812-13b002, 270101-031822-0c6ee7; fails without: 270101-031819-85494c",
+            "A2": "270101-031812-13b002",
+            "A3": "[artifact] `docs/mechanisms/open-existing.md` (The bound; A reclaim candidate), `CHANGELOG.md` (2027-01-01, Changed)",
+            "A4": "CI green at e6e2d9ce717c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-031822-0c6ee7",
+              "level": "light",
+              "seconds": 75.1,
+              "state": "done",
+              "what": "hunt-moved-name-estale check suite at e6e2d9ce717c"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "reason": "",
+          "tested": "e6e2d9ce717c7e19d39708249e5c87a53dc18545"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/completion",
+      "risk": "normal",
+      "status": "landed",
+      "title": "A name that kept moving fails with ESTALE, not ENOENT",
+      "updated": "2027-01-01T04:00:02",
+      "worktree": ""
+    },
     "hunt-mutant-leader-sync": {
       "accepted": {},
       "after": [
@@ -46288,6 +46726,116 @@
       "status": "landed",
       "title": "consensus quiescence.md states the current rest and wake rules",
       "updated": "2026-12-27T01:27:35",
+      "worktree": ""
+    },
+    "hunt-reclaim-checks-descriptor": {
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T02:48:15",
+          "base": "40da064b858fd82d21e52153570827d27ec769de",
+          "blobs": {
+            "CHANGELOG.md": "100644:85e5e3e0b825aa87f8196b819e5e7201b327fbb2",
+            "CMakeLists.txt": "100644:3cdb56ba545ed75d500f4d35dc50dbad1a30aa07",
+            "include/completion/posix.h": "100644:fbb0144ced83fdb2ff1405e2a537054b9394d5c8",
+            "include/completion/posix_support.h": "100644:92f06e41d67c2ee36a08dd50b2e00a7e38ca62bd",
+            "test/reclaim_descriptor_test.cc": "100644:9af563b5665987968b18baa2c133d87a9c99e2c7"
+          },
+          "by": "review",
+          "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "criteria": "362c3683495f5e9f",
+          "diffs": {
+            "CHANGELOG.md": "12b79ed53faeb1f8",
+            "CMakeLists.txt": "941bafc1ea5e5355",
+            "include/completion/posix.h": "74b7efa3e86e60af",
+            "include/completion/posix_support.h": "3577832a0ee222fa",
+            "test/reclaim_descriptor_test.cc": "0e67c086bbf811a5"
+          },
+          "findings": {},
+          "note": "",
+          "review": "e586e8a387be61f5d69bd3275d5a0705ecef9bc6",
+          "reviewed": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "verdict": "APPROVE"
+        }
+      },
+      "after": [],
+      "base": "40da064b858fd82d21e52153570827d27ec769de",
+      "branch": "quest/detent/hunt-reclaim-checks-descriptor",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix.h",
+        "include/completion/posix_support.h",
+        "test/reclaim_descriptor_test.cc",
+        "CMakeLists.txt",
+        "CHANGELOG.md"
+      ],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T03:11:43",
+          "ci": {
+            "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+            "runs": [
+              53114407277
+            ]
+          },
+          "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "criteria": {
+            "A1": "270101-024037-1e9fe8; fails without: 270101-023408-206031, 270101-023414-21a2a6, 270101-024049-f55fa6, 270101-024059-dd7c52",
+            "A2": "270101-024037-1e9fe8, 270101-024104-00a306",
+            "A3": "[artifact] `CHANGELOG.md` (2027-01-01, Fixed: \"A reclaimed file is checked on the descriptor it opened\")",
+            "A4": "CI green at c4e84dd6041b"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-024104-00a306",
+              "level": "light",
+              "seconds": 115.9,
+              "state": "done",
+              "what": "hunt-reclaim-checks-descriptor check suite at c4e84dd6041b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "40da064b858fd82d21e52153570827d27ec769de",
+          "reason": "",
+          "tested": "c4e84dd6041ba723e6727c1db9046ab15c130453"
+        }
+      ],
+      "lenses": [
+        "correctness"
+      ],
+      "messages": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/completion",
+      "risk": "high",
+      "status": "landed",
+      "title": "A reclaimed file is checked on the descriptor it opened",
+      "updated": "2027-01-01T03:11:50",
       "worktree": ""
     },
     "hunt-relay-seal-stamp": {

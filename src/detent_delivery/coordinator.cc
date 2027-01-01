@@ -170,9 +170,16 @@ struct Coordinator::Impl {
 		bool repair = false;
 		std::optional<d::NamespaceCursor> published;
 	};
-	// Keeps the newest position each selected namespace published.
+	// Whether the configuration follows `name`: the listed names, or every name with `all`.
+	bool follows(std::string_view name) const {
+		return options.all || std::binary_search(options.namespaces.begin(), options.namespaces.end(), name,
+												 [](std::string_view a, std::string_view b) { return a < b; });
+	}
+	// Keeps the newest position each followed selected namespace published.
 	void note_published() {
 		for (const auto &entry : store->selection().namespaces) {
+			if (!follows(entry.name))
+				continue;
 			auto &published = followed[entry.name].published;
 			if (!published || published->cluster != entry.descriptor.cursor.cluster ||
 				published->position < entry.descriptor.cursor.position)
@@ -180,6 +187,19 @@ struct Coordinator::Impl {
 		}
 	}
 	std::map<std::string, Followed, std::less<>> followed;
+	// The stored names the list no longer follows: selected, or failed at startup verification.
+	std::vector<std::string> unfollowed() const {
+		std::vector<std::string> out;
+		if (options.all)
+			return out;
+		for (const auto &entry : store->selection().namespaces)
+			if (!followed.contains(entry.name))
+				out.push_back(entry.name);
+		for (auto &name : store->failed())
+			if (!followed.contains(name))
+				out.push_back(std::move(name));
+		return out;
+	}
 	// Namespaces whose page transfer was refused: asked as records until records publish them (D9).
 	std::set<std::string, std::less<>> records_only;
 	// A pages transfer's prefix from a response cut short: the next request resumes it (D8).
@@ -232,6 +252,8 @@ struct Coordinator::Impl {
 	}
 	// Asks a full copy of `name` at the next build ordinal (D10.3); a network wait in progress ends.
 	void request_repair(const std::string &name, bool wake) noexcept {
+		if (!follows(name))
+			return;
 		try {
 			note_published();
 		} catch (...) {
@@ -603,7 +625,8 @@ struct Coordinator::Impl {
 		for (const auto &name : store->pending()) {
 			auto recovered = co_await recover(name);
 			store->confirm_recovered(name, *recovered->generation);
-			followed[name].base = std::move(recovered);
+			if (follows(name))
+				followed[name].base = std::move(recovered);
 		}
 		notify_disk();
 		co_return true;
@@ -727,11 +750,9 @@ struct Coordinator::Impl {
 		for (auto &name : response.dropped)
 			if (selection.find(name))
 				dropped.push_back(std::move(name));
-		if (!options.all)
-			for (const auto &entry : selection.namespaces)
-				if (!followed.contains(entry.name) &&
-					std::find(dropped.begin(), dropped.end(), entry.name) == dropped.end())
-					dropped.push_back(entry.name);
+		for (auto &name : unfollowed())
+			if (std::find(dropped.begin(), dropped.end(), name) == dropped.end())
+				dropped.push_back(std::move(name));
 		std::sort(dropped.begin(), dropped.end());
 		std::optional<d::DirectoryCursor> directory;
 		if (response.directory_update)
@@ -773,7 +794,7 @@ struct Coordinator::Impl {
 			next = selection.namespaces.begin();
 		const auto name = next->name;
 		compaction_cursor = name;
-		if (followed[name].repair)
+		if (!follows(name) || followed[name].repair)
 			co_return;
 		diagnostic.phase = CoordinatorPhase::Building;
 		d::RetirementHandle<BuildResult> built;
@@ -1077,6 +1098,9 @@ task::task<void> Coordinator::Impl::candidate_loop() {
 				if (outcome == FramesOutcome::Idle) {
 					idle = true;
 					++diagnostic.idle;
+					// A list that narrowed drops its stored names without waiting for a change.
+					if (!unfollowed().empty())
+						co_await apply(response);
 				} else
 					co_await apply(response);
 				if (!cancelled()) {
