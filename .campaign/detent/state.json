@@ -22955,6 +22955,21 @@
       "closed": "option 1: test_lazy_page_access.cc added to the file set; answered on the quest",
       "id": "msg-1814",
       "text": "hunt-provision-directory-walk: D282 reader walk at e613457f breaks one test outside the file set. tests/detent_local/test_lazy_page_access.cc:48-56 asserts that a caller-owned link as the store's own name (fixture/alias -> fixture) is refused; under D282 the reader follows the caller's own links, so it opens (probe 270101-161156-535abd: 'lazy page invariant at 56', 77/78 else pass). Options: 1. Extend the file set with that test; the non-root branch then expects the open (as root it stays a self-loop, refused). 2. Make the reader refuse every link as the leaf, as provisioning does: keeps that test, but narrows the reader for a root alias as the store's name (test_trusted_paths' absolute/relative/combined/link-0 cases open it today): an owner decision. Recommend 1."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T17:40:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T17:40:42",
+      "by": "campaign",
+      "closed": "stale: security review done (CHANGES F1 F2); fix round running; its not-run probes (root/CI, sticky race, inherit-only ACEs) go to the confirming round",
+      "id": "msg-1815",
+      "settles": {
+        "todo": "14c96789"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-provision-directory-walk (its journal says ready for review; then launch its security review; required probes, the last round's Not run: security: - Root, Linux and FreeBSD runs. There is no sudo or Docker on this host. The root and container cases depend on CI 53211430780 and RPM 53208613818 (F5). - A concurrent attacker loop racing `mkdirat` in a sticky directory. This is argued from sticky semantics and not stressed. - macOS inherit-only ACEs (`only_inherit`) on an ancestor: I did not check whether `acceptable_acl` counts them. The walk checks each component it creates, so a created ancestor that inherited a grant is refused. The state door checks the leaf's ACL; the agent store does not (notes).; new): `campaign set hunt-provision-directory-walk status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
