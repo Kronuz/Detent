@@ -1,6 +1,6 @@
 # hunt-reclaim-checks-descriptor: journal
 
-State: working
+State: ready for review (evidence round at completion:3649fe9)
 Quest: .campaign/detent/quests/hunt-reclaim-checks-descriptor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,8 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- 2027-01-01: completion:3649fe9 (code worktree /Users/kronuz/code/Kronuz/completion-wt/detent/hunt-reclaim-checks-descriptor). `open_file(name, Opening, read_only)` with `Opening { create, existing, candidate }`; a candidate: name gate `reclaimable(component)` first (-1), openat failure rechecks the name (-1 if it no longer passes, else the original errno throws), descriptor `detail::reclaimable_file(status, device_)` else close and -1; moved-name reopen unchanged for candidates. `detail::ownable_file` (validate_file's rule) and `detail::reclaimable_file` in posix_support.h. `reclaim()` opens before allocating its control (close on throw). Test test/reclaim_descriptor_test.cc (CTest `completion_reclaim_descriptor`), CHANGELOG 2027-01-01. Iteration job 270101-023113-a89a22.
+- 2027-01-01: completion:3649fe9 (code worktree /Users/kronuz/code/Kronuz/completion-wt/detent/hunt-reclaim-checks-descriptor). `open_file(name, Opening, read_only)` with `Opening { create, existing, candidate }`; a candidate: name gate `reclaimable(component)` first (-1), openat failure rechecks the name (-1 if it no longer passes, else the original errno throws), descriptor `detail::reclaimable_file(status, device_)` else close and -1; moved-name reopen unchanged for candidates. `detail::ownable_file` (validate_file's rule) and `detail::reclaimable_file` in posix_support.h. `reclaim()` opens before allocating its control (close on throw). Test test/reclaim_descriptor_test.cc (CTest `completion_reclaim_descriptor`), CHANGELOG 2027-01-01. Iteration job 270101-023113-a89a22 at 3649fe9 passed: every case "refused in every form", valid "reclaimed 0600 proof", renamed-over valid "reclaimed 0600 second", absent refused.
+- Mutants (local branches `mutant/hunt-reclaim-checks-descriptor/m1..m2` in the code worktree): m1 completion:f5922dd drops the candidate descriptor check (`!moved && candidate` -> `!moved && false`: candidates face only the ownership rule, as at completion:40da064); m2 completion:5216230 drops the name recheck on a candidate's failed open.
 
 ## Next
 
