@@ -22214,6 +22214,19 @@
         "todo": "afe96cad"
       },
       "text": "to do, critical path first:\ntodo: answer hunt-restart-wake-timing (its journal waits on the lead: blocked on lead: the fix's paths are outside the file set (docs/mechanisms/restart-wake.md only); it asks: 1. The macOS cause's fix is in tests/detent_authority/test_restart_wake.cc, which is outside the file set (docs/mechanisms/restart-wake.md only). The fix is a test fix that keeps each check's meaning and compares measured quantities, with no new constant (D152). The start lies in [started, started\u2026; new): `campaign status hunt-restart-wake-timing`, answer it (`campaign message hunt-restart-wake-timing TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T18:58:48",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T18:58:48",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:930365f traced-parity awaits campaign-v3's install; nothing for Detent",
+      "id": "msg-1762",
+      "notice": "skill landed 930365fec3a4d317bbfb67efac8eba056736dd20",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:930365f campaign: land traced-parity (#95)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
