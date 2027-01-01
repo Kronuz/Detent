@@ -1,6 +1,6 @@
 # hunt-release-tooling-tests: journal
 
-State: evidence round at b621b7cc
+State: waiting on jobs 261231-204938-19592a 261231-204942-76f054 261231-204948-efb691 261231-204953-6f8a1f 261231-204958-af3678 261231-205002-1c55a1 (done) and the RPM workflow run at the head
 Quest: .campaign/detent/quests/hunt-release-tooling-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
