@@ -127,6 +127,7 @@ struct FramesResponseDecoder::Impl {
 	std::optional<d::SessionFramesDecoder> frames;
 	std::optional<NamespaceSession> opened;
 	std::optional<SessionResetReason> reset;
+	std::string refusal; // the status and error the reset answered, for its message
 	FramesOutcome outcome = FramesOutcome::Idle;
 	// The body's bytes and its end, from the parser.
 	struct Body final : http::BodySink {
@@ -222,8 +223,12 @@ struct FramesResponseDecoder::Impl {
 			return {json[key].GetString(), json[key].GetStringLength()};
 		};
 		if (status != 200) {
-			reset = detail::session_reset_reason(status, text("error"),
-												 json.HasMember("reason") ? text("reason") : std::string_view{});
+			const auto error = text("error");
+			reset = detail::session_reset_reason(status, error, json.HasMember("reason") ? text("reason") : std::string_view{});
+			// Bounded and printable: the text is the authority's, and it lands in the agent's log.
+			refusal = std::to_string(status) + " ";
+			for (const char c : error.substr(0, 64))
+				refusal += c >= ' ' && c < 127 ? c : '?';
 			return;
 		}
 		require(json.MemberCount() == 2 && json.HasMember("wait_ms") && json["wait_ms"].IsUint64() &&
@@ -275,14 +280,14 @@ http::ResponseParser &FramesResponseDecoder::parser() noexcept { return impl_->p
 NamespaceSession FramesResponseDecoder::opened() const {
 	require(done(), "session response incomplete");
 	if (impl_->reset)
-		throw SessionResetError(*impl_->reset);
+		throw SessionResetError(*impl_->reset, impl_->refusal);
 	require(impl_->opened.has_value(), "not an opening response");
 	return *impl_->opened;
 }
 FramesOutcome FramesResponseDecoder::outcome() const {
 	require(done(), "session response incomplete");
 	if (impl_->reset)
-		throw SessionResetError(*impl_->reset);
+		throw SessionResetError(*impl_->reset, impl_->refusal);
 	return impl_->outcome;
 }
 

@@ -65,7 +65,13 @@ void run(const rapidjson::Value &c, const detent::Reader &reader) {
 			same = reader.get_as<std::int64_t>(name, fallback.GetInt64(), hash, switch_value) == want.GetInt64();
 		else if (type == "uint64")
 			same = reader.get_as<std::uint64_t>(name, fallback.GetUint64(), hash, switch_value) == want.GetUint64();
-		else
+		else if (type == "short_string") {
+			const auto fallback_text = detent::ShortString::encode(fallback.GetString());
+			if (!fallback_text)
+				fail(where + ": the fallback is not a short string");
+			const auto got = reader.get_as<detent::ShortString>(name, *fallback_text, hash, switch_value);
+			same = got == std::string_view(want.GetString(), want.GetStringLength());
+		} else
 			fail(where + ": unknown type " + type);
 		if (!same)
 			fail(where + ": " + type + " differs");

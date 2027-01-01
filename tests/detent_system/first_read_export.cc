@@ -1,9 +1,11 @@
 // Exports a 5M corpus (DTCORP01) as a managed paged store of 1 or 1,000 namespaces, written with
-// the tree's own builder, so one source builds the baseline and the Dense store. The cursor and
-// scope match the agent configuration the first-read gate writes (docs/perf/first-read-gate.md).
+// the tree's own builder, so one source builds the baseline and the Dense store. The table has one
+// entry per namespace, named after it, each its own generation (reader.md D8). The cursor matches
+// the agent configuration the first-read gate writes (docs/perf/first-read-gate.md); a namespace's
+// scope is its own, as on a delivery frame.
 // Usage: first_read_export CORPUS OUTPUT NAMESPACES
 #include "change_file.hh"
-#include "detent/scope.hh"
+#include "detent_distribution/frame_input.hh"
 #include "detent_distribution/snapshot_encoder.hh"
 #include "detent_local/paged_definition.hh"
 #include "paged_snapshot_builder.hh"
@@ -84,23 +86,20 @@ class CorpusSource final : public d::SnapshotSource {
   public:
 	CorpusSource(std::shared_ptr<Rows> rows, std::shared_ptr<d::StorageLedger> account)
 		: rows_(std::move(rows)), account_(std::move(account)) {
-		std::vector<std::string_view> names;
 		for (const auto &row : *rows_)
 			if (row.key.front() == 'W') {
 				const auto key = p::decode_key(row.key);
-				const auto revision = l::read_integer(row.body, 0, 8);
-				namespaces_.push_back({key.name_space, revision});
-				names.push_back(key.name_space);
-				cursor_.revision = std::max(cursor_.revision, revision);
+				namespaces_.push_back({key.name_space, l::read_integer(row.body, 0, 8)});
+				cursor_.revision = std::max(cursor_.revision, namespaces_.back().revision);
 			}
+		require(namespaces_.size() == 1, "one namespace per source");
 		for (std::size_t i = 0; i < namespaces_.size(); ++i)
 			indices_.emplace(namespaces_[i].name, i);
-		// managed.json: cluster 63.., group 67.., epoch 65.., principal system-reader, policy epoch 1.
+		// managed.json: cluster 63.., group 67.., epoch 65...
 		cursor_.cluster = tagged('c');
 		cursor_.group = tagged('g');
 		cursor_.restore_epoch = tagged('e');
-		std::sort(names.begin(), names.end());
-		cursor_.scope = d::canonical_scope_identity("system-reader", 1, names);
+		cursor_.scope = d::frame_cursor(namespaces_[0].name, d::namespace_cursor(cursor_)).scope;
 	}
 	const d::Cursor &cursor() const noexcept override { return cursor_; }
 	std::shared_ptr<d::StorageLedger> storage_account() const noexcept override { return account_; }
@@ -174,39 +173,56 @@ std::shared_ptr<const d::ValidatedSnapshot> admit(const std::shared_ptr<Rows> &r
 void run(const std::string &path, const std::filesystem::path &output, unsigned namespaces) {
 	auto rows = corpus(path);
 	reshape(*rows, namespaces);
-	auto account = std::make_shared<d::StorageLedger>(8ull * 1024 * 1024 * 1024);
-	auto snapshot = admit(rows, account);
-	p::Limits limits;
-	limits.records = std::max<std::uint32_t>(limits.records, snapshot->records().size());
-	limits.namespaces = std::max<std::uint32_t>(limits.namespaces, snapshot->namespaces().size());
-	limits.pages = std::max<std::uint64_t>(limits.pages, 2 * rows->size());
-	limits.bytes = 4ull * 1024 * 1024 * 1024;
-	l::GenerationId generation{};
-	generation.fill('g');
-	x::PagedSnapshotBuilder builder(snapshot, generation, limits);
-	while (!builder.done()) {
-		l::ValidationBudget budget{65536, 256};
-		builder.step(budget);
+	std::map<std::string, std::shared_ptr<Rows>> split;
+	for (auto &row : *rows) {
+		auto &part = split[std::string(p::decode_key(row.key).name_space)];
+		if (!part)
+			part = std::make_shared<Rows>();
+		part->push_back(std::move(row));
 	}
-	auto image = builder.take();
+	rows.reset();
 	require(!std::filesystem::exists(output), "output exists");
-	// Limits sized to the corpus for the recovery that derives `.read` and `.live`.
-	l::ViewLimits view;
-	view.records = snapshot->records().size();
-	view.bytes = view.strings = 4ull << 30;
-	view.pages = view.bytes / p::page_header_bytes;
-	trusted_records::install(output, image, view);
+	std::filesystem::create_directories(output);
+	std::size_t records = 0, segments = 0, index = 0;
+	for (auto &[name, part] : split) {
+		std::sort(part->begin(), part->end(), [](const auto &a, const auto &b) { return a.key < b.key; });
+		auto account = std::make_shared<d::StorageLedger>(8ull * 1024 * 1024 * 1024);
+		auto snapshot = admit(part, account);
+		p::Limits limits;
+		limits.records = std::max<std::uint32_t>(limits.records, snapshot->records().size());
+		limits.namespaces = std::max<std::uint32_t>(limits.namespaces, snapshot->namespaces().size());
+		limits.pages = std::max<std::uint64_t>(limits.pages, 2 * part->size());
+		limits.bytes = 4ull * 1024 * 1024 * 1024;
+		l::GenerationId generation{};
+		generation.fill('g');
+		l::write_integer(std::span<char>(generation), 8, ++index, 8);
+		x::PagedSnapshotBuilder builder(snapshot, generation, limits);
+		while (!builder.done()) {
+			l::ValidationBudget budget{65536, 256};
+			builder.step(budget);
+		}
+		auto image = builder.take();
+		// Limits sized to the namespace for the recovery that derives `.read` and `.live`.
+		l::ViewLimits view;
+		view.records = snapshot->records().size();
+		view.bytes = view.strings = 4ull << 30;
+		view.pages = view.bytes / p::page_header_bytes;
+		trusted_records::install(output, image, view, name);
+		records += snapshot->records().size();
+		segments += image.segments().size();
+		l::ValidationBudget disposal{SIZE_MAX, SIZE_MAX};
+		require(image.discard(disposal), "image discard");
+		part.reset();
+	}
 	const int directory = ::open(output.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	require(directory >= 0, "cannot open output");
 	{
-		x::ChangeWriter change(directory, 1, ::getuid(), 0600);
+		x::ChangeWriter change(directory, split.size(), ::getuid(), 0600);
 		change.bump_all();
 	}
 	require(::close(directory) == 0, "close output");
-	std::cout << "{\"records\":" << snapshot->records().size() << ",\"namespaces\":" << snapshot->namespaces().size()
-			  << ",\"segments\":" << image.segments().size() << "}\n";
-	l::ValidationBudget disposal{SIZE_MAX, SIZE_MAX};
-	require(image.discard(disposal), "image discard");
+	std::cout << "{\"records\":" << records << ",\"namespaces\":" << split.size() << ",\"segments\":" << segments
+			  << "}\n";
 }
 } // namespace
 

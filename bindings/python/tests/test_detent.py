@@ -6,11 +6,13 @@ ctypes) into a store under DETENT_TEST_ROOT, and reads them back through detent.
 PYTHONPATH set (plain `python3 test_detent.py` or pytest).
 
 Rows (docs/design/client-local-source.md): T1 parity with the shared scenarios.json, T2 store states,
-T3 threads, T4 lifetime, and the Python-only type checks.
+T3 threads, T4 lifetime, the Python-only type checks, and the short-string codec against the shared
+short_string.json.
 """
 import ctypes
 import json
 import os
+import random
 import shutil
 import threading
 import time
@@ -31,6 +33,7 @@ LIB.detent_testing_close.argtypes = [ctypes.c_void_p]
 ROOT = Path(os.environ.get("DETENT_TEST_ROOT", Path.cwd() / ".scratch")) / f"python-{os.getpid()}"
 UID = os.getuid()
 SCENARIOS = json.load(open(os.environ["DETENT_SCENARIOS"]))
+SHORT_STRINGS = json.loads((Path(__file__).resolve().parents[2] / "tests" / "short_string.json").read_text())
 
 
 class Writer:
@@ -94,7 +97,10 @@ def check_case(reader, case):
         assert reader.revision(case["namespace"]) == want, where
         return
     hash_, switch = case.get("hash"), case.get("switch")
-    if op == "get_as":
+    if op == "get_as" and case["type"] == "short_string":
+        got = reader.get_short_string(case["name"], case["fallback"], hash=hash_, switch_value=switch)
+        assert got == want and type(got) is str, where
+    elif op == "get_as":
         if case["type"] != "bool":
             return  # Python ints have no width: only the bool rows apply (get_bool)
         got = reader.get_bool(case["name"], case["fallback"], hash=hash_, switch_value=switch)
@@ -107,6 +113,88 @@ def check_case(reader, case):
         assert got.status.name.lower() == case["status"], (where, got)
         assert bool(got) == (case["status"] == "ok"), where
         assert got.value == want and type(got.value) is int, (where, got)
+
+
+# The codec on the golden vectors the C++ and Rust tests also run (docs/design/short-string.md).
+S12 = 17207401025641025641  # unsigned codes below S(12) = 1 + 40 + ... + 40^12 decode
+
+
+def signed(code):
+    return code - 2**64 if code >= 2**63 else code
+
+
+def decodes(code):
+    try:
+        return detent.decode_short_string(code)
+    except ValueError:
+        return None
+
+
+def check_decode(code, where):
+    text = decodes(code)
+    assert (text is not None) == (code % 2**64 < S12), (where, code)
+    if text is not None:
+        assert detent.encode_short_string(text) == code, (where, code, text)
+
+
+def test_short_string_vectors():
+    table = SHORT_STRINGS
+    assert table["max_size"] == 12 and table["largest_code"] == signed(S12 - 1)
+    assert table["first_invalid_code"] == signed(S12)
+    for vector in table["vectors"]:
+        text, code = vector["text"], vector["code"]
+        assert detent.encode_short_string(text) == code, vector
+        assert detent.decode_short_string(code) == text, vector
+    for text in table["invalid_texts"]:
+        try:
+            detent.encode_short_string(text)
+            raise AssertionError(f"encode_short_string({text!r}) accepted")
+        except ValueError:
+            pass
+    for code in table["invalid_codes"]:
+        assert decodes(code) is None, code
+    # The alphabet's order, read back through the single-character codes.
+    assert "".join(detent.decode_short_string(digit) for digit in range(1, 41)) == table["alphabet"]
+
+
+def test_short_string_bounds():
+    for d in range(4096):
+        for code in (S12 - 1 - d, S12 + d, 2**64 - 1 - d, 2**63 + d, d):
+            check_decode(signed(code), "boundary")
+    for bad in (
+        lambda: detent.encode_short_string(b"a"),
+        lambda: detent.encode_short_string(None),
+        lambda: detent.decode_short_string(True),
+        lambda: detent.decode_short_string("a"),
+    ):
+        try:
+            bad()
+            raise AssertionError("expected TypeError")
+        except TypeError:
+            pass
+    for code in (2**63, -(2**63) - 1):
+        try:
+            detent.decode_short_string(code)
+            raise AssertionError("expected OverflowError")
+        except OverflowError:
+            pass
+
+
+def test_short_string_random():
+    rng = random.Random(104)
+    alphabet = SHORT_STRINGS["alphabet"]
+    for _ in range(100_000):
+        text = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12)))
+        assert detent.decode_short_string(detent.encode_short_string(text)) == text, text
+        longer = text + "a" * (13 - len(text))
+        try:
+            detent.encode_short_string(longer)
+            raise AssertionError(f"encode_short_string({longer!r}) accepted 13 characters")
+        except ValueError:
+            pass
+    for _ in range(100_000):
+        check_decode(signed(rng.getrandbits(64)), "random code")
+        check_decode(signed(rng.randrange(S12, 2**64)), "random code past S(12)")
 
 
 # T2: an absent store opens and answers UNAVAILABLE until a generation appears; an untrusted store refuses.
@@ -248,7 +336,9 @@ def test_arguments():
                 lambda: reader.get("t:rev", 0, None, 1), lambda: reader.get("t:rev", 0, hash_value="h"),
                 lambda: detent.Reader(store, "0"), lambda: detent.Reader(store, UID, "t"),
                 lambda: detent.Reader(store, UID, [3]), lambda: detent.Reader(store, UID, (), "1"),
-                lambda: detent.Reader(store, UID, mapping_bytes=True), lambda: detent.Reader()):
+                lambda: detent.Reader(store, UID, mapping_bytes=True), lambda: detent.Reader(),
+                lambda: reader.get_short_string("t:rev", 7), lambda: reader.get_short_string("t:rev", b"a"),
+                lambda: reader.get_short_string("t:rev")):
         try:
             bad()
             raise AssertionError("expected TypeError")
@@ -263,6 +353,14 @@ def test_arguments():
         except OverflowError:
             pass
     assert reader.get("t:rev", -2 ** 63) == 7 and reader.get("t:missing", 2 ** 63 - 1) == 2 ** 63 - 1
+    # A short-string fallback that is not one is the caller's error, as an int fallback outside int64.
+    for bad in ("A", "aaaaaaaaaaaaa", "a\0"):
+        try:
+            reader.get_short_string("t:rev", bad)
+            raise AssertionError(f"get_short_string accepted the fallback {bad!r}")
+        except ValueError:
+            pass
+    assert reader.get_short_string("t:rev", "none") == "g" and reader.get_short_string("t:missing", "x") == "x"
     # A mapping cap below one pack and its bitmap refuses the open; one at the minimum opens.
     try:
         detent.Reader(store, UID, mapping_bytes=1)

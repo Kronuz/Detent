@@ -23,4 +23,10 @@ if(DETENT_BUILD_TESTS)
             ${CARGO_EXECUTABLE} test
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   set_tests_properties(detent_rust_test PROPERTIES TIMEOUT 900)
+  # A crate that depends on detent-rust starts its binary with no library-path variable
+  # (fixtures/dependent/run.sh). Its name keeps it under the `detent_rust_test` pattern CI selects.
+  add_test(NAME detent_rust_test_dependent
+    COMMAND ${CMAKE_COMMAND} -E env "DETENT_BUILD_DIR=${CMAKE_BINARY_DIR}"
+            sh ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/dependent/run.sh)
+  set_tests_properties(detent_rust_test_dependent PROPERTIES TIMEOUT 900)
 endif()

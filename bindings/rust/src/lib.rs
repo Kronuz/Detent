@@ -114,7 +114,7 @@ mod sealed {
     pub trait Sealed {}
 }
 
-/// A type [`Reader::get_as`] reads a knob as: `bool` (0 or 1) or a fixed-width integer.
+/// A type [`Reader::get_as`] reads a knob as: `bool` (0 or 1), a fixed-width integer or a [`ShortString`].
 pub trait Knob: Copy + sealed::Sealed {
     #[doc(hidden)]
     fn to_knob(self) -> i64;
@@ -151,6 +151,100 @@ macro_rules! integer_knob {
     )*};
 }
 integer_knob!(i8, i16, i32, i64, u8, u16, u32, u64);
+
+/// Up to 12 characters carried in one knob's `i64`, as bijective base 40 (docs/design/short-string.md,
+/// the contract detent:short-string). A validated text and its code; owning and fixed-capacity.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub struct ShortString {
+    code: i64,
+    bytes: [u8; ShortString::MAX_LEN],
+    len: u8,
+}
+
+impl ShortString {
+    /// The alphabet's order is the encoding: a character's digit is its index + 1.
+    pub const ALPHABET: &'static str = "abcdefghijklmnopqrstuvwxyz0123456789_-.:";
+    pub const MAX_LEN: usize = 12;
+    const RADIX: u64 = 40;
+
+    /// The text's code; `None` when it is longer than [`Self::MAX_LEN`] or has a character outside the
+    /// alphabet.
+    pub fn encode(text: &str) -> Option<ShortString> {
+        if text.len() > Self::MAX_LEN {
+            return None;
+        }
+        let mut out = ShortString::default();
+        let mut code: u64 = 0; // at most S(12) - 1 for 12 characters: it cannot wrap
+        for &ch in text.as_bytes() {
+            let index = Self::ALPHABET.bytes().position(|a| a == ch)?;
+            code = code * Self::RADIX + index as u64 + 1;
+            out.bytes[out.len as usize] = ch;
+            out.len += 1;
+        }
+        out.code = code as i64;
+        Some(out)
+    }
+
+    /// The text a code stands for; `None` for a code past 12 characters (unsigned, S(12) and above).
+    pub fn decode(code: i64) -> Option<ShortString> {
+        let mut out = ShortString { code, ..ShortString::default() };
+        let mut value = code as u64;
+        while value != 0 {
+            if out.len as usize == Self::MAX_LEN {
+                return None;
+            }
+            value -= 1;
+            out.bytes[out.len as usize] = Self::ALPHABET.as_bytes()[(value % Self::RADIX) as usize];
+            out.len += 1;
+            value /= Self::RADIX;
+        }
+        out.bytes[..out.len as usize].reverse();
+        Some(out)
+    }
+
+    /// The `i64` a knob holds for this text.
+    pub fn code(&self) -> i64 {
+        self.code
+    }
+
+    pub fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.bytes[..self.len as usize]).expect("every byte is one of ALPHABET's")
+    }
+}
+
+impl fmt::Debug for ShortString {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "ShortString({:?}, {})", self.as_str(), self.code)
+    }
+}
+
+impl fmt::Display for ShortString {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl PartialEq<str> for ShortString {
+    fn eq(&self, other: &str) -> bool {
+        self.as_str() == other
+    }
+}
+
+impl PartialEq<&str> for ShortString {
+    fn eq(&self, other: &&str) -> bool {
+        self.as_str() == *other
+    }
+}
+
+impl sealed::Sealed for ShortString {}
+impl Knob for ShortString {
+    fn to_knob(self) -> i64 {
+        self.code
+    }
+    fn from_knob(value: i64) -> Option<Self> {
+        ShortString::decode(value)
+    }
+}
 
 /// Opening failed; the only error that is ever raised.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -233,8 +327,8 @@ impl Reader {
         self.lookup(name, fallback, hash, switch_value).unwrap_or(fallback)
     }
 
-    /// The knob read as `T`, as C++'s `get_as<T>`: `fallback` on any error or when the value is out of
-    /// `T`'s range (for `bool`, other than 0 or 1).
+    /// The knob read as `T`, as C++'s `get_as<T>`: `fallback` on any error or when the value is not a `T`:
+    /// out of its range, for `bool` other than 0 or 1, for [`ShortString`] a code past 12 characters.
     pub fn get_as<T: Knob>(
         &self,
         name: &str,
@@ -319,5 +413,8 @@ mod tests {
         assert_eq!(i8::from_knob(128), None);
         assert_eq!(u64::from_knob(-1), None);
         assert_eq!(u64::from_knob(7), Some(7));
+        assert_eq!(ShortString::from_knob(-1), None);
+        assert_eq!(ShortString::from_knob(140896577249549).unwrap(), "us-west-2");
+        assert_eq!(ShortString::encode("us-west-2").unwrap().to_knob(), 140896577249549);
     }
 }

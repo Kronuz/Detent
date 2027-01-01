@@ -35,6 +35,26 @@
 
 namespace detent::authority {
 namespace {
+// The authority's routes, named once; the subscription routes are classified by distribution_http.
+enum class Route { Open, Close, Transactions, Read, Result, HistoryLayouts, HistoryFile };
+constexpr std::pair<std::string_view, Route> routes[] = {
+	{"/open", Route::Open},
+	{"/close", Route::Close},
+	{"/transactions", Route::Transactions},
+	{"/read", Route::Read},
+	{"/result", Route::Result},
+	{"/history/layouts", Route::HistoryLayouts},
+	{"/history/file", Route::HistoryFile},
+};
+std::optional<Route> find_route(std::string_view path) {
+	for (const auto &[name, route] : routes)
+		if (name == path)
+			return route;
+	return std::nullopt;
+}
+bool publishes(std::optional<Route> route) {
+	return route == Route::Open || route == Route::Close || route == Route::Transactions;
+}
 // A request's identity: the SHA-256 of its exact body bytes.
 Digest body_digest(std::string_view body) {
 	class SHA256 hash;
@@ -193,7 +213,7 @@ std::shared_ptr<Service::Admission> Service::admit(const http::Request &request)
 		throw http::RequestRejected(401, "{\"error\":\"unauthorized\"}", http::RejectionContent::Json);
 	}
 	if (!found->publish &&
-		(request.path == "/open" || request.path == "/close" || request.path == "/transactions")) {
+		publishes(find_route(request.path))) {
 		throw http::RequestRejected(403, "{\"error\":\"publish_forbidden\"}", http::RejectionContent::Json);
 	}
 	std::optional<SubscriptionRequestKind> subscription_kind;
@@ -260,11 +280,7 @@ std::unique_ptr<http::RequestExtension> Service::create_extension(const http::Re
 		return nullptr;
 	}
 	// A path no route names is 404 before authentication, as on the relay.
-	static constexpr std::string_view routes[] = {"/open",   "/close",           "/transactions",
-												  "/read",   "/result",          "/history/layouts",
-												  "/history/file"};
-	if (std::find(std::begin(routes), std::end(routes), request.path) == std::end(routes) &&
-		!distribution_http::classify_session_route(request.path))
+	if (!find_route(request.path) && !distribution_http::classify_session_route(request.path))
 		throw http::RequestRejected(404, "{\"error\":\"unknown_endpoint\"}", http::RejectionContent::Json);
 	auto extension = std::make_unique<Extension>();
 	extension->admission = admit(request);
@@ -298,6 +314,9 @@ std::unique_ptr<http::BodySink> Service::on_request_body(http::Request &request)
 Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr<Admission> admission,
 								   Clock::time_point deadline) {
 	check(request.method == "POST", "authority endpoints require POST");
+	const auto route = find_route(request.path);
+	if (!route)
+		throw std::logic_error("a request reached prepare without a route");
 	auto d = document(request.body, options_.node.application.request_bytes);
 	auto request_fields = [&](const Object &value, std::initializer_list<std::string_view> allowed) {
 		check(identity(text(field(value, "cluster"))) == options_.node.context.cluster &&
@@ -311,18 +330,18 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 	task->command.context = options_.node.context;
 	task->command.producer = task->admission->credential->producer;
 	task->deadline = deadline;
-	if (request.path == "/open") {
+	if (*route == Route::Open) {
 		request_fields(d, {"expected_generation", "nonce"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Open;
 		task->command.generation = number(field(d, "expected_generation"));
 		task->command.nonce = identity(text(field(d, "nonce")));
-	} else if (request.path == "/close") {
+	} else if (*route == Route::Close) {
 		request_fields(d, {"generation"});
 		task->kind = Task::Kind::Command;
 		task->command.kind = Kind::Close;
 		task->command.generation = number(field(d, "generation"));
-	} else if (request.path == "/transactions") {
+	} else if (*route == Route::Transactions) {
 		request_fields(d, {"generation", "sequence", "namespace", "expected_namespace", "operations"});
 		task->kind = Task::Kind::Command;
 		auto &c = task->command;
@@ -349,7 +368,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 			}
 			c.mutations.push_back(std::move(op));
 		}
-	} else if (request.path == "/read") {
+	} else if (*route == Route::Read) {
 		request_fields(d, {"namespace", "keys"});
 		task->kind = Task::Kind::Read;
 		task->name_space = text(field(d, "namespace"));
@@ -364,13 +383,13 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "invalid read key");
 			task->keys.push_back(std::move(key));
 		}
-	} else if (request.path == "/result") {
+	} else if (*route == Route::Result) {
 		request_fields(d, {"generation", "sequence", "digest"});
 		task->kind = Task::Kind::Result;
 		task->generation = number(field(d, "generation"));
 		task->sequence = number(field(d, "sequence"));
 		task->digest = digest_field(text(field(d, "digest"), 64));
-	} else if (request.path == "/history/layouts") {
+	} else if (*route == Route::HistoryLayouts) {
 		// W8: a relay's read of its namespaces' layouts; every name is granted.
 		fields(d, {"namespaces"});
 		task->kind = Task::Kind::HistoryLayouts;
@@ -382,7 +401,7 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 				  "unauthorized namespace");
 			task->keys.push_back(std::move(name));
 		}
-	} else if (request.path == "/history/file") {
+	} else if (*route == Route::HistoryFile) {
 		// W8: one file of a granted namespace's layout, by the name the layout gives it, whole or a
 		// range of it (D138): `offset` and `length` together.
 		fields(d, {"namespace", "name", "offset", "length"});
@@ -397,8 +416,6 @@ Service::Prepared Service::prepare(const http::Request &request, std::shared_ptr
 			task->range.emplace(number(field(d, "offset")), number(field(d, "length")));
 			check(task->range->second > 0, "an empty range");
 		}
-	} else {
-		return {Reply{404, "{\"error\":\"unknown_endpoint\"}"}, nullptr};
 	}
 	if (task->kind == Task::Kind::Command) {
 		(void)encode(task->command, options_.node.application);
