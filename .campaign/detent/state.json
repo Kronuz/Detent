@@ -198,20 +198,26 @@
       "extend": 1
     },
     "rc4-restore-design": {
-      "at": 1798605139.233501,
+      "at": 1798839563.05917,
       "base": {
-        "design": 3
+        "design": 4
       },
       "decisions": [
         {
           "at": "2026-12-29T22:32:20",
           "was": "converge rc4-restore-design: 3 design review rounds, the last CHANGES. Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc4-restore-design --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`",
           "what": "ruling: Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names.; the count resets after a design-lens APPROVE reviewed after it"
+        },
+        {
+          "architecture": "c701927214c50630fdd101100a6b398c5612ec76",
+          "at": "2027-01-01T15:39:25",
+          "was": "converge rc4-restore-design: its ruling waits for a design-lens APPROVE reviewed after it (jobs run; `accept rc4-restore-design design` and land wait for it). Stop fixing instances: name the class and its sites, or the design that ends it. Lead: `campaign converge rc4-restore-design --ruling TEXT` (reviewed again by design), `--split NEWID --criteria A3,A7` or `--extend N --reason PLAN-DECISION-ID`. A repeat: first a fresh architect on the strongest model commits .campaign/detent/reviews/rc4-restore-design-architecture.md (templates/architecture.md), which the decision cites",
+          "what": "ruling: D283: one holistic round on the architect's shape (reviews/rc4-restore-design-architecture.md): revert D8 to round 3's reset by the new group's answer and complete it (a voter or rc4 relay answers another cluster's cursor of a name it lacks with a full copy of the empty namespace); replace Q6's mirror-table cluster with a stamp beside the mirror; O1-O3 accepted as owner choices.; the count resets after a design-lens APPROVE reviewed after it"
         }
       ],
-      "evidence": 3,
+      "evidence": 4,
       "ruling": {
-        "text": "Class: state an agent, relay or producer holds across a restore that the new group renumbers or never names (round 1 F2, round 2 F8, round 3 F17, F18). It ends by one rule, not one row per identifier: every stored client state (agent store table and DirectoryCursor, relay mirror table and layouts, producer session state) carries the cluster it came from, and a client discards all state whose cluster differs from its configured cluster before it serves or follows anything, at load and on reconfiguration. D9 is rederived from the stored and wire formats (include/detent/cursor.hh, include/detent_local/store_table.hh:24-60, src/detent_relay/layout.cc:122-200, src/detent_agent/producer.cc:156), one row per stored field with file:line, each refused by that rule or by R1, and the model's client state is generated from the same list (a field the list names and the model lacks fails a check). The design is written for Q1 (a); Q1 (b) is offered to the owner with its cost named (the rule cannot fire, so (b) needs per-field floors the model does not cover), never as covered by the model. Main's F21 and F22 go to the hunt list as prerequisites the design names."
+        "text": "D283: one holistic round on the architect's shape (reviews/rc4-restore-design-architecture.md): revert D8 to round 3's reset by the new group's answer and complete it (a voter or rc4 relay answers another cluster's cursor of a name it lacks with a full copy of the empty namespace); replace Q6's mirror-table cluster with a stamp beside the mirror; O1-O3 accepted as owner choices."
       }
     },
     "rc5-freeze": {
@@ -67677,7 +67683,7 @@
       "risk": "low",
       "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2026-12-29T22:32:20",
+      "updated": "2027-01-01T15:39:25",
       "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
