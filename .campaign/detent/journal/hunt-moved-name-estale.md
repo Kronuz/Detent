@@ -1,6 +1,6 @@
 # hunt-moved-name-estale: journal
 
-State: working
+State: evidence round at completion:e6e2d9c
 Quest: .campaign/detent/quests/hunt-moved-name-estale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2027-01-01: completion:e6e2d9c (code worktree /Users/kronuz/code/Kronuz/completion-wt/detent/hunt-moved-name-estale, pushed to quest/detent/hunt-moved-name-estale). posix.h give-up throws ESTALE (line moved not at all: 518 in the same position; no tools/mutants.py anchor touched, `--check` all 36 anchors). test/open_replaced_test.cc: `bound` checks ESTALE by value; new `absent` (OPEN_REPLACED_ONLY=absent) checks ENOENT for an absent name and for a name unlinked at its first open, rw and ro. test/reclaim_descriptor_test.cc: `refused_into_destination` (both `_into` forms x absent/descriptor refusal): false, destination closed (native_handle < 0), no fd left, then open_existing_into and a valid reclaim_into reuse it. docs/mechanisms/open-existing.md: ESTALE/ENOENT paragraph, new "A reclaim candidate" section (name check, then descriptor check, failed descriptor closed and empty), evidence. CHANGELOG 2027-01-01 Changed. Iteration (quiet light, .scratch/build-iter): bound, absent, refusals, reclaim_descriptor all ok.
+- Mutant m1 (local branch mutant/hunt-moved-name-estale/m1, completion:42cbeba): the give-up throws ENOENT again.
 
 ## Next
 
-1. <step>
+1. Read the round's jobs (State names them); fill Evidence from `campaign brief`; then mark ready for review. CI run for A4 at the pushed head.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing
 
 ## Evidence
 
