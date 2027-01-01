@@ -22307,6 +22307,21 @@
         "todo": "5cd1a350"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-restart-wake-timing (its journal waits on jobs 261231-185828-3ff2c8, 261231-185824-6281e7, 261231-185909-df3519, 261231-185913-d8c9ac and 261231-185917-e719ef, which ended (done, failed) 2 min ago; new): `campaign status hunt-restart-wake-timing`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T22:03:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T22:03:32",
+      "by": "campaign",
+      "closed": "jobs read: all pass; waits on CI at b621b7cc (queued on runners), the lead lands it",
+      "id": "msg-1769",
+      "settles": {
+        "todo": "49e8d630"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-release-tooling-tests (its journal waits on jobs 261231-204938-19592a, 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f, 261231-204958-af3678 and 261231-205002-1c55a1, which passed 71 min ago; new): `campaign status hunt-release-tooling-tests`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
