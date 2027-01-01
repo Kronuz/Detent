@@ -1,6 +1,6 @@
 # hunt-journal-multiloop-lost: journal
 
-State: ready for review
+State: evidence round at 492b2c8
 Quest: .campaign/detent/quests/hunt-journal-multiloop-lost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
