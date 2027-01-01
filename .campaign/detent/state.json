@@ -44928,6 +44928,47 @@
       "updated": "2026-12-31T08:45:52",
       "worktree": "../Detent-wt/detent/hunt-distribution-idle-timing"
     },
+    "hunt-export-refusal-reason": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/frames_export.cc",
+        "src/detent_authority/frames_export.hh",
+        "src/detent_delivery/client.cc",
+        "src/detent_delivery/client.hh",
+        "src/detent_delivery/coordinator.cc",
+        "tests/detent_authority/test_frames_service.cc",
+        "tests/detent_authority/test_frames_export_buffers.cc",
+        "tests/detent_delivery/test_namespace_coordinator.cc",
+        "tests/detent_delivery/test_client_reset.cc"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A frames export stopped on a limit names its reason in both logs",
+      "updated": "2027-01-01T06:36:35"
+    },
     "hunt-faultfs-dirty-rules": {
       "accepted": {},
       "after": [],
