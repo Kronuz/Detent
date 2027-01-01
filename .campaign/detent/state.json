@@ -45047,19 +45047,74 @@
         "tests/detent_delivery/test_namespace_session.cc",
         "tests/detent_delivery/test_client_reset.cc"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T08:34:11",
+          "ci": {
+            "commit": "a4518b24aaf7825127423be089eb8b2efa81b421",
+            "runs": [
+              53147715683,
+              53146039812
+            ]
+          },
+          "commit": "571fabe5038b167ff92cefad797dee1412a2f7c3",
+          "criteria": {
+            "A1": "270101-074941-f95e9c, 270101-074945-f3f27a; fails without: 270101-072016-8bc911",
+            "A2": "270101-073626-7d6769; fails without: 270101-070639-d9ab46, 270101-073628-417c44",
+            "A3": "270101-073633-8cf617",
+            "A4": "CI green at a4518b24aaf7"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "2e8e78136678eaff2512e3d2b794b95fa440dc86",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-073633-8cf617",
+              "level": "light",
+              "seconds": 548.0,
+              "state": "done",
+              "what": "hunt-export-refusal-reason check suite at 2e8e78136678"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "a4518b24aaf7825127423be089eb8b2efa81b421",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "506c2437a43581bcad790fd64c60b3284c7eccb2",
+          "reason": "",
+          "tested": "a4518b24aaf7825127423be089eb8b2efa81b421"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2027-01-01T07:05:26",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "571fabe5038b",
+          "at": "2027-01-01T07:05:26",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "Lead ruling: file set widened with src/detent_authority/CMakeLists.txt, include/detent_delivery/client.hh, src/detent_delivery/namespace_session.cc, src/detent_delivery/session_control_internal.hh, tests/detent_delivery/test_namespace_session.cc. Link logger::logger PUBLIC to detent_authority_service (no ServiceOptions hook). One log line per stopped export; wire, metrics and retry unchanged."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "A frames export stopped on a limit names its reason in both logs",
-      "updated": "2027-01-01T07:52:17",
-      "worktree": "../Detent-wt/detent/hunt-export-refusal-reason"
+      "updated": "2027-01-01T08:34:41",
+      "worktree": ""
     },
     "hunt-faultfs-dirty-rules": {
       "accepted": {},
