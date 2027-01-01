@@ -320,7 +320,12 @@ void export_limit(const std::filesystem::path &cert) {
 	for (auto deadline = std::chrono::steady_clock::now() + 5s; found.empty() && std::chrono::steady_clock::now() < deadline;
 		 std::this_thread::sleep_for(10ms))
 		found = lines->containing("frames export for session");
-	check(found.size() == 1 && found[0].find(expected) != std::string::npos);
+	if (found.size() != 1 || found[0].find(expected) == std::string::npos) {
+		std::cerr << "export limit log: " << found.size() << " lines, expected \"" << expected << "\"\n";
+		for (const auto &line : found)
+			std::cerr << "  got \"" << line << "\"\n";
+		check(false);
+	}
 	server.stop();
 	std::filesystem::remove_all(directory);
 	auto history = directory;
