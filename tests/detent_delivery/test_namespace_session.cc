@@ -279,6 +279,8 @@ void run(const std::filesystem::path &certificates, bool compressed) {
 		check(false);
 	} catch (const t::SessionResetError &error) {
 		check(error.reason() == t::SessionResetReason::SourceBehind);
+		// The message carries what the authority answered: its status and error.
+		check(std::string_view(error.what()) == "distribution session reset: source_behind (503 source_behind)");
 	}
 	check(store == kept);
 	server.behind = false;
@@ -318,6 +320,7 @@ void run(const std::filesystem::path &certificates, bool compressed) {
 		check(false);
 	} catch (const t::SessionResetError &error) {
 		check(error.reason() == t::SessionResetReason::Expired);
+		check(std::string_view(error.what()) == "distribution session reset: expired (410 session_expired)");
 	}
 	server.stop = true;
 	server.thread.join();

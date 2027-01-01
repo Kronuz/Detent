@@ -77,7 +77,7 @@ void FramesExport::count(d::WorkBudget &budget) {
 		const bool finished = encoder_->step(scratch_, std::min<std::size_t>(budget.bytes, 16384));
 		budget.bytes -= std::min(budget.bytes, scratch_.size());
 		if (scratch_.size() > maximum_ - total_)
-			throw std::length_error("session answer above the delivery bound");
+			throw std::length_error("session answer above the delivery bound of " + std::to_string(maximum_) + " bytes");
 		total_ += scratch_.size();
 		scratch_.clear();
 		if (finished) {

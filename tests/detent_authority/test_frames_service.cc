@@ -16,6 +16,8 @@
 #include <fstream>
 #include <http_asio_tls.h>
 #include <iostream>
+#include <logger.h>
+#include <mutex>
 #include <rapidjson/document.h>
 #include <source_location>
 #include <unistd.h>
@@ -207,6 +209,124 @@ struct DiskFiles final : h::Files {
 		return {std::istreambuf_iterator<char>(in), {}};
 	}
 };
+constexpr const char *kWriter = "0123456789abcdef0123456789abcdef", *kReader = "fedcba9876543210fedcba9876543210",
+					 *kWatcher = "00112233445566778899aabbccddeeff";
+// One voter, a layout whose every seal writes the `layout` table, and the test's three credentials.
+a::ServiceOptions base_options(const std::filesystem::path &directory, std::size_t seal_transactions) {
+	a::ServiceOptions options;
+	options.directory = directory;
+	options.requests = 8;
+	// No D136 idle seal while the test walks the cursors: the oracle is the layout at one seal.
+	options.seal_after = std::chrono::minutes(1);
+	options.node.context.cluster[0] = 'c';
+	options.node.context.group[0] = 'g';
+	options.node.context.epoch[0] = 'e';
+	options.node.configuration.cluster = options.node.context.cluster;
+	options.node.configuration.configuration = options.node.context.group;
+	options.node.configuration.local = 1;
+	options.node.configuration.voters = {1};
+	auto &policy = options.node.application.layout;
+	policy.seal_transactions = seal_transactions;
+	policy.period = 1; // Every seal writes the table the oracle reads.
+	policy.carry_count = 0;
+	policy.alpha_num = 1;
+	policy.alpha_den = 2;
+	options.credentials.push_back({kWriter, "writer", {"ns", "d.*"}});
+	options.credentials.push_back({kReader, "reader", {"ns"}, {}, 1, false});
+	options.credentials.push_back({kWatcher, "watcher", {"*"}, {}, 1, false});
+	return options;
+}
+// The lines the logger emits, for the test to read by value.
+struct Captured final : Logger {
+	std::mutex mutex;
+	std::vector<std::string> lines;
+	void log(int, std::string_view text, bool, bool) override {
+		std::lock_guard lock(mutex);
+		lines.emplace_back(text);
+	}
+	std::vector<std::string> containing(std::string_view needle) {
+		std::lock_guard lock(mutex);
+		std::vector<std::string> found;
+		for (const auto &line : lines)
+			if (line.find(needle) != std::string::npos)
+				found.push_back(line);
+		return found;
+	}
+};
+// A frames export stopped on the delivery bound (an injected 512 bytes) answers 503
+// distribution_unavailable and the authority's log names the session, its principal and the bound,
+// once.
+void export_limit(const std::filesystem::path &cert) {
+	auto capture = std::make_unique<Captured>();
+	auto *lines = capture.get();
+	Logging::config.log_level = LOG_DEBUG;
+	Logging::add_handler(std::move(capture));
+	const auto directory = std::filesystem::current_path() / ".scratch" / ("frames-limit-" + std::to_string(getpid()));
+	auto options = base_options(directory, 3);
+	options.delivery.bytes = 512;
+	const auto context = options.node.context;
+	const auto identity = "\"cluster\":\"" + hex(context.cluster) + "\",\"group\":\"" + hex(context.group) +
+						  "\",\"epoch\":\"" + hex(context.epoch) + "\",";
+	a::Service authority(options);
+	auto tls = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
+	reactor::tls::configure(*tls, {(cert / "one.pem").string(), (cert / "one.key").string(), (cert / "ca.pem").string()},
+							reactor::tls::Role::Server);
+	http::HttpAsioService server(
+		authority, 1, http::Limits{.max_clients = 4, .max_in_flight = 4, .idle_timeout = 0ms, .header_timeout = 0ms, .inactivity_timeout = 0ms, .tls_handshake = 2s},
+		http::Tls{tls});
+	http::AsioBindOptions bind;
+	bind.address = "127.0.0.1";
+	server.set_bind_options(bind);
+	server.start(0);
+	const asio::ip::tcp::endpoint endpoint{asio::ip::address_v4::loopback(), server.port()};
+	auto call = [&](std::string_view path, const std::string &fields) {
+		return request(endpoint, cert, path, "{" + identity + fields + "}", kWriter);
+	};
+	Response open;
+	for (auto deadline = std::chrono::steady_clock::now() + 5s; std::chrono::steady_clock::now() < deadline;) {
+		open = call("/open", "\"expected_generation\":0,\"nonce\":\"6e000000000000000000000000000000\"");
+		if (open.status == 200)
+			break;
+		std::this_thread::sleep_for(20ms);
+	}
+	check(open.status == 200);
+	const auto generation = std::to_string(std::stoull(open.body.substr(open.body.find("\"generation\":") + 13)));
+	// Sixty knobs: the namespace's full copy is well above 512 bytes.
+	for (unsigned i = 0; i < 60; ++i) {
+		const auto reply = call("/transactions", "\"generation\":" + generation + ",\"sequence\":" + std::to_string(i + 1) +
+													 ",\"namespace\":\"ns\",\"operations\":[{\"key\":\"ns:k" +
+													 std::to_string(i) + "\",\"value\":{\"default\":" + std::to_string(i) + "}}]");
+		check(reply.status == 200);
+	}
+	const auto opened = request(endpoint, cert, "/distribution/session/open",
+								"{\"profile\":1,\"coding\":\"raw\",\"namespaces\":[[\"ns\"]]}", kWriter);
+	check(opened.status == 200);
+	rapidjson::Document json;
+	json.Parse(opened.body.c_str());
+	const std::string id = json["session"].GetString();
+	Response refused;
+	for (unsigned attempts = 0; attempts < 200; ++attempts) {
+		refused = request(endpoint, cert, "/distribution/session/next",
+						  "{\"session\":\"" + id + "\",\"namespaces\":[[\"ns\"]],\"wait_ms\":50,\"seal\":18446744073709551615}",
+						  kWriter);
+		if (refused.status != 204)
+			break;
+	}
+	check(refused.status == 503 && refused.body == "{\"error\":\"distribution_unavailable\"}");
+	const auto expected = "frames export for session " + id +
+						  " (writer) stopped at a limit: session answer above the delivery bound of 512 bytes; "
+						  "answered 503 distribution_unavailable";
+	std::vector<std::string> found;
+	for (auto deadline = std::chrono::steady_clock::now() + 5s; found.empty() && std::chrono::steady_clock::now() < deadline;
+		 std::this_thread::sleep_for(10ms))
+		found = lines->containing("frames export for session");
+	check(found.size() == 1 && found[0].find(expected) != std::string::npos);
+	server.stop();
+	std::filesystem::remove_all(directory);
+	auto history = directory;
+	history += ".history";
+	std::filesystem::remove_all(history);
+}
 } // namespace
 
 int main(int argc, char **argv) {
@@ -216,29 +336,8 @@ int main(int argc, char **argv) {
 		const auto directory =
 			std::filesystem::current_path() / ".scratch" / ("frames-service-" + std::to_string(getpid()));
 		std::filesystem::create_directories(directory.parent_path());
-		a::ServiceOptions options;
-		options.directory = directory;
-		options.requests = 8;
-		// No D136 idle seal while the test walks the cursors: the oracle is the layout at one seal.
-		options.seal_after = std::chrono::minutes(1);
-		options.node.context.cluster[0] = 'c';
-		options.node.context.group[0] = 'g';
-		options.node.context.epoch[0] = 'e';
-		options.node.configuration.cluster = options.node.context.cluster;
-		options.node.configuration.configuration = options.node.context.group;
-		options.node.configuration.local = 1;
-		options.node.configuration.voters = {1};
-		auto &policy = options.node.application.layout;
-		policy.seal_transactions = argc == 3 ? std::stoul(argv[2]) : 3; // a larger one gives the Entries tier more answers
-		policy.period = 1; // Every seal writes the table the oracle reads.
-		policy.carry_count = 0;
-		policy.alpha_num = 1;
-		policy.alpha_den = 2;
-		const std::string writer = "0123456789abcdef0123456789abcdef", reader = "fedcba9876543210fedcba9876543210",
-						  watcher = "00112233445566778899aabbccddeeff";
-		options.credentials.push_back({writer, "writer", {"ns", "d.*"}});
-		options.credentials.push_back({reader, "reader", {"ns"}, {}, 1, false});
-		options.credentials.push_back({watcher, "watcher", {"*"}, {}, 1, false});
+		auto options = base_options(directory, argc == 3 ? std::stoul(argv[2]) : 3); // a larger one gives the Entries tier more answers
+		const std::string writer = kWriter, reader = kReader, watcher = kWatcher;
 		const auto context = options.node.context;
 		const auto identity = "\"cluster\":\"" + hex(context.cluster) + "\",\"group\":\"" + hex(context.group) +
 							  "\",\"epoch\":\"" + hex(context.epoch) + "\",";
@@ -494,6 +593,7 @@ int main(int argc, char **argv) {
 		auto history = directory;
 		history += ".history";
 		std::filesystem::remove_all(history);
+		export_limit(cert);
 		std::cout << stores.size() << " cursors over HTTP byte for byte against the voter's history (" << bytes
 				  << " bytes): " << full << " full copies, " << blocks << " blocks, " << entries << " entries, "
 				  << idle << " idle; cut " << table.base.last << ", ring from " << s << ", head " << head << " after "
