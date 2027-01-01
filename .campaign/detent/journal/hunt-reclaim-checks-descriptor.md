@@ -1,6 +1,6 @@
 # hunt-reclaim-checks-descriptor: journal
 
-State: ready for review (evidence round at completion:3649fe9)
+State: waiting on jobs 270101-023400-659249 270101-023408-206031 270101-023414-21a2a6 270101-023420-8f85cf
 Quest: .campaign/detent/quests/hunt-reclaim-checks-descriptor.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read iteration job 270101-023113-a89a22; then mutants m1 (no descriptor check for candidates) and m2 (no recheck on a failed open), round evidence.
+1. Read jobs: head 270101-023400-659249 (A1, A2), m1 fails-without 270101-023408-206031 (A1), m2 fails-without 270101-023414-21a2a6 (A1), suite 270101-023420-8f85cf (A2); CI on the pushed branch (A4).
 
 ## Blocked on
 
@@ -34,7 +34,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 270101-023400-659249 (running); fails without: 270101-023408-206031 (m1), 270101-023414-21a2a6 (m2) |
+| A2 | 270101-023400-659249, 270101-023420-8f85cf (running) |
+| A3 | [artifact] `CHANGELOG.md` (2027-01-01, Fixed: "A reclaimed file is checked on the descriptor it opened") |
+| A4 | CI on completion:3649fe9 (pushed) |
 
 ## Result
 
