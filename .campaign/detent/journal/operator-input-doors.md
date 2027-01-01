@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: change 3 and shapes 31-40 are committed (Detent:7134b649), probes 270101-160348-c29db0 (clang++) and 270101-160353-abc0ab (g++-16) pending; changes 2 and 1 are Next
+State: working: change 3 and shapes 31-40 are committed and probed (Detent:7134b649); changes 2 and 1 are Next, nothing in flight
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -102,18 +102,16 @@ Done and committed: the sites table; change 3 (Detent:df7b4069); the lists' rule
 every maker of an Args and shapes 31-40 (Detent:7134b649). Nothing of changes 2 and 1 is written.
 Contributors take no holds: every compile is a job, so write a step whole, then probe it.
 
-1. Read probes 270101-160348-c29db0 and 270101-160353-abc0ab whole (`campaign job log -n 100000`):
-   args_probes shapes 1-40 at Detent:7134b649, no cmake build. Expected: control PASS (it reads
-   `given` of a refused flag and variable), two-mains PASS, 40 PASS; 28, 29, 33-37, 39, 40 fail on
-   `no matching function for call to 'args'` in their block and name `ListedTable`. A shape whose
-   first error is outside its block is fixed in args.hh, never in the script (D152).
-2. The full-build probe 270101-155049-9816e8 (Detent:df7b4069) showed no compile error in its first
-   98 of 291 objects (relay, authority and agent main.cc, the dumper's config.cc among them) and
-   then ran into its 30-minute build bound at load 26: it proved nothing past that. Submit the next
-   one with `--minutes 60` and a build of only the targets the tests need (`cmake --build DIR
-   --target release_config_dump detent-agent detent-reader detent-relay detent-authority
-   test_agent_cli test_state_door test_set_sources ...`), its ctest line as 9816e8's
-   (`campaign job show 270101-155049-9816e8` has both commands).
+1. Change 3 is probed. 270101-155049-9816e8 at Detent:df7b4069: the tree builds whole (291/291,
+   clang++), its nine targeted tests pass (test_release_imports, _names, config_effective,
+   config_selftest, agent_cli, state_door, set_sources, authority_daemon, bindir), and shapes 28 and
+   29 failed outside their blocks on Args' static_assert. Detent:7134b649 fixes that in args.hh
+   (`ListedTable`): 270101-160348-c29db0 (clang++) and 270101-160353-abc0ab (g++-16) pass the
+   control, two-mains and all 40 shapes, each of 31-40 naming its rule.
+2. Not probed: the tree's build at Detent:7134b649 (args.hh and testing.hh changed after 9816e8; only
+   args_probes ran). The next full-build probe covers it with change 2; it needs `--minutes 60` at
+   today's load (9816e8's build took 25 of its 30 minutes), its commands as 9816e8's
+   (`campaign job show 270101-155049-9816e8`).
 3. Change 2. Keep the name and signature `detent_cli_main(TARGET ROLE)` so the twins' three calls
    stand (tests/detent_agent/CMakeLists.txt:12, :32; tests/detent_authority/CMakeLists.txt:132):
    `add_library(detent_cli_main_object OBJECT detent_cli/main.cc)` (links nothing; it needs only
@@ -189,8 +187,8 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | Criterion | Evidence |
 |---|---|
 | A1 | none at this head yet (round 4's: history) |
-| probe | 270101-155049-9816e8 at Detent:df7b4069: no compile error in 98 of 291 objects, then its build bound; nothing past that |
-| probe | 270101-160348-c29db0 (clang++), 270101-160353-abc0ab (g++-16) at Detent:7134b649, pending: args_probes shapes 1-40 |
+| probe | 270101-155049-9816e8 at Detent:df7b4069: 291/291 built, 9/9 targeted tests pass, shapes 1-27 and 30 PASS, 28 and 29 FAIL (first error in args.hh) |
+| probe | 270101-160348-c29db0 (clang++), 270101-160353-abc0ab (g++-16) at Detent:7134b649: control, two-mains and shapes 1-40 PASS; untagged, A1's jobs run at the round's head |
 | A2 | none at this head yet |
 | A3 | none at this head yet |
 | A5 | none at this head yet |
