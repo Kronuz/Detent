@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: waiting on jobs 270101-111537-50e91e 270101-111542-69d694 270101-111547-add275 270101-111550-ef7465
+State: waiting on CI (A4) at the pushed head; jobs done: 270101-111537-50e91e 270101-111542-69d694 270101-111547-add275 270101-111550-ef7465
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for the jobs (A1 head 50e91e, A1 mutant 4f6248, A2 head add275, A2 main ef7465), fill Evidence and Result.
+1. Read CI (bindings-ubuntu-24.04, bindings-macos-15) at the head for A4; the Bottles failure predates the quest (CI at edffd7d8 already failed it).
 
 ## Blocked on
 
@@ -34,13 +34,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | head 270101-111537-50e91e: the fixture binary prints `dependent: t:rev = 7, revision Some(1)` with no DYLD/LD/RUSTFLAGS variable (macOS; LC_RPATH of the binary shown). Fails without: 270101-111542-69d694 at refs/mutants/hunt-rust-dependent-rpath (f36bc07be8ea, main's build.rs and Cargo.toml): `dyld: Library not loaded: @rpath/libdetent_testing.dylib ... no LC_RPATH's found`, exit 134 |
+| A2 | head 270101-111547-add275: test_reader_scenarios, test_reader_exports, test_reader_exports_unlisted, test_testing_exports, detent_rust_test and detent_rust_test_dependent pass; install name `@rpath/libdetent_reader.1.dylib`, LC_ID_DYLIB as at main (270101-111550-ef7465, same five tests pass, same install name). CMake's library targets are untouched (Linux soname: CI) |
+| A3 | `bindings/rust/README.md` ("A crate that depends on detent-rust") |
+| A4 | CI at the pushed head (see below) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+`detent-rust` declares `links = "detent_reader"` and build.rs publishes the reader and test-writer directories as `DEP_DETENT_READER_LIBDIR` and `DEP_DETENT_READER_TESTING_LIBDIR`; a dependent's three-line build.rs turns them into an rpath. Fixture `bindings/rust/fixtures/dependent` (run by `run.sh`, CTest `detent_rust_test_dependent`, selected by CI's existing `detent_rust_test` pattern, workflow unchanged) starts with no library-path variable: passes at the head, aborts on the load at main's build.rs. Docs: `bindings/rust/README.md`. Open: the Linux leg runs in CI only; the site's Rust reference page (outside this quest's file set) does not yet link the README.
+Earlier round (jobs 105018.. to 105027..) failed at my build command (ctest names passed as ninja targets), not at the code.
 
 ## Rulings I made
 
