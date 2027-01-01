@@ -83,7 +83,7 @@ void ProvisionedDirectory::verify_name() const {
 		throw std::runtime_error("provisioned directory was replaced");
 }
 ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::path &input, unsigned mode,
-														Sync sync) {
+														Sync sync, uid_t caller) {
 	if (input.empty() || input.native().size() > 4096 || !sync || (mode & ~0777u) || (mode & 0022) ||
 		(mode & 0700) != 0700)
 		throw std::invalid_argument("invalid directory provisioning options");
@@ -104,7 +104,6 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 		pending.insert(pending.begin(), parts.begin(), parts.end());
 	};
 	prepend(path.is_absolute() ? path : std::filesystem::current_path() / path);
-	const auto caller = ::geteuid();
 	// `walked` names the directory `parent` holds, as the walk reached it.
 	std::filesystem::path walked = "/";
 	File parent{open_anchor(walked)};
@@ -211,7 +210,7 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	return result;
 }
 ProvisionedDirectory provision_directory(const std::filesystem::path &path, unsigned mode) {
-	return detail::DirectoryProvisioning::run(path, mode, synchronize);
+	return detail::DirectoryProvisioning::run(path, mode, synchronize, ::geteuid());
 }
 ProvisionedDirectory open_directory(const std::filesystem::path &path) {
 	File opened{::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)};

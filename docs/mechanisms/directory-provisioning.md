@@ -43,14 +43,31 @@ The leaf's owner, mode and access control list are its caller's to judge, by the
 R2 for the state directory (`docs/mechanisms/state-door.md`), the store's owner check for a managed
 store (`docs/mechanisms/agent-store.md`).
 
+## The reader's walk
+
+The reader core and the prepared reader open a store with `open_publisher_directory`
+(`src/detent_local/generation_file_access.hh`), the same walk from `/` under the same two checks
+(`directory_refusal`, `link_refusal`), with the store's publisher as the owner. It differs only at
+the leaf, which is the store itself: it must be the publisher's and writable by no one else, sticky
+or not (`publisher directory has an unexpected owner`, `publisher directory is group- or
+other-writable`), and a link there is followed by the rule, since the reader hands back the
+descriptor, not a name. So a sticky ancestor such as Linux's `/tmp`, the caller's own link and a
+relative path below a trusted working directory open, as they provision. A refusal names the
+component: `publisher directory has untrusted ancestry: <component> <reason>` for a directory and
+`publisher directory has an untrusted alias: <component> <reason>` for a link.
+
 ## Tests
 
 `tests/detent_local/test_directory.cc`: the caller's link at the first (relative path) and a middle
 component provisions and the reader opens the store; a link as the leaf, an other-writable and a
-`0775` ancestor, and the caller's link into an other-writable directory are refused; the rule on
-another user's link, by value; another user's directory of the system (macOS's `/var/at`) is
-refused, and as root a foreign-owned ancestor and link; a compliant tree, a sticky ancestor and the
-system temporary directory provision; a component swapped between two walks and during one (at the
+`0775` ancestor, and the caller's link into an other-writable directory are refused, and the reader
+refuses the `0775` ancestor; a relative path below an other-writable working directory's ancestor is
+refused by both walks; the rule on another user's link, by value; another user's directory of the
+system (macOS's `/var/at`) is refused, and as root a foreign-owned ancestor and link; without root,
+the caller's link in the system's sticky `/tmp`, walked as another uid (`DirectoryProvisioning::run`'s
+`caller`), is refused by both walks as a link that user does not own; a compliant tree, a sticky
+ancestor and the system temporary directory provision, the reader opens the store below the sticky
+ancestor and refuses the sticky directory as a store; a component swapped between two walks and during one (at the
 barrier after its parent is entered) for a link into an other-writable directory is refused. Each
 case prints its own `ok` or `FAIL` line. The door tests hold the callers' side:
 `tests/detent_cli/test_state_door.cc` (macOS, an ancestor whose inheritable entry grants everyone
@@ -58,3 +75,5 @@ write is refused before S is created), `tests/detent_cli/test_state_door_contain
 user's ancestor and link are refused, the caller's own link is followed; the caller's own parent
 with a default entry provisions) and `tests/detent_authority/test_founding.py` (`linked-home`: a
 HOME that is the caller's own link founds; `group-writable`: a `0775` ancestor is refused naming it).
+`tests/detent_local/test_trusted_paths.cc` (as root) holds the reader's: the publisher's own link and a
+root alias in a sticky directory open, another user's link is refused.

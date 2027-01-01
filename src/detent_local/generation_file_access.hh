@@ -4,6 +4,7 @@
 #include "detent_local/generation.hh"
 #include "detent_local/paged_layout.hh"
 #include "detent_local/store_table.hh"
+#include "directory.hh"
 #include "generation_mapping.hh"
 #include <array>
 #include <cerrno>
@@ -96,6 +97,9 @@ inline constexpr int directory_search = O_SEARCH | O_DIRECTORY | O_CLOEXEC | O_N
 #else
 inline constexpr int directory_search = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW;
 #endif
+// The store's directory, walked from `/` one component at a time under provisioning's rule (D282,
+// directory.hh): a store provisioning accepts is one the reader opens. The leaf must be `owner`'s and
+// writable by no one else; a link at any position is followed by the same rule.
 inline int open_publisher_directory(const std::filesystem::path &path, uid_t owner) {
 	DETENT_COUNT(directory_trust, 1);
 	if (path.empty() || path.native().find('\0') != std::string::npos)
@@ -103,10 +107,11 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 	const auto absolute = path.is_absolute() ? path : std::filesystem::current_path() / path;
 	RecoveryFile current(::open("/", directory_search));
 	struct stat anchor{};
-	if (current.fd < 0 || ::fstat(current.fd, &anchor) != 0 || anchor.st_uid != 0 ||
-	    !S_ISDIR(anchor.st_mode) || (anchor.st_mode & 0022) ||
-	    !internal::acceptable_acl(current.fd, internal::AclPolicy::DenialsAllowed))
+	if (current.fd < 0 || ::fstat(current.fd, &anchor) != 0 || !directory_refusal(current.fd, anchor, owner).empty())
 		throw std::runtime_error("cannot open publisher directory anchor");
+	auto refuse = [](const char *what, const std::filesystem::path &component, const std::string &reason) {
+		throw std::runtime_error(std::string(what) + ": " + component.string() + " " + reason);
+	};
 	std::vector<std::unique_ptr<RecoveryFile>> parents;
 	std::deque<std::filesystem::path> pending;
 	auto prepend = [&](const std::filesystem::path &target) {
@@ -119,6 +124,8 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			pending.push_front(*it);
 	};
 	prepend(absolute);
+	// `walked` names the directory `current` holds, as the walk reached it.
+	std::filesystem::path walked = "/";
 	unsigned components = 0, links = 0;
 	while (!pending.empty()) {
 		if (++components > 256)
@@ -131,6 +138,7 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			if (!parents.empty()) {
 				std::swap(current.fd, parents.back()->fd);
 				parents.pop_back();
+				walked = walked.parent_path();
 			}
 			continue;
 		}
@@ -148,10 +156,13 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 				continue;
 			}
 			if (!S_ISLNK(entry.st_mode))
-				throw std::runtime_error("publisher directory has untrusted ancestry");
-			struct stat parent{}, after{};
-			if (++links > 40 || entry.st_uid != 0 || ::fstat(current.fd, &parent) != 0 || parent.st_uid != 0)
-				throw std::runtime_error("publisher directory has an untrusted alias");
+				refuse("publisher directory has untrusted ancestry", walked / part, "is not a directory");
+			// The link's directory already passed the rule, so only `owner` or root could have made it.
+			if (auto reason = link_refusal(entry, owner); !reason.empty())
+				refuse("publisher directory has an untrusted alias", walked / part, reason);
+			if (++links > 40)
+				refuse("publisher directory has an untrusted alias", walked / part, "leads through too many symbolic links");
+			struct stat after{};
 			std::array<char, 4097> target{};
 			const auto count = ::readlinkat(current.fd, part.c_str(), target.data(), target.size());
 			if (count <= 0 || std::size_t(count) >= target.size() ||
@@ -165,24 +176,30 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 					std::swap(current.fd, parents.back()->fd);
 					parents.pop_back();
 				}
+				walked = "/";
 			}
 			prepend(resolved);
 			continue;
 		}
 		struct stat held{}, named{};
-		if (::fstat(next.fd, &held) != 0 || !S_ISDIR(held.st_mode) ||
-		    (held.st_uid != 0 && held.st_uid != owner) || (held.st_mode & 0022) ||
-		    !internal::acceptable_acl(next.fd, internal::AclPolicy::DenialsAllowed) ||
-		    ::fstatat(current.fd, part.c_str(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
+		if (::fstat(next.fd, &held) != 0)
+			throw std::runtime_error("cannot inspect publisher directory component");
+		if (auto reason = directory_refusal(next.fd, held, owner); !reason.empty())
+			refuse("publisher directory has untrusted ancestry", walked / part, reason);
+		if (::fstatat(current.fd, part.c_str(), &named, AT_SYMLINK_NOFOLLOW) != 0 ||
 		    held.st_dev != named.st_dev || held.st_ino != named.st_ino)
 			throw std::runtime_error("publisher directory has untrusted ancestry");
 		parents.push_back(std::make_unique<RecoveryFile>(-1));
 		std::swap(current.fd, parents.back()->fd);
 		std::swap(current.fd, next.fd);
+		walked /= part;
 	}
+	// The leaf is the store itself: `owner`'s, and a sticky one is still writable by others.
 	struct stat final_status{};
 	if (::fstat(current.fd, &final_status) != 0 || final_status.st_uid != owner)
 		throw std::runtime_error("publisher directory has an unexpected owner");
+	if (final_status.st_mode & 0022)
+		throw std::runtime_error("publisher directory is group- or other-writable");
 	return std::exchange(current.fd, -1);
 }
 } // namespace detent::local::detail

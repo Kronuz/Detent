@@ -162,10 +162,25 @@ void walk_cases(const std::filesystem::path &root) {
 				 [&] { l::provision_directory(root / "to-open" / "a", 0700); });
 	fs::create_directories(root / "group-store" / "s");
 	fs::permissions(root / "group-store", perms::owner_all | perms::group_all | perms::others_read | perms::others_exec);
-	refused_with("the reader refuses a store below a group-writable ancestor", "publisher directory has untrusted ancestry",
+	refused_with("the reader refuses a store below a group-writable ancestor",
+				 "publisher directory has untrusted ancestry: " + (physical / "group-store").string() +
+					 " is group- or other-writable (mode 0775)",
 				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory(root / "group-store" / "s", ::geteuid())); });
 	stays_absent("other-writable middle component", root / "open" / "a");
 	stays_absent("group-writable middle component", root / "group" / "a");
+	// A relative path is walked from `/`, so the working directory's ancestors are checked as well.
+	fs::create_directories(root / "open" / "inner" / "s");
+	fs::permissions(root / "open" / "inner", perms::owner_all);
+	fs::current_path(root / "open" / "inner");
+	refused_with("relative path below an other-writable ancestor",
+				 component(physical / "open") + " is group- or other-writable (mode 0777)",
+				 [&] { l::provision_directory("a", 0700); });
+	refused_with("the reader refuses a relative store below an other-writable ancestor",
+				 "publisher directory has untrusted ancestry: " + (physical / "open").string() +
+					 " is group- or other-writable (mode 0777)",
+				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory("s", ::geteuid())); });
+	fs::current_path(working);
+	stays_absent("relative path below an other-writable ancestor", root / "open" / "inner" / "a");
 	// Another user's directory or link: the rule by value, then the walk on a directory of the system's
 	// (macOS's /var/at) and, as root, on ones it gives away.
 	const uid_t caller = ::geteuid(), other = caller == 4242 ? 4243 : 4242;
@@ -209,6 +224,27 @@ void walk_cases(const std::filesystem::path &root) {
 		stays_absent("foreign-owned link", root / "middle" / "real" / "c");
 	} else
 		std::cout << "skip foreign-owned middle component and link: needs root to chown\n";
+	// The attacker's own case without root: the caller's link in the system's sticky /tmp, walked as
+	// another user, is a link that user does not own.
+	const auto shared = fs::canonical("/tmp");
+	struct stat shared_status{};
+	if (caller != 0 && ::stat(shared.c_str(), &shared_status) == 0 && shared_status.st_uid == 0 &&
+		(shared_status.st_mode & S_ISVTX)) {
+		const auto planted_link = shared / ("detent-walk-link-" + std::to_string(::getpid()));
+		fs::create_directories(root / "planted");
+		fs::create_directory_symlink(root / "planted", planted_link);
+		const auto planted_by_caller = "is a symbolic link owned by uid " + std::to_string(caller) + ", not the caller (uid " +
+									   std::to_string(other) + ") or root";
+		refused_with("another user's link, walked as its victim", component(planted_link) + " " + planted_by_caller, [&] {
+			l::detail::DirectoryProvisioning::run(planted_link / "a", 0700, synchronize, other);
+		});
+		refused_with("the reader refuses another user's link",
+					 "publisher directory has an untrusted alias: " + planted_link.string() + " " + planted_by_caller,
+					 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory(planted_link / "a", other)); });
+		fs::remove(planted_link);
+		stays_absent("another user's link, walked as its victim", root / "planted" / "a");
+	} else
+		std::cout << "skip another user's link, walked as its victim: needs a non-root caller and a root-owned sticky /tmp\n";
 	// Compliant trees still provision: an existing private tree, a sticky shared ancestor, and the
 	// system's temporary directory (macOS reaches it through its root-owned /var link).
 	fs::create_directories(root / "tree" / "a" / "b");
@@ -221,6 +257,14 @@ void walk_cases(const std::filesystem::path &root) {
 	fs::create_directories(root / "sticky");
 	fs::permissions(root / "sticky", perms::all | perms::sticky_bit);
 	provisions("sticky shared ancestor", [&] { l::provision_directory(root / "sticky" / "a", 0700).verify_name(); });
+	provisions("the reader opens a store below a sticky ancestor", [&] {
+		l::detail::RecoveryFile held(l::detail::open_publisher_directory(root / "sticky" / "a", ::geteuid()));
+		struct stat opened{}, expected{};
+		check(::fstat(held.fd, &opened) == 0 && ::stat((root / "sticky" / "a").c_str(), &expected) == 0);
+		check(opened.st_dev == expected.st_dev && opened.st_ino == expected.st_ino);
+	});
+	refused_with("the reader refuses a sticky store", "publisher directory is group- or other-writable",
+				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory(root / "sticky", ::geteuid())); });
 	const auto temporary = fs::temp_directory_path() / ("detent-walk-" + std::to_string(::getpid()));
 	provisions("system temporary directory", [&] { l::provision_directory(temporary / "a", 0700).verify_name(); });
 	fs::remove_all(temporary);
@@ -243,7 +287,7 @@ void walk_cases(const std::filesystem::path &root) {
 	swap_name = "a";
 	swap_target = "open";
 	refused_with("swap during the walk", component(physical / "race" / "open") + " is group- or other-writable (mode 0777)",
-				 [&] { l::detail::DirectoryProvisioning::run(race / "a" / "b" / "c", 0700, synchronize); });
+				 [&] { l::detail::DirectoryProvisioning::run(race / "a" / "b" / "c", 0700, synchronize, ::geteuid()); });
 	check(swap_parent.empty());
 	stays_absent("swap during the walk", race / "a.real" / "b" / "c");
 	stays_absent("swap during the walk", race / "open" / "b");
@@ -256,7 +300,7 @@ int main() {
 		std::filesystem::create_directories(root);
 		std::filesystem::permissions(root, std::filesystem::perms::owner_all);
 		const auto nested = root / "reference" / "a" / "b";
-		auto reference = l::detail::DirectoryProvisioning::run(nested, 0700, synchronize);
+		auto reference = l::detail::DirectoryProvisioning::run(nested, 0700, synchronize, ::geteuid());
 		reference.verify_name();
 		check(mode(nested) == 0700 && mode(nested.parent_path()) == 0700);
 		const auto barriers = calls;
@@ -265,7 +309,7 @@ int main() {
 			calls = 0;
 			fail_at = index;
 			const auto candidate = root / ("failure-" + std::to_string(index)) / "a" / "b";
-			rejects([&] { l::detail::DirectoryProvisioning::run(candidate, 0700, synchronize); });
+			rejects([&] { l::detail::DirectoryProvisioning::run(candidate, 0700, synchronize, ::geteuid()); });
 			check(calls == index);
 			fail_at = 0;
 			auto retried = l::provision_directory(candidate, 0700);
@@ -289,7 +333,7 @@ int main() {
 		calls = 0;
 		replacement = root / "replaced" / "a" / "b";
 		replace_at = barriers;
-		rejects([&] { l::detail::DirectoryProvisioning::run(replacement, 0700, synchronize); });
+		rejects([&] { l::detail::DirectoryProvisioning::run(replacement, 0700, synchronize, ::geteuid()); });
 		check(calls == barriers);
 		replace_at = 0;
 		std::filesystem::remove_all(root);
