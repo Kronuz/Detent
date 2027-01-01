@@ -116,12 +116,8 @@ non-root test walks as another user. Docs: docs/mechanisms/directory-provisionin
   walk do, except in a sticky ancestor (never the leaf): Linux's /tmp is 1777 and the CLI's runtime
   fallback and every Linux test HOME live there; others cannot rename or remove what they do not own
   in it, and anything they plant there is refused by the owner rule.
-- Links: the quest says refuse a link at any position. A literal reading refuses macOS's /var and /tmp
-  (TMPDIR is /var/folders/...) and FreeBSD's /home, honest layouts the lead said must not be narrowed.
-  So the publisher walk's alias rule is kept: a root-owned link in a root-owned directory, never the
-  last component, is resolved component by component (absolute targets restart at /, checked); every
-  other link is refused. No caller-made link is followed, so the quest's tests (caller-made links) hold.
+- Links (D280, superseded by D282): the round 1-2 alias-only rule is replaced by link_refusal.
 - The anchor (/ or the working directory) is checked by the same rule.
-- The publisher walk is not changed (outside the file set, and it has no sticky exception).
+- The publisher walk takes the same rule since msg-2 (sticky ancestors accepted there too).
 - Foreign-owner case runs only as root (chown); as non-root the writable cases (0777, 0770) stand in,
   as A1 allows. The jobs here run as the user, so the foreign case is printed as skipped.
