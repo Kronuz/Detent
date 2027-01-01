@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: blocked on lead: file set lacks the paths both logs need (see Blocked on)
+State: evidence round at 911e3375f5e0
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,21 +9,20 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 
 ## Doing
 
-- Read the paths: authority catch at service_runtime.cc:1517 (`length_error` -> export_limits.add(); terminate()), the limit throw at frames_export.cc:80 (`delivery bound`, other length_errors from history.cc:219/506 carry their own text), agent side `SessionResetError(reason)` (client.cc:74) built from namespace_session.cc:225 where status and error are known, logged by the agent's managed_host.cc:163 as `error.what()`.
-- Probed the build (jobs 270101-064548-59754d, 270101-065029-2aa6c0): `ninja -t commands test_authority_frames_service` lists 111 commands and none names logger: detent_authority_service does not link logger::logger, so no `L_*` line can be written from service_runtime.cc and a test cannot install a `Logging::add_handler` sink.
-- No code written: each side needs a path outside the set.
+- Lead widened the set and ruled: link logger::logger PUBLIC to detent_authority_service; one line per stopped export.
+- Authority: service_runtime.cc catch (`length_error`) logs one `L_WARNING` per stopped export (the slot retires there, so a retry is a new export, never per frame): `detent-authority: frames export for session <hex> (producer <name>) stopped at a limit: <e.what()>; <stream cut | answered 503 distribution_unavailable>`. frames_export.cc's throw now reads `session answer above the delivery bound of N bytes`. Other `length_error`s (history.cc bounds) carry their own what(), so the reason is exact per limit.
+- Agent: `SessionResetError(reason, refusal)`; namespace_session.cc builds refusal as `<status> <error>` (error cut to 64 bytes, printable only), message `distribution session reset: unavailable (503 distribution_unavailable)`. A cut stream already reads `session response truncated`. managed_host.cc logs `error.what()`, so the agent log carries it unchanged.
+- Tests: test_frames_service.cc `export_limit` (injected delivery.bytes=512, capturing Logger handler, checks 503 body, the exact line, exactly one line); test_namespace_session.cc (source_behind 503 and expired 410 messages by value); test_client_reset.cc (message with and without refusal).
+- Mutants (local branches, not pushed): mutant/a1-no-log 392f5cbc9048 (no log line), mutant/a2-no-refusal 269c2d928e74 (message drops the refusal).
+- Iteration jobs: 270101-065349-3d8b06 (failed: log check, principal empty -> producer), 270101-070006-f38284 (cancelled), 270101-070013-e91793 (failed: same), 270101-070208-00e811 (failed: cleanup before service stop), 270101-070406-ea6ed0 (passed at 911e3375f5e0).
 
 ## Next
 
-1. Lead rules on Blocked on; then: authority `L_WARNING` at the catch naming `e.what()`, the session (hex) and whether the stream had started (503 or cut); `FramesExport` throw gains the bound in bytes; test in test_frames_service.cc with a second Service at `delivery.bytes` small and a capturing `Logger` handler (poll the LOG thread by value).
-2. Agent side: `SessionResetError(reason, status, error)` message `distribution session reset: unavailable (503 distribution_unavailable)`; test_namespace_coordinator.cc checks `diagnostic.error` text by value; test_client_reset.cc checks the message for each case.
+1. Evidence jobs submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
 
 ## Blocked on
 
-The file set cannot reach either log. Paths needed (I touch none until ruled):
-- A1: `src/detent_authority/CMakeLists.txt` (link `logger::logger` PUBLIC to `detent_authority_service`; tests then get the logger transitively, no tests CMake edit). Alternative without logger in the library: a `ServiceOptions` hook `export_refused(std::string_view)` in `src/detent_authority/service.hh`, set in `src/detent_authority/main.cc` (held by operator-input-doors): worse, it needs the held file.
-- A2: `include/detent_delivery/client.hh` (the set names `src/detent_delivery/client.hh`, which does not exist; the header is under include/), `src/detent_delivery/namespace_session.cc` (the only place status and error are known, line 225; its Impl keeps only the reason) and `src/detent_delivery/session_control_internal.hh` if `session_reset_reason` changes. The set's client.cc/coordinator.cc alone cannot carry status and error.
-- Wire, metrics and retry policy unchanged either way (D152). Recommendation: widen the set by `src/detent_authority/CMakeLists.txt`, `include/detent_delivery/client.hh`, `src/detent_delivery/namespace_session.cc`, `src/detent_delivery/session_control_internal.hh`, `tests/detent_delivery/test_namespace_session.cc`; none is held by another active quest that I found (namespace_session.cc was freed in set-docs-site-start's unlock list).
+Nothing.
 
 ## Evidence
 
