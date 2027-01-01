@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: evidence round at 07391aa
+State: waiting on jobs 261231-231122-94a2c4 261231-231127-1384a2 261231-231132-dbb7ce 261231-231136-3899c2 261231-231139-75e031
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Round 2 evidence at completion:07391aa: head test, fails-without at a1/a2/a3 (regenerated), suite, CI.
+1. Read round 2 jobs at completion:07391aa: head 261231-231122-94a2c4, a1 261231-231127-1384a2, a2 261231-231132-dbb7ce, a3 261231-231136-3899c2, suite 261231-231139-75e031; CI on the pushed branch (A5).
 
 ## Blocked on
 
