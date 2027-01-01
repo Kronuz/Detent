@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: ready for review
+State: evidence round at 91b1fff5
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
