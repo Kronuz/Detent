@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: evidence round at 3aee27ae
+State: waiting on jobs 270101-073626-7d6769 270101-073628-417c44 270101-073633-8cf617 (R1: A2 pass at head, A2 fails-without at 9ce88454, suite) and CI
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,6 +21,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 
 ## Next
 
+0. Round-1 jobs: A2 pass 270101-073626-7d6769, A2 fails-without (R1 mutant 9ce88454) 270101-073628-417c44, suite 270101-073633-8cf617; then `campaign accept hunt-export-refusal-reason correctness --confirm R1=<suite job>` (lead/reviewer) and refresh the table below.
 1. Evidence jobs (A1 head 154d88 + mutant 41651e; A2 head 449ff4 + mutant d9ab46; suite 57dd0d) submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
 
 ## Blocked on
@@ -39,7 +40,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 270101-070406-ea6ed0, 270101-070719-154d88; fails without: 270101-072016-8bc911 |
-| A2 | 270101-070637-449ff4; fails without: 270101-070639-d9ab46 |
+| A2 | 270101-073626-7d6769 (adds R1's bound test); fails without: 270101-070639-d9ab46 (refusal dropped), 270101-073628-417c44 (bound dropped) |
 | A3 | 270101-070624-57dd0d (whole suite green, existing frames and coordinator tests unchanged) |
 | A4 | CI on the pushed head (pending) |
 
