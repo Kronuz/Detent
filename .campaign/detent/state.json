@@ -45591,7 +45591,54 @@
       "worktree": ""
     },
     "hunt-open-replaced-name": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T00:50:27",
+          "base": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "blobs": {
+            "CHANGELOG.md": "100644:959bb96592610361927178f9c80c76bef3ec3c27",
+            "CMakeLists.txt": "100644:927669b5a4327482d7f5d0959cf6a458c9b3d31f",
+            "docs/mechanisms/open-existing.md": "100644:66b79c0e47ca777d8ab19043787778240f11162f",
+            "include/completion/posix.h": "100644:cad607ef1688868abfe08340c24d0d4078771113",
+            "include/completion/posix_support.h": "100644:bac1201f47ec54ed1a84a01f4f960ea748b54412",
+            "test/open_replaced_test.cc": "100644:830a4eff345ee936d70224cc74d07182d964829e"
+          },
+          "by": "review",
+          "commit": "40da064b858fd82d21e52153570827d27ec769de",
+          "criteria": "783d852ad0e54206",
+          "diffs": {
+            "CHANGELOG.md": "fb5b07023d7cc914",
+            "CMakeLists.txt": "aabd1634f03aaffe",
+            "docs/mechanisms/open-existing.md": "a01521ff407b197d",
+            "include/completion/posix.h": "0c544bc3008c1e40",
+            "include/completion/posix_support.h": "09c6964fb048a36b",
+            "test/open_replaced_test.cc": "d3d95228cae5e6a1"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-head && ./completion_open_replaced_test state-open-replaced'",
+                  "commit": "40da064b858fd82d21e52153570827d27ec769de",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-000315-fa9f22",
+                  "level": "light",
+                  "seconds": 7.4,
+                  "state": "done",
+                  "what": "open_replaced at head (window, race, bound, refusals)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "9f6af21ada6804d96d25bf0a26000408e38a577e",
+          "reviewed": "7505bac9ef789fb7f393472496c6c9eae211e729",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
       "branch": "quest/detent/hunt-open-replaced-name",
@@ -45630,7 +45677,7 @@
       "risk": "high",
       "status": "review",
       "title": "An open of an existing name that races a replace reopens, not refuses",
-      "updated": "2026-12-31T23:00:58",
+      "updated": "2027-01-01T00:50:27",
       "worktree": "../completion-wt/detent/hunt-open-replaced-name"
     },
     "hunt-peers-close-tests": {
