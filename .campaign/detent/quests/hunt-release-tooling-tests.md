@@ -26,7 +26,7 @@ review N1).
 - A3 `package-e2e.sh` takes the first run's commands from `packaging/homebrew/detent.rb`'s
   caveats (no hand-copied heredoc), and copies no directory nothing reads: the RPM workflow's test
   job passes at the head, and a `none` job shows the heredoc gone.
-- A4 CI is green at the head.
+- A4 [ci] CI is green at the head.
 
 ## Contracts
 
