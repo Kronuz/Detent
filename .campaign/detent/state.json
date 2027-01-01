@@ -22334,6 +22334,21 @@
       "closed": "taken as quest hunt-open-replaced-name in completion: an existing-name open that sees st_nlink 0 reopens (bounded), then std::system_error(ENOENT); other refusals unchanged",
       "id": "msg-1770",
       "text": "For completion's owner (no campaign named completion exists; Detent's quests change completion). Xapiand F10 (quest blob-get-after-relaunch): PosixIO::open_file (include/completion/posix.h:467-485 at c4d6fab; the same at main 202429c) refuses an open of an existing name that races a rename over that name. openat returns the old inode, IO::replace's renameat drops its only name, and validate_file (posix_support.h:101-106) sees st_nlink == 0 and throws the plain std::runtime_error 'journal file requires exclusive ownership and a singly linked regular inode', which a caller cannot tell from a real ownership breach. strata's install activation (include/strata/group/install.hh:673, replace ia.vol-N over app.vol-N) runs 3-5 s after a kill9 relaunch while Xapiand reads blob volumes by name, so a GET answered 500 (cluster gate kill9 seeds 1 and 14). Measured: Xapiand tests/test_blob_replaced.cc, 20000 reads beside 8378 renames, 1287 refused, every one isreg=1 uid=euid mode=0600 nlink=0. Ask: for an open of an existing name (not create), treat st_nlink == 0 as the name having moved between openat and fstat and reopen (bounded), or throw std::system_error (ENOENT) so callers can retry. Meanwhile Xapiand's read_stored reopens on that refusal (bounded)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T23:00:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T23:00:41",
+      "by": "campaign",
+      "closed": "set to review; correctness reviewer launched beside its jobs",
+      "id": "msg-1771",
+      "settles": {
+        "todo": "012ae78f"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-open-replaced-name (its journal says waiting on jobs 261231-225103-69f923 261231-225107-6e71ed 261231-225110-0423f8 261231-225114-0d599c 261231-225118-5f5d26; then launch its correctness review; new): `campaign set hunt-open-replaced-name status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
