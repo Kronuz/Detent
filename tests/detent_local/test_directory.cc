@@ -53,7 +53,14 @@ template <class Operation> void rejects(Operation operation) {
 	}
 	check(rejected);
 }
-// Each refusal case reports its own FAIL line and the run goes on, so one log shows every case.
+// Each case reports its own FAIL line and the run goes on, so one log shows every case.
+void verdict_is(const char *name, const std::string &expected, const std::string &got) {
+	if (got != expected) {
+		++failures;
+		std::cout << "FAIL " << name << ": expected \"" << expected << "\", got \"" << got << "\"\n";
+	} else
+		std::cout << "ok " << name << "\n";
+}
 template <class Operation> void refused_with(const char *name, const std::string &expected, Operation operation) {
 	std::string got = "no refusal";
 	try {
@@ -61,11 +68,7 @@ template <class Operation> void refused_with(const char *name, const std::string
 	} catch (const std::exception &error) {
 		got = error.what();
 	}
-	if (got != expected) {
-		++failures;
-		std::cout << "FAIL " << name << ": expected \"" << expected << "\", got \"" << got << "\"\n";
-	} else
-		std::cout << "ok " << name << "\n";
+	verdict_is(name, expected, got);
 }
 template <class Operation> void provisions(const char *name, Operation operation) {
 	try {
@@ -107,6 +110,68 @@ std::optional<std::filesystem::path> foreign_directory(uid_t caller) {
 		}
 	}
 	return std::nullopt;
+}
+// What a walk did with `path`: "provisioned", "opened" or its refusal.
+std::string provision_verdict(const std::filesystem::path &path) {
+	try {
+		l::detail::DirectoryProvisioning::run(path, 0700, [](int) {}, ::geteuid()).verify_name();
+		return "provisioned";
+	} catch (const std::exception &error) {
+		return error.what();
+	}
+}
+std::string reader_verdict(const std::filesystem::path &path) {
+	try {
+		l::detail::RecoveryFile held(l::detail::open_publisher_directory(path, ::geteuid()));
+		return "opened";
+	} catch (const std::exception &error) {
+		return error.what();
+	}
+}
+// One component limit for both walks, counting every component entered, the caller's links' targets
+// included: a path provisioning accepts is one the reader opens, at every depth around the limit.
+void limit_cases(const std::filesystem::path &root) {
+	namespace fs = std::filesystem;
+	auto deep = root / "count";
+	for (int i = 0; i != 200; ++i)
+		deep /= "c";
+	std::string chain;
+	unsigned accepted = 0, refused = 0, disagreed = 0;
+	for (int depth = 1; depth <= 100; ++depth) {
+		chain += depth == 1 ? "d" : "/d";
+		fs::create_directories(deep / chain / "z");
+		const auto link = deep / ("L" + std::to_string(depth));
+		fs::create_directory_symlink(chain, link);
+		const auto provisioned = provision_verdict(link / "z"), opened = reader_verdict(link / "z");
+		if (provisioned == "provisioned" && opened == "opened")
+			++accepted;
+		else if (provisioned == "managed directory path has too many components" &&
+				 opened == "publisher directory has too many components")
+			++refused;
+		else {
+			++disagreed;
+			std::cout << "FAIL one limit at link depth " << depth << ": provisioning \"" << provisioned
+					  << "\", reader \"" << opened << "\"\n";
+		}
+	}
+	// 200 components, then the caller's link expanding to 100 more, then the store.
+	verdict_is("302 components through the caller's link", "managed directory path has too many components",
+			   provision_verdict(deep / "L100" / "z"));
+	verdict_is("the reader refuses 302 components through the caller's link",
+			   "publisher directory has too many components", reader_verdict(deep / "L100" / "z"));
+	// The links cross the limit (the test root's own components count too): both walks agree at each.
+	if (disagreed || !accepted || !refused) {
+		++failures;
+		std::cout << "FAIL one limit for both walks: " << accepted << " accepted, " << refused << " refused, "
+				  << disagreed << " disagreed\n";
+	} else
+		std::cout << "ok one limit for both walks (" << accepted << " accepted, " << refused << " refused)\n";
+	// A path spelled `L/.` provisions through the caller's leaf link, as the reader opens `L`.
+	fs::create_directories(root / "dot" / "real");
+	fs::create_directory_symlink("real", root / "dot" / "L");
+	verdict_is("the caller's leaf link spelled L/. provisions its target", "provisioned",
+			   provision_verdict(root / "dot" / "L" / "."));
+	verdict_is("the reader opens the caller's leaf link", "opened", reader_verdict(root / "dot" / "L"));
 }
 void walk_cases(const std::filesystem::path &root) {
 	namespace fs = std::filesystem;
@@ -181,6 +246,17 @@ void walk_cases(const std::filesystem::path &root) {
 				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory("s", ::geteuid())); });
 	fs::current_path(working);
 	stays_absent("relative path below an other-writable ancestor", root / "open" / "inner" / "a");
+	// A link's `..` is named as the reader names it: the directory it reaches, not the spelling.
+	fs::create_directories(root / "climb" / "in");
+	fs::create_directory_symlink("../../open", root / "climb" / "in" / "up");
+	refused_with("caller's link climbing into an other-writable directory",
+				 component(physical / "open") + " is group- or other-writable (mode 0777)",
+				 [&] { l::provision_directory(root / "climb" / "in" / "up" / "a", 0700); });
+	refused_with("the reader refuses the link climbing into an other-writable directory",
+				 "publisher directory has untrusted ancestry: " + (physical / "open").string() +
+					 " is group- or other-writable (mode 0777)",
+				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory(root / "climb" / "in" / "up" / "inner", ::geteuid())); });
+	limit_cases(root);
 	// Another user's directory or link: the rule by value, then the walk on a directory of the system's
 	// (macOS's /var/at) and, as root, on ones it gives away.
 	const uid_t caller = ::geteuid(), other = caller == 4242 ? 4243 : 4242;

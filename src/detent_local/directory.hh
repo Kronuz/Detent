@@ -1,6 +1,10 @@
 #pragma once
 #include "detent/config_trust_internal.hh"
+#include <cstddef>
 #include <cstdio>
+#include <deque>
+#include <filesystem>
+#include <optional>
 #include <string>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -36,4 +40,42 @@ inline std::string link_refusal(const struct stat &link, uid_t owner) {
 		return not_owner("is a symbolic link ", link.st_uid, owner);
 	return {};
 }
+// The components a walk still enters from `/`: the path's, then each followed link's target before the
+// rest. One limit for both walks: at most 256 components taken in all, links' targets, `.` and `..`
+// included, and at most 40 links followed.
+class WalkComponents {
+  public:
+	static constexpr std::size_t most_components = 256;
+	static constexpr unsigned most_links = 40;
+	// Queues `target`'s components before the rest; false when the walk would take too many.
+	bool prepend(const std::filesystem::path &target) {
+		std::deque<std::filesystem::path> parts;
+		for (const auto &part : target.relative_path())
+			if (!part.empty())
+				parts.push_back(part);
+		if (taken_ + pending_.size() + parts.size() > most_components)
+			return false;
+		pending_.insert(pending_.begin(), parts.begin(), parts.end());
+		return true;
+	}
+	bool empty() const { return pending_.empty(); }
+	// The next component, counted; nullopt past the limit (a component taken again counts again).
+	std::optional<std::filesystem::path> take() {
+		if (pending_.empty() || taken_ == most_components)
+			return std::nullopt;
+		++taken_;
+		auto part = std::move(pending_.front());
+		pending_.pop_front();
+		return part;
+	}
+	// Queues a taken component to be taken again (it was replaced while it was opened).
+	void again(std::filesystem::path part) { pending_.push_front(std::move(part)); }
+	// Counts a link followed; false past the limit.
+	bool follow() { return ++links_ <= most_links; }
+
+  private:
+	std::deque<std::filesystem::path> pending_;
+	std::size_t taken_ = 0;
+	unsigned links_ = 0;
+};
 } // namespace detent::local::detail

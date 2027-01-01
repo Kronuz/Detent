@@ -8,7 +8,6 @@
 #include "generation_mapping.hh"
 #include <array>
 #include <cerrno>
-#include <deque>
 #include <fcntl.h>
 #include <filesystem>
 #include <memory>
@@ -113,26 +112,20 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 		throw std::runtime_error(std::string(what) + ": " + component.string() + " " + reason);
 	};
 	std::vector<std::unique_ptr<RecoveryFile>> parents;
-	std::deque<std::filesystem::path> pending;
+	WalkComponents components; // provisioning's limit
 	auto prepend = [&](const std::filesystem::path &target) {
-		std::vector<std::filesystem::path> parts;
-		for (const auto &part : target.relative_path())
-			parts.push_back(part);
-		if (parts.size() + pending.size() > 256)
+		if (!components.prepend(target))
 			throw std::runtime_error("publisher directory has too many components");
-		for (auto it = parts.rbegin(); it != parts.rend(); ++it)
-			pending.push_front(*it);
 	};
 	prepend(absolute);
 	// `walked` names the directory `current` holds, as the walk reached it.
 	std::filesystem::path walked = "/";
-	unsigned components = 0, links = 0;
-	while (!pending.empty()) {
-		if (++components > 256)
+	while (!components.empty()) {
+		auto taken = components.take();
+		if (!taken)
 			throw std::runtime_error("publisher directory has too many components");
-		const auto part = std::move(pending.front());
-		pending.pop_front();
-		if (part.empty() || part == ".")
+		const auto part = std::move(*taken);
+		if (part == ".")
 			continue;
 		if (part == "..") {
 			if (!parents.empty()) {
@@ -152,7 +145,7 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			if ((errno != ENOTDIR && errno != ELOOP && errno != EMLINK) || ::fstatat(current.fd, part.c_str(), &entry, AT_SYMLINK_NOFOLLOW) != 0)
 				throw std::runtime_error("cannot inspect publisher directory component");
 			if (S_ISDIR(entry.st_mode)) {
-				pending.push_front(part); // replaced by a directory since the open: open it again
+				components.again(part); // replaced by a directory since the open: open it again
 				continue;
 			}
 			if (!S_ISLNK(entry.st_mode))
@@ -160,7 +153,7 @@ inline int open_publisher_directory(const std::filesystem::path &path, uid_t own
 			// The link's directory already passed the rule, so only `owner` or root could have made it.
 			if (auto reason = link_refusal(entry, owner); !reason.empty())
 				refuse("publisher directory has an untrusted alias", walked / part, reason);
-			if (++links > 40)
+			if (!components.follow())
 				refuse("publisher directory has an untrusted alias", walked / part, "leads through too many symbolic links");
 			struct stat after{};
 			std::array<char, 4097> target{};

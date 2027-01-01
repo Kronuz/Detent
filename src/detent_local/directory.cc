@@ -3,7 +3,6 @@
 #include <array>
 #include <cerrno>
 #include <cstdio>
-#include <deque>
 #include <fcntl.h>
 #include <optional>
 #include <stdexcept>
@@ -91,33 +90,30 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	auto path = input;
 	while (path.filename().empty() && path.has_relative_path())
 		path = path.parent_path();
-	// Components still to enter from `/`, the input's (a relative one's below the working directory, as
-	// the reader resolves it) and those of the links it follows.
-	std::deque<std::filesystem::path> pending;
+	// The input's components (a relative one's below the working directory, as the reader resolves it),
+	// then those of the links it follows, under the reader's limit.
+	detail::WalkComponents components;
 	auto prepend = [&](const std::filesystem::path &target) {
-		std::deque<std::filesystem::path> parts;
-		for (const auto &part : target.relative_path())
-			if (!part.empty())
-				parts.push_back(part);
-		if (parts.size() + pending.size() > 256)
+		if (!components.prepend(target))
 			throw std::runtime_error("managed directory path has too many components");
-		pending.insert(pending.begin(), parts.begin(), parts.end());
 	};
 	prepend(path.is_absolute() ? path : std::filesystem::current_path() / path);
 	// `walked` names the directory `parent` holds, as the walk reached it.
 	std::filesystem::path walked = "/";
 	File parent{open_anchor(walked)};
-	enter(parent.descriptor, inspect(parent.descriptor), walked, pending.empty(), caller);
+	enter(parent.descriptor, inspect(parent.descriptor), walked, components.empty(), caller);
 	std::optional<dev_t> created_device;
 #ifdef __APPLE__
 	std::optional<dev_t> writable_device;
 #endif
-	unsigned links = 0;
-	while (!pending.empty()) {
-		const auto component = pending.front().native();
-		pending.pop_front();
-		const bool final = pending.empty();
-		const auto named = walked / component;
+	while (!components.empty()) {
+		const auto taken = components.take();
+		if (!taken)
+			throw std::runtime_error("managed directory path has too many components");
+		const auto component = taken->native();
+		const bool final = components.empty();
+		// Named as the reader names it: `.` and `..` resolve against the directory the walk holds.
+		const auto named = component == "." ? walked : component == ".." ? walked.parent_path() : walked / component;
 		const bool created = ::mkdirat(parent.descriptor, component.c_str(), mode) == 0;
 		if (!created && errno != EEXIST)
 			failure("create managed directory component");
@@ -145,7 +141,7 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 				refuse(named, "is a symbolic link");
 			if (auto reason = detail::link_refusal(entry, caller); !reason.empty())
 				refuse(named, reason);
-			if (++links > 40)
+			if (!components.follow())
 				refuse(named, "leads through too many symbolic links");
 			std::array<char, 4097> target{};
 			struct stat after{};
@@ -160,7 +156,7 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			if (resolved.is_absolute()) {
 				walked = "/";
 				File anchor{open_anchor(walked)};
-				enter(anchor.descriptor, inspect(anchor.descriptor), walked, pending.empty(), caller);
+				enter(anchor.descriptor, inspect(anchor.descriptor), walked, components.empty(), caller);
 				std::swap(parent.descriptor, anchor.descriptor);
 			}
 			continue;
