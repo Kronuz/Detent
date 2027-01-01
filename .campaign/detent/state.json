@@ -46158,6 +46158,8 @@
     "hunt-release-tooling-tests": {
       "accepted": {},
       "after": [],
+      "base": "796dbef3209d25bb144d75cda0d6c635c5eccf37",
+      "branch": "quest/detent/hunt-release-tooling-tests",
       "checks": [
         {
           "cmd": "bash .github/actions/build-bottle/attach_test.sh",
@@ -46185,9 +46187,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Release tooling tests fail on what they guard",
-      "updated": "2026-12-31T20:43:15"
+      "updated": "2026-12-31T20:43:48",
+      "worktree": "../Detent-wt/detent/hunt-release-tooling-tests"
     },
     "hunt-rest-config-commit": {
       "accepted": {
