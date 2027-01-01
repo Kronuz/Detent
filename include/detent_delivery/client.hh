@@ -8,6 +8,7 @@
 #include <asio/ip/tcp.hpp>
 #include <chrono>
 #include <stdexcept>
+#include <string_view>
 #include <variant>
 namespace detent::delivery {
 // The session's pooled TLS connections, charged to the client's ledger: ConnectionPool::make(executor,
@@ -53,7 +54,8 @@ class SourceTrustError : public std::runtime_error {
 };
 class SessionResetError : public std::runtime_error {
   public:
-	explicit SessionResetError(SessionResetReason reason);
+	// `refusal` is what the authority answered ("503 distribution_unavailable"); the message names it.
+	explicit SessionResetError(SessionResetReason reason, std::string_view refusal = {});
 	SessionResetReason reason() const noexcept { return reason_; }
 
   private:

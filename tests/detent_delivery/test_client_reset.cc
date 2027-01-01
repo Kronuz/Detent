@@ -30,6 +30,13 @@ int main() {
 			++failed;
 		}
 	}
+	// The message names the authority's answer when it is given, and only the reason when not.
+	const dd::SessionResetError plain(Reason::Unavailable), named(Reason::Unavailable, "503 distribution_unavailable");
+	if (std::string_view(plain.what()) != "distribution session reset: unavailable" ||
+		std::string_view(named.what()) != "distribution session reset: unavailable (503 distribution_unavailable)") {
+		std::cerr << "client reset: message " << plain.what() << " / " << named.what() << "\n";
+		++failed;
+	}
 	if (failed)
 		return 1;
 	std::cout << "client reset: ok\n";

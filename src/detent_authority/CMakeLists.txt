@@ -17,7 +17,7 @@ endif()
 if(DETENT_BUILD_AUTHORITY)
   add_library(detent_authority_service service.cc service_options.cc service_runtime.cc layout_export.cc)
   target_link_libraries(detent_authority_service PUBLIC detent::authority_node detent::authority_export detent::distribution_http
-    detent::relay_layout)
+    detent::relay_layout logger::logger)
   # Founding (founding.cc, docs/mechanisms/authority-founding.md): every binary that runs the service
   # starts through it, so it links with the service.
   add_library(detent_authority_founding founding.cc)
