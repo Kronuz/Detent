@@ -1,0 +1,17 @@
+diff --git a/src/detent_cli/main.cc b/src/detent_cli/main.cc
+--- a/src/detent_cli/main.cc
++++ b/src/detent_cli/main.cc
+@@ -4,4 +4,12 @@
+ // names this object in every image.
+ #include "main.hh"
+ 
+-int main(int argc, char** argv) { return detent_cli::program(detent_cli::Argv(argc, argv)); }
++// Mutant (design r4 D25): main's object includes its image's process part again, so the image's
++// macros rewrite main's text.
++#define DETENT_PROCESS_SETTINGS_ONLY 1
++#include DETENT_IMAGE_SOURCE
++
++int main(int argc, char** argv) {
++	return detent_cli::start<DETENT_IMAGE_TABLE>(detent_cli::Argv(argc, argv), DETENT_IMAGE::configure,
++		DETENT_IMAGE::run, DETENT_IMAGE::refuse);
++}

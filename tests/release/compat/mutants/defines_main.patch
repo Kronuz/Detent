@@ -1,6 +1,7 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -145,7 +145,6 @@ if(DETENT_BUILD_RELAY)
+@@ -124,7 +124,6 @@ if(DETENT_BUILD_RELAY)
    add_library(detent_relay_host detent_relay/host.cc)
    target_link_libraries(detent_relay_host PUBLIC detent::relay_http detent::relay_config PRIVATE detent_logging detent_cli reactor::tls)
    add_executable(detent-relay detent_relay/main.cc)
@@ -9,20 +10,16 @@
    install(TARGETS detent-relay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
  endif()
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index d874eac7..72b29334 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
-@@ -166,6 +166,13 @@ int refuse(const std::exception &error);
- } // namespace detent::relay::process
- 
- #ifndef DETENT_PROCESS_SETTINGS_ONLY
+@@ -270,4 +270,10 @@ int detent_cli::program(detent_cli::Argv argv) {
+ 	return detent_cli::start<detent::relay::process::Inputs>(std::move(argv), detent::relay::process::configure,
+ 		detent::relay::process::run, detent::relay::process::refuse);
+ }
 +
 +// Mutant (design r3 D16 part 1): the relay's own main, which reads argv (no detent_cli_main object).
 +int main(int argc, char **argv) {
 +	if (argc > 1) std::fprintf(stderr, "MUTANT own main read: %s\n", argv[argc - 1]);
-+	return detent_cli::start(detent_cli::Argv(argc, argv), detent::relay::process::configure, detent::relay::process::run,
-+		detent::relay::process::refuse);
++	return detent_cli::program(detent_cli::Argv(argc, argv));
 +}
- #include "../detent_cli/config.hh"
- #include "../detent_cli/descriptors.hh"
- #include "../detent_cli/main.hh"
+ #endif // DETENT_PROCESS_SETTINGS_ONLY

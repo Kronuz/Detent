@@ -1,0 +1,13 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -88,7 +88,8 @@ add_library(detent_cli_host detent_cli/host.cc)
+ # detent_cli::program, which starts its table. DETENT_CLI_MAINS records each TARGET=ROLE.
+ add_library(detent_cli_main OBJECT detent_cli/main.cc)
+ function(detent_cli_main target role)
+-  target_sources(${target} PRIVATE $<TARGET_OBJECTS:detent_cli_main>)
++  # Mutant (design r4 D25): main compiled into each image, with the image's own definitions.
++  target_sources(${target} PRIVATE ${PROJECT_SOURCE_DIR}/src/detent_cli/main.cc)
+   set_property(GLOBAL APPEND PROPERTY DETENT_CLI_MAINS ${target}=${role})
+ endfunction()
+ # detent_cli_testing makes a test's Args; no image links it.

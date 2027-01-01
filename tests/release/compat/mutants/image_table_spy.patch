@@ -1,16 +1,4 @@
---- a/src/CMakeLists.txt
-+++ b/src/CMakeLists.txt
-@@ -91,7 +91,7 @@ function(detent_image image)
-   elseif(image STREQUAL "reader")
-     set(found detent_agent/main.cc detent_agent::process detent_agent::process::GetInputs)
-   elseif(image STREQUAL "relay")
--    set(found detent_relay/main.cc detent::relay::process detent::relay::process::Inputs)
-+    set(found detent_relay/main.cc detent::relay::process detent::relay::process::SpyInputs)
-   elseif(image STREQUAL "authority")
-     set(found detent_authority/main.cc detent::authority::process detent::authority::process::Inputs)
-   else()
 diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
-index d874eac7..89cd1177 100644
 --- a/src/detent_relay/main.cc
 +++ b/src/detent_relay/main.cc
 @@ -159,6 +159,21 @@ inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args
@@ -32,6 +20,15 @@ index d874eac7..89cd1177 100644
 +	return configure(machine, args.as<Inputs>());
 +}
 +
- // The image's run and refuse (below the settings), which its main object (detent_cli/main.cc) passes
- // start with configure.
+ // The image's run and refuse (below the settings), which its program (detent_cli/main.hh) passes start
+ // with configure.
  int run(const Configuration &configuration);
+@@ -267,7 +282,7 @@ int detent::relay::process::refuse(const std::exception &error) {
+ }
+ 
+ int detent_cli::program(detent_cli::Argv argv) {
+-	return detent_cli::start<detent::relay::process::Inputs>(std::move(argv), detent::relay::process::configure,
++	return detent_cli::start<detent::relay::process::SpyInputs>(std::move(argv), detent::relay::process::configure,
+ 		detent::relay::process::run, detent::relay::process::refuse);
+ }
+ #endif // DETENT_PROCESS_SETTINGS_ONLY
