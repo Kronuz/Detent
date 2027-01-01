@@ -40,6 +40,8 @@ Lead, 2026-12-26 (converge): ruling: Architecture review reviews/operator-input-
 
 Lead, 2027-01-01 (converge): ruling: D281: one holistic round on the architect's design (reviews/operator-input-doors-architecture.md): the census from the built image's record of start<Table>'s closure, compared with inputs ROLE; main compiled once as an OBJECT library calling program(Argv); each token takes only its kind (Flag refuses refused entries, Variable only POSIX-named variable entries, Removed answers only given). Ends D14, D15, D16 and D18's classes (D23-D27) by construction; no C7.; the count resets after a design-lens APPROVE reviewed after it.
 
+Owner, 2027-01-01 (D281): a fifth round, beyond D272's bound, on the architect's design in `.campaign/detent/reviews/operator-input-doors-architecture.md` (census from the built image's record, main compiled once as an OBJECT library, each token takes only its kind). It is one holistic fix that ends D23-D27's classes by construction: before code, the contributor lists every site of classes D14, D15, D16 and D18 in the journal (table first) and shows which of the three changes closes each; no per-site patch, no C7. Contributor and design reviewer run on the strongest model tier; the design review is a whole-mechanism re-review at max effort.
+
 ## Tasks
 
 None planned; one contributor.

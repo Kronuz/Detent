@@ -24,6 +24,8 @@ Lead, 2026-12-30: high risk, security lens; the rule matches the leaf's trust ch
 
 Lead, 2026-12-30 (D280): option a, every link on S's path but root-owned system aliases is refused; check_retargeted expects the earlier refusal naming the link. File set adds the two door tests (their refusals move to the ancestor; operator-input-doors hands them over), test_founding.py, docs/mechanisms/directory-provisioning.md, docs/mechanisms/agent-store.md and tests/docs/rule_exceptions.txt. test_state_door_container.sh: expect the refusal for alice's other-writable parent and keep the mask check on a bob-owned parent.
 
+Owner, 2027-01-01 (D282, supersedes D280): the rule is OpenSSH StrictModes, option b. Follow the caller's own links (a symlinked HOME or ~/.local keeps founding) and refuse any ancestor that group or others can write (a 0775 ancestor is refused, the refusal naming it); root-owned system aliases stay followed. One rule for provisioning and the reader core's trust check, so a store provisioning accepts is one the reader opens. The security review runs again on the changed code.
+
 ## May land early
 
 None.

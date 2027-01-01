@@ -33,6 +33,8 @@ Lead, 2026-12-29 (converge): ruling: Class: state an agent, relay or producer ho
 
 Lead, 2027-01-01 (converge): ruling: D283: one holistic round on the architect's shape (reviews/rc4-restore-design-architecture.md): revert D8 to round 3's reset by the new group's answer and complete it (a voter or rc4 relay answers another cluster's cursor of a name it lacks with a full copy of the empty namespace); replace Q6's mirror-table cluster with a stamp beside the mirror; O1-O3 accepted as owner choices.; the count resets after a design-lens APPROVE reviewed after it.
 
+Owner, 2027-01-01 (D283): a fifth round on the architect's shape in `.campaign/detent/reviews/rc4-restore-design-architecture.md` (revert D8 to round 3's reset by the new group's answer and complete it; a stamp beside the mirror replaces Q6's mirror-table cluster). O1, O2 and O3 are accepted. It is one holistic design round: the contributor tables every open finding of the four design rounds and the architecture review, and shows which rule closes each, before editing restore.md and the model. Contributor and design reviewer on the strongest model tier, review at max effort. Q1-Q6 stay the owner's after the review.
+
 ## May land early
 
 None.
