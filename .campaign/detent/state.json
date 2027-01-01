@@ -45001,9 +45001,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "A frames export stopped on a limit names its reason in both logs",
-      "updated": "2027-01-01T06:51:45",
+      "updated": "2027-01-01T07:21:56",
       "worktree": "../Detent-wt/detent/hunt-export-refusal-reason"
     },
     "hunt-faultfs-dirty-rules": {
