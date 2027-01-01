@@ -65029,9 +65029,9 @@
       ],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2027-01-01T15:39:07",
+      "updated": "2027-01-01T15:40:04",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
