@@ -22943,6 +22943,18 @@
         "todo": "3fbeca39"
       },
       "text": "to do, critical path first:\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:19:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:19:10",
+      "by": "kronuz",
+      "closed": "option 1: test_lazy_page_access.cc added to the file set; answered on the quest",
+      "id": "msg-1814",
+      "text": "hunt-provision-directory-walk: D282 reader walk at e613457f breaks one test outside the file set. tests/detent_local/test_lazy_page_access.cc:48-56 asserts that a caller-owned link as the store's own name (fixture/alias -> fixture) is refused; under D282 the reader follows the caller's own links, so it opens (probe 270101-161156-535abd: 'lazy page invariant at 56', 77/78 else pass). Options: 1. Extend the file set with that test; the non-root branch then expects the open (as root it stays a self-loop, refused). 2. Make the reader refuse every link as the leaf, as provisioning does: keeps that test, but narrows the reader for a root alias as the store's name (test_trusted_paths' absolute/relative/combined/link-0 cases open it today): an owner decision. Recommend 1."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
