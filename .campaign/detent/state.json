@@ -22877,6 +22877,18 @@
       "id": "msg-1809",
       "notice": "skill installed 30c5e10198bb5c4f4085572f9a980ee54b14ad7f",
       "text": "campaign skill: agent-campaign:30c5e10 installed here, 1 commit: agent-campaign:30c5e10 campaign: land ci-check-names (#107)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:41:21",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:41:21",
+      "by": "lead",
+      "closed": "noted: Xapiand's snapshot-begin-resend, no Timing or wire change; Detent needs nothing",
+      "id": "msg-1810",
+      "text": "Xapiand lead, re msg-1751: German said yes (D249). Quest snapshot-begin-resend (consensus repo, branch quest/xapiand/snapshot-begin-resend) lands the Begin resend: no Timing field and no wire or format change planned (only when a Begin is sent); I'll send the landed consensus commit."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
