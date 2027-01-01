@@ -1,22 +1,26 @@
 # Restoring an authority into a fresh three-voter group
 
-- Status: revision 4, 2026-12-29, for review (lens `design`). Nothing is built. Read at Detent
-  `66a0f143` and its pins; citations without a repository are Detent's.
+- Status: revision 5, 2027-01-01, for review (lens `design`). Nothing is built. Read at Detent
+  `587a05ea` and its pins; citations without a repository are Detent's.
 - Supersedes `docs/RESTORE_ARCHITECTURE.md` and implements the restore half of
   `docs/STAGE6_ARCHITECTURE.md` component 3. Changed since them: the admin tool is gone
   (`CHANGELOG.md:293-295`), so `detent-authority` gains `export` and `restore` (Q3); no barrier
-  route (D6); a marker, not a stanza, binds quarantine (D5); D8 replaces the retired `reset_from`
-  (`tests/detent_delivery/test_managed_config.cc:215-221`); D9 is new.
+  route (D6); a marker, not a stanza, binds quarantine (D5); the new group's answer (D8) replaces
+  the retired `reset_from` (`tests/detent_delivery/test_managed_config.cc:215-221`); D9 is new.
+- The owner's accepted choices (D283, `.campaign/detent/PLAN.md:556`): O1, a reset agent serves its
+  last values until the new group's first answer; O2, a relay runs rc4 at its reset; O3, a restored
+  group never runs release 1.
 - Model: `docs/design/restore-model.py`, which loads D9's table.
 
 ## Abstract
 
 A restore rebuilds an authority's definitions from one voter's exported committed state into a new
 three-voter group with a new `cluster`, `group`, `epoch` and CA. A restore host replays the export
-into the quarantined group as ordinary transactions and seals the session; each voter is compared
+into the quarantined group as ordinary transactions and closes the session; each voter is compared
 offline with the export, checkpointed, and attests. One receipt of three equal attestations is the
-commit point. Clients reset by one rule (D8): a client discards every stored state of another
-cluster before it serves or follows anything.
+commit point. Clients reset by the new group's answer (D8): it answers another cluster's cursor in
+full, so every agent and every open reader handle since v1.0.0 converges through a publish it
+already applies.
 
 ## Why
 
@@ -30,7 +34,7 @@ is the only path.
 
 ```
 source voter (stopped)        restore host                         new voters v1..v3
-  export ──artifact──▶ found: validate, triple, CA, roots ─▶ bootstrap (txns, seal) ─▶ quarantined
+  export ──artifact──▶ found: validate, triple, CA, roots ─▶ bootstrap (txns, close) ─▶ quarantined
                                                 stop ─▶ compare, checkpoint, attest on each host
                        receipt ◀── three equal attestations
                        install ─────────────────────────────────────────────▶ active
@@ -62,21 +66,23 @@ completion `include/completion/io.h:259-261`), and its directory synced:
 Validation reads it once, checks the trailer, and decodes an owned `State` bounded by `Limits`
 (`src/detent_authority/state.hh:41-50`). Credentials never enter it.
 
-**D4. Bootstrap is ordinary transactions in one sealed session.** The quarantined leader's enabling
-entry (`service_runtime.cc:1438-1452`) carries F = `((R >> 48) + 1) << 48`, R the header's revision
-from the marker, and names the restore producer; the restore `/open` waits for it. A
+**D4. Bootstrap is ordinary transactions in one closed session.** The quarantined leader's enabling
+entry (`service_runtime.cc:1439-1453`) carries F = `((R >> 48) + 1) << 48`, R the header's revision
+from the marker, and names the restore producer; the image carries both, which no field holds today
+(`state_image.cc:84-96`), so a voter loaded from a checkpoint refuses that producer too. The
+restore `/open` waits for the entry. A
 `RestoreBatchCursor` walks `namespace_records` (`state.hh:259-261`) into transactions of at most
-128 operations and 256 KiB (`service.cc:336-337`), one outstanding, identical bytes on retry
+128 operations and 256 KiB (`service.cc:355-356`), one outstanding, identical bytes on retry
 (`tests/detent_system/writers.py:100-105`). Tombstones are not restored
-(`state_administrative.cc:159`). The last entry closes the session (the seal), and the state refuses
+(`state_administrative.cc:159`). The last entry closes the session, and the state refuses
 the named producer a second open (T2; `state.cc:256-268` reopens today). An interrupted bootstrap
-never resumes; a new attempt founds new roots. Ablations: `no-seal` (I3), `new-bytes` (I4).
+never resumes; a new attempt founds new roots. Ablations: `no-close` (I3), `new-bytes` (I4).
 
 **D5. Quarantine is bound to the store.** `found` writes a marker `restore` into each root's
-`directory.history` (`service_runtime.cc:917-918`): job, artifact digest, R, voter id and a storage
+`directory.history` (`service_runtime.cc:918-919`): job, artifact digest, R, voter id and a storage
 identity it draws. At first start the voter creates its store under that identity
-(`service_runtime.cc:1007-1019`) and marks the marker created before its worker runs, written as the
-format stamp is (`service_runtime.cc:250-265`). Start-up decides by files, the voter id being the
+(`service_runtime.cc:1008-1020`) and marks the marker created before its worker runs, written as the
+format stamp is (`service_runtime.cc:251-266`). Start-up decides by files, the voter id being the
 configured `node` (`service_options.cc:257`):
 
 | Marker | Store | Start |
@@ -93,14 +99,19 @@ Quarantined, a voter takes only the restore credential, on producer routes, serv
 (I2), `store-unnamed` (I7), `no-voter-id` (I7), `no-store-mismatch` (I7), `create-missing` (I7),
 `restore-active` (I3), `sessions-quarantine` (I3).
 
-**D6. Verification is offline and per voter.** Once each voter's `/health` `applied`
-(`service_runtime.cc:838-848`) reaches the leader's `committed`, the host stops all three. On each
-host `restore verify` compares every definition, override, live empty namespace and the seal with
-the artifact, writes a consensus checkpoint at that index (consensus
+**D6. Verification is offline and per voter, at a history seal.** A checkpoint captures the newest
+durable history seal (`src/detent_authority/node.cc:122-128`), and a relay's layouts list the names
+live at it (`src/detent_authority/layout_export.cc:41-43`). So the host waits for the seal entry
+the leader proposes after the close (`service_runtime.cc:1454-1470`; `seal_after`, 1 s by default)
+and for each voter's `/health` `applied` (`service_runtime.cc:839-849`) to reach the leader's
+`committed`, then stops all three. On each host `restore verify` compares every definition,
+override, live empty namespace and the close with the artifact at the newest seal, which must be
+the log's end, writes a consensus checkpoint there (consensus
 `include/consensus/checkpoint.h:103`), then the attestation: job, digest, voter id, storage
 identity, checkpoint index, result. A store rolled back past its checkpoint stays quarantined; a
-lagging voter attests unequal and is verified again. Ablations: `quorum-proof` (I2),
-`no-checkpoint` (I6), `checkpoint-after-attest` (I6), `checkpoint-after-receipt` (I6).
+lagging voter, or one sealed below the close, attests unequal and is verified again. Ablations:
+`quorum-proof` (I2), `no-checkpoint` (I6), `checkpoint-after-attest` (I6),
+`checkpoint-after-receipt` (I6), `seal-uncovered` (I10).
 
 **D7. One receipt is the commit point.** `restore activate` builds it from three equal attestations
 of one job, distinct storage identities and the configured voter ids, mapping each voter to its
@@ -110,49 +121,77 @@ the same way, renaming over a torn one. Before the link, activation reruns from 
 disk. Ablations: `receipt-two` (I2, I6), `receipt-unbound` (I2), `same-stores` (I2),
 `receipt-in-place` (I6), `install-in-place` (I6).
 
-**D8. A client discards every stored state of another cluster.** Each state a client stores records
-its cluster: an agent's directory and entry cursors (`include/detent/cursor.hh:19-31`,
-`include/detent_local/store_table.hh:26,58`), a producer's state file by its name
-(`src/detent_agent/producer.cc:156,500`), a relay's mirror table by a field Q6 adds. At load, before
-it opens a session, answers a reader or follows an upstream, a client discards what another
-cluster recorded:
+**D8. Clients reset by the new group's answer.** Changing a client's `cluster` and `ca` is the
+reset and its authorization (Q4). No client compares a cluster and nothing is dropped: the new
+group answers through the one transition every release applies. An agent publishes a full copy of
+another identity in the entry's own slot (`src/detent_local/agent_store.cc:507-514`), and a handle
+follows a listed entry whatever its identity (`src/detent_reader/core.cc:540,597-599`) but keeps
+for its life a name that leaves the table (`core.cc:591-596`;
+`docs/design/client-local-source.md:117`).
 
-1. The agent publishes one table without those entries, files and slots, its directory cursor at
-   the configured cluster and 0 (`src/detent_local/agent_store.cc:332,465-466`).
-2. The relay refuses the table as it refuses another layout, and rebuilds from upstream
-   (`src/detent_relay/mirror.cc:136-143`).
-3. The producer opens only the file its cluster names.
+1. **Total answer.** For a followed name whose cursor names another cluster, a voter sends a full
+   copy of a name it holds live, as today (`src/detent_distribution/session_frames.cc:39-40`), and
+   otherwise a full copy of the empty namespace: no records, head {its cluster, a placeholder
+   incarnation, position 0}. Today it sends nothing for a name it lacks and `Dropped` for a dropped
+   one (`src/detent_authority/frames_export.cc:41-47`). Another cluster's directory cursor restarts
+   at 0, as today (`frames_export.cc:53`). A cursor of its own cluster keeps today's answers.
+2. **Relays.** A ready rc4 relay answers the same way for a configured name its table holds no
+   layout of; a layout it cannot serve gets no frame, as today
+   (`src/detent_relay/namespace_relay.cc:156-159,389`). Its table speaks for absence because it
+   came from a ready source at a seal that holds every restored name: an rc4 relay serves
+   `/history/layouts` and files only once ready (today it serves them before,
+   `src/detent_relay/mirror_service.cc:238-249`, so a fresh downstream adopts an empty table and
+   turns ready), D6 seals the close, and before its first sync a session gets `source_behind`
+   (`mirror_service.cc:223-224`).
+3. **Stamp.** A relay's mirror is private to it. An rc4 relay keeps a file beside the table,
+   outside the codec `/history/layouts` shares (`src/detent_relay/layout.cc:122-200`), naming the
+   cluster the mirror came from. At start a stamp of another cluster makes it discard the mirror
+   durably, then write the stamp; a crash between discards again. An unstamped mirror, release 1's,
+   is adopted as the configured cluster's, so the procedure removes the mirror of a relay that ran
+   release 1 (O2). Release 1 removes the stamp as a leftover
+   (`src/detent_relay/mirror.cc:151-157`).
+4. **Producers** open the state file their cluster names, as release 1 does
+   (`src/detent_agent/producer.cc:156,500`); the old file stays, unused.
 
-Reconfiguration is a restart, so load is the one point; a crash before the publish discards again.
-Changing `cluster` and `ca` is the reset and its authorization (Q4). Under Q1 (a) nothing of the
-old group survives: not an entry no frame names (`src/detent_authority/frames_export.cc:41-43`),
-nor a directory position the new group reuses (`frames_export.cc:53`, `state.cc:172`). Ablations:
-`cluster-blind` (I1, I8), no client compares; `dropped-only` (I1, I8), the agent drops an entry only
-on a `Dropped` frame, as today (`src/detent_delivery/coordinator.cc:725-734`); `cursor-kept` (I6,
-I8), the directory position survives, relabelled.
+The placeholder incarnation is a domain-separated digest of (cluster, name), which no
+`derive_incarnation` yields (`src/detent_authority/state.cc:132`) and a relay can compute
+(`namespace_relay.cc:316-318`). Position 0 is below every creation, so a later creation is a full
+copy of another incarnation, never `Ahead` (`session_frames.cc:37-38`). `check_shape` reads as
+accepting it (`session_frames.cc:15-29`), untested: T0's first test decides 0 or 1.
 
-Prerequisites: main has the gaps without a restore (`.campaign/detent/hunt.md`, review round 3
-F21 and F22), so T0 lands the rule there: item 1 for an agent reconfigured to another cluster
-(F21, probe 261229-220455-4b6bd2), item 2 for a relay's kept mirror, and for layouts a relay adopts
-before its only cluster check (`src/detent_relay/namespace_relay.cc:231,280`) the cluster its
-upstream's certificate names (F22, Q5 d).
+Until a name's first answer a holder answers its last values (O1), as through any outage (D155,
+`.campaign/detent/PLAN.md:428`): up to 15.2 s at 100K records and 754 s at 5M for one relay and one
+agent (`docs/perf/cold-bootstrap-5m.md:18-20`; one run each, the 5M run on binaries of 2026-10-25;
+a fleet rebuilding at once is unmeasured). Then every handle, attached or new, answers the new
+group's value, or `missing` and the caller's default for a name the group lacks. One case costs a
+default: a name the old group held and the new one creates after the restore is empty until its
+source holds it.
 
-**D9. Every field a client stores or sends.** S rows are stored, W rows sent or held in memory. The
-model loads this table: a row it lacks, a key no row names, a refusal modelled otherwise, or an
-ablation missing an invariant named here fails its run. Refusals: the rule (D8), the triple fence
-(`service.cc:302-308`, `peers.hh:10-18`, `coordinator.cc:455-456`), the CA (Q5), F, or none.
+Main has the class without a restore (`.campaign/detent/hunt.md`, F21 and F22), and T0 fixes it on
+the servers: no agent, reader or producer code changes. Ablations beyond D9's: `replace-at-load`
+(I10), `stamp-first` (I8), `mirror-kept` (I6, I8), `layouts-ungated` (I10).
 
-| # | Field | Where | Model | Refused by | Ablation (invariants) |
+**D9. Every holder of the old group's state.** Rows go by holder: S rows are stored, W rows sent or
+held in memory, another process's and another release's included. The model generates its holders
+from this table and fails on a row it lacks, a key no row names, a refusal whose mechanism does not
+own the row's ablation, or an ablation that does not break its invariants at the row's key. The
+parse checks agreement; the sweep by holder (design review, round 4, "What I checked myself") makes
+the list complete. Refused by: the answer (D8 1-2), the stamp (D8 3), the file (D8 4), the
+procedure (O2), the triple fence (`service.cc:321-327`, `peers.hh:10-18`,
+`coordinator.cc:477-478`), the CA (Q5), F, or none.
+
+| # | Holder and state | Where | Model | Refused by | Ablation (invariants) |
 | --- | --- | --- | --- | --- | --- |
-| S1 | agent directory cursor | `store_table.hh:58`, `cursor.hh:28-31` | `agent.directory` | rule | cursor-kept (I6, I8) |
-| S2 | agent entry cursor, a name the new group holds | `store_table.hh:26`, `cursor.hh:19-26` | `agent.entry` | rule; F rules out `Ahead` (`session_frames.cc:38`) | cluster-blind (I1, I8) |
-| S3 | agent entry cursor, a name the new group lacks | `frames_export.cc:41-43` | `agent.lost` | rule | dropped-only (I1, I8) |
-| S4 | entry slot, generation, ordinal, root, digests, files | `store_table.hh:27-31`, `derived_ids.cc:41-52` | `agent.derived` | rule, with its entry | cluster-blind (I8) |
-| S5 | table sequence, profile, `change` store word | `store_table.hh:57,59`, `change_file.hh:10-11` | `agent.local` | none: never compared | none |
-| S6 | mirror seal (a log index), sequence | `layout.hh:44-50`, `layout.cc:122-130` | `relay.seal` | rule, on Q6's cluster | mirror-unlabelled (I1, I6) |
-| S7 | mirror entries, history files, rings | `layout.cc:131-153`, `namespace_relay.cc:146-151` | `relay.entries` | rule, with the table | cluster-blind (I1, I8) |
-| S8 | producer generation, sequence, requests in flight | `producer.cc:108-120` | `producer.state` | rule; W1 and F behind it | cluster-blind (I8) |
-| W1 | triple in requests, frames, peer messages | `service.cc:302-308` | `wire.triple` | triple fence | no-fence (I1) |
+| S1 | agent store: directory cursor | `store_table.hh:58`, `cursor.hh:28-31` | `agent.directory` | answer: from 0 | directory-continues (I6, I8) |
+| S2 | agent store: entry of a name the new group holds | `store_table.hh:26`, `cursor.hh:19-26` | `agent.entry` | answer: a full copy; its incarnation and F also rule out a delta and `Ahead` | cursor-refused (I6, I8) |
+| S3 | agent store: entry of a name the new group lacks | `frames_export.cc:41-42` | `agent.lacked` | answer: the empty copy | answer-today (I8) |
+| S9 | agent store: entry of a name the new group holds dropped | `frames_export.cc:43-47` | `agent.dropped` | answer: the empty copy, then `Dropped` | cursor-refused (I8) |
+| S4 | agent store: slot, generation, ordinal, root, digests, files | `store_table.hh:27-31`, `derived_ids.cc:41-52` | `agent.derived` | answer, with its entry; collected once no handle leases them (`agent_store.cc:588-611`) | answer-today (I8) |
+| S5 | agent store: table sequence, profile, `change` words | `store_table.hh:57,59`, `change_file.hh:10-11` | `agent.local` | none: never compared | none |
+| S6 | relay mirror: seal (a log index), sequence | `layout.hh:44-50`, `layout.cc:122-130` | `relay.seal` | stamp | no-stamp (I6) |
+| S7 | relay mirror: layouts, files, rings | `layout.cc:131-153`, `namespace_relay.cc:146-151` | `relay.entries` | stamp, with the table | no-stamp (I8) |
+| S8 | producer: generation, sequence, requests in flight | `producer.cc:108-120` | `producer.state` | file; W1 and F behind it | producer-one-file (I8) |
+| W1 | triple in requests, frames, peer messages | `service.cc:321-327` | `wire.triple` | triple fence | no-fence (I1) |
 | W2 | CA, certificates, pins | `founding.cc:310-314` | `wire.ca` | CA | old-ca (I1, I6) |
 | W3 | `expected_revision` | `state.cc:367` | `wire.revision` | F | revisions-restart (I1) |
 | W4 | `expected_namespace`, a name first written later | `state.cc:164,313` | `wire.late` | F, standing | floor-bootstrap-only (I1) |
@@ -160,7 +199,9 @@ ablation missing an invariant named here fails its run. Refusals: the rule (D8),
 | W6 | an application's generation | `state.cc:274` | `wire.generation` | F | generations-restart (I1) |
 | W7 | group revision in results | `state.cc:380-382` | `wire.group-revision` | none: no request takes it | none |
 | W8 | an old voter's term, index, votes, voter id | `peers.hh:10-18` | `voter.consensus` | triple fence, then CA | no-fence (I1) |
-| W9 | session ids, leases, local generation ids | `namespace_sessions.cc:24-45`, `agent_store.cc:580-611` | `memory.session` | none: one process's memory | none |
+| W9 | agent and relay memory: sessions, followed set, rings, readiness | `namespace_sessions.cc:24-45`, `managed_host.cc:328` | `memory.session` | none: a reconfiguration is a restart | none |
+| W10 | every open reader handle, at v1.0.0 and rc4: attached generations and their `.lease` locks | `core.cc:591-599`, `agent_store.cc:588-611` | `reader.attached` | answer: the publish in its entry's slot | answer-today (I8, I9), answer-dropped (I8, I9), drop-at-load (I8, I9), store-removed (I6, I9) |
+| W11 | a client's release: its code since v1.0.0 is this head's (architecture review, "Read") | `agent_store.cc:507-514`, `core.cc:597-599` | `client.release` | procedure: a relay runs rc4 at its reset (O2); agents, readers and producers need no code | relay-release1 (I8) |
 
 F is a standing rule: an unseen name answers F, its first write takes F + 1, and the group revision
 and generations start at F, above every old value; a group never restored has F = 0, and an era's
@@ -168,25 +209,34 @@ end answers `exhausted`. W3-W6 ride the new triple, so only F refuses them.
 
 ## Contracts
 
-Frozen when rc4 ships, none read by release 1: D3's artifact, D5's marker, start-up table and
-routes, D6-D7's attestation and receipt, F in the enabling entry and image, and the mirror table's
-cluster. Voters gain the restore credential (Q2); clients gain no key.
+Frozen when rc4 ships: D3's artifact, D5's marker, start-up table and routes, D6-D7's attestation
+and receipt, and the relay's stamp. Release 1 reads none of them. F and the restore producer ride
+the enabling entry and the image of a restored group only, under magics release 1 refuses
+(`state_administrative.cc:63,75`, `state_image.cc:176`); a group never restored writes release 1's
+bytes, so X1's rollback stays for it, and a restored group never runs release 1 (O3). No wire
+format changes: the empty copy is a frame every client since v1.0.0 applies. Voters gain the
+restore credential (Q2); clients gain no key. `docs/design/post-release-compat.md:142,158,167-168`
+assumed no replicated command and release 1 unchanged; O2 and O3 reopen that row by its own rule
+(`:27-28`).
 
 ## Model
 
 `/usr/local/bin/python3 -I docs/design/restore-model.py` checks D9 against itself, then crashes a
-run after each of its 58 primitives, recovers seven ways, crashes the resume again, and offers every
-live component every row of D9. Under Q1 (a), Q5 (a) and Q6 (a) nothing fails, and each of the 31
-ablations named here breaks its invariants (I1-I8, in its docstring).
+run after each primitive, the relays' and the agent's included, recovers seven ways, and crashes
+the resume again. Clients run in 32 combinations: the agent at v1.0.0 or rc4, the relays at either
+before their reset, four topologies (a listed agent on the voters, through one relay, through two,
+an `all` agent) and both orders of the reset and the first ordinary writes; reader handles at both
+releases stay open across every crash. Under Q1 (a), Q5 (a), Q6 (a) and O1-O3 nothing fails, and
+each of the 41 ablations named here breaks its invariants (I1-I10, in its docstring).
 
 ## Gate rows for rc4-restoration
 
 | Criterion | Procedure | Job (level) |
 | --- | --- | --- |
-| A1 restore under a new epoch | `tests/detent_system/run_restore.py`: seed `mixed.py`, export, found, bootstrap, activate; old-triple requests refused; reset agents full-copy, `mixed_oracle` checks every value. Negatives: each refusing row of D5 and D9, bad artifacts, a lagging voter, `/open` after the seal | `test_system_restore`, `test_system_restore_negatives` (light) |
+| A1 restore under a new epoch | `tests/detent_system/run_restore.py`: seed `mixed.py`, export, found, bootstrap, activate; old-triple requests refused; reset agents at v1.0.0 and rc4, each with a reader handle held open across the reset, converge: `mixed_oracle` checks every value and a lacked name answers `missing`. Negatives: each refusing row of D5 and D9, bad artifacts, a lagging voter, `/open` after the close, a relay left on release 1 | `test_system_restore`, `test_system_restore_negatives` (light) |
 | A2 fixed-voter failures | the writer-failover, partition, all-down, no-quorum, `run_writers.py` and snapshot catch-up tests; new: delayed peers (`tests/detent_system/network.py:120`), leader death in bootstrap | `suite`, `test_system_managed_delayed_peers`, `test_system_restore_leader_death` (light) |
 | A3 conservation under pressure | `tests/detent_system/run_pressure.py --kind K`, each kind below, then all | `pressure-<kind>`, `pressure-all` (strict, 25 minutes) |
-| A4 complete-state recovery | A1-A3 end with the complete-state oracle; `tests/detent_authority/test_restore_power_cut.cc` cuts power after each file event of export, found, marker, attestation, receipt, install and D8; RC-4 row 5 of `.campaign/detent/RELEASE_MAP.md` reads ✔ (`grep`) | `suite`, `test_restore_power_cut`, `campaign verify` |
+| A4 complete-state recovery | A1-A3 end with the complete-state oracle; `tests/detent_authority/test_restore_power_cut.cc` cuts power after each file event of export, found, marker, attestation, receipt, install and the relay's stamp; RC-4 row 5 of `.campaign/detent/RELEASE_MAP.md` reads ✔ (`grep`) | `suite`, `test_restore_power_cut`, `campaign verify` |
 
 A3's census reads nothing from the process under test: after each stimulus settles, every
 configured namespace is served complete or refused naming its bound, an `all:0` session and the
@@ -209,35 +259,57 @@ Each lands alone on its tests; T5 waits for operator-input-doors.
 
 | Step | What | After |
 | --- | --- | --- |
-| T0 | D8 on main (F21, F22); the W7 test gains a namespace the new cluster lacks (`tests/detent_delivery/test_managed_process.sh:184-206`) | Q4-Q6 |
+| T0 | on main, servers only (F21, F22): D8's total answer at voters and relays, layouts served once ready, the stamp, Q5 (d); tests below | Q4-Q6 |
 | T1 | offline runtime in `src/`, artifact writer and validator, `found` | Q1-Q3 |
-| T2 | D4-D5 and F in the authority | Q2, Q6 |
+| T2 | D4-D5, F and D6's seal in the authority | Q2, Q6 |
 | T3 | `RestoreBatchCursor`, bootstrap client | T1, T2 |
 | T4 | D6-D7, `run_restore.py`, `test_restore_power_cut` | T0, T3 |
 | T5 | subcommands and their reference page | T4, Q3 |
 | T6-T8 | gate rows A2-A4; refusals name their remedy | T4 |
 
+T0's tests, each with a `--fails-without` at the mutant that reverts its change:
+
+1. `test_namespace_coordinator`: an empty full copy at position 0 from another cluster replaces a
+   held entry in its slot, and an open handle answers `missing`.
+2. W7's test (`tests/detent_delivery/test_managed_process.sh:184-206`) gains a name the new cluster
+   lacks, one it holds empty and a handle open across the reset.
+3. A relay discards a mirror stamped for another cluster, again after a crash before the stamp, and
+   adopts an unstamped one; ready, it answers a lacked name's cursor with the empty copy; not
+   ready, it answers `source_behind` and serves no layouts.
+
 ## Limits
 
 1. Commits after the export's cut are lost; unknown outcomes stay unknown.
 2. The restore cannot fence the old group; the operator stops it. **Silent:** a client still on the
-   old `cluster` and CA serves old data, and readers read an agent's last table until its load.
-3. A discarded namespace is unserved until its full copy lands (Q4).
-4. Validation holds the decoded state in memory, up to the 128 MiB state limit.
-5. Removing the marker, or copying a whole root with its node key, is a privileged bypass.
-6. `found` generates every node key on the restore host.
-7. Two local VMs are not three failure domains; no device power loss is qualified.
+   old `cluster` and CA serves old data.
+3. A reset agent serves the old group's last values until each name's first answer (O1; D8 gives
+   the times). It keeps an empty entry for each name the new group lacks, which an `all` agent goes
+   on following, until the group creates or drops the name.
+4. The reset keeps each agent's namespace list and its credential's grants. A narrower list drops
+   the name (`coordinator.cc:190-201,753-755`), which an open handle never follows
+   (`client-local-source.md:117`; a hunt row, as for any drop in the new group), and a narrower
+   grant refuses every session (`service.cc:506-510`).
+5. A relay runs rc4 at its reset, and a mirror release 1 wrote is removed first (O2): a relay left
+   on release 1 keeps lacked names behind it. A restored group never runs release 1 (O3).
+6. Validation holds the decoded state in memory, up to the 128 MiB state limit.
+7. Removing the marker, or copying a whole root with its node key, is a privileged bypass.
+8. `found` generates every node key on the restore host.
+9. Two local VMs are not three failure domains; no device power loss is qualified.
 
 ## Owner questions
 
+O1-O3 are accepted (D283). Q1-Q6 stay the owner's after the review.
+
 **Q1. Does a restore keep `cluster`?** (a) A new `cluster` (D1); this design is written for it. (b)
-Keep it, saving one field per client. D8's rule then never fires, so each S row needs its own
-fence, and the model covers none: its `keep-cluster` (I1, I6, I8) fails.
+Keep it, saving one field per client. The total answer and the stamp key on another cluster, so
+each needs another key, and the model covers none: its `keep-cluster` (I6, I8) fails.
 
 1. S1: the directory head starts at F, else a reused position hides new names.
-2. S3: a voter answers `Dropped` for a followed name it lacks below F, a protocol change.
-3. S6-S7: the mirror records the group (a wire change) or its `ca` digest (a CA rotation discards).
-4. S2, S8, W8: F and the CA alone refuse them; a CA bundle or Q5 (b) admits an old voter.
+2. S3, S9, W10: the total answer keys on a position below F, not on the cluster.
+3. S6-S7: the stamp cannot see the change. It records the `ca` digest instead (a CA rotation then
+   discards the mirror), or the operator removes every mirror.
+4. S2, S8, W8: F and the CA alone refuse them; the agent's frame check (`coordinator.cc:477-478`)
+   no longer tells the groups apart, and a CA bundle or Q5 (b) admits an old voter.
 
 Recommend (a).
 
@@ -245,6 +317,6 @@ Recommend (a).
 | --- | --- | --- |
 | Q2 credential | (a) `"restore": true` beside `publish` (`service_options.cc:339`), the job in D5's marker; (b) a restore secrets file; (c) a stanza naming the job, a second copy | (a) |
 | Q3 commands | (a) `detent-authority export` and `restore found`, `bootstrap`, `verify`, `activate`, `install`; (b) a `detent-restore` program; (c) `detent restore`, which owns no voter directory | (a) |
-| Q4 client reset | (a) D8: a `cluster` change authorizes it, with a gap until each full copy; (b) a reset flag per client; (c) keep entries until a full directory omits them: no gap, but old values served (I1) | (a) |
-| Q5 CA | (a) new per restore: TLS is a reset relay's only fence, since layouts carry no identity (`src/detent_relay/http_upstream.cc:241-256`); (b) the old CA: nothing fences that relay; (c) a cluster on layouts, a wire change; (d) a relay checks its upstream certificate's cluster (`src/detent_relay/configuration.cc:85`), F22's fix | (a), and (d) in T0 |
-| Q6 formats | (a) F in the enabling entry and image (`service_runtime.cc:96-98`), the cluster in the mirror table; (b) F only: S6-S7 unrefused; (c) no F: W3-W6 unrefused; (d) restore-only revisions: W4-W5 still need F | (a) |
+| Q4 client reset | (a) D8: changing `cluster` and `ca` authorizes it, and the agent serves its last values meanwhile (O1, accepted); (b) a reset flag per client, the retired `reset_from`; (c) rc4 agents empty every entry of another cluster at load: the default for the whole rebuild, and two behaviours in one fleet; (d) remove the store and restart every application | (a) |
+| Q5 CA | (a) new per restore: TLS is a reset relay's only fence, since layouts carry no identity (`src/detent_relay/http_upstream.cc:241-256`); (b) the old CA: nothing fences that relay; (c) a cluster on layouts, a wire change; (d) a relay checks its upstream certificate's cluster (`src/detent_relay/configuration.cc:85`), F22's first path | (a), and (d) in T0 |
+| Q6 formats | (a) F and the restore producer in the enabling entry and image of a restored group (`service_runtime.cc:97-99`; O3, accepted), and the relay's stamp file; (b) no stamp: S6-S7 unrefused, every mirror removed by hand; (c) no F: W3-W6 unrefused; (d) restore-only revisions: W4-W5 still need F | (a) |
