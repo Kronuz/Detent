@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: evidence round at aaa5f0663b04
+State: waiting on jobs 270101-022846-34f3d1 270101-022852-27fca6 270101-022916-0f86f6
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pass job 270101-022846-34f3d1 at 121477f8; fails-without 270101-022916-0f86f6 at mutant c89f2d70 (branch mutant/narrowed-list-a1, local) |
+| A2 | job 270101-022852-27fca6 at 121477f8 (new test block + existing coordinator tests) |
+| A3 | CI at the head after push |
 
 ## Result
 
