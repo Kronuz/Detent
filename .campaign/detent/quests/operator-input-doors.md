@@ -38,6 +38,8 @@ The import list and its check with an allowlist equal to today's imports (a test
 
 Lead, 2026-12-26 (converge): ruling: Architecture review reviews/operator-input-doors-architecture.md (Detent:01591c31): rule by delivery route, not intent. A read where operator input is delivered is a defect; a named limit cites C1-C5. Round 3 moves each check to its delivery point: 3.1 detent_cli owns the only main (move-only Argv, init rule 4 on sources); 3.2 consteval Flag/Positional/Variable<Table> tokens and lists<hands_to,Other> over Tables; 3.3 Args<Table>::environment(Variable<Table>), LoggingInputs with named fields, private-text Refused printed by start; 3.4 exec door line, getauxval and stdin doors; 3.5 the file rule reads source string literals, not object bytes (A1); 3.6 fields() beside each struct in every flavor; 3.7 CI fixes. Closes D5, D6, D7, D9, D10, D11, D12, row 310, A1; D8 stays a C3 limit.; the count resets after a design-lens APPROVE reviewed after it.
 
+Lead, 2027-01-01 (converge): ruling: D281: one holistic round on the architect's design (reviews/operator-input-doors-architecture.md): the census from the built image's record of start<Table>'s closure, compared with inputs ROLE; main compiled once as an OBJECT library calling program(Argv); each token takes only its kind (Flag refuses refused entries, Variable only POSIX-named variable entries, Removed answers only given). Ends D14, D15, D16 and D18's classes (D23-D27) by construction; no C7.; the count resets after a design-lens APPROVE reviewed after it.
+
 ## Tasks
 
 None planned; one contributor.
