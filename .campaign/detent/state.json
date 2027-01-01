@@ -46163,20 +46163,63 @@
         "test/journal_reopen_test.cc",
         "docs/mechanisms/lost-bound.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-journal-lost-once",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T12:10:04",
+          "ci": {
+            "commit": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+            "runs": [
+              53175982413
+            ]
+          },
+          "commit": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+          "criteria": {
+            "A1": "270101-105034-82fe69 (passed at 7fe4d0e4644e; ignores docs-only docs/mechanisms/lost-bound.md), 270101-105043-30eeda (passed at 7fe4d0e4644e; ignores docs-only docs/mechanisms/lost-bound.md); fails without: 270101-105039-415c3c",
+            "A2": "270101-105047-b08e79 (passed at 7fe4d0e4644e; ignores docs-only docs/mechanisms/lost-bound.md)",
+            "A3": "CI green at 6e18b9c2e9d3"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "7fe4d0e4644e714295ddcac147618db20a76bb6c",
+              "docs": [
+                "docs/mechanisms/lost-bound.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-105047-b08e79",
+              "level": "light",
+              "seconds": 565.8,
+              "state": "done",
+              "what": "hunt-journal-lost-once check suite at 7fe4d0e4644e"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+          "reason": "",
+          "tested": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996"
+        }
+      ],
       "lenses": [
         "durability"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "A journal host marks lost ids in one place",
-      "updated": "2027-01-01T11:50:20",
-      "worktree": "../journal-wt/detent/hunt-journal-lost-once"
+      "updated": "2027-01-01T12:10:12",
+      "worktree": ""
     },
     "hunt-journal-mutants": {
       "accepted": {},
