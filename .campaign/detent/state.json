@@ -22775,6 +22775,19 @@
         "todo": "6cad7755"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-rust-dependent-rpath (its journal waits on jobs 270101-111537-50e91e, 270101-111542-69d694, 270101-111547-add275 and 270101-111550-ef7465, which passed 63 min ago; new): `campaign status hunt-rust-dependent-rpath`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T13:01:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T13:01:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:e71997e fails-without-gap; campaign-v3 installs",
+      "id": "msg-1803",
+      "notice": "skill landed e71997e10275037eb445ec4bdcb4d55a765360a0",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:e71997e campaign: land fails-without-gap (#106)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
