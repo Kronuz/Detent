@@ -22760,6 +22760,21 @@
         "todo": "b342e79f"
       },
       "text": "to do, critical path first:\ntodo: review hunt-journal-lost-once (its journal says ready for review; then launch its durability review; new): `campaign set hunt-journal-lost-once status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T12:38:31",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T12:38:31",
+      "by": "campaign",
+      "closed": "read: jobs passed; contributor asked to queue the suite; reviewer launching; c2bb87/ecdde5 (build-setup failures) waived at landing",
+      "id": "msg-1802",
+      "settles": {
+        "todo": "6cad7755"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-rust-dependent-rpath (its journal waits on jobs 270101-111537-50e91e, 270101-111542-69d694, 270101-111547-add275 and 270101-111550-ef7465, which passed 63 min ago; new): `campaign status hunt-rust-dependent-rpath`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
