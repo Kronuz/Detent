@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: ready for review
+State: evidence round at 07391aa
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,8 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Lead: launch the correctness review. CI run 53090760962 at 7505bac (A5) was queued at hand-off; read it to a terminal state.
-2. Nit for the next code round: the race's printed reopen count includes the setup `put`'s open (1 too many); reset `opened_here` after the `put`.
+1. Round 2 evidence at completion:07391aa: head test, fails-without at a1/a2/a3 (regenerated), suite, CI.
 
 ## Blocked on
 
@@ -59,5 +58,7 @@ Values read from the logs:
 - R2 Bound 16 reopens (17 opens): Xapiand's rate was 6.4% per open; a normal open pays nothing.
 - R3 The A2 stand-in is a public test seam `PosixIO::replace_opened(call, context)`, beside `replace_flock`; it runs after each `openat`, before the checks. The quest allows an injected hook.
 - R4 Another uid without root: `/etc/passwd` (canonical path) through a `PosixIO` with `allow_shared_directory`; as root, `chown` to 12345. Preconditions checked by `stat`, else the case prints a skip.
+- 2026-12-31 round 2: CI run 53090760962 at completion:7505bac failed linux-tsan: `race: 90366 opens (1667 reopens) beside 5001 renames: 16 refused`, `open existing journal file: the name kept moving`. 17 back-to-back opens all saw `st_nlink == 0`: on Linux `vfs_rename` does `d_move` only after the filesystem's rename dropped the target's link, so lookups resolve the name to the unlinked inode for the rest of the rename. completion:07391aa pauses before each reopen (`detail::moved_name_pause`: 1 us doubling, 65.5 ms over the bound; clamped shift), docs + CHANGELOG say so, and resets the race's reopen count after setup. Mutants regenerated: a1 completion:05004d1, a2 completion:d053dc1, a3 completion:7ce3e74.
+- R7 Pause, not a larger count: the Linux window is time, not rename count; a count alone cannot cover it. The pause is inside the quest's "reopens a bounded number of times" and changes no contract.
 - R6 The lead's review questions, as I read them: (1) the reopen accepts only an fd that passes the full check (the dropped fd is closed unused); (2) the bound is a counter on the only loop, and every other path returns or throws; (3) `read_only` only picks `O_RDONLY`/`O_RDWR`, the loop is shared (both tested); (4) `validate_file` has one caller, `open_file`; `reclaimable()` stats the name, then `open_file` validates the fd it opens.
 - R5 One `fstat` per open instead of two (validate_file took the fd and the device check stat'ed again).
