@@ -1,6 +1,6 @@
 # hunt-journal-lost-once: journal
 
-State: waiting on jobs 270101-105034-82fe69 270101-105039-415c3c 270101-105043-30eeda 270101-105047-b08e79
+State: ready for review
 Quest: .campaign/detent/quests/hunt-journal-lost-once.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for A1/A2 jobs; then ready for review (durability review is the lead's).
+1. Lead: durability review (questions in the quest's Decisions), then land; A3 CI run on journal:7fe4d0e pending.
 
 ## Blocked on
 
@@ -33,14 +33,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 270101-105034-82fe69 (lost_retention passes at head), 270101-105043-30eeda (mutants_apply_test: every mutant applies); fails without: 270101-105039-415c3c (mutant open-skips-mark, FAIL: the table still holds the group lost) |
+| A2 | 270101-105047-b08e79 (suite); power-cut, lost-bound and reopen tests unchanged (diff vs 52adec5 touches only host.h and test/mutants.py) |
+| A3 | CI on the pushed branch at 7fe4d0e4644e (running when written) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+The open's second pass (mark_lost over the union of the drivers' lost ids) is gone: journal:7fe4d0e, include/journal/host.h. settle_damage (run by each driver's start, before its open record) is the one mark on the open path; open() keeps only mark_bounds plus driver keep(), which need the started drivers (mark_bounds also clears a bound a kept checkpoint supersedes). repartition keeps its own mark. Mutant open-skips-mark is back in test/mutants.py, aimed at settle_damage's mark_lost, killed by placement_test lost_retention (by value: the table still holds the group lost after retention recycled the segment). No path found where only the dropped pass marked: settle runs in every driver's start in both the plain and re-partition paths, on the same recovered().lost and bounded the open's pass read. Docs/mechanisms/lost-bound.md line 44 is now stale (outside my file set; see Blocked on).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Followed the quest's Decision: kept the mark in settle_damage, dropped the open's. The mutant's search text is the tail of settle_damage (mark_bounds loop plus mark_lost), unique in host.h.
