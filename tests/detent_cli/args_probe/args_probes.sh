@@ -3,7 +3,9 @@
 # args_probe.cc, and the control (SHAPE 0) compiles, runs through detent_cli::start and refuses an
 # unknown word past the program's own catch: start prints `probe: unknown argument: --bogus` and
 # exits the table's refusal status, 9; a program's own main does not link beside detent_cli's; and
-# detent_cli's main holds no text of its image, so an image's macro reads no word of main's (D25).
+# detent_cli's main holds no text of its image, so an image's macro reads no word of main's (D25);
+# and the probe image carries the census of its table, whole, through an optimizing, dropping link
+# and strip.
 #   tests/detent_cli/args_probe/args_probes.sh CXX OUT_DIR
 set -uo pipefail
 cxx=${1:?CXX}
@@ -70,6 +72,72 @@ else
 	else
 		echo "PASS an image's macro over main's Argv: no word captured; the table refused the first ($(cat "$out/macro.err")), exit 9 ($cxx)"
 	fi
+fi
+# The census the probe image carries (census.hh: start<Probe> leaves it), by value: Probe's closure over
+# its hands_to, in the image as linked, optimized, linked to drop what nothing references, and each
+# stripped. detent_cli's main object starts no table and carries none, which the reader refuses.
+python=${PYTHON:-python3}
+reader=$root/tests/release/compat/census_read.py
+expected="env ARGS_PROBE_HOME
+env HOME
+env XDG_CONFIG_HOME
+env XDG_RUNTIME_DIR
+env XDG_STATE_HOME
+flag --color
+flag --color=
+flag --config
+flag --log-level
+flag --log-level=
+flag --no-color
+flag --system
+flag --verbosity
+flag --verbosity=
+flag -v
+flag -vv
+flag -vvv
+positional NAME
+removed-env ARGS_PROBE_WORKERS
+removed-flag --workers
+table probe"
+case $(uname -s) in
+Darwin) drop="-Wl,-dead_strip" ;;
+*) drop="-ffunction-sections -fdata-sections -Wl,--gc-sections" ;;
+esac
+census_of() { # NAME IMAGE: IMAGE's census is EXPECTED, from one record
+	local lines held
+	lines=$("$python" -I "$reader" lines "$2" 2>&1)
+	held=$("$python" -I "$reader" sections "$2" 2>&1 | tr '\n' ' ')
+	if [ "$lines" = "$expected" ] && [[ $held == *", 1 records "* ]]; then
+		echo "PASS the census of $1 is its table's ($cxx): $(wc -l <<<"$lines" | tr -d ' ') lines; $held"
+	else
+		echo "FAIL the census of $1 ($cxx): $held: $(diff <(echo "$expected") <(echo "$lines") | grep '^[<>]' | tr '\n' ' ')"
+		status=1
+	fi
+}
+[ ! -x "$out/macro" ] || census_of "the probe image" "$out/macro"
+for variant in "optimized:-O2" "optimized and dropped:-O2 $drop"; do
+	image=$out/census-$(tr -c 'a-z\n' '-' <<<"${variant%%:*}")
+	# shellcheck disable=SC2086
+	if ! "$cxx" "${flags[@]}" -DSHAPE=0 -DARGS_PROBE_ARGV_MACRO ${variant#*:} -o "$image" "$src" "$out/main.o" \
+		"$root/src/detent_cli/args.cc" "$root/src/detent_cli/host.cc" "$root/src/detent_cli/testing.cc" >"$image.log" 2>&1; then
+		echo "FAIL the census of the probe image, ${variant%%:*}: does not build ($cxx): $(grep -m1 -E "error|Undefined|undefined" "$image.log")"
+		status=1
+		continue
+	fi
+	census_of "the probe image, ${variant%%:*}" "$image"
+	if strip -o "$image.stripped" "$image" 2>"$image.strip.log"; then
+		census_of "the probe image, ${variant%%:*} and stripped" "$image.stripped"
+	else
+		echo "FAIL the census of the probe image, ${variant%%:*} and stripped: strip fails: $(head -1 "$image.strip.log")"
+		status=1
+	fi
+done
+none=$("$python" -I "$reader" lines "$out/main.o" 2>&1)
+if [ $? = 1 ] && [ "$none" = "FAIL census: $out/main.o: no census section" ]; then
+	echo "PASS detent_cli's main object carries no census, which the reader refuses ($cxx): $none"
+else
+	echo "FAIL detent_cli's main object: the reader answered: $none"
+	status=1
 fi
 names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a computed name" \
 	"an entry made beside the table" "an entry copied out of the table" \

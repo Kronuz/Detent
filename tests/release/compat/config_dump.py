@@ -1,6 +1,7 @@
 """A4's effective configuration and operator inputs, by value (config_dump.sh runs it).
 
-config_dump.py MODE DUMPER CORPUS ROOT GOLDEN HEAD_CORPUS NAME=VALUE...
+config_dump.py MODE DUMPER CORPUS ROOT GOLDEN HEAD_CORPUS NAME=VALUE... [--image ROLE=IMAGE]...
+config_dump.py census --image ROLE=IMAGE... INPUTS_TXT
 config_dump.py carry PREV_CORPUS HEAD_CORPUS
 config_dump.py placeholders NAME=VALUE... -- VALUE...
 
@@ -16,9 +17,15 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
   carry   HEAD_CORPUS's table holds each row of PREV_CORPUS's (ID, BASE, INPUTS, KEYS among its own),
           each exclusion (as one, or as a row naming its input) and each key of each corpus file; a
           minimal/ file keeps exactly PREV's keys
+  census  each IMAGE's own census (census_read.py), with no dumper: every line of it has a row or an
+          exclusion in INPUTS_TXT (packaging/rpm/build.sh runs it on the RPM's binaries)
+Each IMAGE is a built program of ROLE (authority, relay, agent, get) and carries the census of the
+table it starts. Its lines must equal the dumper's `inputs ROLE`, so the table the dumper compiles
+is the one the image runs, and coverage reads the image's lines; a role with no IMAGE is noted and
+read from the dumper. detent get's `env PATH` is its exec door's, no table entry: added to get's lines.
 Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
-(KEYS `-`: the row's dump equals its base's), and the table to name each input the dumper lists from
-the programs' tables (`inputs ROLE`), each daemon's logging variable (`check` and `record`: the getenv
+(KEYS `-`: the row's dump equals its base's), and the table to name each input of the programs'
+tables (the images' census, `inputs ROLE`), each daemon's logging variable (`check` and `record`: the getenv
 calls in LOGGER_SOURCES, the pinned logger's and term_color's source directories, os.pathsep-separated),
 each leaf key of the corpus and each key a strict loader's list accepts (input_observer), or exclude it
 with a reason; an exclusion must name such an input. Dumps run with TZ=UTC0 unless a row sets it.
@@ -35,6 +42,9 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_read
 
 FILES = [  # the corpus files each dump set reads, in the golden's order, and their roles
     ("detent-authority.json", "authority"),
@@ -71,6 +81,8 @@ LOADER_OF = {
 }
 KEYED = {"process.system_publisher": "SYSTEM_PUBLISHER"}
 DAEMONS = ("authority", "relay", "agent")  # the roles that run the pinned logger
+PROGRAMS = ("authority", "relay", "agent", "get")  # the roles an image is built for
+EXEC_DOOR = {"get": {("env", "PATH")}}  # execvp's lookup of the agent get starts: operator.sh's launch record
 KEY_ROLE = {"get": "agent", "set": "agent"}  # whose corpus a role's key exclusions name
 ABSENT = "<absent>"
 Lines = dict[str, str]
@@ -113,7 +125,7 @@ def read_table(path: Path) -> tuple[list[Row], dict[tuple[str, str, str], str]]:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        match = re.fullmatch(r"exclude (\w+) (flag|env|key|command|positional) (\S+): (.+)", line)
+        match = re.fullmatch(r"exclude (\w+) (flag|removed-flag|env|removed-env|key|command|positional) (\S+): (.+)", line)
         if line.startswith("exclude "):
             if not match:
                 raise SystemExit(f"FAIL config-effective: setup: inputs.txt: bad exclusion: {line}")
@@ -321,18 +333,92 @@ def template(path: Path) -> Any:
     return json.loads(re.sub(r"(?<!\")@[A-Z0-9_]+@(?!\")", "0", path.read_text(encoding="utf-8")))
 
 
-def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str],
-             logger: set[str]) -> int:
-    """The table against the programs' own lists: `inputs ROLE`, the logger's reads and the loaders' keys."""
-    covered = 0
+def images_of(argv: list[str]) -> tuple[list[tuple[str, Path]], list[str]]:
+    """ARGV's `--image ROLE=IMAGE` pairs, and the rest of it."""
+    images: list[tuple[str, Path]] = []
+    rest: list[str] = []
+    words = iter(argv)
+    for word in words:
+        if word != "--image":
+            rest.append(word)
+            continue
+        role, _, path = next(words, "").partition("=")
+        if role not in PROGRAMS or not path:
+            raise SystemExit(f"FAIL config-effective: setup: --image takes ROLE=IMAGE, ROLE one of {' '.join(PROGRAMS)}")
+        images.append((role, Path(path)))
+    return images, rest
+
+
+def image_census(role: str, image: Path) -> set[tuple[str, str]] | None:
+    """IMAGE's own census; a FAIL for an image that holds none or a malformed one."""
+    try:
+        return census_read.census(str(image))[1]
+    except (census_read.CensusError, OSError) as error:
+        fail(f"census: {image.name} ({role}): {error}")
+        return None
+
+
+def uncovered(role: str, listed: set[tuple[str, str]], rows: list[Row],
+              excluded: dict[tuple[str, str, str], str]) -> int:
+    """Each input of LISTED has a row of ROLE's or an exclusion; how many there are."""
+    named = {f for row in rows if row.role == role for f in flags_of(row)}
+    for kind, name in sorted(listed):
+        if (kind, name) not in named and (role, kind, name) not in excluded:
+            fail(f"coverage: {role}'s {kind} {name} has no row in inputs.txt and no exclusion")
+    return len(listed)
+
+
+def census_inputs(dumper: Dumper, images: list[tuple[str, Path]]) -> dict[str, set[tuple[str, str]]]:
+    """Each role's table lines: the census of the role's images, each equal to the dumper's `inputs ROLE`."""
     listed: dict[str, set[tuple[str, str]]] = {}
-    for role in ("authority", "relay", "agent", "get", "set"):
-        listed[role] = dumper.inputs(role) | ({("env", name) for name in logger} if role in DAEMONS else set())
-        named = {f for row in rows if row.role == role for f in flags_of(row)}
-        for kind, name in sorted(listed[role]):
-            if (kind, name) not in named and (role, kind, name) not in excluded:
-                fail(f"coverage: {role}'s {kind} {name} has no row in inputs.txt and no exclusion")
-            covered += 1
+    for role in (*PROGRAMS, "set"):
+        table = dumper.inputs(role)
+        listed[role] = set(table)
+        mine = [image for image_role, image in images if image_role == role]
+        if role in PROGRAMS and not mine:
+            print(f"NOTE config-effective: census: no image of {role} is given: the dumper's {role} table is read")
+        for image in mine:
+            lines = image_census(role, image)
+            if lines is None:
+                continue
+            for kind, name in sorted(lines - table):
+                fail(f"census: {image.name} has {kind} {name}; the dumper's {role} table has not")
+            for kind, name in sorted(table - lines):
+                fail(f"census: the dumper's {role} table has {kind} {name}; {image.name} has not")
+            listed[role] |= lines
+            if role == "agent":  # set's table is one the agent's hands its words to: its lines are the image's
+                for kind, name in sorted(dumper.inputs("set") - lines):
+                    fail(f"census: the dumper's set table has {kind} {name}; {image.name} has not")
+        listed[role] |= EXEC_DOOR.get(role, set())
+    return listed
+
+
+def census_only(images: list[tuple[str, Path]], table: Path) -> int:
+    """`census`: each image's own lines against the table, with no dumper."""
+    rows, excluded = read_table(table)
+    if not images:
+        raise SystemExit("FAIL config-effective: setup: census needs an --image ROLE=IMAGE")
+    done: list[str] = []
+    for role, image in images:
+        lines = image_census(role, image)
+        if lines is not None:
+            done.append(f"{image.name} {uncovered(role, lines | EXEC_DOOR.get(role, set()), rows, excluded)}")
+    if failures:
+        print("\n".join(failures))
+        return 1
+    print(f"PASS config-effective: census: every input of each image's own table is named in {table.name}: "
+          f"{', '.join(done)}")
+    return 0
+
+
+def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple[str, str, str], str],
+             logger: set[str], images: list[tuple[str, Path]]) -> int:
+    """The table against the programs' own lists: the images' census, the logger's reads and the loaders' keys."""
+    covered = 0
+    listed = census_inputs(dumper, images)
+    for role in (*PROGRAMS, "set"):
+        listed[role] |= {("env", name) for name in logger} if role in DAEMONS else set()
+        covered += uncovered(role, listed[role], rows, excluded)
     rows_keys = {(LOADER_OF[t[4:].split(":", 1)[0]], re.sub(r"\[\d+\]", "[]", t[4:].split(":", 1)[1].split("=", 1)[0]))
                  for row in rows for t in row.tokens if t.startswith("key:")}
     leaves: dict[str, set[str]] = {}
@@ -441,6 +527,9 @@ def main(argv: list[str]) -> int:
             key, _, value = item.rpartition("=")
             print(f"{item} -> {dumper.placeholders(value, key)}")
         return 0
+    images, argv = images_of(argv)
+    if argv[0] == "census":
+        return census_only(images, Path(argv[1]))
     mode, dumper_path, corpus, root, golden, head_corpus = argv[:6]
     logger = logger_reads() if mode in ("check", "record") else set()  # a setup failure, before any dump
     values = [tuple(a.split("=", 1)) for a in argv[6:]]
@@ -468,7 +557,7 @@ def main(argv: list[str]) -> int:
                 continue
             check_row_changes(row, dump, now)
             out += [f"row/{row.id}: {k}={v}" for k, v in row_lines(row, dump, now[row.base]).items()]
-        covered = coverage(dumper, Path(corpus), rows, excluded, logger)
+        covered = coverage(dumper, Path(corpus), rows, excluded, logger, images)
         if failures:
             print("\n".join(failures))
             return 1
@@ -521,7 +610,7 @@ def main(argv: list[str]) -> int:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: dropped (was {value})")
             elif dump[key] != value:
                 fail(f"row {row.id} ({' '.join(row.tokens)}): {key}: {value} became {dump[key]}")
-    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded, logger)
+    covered = 0 if mode == "later" else coverage(dumper, Path(corpus), rows, excluded, logger, images)
     if failures:
         print("\n".join(failures))
         return 1

@@ -92,10 +92,17 @@ constexpr bool location_name(std::string_view name) {
 		if (name == location) return true;
 	return false;
 }
-// Whether LIST holds an entry of KIND named NAME: `all` the flags (mode, value, refused), `commands`
-// mode words, `positionals` positionals, `variables` variable and refused entries named as variables
-// and no location, `locations` the location variables.
+// A name the census writes as one word of one line: graphic ASCII, not empty.
+constexpr bool word_name(std::string_view name) {
+	for (const char c : name)
+		if (c < '!' || c > '~') return false;
+	return !name.empty();
+}
+// Whether LIST holds an entry of KIND named NAME, a word_name: `all` the flags (mode, value, refused),
+// `commands` mode words, `positionals` positionals, `variables` variable and refused entries named as
+// variables and no location, `locations` the location variables.
 constexpr bool admits(List list, Kind kind, std::string_view name) {
+	if (!word_name(name)) return false;
 	switch (list) {
 	case List::all: return kind == Kind::mode || kind == Kind::value || kind == Kind::refused;
 	case List::commands: return kind == Kind::mode;

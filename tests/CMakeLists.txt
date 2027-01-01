@@ -122,10 +122,18 @@ if(TARGET detent_authority_service AND TARGET detent::relay_config AND TARGET de
   add_test(NAME test_release_dumper_hermetic
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_selftest.sh dumper $<TARGET_FILE:release_config_dump>)
   set_tests_properties(test_release_dumper_hermetic PROPERTIES TIMEOUT 60)
+  # Each image detent_cli's main starts (src/CMakeLists.txt's detent_cli_main, the tests' twins
+  # included) carries the census of its table: the dumper's table of its role must equal it.
+  get_property(release_mains GLOBAL PROPERTY DETENT_CLI_MAINS)
+  set(release_census)
+  foreach(main ${release_mains})
+    string(REGEX MATCH "^(.+)=(.+)$" main ${main})
+    list(APPEND release_census --image ${CMAKE_MATCH_2}=$<TARGET_FILE:${CMAKE_MATCH_1}>)
+  endforeach()
   add_test(NAME test_release_config_effective
            COMMAND bash ${PROJECT_SOURCE_DIR}/tests/release/compat/config_dump.sh $<TARGET_FILE:release_config_dump>
                    ${PROJECT_SOURCE_DIR}/tests/release/fixtures/config
-                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt)
+                   ${PROJECT_SOURCE_DIR}/tests/release/fixtures/release-1/config-effective.txt ${release_census})
   FetchContent_GetProperties(detent_logger)
   FetchContent_GetProperties(term_color)
   set_tests_properties(test_release_config_effective PROPERTIES TIMEOUT 600

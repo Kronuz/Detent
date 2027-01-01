@@ -1,6 +1,7 @@
 #pragma once
 
 #include "args.hh"
+#include "census.hh"
 #include "host.hh"
 
 #include <cstdio>
@@ -36,10 +37,13 @@ class Argv {
 // The one reader of the Argv: CONFIGURE alone receives the program's Args (its table, Table, is
 // configure's) with the live host; RUN receives only its result. A refusal of the words prints as
 // `Table::kProgram: TEXT` on stderr and exits Table::kRefusedStatus; REFUSE answers what else either
-// throws. Each image's program calls it with the image's table.
+// throws. Each image's program calls it with the image's table, whose census (census.hh) it leaves in
+// the image: the code reference keeps the record through a link that drops what nothing references.
 template <ProgramTable Table, class Configuration>
 int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
+	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
+	asm volatile("" : : "r"(record.bytes));
 	const auto host = Host::live();
 	try {
 		return run(configure(host, Args<Table>(std::move(argv.words_))));

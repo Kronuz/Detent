@@ -3,9 +3,9 @@
 # dump set (a corpus file, `get:` for detent get's settings, `none:ROLE` for no file at all) with the
 # row's INPUTS, through release_config_dump. Each KEYS line must differ from the BASE dump and from the
 # role's minimal dump, so no row is checked by name only; the golden records each row's KEYS and every
-# line it changes. The table must name every input the parsers list (`release_config_dump inputs
-# ROLE`), every key of the corpus and every key the loaders' field lists accept, or exclude it below
-# with a reason.
+# line it changes. The table must name every input the programs' tables list (the census each built
+# image carries, equal to `release_config_dump inputs ROLE`), every key of the corpus and every key
+# the loaders' field lists accept, or exclude it below with a reason.
 #
 # ID | BASE | INPUTS | KEYS | SITE (the parser that reads it); KEYS `-`: accepted, changes nothing
 # (the row's dump equals its base's).
@@ -395,11 +395,22 @@ producer/key:hostname | full/producer.json | key:producer.json:hostname="authori
 producer/key:port | full/producer.json | key:producer.json:port=40034 | port | src/detent_agent/producer.hh:84
 producer/key:ca | full/producer.json | key:producer.json:ca="@TLS2@/ca.pem" | ca | src/detent_agent/producer.hh:90
 
-# Inputs no dump row checks, each with its reason; each names an input the parsers list. Outside the
-# lists: --workers and DETENT_AUTHORITY_WORKERS are refused by name (operator.sh,
-# cli_flags_removed); DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and _HOLD_FILE, and
-# DETENT_AGENT_HOLD_AT and _HOLD_FILE, and DETENT_SET_STOP_AT, _HOLD_AT, _HOLD_FILE and
-# _DEADLINE_MS, are test hooks compiled only into the test twins (D235).
+# Inputs no dump row checks, each with its reason; each names an input the parsers list. A table's
+# refused entries are listed as `removed-flag` and `removed-env`: a word the program reads only to
+# refuse it by name. Outside the lists: DETENT_AUTHORITY_STOP_AT, _STOP_SIGNAL, _HOLD_AT and
+# _HOLD_FILE, and DETENT_AGENT_HOLD_AT and _HOLD_FILE, and DETENT_SET_STOP_AT, _HOLD_AT, _HOLD_FILE
+# and _DEADLINE_MS, are test hooks compiled only into the test twins (D235).
+exclude authority removed-flag --workers: refused by name, no setting: operator.sh and cli_flags.sh (cli_flags_removed) hold the refusal
+exclude authority removed-env DETENT_AUTHORITY_WORKERS: as --workers
+exclude get removed-flag --reader-records: refused by name as detent-agent --status's, no setting: test_agent_cli holds the refusal
+exclude get removed-flag --reader-namespaces: as --reader-records
+exclude get removed-flag --reader-overrides: as --reader-records
+exclude get removed-flag --reader-image-bytes: as --reader-records
+exclude get removed-flag --reader-string-bytes: as --reader-records
+exclude get removed-flag --reader-pages: as --reader-records
+exclude get removed-flag --reader-segments: as --reader-records
+exclude get removed-flag --reader-heap-bytes: as --reader-records
+exclude get removed-flag --reader-owners: as --reader-records
 exclude authority flag --config: every row's dump is of the file --config names; the env:XDG_CONFIG_HOME and env:HOME rows show where a run without it looks
 exclude relay flag --config: as authority's --config
 exclude agent flag --config: as authority's --config

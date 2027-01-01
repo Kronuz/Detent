@@ -3,7 +3,8 @@
 // The census of a program's table (docs/mechanisms/operator-input-freeze.md, "Doors"): one line for
 // every entry of every list of the table and of each table its hands_to lists, unfiltered, through
 // detail::each, the enumeration the tokens read. A line is `KIND NAME`; a table two tables hand their
-// words to gives its lines twice, and a reader takes the set.
+// words to gives its lines twice, and a reader takes the set. start (main.hh) holds the record of the
+// table it runs in the image's DETENT_CENSUS_SECTION, which tests/release/compat/census_read.py reads.
 
 #include "args.hh"
 
@@ -76,9 +77,10 @@ template <ListedTable Table> constexpr void census_lines(CensusOut& out) {
 		census_handed(static_cast<typename Table::hands_to*>(nullptr), out);
 }
 
-// The record an image holds for the table it starts: a frame a reader finds, the table's program and
-// its census.
+// The record an image holds for the table it starts: a frame a reader finds, the table's program (one
+// word) and its census.
 template <ProgramTable Table> constexpr void census_record(CensusOut& out) {
+	static_assert(detail::word_name(Table::kProgram));
 	out.put("DETENT-CENSUS 1\n");
 	out.line("table", Table::kProgram);
 	census_lines<Table>(out);

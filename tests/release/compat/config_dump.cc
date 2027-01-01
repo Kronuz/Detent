@@ -2,7 +2,8 @@
 // the configuration it parsed from a file, flags and the environment, one `key=value` line per
 // setting, defaults included. The daemons' process settings (`process.` keys) come from each
 // main.cc's own process namespace, the code the binary runs, compiled here without the rest of
-// main.cc; `inputs ROLE` lists every entry of that namespace's tables a reader can take. Every run
+// main.cc; `inputs ROLE` prints the census of that namespace's table (`KIND NAME` lines), which
+// config_dump.py holds equal to the record the role's built image carries. Every run
 // also prints what the strict loaders report through detent::internal::input_observer: `observe<TAB>key
 // <TAB>SCOPE<TAB>ACCEPTED<TAB>PRESENT` for each key list a loader runs on. The command line, key
 // names and value formats are release 1's frozen surface: a later release's dumper runs under PREV's
@@ -28,6 +29,7 @@
 #include "detent_agent/main.cc"
 #include "detent_authority/main.cc"
 #include "detent_relay/main.cc"
+#include "detent_cli/census.hh"
 #include "detent_cli/testing.hh"
 
 #include <openssl/evp.h>
@@ -602,67 +604,35 @@ void producer(const std::string &file, const std::vector<std::string> &extra) {
 	put("ca", c.ca);
 }
 
-// TABLE's inputs and those of each table its hands_to lists, once each: every entry of each list a
-// token accepts and ConfigInputs' locations. Every flag of `all` (a refused one is no input), every
-// word of `commands`, every positional, every variable and location variable, and the logging group's
-// spellings as take_logging matches them (each value flag with its value after it or after `=`,
-// --no-color, the -v counts to the clamp and past it).
-template <class Table> void closure(std::set<std::string> &out);
-template <class... Listed> void closure_of(detent_cli::Tables<Listed...>, std::set<std::string> &out) {
-	(closure<Listed>(out), ...);
-}
-template <class Table> void closure(std::set<std::string> &out) {
-	using L = detent_cli::LoggingInputs;
-	for (const auto *entry : Table::all) {
-		const auto flag = std::string(entry->flag());
-		if constexpr (std::is_same_v<Table, L>) {
-			if (entry == &L::verbose)
-				out.insert({"flag -v", "flag -vv", "flag -vvv"});
-			else
-				out.insert("flag " + flag);
-			if (entry->kind() == detent_cli::Kind::value)
-				out.insert("flag " + flag + "=");
-		} else if (entry->kind() != detent_cli::Kind::refused)
-			out.insert("flag " + flag);
+// TABLE's census (detent_cli/census.hh, the generator of each image's record), each line once: every
+// entry of every list of TABLE and of each table its hands_to lists.
+template <class Table> int inputs() {
+	detent_cli::CensusOut size;
+	detent_cli::census_lines<Table>(size);
+	std::string text(size.size, '\0');
+	detent_cli::CensusOut out{text.data()};
+	detent_cli::census_lines<Table>(out);
+	std::set<std::string> lines;
+	for (std::size_t at = 0; at < text.size();) {
+		const auto end = text.find('\n', at);
+		lines.insert(text.substr(at, end - at));
+		at = end + 1;
 	}
-	if constexpr (requires { Table::commands; })
-		for (const auto *entry : Table::commands)
-			out.insert("command " + std::string(entry->flag()));
-	if constexpr (requires { Table::positionals; })
-		for (const auto *entry : Table::positionals)
-			out.insert("positional " + std::string(entry->flag()));
-	if constexpr (requires { Table::variables; })
-		for (const auto *entry : Table::variables)
-			if (entry->kind() == detent_cli::Kind::variable)
-				out.insert("env " + std::string(entry->flag()));
-	if constexpr (requires { Table::locations; })
-		for (const auto *entry : Table::locations)
-			out.insert("env " + std::string(entry->flag()));
-	if constexpr (requires { typename Table::hands_to; })
-		closure_of(typename Table::hands_to{}, out);
-}
-
-// Each role's table, as its image's program starts it; set's is the table detent-agent's hands its
-// set mode's words to.
-static_assert(detent_cli::lists<detent_agent::process::AgentInputs::hands_to, detent_agent::process::SetInputs>);
-int inputs(const std::string &role) {
-	std::set<std::string> out;
-	if (role == "authority")
-		closure<detent::authority::process::Inputs>(out);
-	else if (role == "relay")
-		closure<detent::relay::process::Inputs>(out);
-	else if (role == "set")
-		closure<detent_agent::process::SetInputs>(out);
-	else if (role == "agent")
-		closure<detent_agent::process::AgentInputs>(out);
-	else if (role == "get") {
-		closure<detent_agent::process::GetInputs>(out);
-		out.insert("env PATH"); // execvp's lookup of the agent it starts: operator.sh's launch record
-	} else
-		return 2;
-	for (const auto &line : out)
+	for (const auto &line : lines)
 		std::cout << line << '\n';
 	return 0;
+}
+
+// Each role's table, named here: config_dump.py holds each image's record equal to its role's lines.
+// set's is the table detent-agent's hands its set mode's words to.
+static_assert(detent_cli::lists<detent_agent::process::AgentInputs::hands_to, detent_agent::process::SetInputs>);
+int inputs(const std::string &role) {
+	if (role == "authority") return inputs<detent::authority::process::Inputs>();
+	if (role == "relay") return inputs<detent::relay::process::Inputs>();
+	if (role == "set") return inputs<detent_agent::process::SetInputs>();
+	if (role == "agent") return inputs<detent_agent::process::AgentInputs>();
+	if (role == "get") return inputs<detent_agent::process::GetInputs>();
+	return 2;
 }
 } // namespace
 

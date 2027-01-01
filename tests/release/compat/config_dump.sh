@@ -8,14 +8,26 @@
 # Without GOLDEN it prints them; with GOLDEN every recorded line must hold (a later release may add
 # keys, never change or drop one); --record writes GOLDEN; --later checks a later release's DUMPER,
 # whose inputs the table does not name yet are new, not gaps, and requires HEAD_CORPUS (the later
-# release's) to keep CORPUS's rows, exclusions and keys. Runs no daemon.
-#   config_dump.sh [--record] DUMPER CORPUS [GOLDEN]
+# release's) to keep CORPUS's rows, exclusions and keys. Each --image is a built program of ROLE
+# (authority, relay, agent, get): the census it carries must equal the dumper's `inputs ROLE`. Runs
+# no daemon.
+#   config_dump.sh [--record] DUMPER CORPUS [GOLDEN] [--image ROLE=IMAGE]...
 #   config_dump.sh --later DUMPER CORPUS GOLDEN HEAD_CORPUS
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../services/lib.sh"
 LEG='config-effective'
-usage="usage: config_dump.sh [--record] DUMPER CORPUS [GOLDEN] | --later DUMPER CORPUS GOLDEN HEAD_CORPUS"
+usage="usage: config_dump.sh [--record] DUMPER CORPUS [GOLDEN] [--image ROLE=IMAGE]... | --later DUMPER CORPUS GOLDEN HEAD_CORPUS"
+images=()
+words=()
+while [ $# -gt 0 ]; do
+	case $1 in
+	--image) [ $# -ge 2 ] || fail "setup: $usage"
+		images+=(--image "${2%%=*}=$(cd "$(dirname "${2#*=}")" && pwd)/${2##*/}") && shift 2 ;;
+	*) words+=("$1") && shift ;;
+	esac
+done
+set -- ${words[@]+"${words[@]}"}
 mode=print
 case ${1:-} in --record) mode=record && shift ;; --later) mode=later && shift ;; esac
 dumper=$(cd "$(dirname "${1:?$usage}")" && pwd)/${1##*/}
@@ -71,5 +83,5 @@ render "$corpus" "$root/full"
 # config_dump.py prints its own FAIL lines; its exit is this script's, with no harness line after them.
 status=0
 "$python" -I "$here/config_dump.py" "$mode" "$dumper" "$corpus" "$root" "$golden" "$head_corpus" "${values[@]}" \
-	"CONFIG=$root/full" "CONFIG=$root/minimal" || status=$?
+	"CONFIG=$root/full" "CONFIG=$root/minimal" ${images[@]+"${images[@]}"} || status=$?
 exit "$status"

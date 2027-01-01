@@ -85,7 +85,8 @@ add_library(detent_cli_host detent_cli/host.cc)
 # The process's one main (detent_cli/main.cc), compiled once: an OBJECT library takes no property of
 # the image it is linked into, so no image's definition or text reaches main's. TARGET gets that
 # object, a program's own main is a duplicate symbol, and TARGET's main.cc defines
-# detent_cli::program, which starts its table. DETENT_CLI_MAINS records each TARGET=ROLE.
+# detent_cli::program, which starts its table. DETENT_CLI_MAINS records each TARGET=ROLE: the census
+# TARGET carries is held equal to ROLE's table (tests/CMakeLists.txt, test_release_config_effective).
 add_library(detent_cli_main OBJECT detent_cli/main.cc)
 function(detent_cli_main target role)
   target_sources(${target} PRIVATE $<TARGET_OBJECTS:detent_cli_main>)
@@ -134,7 +135,7 @@ install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/ DESTINATION ${CMAKE_INSTALL_D
 install(FILES ${PROJECT_SOURCE_DIR}/docs/SERVICES.md DESTINATION ${CMAKE_INSTALL_DATADIR}/detent)
 
 add_executable(detent-reader detent_agent/main.cc detent_agent/config.cc detent_agent/reader_capacity.cc)
-detent_cli_main(detent-reader reader)
+detent_cli_main(detent-reader get)
 set_target_properties(detent-reader PROPERTIES OUTPUT_NAME detent)
 target_compile_definitions(detent-reader PRIVATE DETENT_READER=1)
 target_link_libraries(detent-reader PRIVATE detent_cli detent_cli_host)

@@ -22,6 +22,7 @@ dnf install -y dnf-plugins-core epel-release
 dnf config-manager --set-enabled powertools
 dnf install -y \
 	cmake \
+	cpio \
 	curl \
 	file \
 	gcc-toolset-14 \
@@ -100,6 +101,16 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DDETENT_BUILD_BENCHMARKS=OFF
 cmake --build "$build"
 (cd "$build" && cpack -G RPM)
+
+# The census each packaged binary carries (src/detent_cli/census.hh), read from the package's own
+# files: every input of the table it starts has a row or an exclusion in release 1's table.
+payload=$work/payload
+mkdir "$payload"
+for rpm in "$build"/*.rpm; do (cd "$payload" && rpm2cpio "$rpm" | cpio -idm --quiet); done
+python3.11 -I "$src/tests/release/compat/config_dump.py" census \
+	--image authority="$payload/usr/bin/detent-authority" --image relay="$payload/usr/bin/detent-relay" \
+	--image agent="$payload/usr/bin/detent-agent" --image get="$payload/usr/bin/detent" \
+	"$src/tests/release/fixtures/config/inputs.txt"
 
 for rpm in "$build"/*.rpm; do
 	rpm -qip "$rpm"
