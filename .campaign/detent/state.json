@@ -47415,9 +47415,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "active",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T17:39:57",
+      "updated": "2027-01-01T17:40:02",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
