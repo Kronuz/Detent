@@ -1,6 +1,6 @@
 # hunt-release-tooling-tests: journal
 
-State: working
+State: evidence round at b621b7cc
 Quest: .campaign/detent/quests/hunt-release-tooling-tests.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,8 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code done at b621b7cc: attach_test.sh stub logs title/draft, makes the tag without --verify-tag; wiring check now reads bottles.yml (the bottle action no longer attaches: the old check failed at main); rpm.yml job attach-test + path; package-e2e.sh reads caveats. Mutant branches mutant/hunt-release-tooling-tests/{no-verify-tag,no-title,draft}: delete once evidence is in.
+- A2/A3 CI part: the RPM workflow run at the head.
 
 ## Next
 
