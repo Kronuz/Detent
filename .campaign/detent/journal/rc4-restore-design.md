@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: waiting on jobs 270101-170609-4d1dde 270101-170610-bc8c20
+State: ready for review
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,9 @@ Main merged at Detent:587a05ea (pushed).
 
 ## Next
 
-1. Jobs: `campaign verify rc4-restore-design` (checks doc and model) at the round's head.
+1. Done: model 270101-170610-bc8c20 at `be5f4bb7` (exit 0, 110 s; log read whole: D9 20 rows, 20
+   keys, 40 removals caught; 32 combinations; 89,170 runs at `none`, 0 failures; 41 ablations each
+   fail, 0 UNEXPECTED, 0 D9 CHECK; RESULT pass); doc 270101-170609-4d1dde exit 0.
 2. Lead: design review of revision 5 at max effort (A4); post-release-compat's rc4 row (Blocked on).
 3. Owner: Q1-Q6 after the review (A5).
 
@@ -102,7 +104,7 @@ is main's Dropped row.
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 and says what changed (status header) |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | 270101-170610-bc8c20 (model), 270101-170609-4d1dde (doc) at `be5f4bb7`: pending |
+| A3 | 270101-170610-bc8c20 (model, pass), 270101-170609-4d1dde (doc) at `be5f4bb7` |
 | A4 | round 4 CHANGES; round 5 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6; D283 accepts O1-O3 |
 
