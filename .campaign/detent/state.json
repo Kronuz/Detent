@@ -46287,6 +46287,38 @@
       "updated": "2027-01-01T12:10:12",
       "worktree": ""
     },
+    "hunt-journal-multiloop-lost": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/**"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "low",
+      "status": "planned",
+      "title": "The journal suite opens a multi-loop host with lost ids",
+      "updated": "2027-01-01T14:43:20"
+    },
     "hunt-journal-mutants": {
       "accepted": {},
       "after": [],
