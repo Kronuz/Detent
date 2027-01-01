@@ -187,12 +187,18 @@ struct Coordinator::Impl {
 		}
 	}
 	std::map<std::string, Followed, std::less<>> followed;
-	bool stores_unfollowed() const {
+	// The stored names the list no longer follows: selected, or failed at startup verification.
+	std::vector<std::string> unfollowed() const {
+		std::vector<std::string> out;
 		if (options.all)
-			return false;
-		const auto selection = store->selection();
-		return std::any_of(selection.namespaces.begin(), selection.namespaces.end(),
-						   [&](const auto &entry) { return !followed.contains(entry.name); });
+			return out;
+		for (const auto &entry : store->selection().namespaces)
+			if (!followed.contains(entry.name))
+				out.push_back(entry.name);
+		for (auto &name : store->failed())
+			if (!followed.contains(name))
+				out.push_back(std::move(name));
+		return out;
 	}
 	// Namespaces whose page transfer was refused: asked as records until records publish them (D9).
 	std::set<std::string, std::less<>> records_only;
@@ -744,11 +750,9 @@ struct Coordinator::Impl {
 		for (auto &name : response.dropped)
 			if (selection.find(name))
 				dropped.push_back(std::move(name));
-		if (!options.all)
-			for (const auto &entry : selection.namespaces)
-				if (!followed.contains(entry.name) &&
-					std::find(dropped.begin(), dropped.end(), entry.name) == dropped.end())
-					dropped.push_back(entry.name);
+		for (auto &name : unfollowed())
+			if (std::find(dropped.begin(), dropped.end(), name) == dropped.end())
+				dropped.push_back(std::move(name));
 		std::sort(dropped.begin(), dropped.end());
 		std::optional<d::DirectoryCursor> directory;
 		if (response.directory_update)
@@ -1095,7 +1099,7 @@ task::task<void> Coordinator::Impl::candidate_loop() {
 					idle = true;
 					++diagnostic.idle;
 					// A list that narrowed drops its stored names without waiting for a change.
-					if (stores_unfollowed())
+					if (!unfollowed().empty())
 						co_await apply(response);
 				} else
 					co_await apply(response);
