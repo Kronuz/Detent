@@ -32,11 +32,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. CI on the pushed branch (running at Detent:ea933006); then review and land (the lead).
+1. CI run 53066010119 (CI, at Detent:da8582fa, the last code commit; later commits are journal and probe only) to green; the lead's waive (Blocked on 1); review and land.
 
 ## Blocked on
 
-Nothing.
+1. The lead: brief holds A1 on 261231-185828-3ff2c8, a tagged run at the pre-fix code that reproduced the failure (11 of 120 runs) but printed no `FAIL` line, so the tool scored it failed; the tool cancelled its rerun once the test changed. 261231-213124-2bb964 proves A1 at head. Recommendation: `land --waive 261231-185828-3ff2c8 --reason "superseded by 261231-213124-2bb964; reproduced the failure, printed no FAIL line"`.
 
 ## Evidence
 
