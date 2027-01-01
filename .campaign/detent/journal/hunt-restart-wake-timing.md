@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: ready for review
+State: waiting on jobs 261231-185828-3ff2c8 261231-185824-6281e7 261231-185909-df3519 261231-185913-d8c9ac 261231-185917-e719ef
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,10 +42,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | partial: a failing round reproduced here and its cause measured, jobs 261231-170407-2260d6 (E1, 1 of 16) and 261231-180659-d35e7a (E2, 2 of 40; the windowed checks fail 0 of 160 rounds). Both are probes (patches in .campaign/detent/probes/hunt-restart-wake-timing/), not tagged. The Linux 72 ms is bounded from the CI log (run 53043562391, job 164248615248), not measured: see Blocked on 2 |
-| A2 | not started: needs the fix (Blocked on 1) |
-| A3 | not started: needs the fix |
-| A4 | not started |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged rerun of E2's probe at the pre-fix code, 261231-185828-3ff2c8 (--fails-without at Detent:ce0f9fff, pending) |
+| A2 | 261231-185824-6281e7 (40x TSan beside 24 burners, strict behavioral, pending) |
+| A3 | 261231-185909-df3519 (plain test at head, pending); 261231-185913-d8c9ac (--fails-without at mutant Detent:e4982718, pending) |
+| A4 | suite 261231-185917-e719ef (pending); ci:ci on the pushed branch |
 
 Examined: 261231-180317-177223 (E2's first try, failed at build, superseded).
 
