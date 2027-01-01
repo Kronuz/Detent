@@ -1,6 +1,6 @@
 # roadmap-v1-1: journal
 
-State: waiting on jobs 270101-155248-fc3801 270101-155618-77953a
+State: ready for review
 Quest: .campaign/detent/quests/roadmap-v1-1.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,12 +39,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `site/src/content/docs/roadmap.md`: "## v1.1" lists D284's items (operator input doors, short strings steps 1 and 2, `detent set` latency, client performance with reader-s7-s9, the three removals) and "## v1.2" (RC-3, RC-4, detent-image); "## Not Scheduled" keeps the five public groups |
-| A2 | job 270101-155248-fc3801 (check_docs, site build, link check), pending |
+| A2 | 270101-155248-fc3801 (passed: check_docs, site build 60 pages, link check 0 broken of 5048); check site 270101-155618-77953a passed |
 | A3 | [manual] the lead reads the page against D284, CHANGELOG.md and the code |
 
 ## Result
 
-Pending. Page rewritten (see Doing). <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
+Rewrote the roadmap page (see Doing); site build and link check pass. <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
 
