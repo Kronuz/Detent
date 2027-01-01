@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: waiting on jobs 270101-105018-c2bb87 270101-105022-4f6248 270101-105025-ecdde5 270101-105027-94db8a
+State: waiting on jobs 270101-111537-50e91e 270101-111542-69d694 270101-111547-add275 270101-111550-ef7465
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for the jobs (A1 head c2bb87, A1 mutant 4f6248, A2 head ecdde5, A2 main 94db8a), fill Evidence and Result.
+1. Wait for the jobs (A1 head 50e91e, A1 mutant 4f6248, A2 head add275, A2 main ef7465), fill Evidence and Result.
 
 ## Blocked on
 
@@ -47,3 +47,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 - Mechanism: cargo `links` metadata (DEP_DETENT_READER_LIBDIR) rather than an absolute macOS install name: one mechanism on both platforms, the installed library's install name and soname untouched (an install-name change would be macOS-only and would touch packaging, which the contract forbids). Cost: a dependent adds a three-line build.rs.
 - The fixture's build.rs emits the rpath only when the variable is present, so a build without the metadata fails on the load (the N2 symptom), not at build time.
 - build.rs canonicalizes the build directory when it exists, so a relative DETENT_BUILD_DIR or `../../build` gives a dependent an absolute rpath.
+
+First round (105018.., 105022.., 105025.., 105027..) failed at the build step: `ninja: unknown target test_reader_exports` (ctest names, not targets; my command, not the code). Resubmitted with CI's three targets.
