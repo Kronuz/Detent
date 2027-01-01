@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs 270101-070719-154d88 270101-070728-41651e 270101-070637-449ff4 270101-070639-d9ab46 270101-070624-57dd0d
+State: waiting on jobs 270101-072016-8bc911
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -13,7 +13,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 - Authority: service_runtime.cc catch (`length_error`) logs one `L_WARNING` per stopped export (the slot retires there, so a retry is a new export, never per frame): `detent-authority: frames export for session <hex> (producer <name>) stopped at a limit: <e.what()>; <stream cut | answered 503 distribution_unavailable>`. frames_export.cc's throw now reads `session answer above the delivery bound of N bytes`. Other `length_error`s (history.cc bounds) carry their own what(), so the reason is exact per limit.
 - Agent: `SessionResetError(reason, refusal)`; namespace_session.cc builds refusal as `<status> <error>` (error cut to 64 bytes, printable only), message `distribution session reset: unavailable (503 distribution_unavailable)`. A cut stream already reads `session response truncated`. managed_host.cc logs `error.what()`, so the agent log carries it unchanged.
 - Tests: test_frames_service.cc `export_limit` (injected delivery.bytes=512, capturing Logger handler, checks 503 body, the exact line, exactly one line); test_namespace_session.cc (source_behind 503 and expired 410 messages by value); test_client_reset.cc (message with and without refusal).
-- Mutants (local branches, not pushed): mutant/a1-no-log 392f5cbc9048 (no log line), mutant/a2-no-refusal 269c2d928e74 (message drops the refusal).
+- Mutants (local branches, not pushed): mutant/a1-no-log2 d0d9fce0 (no log line; one commit, the first two-commit mutant 392f5cbc was stale for the tool), mutant/a2-no-refusal 269c2d928e74 (message drops the refusal).
 - Iteration jobs: 270101-065349-3d8b06 (failed: log check, principal empty -> producer), 270101-070006-f38284 (cancelled), 270101-070013-e91793 (failed: same), 270101-070208-00e811 (failed: cleanup before service stop), 270101-070406-ea6ed0 (passed at 911e3375f5e0).
 
 ## Next
