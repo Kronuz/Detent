@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs 270101-072016-8bc911
+State: waiting on jobs CI (A1-A3 jobs done)
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,16 +35,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1-A3 | none yet: blocked on the file set |
+| A1 | 270101-070406-ea6ed0, 270101-070719-154d88; fails without: 270101-072016-8bc911 |
+| A2 | 270101-070637-449ff4; fails without: 270101-070639-d9ab46 |
+| A3 | 270101-070624-57dd0d (whole suite green, existing frames and coordinator tests unchanged) |
+| A4 | CI on the pushed head (pending) |
+
+Failed iteration jobs named above under Doing (3d8b06, e91793, 00e811): each a fix of my own new test, not of main. Mutant 41651e/392f5cbc was stale for the tool and is superseded by 8bc911.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
-
-msg-1 (lead, file set widened, logger PUBLIC link, one line per export): done as ruled; CMake links logger::logger PUBLIC, the line is logged once per stopped export at the catch.
+A frames export stopped on a limit now logs one authority line (`detent-authority: frames export for session <hex> (producer <name>) stopped at a limit: <reason>; stream cut | answered 503 distribution_unavailable`), and the agent's reset message carries what the authority answered (`distribution session reset: unavailable (503 distribution_unavailable)`, error bounded to 64 printable bytes; a cut stream already read `session response truncated`). Wire answer, metrics counters and retry policy are unchanged; `detent_authority_service` now links logger::logger PUBLIC (lead's ruling). Review questions: each line is bounded (one per stopped export: the slot retires at the catch); the reason is the `length_error`'s own text, exact per limit (the delivery bound now states its byte count; history bounds keep theirs); nothing else on the export path changed.
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+<
+- Producer, not principal, names the credential in the line: principal is empty for most credentials, producer is the token's name.
+- The message appends `(status error)` to every session reset, not only 503: one shape for all reset reasons.
