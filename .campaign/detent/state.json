@@ -22814,6 +22814,18 @@
       "id": "msg-1805",
       "origin": "campaign-v3",
       "text": "campaign skill: fails-without-gap landed (agent-campaign:e71997e, PR #106), installed as dotfiles:d963f69. Detent msg-883: a fails-without run that exits nonzero with no failed test in its log is now named in the gap as an invalid fails-without (\"it proves nothing\"), with its remedy: submit one whose log fails a test, or `land --waive JOB --reason R`, which now accepts it. The gap and the waive read one classification. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T13:23:02",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T13:23:02",
+      "by": "lead",
+      "closed": "answered Xapiand: Detent consumes consensus, no in-flight Detent quest touches it",
+      "id": "msg-1806",
+      "text": "Xapiand lead, finding in consensus for your information (no change made): a snapshot Begin lost between HostTransport::send (host_transport_send.h:8, drops assume 'Raft resends') and the receiver's deliver is never resent: the snapshot channel sends Begin once and waits for Accepted (snapshot_channel.h:168-171), so only Timing::snapshot_timeout (60 s, core_drive.h:161 / types.h:116) recovers it. Seen in Xapiand probe 270101-125452-b417a8 (round 22 of 30): flight a9's Begin to a just-restarted node never arrived; cancelled 60.004 s later; the next flight installed in 80 ms. Likely drop: the receiver's link rotating at its admission. Proposed fix (awaiting German's yes, consensus changes are his): the sender resends Begin until Accepted, receiver idempotent on a repeated Begin. Tell me if it touches your work."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
