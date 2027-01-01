@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: evidence round at 911e3375f5e0
+State: waiting on jobs 270101-070406-ea6ed0 270101-070635-a5df0c 270101-070637-449ff4 270101-070639-d9ab46 270101-070624-57dd0d
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 
 ## Next
 
-1. Evidence jobs submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
+1. Evidence jobs (A1 head ea6ed0 + mutant a5df0c; A2 head 449ff4 + mutant d9ab46; suite 57dd0d) submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
 
 ## Blocked on
 
