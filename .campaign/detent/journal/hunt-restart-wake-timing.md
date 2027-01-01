@@ -30,6 +30,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - A1 result, 261231-213124-2bb964 at Detent:ef8facab (head code, `old-window-probe.patch`, 40 runs TSan beside 24 burners): the soak passed 40 of 40 with the new windows, and 6 of 160 hooked rounds would fail the replaced window, all round 0, slack 64-99 ms: e.g. slack 99 ms (elapsed 226, start_ns 127), storage 113 ms, replaced window syncs 26 and cap 47 (UPPER and CAP), union 113 and cap 114, overlap 26.
 
+- Fix round 1 (correctness review CHANGES at Detent:ae4397ac, F1-F3): merged main (Detent:f708c903). Detent:5890955a: the start's lower check reads `[started, started + start_wall]` again (it ends by the start's end; no awaited sync precedes `run_began`), the upper and cap checks keep the union `[started, started + elapsed]`; the round line prints `syncs <lower> to <union> ms`. docs/mechanisms/restart-wake.md's lower row and paragraph follow (F3). F2's mutant: Detent:e0f8567f (branch mutant/hunt-restart-wake-timing/deflate, the reviewer's `deflate-mutant.patch` on the fix: the owner's own syncs never count in StorageWait). The reviewer's P2 (261231-230227-9d263a, at ae4397ac) fired the lower check in all 4 hooked rounds (e.g. round 2: 0 ms of storage for 1170 ms of syncs). P1 (261231-230226-469306) still running at submit.
+
 ## Next
 
 1. CI run 53066010119 (CI, at Detent:da8582fa, the last code commit; later commits are journal and probe only) to green; the lead's waive (Blocked on 1); review and land.
