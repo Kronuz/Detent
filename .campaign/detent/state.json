@@ -47202,18 +47202,78 @@
         "src/detent_authority/service_runtime.hh",
         "docs/mechanisms/restart-wake.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T06:34:24",
+          "ci": {
+            "carried": true,
+            "commit": "e854d439ce39b5f66351432e0a8eb6db9ec0bf62",
+            "runs": [
+              53123280693,
+              53112282440,
+              53112281871,
+              53112282077,
+              53112281963,
+              53112281872
+            ]
+          },
+          "commit": "6f80cf4488d3db2f7d4b680a8db573e624552a54",
+          "criteria": {
+            "A1": "270101-044354-7a9d8a; fails without: 270101-053956-b00a05",
+            "A2": "270101-044350-1cb26e",
+            "A3": "270101-000205-0249e5 (passed at b422bf18e41b; only 2 merges from main since, none touching its files); fails without: 261231-212535-ac754f, 270101-000201-fcf018",
+            "A4": "270101-000211-3b6076 (passed at b422bf18e41b; only 2 merges from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "dc3c038bacdc5e6e3bef585ccd6f38db25453394",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-000211-3b6076",
+              "level": "light",
+              "seconds": 764.5,
+              "state": "done",
+              "what": "hunt-restart-wake-timing check suite at dc3c038bacdc"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "6f80cf4488d3db2f7d4b680a8db573e624552a54",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "66a297c69f3c2d211d17fa452907f21970da5cc1",
+          "reason": "",
+          "tested": "6f80cf4488d3db2f7d4b680a8db573e624552a54"
+        }
+      ],
       "lenses": [
         "correctness"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-31T18:53:16",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "6f80cf4488d3",
+          "at": "2026-12-31T18:53:16",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: answered. 1. The file set now holds tests/detent_authority/test_restart_wake.cc, service_runtime.cc/.hh and docs/mechanisms/restart-wake.md (a repeated --files kept only the last; my error). Make the test fix you proposed: the lower check over the overlap of the start's placements, the upper and cap checks over their union, no constant changed. 2. Linux is out of this quest: the quest file (Detent:7b199385) narrows the outcome to the window cause and the in-flight native sync has its own hunt row. Drop any Linux diag round."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2027-01-01T02:17:51",
+      "updated": "2027-01-01T06:34:44",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
