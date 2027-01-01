@@ -59,4 +59,5 @@ Values read from the logs:
 - R2 Bound 16 reopens (17 opens): Xapiand's rate was 6.4% per open; a normal open pays nothing.
 - R3 The A2 stand-in is a public test seam `PosixIO::replace_opened(call, context)`, beside `replace_flock`; it runs after each `openat`, before the checks. The quest allows an injected hook.
 - R4 Another uid without root: `/etc/passwd` (canonical path) through a `PosixIO` with `allow_shared_directory`; as root, `chown` to 12345. Preconditions checked by `stat`, else the case prints a skip.
+- R6 The lead's review questions, as I read them: (1) the reopen accepts only an fd that passes the full check (the dropped fd is closed unused); (2) the bound is a counter on the only loop, and every other path returns or throws; (3) `read_only` only picks `O_RDONLY`/`O_RDWR`, the loop is shared (both tested); (4) `validate_file` has one caller, `open_file`; `reclaimable()` stats the name, then `open_file` validates the fd it opens.
 - R5 One `fstat` per open instead of two (validate_file took the fd and the device check stat'ed again).
