@@ -44931,6 +44931,8 @@
     "hunt-export-refusal-reason": {
       "accepted": {},
       "after": [],
+      "base": "4d989449a2506085dfb26126dfded22180f93721",
+      "branch": "quest/detent/hunt-export-refusal-reason",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -44965,9 +44967,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A frames export stopped on a limit names its reason in both logs",
-      "updated": "2027-01-01T06:36:35"
+      "updated": "2027-01-01T06:36:52",
+      "worktree": "../Detent-wt/detent/hunt-export-refusal-reason"
     },
     "hunt-faultfs-dirty-rules": {
       "accepted": {},
