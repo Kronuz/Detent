@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: working
+State: evidence round at aaa5f0663b04
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Fix at coordinator.cc: follows(name) (config-based) guards note_published, request_repair, reconcile base, compact; idle response applies the drop when stores_unfollowed(). Test block "F32" added at the end of test_namespace_coordinator.cc (own Server, root/narrow).
 
 ## Next
 
-1. <step>
+1. Submit A1/A2 jobs (build dir build-n1/build-n2), then fails-without at a mutant commit.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- The drop at apply() only ran on a non-idle response; a narrowed agent on a quiet source never dropped. Added the idle-path apply when a stored name is unfollowed (same drop code, one mechanism).
+- Class: "followed holds exactly the followed names". Sites inserting an unfollowed stored name: note_published, request_repair (store->failed()), reconcile (pending base), compact (followed[name].repair). Each guarded by follows().
