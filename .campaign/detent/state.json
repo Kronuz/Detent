@@ -75009,17 +75009,52 @@
       "files": [
         "site/src/content/docs/roadmap.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T16:06:16",
+          "ci": {
+            "carried": true,
+            "commit": "64610f5be8645277e96e243c8febc5527fb1a9b5",
+            "runs": [
+              53185137317
+            ]
+          },
+          "commit": "af7cd0dfaacb9a498e2914b7d4eb14aeaebc0a7c",
+          "criteria": {
+            "A1": "[artifact] `site/src/content/docs/roadmap.md`: \"## v1.1\" lists D284's items (operator input doors, short strings steps 1 and 2, `detent set` latency, client performance with reader-s7-s9, the three removals) and \"## v1.2\" (RC-3, RC-4, detent-image); \"## Not Scheduled\" keeps the five public groups",
+            "A2": "270101-155248-fc3801",
+            "A3": "[manual] the lead (2027-01-01) read the page at c4c20908 against D284 and the Milestones rows: the v1.1 and v1.2 lists match D284; the first-read figures are D276/D278's (79 of 80, 19 of 20) and the tag bar is the v1.1 row's; `detent set` and the short-string step 1 are stated as on main"
+          },
+          "evidence": [
+            {
+              "cmd": "cd site && npm ci && npm run build",
+              "commit": "0737dae2a98bc8a859af56ed427fda423f3844df",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-155618-77953a",
+              "level": "light",
+              "seconds": 74.7,
+              "state": "done",
+              "what": "roadmap-v1-1 check site at 0737dae2a98b"
+            }
+          ],
+          "final": true,
+          "from": "1ef9b4d3a932c986248b5e3e488d32e4f4a3711c",
+          "reason": "",
+          "tested": "909834f3bdd04708d646efa590edbab108f6bfcf"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "v1.1 (D284)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "The public roadmap page states today's state and the v1.1 and v1.2 scope",
-      "updated": "2027-01-01T16:00:33",
-      "worktree": "../Detent-wt/detent/roadmap-v1-1"
+      "updated": "2027-01-01T16:06:25",
+      "worktree": ""
     },
     "rpc-lane-codec": {
       "accepted": {
