@@ -45591,7 +45591,54 @@
       "worktree": ""
     },
     "hunt-open-replaced-name": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T00:50:27",
+          "base": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "blobs": {
+            "CHANGELOG.md": "100644:959bb96592610361927178f9c80c76bef3ec3c27",
+            "CMakeLists.txt": "100644:927669b5a4327482d7f5d0959cf6a458c9b3d31f",
+            "docs/mechanisms/open-existing.md": "100644:66b79c0e47ca777d8ab19043787778240f11162f",
+            "include/completion/posix.h": "100644:cad607ef1688868abfe08340c24d0d4078771113",
+            "include/completion/posix_support.h": "100644:bac1201f47ec54ed1a84a01f4f960ea748b54412",
+            "test/open_replaced_test.cc": "100644:830a4eff345ee936d70224cc74d07182d964829e"
+          },
+          "by": "review",
+          "commit": "40da064b858fd82d21e52153570827d27ec769de",
+          "criteria": "783d852ad0e54206",
+          "diffs": {
+            "CHANGELOG.md": "fb5b07023d7cc914",
+            "CMakeLists.txt": "aabd1634f03aaffe",
+            "docs/mechanisms/open-existing.md": "a01521ff407b197d",
+            "include/completion/posix.h": "0c544bc3008c1e40",
+            "include/completion/posix_support.h": "09c6964fb048a36b",
+            "test/open_replaced_test.cc": "d3d95228cae5e6a1"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-head && ./completion_open_replaced_test state-open-replaced'",
+                  "commit": "40da064b858fd82d21e52153570827d27ec769de",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-000315-fa9f22",
+                  "level": "light",
+                  "seconds": 7.4,
+                  "state": "done",
+                  "what": "open_replaced at head (window, race, bound, refusals)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "9f6af21ada6804d96d25bf0a26000408e38a577e",
+          "reviewed": "7505bac9ef789fb7f393472496c6c9eae211e729",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
       "branch": "quest/detent/hunt-open-replaced-name",
@@ -45618,20 +45665,62 @@
         "CHANGELOG.md",
         "docs/mechanisms/open-existing.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-open-replaced-name",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T00:50:48",
+          "ci": {
+            "commit": "40da064b858fd82d21e52153570827d27ec769de",
+            "runs": [
+              53098029643
+            ]
+          },
+          "commit": "40da064b858fd82d21e52153570827d27ec769de",
+          "criteria": {
+            "A1": "270101-000315-fa9f22, 270101-000339-346e7d; fails without: 261231-225107-6e71ed, 261231-231127-1384a2, 270101-000319-729ad3",
+            "A2": "270101-000315-fa9f22; fails without: 261231-225110-0423f8, 261231-231132-dbb7ce, 270101-000328-dac454",
+            "A3": "270101-000315-fa9f22; fails without: 261231-225114-0d599c, 261231-231136-3899c2, 270101-000336-7d871b",
+            "A4": "[artifact] `docs/mechanisms/open-existing.md` (rule table, moved name, pause, bound 16, the ENOENT system_error) and `CHANGELOG.md` (2026-12-31, Fixed)",
+            "A5": "`ci:ci` (CI run 53098029643 at completion:40da064, queued at hand-off; run 53093387267 at completion:25c2ac2, same library code, passed every leg)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "40da064b858fd82d21e52153570827d27ec769de",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-000339-346e7d",
+              "level": "light",
+              "seconds": 48.9,
+              "state": "done",
+              "what": "hunt-open-replaced-name check suite at 40da064b858f"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "40da064b858fd82d21e52153570827d27ec769de",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "reason": "",
+          "tested": "40da064b858fd82d21e52153570827d27ec769de"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "An open of an existing name that races a replace reopens, not refuses",
-      "updated": "2026-12-31T23:00:58",
-      "worktree": "../completion-wt/detent/hunt-open-replaced-name"
+      "updated": "2027-01-01T00:50:52",
+      "worktree": ""
     },
     "hunt-peers-close-tests": {
       "accepted": {},
@@ -46319,17 +46408,64 @@
         ".github/workflows/rpm.yml",
         "packaging/rpm/package-e2e.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T00:43:57",
+          "ci": {
+            "carried": true,
+            "commit": "5ed3d18a96249669e19a6ed3f189fecf7006678e",
+            "runs": [
+              53079507772,
+              53078172286,
+              53078171872,
+              53078171823,
+              53078171881,
+              53078171869
+            ]
+          },
+          "commit": "ade37fb7a99cbd8b93b50df08b6e0248c7a1e234",
+          "criteria": {
+            "A1": "261231-204938-19592a (passed at f21eae229cb9; only 1 merge from main since, none touching its files); fails without: 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f",
+            "A2": "261231-204958-af3678 (passed at f21eae229cb9; only 1 merge from main since, none touching its files)",
+            "A3": "270101-004320-27ac98",
+            "A4": "CI green at 5ed3d18a9624 (carried to ade37fb7a99c across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "bash .github/actions/build-bottle/attach_test.sh",
+              "commit": "5ed3d18a96249669e19a6ed3f189fecf7006678e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-230830-d386a9",
+              "level": "light",
+              "seconds": 5.1,
+              "state": "done",
+              "what": "hunt-release-tooling-tests check suite at 5ed3d18a9624"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "f21eae229cb9d5a0674a5dc8f38e1ffefc1a7505",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "eb9049ee47d092878e9231c6fbef4a8557e73c92",
+          "reason": "",
+          "tested": "ade37fb7a99cbd8b93b50df08b6e0248c7a1e234"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Release tooling tests fail on what they guard",
-      "updated": "2026-12-31T20:43:48",
-      "worktree": "../Detent-wt/detent/hunt-release-tooling-tests"
+      "updated": "2027-01-01T00:44:10",
+      "worktree": ""
     },
     "hunt-rest-config-commit": {
       "accepted": {
@@ -46420,7 +46556,80 @@
       "worktree": ""
     },
     "hunt-restart-wake-timing": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T02:17:51",
+          "base": "da4be7587d99800ce477ba999cdce7a4078ad24e",
+          "blobs": {
+            "docs/mechanisms/restart-wake.md": "100644:80b580844e87b00d3d96ffdf2d84d31bae97ce44",
+            "tests/detent_authority/test_restart_wake.cc": "100644:ee951469b63e7db2878d2d25f83006f1345ddd3b"
+          },
+          "by": "review",
+          "commit": "b422bf18e41b0e8680cc6c5013239d6961936979",
+          "criteria": "76112787a229e551",
+          "diffs": {
+            "docs/mechanisms/restart-wake.md": "1a6a00bd021e7cec",
+            "tests/detent_authority/test_restart_wake.cc": "e63be982bafe9740"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-f1-mutant && ./tests/detent_authority/test_authority_restart_wake || { echo \"FAIL test_authority_restart_wake (exit $?)\"; exit 1; }'",
+                  "commit": "e0f8567f25d97dc788e85c3ffcc46fc1f32f5d8f",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "270101-000201-fcf018",
+                  "level": "light",
+                  "seconds": 10.7,
+                  "state": "done",
+                  "what": "F1/A3: restart_wake at the owner-syncs-never-count mutant (lower check)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-f1-mutant && ./tests/detent_authority/test_authority_restart_wake || { echo \"FAIL test_authority_restart_wake (exit $?)\"; exit 1; }'",
+                  "commit": "e0f8567f25d97dc788e85c3ffcc46fc1f32f5d8f",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "270101-000201-fcf018",
+                  "level": "light",
+                  "seconds": 10.7,
+                  "state": "done",
+                  "what": "F1/A3: restart_wake at the owner-syncs-never-count mutant (lower check)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                  "commit": "dc3c038bacdc5e6e3bef585ccd6f38db25453394",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-000211-3b6076",
+                  "level": "light",
+                  "seconds": 764.5,
+                  "state": "done",
+                  "what": "hunt-restart-wake-timing check suite at dc3c038bacdc"
+                }
+              ],
+              "kind": "nit",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "5048ce9e4ea850bb45a6cf83c2ca20b5814abcd0",
+          "reviewed": "ae4397ac9d417c5c6a26b144b354fa0edce0e6e8",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "6950c9a0c9a082628f4dd2e933f8abff81cbb307",
       "branch": "quest/detent/hunt-restart-wake-timing",
@@ -46446,7 +46655,9 @@
         "docs/mechanisms/restart-wake.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -46454,7 +46665,7 @@
       "risk": "normal",
       "status": "review",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2026-12-31T22:52:18",
+      "updated": "2027-01-01T02:17:51",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
