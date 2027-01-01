@@ -226,6 +226,97 @@ int main(int argc, char **argv) {
 			matches(server, root, limits, "app");
 			matches(server, root, limits, "web");
 		}
+		{
+			// F32: a list that narrows drops the stored names it no longer holds, a name the authority has
+			// not published yet stays followed, and `all` keeps every name.
+			Server narrow(server_tls, {"b", "late", "m"});
+			narrow.served = {{"b", id('b'), 1, writes("b", 9, 2)},
+							 {"late", id('l'), 2, writes("late", 4, 3)},
+							 {"m", id('m'), 3, writes("m", 6, 1)}};
+			auto &late = narrow.find("late");
+			late.dropped = late.history().head(); // not published yet
+			const auto narrow_root = root / "narrow";
+			std::filesystem::create_directories(narrow_root);
+			auto narrowing = options;
+			narrowing.directory = narrow_root;
+			narrowing.source.endpoint = narrow.acceptor.local_endpoint();
+			narrowing.source.compression = narrow.compressed;
+			narrowing.namespaces = {"b", "m"};
+			const auto at = [&](const std::vector<std::string> &names) {
+				return [&narrow, names](const auto &s) { return at_heads(narrow, s, names); };
+			};
+			l::Descriptor kept;
+			{
+				Agent agent(narrow_root, l::StoreOpenMode::FreshEmpty, narrowing, account, domain, queue);
+				const auto state = agent.until(at({"m", "b"}), "both heads", 10s);
+				check(state.selected.namespaces.size() == 2);
+				kept = *state.selected.find("m");
+			}
+			const auto answered = narrow.answered.load();
+			narrowing.namespaces = {"m"};
+			{
+				// The source is idle for m: b leaves the store without a frame, and m keeps its position.
+				Agent agent(narrow_root, l::StoreOpenMode::ExistingManaged, narrowing, account, domain, queue);
+				const auto state = agent.until([](const auto &s) { return s.ready && !s.selected.find("b"); },
+											   "b dropped", 10s);
+				check(state.selected.namespaces.size() == 1 && state.selected.find("m"));
+				check(*state.selected.find("m") == kept);
+				check(narrow.answered == answered);
+				check(unavailable(narrow_root, limits, "b"));
+				matches(narrow, narrow_root, limits, "m");
+				// m moves on: b stays gone.
+				{
+					std::lock_guard lock(narrow.mutex);
+					narrow.find("m").transactions.push_back({{"m:k9", def(9, 0)}});
+				}
+				agent.until(at({"m"}), "m moved", 10s);
+				check(!agent.status().selected.find("b"));
+				matches(narrow, narrow_root, limits, "m");
+			}
+			narrowing.namespaces = {"late", "m"};
+			{
+				// late is listed but not published: it stays followed, and is fetched once it is.
+				Agent agent(narrow_root, l::StoreOpenMode::ExistingManaged, narrowing, account, domain, queue);
+				auto state = agent.until(at({"m"}), "m with late unpublished", 10s);
+				const auto listed = std::find_if(state.namespaces.begin(), state.namespaces.end(),
+												 [](const auto &each) { return each.name == "late"; });
+				check(listed != state.namespaces.end() && !listed->cursor && !state.selected.find("late"));
+				{
+					std::lock_guard lock(narrow.mutex);
+					narrow.find("late").dropped.reset();
+				}
+				state = agent.until([](const auto &s) { return s.selected.find("late"); }, "late published", 10s);
+				matches(narrow, narrow_root, limits, "late");
+				matches(narrow, narrow_root, limits, "m");
+				check(!state.selected.find("b"));
+			}
+			narrowing.namespaces.clear();
+			narrowing.all = true;
+			l::Descriptor stored_b;
+			{
+				// `all` keeps the stored names and adds the source's others.
+				Agent agent(narrow_root, l::StoreOpenMode::ExistingManaged, narrowing, account, domain, queue);
+				const auto state = agent.until(at({"m", "b", "late"}), "every name", 10s);
+				check(state.selected.namespaces.size() == 3);
+				stored_b = *state.selected.find("b");
+				matches(narrow, narrow_root, limits, "m");
+				matches(narrow, narrow_root, limits, "b");
+				matches(narrow, narrow_root, limits, "late");
+			}
+			// A stored name that fails startup verification and is no longer listed is dropped too.
+			check(std::filesystem::remove(narrow_root / (l::generation_name(stored_b.generation) + ".live")));
+			narrowing.all = false;
+			narrowing.namespaces = {"late", "m"};
+			{
+				Agent agent(narrow_root, l::StoreOpenMode::ExistingManaged, narrowing, account, domain, queue);
+				const auto state = agent.until(
+					[&](const auto &s) { return s.ready && unavailable(narrow_root, limits, "b"); }, "failed b dropped", 10s);
+				check(state.selected.namespaces.size() == 2 && !state.selected.find("b"));
+				matches(narrow, narrow_root, limits, "late");
+				matches(narrow, narrow_root, limits, "m");
+			}
+			check(!narrow.failure);
+		}
 		check(!server.failure);
 		queue.reset();
 		domain.close().wait();
