@@ -1,6 +1,6 @@
 # hunt-journal-lost-once: journal
 
-State: evidence round at 7fe4d0e4644e
+State: waiting on jobs 270101-105034-82fe69 270101-105039-415c3c 270101-105043-30eeda 270101-105047-b08e79
 Quest: .campaign/detent/quests/hunt-journal-lost-once.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
