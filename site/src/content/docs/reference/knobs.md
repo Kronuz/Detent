@@ -20,12 +20,16 @@ range. Every knob supports a rollout percentage and group overrides.
 | `get_as<bool>` | `false` for 0, `true` for 1; any other value returns the fallback |
 | `lookup` | The `int64` value with the lookup's status |
 
-There are no string, float, list or JSON knobs.
+A knob can hold a short string as its integer code: up to 12 characters of
+`abcdefghijklmnopqrstuvwxyz0123456789_-.:`, read with `get_as<ShortString>` in
+C++ and Rust and `get_short_string` in Python
+([how it works](https://github.com/Kronuz/Detent/blob/main/docs/mechanisms/short-string.md)).
+This is on `main` and reaches users with v1.1; the CLI and the publisher take
+the integer until then. There are no float, list or JSON knobs.
 
-:::hint[String and structured knobs]{.unimplemented}
-Many configuration systems also offer string, number and JSON values. Detent
-supports only 64-bit integers. See the
-[Roadmap](/Detent/roadmap/#knob-model).
+:::hint[Structured knobs]{.unimplemented}
+Many configuration systems also offer number and JSON values. Detent stores
+only 64-bit integers. See the [Roadmap](/Detent/roadmap/#knob-model).
 :::
 
 ---

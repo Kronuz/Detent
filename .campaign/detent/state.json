@@ -22889,6 +22889,45 @@
       "closed": "noted: Xapiand's snapshot-begin-resend, no Timing or wire change; Detent needs nothing",
       "id": "msg-1810",
       "text": "Xapiand lead, re msg-1751: German said yes (D249). Quest snapshot-begin-resend (consensus repo, branch quest/xapiand/snapshot-begin-resend) lands the Begin resend: no Timing field and no wire or format change planned (only when a Begin is sent); I'll send the landed consensus commit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:46:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:46:24",
+      "by": "hunt-provision-directory-walk",
+      "closed": "lead: file set widened (generation_file_access.hh, test_trusted_paths.cc, directory_internal.hh); sticky: one rule, the reader accepts a sticky ancestor as provisioning does",
+      "id": "msg-1811",
+      "text": "hunt-provision-directory-walk needs a file-set extension for D282's one rule: (1) src/detent_local/generation_file_access.hh (open_publisher_directory, the reader core's trust check: today it follows only root aliases and refuses sticky ancestors; D282 needs it to follow the publisher's own links so a store founded under a linked HOME is one the reader opens); (2) src/detent_local/directory_internal.hh (DirectoryProvisioning::run's seam: an owner uid, so a non-root test can plant a foreign-owned link/ancestor in sticky /tmp, exactly the attacker's case, and the fails-without kills the foreign-link mutant locally; today only rpm.yml's root container can). The listed src/detent_local/directory.hh does not exist; I create it as the shared rule header both walks include. Recommendation: extend with both. I do the in-set part meanwhile and stop before the reader edit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:50:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:50:30",
+      "by": "hunt-provision-directory-walk",
+      "closed": "lead: file set widened (generation_file_access.hh, test_trusted_paths.cc, directory_internal.hh); sticky: one rule, the reader accepts a sticky ancestor as provisioning does",
+      "id": "msg-1812",
+      "text": "hunt-provision-directory-walk, addendum to msg-1811: the reader side also needs tests/detent_local/test_trusted_paths.cc (its root-only user-link case, a publisher-owned link, is refused today and D282 makes it open; I add a foreign-owned link there). Full list: src/detent_local/generation_file_access.hh, src/detent_local/directory_internal.hh, tests/detent_local/test_trusted_paths.cc. One owner-level point rides with it: the provisioning rule excepts sticky ancestors (Linux /tmp, where every Linux test HOME lives) and the reader refuses them; one rule means the reader gains the sticky exception (safe: others cannot rename or remove the owner's entries there, and what they plant fails the owner check). Recommendation: sticky excepted in both; the alternative narrows founding under /tmp."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:05:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:05:23",
+      "by": "campaign",
+      "closed": "roadmap-v1-1 landed (Detent:af7cd0df); provision answered by the lead's rulings and a fresh contributor",
+      "id": "msg-1811",
+      "settles": {
+        "todo": "49a5f476"
+      },
+      "text": "to do, critical path first:\ntodo: land roadmap-v1-1 (nothing keeps it from landing; new): `campaign land roadmap-v1-1`\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47248,7 +47287,10 @@
         "tests/detent_authority/test_founding.py",
         "docs/mechanisms/directory-provisioning.md",
         "docs/mechanisms/agent-store.md",
-        "tests/docs/rule_exceptions.txt"
+        "tests/docs/rule_exceptions.txt",
+        "src/detent_local/generation_file_access.hh",
+        "tests/detent_local/test_trusted_paths.cc",
+        "src/detent_local/directory_internal.hh"
       ],
       "landed": [],
       "lenses": [
@@ -47261,7 +47303,7 @@
       "risk": "high",
       "status": "active",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T15:40:14",
+      "updated": "2027-01-01T16:04:14",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
@@ -65019,7 +65061,8 @@
         "tests/detent_authority/CMakeLists.txt",
         "tests/detent_agent/test_private_config.cc",
         "tests/docs/check_docs.py",
-        "tests/detent_agent/test_state_census.py"
+        "tests/detent_agent/test_state_census.py",
+        "packaging/rpm/build.sh"
       ],
       "landed": [],
       "lenses": [
@@ -65037,7 +65080,7 @@
       "risk": "high",
       "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2027-01-01T15:40:04",
+      "updated": "2027-01-01T15:52:27",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
@@ -74981,17 +75024,52 @@
       "files": [
         "site/src/content/docs/roadmap.md"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T16:06:16",
+          "ci": {
+            "carried": true,
+            "commit": "64610f5be8645277e96e243c8febc5527fb1a9b5",
+            "runs": [
+              53185137317
+            ]
+          },
+          "commit": "af7cd0dfaacb9a498e2914b7d4eb14aeaebc0a7c",
+          "criteria": {
+            "A1": "[artifact] `site/src/content/docs/roadmap.md`: \"## v1.1\" lists D284's items (operator input doors, short strings steps 1 and 2, `detent set` latency, client performance with reader-s7-s9, the three removals) and \"## v1.2\" (RC-3, RC-4, detent-image); \"## Not Scheduled\" keeps the five public groups",
+            "A2": "270101-155248-fc3801",
+            "A3": "[manual] the lead (2027-01-01) read the page at c4c20908 against D284 and the Milestones rows: the v1.1 and v1.2 lists match D284; the first-read figures are D276/D278's (79 of 80, 19 of 20) and the tag bar is the v1.1 row's; `detent set` and the short-string step 1 are stated as on main"
+          },
+          "evidence": [
+            {
+              "cmd": "cd site && npm ci && npm run build",
+              "commit": "0737dae2a98bc8a859af56ed427fda423f3844df",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-155618-77953a",
+              "level": "light",
+              "seconds": 74.7,
+              "state": "done",
+              "what": "roadmap-v1-1 check site at 0737dae2a98b"
+            }
+          ],
+          "final": true,
+          "from": "1ef9b4d3a932c986248b5e3e488d32e4f4a3711c",
+          "reason": "",
+          "tested": "909834f3bdd04708d646efa590edbab108f6bfcf"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "v1.1 (D284)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The public roadmap page states today's state and the v1.1 and v1.2 scope",
-      "updated": "2027-01-01T15:41:58",
-      "worktree": "../Detent-wt/detent/roadmap-v1-1"
+      "updated": "2027-01-01T16:06:25",
+      "worktree": ""
     },
     "rpc-lane-codec": {
       "accepted": {
