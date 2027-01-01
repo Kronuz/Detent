@@ -46210,6 +46210,9 @@
       ],
       "consumes": [],
       "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh",
         "docs/mechanisms/restart-wake.md"
       ],
       "landed": [],
@@ -46221,7 +46224,7 @@
       "risk": "normal",
       "status": "active",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2026-12-31T16:44:19",
+      "updated": "2026-12-31T18:52:43",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
