@@ -44952,12 +44952,16 @@
         "src/detent_authority/service_runtime.cc",
         "src/detent_authority/frames_export.cc",
         "src/detent_authority/frames_export.hh",
+        "src/detent_authority/CMakeLists.txt",
         "src/detent_delivery/client.cc",
-        "src/detent_delivery/client.hh",
+        "include/detent_delivery/client.hh",
+        "src/detent_delivery/namespace_session.cc",
+        "src/detent_delivery/session_control_internal.hh",
         "src/detent_delivery/coordinator.cc",
         "tests/detent_authority/test_frames_service.cc",
         "tests/detent_authority/test_frames_export_buffers.cc",
         "tests/detent_delivery/test_namespace_coordinator.cc",
+        "tests/detent_delivery/test_namespace_session.cc",
         "tests/detent_delivery/test_client_reset.cc"
       ],
       "landed": [],
@@ -44969,7 +44973,7 @@
       "risk": "normal",
       "status": "active",
       "title": "A frames export stopped on a limit names its reason in both logs",
-      "updated": "2027-01-01T06:36:52",
+      "updated": "2027-01-01T06:51:45",
       "worktree": "../Detent-wt/detent/hunt-export-refusal-reason"
     },
     "hunt-faultfs-dirty-rules": {
