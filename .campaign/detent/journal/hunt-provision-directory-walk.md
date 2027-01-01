@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: working
+State: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812)
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,6 +17,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   = a53321c1 (head with directory.cc at main; 813b7348 superseded). Probe 261230-145555-297758 cancelled
   (superseded by 3f1d90fc). Round 1 jobs at 3f1d90fc: A1+A2 test 261230-150018-6b46af, fails-without at
   a53321c1 261230-150025-534b1c, suite 261230-150031-16d1ab (--for A4).
+
+- Round 3 (D282): merged origin/main (3ee2c756); in-set walk change at 94e0c02e, uid type fix at
+  67f65cc0. Probe 270101-155616-6ac96e at 67f65cc0 (045fb0 failed to compile, 1a771f cancelled for a
+  wrong path): every walk case ok but "the reader opens the store below the caller's link" (FAIL:
+  "publisher directory has an untrusted alias", the reader walk unchanged, Blocked on 1); foreign-owned
+  ancestor refused by value on macOS's /private/var/at; test_state_door passes; test_founding
+  linked-home, group-writable, retargeted, fresh all PASS. No evidence round yet: it waits for the
+  reader change, then mutants (link owner, caller link, group write, ancestor owner, leaf link, reader
+  link rule) and the suite.
 
 ## Next
 
