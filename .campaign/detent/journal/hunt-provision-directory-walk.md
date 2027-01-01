@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 270101-161952-189410 270101-162002-747d5f 270101-162012-aa0fa4 270101-162020-d23bd2 270101-162030-1639e5 270101-162039-1935a8 270101-162049-2de969 270101-162057-9824e3 270101-162106-ae93d9
+State: evidence round at b399c506
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -43,22 +43,21 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (provisioning anchored at the working directory) 270101-162039-1935a8, reader-relative (the reader
   anchored there) 270101-162049-2de969, reader-main (the reader walk as on main) 270101-162057-9824e3,
   all --for A1; follow (components opened by name, links followed) 270101-162106-ae93d9 --for A2.
+- msg-3 (lead: option 1 of msg-1814, test_lazy_page_access.cc added to the set): b399c506, its
+  non-root branch expects the store opened through the caller's link, by identity; root's self-loop
+  stays refused.
 
 ## Next
 
-1. Evidence round at e613457f: A1/A2 at head and one fails-without per rule; the suite once msg-1814
-   is answered (Blocked on 2).
+1. Suite and CI at b399c506 (msg-3's lazy-page change); read the remaining mutant jobs whole, then
+   paste `campaign brief`'s Evidence table and set State "ready for review".
 
 ## Blocked on
 
 1. answered: msg-2 (file set extended: generation_file_access.hh, test_trusted_paths.cc,
    directory_internal.hh; sticky ancestors accepted by both walks).
-2. Lead (msg-1814): tests/detent_local/test_lazy_page_access.cc:48-56 is outside the file set and
-   asserts a caller-owned link as the store's name is refused; D282 follows it, so it opens (probe
-   270101-161156-535abd: "lazy page invariant at 56"; the other 77 reader/local tests pass). Options:
-   1. extend the file set, the non-root branch expects the open (as root it stays a self-loop);
-   2. the reader refuses every leaf link, narrowing a root alias as the store's name (owner's).
-   Recommend 1. The suite (A4) waits for it.
+2. answered: msg-3 (msg-1814, option 1: test_lazy_page_access.cc in the file set; b399c506 expects
+   the open as non-root, the self-loop refused as root).
 
 ## Evidence
 
@@ -74,7 +73,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | pending: 270101-161952-189410 at head (both walks, by value); fails-without 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main) |
 | A2 | pending: 270101-161952-189410; fails-without 270101-162106-ae93d9 (follow) |
 | A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
-| A4 | the suite and CI after the lazy-page change (msg-3) |
+| A4 | the suite and CI at b399c506 (after msg-3's lazy-page change) |
 
 Other jobs: probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
 
