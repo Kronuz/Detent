@@ -36,14 +36,20 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 261231-204938-19592a; fails without: 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f |
 | A2 | 261231-204958-af3678; CI: RPM run 53078171881 (b621b7cc), job "attach.sh dry run" passed |
-| A3 | 261231-205002-1c55a1; CI: RPM run 53078171881 package-e2e job (pending) |
-| A4 | CI at the head (pending) |
+| A3 | 261231-205002-1c55a1; CI: RPM run 53078171881 (b621b7cc), "Package e2e (rocky-8, user and system mode)" passed |
+| A4 | CI green at 5ed3d18a9624 |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+attach_test.sh's stand-in gh refuses an absent tag only under --verify-tag and logs each create's
+title and draft flag, so the no-verify-tag, no-title and draft mutants of attach.sh now fail it
+(261231-204942-76f054, -204948-efb691, -204953-6f8a1f); its wiring check reads bottles.yml, where
+the attach now lives (it failed at main). rpm.yml runs it as the attach-test job, gates release on
+it, and lists .github/actions/build-bottle/** in its push paths. package-e2e.sh reads the first
+run's commands from the formula's caveats and no longer copies packaging/. RPM run 53078171881: the
+x86_64 opensuse-tumbleweed leg failed on an unreachable mirror (zypper exit 106 after an install,
+fixed on main by Detent:fc5862c9) and passed on rerun. Open: first-run-e2e.sh's command count (row
+88, N2) is in tests/release/**.
 
 ## Rulings I made
 
