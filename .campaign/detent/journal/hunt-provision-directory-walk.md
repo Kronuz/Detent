@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: working
+State: evidence round at e613457f
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,17 +32,25 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   sticky ancestors accepted; the leaf the publisher's and no 0022, sticky or not); refusals name the
   component. DirectoryProvisioning::run takes the walking uid (seam). Tests: reader relative, sticky,
   sticky leaf, foreign link in /tmp walked as uid 4242 (both walks); test_trusted_paths user-link opens,
-  foreign-link and sticky alias added. Doc: "The reader's walk" section.
+  foreign-link and sticky alias added. Doc: "The reader's walk" section. Probe 270101-161156-535abd:
+  every directory case ok (26), 77/78 of `test_local_|reader|prepared|first_read`, the one failure
+  test_lazy_page_access (Blocked on 2).
 
 ## Next
 
-1. Probe 270101-161156-535abd at e613457f (reader walk under D282, owner seam): directory cases, the
-   reader's and lazy-page tests. Then mutants per rule and the evidence round.
+1. Evidence round at e613457f: A1/A2 at head and one fails-without per rule; the suite once msg-1814
+   is answered (Blocked on 2).
 
 ## Blocked on
 
 1. answered: msg-2 (file set extended: generation_file_access.hh, test_trusted_paths.cc,
    directory_internal.hh; sticky ancestors accepted by both walks).
+2. Lead (msg-1814): tests/detent_local/test_lazy_page_access.cc:48-56 is outside the file set and
+   asserts a caller-owned link as the store's name is refused; D282 follows it, so it opens (probe
+   270101-161156-535abd: "lazy page invariant at 56"; the other 77 reader/local tests pass). Options:
+   1. extend the file set, the non-root branch expects the open (as root it stays a self-loop);
+   2. the reader refuses every leaf link, narrowing a root alias as the store's name (owner's).
+   Recommend 1. The suite (A4) waits for it.
 
 ## Evidence
 
