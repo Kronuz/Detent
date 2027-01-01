@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 270101-170428-82d024
+State: ready for review
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -49,8 +49,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Suite and CI at b399c506 (msg-3's lazy-page change); read the remaining mutant jobs whole, then
-   paste `campaign brief`'s Evidence table and set State "ready for review".
+1. Lead: security review of the D282 code (the quest's Decision), CI at the pushed head.
 
 ## Blocked on
 
@@ -70,12 +69,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending: 270101-161952-189410 at head (both walks, by value); fails-without 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main) |
-| A2 | pending: 270101-161952-189410; fails-without 270101-162106-ae93d9 (follow) |
+| A1 | 270101-170428-82d024 (25 cases ok at 4a11c1d4, both walks by value; foreign-owned chown case skipped as non-root, the /tmp link walked as uid 4242 stands in); fails without: 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main), each with its rule's cases FAIL, read whole |
+| A2 | 270101-170428-82d024; fails without: 270101-162106-ae93d9 (follow: components opened by name; both swaps FAIL) |
 | A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
-| A4 | pending: suite 270101-164412-c2df05 at b399c506 (after msg-3's lazy-page change); CI at the pushed head |
+| A4 | 270101-164412-c2df05 (suite 272/272, test_local_trusted_paths skipped: needs root); CI at the pushed head running |
 
-Other jobs: probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
+Other jobs: 270101-161952-189410 (A1/A2 at e613457f, passed; replaced by its rerun 82d024 after the lazy-page commit); probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
 
 - msg-1 (lead: file set extended to the three tests, the two docs and rule_exceptions.txt; door tests
   as recommended; caller links option a, D280): taken. test_state_door acl A and the container's
@@ -84,12 +83,17 @@ Other jobs: probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 26
 
 ## Result
 
-provision_directory (src/detent_local/directory.cc) walks one component at a time, each opened
-O_NOFOLLOW|O_DIRECTORY relative to the held parent, and refuses, naming the component: an ancestor
-owned by neither the caller nor root, writable by others (sticky excepted) or with an ACL grant, and
-any link but a root-owned alias in a root-owned directory before the leaf (D280). The leaf stays its
-caller's (R2, the store's check). Door tests moved to the earlier refusals (test_state_door acl A,
-container alice-parent, test_founding retargeted). Doc: docs/mechanisms/directory-provisioning.md.
+D282 (OpenSSH StrictModes) in both walks, one rule in src/detent_local/directory.hh
+(directory_refusal, link_refusal). provision_directory (src/detent_local/directory.cc) walks from `/`
+one component at a time (openat, O_NOFOLLOW|O_DIRECTORY, relative paths below current_path()) and
+refuses, naming the component: an ancestor owned by neither the caller nor root, group- or
+other-writable unless sticky, or with an ACL grant; a link another user owns; a link as the leaf.
+The reader's open_publisher_directory (src/detent_local/generation_file_access.hh) applies the same
+checks with the publisher as owner, so the caller's links, sticky ancestors (Linux /tmp) and relative
+paths open as they provision; its leaf stays the publisher's with no 0022, sticky or not; refusals name
+the component. DirectoryProvisioning::run takes the walking uid (directory_internal.hh), so a
+non-root test walks as another user. Docs: docs/mechanisms/directory-provisioning.md ("The rule",
+"The reader's walk"), docs/mechanisms/agent-store.md.
 
 ## Rulings I made
 
@@ -101,6 +105,12 @@ container alice-parent, test_founding retargeted). Doc: docs/mechanisms/director
   the working directory's ancestors. check_retargeted back to main's (a retarget mid-run, refused at
   S/.founding within its tries); test_founding gains linked-home and group-writable.
 
+- Reader leaf: a link naming the store is followed by the same rule (the reader hands back a
+  descriptor, not a name; root aliases as the store's name opened on main), where provisioning
+  refuses one (its caller reopens the name O_NOFOLLOW). So the reader accepts a superset at the leaf
+  only; msg-3 took this (test_lazy_page_access expects the open).
+- Sticky mutant also fails the /tmp foreign-link cases (the walk stops at /private/tmp first): still
+  a kill by value of the sticky rule.
 - One rule, the existing ones': owner caller-or-root and ACL `acceptable_acl(DenialsAllowed)` as R2 and
   the publisher walk (generation_file_access.hh) apply; group/other write refused as R2 and the publisher
   walk do, except in a sticky ancestor (never the leaf): Linux's /tmp is 1777 and the CLI's runtime
