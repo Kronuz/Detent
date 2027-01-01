@@ -22555,6 +22555,19 @@
       "id": "msg-1786",
       "notice": "skill landed 106f7d49c97ee3da698c66f37fe442cf92fc15b1",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:106f7d4 campaign: land behavioral-holds-load (#101)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:38:46",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:38:46",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted",
+      "id": "msg-1787",
+      "notice": "skill installed 106f7d49c97ee3da698c66f37fe442cf92fc15b1",
+      "text": "campaign skill: agent-campaign:106f7d4 installed here, 1 commit: agent-campaign:106f7d4 campaign: land behavioral-holds-load (#101)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
