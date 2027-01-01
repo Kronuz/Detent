@@ -22788,6 +22788,19 @@
       "id": "msg-1803",
       "notice": "skill landed e71997e10275037eb445ec4bdcb4d55a765360a0",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:e71997e campaign: land fails-without-gap (#106)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T13:02:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T13:02:38",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted dotfiles:d963f69 fails-without-gap installed; answers Detent msg-883",
+      "id": "msg-1804",
+      "notice": "skill installed e71997e10275037eb445ec4bdcb4d55a765360a0",
+      "text": "campaign skill: agent-campaign:e71997e installed here, 1 commit: agent-campaign:e71997e campaign: land fails-without-gap (#106)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
