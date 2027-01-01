@@ -46394,9 +46394,9 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "A reclaimed file is checked on the descriptor it opened",
-      "updated": "2027-01-01T02:23:12",
+      "updated": "2027-01-01T02:40:12",
       "worktree": "../completion-wt/detent/hunt-reclaim-checks-descriptor"
     },
     "hunt-relay-seal-stamp": {
