@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: fixing F1
+State: evidence round at 40da064
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. F1 (review hunt-open-replaced-name-correctness.md at completion:7505bac, blocking): read the measurement at completion:25c2ac2: local job 261231-231653-bbdca3 (macOS) and CI linux-tsan's `unpaused:` and `race:` lines; decide stale-inode window vs real renames; record numbers under Rulings; then evidence round (head, fails-without a1-a3 regenerated, suite, CI) and `campaign accept ... --confirm F1=<suite job>`.
+1. Read round 3 jobs at completion:40da064 and CI; then `campaign accept hunt-open-replaced-name correctness --confirm F1=<suite job>`, State ready for review.
 2. N3: the A4 row now names the exact strings (done below). N1, N2: Follow-ups.
 
 ## Blocked on
@@ -63,6 +63,10 @@ Values read from the logs:
 - R7 Pause, not a larger count: the Linux window is time, not rename count; a count alone cannot cover it. The pause is inside the quest's "reopens a bounded number of times" and changes no contract.
 - 2026-12-31 F1 round: lead message (review CHANGES, F1 blocking): measure first. Before it arrived, completion:07391aa had already added a pause (hypothesis: Linux `d_move` after the fs rename); its round-2 jobs at 07391aa: head 261231-231122-94a2c4 passed (`race: 39592 opens (3126 reopens) beside 5001 renames: 0 refused`), a1 261231-231127-1384a2, a2 261231-231132-dbb7ce (37.6 s), a3 261231-231136-3899c2 failed as intended, suite 261231-231139-75e031 passed; CI 53092806700 at 07391aa superseded by the push of 25c2ac2. completion:25c2ac2 adds the measurement: `unpaused_window` (raw openat+fstat back to back beside the writer: longest st_nlink == 0 run, its us, distinct inodes, how many the name still resolved to) and the race's most reopens in one open.
 - F1 measurement so far: macOS job 261231-231653-bbdca3 at completion:25c2ac2: `unpaused: 87301 opens beside 5001 renames: 4779 met st_nlink == 0 in 4777 runs; longest run 2 opens over 112 us, 2 distinct inodes, 0 with the name still on that inode` (macOS: real renames, independent). CI 53093387267 at 25c2ac2: linux-tsan passed `completion_open_replaced` (with the pause), but ctest prints no output for a passing test, so the probe branch `quest/detent/hunt-open-replaced-name-probe` (completion:3d62e34 = b2b35c6 + the test failing on purpose after three window runs) runs CI 53095145691 to print the Linux numbers; cancel it once tsan/gcc/asan have reported, then delete the branch.
+- F1 measured (Linux TSan, probe CI job 164415335287 at completion:3d62e34, the probe branch since deleted and its run cancelled): `unpaused: 1223318 opens beside 5001 renames: 4859 met st_nlink == 0 (2137 with the name still on that inode) in 4234 runs; longest run 115 opens over 248 us, 1 distinct inodes, 114 with the name still on that inode`. macOS (261231-231653-bbdca3): longest run 2 opens, 2 distinct inodes, 0 stale.
+- R8 (F1 cause) A stale lookup window, not real renames: on Linux the name keeps resolving to the unlinked inode for up to 248 us (one inode, 114 of 115 opens with fstatat still on it), the kernel's `vfs_rename` doing `d_move` after the filesystem's rename drops the link. Not a lookup bug in posix.h: `openat` answers what the kernel resolves. Fix: the pause of completion:07391aa (1 us doubling, 65.5 ms over the 16-reopen bound), 264x the longest window measured; bound, A1 and A3 checks and the ENOENT contract unchanged, A2 untouched (the bound is the same count). CI 53093387267 at completion:25c2ac2 (with the pause) passed every leg, linux-tsan included. Fails without: CI run 53090760962 at completion:7505bac (no pause) failed linux-tsan with 16 refused.
+- F1 class: moved-name reopen bound. Sites: `open_file`'s existing-name path is the only reopen loop; `open_existing`, `open_existing_read_only`, their `_into` forms, `reclaim_into`/`reclaim` and the owner.lock open all reach it (reviewer's list). The race test covers read-write and read-only; the other callers share the same code.
+- Round 3 at completion:40da064: mutants a1 completion:87c4796, a2 completion:d6dce3a, a3 completion:c609098.
 - R6 The lead's review questions, as I read them: (1) the reopen accepts only an fd that passes the full check (the dropped fd is closed unused); (2) the bound is a counter on the only loop, and every other path returns or throws; (3) `read_only` only picks `O_RDONLY`/`O_RDWR`, the loop is shared (both tested); (4) `validate_file` has one caller, `open_file`; `reclaimable()` stats the name, then `open_file` validates the fd it opens.
 - R5 One `fstat` per open instead of two (validate_file took the fd and the device check stat'ed again).
 
