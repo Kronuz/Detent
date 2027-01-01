@@ -12,7 +12,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- journal:7fe4d0e drops the open's second mark: include/journal/host.h open() keeps only the bound collection + mark_bounds + driver keep(); settle_damage is the one mark. Mutant open-skips-mark returns in test/mutants.py aimed at settle_damage's mark_lost (test lost_retention). mutants_apply_test passes locally (every mutant applies). Submitting A1/A2 jobs.
+- journal:7fe4d0e drops the open's second mark: include/journal/host.h open() keeps only the bound collection + mark_bounds + driver keep(); settle_damage is the one mark. Mutant open-skips-mark returns in test/mutants.py aimed at settle_damage's mark_lost (test lost_retention). mutants_apply_test passes locally (every mutant applies). A1: 270101-105034-82fe69 (lost_retention passes at head), 270101-105039-415c3c (fails-without at mutant open-skips-mark), 270101-105043-30eeda (mutants_apply_test). A2: suite 270101-105047-b08e79; test files untouched (git diff main -- test/*.cc empty).
 
 ## Next
 
