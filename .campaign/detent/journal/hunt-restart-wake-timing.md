@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: blocked on lead: the fix's paths are outside the file set (docs/mechanisms/restart-wake.md only)
+State: ready for review
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,15 +20,16 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - E2 (probe, same setup, 40 runs): `test-window-probe.patch` prints per round the start's slack (elapsed - start_ns) and the hook over the union of the start's placements [started, started + elapsed] (for the upper check and the cap) and over their overlap [started + slack, started + min(elapsed, start_ns)] (for the lower check), and which of those checks would fail; the test's checks are unchanged.
 - E2 result, job 261231-180659-d35e7a at Detent:d5b2d501 (the first try, 261231-180317-177223, failed at build: the window patch was not committed at d5b2d501, so the rerun applied it from the worktree by absolute path; it is committed at 6f7c985e): 2 of 40 failed the upper check, both round 0: slack 66 ms (elapsed 185, start_ns 119, storage 107, syncs 50, cap 70; union window syncs 107, cap 106) and 60 ms (elapsed 179, start_ns 119, storage 107, syncs 56, cap 76; union 106, cap 106). Passing rounds with slack 6-9 ms read syncs 98-103 ms for storage 106-107. The windowed checks (lower over the overlap of placements, upper and cap over their union) fail 0 of 160 rounds. Written up in docs/mechanisms/restart-wake.md.
 
+- Round 2 (resume): merged main (Detent:d73dfdd7). The test fix at Detent:e43efacd: the start's lower check reads syncs over the overlap of every placement of the start, `[started + (elapsed - start_ns), started + min(elapsed, start_ns)]` (0 when empty), the upper and cap checks over their union, `[started, started + elapsed]`; the round line prints `syncs <overlap> to <union> ms`. No bound or constant changed (D152). docs/mechanisms/restart-wake.md describes the windows. A3 mutant Detent:e4982718 on branch mutant/hunt-restart-wake-timing/a3: StorageWait's `open_ns` counts every sleep (`if (!asleep) return 0;`), storage no sync or drive caused.
+- msg-1 (lead: file set extended, make the fix, drop Linux): done. The fix is Detent:e43efacd, within the set; no Linux diag round, Blocked on 2 dropped, the Linux 72 ms stays in the doc as a separate hunt row.
+
 ## Next
 
-1. Once the lead extends the file set (Blocked on 1): the test fix, then A2 (40x beside 24 burners, strict behavioral), A3 (mutant: the start publishes storage no sync or drive caused, e.g. StorageWait counting a sleep with no sync running), A4 (suite, push for CI).
-2. Once Blocked on 2 is ruled: the Linux probe run.
+1. Read the round's jobs (A1 fails-without at the pre-fix probe commit, A2 soak, A3 head and mutant, A4 suite), paste brief's Evidence table, push for CI.
 
 ## Blocked on
 
-1. The macOS cause's fix is in tests/detent_authority/test_restart_wake.cc, which is outside the file set (docs/mechanisms/restart-wake.md only). The fix is a test fix that keeps each check's meaning and compares measured quantities, with no new constant (D152). The start lies in [started, started + elapsed] and lasts start_ns. The lower check takes syncs over the overlap of every placement, [started + (elapsed - start_ns), started + min(elapsed, start_ns)], and the upper and cap checks over their union, [started, started + elapsed]. E2 shows it: 0 of 160 rounds fail, against 2 of 40 runs today. Options: (a) add the test file to the set (recommended); (b) a new quest for it. The other option, publishing the start's beginning in /health so the test can anchor the window exactly, changes the health fields, which is an owner decision. I do not recommend it: the union and overlap bound the start exactly with what the test already knows.
-2. The Linux failure (the 72 ms) is a second cause: a native queued sync of a journal job not done at the start's snapshot. The union window does not fix it (cap 0 + drive 0). Reproducing it needs Linux, and no campaign job runs Linux. The campaign's way so far is a CI diag workflow on the branch (consensus quests: a diag.yml plus ci.yml skipping the branch, both reverted before landing). That needs .github/workflows/ and the probe in src/detent_authority/service_runtime.cc, both outside the set. Options: (a) extend the set for a reverted diag round (recommended: the runtime probe already exists, runtime-probe.patch); (b) land the macOS fix alone and open a Linux quest for the rest. Either way, the quest's A1 for the 72 ms stays bounded (above), not measured.
+Nothing.
 
 ## Evidence
 
