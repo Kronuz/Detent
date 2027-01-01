@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: change 2 is committed and probed on both compilers (Detent:14dbc884); its full build and import mutants are queued (270101-162419-d038e4, 270101-162424-898dda); change 1 has census.hh only (Detent:a4bdccdf, probes 270101-164751-e86291, 270101-164756-600a57 queued)
+State: working: changes 3, 2 and 1 are committed (change 1: Detent:25b8783c, Detent:0ab0a5d2, mutants Detent:5fd428ad); change 1's probes are cited under Evidence (270101-174057-aa8ce6, 270101-174059-ce28c5, 270101-174258-81994e, 270101-174302-cfbe82 pending); freeze.md (Next 3) and the evidence round (Next 4) are open
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -65,7 +65,7 @@ D15, invariant: the table the image starts, as its own compile made it, is the t
 | A forged record in the section | 1: it can only add lines |
 | `configure` differing under DETENT_PROCESS_SETTINGS_ONLY | not an input route (architecture 3.6): both read table entries; A5's differential and the golden hold it |
 | A specialization of `census` or `start` for the program's table | C1, wording widened to any detent_cli template (architecture A9) |
-| The shipped RPM's binaries (gcc-toolset-14, its own flags) | 1's reader, run by packaging/rpm/build.sh: outside the file set, see Blocked on |
+| The shipped RPM's binaries (gcc-toolset-14, its own flags) | 1's reader, run by packaging/rpm/build.sh on the RPM's payload after cpack (`config_dump.py census`) |
 
 D16, invariant: main's parameters reach only `Argv`, in a TU no program text reaches.
 
@@ -98,74 +98,60 @@ D18, invariant: a table entry reads only the input it names; every token kind, b
 
 ## Next
 
-Done and committed: the sites table; change 3 (Detent:df7b4069); the lists' rule as a concept and
-shapes 31-40 (Detent:7134b649); change 2 (Detent:26a076a3) and its mutants (Detent:14dbc884).
-Contributors take no holds: every compile is a job, so write a step whole, then probe it.
+Done and committed: the sites table; change 3 (Detent:df7b4069, Detent:7134b649); change 2
+(Detent:26a076a3, Detent:14dbc884); change 1 (Detent:25b8783c, Detent:0ab0a5d2) and its mutants
+(Detent:5fd428ad). Contributors take no holds: every compile is a job, so write a step whole, then
+probe it.
 
-1. Changes 3 and 2 as built. Change 3's probes: Evidence. Change 2: `add_library(detent_cli_main
-   OBJECT detent_cli/main.cc)` and `detent_cli_main(TARGET ROLE)`, which adds
-   `$<TARGET_OBJECTS:detent_cli_main>` to TARGET and appends TARGET=ROLE to the global property
-   DETENT_CLI_MAINS (written, not read yet: change 1's census test reads it). main.cc is main.hh's
-   include and `return detent_cli::program(detent_cli::Argv(argc, argv));`; main.hh declares
-   `int program(Argv argv);`; each image's main.cc defines it last in its
-   `#ifndef DETENT_PROCESS_SETTINGS_ONLY` part as `start<Table>(std::move(argv), configure, run,
-   refuse)` (agent: `::Inputs`). `detent_image`, DETENT_IMAGE* and DETENT_TABLE_* are gone;
-   config_dump.cc names the four tables. imports.txt: `defines main
-   detent_cli_main:detent_cli/main.cc.o release_config_dump:...`. args_probes.sh builds main.o once
-   (with ARGS_PROBE_ARGV_MACRO and round 4's three names defined, all unread at the head) and adds
-   two D25 checks: main's `-MM` sources are src/detent_cli's alone, and the probe image with the
-   Argv macro, run with `secret-1 secret-2`, prints nothing on stdout and is refused by its table
-   (exit 9). Shape 41: `program` reading `argv.words_`.
-2. Read the four pending probes whole first (`campaign job show ID`, then its log); a fix before
-   anything else if one failed. d038e4 builds the tree at Detent:14dbc884 (the first build of
-   args.hh at Detent:7134b649 too) and runs 13 tests, the three twins' among them; 898dda exits 0
-   when mutant.sh kills main_per_image and defines_main by `defines main by` (not yet seen:
-   imports.py's key for the OBJECT library's object; if its FAIL line names another key than
-   `detent_cli_main:detent_cli/main.cc.o`, imports.txt's `defines main` takes that key). e86291
-   (clang++) and 600a57 (g++-16) compile census.hh and print `census<Probe>()` for the args probe's
-   table: check every line against args_probe.cc's Probe, Command, ConfigInputs and LoggingInputs
-   (their first submissions, 38fce0 and aeb195, failed on the probe's own `int main()`, not on
-   census.hh). Already read: 952a5e and 296924 (46 PASS each), 490051 (Evidence).
-3. image_table_spy.patch is rewritten for `program` (the relay's program starts SpyInputs) and
-   applies; its killer is change 1's census equality (Next 5).
-4. Change 1. Written, included by nothing, compiled only by probes e86291 and 600a57:
-   src/detent_cli/census.hh (Detent:a4bdccdf): `CensusOut` (counts or writes), `census_lines<Table>(
-   CensusOut&)` over `detail::each` and `hands_to` (ListedTable each; kinds flag, removed-flag,
-   command, positional, env, removed-env; LoggingInputs as `-v`, `-vv`, `-vvv` and each value flag as
-   `FLAG=` and `FLAG`), `census_record`, `census_size`, `CensusRecord<Size>`, consteval
-   `census<Table>()` (ProgramTable; framed `DETENT-CENSUS 1`, `table kProgram`, `end`) and the
-   macro DETENT_CENSUS_SECTION. A table handed to twice gives its lines twice: readers take the set.
-   Everything below is unwritten. main.hh includes census.hh and its `start` holds `static constexpr auto record [[gnu::used,
-   gnu::section(...)]] = census<Table>();` and `asm volatile("" : : "r"(record.bytes));`.
-   config_dump.cc: `closure` goes, `inputs ROLE` prints the sorted unique lines of `census<T>()`
-   (set: SetInputs; `env PATH` leaves the dumper). tests/release/compat/census_read.py from the
-   architect's record/census_read.py (stdlib only, Python 3.11). config_dump.py: `--image ROLE=PATH`
-   equality per image (`census: detent-relay has flag --spy; the dumper's relay table has not`),
-   coverage on the records, `env PATH` added for get after the equality, kinds removed-flag and
-   removed-env in read_table's pattern, and a `census` command. packaging/rpm/build.sh (now in the
-   file set, lead ruling 1): after cpack (:102) extract the RPM's payload and run
-   `config_dump.py census --image ROLE=PATH... inputs.txt` with the container's python3.11.
-   inputs.txt: 11 exclusions (authority `removed-flag --workers`, `removed-env
-   DETENT_AUTHORITY_WORKERS`; get's nine `removed-flag --reader-*`), its comment at :399 reworded.
-5. Mutants, each killed by its own rule (patches to rebase: tests/release/compat/mutants/ and home
-   .scratch/detent/review-operator-input-doors-design-r4/patches/; generator home
-   .scratch/detent/operator-input-doors/make_mutants.py): r4_refused_kinds, r4_location_equals (no
-   build; EXPECT the rule's text), image_table_spy, r4_main_table_macro (now the spy table started
-   by `program`: the same kill as image_table_spy), r4_image_only_entry (`census: .* has flag`),
-   record_dropped (`no census record`), removed_entry (`removed-flag --x has no row`); round 4's
-   others rerun. Written for change 2: main_includes_image (r4_main_argv_macro's successor: the
-   macro is the probe's, the mutant is main.cc's include; args_probes after `git apply`, as 490051's
-   command), main_per_image and defines_main (mutant.sh, test_release_imports, `defines main by`).
-6. freeze.md: the doors table's rows (main, the table an image starts, tokens, coverage), Args
-   items 1-6, C1's wording (any detent_cli template), C6 narrowed to the `file` and `init` rules,
-   and in C4's row "the build's own flags and definitions" (lead ruling 2: CMakeLists.txt:25, :58,
-   CMAKE_CXX_FLAGS are build configuration; D16's last site cites C4, no new limit).
-7. State "ready for review", then the jobs: args_probes clang++ and g++-16 (A1), binding probes and
-   differential `--ref BASE=/Users/kronuz/code/Kronuz/Detent@b3286931d9ee` (A5), `campaign verify`
-   suite (A1-A3), test_set (A3), every A2 mutant with EXPECT, a P1/P2-style probe of the record on
-   Mach-O (clang++ and g++-16, plain, -dead_strip, stripped); push for CI (A4, ELF, and rpm.yml's
-   census check). The correctness review's F1-F3 were fixed in rounds 2-3: the jobs that confirm
-   them at the new head are args_probes (F1), mutant imports_proc_self_files (F2) and
+1. Change 1 as built. main.hh's `start` holds `static constexpr auto record [[gnu::used,
+   gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();` and `asm volatile("" : : "r"(record.bytes));`.
+   config_dump.cc: `closure` is gone; `inputs ROLE` prints the sorted unique lines of
+   `census_lines<T>` (the generator `census<T>()` frames; SetInputs is no ProgramTable), refused
+   entries as `removed-flag` and `removed-env`, no `env PATH`. tests/release/compat/census_read.py
+   (stdlib, 3.11): `census(path)` gives the records' programs and the union of their (KIND, NAME)
+   lines, CensusError on no section, no record or a malformed one; commands `lines`, `sections`.
+   config_dump.py: `--image ROLE=IMAGE` anywhere in argv (config_dump.sh forwards them, paths made
+   absolute); `census_inputs` holds each image's lines equal to `inputs ROLE` (`census: detent-relay
+   has flag --spy; the dumper's relay table has not`, and the reverse), set's lines within the
+   agent image's, a NOTE for a role with no image, `env PATH` added for get (EXEC_DOOR); a census
+   failure returns before coverage; `census --image ROLE=IMAGE... INPUTS_TXT` checks records against
+   the table with no dumper. tests/CMakeLists.txt passes every DETENT_CLI_MAINS entry (7 images:
+   detent-agent, detent (role `get`, renamed from `reader`), detent-relay, detent-authority, test_set,
+   test_agent_default_source, detent-authority-stop-hooked). packaging/rpm/build.sh: `cpio` installed,
+   the RPMs' payload extracted after cpack, `python3.11 -I config_dump.py census` on usr/bin's four.
+   inputs.txt: the 11 exclusions and the reworded comments. args.hh: `detail::word_name` (graphic
+   ASCII, not empty) in `admits`. args_probes.sh: the probe image's census by value (21 lines, one
+   record) as linked, -O2, -O2 with -dead_strip (`--gc-sections` off Darwin), each stripped; main.o
+   carries none. mutant.sh builds a target its test names as NAME=PATH (the twins).
+2. Read the pending probes whole (`campaign job show ID`, then its log) and fix before anything
+   else if one failed: aa8ce6 (args_probes, g++-16: the five census PASS lines and main.o's),
+   ce28c5 (full build at Detent:25b8783c: test_release_config_effective must pass with no NOTE
+   line and seven images; the `sections` lines after ctest show each image's record count; a
+   `census:` FAIL naming a twin means an entry under DETENT_WITH_PRODUCER, DETENT_WITH_MANAGED_AGENT
+   or a hook define, which is a real D27 site: report it, do not exclude the twin), 81994e and
+   cfbe82 (five mutants, each `MUTANT KILLED` by its EXPECT; a NO VERDICT on `no FAIL line matches`
+   shows the actual line). Not yet pushed past Detent:a9db4ebf when this was written: push once
+   ce28c5 passes; the push runs CI (ELF, GCC 13: the record's first ELF build) and rpm.yml (the
+   census check on gcc-toolset-14, both architectures; if `rpm2cpio | cpio` or the payload path
+   usr/bin fails there, fix build.sh).
+3. freeze.md (unwritten): the doors table's rows (main, the table an image starts, tokens,
+   coverage), Args items 1-6, the census record (census.hh, the section names, census_read.py,
+   the equality and the RPM check), C1's wording (any detent_cli template: a specialization of
+   `census` writes the same false record into image and dumper), C6 narrowed to the `file` and
+   `init` rules, and in C4's row "the build's own flags and definitions" (lead ruling 2:
+   CMakeLists.txt:25, :58, CMAKE_CXX_FLAGS are build configuration; D16's last site cites C4).
+   tests/release/compat/README.md's config_dump.sh row: `--image`, the census equality, `census`.
+   tests/docs/check_docs.py may pin freeze.md's wording: run test_docs after.
+4. State "ready for review", then the jobs: args_probes clang++ and g++-16 (A1; they also probe the
+   record on Mach-O), binding probes and differential `--ref
+   BASE=/Users/kronuz/code/Kronuz/Detent@b3286931d9ee` (A5), `campaign verify` suite (A1-A3),
+   test_set (A3), every A2 mutant with EXPECT (`--for A2 --fails-without`; round 4's list and
+   EXPECTs: home .scratch/detent/operator-input-doors/submit_round4.sh, where image_table_spy's
+   EXPECT is now the census line, plus main_per_image, defines_main, main_includes_image and this
+   round's four); push for CI (A4, and rpm.yml). The reviewers' r4 mutants r4_refused_kinds and
+   r4_location_equals no longer compile by the lists' rule: args_probes shapes 31-40 are their
+   test (A1), no patch is kept; r4_main_table_macro is image_table_spy's shape under change 2.
+   The correctness review's F1-F3: args_probes (F1), mutant imports_proc_self_files (F2),
    binding_probes (F3).
 
 ## Blocked on
@@ -193,7 +179,10 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | probe | 270101-160348-c29db0 (clang++), 270101-160353-abc0ab (g++-16) at Detent:7134b649: control, two-mains and shapes 1-40 PASS; untagged, A1's jobs run at the round's head |
 | probe | change 2 at Detent:14dbc884: 270101-162357-952a5e (clang++) and 270101-162402-296924 (g++-16) pass control, two-mains, both D25 checks (main's sources are args.hh host.hh main.cc main.hh; the macro image captures no word, exit 9) and shapes 1-41: 46 PASS each |
 | probe | 270101-162408-490051 at Detent:14dbc884: mutant main_includes_image leaves exactly two FAIL lines, `main holds its image's text: .../args_probe.cc` and `main's words reached the image's text: CAPTURED secret-1 CAPTURED secret-2`; every other line passes |
-| probe | pending at Detent:14dbc884: 270101-162419-d038e4 (full build, 13 tests), 270101-162424-898dda (mutants main_per_image, defines_main by test_release_imports); at Detent:a4bdccdf: 270101-164751-e86291, 270101-164756-600a57 (census.hh, the probe table's record) |
+| probe | change 2 at Detent:14dbc884 (read by the lead): 270101-162419-d038e4 full build, targeted tests 15/15 pass; 270101-162424-898dda mutants main_per_image and defines_main killed by test_release_imports (`defines main by detent-agent:detent_cli/main.cc.o, not its owner`) |
+| probe | census.hh at Detent:a4bdccdf: 270101-164751-e86291 (clang++) and 270101-164756-600a57 (g++-16) print the same record for the probe table, each line an entry of Probe, ConfigInputs, Command or LoggingInputs; their first submissions 270101-162855-38fce0 and 270101-162902-aeb195 failed on the probe command's second `int main()`, not on census.hh |
+| probe | change 1 at Detent:25b8783c: 270101-174053-6170b9 (clang++) args_probes: the probe image's census is its table's 21 lines from one record (`__TEXT,__detent_census`, 400 bytes) as linked, -O2, -O2 -dead_strip, and each stripped; main.o carries none (`no census section`) |
+| probe | pending at Detent:25b8783c: 270101-174057-aa8ce6 (args_probes g++-16), 270101-174059-ce28c5 (full build, census equality over seven images, targeted tests); at Detent:5fd428ad: 270101-174258-81994e (mutants image_table_spy, image_only_entry, dumper_table_other), 270101-174302-cfbe82 (removed_entry, record_dropped) |
 | A2 | none at this head yet |
 | A3 | none at this head yet |
 | A5 | none at this head yet |
@@ -201,7 +190,7 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 
 ## Result
 
-Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), the lists' rule on every maker of an Args, shapes 31-41 and change 2 (main compiled once as an OBJECT library that calls the image's `program(Argv)`) are committed; change 1, its mutants, the docs and all evidence are open.
+Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), the lists' rule on every maker of an Args, shapes 31-41, change 2 (main compiled once as an OBJECT library that calls the image's `program(Argv)`) and change 1 (each image carries the census of the table it starts; the test holds it equal to the dumper's table and the RPM build checks it against inputs.txt) are committed with their mutants; freeze.md and all tagged evidence are open.
 
 ## Rulings I made
 
@@ -226,4 +215,18 @@ Round 5 in progress: the sites table, change 3 (token kinds, one enumeration), t
   (DETENT_IMAGE_SOURCE, DETENT_IMAGE, DETENT_IMAGE_TABLE). Nothing reads them at the head; with them
   a main that includes its image again builds in the probe and is caught by what it captures, as
   the architecture review's 3.3 asks, instead of by a compile error.
+- Round 5, change 1: the dumper prints `census_lines<T>`, the generator `census<T>()` frames, not
+  `census<T>()` itself: SetInputs is no ProgramTable (it has no kProgram), and the lines are the same.
+- Round 5, change 1: an entry's name is one graphic ASCII word (`detail::word_name`, in the lists'
+  rule), and so is kProgram: a name with a newline or a space would write a census line that is
+  not its own. Every table's names hold it today.
+- Round 5, change 1: a census that differs or is missing ends config_dump.py's coverage (its FAIL
+  lines stand): coverage has no table to read that the image does not carry, and each mutant is
+  killed by the one rule it names.
+- Round 5, change 1: detent-reader's role in DETENT_CLI_MAINS is `get`, the dumper's name for its
+  table; the twins are compared as images of their role, so an entry a twin's define adds is seen.
+- Round 5, change 1: with images given, a role with none prints a NOTE (relay and authority are
+  optional targets); the ctest passes every DETENT_CLI_MAINS entry.
+- Round 5, change 1: the ELF probe is CI's (`--gc-sections` in args_probes.sh runs only where a job
+  runs it on Linux; CI's evidence is test_release_config_effective and rpm.yml).
 - Rulings of rounds 1-4: operator-input-doors-history.md.
