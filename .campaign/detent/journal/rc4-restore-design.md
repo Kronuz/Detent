@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: ready for review
+State: evidence round at c2c0c8ba
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
