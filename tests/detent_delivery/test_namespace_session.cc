@@ -328,6 +328,32 @@ void run(const std::filesystem::path &certificates, bool compressed) {
 		std::rethrow_exception(server.failure);
 }
 
+// The agent's reset message carries the authority's error cut to 64 bytes, every byte outside
+// 0x20..0x7e read as '?': a peer-controlled text cannot forge log lines.
+std::string refusal_message(unsigned status, const char *phrase, const std::string &json) {
+	t::FramesResponseDecoder decoder(t::SessionResponsePurpose::Open, {}, false, nullptr);
+	const auto wire = "HTTP/1.1 " + std::to_string(status) + " " + phrase +
+					  "\r\nContent-Type: application/json\r\nContent-Length: " + std::to_string(json.size()) + "\r\n\r\n" + json;
+	decoder.feed({wire.data(), wire.size()});
+	try {
+		(void)decoder.opened();
+	} catch (const t::SessionResetError &error) {
+		return error.what();
+	}
+	return "no throw";
+}
+
+void refusal_bound() {
+	check(refusal_message(503, "Service Unavailable", "{\"error\":\"distribution_unavailable\"}") ==
+		  "distribution session reset: unavailable (503 distribution_unavailable)");
+	check(refusal_message(401, "Unauthorized", "{\"error\":\"" + std::string(300, 'x') + "\"}") ==
+		  "distribution session reset: unauthorized (401 " + std::string(64, 'x') + ")");
+	check(refusal_message(503, "Service Unavailable", "{\"error\":\"" + std::string(63, 'y') + "z0123\"}") ==
+		  "distribution session reset: admission_full (503 " + std::string(63, 'y') + "z)");
+	check(refusal_message(503, "Service Unavailable", "{\"error\":\"a\\u0001b\\nc\\u0000d\\u00e9e\\u007f\"}") ==
+		  "distribution session reset: admission_full (503 a?b?c?d??e?)");
+}
+
 void request_bodies() {
 	d::Identity cluster, other, incarnation;
 	cluster.fill('\x01');
@@ -424,6 +450,7 @@ int main(int argc, char **argv) {
 	try {
 		check(argc == 2);
 		request_bodies();
+		refusal_bound();
 		for (bool compressed : {false, true})
 			run(argv[1], compressed);
 		std::cout << "W5/W6 client against a test server passed\n";
