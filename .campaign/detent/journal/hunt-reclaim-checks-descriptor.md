@@ -12,15 +12,15 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2027-01-01: completion:3649fe9 (code worktree /Users/kronuz/code/Kronuz/completion-wt/detent/hunt-reclaim-checks-descriptor). `open_file(name, Opening, read_only)` with `Opening { create, existing, candidate }`; a candidate: name gate `reclaimable(component)` first (-1), openat failure rechecks the name (-1 if it no longer passes, else the original errno throws), descriptor `detail::reclaimable_file(status, device_)` else close and -1; moved-name reopen unchanged for candidates. `detail::ownable_file` (validate_file's rule) and `detail::reclaimable_file` in posix_support.h. `reclaim()` opens before allocating its control (close on throw). Test test/reclaim_descriptor_test.cc (CTest `completion_reclaim_descriptor`), CHANGELOG 2027-01-01. Iteration job 270101-023113-a89a22.
 
 ## Next
 
-1. <step>
+1. Read iteration job 270101-023113-a89a22; then mutants m1 (no descriptor check for candidates) and m2 (no recheck on a failed open), round evidence.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing
 
 ## Evidence
 
@@ -43,4 +43,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 The name check stays, as a gate before the open: it keeps the common refusals (absent, symlink, hard link, FIFO, device node) from being opened at all (an open has side effects on a device or FIFO; no allocation for an absent lookup, Detent history `find`). The descriptor check is authoritative; both call one predicate, `detail::reclaimable_file`.
+- R2 A failed open of a candidate rechecks the name: -1 (false/null) if it no longer passes (absent, symlink, directory, a mode it cannot open), else the open's errno throws as before. io.h's contract: null means absent or unsafe/nonregular, genuine I/O failures throw. No errno list.
+- R3 A descriptor that fails the candidate rule is closed and refused with -1, not the ownership runtime_error: "refuses exactly as reclaimable would". Before, a hard link, a 0022 mode or a vanished name in the window threw.
+- R4 The moved-name bound (16 reopens, then system_error(ENOENT)) stays a throw for candidates, as for every existing-name open: the name was present at each open, not absent.
+- R5 Another device: not buildable (a rename cannot cross devices; a mount over the name needs root). The descriptor's st_dev was already checked by open_file at completion:40da064 (posix.h line 492, after validate_file); reclaimable_file keeps it. The quest's "not the device" is off by that line; the gap was the 0600 bits only.
+- R6 0200 and 0000 swaps: the test builds them as a chmod after the open (the descriptor is already open RDWR/RDONLY, its fstat reports the new mode) and as a rename of a 0200 file over the name (the reopen fails EACCES without root; the recheck refuses it).
