@@ -22901,6 +22901,18 @@
       "closed": "lead: file set widened (generation_file_access.hh, test_trusted_paths.cc, directory_internal.hh); sticky: one rule, the reader accepts a sticky ancestor as provisioning does",
       "id": "msg-1811",
       "text": "hunt-provision-directory-walk needs a file-set extension for D282's one rule: (1) src/detent_local/generation_file_access.hh (open_publisher_directory, the reader core's trust check: today it follows only root aliases and refuses sticky ancestors; D282 needs it to follow the publisher's own links so a store founded under a linked HOME is one the reader opens); (2) src/detent_local/directory_internal.hh (DirectoryProvisioning::run's seam: an owner uid, so a non-root test can plant a foreign-owned link/ancestor in sticky /tmp, exactly the attacker's case, and the fails-without kills the foreign-link mutant locally; today only rpm.yml's root container can). The listed src/detent_local/directory.hh does not exist; I create it as the shared rule header both walks include. Recommendation: extend with both. I do the in-set part meanwhile and stop before the reader edit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:50:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:50:30",
+      "by": "hunt-provision-directory-walk",
+      "closed": "lead: file set widened (generation_file_access.hh, test_trusted_paths.cc, directory_internal.hh); sticky: one rule, the reader accepts a sticky ancestor as provisioning does",
+      "id": "msg-1812",
+      "text": "hunt-provision-directory-walk, addendum to msg-1811: the reader side also needs tests/detent_local/test_trusted_paths.cc (its root-only user-link case, a publisher-owned link, is refused today and D282 makes it open; I add a foreign-owned link there). Full list: src/detent_local/generation_file_access.hh, src/detent_local/directory_internal.hh, tests/detent_local/test_trusted_paths.cc. One owner-level point rides with it: the provisioning rule excepts sticky ancestors (Linux /tmp, where every Linux test HOME lives) and the reader refuses them; one rule means the reader gains the sticky exception (safe: others cannot rename or remove the owner's entries there, and what they plant fails the owner check). Recommendation: sticky excepted in both; the alternative narrows founding under /tmp."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
