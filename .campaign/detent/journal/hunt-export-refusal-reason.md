@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs CI (A1-A3 jobs done)
+State: evidence round at 3aee27ae
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,6 +8,9 @@ status` reads State and the first step under Next. State is one of: working, evi
 round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
+
+- msg-1 (lead's widening ruling): done as ruled, file set widened, logger::logger PUBLIC on detent_authority_service, one line per stopped export, wire/metrics/retry unchanged.
+- Fix round 1 (correctness review CHANGES at ec328e37): R1 fixed by test_namespace_session.cc `refusal_bound` (decoder-only, by value: 300-byte error cut to 64 x, 63 y + z at the 64-byte boundary, control/non-ASCII bytes read as `?`, plain 503). Mutant mutant/a2-no-refusal-bound 9ce88454 appends the error whole (no cut, no mapping). N1 left (it is in test_frames_service.cc: changing it would restale A1's pass and mutant jobs). N2-N6 non-blocking, left.
 
 - Lead widened the set and ruled: link logger::logger PUBLIC to detent_authority_service; one line per stopped export.
 - Authority: service_runtime.cc catch (`length_error`) logs one `L_WARNING` per stopped export (the slot retires there, so a retry is a new export, never per frame): `detent-authority: frames export for session <hex> (producer <name>) stopped at a limit: <e.what()>; <stream cut | answered 503 distribution_unavailable>`. frames_export.cc's throw now reads `session answer above the delivery bound of N bytes`. Other `length_error`s (history.cc bounds) carry their own what(), so the reason is exact per limit.
