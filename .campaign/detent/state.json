@@ -46100,6 +46100,8 @@
     "hunt-journal-lost-once": {
       "accepted": {},
       "after": [],
+      "base": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+      "branch": "quest/detent/hunt-journal-lost-once",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -46122,6 +46124,7 @@
         "test/lost_bound_test.cc",
         "test/journal_reopen_test.cc"
       ],
+      "journal": "../Detent-wt/detent/hunt-journal-lost-once",
       "landed": [],
       "lenses": [
         "durability"
@@ -46131,9 +46134,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A journal host marks lost ids in one place",
-      "updated": "2027-01-01T10:41:53"
+      "updated": "2027-01-01T10:42:41",
+      "worktree": "../journal-wt/detent/hunt-journal-lost-once"
     },
     "hunt-journal-mutants": {
       "accepted": {},
