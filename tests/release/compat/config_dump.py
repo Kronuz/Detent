@@ -21,8 +21,8 @@ runs through DUMPER; the run's values are written back as their @NAME@ placehold
           exclusion in INPUTS_TXT (packaging/rpm/build.sh runs it on the RPM's binaries)
 Each IMAGE is a built program of ROLE (authority, relay, agent, get) and carries the census of the
 table it starts. Its lines must equal the dumper's `inputs ROLE`, so the table the dumper compiles
-is the one the image runs, and coverage reads the image's lines; a role with no IMAGE is noted and
-read from the dumper. detent get's `env PATH` is its exec door's, no table entry: added to get's lines.
+is the one the image runs, and coverage reads those lines (none when an image differs); a role with no
+IMAGE is noted and read from the dumper. detent get's `env PATH` is its exec door's, no table entry: added to get's lines.
 Every mode but `later` requires each row's KEYS to differ from its base and its role's minimal dump
 (KEYS `-`: the row's dump equals its base's), and the table to name each input of the programs'
 tables (the images' census, `inputs ROLE`), each daemon's logging variable (`check` and `record`: the getenv
@@ -368,9 +368,11 @@ def uncovered(role: str, listed: set[tuple[str, str]], rows: list[Row],
     return len(listed)
 
 
-def census_inputs(dumper: Dumper, images: list[tuple[str, Path]]) -> dict[str, set[tuple[str, str]]]:
-    """Each role's table lines: the census of the role's images, each equal to the dumper's `inputs ROLE`."""
+def census_inputs(dumper: Dumper, images: list[tuple[str, Path]]) -> dict[str, set[tuple[str, str]]] | None:
+    """Each role's table lines: the census of the role's images, each equal to the dumper's `inputs ROLE`.
+    None when an image's differs or is missing: the FAIL lines say how, and coverage has no table to read."""
     listed: dict[str, set[tuple[str, str]]] = {}
+    before = len(failures)
     for role in (*PROGRAMS, "set"):
         table = dumper.inputs(role)
         listed[role] = set(table)
@@ -385,12 +387,11 @@ def census_inputs(dumper: Dumper, images: list[tuple[str, Path]]) -> dict[str, s
                 fail(f"census: {image.name} has {kind} {name}; the dumper's {role} table has not")
             for kind, name in sorted(table - lines):
                 fail(f"census: the dumper's {role} table has {kind} {name}; {image.name} has not")
-            listed[role] |= lines
             if role == "agent":  # set's table is one the agent's hands its words to: its lines are the image's
                 for kind, name in sorted(dumper.inputs("set") - lines):
                     fail(f"census: the dumper's set table has {kind} {name}; {image.name} has not")
         listed[role] |= EXEC_DOOR.get(role, set())
-    return listed
+    return listed if len(failures) == before else None
 
 
 def census_only(images: list[tuple[str, Path]], table: Path) -> int:
@@ -416,6 +417,8 @@ def coverage(dumper: Dumper, corpus: Path, rows: list[Row], excluded: dict[tuple
     """The table against the programs' own lists: the images' census, the logger's reads and the loaders' keys."""
     covered = 0
     listed = census_inputs(dumper, images)
+    if listed is None:
+        return 0
     for role in (*PROGRAMS, "set"):
         listed[role] |= {("env", name) for name in logger} if role in DAEMONS else set()
         covered += uncovered(role, listed[role], rows, excluded)

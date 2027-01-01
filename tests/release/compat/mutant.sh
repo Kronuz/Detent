@@ -47,8 +47,8 @@ if [ -n "$dependency" ]; then
 	applied=1
 	echo "patched $build: $(grep '^+++ b/' "$patch" | cut -c7- | tr '\n' ' ')"
 fi
-# The targets TEST's command runs: each word under the build directory that names a target (the
-# executable, or a tool a script is given), by name. The listing also holds the fixtures TEST requires
+# The targets TEST's command runs: each word under the build directory, or NAME=one, that names a
+# target (the executable, a tool a script is given, an image by its role), by name. The listing also holds the fixtures TEST requires
 # (test_release_bindir): TEST is the one by its name. ctest omits the command of an executable not
 # built yet: TEST's target is then the one named TEST.
 words=$(ctest --test-dir "$build" -R "^$name\$" --show-only=json-v1 | "$python" -I -c '
@@ -58,6 +58,7 @@ if len(tests) != 1:
     sys.exit(1)
 build = os.path.realpath(sys.argv[2]) + "/"
 for word in tests[0].get("command", [build + sys.argv[1]]):
+    word = word.partition("=")[2] or word
     if os.path.realpath(word).startswith(build):
         print(os.path.basename(word))' "$name" "$build") || no_verdict "ctest has no test $name"
 known=$(cmake --build "$build" --target help | sed -n 's/^\([^ :]*\): .*/\1/p')
