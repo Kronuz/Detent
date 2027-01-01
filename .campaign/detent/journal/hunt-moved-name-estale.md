@@ -1,6 +1,6 @@
 # hunt-moved-name-estale: journal
 
-State: waiting on jobs 270101-031812-13b002 270101-031819-85494c (suite 270101-031822-0c6ee7 passed)
+State: ready for review (completion:e6e2d9c: jobs 270101-031812-13b002 270101-031819-85494c 270101-031822-0c6ee7 done)
 Quest: .campaign/detent/quests/hunt-moved-name-estale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -34,13 +34,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 270101-031812-13b002, 270101-031822-0c6ee7; fails without: 270101-031819-85494c |
+| A2 | 270101-031812-13b002, 270101-031822-0c6ee7 |
+| A3 | [artifact] `docs/mechanisms/open-existing.md` (The bound; A reclaim candidate), `CHANGELOG.md` (2027-01-01, Changed) |
+| A4 | CI green at e6e2d9ce717c |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+completion `PosixIO::open_file` of an existing name that still moves after its 16 reopens throws `system_error(ESTALE)` (posix.h, one line); an absent name or one removed under the open keeps `ENOENT`. Tests: `bound` checks ESTALE by value (270101-031819-85494c at mutant completion:42cbeba fails line 229 "it throws std::system_error(ESTALE), not ENOENT or the ownership refusal"; head passes); `absent` checks ENOENT for both cases, rw and ro; `refused_into_destination` checks a refused `_into` reclaim leaves its destination closed and reusable (reclaim tests otherwise unchanged, passing). Docs: docs/mechanisms/open-existing.md (ESTALE/ENOENT, new "A reclaim candidate" section); CHANGELOG.md 2027-01-01 Changed. No other change; the give-up code is the only behavior change. Leaves open: tell Xapiand the landed commit (msg-1775), after CI (A4).
 
 ## Rulings I made
 
