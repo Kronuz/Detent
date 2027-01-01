@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: evidence round at 40da064
+State: waiting on jobs 270101-000315-fa9f22 270101-000319-729ad3 270101-000328-dac454 270101-000336-7d871b 270101-000339-346e7d
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read round 3 jobs at completion:40da064 and CI; then `campaign accept hunt-open-replaced-name correctness --confirm F1=<suite job>`, State ready for review.
+1. Read round 3 jobs at completion:40da064 (head 270101-000315-fa9f22, a1 270101-000319-729ad3, a2 270101-000328-dac454, a3 270101-000336-7d871b, suite 270101-000339-346e7d) and CI; then `campaign accept hunt-open-replaced-name correctness --confirm F1=<suite job>`, State ready for review.
 2. N3: the A4 row now names the exact strings (done below). N1, N2: Follow-ups.
 
 ## Blocked on
