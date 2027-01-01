@@ -46373,7 +46373,34 @@
       "worktree": ""
     },
     "hunt-reclaim-checks-descriptor": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T02:48:15",
+          "base": "40da064b858fd82d21e52153570827d27ec769de",
+          "blobs": {
+            "CHANGELOG.md": "100644:85e5e3e0b825aa87f8196b819e5e7201b327fbb2",
+            "CMakeLists.txt": "100644:3cdb56ba545ed75d500f4d35dc50dbad1a30aa07",
+            "include/completion/posix.h": "100644:fbb0144ced83fdb2ff1405e2a537054b9394d5c8",
+            "include/completion/posix_support.h": "100644:92f06e41d67c2ee36a08dd50b2e00a7e38ca62bd",
+            "test/reclaim_descriptor_test.cc": "100644:9af563b5665987968b18baa2c133d87a9c99e2c7"
+          },
+          "by": "review",
+          "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "criteria": "362c3683495f5e9f",
+          "diffs": {
+            "CHANGELOG.md": "12b79ed53faeb1f8",
+            "CMakeLists.txt": "941bafc1ea5e5355",
+            "include/completion/posix.h": "74b7efa3e86e60af",
+            "include/completion/posix_support.h": "3577832a0ee222fa",
+            "test/reclaim_descriptor_test.cc": "0e67c086bbf811a5"
+          },
+          "findings": {},
+          "note": "",
+          "review": "e586e8a387be61f5d69bd3275d5a0705ecef9bc6",
+          "reviewed": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "40da064b858fd82d21e52153570827d27ec769de",
       "branch": "quest/detent/hunt-reclaim-checks-descriptor",
@@ -46411,7 +46438,7 @@
       "risk": "high",
       "status": "review",
       "title": "A reclaimed file is checked on the descriptor it opened",
-      "updated": "2027-01-01T02:40:12",
+      "updated": "2027-01-01T02:48:15",
       "worktree": "../completion-wt/detent/hunt-reclaim-checks-descriptor"
     },
     "hunt-relay-seal-stamp": {
