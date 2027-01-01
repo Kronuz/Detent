@@ -74989,9 +74989,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "The public roadmap page states today's state and the v1.1 and v1.2 scope",
-      "updated": "2027-01-01T15:41:58",
+      "updated": "2027-01-01T16:00:33",
       "worktree": "../Detent-wt/detent/roadmap-v1-1"
     },
     "rpc-lane-codec": {
