@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: ready for review
+State: evidence round at 739eba9a
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
