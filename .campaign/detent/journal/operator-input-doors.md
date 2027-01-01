@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: changes 3, 2 and 1 are committed (change 1: Detent:25b8783c, Detent:0ab0a5d2, mutants Detent:5fd428ad); change 1's probes are cited under Evidence (270101-174057-aa8ce6, 270101-174059-ce28c5, 270101-174258-81994e, 270101-174302-cfbe82 pending); freeze.md (Next 3) and the evidence round (Next 4) are open
+State: working: changes 3, 2 and 1 are committed and probed on both compilers (change 1: Detent:25b8783c, Detent:0ab0a5d2, mutants Detent:5fd428ad; pushed); the five census mutants' probes are pending (270101-174258-81994e, 270101-174302-cfbe82); freeze.md (Next 3) and the evidence round (Next 4) are open
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -124,16 +124,13 @@ probe it.
    record) as linked, -O2, -O2 with -dead_strip (`--gc-sections` off Darwin), each stripped; main.o
    carries none. mutant.sh builds a target its test names as NAME=PATH (the twins).
 2. Read the pending probes whole (`campaign job show ID`, then its log) and fix before anything
-   else if one failed: aa8ce6 (args_probes, g++-16: the five census PASS lines and main.o's),
-   ce28c5 (full build at Detent:25b8783c: test_release_config_effective must pass with no NOTE
-   line and seven images; the `sections` lines after ctest show each image's record count; a
-   `census:` FAIL naming a twin means an entry under DETENT_WITH_PRODUCER, DETENT_WITH_MANAGED_AGENT
-   or a hook define, which is a real D27 site: report it, do not exclude the twin), 81994e and
-   cfbe82 (five mutants, each `MUTANT KILLED` by its EXPECT; a NO VERDICT on `no FAIL line matches`
-   shows the actual line). Not yet pushed past Detent:a9db4ebf when this was written: push once
-   ce28c5 passes; the push runs CI (ELF, GCC 13: the record's first ELF build) and rpm.yml (the
-   census check on gcc-toolset-14, both architectures; if `rpm2cpio | cpio` or the payload path
-   usr/bin fails there, fix build.sh).
+   else if one failed: 81994e and cfbe82 (five mutants, each `MUTANT KILLED` by its EXPECT; a
+   NO VERDICT on `no FAIL line matches` shows the actual line; record_dropped's kill is also the
+   proof that the ctest reads its seven images). Then read the first push's CI (ELF, GCC 13 and
+   clang: the record's first ELF build, in test_release_config_effective) and rpm.yml (the census
+   check on gcc-toolset-14, both architectures; if `rpm2cpio | cpio`, the payload path usr/bin or
+   a stripped record fails there, fix build.sh or the record's attributes: architecture A7 names
+   `retain` for ELF).
 3. freeze.md (unwritten): the doors table's rows (main, the table an image starts, tokens,
    coverage), Args items 1-6, the census record (census.hh, the section names, census_read.py,
    the equality and the RPM check), C1's wording (any detent_cli template: a specialization of
@@ -182,7 +179,9 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | probe | change 2 at Detent:14dbc884 (read by the lead): 270101-162419-d038e4 full build, targeted tests 15/15 pass; 270101-162424-898dda mutants main_per_image and defines_main killed by test_release_imports (`defines main by detent-agent:detent_cli/main.cc.o, not its owner`) |
 | probe | census.hh at Detent:a4bdccdf: 270101-164751-e86291 (clang++) and 270101-164756-600a57 (g++-16) print the same record for the probe table, each line an entry of Probe, ConfigInputs, Command or LoggingInputs; their first submissions 270101-162855-38fce0 and 270101-162902-aeb195 failed on the probe command's second `int main()`, not on census.hh |
 | probe | change 1 at Detent:25b8783c: 270101-174053-6170b9 (clang++) args_probes: the probe image's census is its table's 21 lines from one record (`__TEXT,__detent_census`, 400 bytes) as linked, -O2, -O2 -dead_strip, and each stripped; main.o carries none (`no census section`) |
-| probe | pending at Detent:25b8783c: 270101-174057-aa8ce6 (args_probes g++-16), 270101-174059-ce28c5 (full build, census equality over seven images, targeted tests); at Detent:5fd428ad: 270101-174258-81994e (mutants image_table_spy, image_only_entry, dumper_table_other), 270101-174302-cfbe82 (removed_entry, record_dropped) |
+| probe | change 1 at Detent:25b8783c: 270101-174057-aa8ce6 (g++-16) args_probes: the same six census lines pass (21 lines, one record, 400 bytes, through -O2, -dead_strip and strip); both compilers 52 PASS, 0 FAIL |
+| probe | 270101-174059-ce28c5 at Detent:25b8783c: full build, 17/17 targeted tests pass, test_release_config_effective (seven images) and test_release_imports among them; one record each in detent-agent (1339 bytes), detent (818), detent-relay (487), detent-authority (687), test_set (1339). ctest prints no passing output, so that the images are read is the mutants' to show (record_dropped) |
+| probe | pending at Detent:5fd428ad: 270101-174258-81994e (mutants image_table_spy, image_only_entry, dumper_table_other), 270101-174302-cfbe82 (removed_entry, record_dropped) |
 | A2 | none at this head yet |
 | A3 | none at this head yet |
 | A5 | none at this head yet |
