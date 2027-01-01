@@ -53,7 +53,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 270101-044354-7a9d8a passed at the second main merge d8e7de04 (rerun of 270101-021952-b623c4) (40 of 40 with the new checks; 2 of 160 rounds fail the replaced window) |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 270101-044354-7a9d8a passed at the second main merge d8e7de04 (rerun of 270101-021952-b623c4) (40 of 40 with the new checks; 2 of 160 rounds fail the replaced window); fails without: 270101-053956-b00a05 (Detent:6fe18ddb, main's test at the head: 3 of 40 runs fail the storage check, e.g. 113 ms of storage over 9 ms of syncs in its start) |
 | A2 | 270101-044350-1cb26e passed at the second main merge d8e7de04 (rerun of 270101-021951-1e0c2d) (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
 | A3 | 270101-000205-0249e5 passed (plain test at head); fails without: 261231-212535-ac754f (Detent:50efc776, the owner's sync counted twice: upper, cap, wall) and 270101-000201-fcf018 (Detent:e0f8567f, the owner's syncs never count: the lower check) |
 | A4 | suite 270101-000211-3b6076 passed (272 of 272); ci:ci run 53097965546 (running) |
