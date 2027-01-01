@@ -17,11 +17,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. <step>
+1. When RPM run 53078171881 ends: confirm package-e2e and test pass; read its log for the first-run PASS lines. Then delete mutant branches mutant/hunt-release-tooling-tests/* and write Result.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. Note: release-services.yml (outside my set) also has the build-bottle path; the test runs in rpm.yml's attach-test job.
 
 ## Evidence
 
@@ -34,7 +34,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 261231-204938-19592a; fails without: 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f |
+| A2 | 261231-204958-af3678; CI: RPM run 53078171881 (b621b7cc), job "attach.sh dry run" passed |
+| A3 | 261231-205002-1c55a1; CI: RPM run 53078171881 package-e2e job (pending) |
+| A4 | CI at the head (pending) |
 
 ## Result
 
@@ -44,4 +47,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+Wiring check read action.yml for the bottle attach, which moved to bottles.yml: the test failed at main on it; it now checks bottles.yml's attach step.
