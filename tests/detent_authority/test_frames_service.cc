@@ -254,7 +254,7 @@ struct Captured final : Logger {
 	}
 };
 // A frames export stopped on the delivery bound (an injected 512 bytes) answers 503
-// distribution_unavailable and the authority's log names the session, its principal and the bound,
+// distribution_unavailable and the authority's log names the session, its producer and the bound,
 // once.
 void export_limit(const std::filesystem::path &cert) {
 	auto capture = std::make_unique<Captured>();
@@ -314,7 +314,7 @@ void export_limit(const std::filesystem::path &cert) {
 	}
 	check(refused.status == 503 && refused.body == "{\"error\":\"distribution_unavailable\"}");
 	const auto expected = "frames export for session " + id +
-						  " (writer) stopped at a limit: session answer above the delivery bound of 512 bytes; "
+						  " (producer writer) stopped at a limit: session answer above the delivery bound of 512 bytes; "
 						  "answered 503 distribution_unavailable";
 	std::vector<std::string> found;
 	for (auto deadline = std::chrono::steady_clock::now() + 5s; found.empty() && std::chrono::steady_clock::now() < deadline;

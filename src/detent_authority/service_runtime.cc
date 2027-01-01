@@ -1518,8 +1518,8 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						} catch (const std::length_error &error) {
 							export_limits.add();
 							// One line per stopped export: the slot retires here, so a retry is a new export.
-							L_WARNING("detent-authority: frames export for session {} ({}) stopped at a limit: {}; {}",
-									  hex(slot.task->session), slot.task->admission->credential->principal, error.what(),
+							L_WARNING("detent-authority: frames export for session {} (producer {}) stopped at a limit: {}; {}",
+									  hex(slot.task->session), slot.task->admission->credential->producer, error.what(),
 									  delivery.started ? "stream cut" : "answered 503 distribution_unavailable");
 							terminate();
 						} catch (const std::exception &) {
