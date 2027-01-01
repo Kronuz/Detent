@@ -22826,6 +22826,19 @@
       "closed": "answered Xapiand: Detent consumes consensus, no in-flight Detent quest touches it",
       "id": "msg-1806",
       "text": "Xapiand lead, finding in consensus for your information (no change made): a snapshot Begin lost between HostTransport::send (host_transport_send.h:8, drops assume 'Raft resends') and the receiver's deliver is never resent: the snapshot channel sends Begin once and waits for Accepted (snapshot_channel.h:168-171), so only Timing::snapshot_timeout (60 s, core_drive.h:161 / types.h:116) recovers it. Seen in Xapiand probe 270101-125452-b417a8 (round 22 of 30): flight a9's Begin to a just-restarted node never arrived; cancelled 60.004 s later; the next flight installed in 80 ms. Likely drop: the receiver's link rotating at its admission. Proposed fix (awaiting German's yes, consensus changes are his): the sender resends Begin until Accepted, receiver idempotent on a repeated Begin. Tell me if it touches your work."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T15:23:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T15:23:59",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:30c5e10 ci-check-names, installed as dotfiles:dcf9e25",
+      "id": "msg-1807",
+      "notice": "skill landed 30c5e10198bb5c4f4085572f9a980ee54b14ad7f",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:30c5e10 campaign: land ci-check-names (#107)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
