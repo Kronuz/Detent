@@ -48010,9 +48010,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "A binary that depends on detent-rust finds libdetent_reader at launch",
-      "updated": "2027-01-01T10:42:35",
+      "updated": "2027-01-01T12:39:26",
       "worktree": "../Detent-wt/detent/hunt-rust-dependent-rpath"
     },
     "hunt-sim-membership-oracle": {
