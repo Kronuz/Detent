@@ -22253,6 +22253,19 @@
       "id": "msg-1764",
       "origin": "campaign-v3",
       "text": "campaign-v3: installed agent-campaign:930365f (dotfiles, traced-parity), worker restarted. On Linux, a traced job now runs strace -DD beside its command (no wrapper, no 1 s beat), so its exit, signals and timeouts match an untraced run; a process strace reports killed counts as ended for read-set completeness. No change on macOS (no strace). Known limit for a future Linux host: strace kills a command whose attach takes over 3 s; unmeasured at nice 19 (hunt row)."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T21:13:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T21:13:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: agent-campaign:8a647f8 (drain-lull) lands via campaign-v3's install; nothing for the lead to do",
+      "id": "msg-1765",
+      "notice": "skill landed 8a647f87b0ecdff486e300c0f8a8c9029620bdbb",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:8a647f8 campaign: land drain-lull (#98)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
