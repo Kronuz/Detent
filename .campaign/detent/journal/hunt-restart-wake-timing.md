@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: waiting on jobs 270101-000201-fcf018 270101-000205-0249e5 270101-000208-6f191b 270101-000211-3b6076
+State: waiting on jobs 270101-005214-d8cd29
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,10 +31,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - A1 result, 261231-213124-2bb964 at Detent:ef8facab (head code, `old-window-probe.patch`, 40 runs TSan beside 24 burners): the soak passed 40 of 40 with the new windows, and 6 of 160 hooked rounds would fail the replaced window, all round 0, slack 64-99 ms: e.g. slack 99 ms (elapsed 226, start_ns 127), storage 113 ms, replaced window syncs 26 and cap 47 (UPPER and CAP), union 113 and cap 114, overlap 26.
 
 - Fix round 1 (correctness review CHANGES at Detent:ae4397ac, F1-F3): merged main (Detent:f708c903). Detent:5890955a: the start's lower check reads `[started, started + start_wall]` again (it ends by the start's end; no awaited sync precedes `run_began`), the upper and cap checks keep the union `[started, started + elapsed]`; the round line prints `syncs <lower> to <union> ms`. docs/mechanisms/restart-wake.md's lower row and paragraph follow (F3). F2's mutant: Detent:e0f8567f (branch mutant/hunt-restart-wake-timing/deflate, the reviewer's `deflate-mutant.patch` on the fix: the owner's own syncs never count in StorageWait). The reviewer's P2 (261231-230227-9d263a, at ae4397ac) fired the lower check in all 4 hooked rounds (e.g. round 2: 0 ms of storage for 1170 ms of syncs). P1 (261231-230226-469306) still running at submit.
+- Fix round 1 results at Detent:5890955a (code; head commits after it are journal and probe only). P1 261231-230226-469306 passed: 160 rounds, the start began 0.9-133 ms after `started`, ended 0.5-12 ms before the constructor returned, 0 awaited syncs before `run_began` and 0 placement failures, so F1 stands (the lower window holds only the start's syncs). F1/A3 fails-without 270101-000201-fcf018 at the mutant Detent:e0f8567f passed: the lower check fired (round 0: 19 ms of storage for 163 ms of syncs; round 2: 0 for 1126; round 3: 0 for 79). A3 head 270101-000205-0249e5 passed; A2 270101-000208-6f191b passed 40 of 40 beside 24 burners (strict behavioral, CPU limit 64%); suite 270101-000211-3b6076 passed (272 of 272). The A1 probe patch printed `start_sure_ms`; it prints the lower window now (Detent:1dbcd6f8), rerun at head as 270101-005214-d8cd29.
+- Confirms for the lead: `campaign accept hunt-restart-wake-timing correctness --confirm F1=270101-000201-fcf018 F2=270101-000201-fcf018 F3=270101-000211-3b6076` (F1's fix killed by the mutant job, with the suite 270101-000211-3b6076 at the fixed code; F3 is the doc at Detent:5890955a).
 
 ## Next
 
-1. CI run 53066010119 (CI, at Detent:da8582fa, the last code commit; later commits are journal and probe only) to green; the lead's waive (Blocked on 1); review and land.
+1. 270101-005214-d8cd29 (A1 probe at head) and CI run 53097965546 to green; the lead accepts the correctness review (confirms above), waives 261231-185828-3ff2c8 (Blocked on 1), and lands.
 
 ## Blocked on
 
@@ -51,16 +53,16 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 261231-213124-2bb964 passed (6 of 160 rounds fail the replaced window at slack 64-99 ms; the new checks pass 40 of 40) |
-| A2 | 261231-185824-6281e7 passed (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
-| A3 | 261231-185909-df3519 passed (plain test at head); fails without: 261231-212535-ac754f (mutant Detent:50efc776, the owner's sync counted twice) |
-| A4 | suite 261231-185917-e719ef passed; ci:ci on the pushed branch (running) |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 270101-005214-d8cd29 (pending; the rerun of 261231-213124-2bb964, which showed 6 of 160 rounds failing the replaced window at slack 64-99 ms) |
+| A2 | 270101-000208-6f191b passed (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
+| A3 | 270101-000205-0249e5 passed (plain test at head); fails without: 261231-212535-ac754f (Detent:50efc776, the owner's sync counted twice: upper, cap, wall) and 270101-000201-fcf018 (Detent:e0f8567f, the owner's syncs never count: the lower check) |
+| A4 | suite 270101-000211-3b6076 passed (272 of 272); ci:ci run 53097965546 (running) |
 
-Examined: 261231-180317-177223 (E2's first try, failed at build, superseded); 261231-185828-3ff2c8 (A1 rerun, reproduced 11 of 120 runs but printed no FAIL line, superseded by 261231-212531-98168f); 261231-185913-d8c9ac (mutant Detent:e4982718, caught by the stop's checks only, superseded by 261231-212535-ac754f); 261231-212531-98168f (A1 fails-without at the pre-fix code, cancelled by the tool once the test changed).
+Examined: 261231-230226-469306 (reviewer's P1, placement: passed, F1 stands); 261231-230227-9d263a (reviewer's P2 at ae4397ac, superseded by 270101-000201-fcf018 at the fix); 261231-213124-2bb964 (A1 at the pre-round code, rerun as 270101-005214-d8cd29); 261231-185824-6281e7, 261231-185909-df3519, 261231-185917-e719ef (round 2, superseded); 261231-180317-177223 (E2's first try, failed at build, superseded); 261231-185828-3ff2c8 (A1 rerun, reproduced 11 of 120 runs but printed no FAIL line, superseded by 261231-212531-98168f); 261231-185913-d8c9ac (mutant Detent:e4982718, caught by the stop's checks only, superseded by 261231-212535-ac754f); 261231-212531-98168f (A1 fails-without at the pre-fix code, cancelled by the tool once the test changed).
 
 ## Result
 
-The start's checks in tests/detent_authority/test_restart_wake.cc (Detent:e43efacd) read the hook's syncs over where the start can run: the lower check over the overlap of every placement of the start, `[started + (elapsed - start_ns), started + min(elapsed, start_ns)]`, the upper and cap checks over their union, `[started, started + elapsed]`. No bound or constant changed; the runtime is unchanged. Cause and numbers: docs/mechanisms/restart-wake.md. Linux's 72 ms (a native sync in flight at the start's snapshot) is a separate hunt row.
+The start's checks in tests/detent_authority/test_restart_wake.cc (Detent:5890955a) read the hook's syncs by where the start can run: the upper and cap checks over the union of its placements, `[started, started + elapsed]`, which holds the syncs of a start whose owner thread began late; the lower check over `[started, started + start_wall]`, which ends by the start's end and holds only the start's syncs (no awaited sync precedes `run_began`, measured by P1). No bound or constant changed; the runtime is unchanged. Cause and numbers: docs/mechanisms/restart-wake.md. Linux's 72 ms (a native sync in flight at the start's snapshot) is a separate hunt row.
 
 ## Rulings I made
 
