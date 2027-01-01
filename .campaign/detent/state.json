@@ -44413,9 +44413,9 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "An agent whose namespace list narrows stops serving the names it dropped",
-      "updated": "2027-01-01T02:23:07",
+      "updated": "2027-01-01T02:52:55",
       "worktree": "../Detent-wt/detent/hunt-agent-narrowed-list"
     },
     "hunt-authority-routes-one-place": {
