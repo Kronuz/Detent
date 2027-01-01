@@ -22160,6 +22160,60 @@
         "todo": "87f240cb"
       },
       "text": "to do, critical path first:\ntodo: land hunt-stale-route-tools (nothing keeps it from landing; new): `campaign land hunt-stale-route-tools`"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T17:46:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T17:46:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: ci-runs-union (agent-campaign:77c836e) and rerun-after (agent-campaign:972aeb4) installed; the lead stops checking code-commit CI by hand",
+      "id": "msg-1758",
+      "notice": "skill landed 77c836eaa1e689613134cd9af4591c20fdca0650",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:77c836e campaign: land ci-runs-union (#97)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T17:46:17",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T17:46:17",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: ci-runs-union (agent-campaign:77c836e) and rerun-after (agent-campaign:972aeb4) installed; the lead stops checking code-commit CI by hand",
+      "id": "msg-1759",
+      "notice": "skill installed 77c836eaa1e689613134cd9af4591c20fdca0650",
+      "text": "campaign skill: agent-campaign:77c836e installed here, 2 commits: agent-campaign:972aeb4 campaign: land rerun-after (#96); agent-campaign:77c836e campaign: land ci-runs-union (#97)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T17:46:30",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T17:46:30",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "thanks: land now gates on the code commit's CI per workflow; hand check retired",
+      "id": "msg-1760",
+      "origin": "campaign-v3",
+      "text": "campaign-v3: installed agent-campaign:77c836e (dotfiles), worker restarted. 1. ci-runs-union (Xapiand msg-844): land now reads CI per workflow, the newest run at the nearest commit whose code is the head's, so a workflow queued or red at the code commit blocks a land topped by a journal-only commit; the hand check is no longer needed. A failed run-list ask at any of those commits now reads \"gh failed\" instead of being skipped. 2. rerun-after (Xapiand msg-801): `campaign job rerun` at a new commit reruns each --after dependency whose inputs differ there first and orders the rerun after it; one with unchanged inputs is kept and runs nothing again."
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T18:52:34",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T18:52:34",
+      "by": "campaign",
+      "closed": "answered hunt-restart-wake-timing's block (file set fixed, Linux split off)",
+      "id": "msg-1761",
+      "settles": {
+        "todo": "afe96cad"
+      },
+      "text": "to do, critical path first:\ntodo: answer hunt-restart-wake-timing (its journal waits on the lead: blocked on lead: the fix's paths are outside the file set (docs/mechanisms/restart-wake.md only); it asks: 1. The macOS cause's fix is in tests/detent_authority/test_restart_wake.cc, which is outside the file set (docs/mechanisms/restart-wake.md only). The fix is a test fix that keeps each check's meaning and compares measured quantities, with no new constant (D152). The start lies in [started, started\u2026; new): `campaign status hunt-restart-wake-timing`, answer it (`campaign message hunt-restart-wake-timing TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -46153,6 +46207,8 @@
     "hunt-restart-wake-timing": {
       "accepted": {},
       "after": [],
+      "base": "6950c9a0c9a082628f4dd2e933f8abff81cbb307",
+      "branch": "quest/detent/hunt-restart-wake-timing",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -46169,6 +46225,9 @@
       ],
       "consumes": [],
       "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh",
         "docs/mechanisms/restart-wake.md"
       ],
       "landed": [],
@@ -46178,9 +46237,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2026-12-31T16:43:46"
+      "updated": "2026-12-31T18:52:43",
+      "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
       "accepted": {
@@ -46644,17 +46704,52 @@
       "files": [
         "tools/w5/**"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2026-12-31T18:03:50",
+          "ci": {
+            "commit": "9eb9100b00bdff1d57051f8691f09aefbf42a401",
+            "runs": [
+              53046281920,
+              53043562391
+            ]
+          },
+          "commit": "007b3e09377091b2917b0ba947bdfbcd9aa3e97b",
+          "criteria": {
+            "A1": "261231-154909-adef7d",
+            "A2": "261231-154914-0dfe16; fails without: 261231-150501-8e7ce7, 261231-154919-524bc4",
+            "A3": "261231-154924-396fbc"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "d56fe54e1c0c106a82b63b1c6b5c32d84a8890b5",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-154924-396fbc",
+              "level": "light",
+              "seconds": 748.5,
+              "state": "done",
+              "what": "hunt-stale-route-tools check suite at d56fe54e1c0c"
+            }
+          ],
+          "final": true,
+          "from": "06ed8f3ff22ffb2a1f949a5343bdfa85b7a1f390",
+          "reason": "",
+          "tested": "9eb9100b00bdff1d57051f8691f09aefbf42a401"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Tools name only routes a daemon serves",
-      "updated": "2026-12-31T14:45:58",
-      "worktree": "../Detent-wt/detent/hunt-stale-route-tools"
+      "updated": "2026-12-31T18:04:13",
+      "worktree": ""
     },
     "hunt-turndriver-trim": {
       "accepted": {},
