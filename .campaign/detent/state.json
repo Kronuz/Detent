@@ -44502,7 +44502,63 @@
       "worktree": ""
     },
     "hunt-agent-narrowed-list": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T04:17:01",
+          "base": "c5f63e65b0011a34ba2abecd86b7d6355b99b9ed",
+          "blobs": {
+            "src/detent_delivery/coordinator.cc": "100644:7eae56b58f3f7e28fc8cd13f58c447a23637e4c0",
+            "tests/detent_delivery/test_namespace_coordinator.cc": "100644:3903f9ec5aa7228bb0d7c9be8d81312b19009701"
+          },
+          "by": "review",
+          "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+          "criteria": "5ed0fc17ee715778",
+          "diffs": {
+            "src/detent_delivery/coordinator.cc": "ede99a267549040a",
+            "tests/detent_delivery/test_namespace_coordinator.cc": "90d03f95878f83d8"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'ctest --test-dir build-n3 -R \"delivery_tls_certificates|test_namespace_coordinator\" --output-on-failure'",
+                  "commit": "6bb193a886337c5087fd332178578183858cfd81",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "270101-031142-f30a74",
+                  "level": "light",
+                  "seconds": 17.1,
+                  "state": "done",
+                  "what": "narrowed-list test fails at compact mutant"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "bash -c 'ctest --test-dir build-n3 -R \"delivery_tls_certificates|test_namespace_coordinator\" --output-on-failure'",
+                  "commit": "e0a7bf91f210f834c7894b7f0b22cda96e5e8c05",
+                  "exit": 8,
+                  "host": "kronuz",
+                  "job": "270101-031148-6c101f",
+                  "level": "light",
+                  "seconds": 16.5,
+                  "state": "done",
+                  "what": "narrowed-list test fails at failed mutant"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "4ca90666843cf6db8152f38c7be0f45cb868cf95",
+          "reviewed": "aaa5f0663b049c88b091f7f7773571a17c180737",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "c5f63e65b0011a34ba2abecd86b7d6355b99b9ed",
       "branch": "quest/detent/hunt-agent-narrowed-list",
@@ -44527,7 +44583,9 @@
         "tests/detent_delivery/coordinator_agent_fixture.hh"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -44535,7 +44593,7 @@
       "risk": "normal",
       "status": "review",
       "title": "An agent whose namespace list narrows stops serving the names it dropped",
-      "updated": "2027-01-01T02:52:55",
+      "updated": "2027-01-01T04:17:01",
       "worktree": "../Detent-wt/detent/hunt-agent-narrowed-list"
     },
     "hunt-authority-routes-one-place": {
