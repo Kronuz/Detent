@@ -1,6 +1,6 @@
 # hunt-journal-lost-once: journal
 
-State: working
+State: evidence round at 7fe4d0e4644e
 Quest: .campaign/detent/quests/hunt-journal-lost-once.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- journal:7fe4d0e drops the open's second mark: include/journal/host.h open() keeps only the bound collection + mark_bounds + driver keep(); settle_damage is the one mark. Mutant open-skips-mark returns in test/mutants.py aimed at settle_damage's mark_lost (test lost_retention). mutants_apply_test passes locally (every mutant applies). Submitting A1/A2 jobs.
 
 ## Next
 
-1. <step>
+1. Wait for A1/A2 jobs; then ready for review (durability review is the lead's).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing. One note for the lead: docs/mechanisms/lost-bound.md line 44 says "its second pass finds the verdict stored"; it is now stale (docs/ is outside my file set), drop that clause.
 
 ## Evidence
 
