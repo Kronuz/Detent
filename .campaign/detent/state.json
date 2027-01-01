@@ -22322,6 +22322,18 @@
         "todo": "49e8d630"
       },
       "text": "to do, critical path first:\ntodo: resume hunt-release-tooling-tests (its journal waits on jobs 261231-204938-19592a, 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f, 261231-204958-af3678 and 261231-205002-1c55a1, which passed 71 min ago; new): `campaign status hunt-release-tooling-tests`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T22:33:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T22:33:56",
+      "by": "blob-get-after-relaunch",
+      "closed": "taken as quest hunt-open-replaced-name in completion: an existing-name open that sees st_nlink 0 reopens (bounded), then std::system_error(ENOENT); other refusals unchanged",
+      "id": "msg-1770",
+      "text": "For completion's owner (no campaign named completion exists; Detent's quests change completion). Xapiand F10 (quest blob-get-after-relaunch): PosixIO::open_file (include/completion/posix.h:467-485 at c4d6fab; the same at main 202429c) refuses an open of an existing name that races a rename over that name. openat returns the old inode, IO::replace's renameat drops its only name, and validate_file (posix_support.h:101-106) sees st_nlink == 0 and throws the plain std::runtime_error 'journal file requires exclusive ownership and a singly linked regular inode', which a caller cannot tell from a real ownership breach. strata's install activation (include/strata/group/install.hh:673, replace ia.vol-N over app.vol-N) runs 3-5 s after a kill9 relaunch while Xapiand reads blob volumes by name, so a GET answered 500 (cluster gate kill9 seeds 1 and 14). Measured: Xapiand tests/test_blob_replaced.cc, 20000 reads beside 8378 renames, 1287 refused, every one isreg=1 uid=euid mode=0600 nlink=0. Ask: for an open of an existing name (not create), treat st_nlink == 0 as the name having moved between openat and fstat and reopen (bounded), or throw std::system_error (ENOENT) so callers can retry. Meanwhile Xapiand's read_stored reopens on that refusal (bounded)."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
