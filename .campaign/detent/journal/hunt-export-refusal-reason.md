@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs 270101-070406-ea6ed0 270101-070635-a5df0c 270101-070637-449ff4 270101-070639-d9ab46 270101-070624-57dd0d
+State: waiting on jobs 270101-070719-154d88 270101-070728-41651e 270101-070637-449ff4 270101-070639-d9ab46 270101-070624-57dd0d
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -18,7 +18,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 
 ## Next
 
-1. Evidence jobs (A1 head ea6ed0 + mutant a5df0c; A2 head 449ff4 + mutant d9ab46; suite 57dd0d) submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
+1. Evidence jobs (A1 head 154d88 + mutant 41651e; A2 head 449ff4 + mutant d9ab46; suite 57dd0d) submitted at 911e3375f5e0; when they pass, paste `campaign brief`'s table below and write Result.
 
 ## Blocked on
 
@@ -42,6 +42,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 <When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
 and what it leaves open. Results and how it works go in the docs of the repository it changed
 (docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+
+msg-1 (lead, file set widened, logger PUBLIC link, one line per export): done as ruled; CMake links logger::logger PUBLIC, the line is logged once per stopped export at the catch.
 
 ## Rulings I made
 
