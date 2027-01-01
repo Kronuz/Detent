@@ -267,7 +267,8 @@ void export_limit(const std::filesystem::path &cert) {
 	const auto context = options.node.context;
 	const auto identity = "\"cluster\":\"" + hex(context.cluster) + "\",\"group\":\"" + hex(context.group) +
 						  "\",\"epoch\":\"" + hex(context.epoch) + "\",";
-	a::Service authority(options);
+	{
+a::Service authority(options);
 	auto tls = std::make_shared<asio::ssl::context>(asio::ssl::context::tls);
 	reactor::tls::configure(*tls, {(cert / "one.pem").string(), (cert / "one.key").string(), (cert / "ca.pem").string()},
 							reactor::tls::Role::Server);
@@ -327,6 +328,7 @@ void export_limit(const std::filesystem::path &cert) {
 		check(false);
 	}
 	server.stop();
+	} // The service is gone before its directories are.
 	std::filesystem::remove_all(directory);
 	auto history = directory;
 	history += ".history";
