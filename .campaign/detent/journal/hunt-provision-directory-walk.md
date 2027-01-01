@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: evidence round at e613457f
+State: waiting on jobs 270101-161952-189410 270101-162002-747d5f 270101-162012-aa0fa4 270101-162020-d23bd2 270101-162030-1639e5 270101-162039-1935a8 270101-162049-2de969 270101-162057-9824e3 270101-162106-ae93d9
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -35,6 +35,14 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   foreign-link and sticky alias added. Doc: "The reader's walk" section. Probe 270101-161156-535abd:
   every directory case ok (26), 77/78 of `test_local_|reader|prepared|first_read`, the one failure
   test_lazy_page_access (Blocked on 2).
+- Evidence round at e613457f (head a9b6e8b0): A1/A2 at head 270101-161952-189410. Fails-without, each
+  a mutant ref refs/mutants/hunt-provision-directory-walk/<name> on a9b6e8b0 (built by
+  .scratch/hunt-provision-directory-walk/mutants.py): caller-link (link_refusal root-only)
+  270101-162002-747d5f, foreign-link (every link followed) 270101-162012-aa0fa4, writable (no 0022
+  check) 270101-162020-d23bd2, sticky (no sticky exception) 270101-162030-1639e5, relative
+  (provisioning anchored at the working directory) 270101-162039-1935a8, reader-relative (the reader
+  anchored there) 270101-162049-2de969, reader-main (the reader walk as on main) 270101-162057-9824e3,
+  all --for A1; follow (components opened by name, links followed) 270101-162106-ae93d9 --for A2.
 
 ## Next
 
