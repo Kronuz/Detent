@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: waiting on CI (A4) at the pushed head; jobs done: 270101-111537-50e91e 270101-111542-69d694 270101-111547-add275 270101-111550-ef7465
+State: evidence round at 4c679224
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -42,6 +42,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 ## Result
 
 `detent-rust` declares `links = "detent_reader"` and build.rs publishes the reader and test-writer directories as `DEP_DETENT_READER_LIBDIR` and `DEP_DETENT_READER_TESTING_LIBDIR`; a dependent's three-line build.rs turns them into an rpath. Fixture `bindings/rust/fixtures/dependent` (run by `run.sh`, CTest `detent_rust_test_dependent`, selected by CI's existing `detent_rust_test` pattern, workflow unchanged) starts with no library-path variable: passes at the head, aborts on the load at main's build.rs. Docs: `bindings/rust/README.md`. Open: the Linux leg runs in CI only; the site's Rust reference page (outside this quest's file set) does not yet link the README.
+Examined, failed at build setup (ninja "unknown target 'test_reader_exports'"), superseded by 270101-111537-50e91e and 270101-111547-add275 (lead waives them at landing): 270101-105018-c2bb87, 270101-105025-ecdde5; also 270101-105022-4f6248 and 270101-105027-94db8a, superseded by 270101-111542-69d694 and 270101-111550-ef7465.
 Earlier round (jobs 105018.. to 105027..) failed at my build command (ctest names passed as ninja targets), not at the code.
 
 ## Rulings I made
