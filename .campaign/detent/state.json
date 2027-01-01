@@ -46097,6 +46097,44 @@
       "updated": "2026-12-22T14:28:08",
       "worktree": ""
     },
+    "hunt-journal-lost-once": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/journal/host.h",
+        "test/mutants.py",
+        "test/host_test.cc",
+        "test/lost_bound_test.cc",
+        "test/journal_reopen_test.cc"
+      ],
+      "landed": [],
+      "lenses": [
+        "durability"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A journal host marks lost ids in one place",
+      "updated": "2027-01-01T10:41:53"
+    },
     "hunt-journal-mutants": {
       "accepted": {},
       "after": [],
