@@ -67759,9 +67759,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2027-01-01T17:22:06",
+      "updated": "2027-01-01T17:22:14",
       "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
