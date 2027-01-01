@@ -22379,6 +22379,21 @@
         "todo": "8569b27d"
       },
       "text": "to do, critical path first:\ntodo: start hunt-agent-narrowed-list (launchable; new): `campaign start hunt-agent-narrowed-list`, or park it with a reason\ntodo: start hunt-reclaim-checks-descriptor (launchable; new): `campaign start hunt-reclaim-checks-descriptor`, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T02:39:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T02:39:59",
+      "by": "campaign",
+      "closed": "status=review; correctness reviewer launched at completion:3649fe9 while its evidence jobs run",
+      "id": "msg-1774",
+      "settles": {
+        "todo": "3ac9356f"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-reclaim-checks-descriptor (its journal says waiting on jobs 270101-023400-659249 270101-023408-206031 270101-023414-21a2a6 270101-023420-8f85cf; then launch its correctness review; new): `campaign set hunt-reclaim-checks-descriptor status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
