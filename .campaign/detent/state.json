@@ -22928,6 +22928,21 @@
         "todo": "49a5f476"
       },
       "text": "to do, critical path first:\ntodo: land roadmap-v1-1 (nothing keeps it from landing; new): `campaign land roadmap-v1-1`\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:10:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:10:18",
+      "by": "campaign",
+      "closed": "answered on the quest (file set widened, sticky ruled); fresh contributor running",
+      "id": "msg-1813",
+      "settles": {
+        "todo": "3fbeca39"
+      },
+      "text": "to do, critical path first:\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
