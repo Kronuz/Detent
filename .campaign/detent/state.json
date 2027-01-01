@@ -46426,20 +46426,61 @@
         "CMakeLists.txt",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-reclaim-checks-descriptor",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T03:11:43",
+          "ci": {
+            "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+            "runs": [
+              53114407277
+            ]
+          },
+          "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "criteria": {
+            "A1": "270101-024037-1e9fe8; fails without: 270101-023408-206031, 270101-023414-21a2a6, 270101-024049-f55fa6, 270101-024059-dd7c52",
+            "A2": "270101-024037-1e9fe8, 270101-024104-00a306",
+            "A3": "[artifact] `CHANGELOG.md` (2027-01-01, Fixed: \"A reclaimed file is checked on the descriptor it opened\")",
+            "A4": "CI green at c4e84dd6041b"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-024104-00a306",
+              "level": "light",
+              "seconds": 115.9,
+              "state": "done",
+              "what": "hunt-reclaim-checks-descriptor check suite at c4e84dd6041b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "40da064b858fd82d21e52153570827d27ec769de",
+          "reason": "",
+          "tested": "c4e84dd6041ba723e6727c1db9046ab15c130453"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "A reclaimed file is checked on the descriptor it opened",
-      "updated": "2027-01-01T02:48:15",
-      "worktree": "../completion-wt/detent/hunt-reclaim-checks-descriptor"
+      "updated": "2027-01-01T03:11:50",
+      "worktree": ""
     },
     "hunt-relay-seal-stamp": {
       "accepted": {},
