@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: waiting on jobs 261231-185828-3ff2c8 261231-185824-6281e7 261231-185909-df3519 261231-185913-d8c9ac 261231-185917-e719ef
+State: waiting on jobs 261231-212531-98168f 261231-212535-ac754f
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -23,9 +23,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 - Round 2 (resume): merged main (Detent:d73dfdd7). The test fix at Detent:e43efacd: the start's lower check reads syncs over the overlap of every placement of the start, `[started + (elapsed - start_ns), started + min(elapsed, start_ns)]` (0 when empty), the upper and cap checks over their union, `[started, started + elapsed]`; the round line prints `syncs <overlap> to <union> ms`. No bound or constant changed (D152). docs/mechanisms/restart-wake.md describes the windows. A3 mutant Detent:e4982718 on branch mutant/hunt-restart-wake-timing/a3: StorageWait's `open_ns` counts every sleep (`if (!asleep) return 0;`), storage no sync or drive caused.
 - msg-1 (lead: file set extended, make the fix, drop Linux): done. The fix is Detent:e43efacd, within the set; no Linux diag round, Blocked on 2 dropped, the Linux 72 ms stays in the doc as a separate hunt row.
 
+- Round 2 results. A2 261231-185824-6281e7 passed: 40 of 40 runs beside 24 burners. A3 head 261231-185909-df3519 passed; suite 261231-185917-e719ef passed. A1's rerun 261231-185828-3ff2c8 at Detent:ce0f9fff reproduced the pre-fix failure in each attempt (5, 2 and 4 of 40 runs, all round 0's upper check, some the cap; e.g. 154 ms of storage over 49 ms of syncs), while the window probe's new checks failed 0 of 480 rounds; the tool marked it failed only because neither soak.sh nor the test prints a `FAIL <what>` line. Same for the mutant job 261231-185913-d8c9ac, and that mutant (StorageWait counts every sleep) moved no start figure at all: starts never sleep outside an awaited sync, so only the stop's checks caught it (stop storage 1218 ms over 680 ms of syncs). It does not exercise the start's checks, so it is not A3's mutant.
+- Round 2b: A3's mutant is now Detent:50efc776 (branch mutant/hunt-restart-wake-timing/a3-double): the owner's own sync counts twice (`sync(false)` adds its span again), storage no sync caused, inside the start. A1 and A3's fails-without reruns wrap the command to print `FAIL ...` on a nonzero exit: 261231-212531-98168f (A1), 261231-212535-ac754f (A3).
+
 ## Next
 
-1. Read the round's jobs (A1 fails-without at the pre-fix probe commit, A2 soak, A3 head and mutant, A4 suite), paste brief's Evidence table, push for CI.
+1. Read 261231-212531-98168f and 261231-212535-ac754f (the mutant's log must show the start's checks), paste brief's Evidence table, check CI on the pushed branch.
 
 ## Blocked on
 
@@ -42,12 +45,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged rerun of E2's probe at the pre-fix code, 261231-185828-3ff2c8 (--fails-without at Detent:ce0f9fff, pending) |
-| A2 | 261231-185824-6281e7 (40x TSan beside 24 burners, strict behavioral, pending) |
-| A3 | 261231-185909-df3519 (plain test at head, pending); 261231-185913-d8c9ac (--fails-without at mutant Detent:e4982718, pending) |
-| A4 | suite 261231-185917-e719ef (pending); ci:ci on the pushed branch |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged: 261231-212531-98168f (--fails-without at Detent:ce0f9fff, pending) |
+| A2 | 261231-185824-6281e7 passed (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
+| A3 | 261231-185909-df3519 passed (plain test at head); 261231-212535-ac754f (--fails-without at mutant Detent:50efc776, pending) |
+| A4 | suite 261231-185917-e719ef passed; ci:ci on the pushed branch |
 
-Examined: 261231-180317-177223 (E2's first try, failed at build, superseded).
+Examined: 261231-180317-177223 (E2's first try, failed at build, superseded); 261231-185828-3ff2c8 (A1 rerun, reproduced 11 of 120 runs but printed no FAIL line, superseded by 261231-212531-98168f); 261231-185913-d8c9ac (mutant Detent:e4982718, caught by the stop's checks only, superseded by 261231-212535-ac754f).
 
 ## Result
 
