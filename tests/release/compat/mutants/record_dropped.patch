@@ -1,0 +1,13 @@
+diff --git a/src/detent_cli/main.hh b/src/detent_cli/main.hh
+index 771fc75c..7663b2b2 100644
+--- a/src/detent_cli/main.hh
++++ b/src/detent_cli/main.hh
+@@ -42,7 +42,7 @@ class Argv {
+ template <ProgramTable Table, class Configuration>
+ int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
+ 	int (*refuse)(const std::exception&)) {
+-	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
++	static constexpr auto record [[gnu::used]] = census<Table>(); // Mutant: the record outside its section
+ 	asm volatile("" : : "r"(record.bytes));
+ 	const auto host = Host::live();
+ 	try {

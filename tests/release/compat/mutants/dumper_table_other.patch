@@ -1,0 +1,13 @@
+diff --git a/tests/release/compat/config_dump.cc b/tests/release/compat/config_dump.cc
+index 164ddd73..ddede6e3 100644
+--- a/tests/release/compat/config_dump.cc
++++ b/tests/release/compat/config_dump.cc
+@@ -628,7 +628,7 @@ template <class Table> int inputs() {
+ static_assert(detent_cli::lists<detent_agent::process::AgentInputs::hands_to, detent_agent::process::SetInputs>);
+ int inputs(const std::string &role) {
+ 	if (role == "authority") return inputs<detent::authority::process::Inputs>();
+-	if (role == "relay") return inputs<detent::relay::process::Inputs>();
++	if (role == "relay") return inputs<detent::authority::process::Inputs>(); // Mutant: another table
+ 	if (role == "set") return inputs<detent_agent::process::SetInputs>();
+ 	if (role == "agent") return inputs<detent_agent::process::AgentInputs>();
+ 	if (role == "get") return inputs<detent_agent::process::GetInputs>();

@@ -1,0 +1,19 @@
+diff --git a/src/detent_relay/main.cc b/src/detent_relay/main.cc
+index 07b1cc82..17bbfb7d 100644
+--- a/src/detent_relay/main.cc
++++ b/src/detent_relay/main.cc
+@@ -85,8 +85,14 @@ struct Inputs {
+ 		max_in_flight{"--max-in-flight", detent_cli::Kind::value},
+ 		idle_timeout_ms{"--idle-timeout-ms", detent_cli::Kind::value},
+ 		shutdown_timeout_ms{"--shutdown-timeout-ms", detent_cli::Kind::value};
++#ifndef DETENT_PROCESS_SETTINGS_ONLY // Mutant (design r4 D27): an entry only the image's compile has
++	static constexpr E spy{"--spy", detent_cli::Kind::value};
++	static constexpr const E *all[]{&system, &daemonize, &status, &config, &runtime_dir, &max_clients,
++		&max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms, &spy};
++#else
+ 	static constexpr const E *all[]{&system, &daemonize, &status, &config, &runtime_dir, &max_clients,
+ 		&max_in_flight, &idle_timeout_ms, &shutdown_timeout_ms};
++#endif
+ };
+ inline std::string flag(detent_cli::Flag<Inputs> entry) { return std::string(entry.flag()); }
+ 
