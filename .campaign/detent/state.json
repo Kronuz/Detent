@@ -46345,6 +46345,8 @@
     "hunt-reclaim-checks-descriptor": {
       "accepted": {},
       "after": [],
+      "base": "40da064b858fd82d21e52153570827d27ec769de",
+      "branch": "quest/detent/hunt-reclaim-checks-descriptor",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -46367,6 +46369,7 @@
         "CMakeLists.txt",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-reclaim-checks-descriptor",
       "landed": [],
       "lenses": [
         "correctness"
@@ -46376,9 +46379,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "A reclaimed file is checked on the descriptor it opened",
-      "updated": "2027-01-01T02:22:36"
+      "updated": "2027-01-01T02:23:12",
+      "worktree": "../completion-wt/detent/hunt-reclaim-checks-descriptor"
     },
     "hunt-relay-seal-stamp": {
       "accepted": {},
