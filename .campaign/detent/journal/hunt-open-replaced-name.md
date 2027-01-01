@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: working
+State: evidence round at 7505bac
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- 2026-12-31: completion:76c4a77 the reopen loop in `PosixIO::open_file` (bound `detail::moved_name_reopens` = 16, then `system_error(ENOENT)`), `validate_file(const struct stat&)`, seam `replace_opened`; test/open_replaced_test.cc (race, bound, refusals). completion:7505bac docs/mechanisms/open-existing.md + CHANGELOG. Iteration job 261231-224305-7eab28 at 76c4a77 passed: `race: 49728 opens (3020 reopens) beside 5001 renames: 0 refused, 0 wrong`, bound and refusals ok.
+- Mutants (local branches `mutant/hunt-open-replaced-name/a1..a3`): a1 completion:7911977 drops the reopen (`moved = false`), a2 completion:e431d27 drops the bound (`if (false)`), a3 completion:f7cd544 accepts `st_nlink > 1` (`!= 1` -> `== 0`).
 
 ## Next
 
-1. <step>
+1. Submit the round's evidence: head test --for A1,A2,A3; fails-without at a1 (race), a2 (bound), a3 (refusals); campaign verify (suite, CI).
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing
 
 ## Evidence
 
@@ -43,4 +44,8 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 Retry on `st_nlink == 0` whatever the other fields say: the dropped descriptor is never used, and the reopened one faces the full check, so the accepted set is unchanged.
+- R2 Bound 16 reopens (17 opens): Xapiand's rate was 6.4% per open; a normal open pays nothing.
+- R3 The A2 stand-in is a public test seam `PosixIO::replace_opened(call, context)`, beside `replace_flock`; it runs after each `openat`, before the checks. The quest allows an injected hook.
+- R4 Another uid without root: `/etc/passwd` (canonical path) through a `PosixIO` with `allow_shared_directory`; as root, `chown` to 12345. Preconditions checked by `stat`, else the case prints a skip.
+- R5 One `fstat` per open instead of two (validate_file took the fd and the device check stat'ed again).
