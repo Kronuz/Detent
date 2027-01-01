@@ -22394,6 +22394,21 @@
         "todo": "3ac9356f"
       },
       "text": "to do, critical path first:\ntodo: review hunt-reclaim-checks-descriptor (its journal says waiting on jobs 270101-023400-659249 270101-023408-206031 270101-023414-21a2a6 270101-023420-8f85cf; then launch its correctness review; new): `campaign set hunt-reclaim-checks-descriptor status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T03:11:16",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T03:11:16",
+      "by": "campaign",
+      "closed": "landed completion:c4e84dd",
+      "id": "msg-1776",
+      "settles": {
+        "todo": "4e69b7a0"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-reclaim-checks-descriptor (nothing keeps it from landing; new): `campaign land hunt-reclaim-checks-descriptor`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
