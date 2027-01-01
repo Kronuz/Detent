@@ -1,6 +1,6 @@
 # hunt-journal-multiloop-lost: journal
 
-State: working
+State: evidence round at 4c7d35c41564
 Quest: .campaign/detent/quests/hunt-journal-multiloop-lost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,16 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- journal:4c7d35c adds placement_test case multi_loop_lost (4 loops, one victim group per loop, every segment holding a victim zeroed past 1 KiB, a fresh group per loop written 400 turns so retention recycles the damage, then two reopens checking by value that each id lost at the first open stays status lost and refused; 1084 checks) and mutant settle-skips-last-loop in test/mutants.py (settle_damage marks no id of the last loop when loops_ > 1, so the one-loop lost_retention cannot see it). First draft wrote through the tail groups of each loop; retention had forwarded a victim into the active segment, making a tail group lost, so the writers are fresh groups created after the first open. Head pass probe 270101-144957-a0f2fd.
+- The new case is not in ctest: CMakeLists.txt line 90's case list is outside test/**; see Blocked on.
 
 ## Next
 
-1. <step>
+1. Evidence jobs for A1/A2 (see Evidence), then lead reads the diff.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+CMakeLists.txt (outside the file set test/**): the suite only runs placement cases listed in its `foreach(c map repartition_lost ... lost_retention)` (line 90), so multi_loop_lost runs only by `journal_placement_test multi_loop_lost`, not in ctest. Recommendation: add `multi_loop_lost` to that list (one word), as a lead edit or by widening my file set; until then the proof is the named jobs.
 
 ## Evidence
 
@@ -33,7 +34,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | pending |
+| A2 | pending |
 
 ## Result
 
