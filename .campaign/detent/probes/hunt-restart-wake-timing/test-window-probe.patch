@@ -1,0 +1,28 @@
+--- a/tests/detent_authority/test_restart_wake.cc
++++ b/tests/detent_authority/test_restart_wake.cc
+@@ -567,6 +567,25 @@
+ 			synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
+ 					  [&](const SyncSpan &span) { return span.thread == owner; }) +
+ 			drive_ms(startup, true);
++		{
++			// Probe: the start lies somewhere in [started, started + elapsed] with length start_ns; the window
++			// above assumes it began at `started`. Union: every placement; sure: the overlap of all placements.
++			const auto start_ns_ms = number(startup, "start_ns").value_or(elapsed_ms * 1000000) / 1000000;
++			const auto slack_ms = elapsed_ms - start_wall_ms;
++			const auto begin = started, end = started + std::chrono::milliseconds(elapsed_ms);
++			const auto sure_begin = started + std::chrono::milliseconds(slack_ms), sure_end = started + std::chrono::milliseconds(start_wall_ms);
++			auto awaited_start = [&](const SyncSpan &span) { return !span.history || span.thread == owner; };
++			auto owners = [&](const SyncSpan &span) { return span.thread == owner; };
++			const auto union_hook = synced_ms(begin, end, awaited_start);
++			const auto sure_hook = sure_begin < sure_end ? synced_ms(sure_begin, sure_end, awaited_start) : 0;
++			const auto union_cap = synced_ms(begin, end, owners) + drive_ms(startup, true);
++			std::cout << "probe window " << name << " round " << round << ": elapsed " << elapsed_ms << " ms, start_ns " << start_ns_ms
++					  << " ms, slack " << slack_ms << " ms, storage " << start_storage_ms << " ms; syncs old " << start_hook_ms << " union "
++					  << union_hook << " sure " << sure_hook << "; cap old " << start_cap_ms << " union " << union_cap << "; drive "
++					  << drive_ms(startup, true) << " ms; new checks:" << (hooked && start_storage_ms + 50 < sure_hook ? " LOWER" : "")
++					  << (hooked && start_storage_ms > union_hook + 50 ? " UPPER" : "") << (start_storage_ms > union_cap + 50 ? " CAP" : "")
++					  << " (none listed: pass)\n";
++		}
+ 		if (round == 0) {
+ 			Writer opened;
+ 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
