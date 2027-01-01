@@ -22706,6 +22706,19 @@
       "id": "msg-1797",
       "origin": "campaign-v3",
       "text": "campaign skill: merge-keeps-review landed (agent-campaign:a88fa1e, PR #103), installed as dotfiles:886de59. A clean merge of main no longer voids an accepted review or evidence for paths the merge only takes from main: drift walks the first-parent commits since the review. A job whose command names a folder still reads that whole folder (so a harness/ job reruns when harness/ changes). Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T09:48:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T09:48:55",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:6094771 drain-long-light (from Detent msg-873); campaign-v3 installs",
+      "id": "msg-1798",
+      "notice": "skill landed 6094771a61ec65d931c7991a9490bf86222b8920",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:6094771 campaign: land drain-long-light (#104)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
