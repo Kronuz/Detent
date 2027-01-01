@@ -40,7 +40,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | [artifact] `site/src/content/docs/roadmap.md`: "## v1.1" lists D284's items (operator input doors, short strings steps 1 and 2, `detent set` latency, client performance with reader-s7-s9, the three removals) and "## v1.2" (RC-3, RC-4, detent-image); "## Not Scheduled" keeps the five public groups |
 | A2 | 270101-155248-fc3801 (passed: check_docs, site build 60 pages, link check 0 broken of 5048); check site 270101-155618-77953a passed |
-| A3 | [manual] the lead reads the page against D284, CHANGELOG.md and the code |
+| A3 | [manual] the lead (2027-01-01) read the page at c4c20908 against D284 and the Milestones rows: the v1.1 and v1.2 lists match D284; the first-read figures are D276/D278's (79 of 80, 19 of 20) and the tag bar is the v1.1 row's; `detent set` and the short-string step 1 are stated as on main |
 
 ## Result
 
