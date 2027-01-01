@@ -22628,6 +22628,19 @@
         "todo": "c6e783db"
       },
       "text": "to do, critical path first:\ntodo: land hunt-export-refusal-reason (nothing keeps it from landing; new): `campaign land hunt-export-refusal-reason`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T09:39:59",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T09:39:59",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:27fd567 gate-callers-rest installed",
+      "id": "msg-1792",
+      "notice": "skill landed 27fd56775475a069e686bc42c68048dec0c1428e",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:27fd567 campaign: land gate-callers-rest (#102)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
