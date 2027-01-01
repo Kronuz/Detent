@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: waiting on jobs 270101-031131-57c64c (suite) 270101-031125-041a72 270101-031142-f30a74 270101-031148-6c101f 270101-031154-f21ca8 (mutants), CI
+State: waiting on jobs 270101-031131-57c64c (suite) 270101-032100-0d82ca (A2 rerun), CI
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -25,7 +25,7 @@ Nothing.
 ## Fix round 1 (correctness review CHANGES at aaa5f066)
 
 Code 016daef4. F1: F32 now keeps m and drops b (b sorts first). F2: `unfollowed()` lists selected and failed stored names not in `followed`; apply's drop and the idle path use it. The F32 test ends with a restart where b's `.live` is removed (b fails verification) and b is unlisted: a reader can no longer open it.
-- Pass at 016daef4: 270101-030949-50bf25. Suite: 270101-031131-57c64c.
+- Pass at 016daef4: 270101-030949-50bf25 (all four mutants failed with "timed out waiting for b dropped" / "failed b dropped"; F2 hunt candidate folded in, no hunt row needed). A2 rerun 270101-032100-0d82ca. Suite: 270101-031131-57c64c.
 - Fails-without (mutants are branches mutant/nl2-*, each head minus one line): note_published guard 270101-031125-041a72 (71d15826); compact guard (F1) 270101-031142-f30a74 (6bb193a8); failed drop (F2) 270101-031148-6c101f (e0a7bf91); request_repair guard 270101-031154-f21ca8 (5c767582, F3/F2: repair guard now load-bearing).
 - F3 reconcile guard stays untested (nit); F4 left.
 
@@ -40,8 +40,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-022846-34f3d1; fails without: 270101-022916-0f86f6 (mutant c89f2d70, log: "timed out waiting for b dropped") |
-| A2 | 270101-024204-53b34a (7 of 7: test_namespace_coordinator with the new block, pages_coordinator, reconnect_cancel, coordinator_teardown, worker_lifetime, managed_readiness, tls) |
+| A1 | 270101-030949-50bf25; fails without: 270101-031125-041a72, 270101-031142-f30a74 (F1), 270101-031148-6c101f (F2), 270101-031154-f21ca8 |
+| A2 | 270101-032100-0d82ca (rerun of 270101-024204-53b34a at the fix round head; 7 of 7 before: test_namespace_coordinator with the new block, pages_coordinator, reconnect_cancel, coordinator_teardown, worker_lifetime, managed_readiness, tls) |
 
 Job 270101-022852-27fca6 failed at ninja ("unknown target test_worker": my wrong target name, not a test failure); 270101-024204-53b34a replaces it.
 | A3 | CI at the head after push |
