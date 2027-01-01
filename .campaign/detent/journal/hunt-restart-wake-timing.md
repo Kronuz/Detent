@@ -1,6 +1,6 @@
 # hunt-restart-wake-timing: journal
 
-State: waiting on jobs 261231-213124-2bb964
+State: ready for review
 Quest: .campaign/detent/quests/hunt-restart-wake-timing.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -28,9 +28,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 - Round 2b results. A3's mutant job 261231-212535-ac754f passed: the start's upper, cap and wall checks fail in every hooked round (e.g. round 0: 270 ms of storage over 145 ms of syncs in its start). A1's fails-without at Detent:ce0f9fff (261231-212531-98168f) was cancelled by the tool: a fails-without at old code stops counting once its test changes, and the fix changed it. A1 instead: 261231-213124-2bb964 at head, the soak with `old-window-probe.patch` (prints each start's slack and the replaced window `[started, started + start_ns]`'s syncs and the checks it would fail, beside the new windows); it passes only when the soak passes (the new checks) and at least one round fails the replaced window.
 
+- A1 result, 261231-213124-2bb964 at Detent:ef8facab (head code, `old-window-probe.patch`, 40 runs TSan beside 24 burners): the soak passed 40 of 40 with the new windows, and 6 of 160 hooked rounds would fail the replaced window, all round 0, slack 64-99 ms: e.g. slack 99 ms (elapsed 226, start_ns 127), storage 113 ms, replaced window syncs 26 and cap 47 (UPPER and CAP), union 113 and cap 114, overlap 26.
+
 ## Next
 
-1. Read 261231-213124-2bb964 (A1), paste brief's Evidence table, check CI on the pushed branch.
+1. CI on the pushed branch (running at Detent:ea933006); then review and land (the lead).
 
 ## Blocked on
 
@@ -47,18 +49,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 261231-213124-2bb964 (pending) |
+| A1 | E1 261231-170407-2260d6 (1 of 16) and E2 261231-180659-d35e7a (2 of 40) measured the cause; tagged at head: 261231-213124-2bb964 passed (6 of 160 rounds fail the replaced window at slack 64-99 ms; the new checks pass 40 of 40) |
 | A2 | 261231-185824-6281e7 passed (40 of 40 runs, TSan beside 24 burners, strict behavioral) |
 | A3 | 261231-185909-df3519 passed (plain test at head); fails without: 261231-212535-ac754f (mutant Detent:50efc776, the owner's sync counted twice) |
-| A4 | suite 261231-185917-e719ef passed; ci:ci on the pushed branch |
+| A4 | suite 261231-185917-e719ef passed; ci:ci on the pushed branch (running) |
 
 Examined: 261231-180317-177223 (E2's first try, failed at build, superseded); 261231-185828-3ff2c8 (A1 rerun, reproduced 11 of 120 runs but printed no FAIL line, superseded by 261231-212531-98168f); 261231-185913-d8c9ac (mutant Detent:e4982718, caught by the stop's checks only, superseded by 261231-212535-ac754f); 261231-212531-98168f (A1 fails-without at the pre-fix code, cancelled by the tool once the test changed).
 
 ## Result
 
-No code changed yet. Cause found on macOS (test): restart_wake's start window assumes the runtime's start began with the constructor. Under TSan beside 24 burners the owner starts up to 66-90 ms late, so the window misses the start's last syncs: 1/16 and 2/40 runs fail round 0's upper check, while the runtime's figure matches its syncs. Linux's 72 ms is a second cause (a native sync of a job in flight at the start's snapshot), bounded but not measured. Docs: docs/mechanisms/restart-wake.md.
+The start's checks in tests/detent_authority/test_restart_wake.cc (Detent:e43efacd) read the hook's syncs over where the start can run: the lower check over the overlap of every placement of the start, `[started + (elapsed - start_ns), started + min(elapsed, start_ns)]`, the upper and cap checks over their union, `[started, started + elapsed]`. No bound or constant changed; the runtime is unchanged. Cause and numbers: docs/mechanisms/restart-wake.md. Linux's 72 ms (a native sync in flight at the start's snapshot) is a separate hunt row.
 
 ## Rulings I made
 
+- A3's mutant is the owner's own sync counted twice (Detent:50efc776), not "every sleep counts" (Detent:e4982718): a start never sleeps outside an awaited sync in this test, so the latter leaves every start figure unchanged and exercises only the stop's checks.
 - Probe patches and the soak script live in .campaign/detent/probes/hunt-restart-wake-timing/ (campaign record, like other quests' probes), applied in a separate probe slot, never committed to code paths.
 - Rows 70 and 109 (macOS, the stop's lower check) predate the owner-stall fix (Detent:896e442e and Detent:81f4a1ad are not ancestors of Detent:5e7f1d25). I count them as closed by authority-restart-wake-timeout, not as this quest's target.
