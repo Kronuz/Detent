@@ -45563,6 +45563,45 @@
       "updated": "2026-12-27T15:55:30",
       "worktree": ""
     },
+    "hunt-open-replaced-name": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "include/completion/posix.h",
+        "include/completion/posix_support.h",
+        "test/open_replaced_test.cc",
+        "CMakeLists.txt",
+        "CHANGELOG.md",
+        "docs/mechanisms/open-existing.md"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/completion",
+      "risk": "high",
+      "status": "planned",
+      "title": "An open of an existing name that races a replace reopens, not refuses",
+      "updated": "2026-12-31T22:34:35"
+    },
     "hunt-peers-close-tests": {
       "accepted": {},
       "after": [],
