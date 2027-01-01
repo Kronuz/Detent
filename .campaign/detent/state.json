@@ -46319,17 +46319,64 @@
         ".github/workflows/rpm.yml",
         "packaging/rpm/package-e2e.sh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T00:43:57",
+          "ci": {
+            "carried": true,
+            "commit": "5ed3d18a96249669e19a6ed3f189fecf7006678e",
+            "runs": [
+              53079507772,
+              53078172286,
+              53078171872,
+              53078171823,
+              53078171881,
+              53078171869
+            ]
+          },
+          "commit": "ade37fb7a99cbd8b93b50df08b6e0248c7a1e234",
+          "criteria": {
+            "A1": "261231-204938-19592a (passed at f21eae229cb9; only 1 merge from main since, none touching its files); fails without: 261231-204942-76f054, 261231-204948-efb691, 261231-204953-6f8a1f",
+            "A2": "261231-204958-af3678 (passed at f21eae229cb9; only 1 merge from main since, none touching its files)",
+            "A3": "270101-004320-27ac98",
+            "A4": "CI green at 5ed3d18a9624 (carried to ade37fb7a99c across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "bash .github/actions/build-bottle/attach_test.sh",
+              "commit": "5ed3d18a96249669e19a6ed3f189fecf7006678e",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "261231-230830-d386a9",
+              "level": "light",
+              "seconds": 5.1,
+              "state": "done",
+              "what": "hunt-release-tooling-tests check suite at 5ed3d18a9624"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "f21eae229cb9d5a0674a5dc8f38e1ffefc1a7505",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "eb9049ee47d092878e9231c6fbef4a8557e73c92",
+          "reason": "",
+          "tested": "ade37fb7a99cbd8b93b50df08b6e0248c7a1e234"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "Release tooling tests fail on what they guard",
-      "updated": "2026-12-31T20:43:48",
-      "worktree": "../Detent-wt/detent/hunt-release-tooling-tests"
+      "updated": "2027-01-01T00:44:10",
+      "worktree": ""
     },
     "hunt-rest-config-commit": {
       "accepted": {
