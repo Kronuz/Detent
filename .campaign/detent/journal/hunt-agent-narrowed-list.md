@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: waiting on jobs 270101-022846-34f3d1 270101-022852-27fca6 270101-022916-0f86f6
+State: waiting on CI (A3); jobs done
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit A1/A2 jobs (build dir build-n1/build-n2), then fails-without at a mutant commit.
+1. Wait for CI (A3) at the head; then done. 27fca6 needs a lead waive or a code commit (see Evidence).
 
 ## Blocked on
 
@@ -33,8 +33,10 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pass job 270101-022846-34f3d1 at 121477f8; fails-without 270101-022916-0f86f6 at mutant c89f2d70 (branch mutant/narrowed-list-a1, local) |
-| A2 | job 270101-022852-27fca6 at 121477f8 (new test block + existing coordinator tests) |
+| A1 | 270101-022846-34f3d1; fails without: 270101-022916-0f86f6 (mutant c89f2d70, log: "timed out waiting for b dropped") |
+| A2 | 270101-024204-53b34a (7 of 7: test_namespace_coordinator with the new block, pages_coordinator, reconnect_cancel, coordinator_teardown, worker_lifetime, managed_readiness, tls) |
+
+Job 270101-022852-27fca6 failed at ninja ("unknown target test_worker": my wrong target name, not a test failure); 270101-024204-53b34a replaces it.
 | A3 | CI at the head after push |
 
 ## Result
