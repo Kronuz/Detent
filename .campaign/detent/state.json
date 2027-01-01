@@ -45566,6 +45566,8 @@
     "hunt-open-replaced-name": {
       "accepted": {},
       "after": [],
+      "base": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+      "branch": "quest/detent/hunt-open-replaced-name",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -45589,6 +45591,7 @@
         "CHANGELOG.md",
         "docs/mechanisms/open-existing.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-open-replaced-name",
       "landed": [],
       "lenses": [
         "correctness"
@@ -45598,9 +45601,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "An open of an existing name that races a replace reopens, not refuses",
-      "updated": "2026-12-31T22:34:35"
+      "updated": "2026-12-31T22:35:09",
+      "worktree": "../completion-wt/detent/hunt-open-replaced-name"
     },
     "hunt-peers-close-tests": {
       "accepted": {},
