@@ -45665,20 +45665,62 @@
         "CHANGELOG.md",
         "docs/mechanisms/open-existing.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-open-replaced-name",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T00:50:48",
+          "ci": {
+            "commit": "40da064b858fd82d21e52153570827d27ec769de",
+            "runs": [
+              53098029643
+            ]
+          },
+          "commit": "40da064b858fd82d21e52153570827d27ec769de",
+          "criteria": {
+            "A1": "270101-000315-fa9f22, 270101-000339-346e7d; fails without: 261231-225107-6e71ed, 261231-231127-1384a2, 270101-000319-729ad3",
+            "A2": "270101-000315-fa9f22; fails without: 261231-225110-0423f8, 261231-231132-dbb7ce, 270101-000328-dac454",
+            "A3": "270101-000315-fa9f22; fails without: 261231-225114-0d599c, 261231-231136-3899c2, 270101-000336-7d871b",
+            "A4": "[artifact] `docs/mechanisms/open-existing.md` (rule table, moved name, pause, bound 16, the ENOENT system_error) and `CHANGELOG.md` (2026-12-31, Fixed)",
+            "A5": "`ci:ci` (CI run 53098029643 at completion:40da064, queued at hand-off; run 53093387267 at completion:25c2ac2, same library code, passed every leg)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "40da064b858fd82d21e52153570827d27ec769de",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-000339-346e7d",
+              "level": "light",
+              "seconds": 48.9,
+              "state": "done",
+              "what": "hunt-open-replaced-name check suite at 40da064b858f"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "40da064b858fd82d21e52153570827d27ec769de",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "202429c55940dc1f21a2e6f9dfbcc547f10fe0b8",
+          "reason": "",
+          "tested": "40da064b858fd82d21e52153570827d27ec769de"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "An open of an existing name that races a replace reopens, not refuses",
-      "updated": "2027-01-01T00:50:27",
-      "worktree": "../completion-wt/detent/hunt-open-replaced-name"
+      "updated": "2027-01-01T00:50:52",
+      "worktree": ""
     },
     "hunt-peers-close-tests": {
       "accepted": {},
