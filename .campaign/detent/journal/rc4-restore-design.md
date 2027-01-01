@@ -1,6 +1,6 @@
 # rc4-restore-design: journal
 
-State: evidence round at c2c0c8ba
+State: waiting on jobs 270101-170609-4d1dde 270101-170610-bc8c20
 Quest: .campaign/detent/quests/rc4-restore-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -102,7 +102,7 @@ is main's Dropped row.
 |---|---|
 | A1 | [artifact] `docs/design/restore.md`: cites RESTORE_ARCHITECTURE.md and STAGE6 component 3 and says what changed (status header) |
 | A2 | [artifact] `docs/design/restore.md`, "Gate rows for rc4-restoration": A1-A4 each with procedure and job; A3 per-kind table |
-| A3 | pending: the model job of `campaign verify` at the round's head |
+| A3 | 270101-170610-bc8c20 (model), 270101-170609-4d1dde (doc) at `be5f4bb7`: pending |
 | A4 | round 4 CHANGES; round 5 review pending |
 | A5 | [decision] pending owner rulings Q1-Q6; D283 accepts O1-O3 |
 
