@@ -45622,6 +45622,8 @@
     "hunt-moved-name-estale": {
       "accepted": {},
       "after": [],
+      "base": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+      "branch": "quest/detent/hunt-moved-name-estale",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -45645,6 +45647,7 @@
         "docs/mechanisms/open-existing.md",
         "CHANGELOG.md"
       ],
+      "journal": "../Detent-wt/detent/hunt-moved-name-estale",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -45652,9 +45655,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "A name that kept moving fails with ESTALE, not ENOENT",
-      "updated": "2027-01-01T03:12:27"
+      "updated": "2027-01-01T03:12:34",
+      "worktree": "../completion-wt/detent/hunt-moved-name-estale"
     },
     "hunt-mutant-leader-sync": {
       "accepted": {},
