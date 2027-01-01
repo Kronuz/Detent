@@ -47855,6 +47855,39 @@
       "updated": "2026-12-30T10:46:58",
       "worktree": ""
     },
+    "hunt-rust-dependent-rpath": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_RUST=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "bindings/rust/**",
+        "src/detent_reader/CMakeLists.txt"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "A binary that depends on detent-rust finds libdetent_reader at launch",
+      "updated": "2027-01-01T10:41:49"
+    },
     "hunt-sim-membership-oracle": {
       "accepted": {
         "correctness": {
