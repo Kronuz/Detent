@@ -46556,7 +46556,80 @@
       "worktree": ""
     },
     "hunt-restart-wake-timing": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T02:17:51",
+          "base": "da4be7587d99800ce477ba999cdce7a4078ad24e",
+          "blobs": {
+            "docs/mechanisms/restart-wake.md": "100644:80b580844e87b00d3d96ffdf2d84d31bae97ce44",
+            "tests/detent_authority/test_restart_wake.cc": "100644:ee951469b63e7db2878d2d25f83006f1345ddd3b"
+          },
+          "by": "review",
+          "commit": "b422bf18e41b0e8680cc6c5013239d6961936979",
+          "criteria": "76112787a229e551",
+          "diffs": {
+            "docs/mechanisms/restart-wake.md": "1a6a00bd021e7cec",
+            "tests/detent_authority/test_restart_wake.cc": "e63be982bafe9740"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-f1-mutant && ./tests/detent_authority/test_authority_restart_wake || { echo \"FAIL test_authority_restart_wake (exit $?)\"; exit 1; }'",
+                  "commit": "e0f8567f25d97dc788e85c3ffcc46fc1f32f5d8f",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "270101-000201-fcf018",
+                  "level": "light",
+                  "seconds": 10.7,
+                  "state": "done",
+                  "what": "F1/A3: restart_wake at the owner-syncs-never-count mutant (lower check)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "sh -c 'cd .scratch/build-f1-mutant && ./tests/detent_authority/test_authority_restart_wake || { echo \"FAIL test_authority_restart_wake (exit $?)\"; exit 1; }'",
+                  "commit": "e0f8567f25d97dc788e85c3ffcc46fc1f32f5d8f",
+                  "exit": 1,
+                  "host": "kronuz",
+                  "job": "270101-000201-fcf018",
+                  "level": "light",
+                  "seconds": 10.7,
+                  "state": "done",
+                  "what": "F1/A3: restart_wake at the owner-syncs-never-count mutant (lower check)"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            },
+            "F3": {
+              "jobs": [
+                {
+                  "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                  "commit": "dc3c038bacdc5e6e3bef585ccd6f38db25453394",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-000211-3b6076",
+                  "level": "light",
+                  "seconds": 764.5,
+                  "state": "done",
+                  "what": "hunt-restart-wake-timing check suite at dc3c038bacdc"
+                }
+              ],
+              "kind": "nit",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "5048ce9e4ea850bb45a6cf83c2ca20b5814abcd0",
+          "reviewed": "ae4397ac9d417c5c6a26b144b354fa0edce0e6e8",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "6950c9a0c9a082628f4dd2e933f8abff81cbb307",
       "branch": "quest/detent/hunt-restart-wake-timing",
@@ -46582,7 +46655,9 @@
         "docs/mechanisms/restart-wake.md"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -46590,7 +46665,7 @@
       "risk": "normal",
       "status": "review",
       "title": "restart_wake's storage check fails on scheduler noise, never on a sync",
-      "updated": "2026-12-31T22:52:18",
+      "updated": "2027-01-01T02:17:51",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-timing"
     },
     "hunt-rotate-held-tsan": {
