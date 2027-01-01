@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: change 2 is committed (Detent:26a076a3, its mutants Detent:14dbc884) and its five probes are queued (270101-162357-952a5e, 270101-162402-296924, 270101-162408-490051, 270101-162419-d038e4, 270101-162424-898dda); change 1 is Next
+State: working: change 2 is committed and probed on both compilers (Detent:14dbc884); its full build and import mutants are queued (270101-162419-d038e4, 270101-162424-898dda); change 1 has census.hh only (Detent:a4bdccdf, probes 270101-164751-e86291, 270101-164756-600a57 queued)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -116,20 +116,26 @@ Contributors take no holds: every compile is a job, so write a step whole, then 
    two D25 checks: main's `-MM` sources are src/detent_cli's alone, and the probe image with the
    Argv macro, run with `secret-1 secret-2`, prints nothing on stdout and is refused by its table
    (exit 9). Shape 41: `program` reading `argv.words_`.
-2. Read change 2's probes whole (`campaign job show ID`, then its log), a fix first if one failed:
-   952a5e and 296924 must PASS control, two-mains, both D25 lines and shapes 1-41; 490051 exits 0
-   when the mutant's only FAIL lines are the two D25 ones; d038e4 builds the tree (first build of
+2. Read the four pending probes whole first (`campaign job show ID`, then its log); a fix before
+   anything else if one failed. d038e4 builds the tree at Detent:14dbc884 (the first build of
    args.hh at Detent:7134b649 too) and runs 13 tests, the three twins' among them; 898dda exits 0
-   when mutant.sh kills main_per_image and defines_main by `defines main by`. Not yet tried: g++-16's
-   `-MM` output through the script's parse, and imports.py's key for the OBJECT library's object (if
-   its FAIL line names another key, imports.txt's `defines main` takes that key).
+   when mutant.sh kills main_per_image and defines_main by `defines main by` (not yet seen:
+   imports.py's key for the OBJECT library's object; if its FAIL line names another key than
+   `detent_cli_main:detent_cli/main.cc.o`, imports.txt's `defines main` takes that key). e86291
+   (clang++) and 600a57 (g++-16) compile census.hh and print `census<Probe>()` for the args probe's
+   table: check every line against args_probe.cc's Probe, Command, ConfigInputs and LoggingInputs
+   (their first submissions, 38fce0 and aeb195, failed on the probe's own `int main()`, not on
+   census.hh). Already read: 952a5e and 296924 (46 PASS each), 490051 (Evidence).
 3. image_table_spy.patch is rewritten for `program` (the relay's program starts SpyInputs) and
    applies; its killer is change 1's census equality (Next 5).
-4. Change 1. census.hh (from the architect's record/census.hh, its `lines<Table>` written over
-   `detail::each` and `hands_to`; kinds flag, removed-flag, command, positional, env, removed-env;
-   LoggingInputs as today's closure: `-v`, `-vv`, `-vvv`, each value flag as `FLAG` and `FLAG=`;
-   framed `DETENT-CENSUS 1`, `table kProgram`, `end`; it requires `ListedTable` for each table of
-   the closure). main.hh's `start` holds `static constexpr auto record [[gnu::used,
+4. Change 1. Written, included by nothing, compiled only by probes e86291 and 600a57:
+   src/detent_cli/census.hh (Detent:a4bdccdf): `CensusOut` (counts or writes), `census_lines<Table>(
+   CensusOut&)` over `detail::each` and `hands_to` (ListedTable each; kinds flag, removed-flag,
+   command, positional, env, removed-env; LoggingInputs as `-v`, `-vv`, `-vvv` and each value flag as
+   `FLAG=` and `FLAG`), `census_record`, `census_size`, `CensusRecord<Size>`, consteval
+   `census<Table>()` (ProgramTable; framed `DETENT-CENSUS 1`, `table kProgram`, `end`) and the
+   macro DETENT_CENSUS_SECTION. A table handed to twice gives its lines twice: readers take the set.
+   Everything below is unwritten. main.hh includes census.hh and its `start` holds `static constexpr auto record [[gnu::used,
    gnu::section(...)]] = census<Table>();` and `asm volatile("" : : "r"(record.bytes));`.
    config_dump.cc: `closure` goes, `inputs ROLE` prints the sorted unique lines of `census<T>()`
    (set: SetInputs; `env PATH` leaves the dumper). tests/release/compat/census_read.py from the
@@ -185,7 +191,9 @@ Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its
 | A1 | none at this head yet (round 4's: history) |
 | probe | 270101-155049-9816e8 at Detent:df7b4069: 291/291 built, 9/9 targeted tests pass, shapes 1-27 and 30 PASS, 28 and 29 FAIL (first error in args.hh) |
 | probe | 270101-160348-c29db0 (clang++), 270101-160353-abc0ab (g++-16) at Detent:7134b649: control, two-mains and shapes 1-40 PASS; untagged, A1's jobs run at the round's head |
-| probe | change 2 at Detent:14dbc884, pending: 270101-162357-952a5e (args_probes clang++), 270101-162402-296924 (g++-16), 270101-162408-490051 (mutant main_includes_image by args_probes), 270101-162419-d038e4 (full build, 13 tests), 270101-162424-898dda (mutants main_per_image, defines_main by test_release_imports) |
+| probe | change 2 at Detent:14dbc884: 270101-162357-952a5e (clang++) and 270101-162402-296924 (g++-16) pass control, two-mains, both D25 checks (main's sources are args.hh host.hh main.cc main.hh; the macro image captures no word, exit 9) and shapes 1-41: 46 PASS each |
+| probe | 270101-162408-490051 at Detent:14dbc884: mutant main_includes_image leaves exactly two FAIL lines, `main holds its image's text: .../args_probe.cc` and `main's words reached the image's text: CAPTURED secret-1 CAPTURED secret-2`; every other line passes |
+| probe | pending at Detent:14dbc884: 270101-162419-d038e4 (full build, 13 tests), 270101-162424-898dda (mutants main_per_image, defines_main by test_release_imports); at Detent:a4bdccdf: 270101-164751-e86291, 270101-164756-600a57 (census.hh, the probe table's record) |
 | A2 | none at this head yet |
 | A3 | none at this head yet |
 | A5 | none at this head yet |
