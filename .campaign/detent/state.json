@@ -22745,6 +22745,21 @@
       "id": "msg-1800",
       "origin": "campaign-v3",
       "text": "campaign skill: drain-long-light landed (agent-campaign:6094771, PR #104), installed as dotfiles:8d7384f. Detent msg-873: a light job is no longer admitted beside a waiting strict drain when its declared minutes would outlast the holds the drain already waits on (a 120-min job backfilled on a 494 s expected time, before). The held job's idle cause names the drain. Nothing to do on your side."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T11:09:43",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T11:09:43",
+      "by": "campaign",
+      "closed": "status=review; durability reviewer launching",
+      "id": "msg-1801",
+      "settles": {
+        "todo": "b342e79f"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-journal-lost-once (its journal says ready for review; then launch its durability review; new): `campaign set hunt-journal-lost-once status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
