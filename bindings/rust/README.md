@@ -14,7 +14,7 @@ as is, it fails at launch with `Library not loaded: @rpath/libdetent_reader.1.dy
 `error while loading shared libraries: libdetent_reader.so.1` (Linux).
 
 `Cargo.toml` declares `links = "detent_reader"`, so cargo hands the library directory to the build
-script of every crate that depends on it, as `DEP_DETENT_READER_LIBDIR`. The dependent's `build.rs`
+script of every crate that depends on it directly, as `DEP_DETENT_READER_LIBDIR`. The dependent's `build.rs`
 turns it into an rpath:
 
 ```rust
@@ -28,7 +28,7 @@ fn main() {
 The binary then loads the library from the build directory with no `DYLD_LIBRARY_PATH`,
 `LD_LIBRARY_PATH` or `RUSTFLAGS`. A crate that also links the test writer (`libdetent_testing`, in
 tests only) does the same with `DEP_DETENT_READER_TESTING_LIBDIR`. The installed library keeps its
-install name (`libdetent_reader.1.dylib`) and soname (`libdetent_reader.so.1`); a packaged
+install name (`@rpath/libdetent_reader.1.dylib`) and soname (`libdetent_reader.so.1`); a packaged
 application finds it through its own rpath as for any shared library.
 
 `fixtures/dependent/` is such a crate. `fixtures/dependent/run.sh` builds it and starts its binary
