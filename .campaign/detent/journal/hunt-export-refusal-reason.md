@@ -48,6 +48,5 @@ A frames export stopped on a limit now logs one authority line (`detent-authorit
 
 ## Rulings I made
 
-<
 - Producer, not principal, names the credential in the line: principal is empty for most credentials, producer is the token's name.
 - The message appends `(status error)` to every session reset, not only 503: one shape for all reset reasons.
