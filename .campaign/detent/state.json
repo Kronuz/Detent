@@ -46113,7 +46113,30 @@
       "worktree": ""
     },
     "hunt-journal-lost-once": {
-      "accepted": {},
+      "accepted": {
+        "durability": {
+          "at": "2027-01-01T11:50:20",
+          "base": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
+          "blobs": {
+            "docs/mechanisms/lost-bound.md": "100644:9aa1805989f81a5eaba3ef36ca72e3a985bbda39",
+            "include/journal/host.h": "100644:ab35c2320f6dc85294106ddf01c93b2c307cee9e",
+            "test/mutants.py": "100644:192bd172c17459c6d64c33cba82168b1382252f1"
+          },
+          "by": "review",
+          "commit": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+          "criteria": "e90ece9ddedc41ec",
+          "diffs": {
+            "docs/mechanisms/lost-bound.md": "f8968a7b24fc44a5",
+            "include/journal/host.h": "05020a68bc2c383d",
+            "test/mutants.py": "3ac9fae2a3cb9504"
+          },
+          "findings": {},
+          "note": "",
+          "review": "4a05248755ae3b2374c7676b4dda690617d576c0",
+          "reviewed": "a7560c0c2d11e1444acc5a0f140a25a89adedb2c",
+          "verdict": "APPROVE"
+        }
+      },
       "after": [],
       "base": "52adec52a29e2434ae869e11d26fda31ff25bb9a",
       "branch": "quest/detent/hunt-journal-lost-once",
@@ -46152,7 +46175,7 @@
       "risk": "normal",
       "status": "review",
       "title": "A journal host marks lost ids in one place",
-      "updated": "2027-01-01T11:10:32",
+      "updated": "2027-01-01T11:50:20",
       "worktree": "../journal-wt/detent/hunt-journal-lost-once"
     },
     "hunt-journal-mutants": {
