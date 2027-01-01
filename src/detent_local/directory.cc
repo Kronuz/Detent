@@ -1,5 +1,5 @@
 #include "directory_internal.hh"
-#include "detent/config_trust_internal.hh"
+#include "directory.hh"
 #include <array>
 #include <cerrno>
 #include <cstdio>
@@ -38,30 +38,14 @@ struct stat inspect(int descriptor) {
 DirectoryIdentity identity_of(const struct stat &value) {
 	return {std::uint64_t(value.st_dev), std::uint64_t(value.st_ino)};
 }
-// The walk's rule for every ancestor it enters (docs/mechanisms/directory-provisioning.md): owned by
-// the caller or root, no access control list grant beyond its mode, and writable by no one else unless
-// sticky, where others cannot rename or remove what they do not own. Empty when it holds.
-std::string refusal(int descriptor, const struct stat &status) {
-	const auto caller = ::geteuid();
-	if (status.st_uid != 0 && status.st_uid != caller)
-		return "is owned by uid " + std::to_string(status.st_uid) + ", not the caller (uid " +
-			   std::to_string(caller) + ") or root";
-	if ((status.st_mode & 0022) && !(status.st_mode & S_ISVTX)) {
-		char mode[8];
-		std::snprintf(mode, sizeof mode, "%04o", unsigned(status.st_mode & 07777));
-		return std::string("is group- or other-writable (mode ") + mode + ")";
-	}
-	if (!internal::acceptable_acl(descriptor, internal::AclPolicy::DenialsAllowed))
-		return "has an access control list that grants beyond its mode";
-	return {};
-}
 // The leaf is its caller's to judge (R2, the store's owner check), by their stricter rule and words.
-void enter(int descriptor, const struct stat &status, const std::filesystem::path &component, bool leaf) {
-	if (auto reason = leaf ? std::string() : refusal(descriptor, status); !reason.empty())
+void enter(int descriptor, const struct stat &status, const std::filesystem::path &component, bool leaf,
+		   uid_t caller) {
+	if (auto reason = leaf ? std::string() : detail::directory_refusal(descriptor, status, caller); !reason.empty())
 		refuse(component, reason);
 }
 int open_anchor(const std::filesystem::path &anchor) {
-	const int descriptor = ::open(anchor.empty() ? "." : anchor.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	const int descriptor = ::open(anchor.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	if (descriptor < 0)
 		failure("open provisioning ancestor");
 	return descriptor;
@@ -107,7 +91,8 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	auto path = input;
 	while (path.filename().empty() && path.has_relative_path())
 		path = path.parent_path();
-	// Components still to enter, the input's and those of the root-owned links it crosses.
+	// Components still to enter from `/`, the input's (a relative one's below the working directory, as
+	// the reader resolves it) and those of the links it follows.
 	std::deque<std::filesystem::path> pending;
 	auto prepend = [&](const std::filesystem::path &target) {
 		std::deque<std::filesystem::path> parts;
@@ -118,11 +103,12 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			throw std::runtime_error("managed directory path has too many components");
 		pending.insert(pending.begin(), parts.begin(), parts.end());
 	};
-	prepend(path);
+	prepend(path.is_absolute() ? path : std::filesystem::current_path() / path);
+	const auto caller = ::geteuid();
 	// `walked` names the directory `parent` holds, as the walk reached it.
-	std::filesystem::path walked = path.root_path();
+	std::filesystem::path walked = "/";
 	File parent{open_anchor(walked)};
-	enter(parent.descriptor, inspect(parent.descriptor), walked.empty() ? "." : walked, pending.empty());
+	enter(parent.descriptor, inspect(parent.descriptor), walked, pending.empty(), caller);
 	std::optional<dev_t> created_device;
 #ifdef __APPLE__
 	std::optional<dev_t> writable_device;
@@ -155,10 +141,11 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 				failure("inspect managed directory component");
 			if (!S_ISLNK(entry.st_mode))
 				refuse(named, S_ISDIR(entry.st_mode) ? "was replaced while it was opened" : "is not a directory");
-			// Only the system's own aliases (a root-owned link in a root-owned directory, as /var and /tmp
-			// on macOS) lead the walk elsewhere, and never as the last component.
-			if (final || entry.st_uid != 0 || inspect(parent.descriptor).st_uid != 0)
+			// The leaf is never a link; an ancestor link is followed by the rule, its parent already entered.
+			if (final)
 				refuse(named, "is a symbolic link");
+			if (auto reason = detail::link_refusal(entry, caller); !reason.empty())
+				refuse(named, reason);
 			if (++links > 40)
 				refuse(named, "leads through too many symbolic links");
 			std::array<char, 4097> target{};
@@ -174,13 +161,13 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			if (resolved.is_absolute()) {
 				walked = "/";
 				File anchor{open_anchor(walked)};
-				enter(anchor.descriptor, inspect(anchor.descriptor), walked, pending.empty());
+				enter(anchor.descriptor, inspect(anchor.descriptor), walked, pending.empty(), caller);
 				std::swap(parent.descriptor, anchor.descriptor);
 			}
 			continue;
 		}
 		const auto before = inspect(parent.descriptor), current = inspect(child.descriptor);
-		enter(child.descriptor, current, named, final);
+		enter(child.descriptor, current, named, final, caller);
 		const bool child_readonly = readonly(child.descriptor), parent_readonly = readonly(parent.descriptor);
 #ifdef __APPLE__
 		// Also cover retries whose names survived an earlier incomplete attempt.

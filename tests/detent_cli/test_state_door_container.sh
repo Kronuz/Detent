@@ -135,6 +135,19 @@ probe "bob's provisioning below alice's parent" \
 	"config: state directory $p/detent: managed directory component $p is owned by uid $alice, not the caller (uid $bob) or root" \
 	"$p" -- bob HOME=/home/bob XDG_STATE_HOME="$p" "$door" probe provision
 rm -rf "$p"
+# A link another user planted in the sticky directory is refused by its owner; the caller's own is
+# followed (D282), and S is created where it leads.
+l=/srv/states/linked
+runuser -u bob -- mkdir -m 0700 /home/bob/linked && runuser -u alice -- ln -s /home/bob/linked "$l" || setup "alice's link"
+probe "bob's provisioning through alice's link" \
+	"config: state directory $l/detent: managed directory component $l is a symbolic link owned by uid $alice, not the caller (uid $bob) or root" \
+	"/home/bob/linked" -- bob HOME=/home/bob XDG_STATE_HOME="$l" "$door" probe provision
+rm -f "$l" && runuser -u bob -- ln -s /home/bob/linked "$l" || setup "bob's link"
+probe "bob's provisioning through his own link" "own" "/home/alice" -- \
+	bob HOME=/home/bob XDG_STATE_HOME="$l" "$door" probe provision
+[ "$(stat -c '%u %a' /home/bob/linked/detent)" = "$bob 700" ] && pass "the S through bob's link is bob's, 0700" ||
+	fail "the S through bob's link: $(stat -c '%u %a' /home/bob/linked/detent 2>&1)"
+rm -rf "$l" /home/bob/linked
 # Bob's own parent, searchable by others, whose default entry grants alice write: the S it creates is
 # bob's, its mask empty.
 p=/srv/states/bob-parent

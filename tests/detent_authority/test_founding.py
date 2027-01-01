@@ -737,21 +737,61 @@ def check_recheck() -> None:
 
 
 def check_retargeted() -> None:
-    """Review F3, D280: S's path through a link of the caller's own (HOME, here), which a retarget could
-    lead elsewhere, is refused by the provisioning walk naming the link; nothing is written below it."""
+    """Review F3: S's path stops reaching the door's descriptor (an ancestor link retargeted, which R2
+    leaves out) between the provisioning call and the PosixIO: the start refuses naming S/.founding
+    after step 3's tries, writing nothing where the path now leads."""
     case = Case("retargeted")
     try:
-        first = case.root / "home-a"
+        first, second = case.root / "home-a", case.root / "home-b"
         case.home.rename(first)
+        second.mkdir(mode=0o700)
         case.home.symlink_to(first.name)
-        before = snapshot(first)
+        process, hold = held(case, "founding-staging", "retargeted")
+        check("retargeted: the start held after S/.founding's mkdirat", reached(hold))
+        relink = case.root / "home.new"
+        relink.symlink_to(second.name)
+        relink.replace(case.home)
+        hold.touch()
+        code, err = finish(process)
+        check("retargeted: exits EX_CONFIG naming S/.founding, within its tries",
+              code == EX_CONFIG and f"cannot found an authority in {case.state / '.founding'}: " in err
+              and "tries" in err, (code, err))
+        check("retargeted: nothing written where the path leads", not any(second.iterdir()))
+    finally:
+        case.close()
+
+
+def check_linked_home() -> None:
+    """D282: a HOME that is the caller's own link founds, below the link's target."""
+    case = Case("linked-home")
+    try:
+        target = case.root / "home-a"
+        case.home.rename(target)
+        case.home.symlink_to(target.name)
         result = case.start()
-        link = case.root.resolve() / "home"
-        check("retargeted: exits EX_CONFIG naming HOME's link",
+        check("linked home: founds through the caller's link", result.returncode == 0
+              and founded_line(result.stderr) is not None, (result.returncode, result.stderr))
+        founded_whole(case, "linked home")
+        check("linked home: S is below the link's target", case.state.resolve().is_relative_to(target.resolve()))
+    finally:
+        case.close()
+
+
+def check_group_writable() -> None:
+    """D282: an ancestor of S group members may write in (umask 002's 0775) is refused, naming it, and
+    nothing is created below it."""
+    case = Case("group-writable")
+    try:
+        ancestor = case.home / ("Library" if APPLE else ".local")
+        ancestor.mkdir(mode=0o775)
+        ancestor.chmod(0o775)
+        before = snapshot(ancestor)
+        result = case.start()
+        check("group-writable: exits EX_CONFIG naming the 0775 ancestor",
               result.returncode == EX_CONFIG
-              and f"state directory {case.state}: managed directory component {link} is a symbolic link"
-              in result.stderr, (result.returncode, result.stderr))
-        check("retargeted: nothing written where the path leads", snapshot(first) == before)
+              and f"state directory {case.state}: managed directory component {ancestor.resolve()} "
+              "is group- or other-writable (mode 0775)" in result.stderr, (result.returncode, result.stderr))
+        check("group-writable: nothing created below it", snapshot(ancestor) == before)
     finally:
         case.close()
 
@@ -784,6 +824,8 @@ CHECKS: dict[str, Callable[[], None]] = {
     "failed-cleanup": check_failed_cleanup,
     "recheck": check_recheck,
     "retargeted": check_retargeted,
+    "linked-home": check_linked_home,
+    "group-writable": check_group_writable,
     "acl-deny": check_acl_deny,
     "kills": check_kills,
     "leftover": check_leftover,

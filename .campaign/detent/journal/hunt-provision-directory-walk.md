@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: ready for review
+State: working
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -20,12 +20,22 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. CI at aca93823 to a terminal state on every leg (rpm.yml runs the container door test); the lead's
-   security review. Journal commits after aca93823 are unpushed so CI is not cancelled.
+1. Round 3 (D282, OpenSSH StrictModes): probe the in-set walk change at its commit; once the lead
+   extends the file set (msg-1811, msg-1812), make the reader core's walk apply the shared rule.
 
 ## Blocked on
 
-Nothing.
+1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead):
+   src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases
+   and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens
+   under D282; a foreign-owned link case added), src/detent_local/directory_internal.hh (an owner
+   seam so a non-root test walks as another uid: a link planted in sticky /tmp is then foreign, the
+   attacker's own case, and the link-owner mutant dies locally, not only in rpm.yml's container).
+   Recommendation: extend with all three.
+2. Owner-level, rides with 1: sticky ancestors. Provisioning excepts them (Linux /tmp, every Linux
+   test HOME); the reader refuses them. One rule: recommend the reader gains the exception (others
+   cannot rename or remove the owner's entries; what they plant fails the owner checks); the
+   alternative narrows founding under /tmp.
 
 ## Evidence
 
@@ -60,6 +70,14 @@ caller's (R2, the store's check). Door tests moved to the earlier refusals (test
 container alice-parent, test_founding retargeted). Doc: docs/mechanisms/directory-provisioning.md.
 
 ## Rulings I made
+
+- D282 round: the rule lives in src/detent_local/directory.hh (directory_refusal, link_refusal; the
+  listed file did not exist), which the reader walk is to include. A link before the leaf is followed
+  when the caller or root owns it (its directory already passed the rule, so only they made it
+  there); a link as the leaf stays refused (main refused it too, O_NOFOLLOW). A relative path is
+  walked from `/` below current_path(), as the reader resolves it (review F4), so the same rule sees
+  the working directory's ancestors. check_retargeted back to main's (a retarget mid-run, refused at
+  S/.founding within its tries); test_founding gains linked-home and group-writable.
 
 - One rule, the existing ones': owner caller-or-root and ACL `acceptable_acl(DenialsAllowed)` as R2 and
   the publisher walk (generation_file_access.hh) apply; group/other write refused as R2 and the publisher

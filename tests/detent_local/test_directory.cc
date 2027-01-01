@@ -1,6 +1,9 @@
+#include "directory.hh"
 #include "directory_internal.hh"
+#include "generation_file_access.hh"
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -9,8 +12,9 @@ namespace l = detent::local;
 namespace {
 unsigned calls = 0, fail_at = 0, replace_at = 0, failures = 0;
 std::filesystem::path replacement;
-// When set, the barrier on the directory `swap_parent` swaps its entry `swap_name` for a link, once.
-std::filesystem::path swap_parent, swap_name;
+// When set, the barrier on the directory `swap_parent` swaps its entry `swap_name` for a link to
+// `swap_target`, once.
+std::filesystem::path swap_parent, swap_name, swap_target;
 void check(bool value) {
 	if (!value)
 		throw std::runtime_error("directory provisioning invariant");
@@ -26,7 +30,7 @@ void synchronize(int descriptor) {
 		if (held.st_dev == named.st_dev && held.st_ino == named.st_ino) {
 			const auto entry = swap_parent / swap_name;
 			std::filesystem::rename(entry, entry.string() + ".real");
-			std::filesystem::create_directory_symlink(swap_name.string() + ".real", entry);
+			std::filesystem::create_directory_symlink(swap_target, entry);
 			swap_parent.clear();
 		}
 	}
@@ -78,53 +82,133 @@ void stays_absent(const char *name, const std::filesystem::path &path) {
 		std::cout << "FAIL " << name << ": " << path.string() << " was created\n";
 	}
 }
+// A directory of the system another user owns, below ancestors the walk accepts, to be refused by the
+// owner rule alone: macOS's /var/at, a service's directory under /var/lib on Linux.
+std::optional<std::filesystem::path> foreign_directory(uid_t caller) {
+	namespace fs = std::filesystem;
+	const auto trusted = [](const fs::path &path) {
+		for (auto at = path; ; at = at.parent_path()) {
+			struct stat status{};
+			if (::stat(at.c_str(), &status) || status.st_uid != 0 || ((status.st_mode & 0022) && !(status.st_mode & S_ISVTX)))
+				return false;
+			if (at == at.root_path())
+				return true;
+		}
+	};
+	for (const char *parent : {"/var", "/var/lib", "/var/spool", "/var/cache", "/var/log", "/usr/local"}) {
+		std::error_code error;
+		if (!trusted(fs::canonical(parent, error)) || error)
+			continue;
+		for (const auto &entry : fs::directory_iterator(parent, error)) {
+			struct stat status{};
+			if (::lstat(entry.path().c_str(), &status) == 0 && S_ISDIR(status.st_mode) && status.st_uid != 0 &&
+				status.st_uid != caller && ::access(entry.path().c_str(), R_OK | X_OK) == 0)
+				return entry.path();
+		}
+	}
+	return std::nullopt;
+}
 void walk_cases(const std::filesystem::path &root) {
 	namespace fs = std::filesystem;
 	using fs::perms;
 	const auto physical = fs::canonical(root);
 	auto component = [](const fs::path &path) { return "managed directory component " + path.string(); };
-	// A link at the first component of a relative path, the walk starting at the working directory.
+	// The caller's own links are followed, as a symlinked HOME: at the first component of a relative
+	// path (the walk resolves it below the working directory) and in the middle. The leaf is never one.
 	const auto first = root / "first";
 	fs::create_directories(first / "real");
 	fs::create_directory_symlink("real", first / "link");
 	const auto working = fs::current_path();
 	fs::current_path(first);
-	refused_with("link at the first component", component("link") + " is a symbolic link",
-				 [] { l::provision_directory("link/a", 0700); });
+	provisions("caller's link at the first component", [&] {
+		l::provision_directory("link/a", 0700).verify_name();
+		check(fs::is_directory(first / "real" / "a") && mode(first / "real" / "a") == 0700);
+	});
 	fs::current_path(working);
-	stays_absent("link at the first component", first / "real" / "a");
-	// A link in the middle, and as the last component (with and without a trailing slash).
 	fs::create_directories(root / "middle" / "real");
 	fs::create_directory_symlink("real", root / "middle" / "link");
-	refused_with("link at a middle component", component(physical / "middle" / "link") + " is a symbolic link",
-				 [&] { l::provision_directory(root / "middle" / "link" / "a" / "b", 0700); });
-	stays_absent("link at a middle component", root / "middle" / "real" / "a");
+	provisions("caller's link at a middle component", [&] {
+		l::provision_directory(root / "middle" / "link" / "a" / "b", 0700).verify_name();
+		check(fs::is_directory(root / "middle" / "real" / "a" / "b") && mode(root / "middle" / "real" / "a") == 0700);
+	});
+	// One rule with the reader core's trust check: the store provisioned there is one it opens.
+	provisions("the reader opens the store below the caller's link", [&] {
+		const auto store = root / "middle" / "link" / "a" / "b";
+		l::detail::RecoveryFile held(l::detail::open_publisher_directory(store, ::geteuid()));
+		struct stat opened{}, expected{};
+		check(::fstat(held.fd, &opened) == 0 && ::stat((root / "middle" / "real" / "a" / "b").c_str(), &expected) == 0);
+		check(opened.st_dev == expected.st_dev && opened.st_ino == expected.st_ino);
+	});
 	refused_with("link at the last component", component(physical / "middle" / "link") + " is a symbolic link",
 				 [&] { l::provision_directory(root / "middle" / "link", 0700); });
 	refused_with("link at the last component, trailing slash",
 				 component(physical / "middle" / "link") + " is a symbolic link",
 				 [&] { l::provision_directory((root / "middle" / "link").string() + "/", 0700); });
-	// A middle component others may write in, by other or by group; one owned by another user.
+	// A middle component others may write in, by other or by group (umask 002's 0775); a followed link's
+	// target is entered under the same rule.
 	fs::create_directories(root / "open");
 	fs::permissions(root / "open", perms::all);
 	refused_with("other-writable middle component",
 				 component(physical / "open") + " is group- or other-writable (mode 0777)",
 				 [&] { l::provision_directory(root / "open" / "a", 0700); });
 	fs::create_directories(root / "group");
-	fs::permissions(root / "group", perms::owner_all | perms::group_all);
+	fs::permissions(root / "group", perms::owner_all | perms::group_all | perms::others_read | perms::others_exec);
 	refused_with("group-writable middle component",
-				 component(physical / "group") + " is group- or other-writable (mode 0770)",
+				 component(physical / "group") + " is group- or other-writable (mode 0775)",
 				 [&] { l::provision_directory(root / "group" / "a", 0700); });
+	fs::create_directory_symlink("open", root / "to-open");
+	refused_with("caller's link to an other-writable directory",
+				 component(physical / "open") + " is group- or other-writable (mode 0777)",
+				 [&] { l::provision_directory(root / "to-open" / "a", 0700); });
+	fs::create_directories(root / "group-store" / "s");
+	fs::permissions(root / "group-store", perms::owner_all | perms::group_all | perms::others_read | perms::others_exec);
+	refused_with("the reader refuses a store below a group-writable ancestor", "publisher directory has untrusted ancestry",
+				 [&] { l::detail::RecoveryFile held(l::detail::open_publisher_directory(root / "group-store" / "s", ::geteuid())); });
 	stays_absent("other-writable middle component", root / "open" / "a");
 	stays_absent("group-writable middle component", root / "group" / "a");
-	if (::geteuid() == 0) {
-		fs::create_directories(root / "foreign");
-		check(::chown((root / "foreign").c_str(), 4242, 4242) == 0);
-		refused_with("foreign-owned middle component",
-					 component(physical / "foreign") + " is owned by uid 4242, not the caller (uid 0) or root",
-					 [&] { l::provision_directory(root / "foreign" / "a", 0700); });
+	// Another user's directory or link: the rule by value, then the walk on a directory of the system's
+	// (macOS's /var/at) and, as root, on ones it gives away.
+	const auto caller = ::geteuid(), other = caller == 4242 ? 4243 : 4242;
+	const auto owned_by = [&](const char *what) {
+		return std::string(what) + "owned by uid " + std::to_string(other) + ", not the caller (uid " +
+			   std::to_string(caller) + ") or root";
+	};
+	struct stat planted{};
+	planted.st_mode = S_IFLNK | 0755;
+	planted.st_uid = other;
+	refused_with("rule: another user's link", owned_by("is a symbolic link "), [&] {
+		if (auto reason = l::detail::link_refusal(planted, caller); !reason.empty())
+			throw std::runtime_error(reason);
+	});
+	for (const uid_t owner : {caller, uid_t(0)}) {
+		planted.st_uid = owner;
+		provisions(owner ? "rule: the caller's link" : "rule: root's link", [&] {
+			check(l::detail::link_refusal(planted, caller).empty());
+		});
+	}
+	if (const auto found = foreign_directory(caller)) {
+		const auto named = fs::canonical(*found);
+		struct stat status{};
+		check(::stat(named.c_str(), &status) == 0);
+		refused_with("another user's directory of the system",
+					 component(named) + " is owned by uid " + std::to_string(status.st_uid) + ", not the caller (uid " +
+						 std::to_string(caller) + ") or root",
+					 [&] { l::provision_directory(*found / ("detent-walk-" + std::to_string(::getpid())), 0700); });
 	} else
-		std::cout << "skip foreign-owned middle component: needs root to chown; the writable cases cover it\n";
+		std::cout << "skip another user's directory of the system: none found\n";
+	if (caller == 0) {
+		fs::create_directories(root / "foreign");
+		check(::chown((root / "foreign").c_str(), other, other) == 0);
+		refused_with("foreign-owned middle component", component(physical / "foreign") + " " + owned_by("is "),
+					 [&] { l::provision_directory(root / "foreign" / "a", 0700); });
+		fs::create_directory_symlink("real", root / "middle" / "foreign-link");
+		check(::lchown((root / "middle" / "foreign-link").c_str(), other, other) == 0);
+		refused_with("foreign-owned link", component(physical / "middle" / "foreign-link") + " " +
+											   owned_by("is a symbolic link "),
+					 [&] { l::provision_directory(root / "middle" / "foreign-link" / "c", 0700); });
+		stays_absent("foreign-owned link", root / "middle" / "real" / "c");
+	} else
+		std::cout << "skip foreign-owned middle component and link: needs root to chown\n";
 	// Compliant trees still provision: an existing private tree, a sticky shared ancestor, and the
 	// system's temporary directory (macOS reaches it through its root-owned /var link).
 	fs::create_directories(root / "tree" / "a" / "b");
@@ -140,21 +224,29 @@ void walk_cases(const std::filesystem::path &root) {
 	const auto temporary = fs::temp_directory_path() / ("detent-walk-" + std::to_string(::getpid()));
 	provisions("system temporary directory", [&] { l::provision_directory(temporary / "a", 0700).verify_name(); });
 	fs::remove_all(temporary);
-	// A2: a component swapped for a link between two walks, and during one, after its parent is held.
+	// A2: a component swapped between two walks, and during one after its parent is held, for a link to
+	// a directory others may write in: the walk enters what the link names and refuses it.
 	const auto swap = root / "swap";
 	provisions("swap: first walk", [&] { l::provision_directory(swap / "a" / "b", 0700); });
 	fs::rename(swap / "a", swap / "a.real");
-	fs::create_directory_symlink("a.real", swap / "a");
-	refused_with("swap between walks", component(physical / "swap" / "a") + " is a symbolic link",
+	fs::create_directory(swap / "open");
+	fs::permissions(swap / "open", perms::all);
+	fs::create_directory_symlink("open", swap / "a");
+	refused_with("swap between walks", component(physical / "swap" / "open") + " is group- or other-writable (mode 0777)",
 				 [&] { l::provision_directory(swap / "a" / "b", 0700); });
+	stays_absent("swap between walks", swap / "open" / "b");
 	const auto race = root / "race";
 	fs::create_directories(race / "a" / "b");
+	fs::create_directory(race / "open");
+	fs::permissions(race / "open", perms::all);
 	swap_parent = race;
 	swap_name = "a";
-	refused_with("swap during the walk", component(physical / "race" / "a") + " is a symbolic link",
+	swap_target = "open";
+	refused_with("swap during the walk", component(physical / "race" / "open") + " is group- or other-writable (mode 0777)",
 				 [&] { l::detail::DirectoryProvisioning::run(race / "a" / "b" / "c", 0700, synchronize); });
 	check(swap_parent.empty());
 	stays_absent("swap during the walk", race / "a.real" / "b" / "c");
+	stays_absent("swap during the walk", race / "open" / "b");
 }
 } // namespace
 int main() {
