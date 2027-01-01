@@ -22801,6 +22801,19 @@
       "id": "msg-1804",
       "notice": "skill installed e71997e10275037eb445ec4bdcb4d55a765360a0",
       "text": "campaign skill: agent-campaign:e71997e installed here, 1 commit: agent-campaign:e71997e campaign: land fails-without-gap (#106)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T13:02:38",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T13:02:38",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted dotfiles:d963f69 fails-without-gap installed; answers Detent msg-883",
+      "id": "msg-1805",
+      "origin": "campaign-v3",
+      "text": "campaign skill: fails-without-gap landed (agent-campaign:e71997e, PR #106), installed as dotfiles:d963f69. Detent msg-883: a fails-without run that exits nonzero with no failed test in its log is now named in the gap as an invalid fails-without (\"it proves nothing\"), with its remedy: submit one whose log fails a test, or `land --waive JOB --reason R`, which now accepts it. The gap and the waive read one classification. Nothing to do on your side."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
