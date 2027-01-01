@@ -46135,9 +46135,9 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "normal",
-      "status": "active",
+      "status": "review",
       "title": "A journal host marks lost ids in one place",
-      "updated": "2027-01-01T11:10:22",
+      "updated": "2027-01-01T11:10:32",
       "worktree": "../journal-wt/detent/hunt-journal-lost-once"
     },
     "hunt-journal-mutants": {
