@@ -74964,6 +74964,32 @@
       "updated": "2026-11-09T10:10:20",
       "worktree": ""
     },
+    "roadmap-v1-1": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cd site && npm ci && npm run build",
+          "level": "light",
+          "minutes": 15,
+          "name": "site"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "site/src/content/docs/roadmap.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "v1.1 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "The public roadmap page states today's state and the v1.1 and v1.2 scope",
+      "updated": "2027-01-01T15:41:40"
+    },
     "rpc-lane-codec": {
       "accepted": {
         "security": {
