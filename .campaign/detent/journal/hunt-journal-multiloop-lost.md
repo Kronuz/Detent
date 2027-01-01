@@ -1,6 +1,6 @@
 # hunt-journal-multiloop-lost: journal
 
-State: waiting on jobs 270101-145920-cd7b75 270101-145923-056c3d 270101-145927-6b570d 270101-145931-2025d4
+State: ready to land
 Quest: .campaign/detent/quests/hunt-journal-multiloop-lost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,11 +17,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Lead: read the diff; decide the CMakeLists.txt registration (Blocked on); A3 CI run pending.
+1. Lead: read the diff; A3 CI at 492b2c8 pending; then land.
 
 ## Blocked on
 
-CMakeLists.txt (outside the file set test/**): the suite only runs placement cases listed in its `foreach(c map repartition_lost ... lost_retention)` (line 90), so multi_loop_lost runs only by `journal_placement_test multi_loop_lost`, not in ctest. Recommendation: add `multi_loop_lost` to that list (one word), as a lead edit or by widening my file set; until then the proof is the named jobs.
+Nothing (resolved: the lead widened the file set and added multi_loop_lost to the ctest list at 492b2c8). Was: CMakeLists.txt (outside the file set test/**): the suite only runs placement cases listed in its `foreach(c map repartition_lost ... lost_retention)` (line 90), so multi_loop_lost runs only by `journal_placement_test multi_loop_lost`, not in ctest. Recommendation: add `multi_loop_lost` to that list (one word), as a lead edit or by widening my file set; until then the proof is the named jobs.
 
 ## Evidence
 
@@ -34,13 +34,13 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-144957-a0f2fd (multi_loop_lost passes at 4c7d35c, 1084 checks), 270101-145118-9bbd19 (mutants_apply_test: every mutant applies); fails without: 270101-145114-7f1803 (mutant settle-skips-last-loop: FAIL group 2 on loop 3 stays lost at restart 0; FAIL group 200002 on loop 3 stays lost; FAIL group 2 stays refused; only loop 3 fails) |
-| A2 | 270101-145122-a1b548 (suite, 257/257 pass); diff vs main touches only test/placement_test.cc (one added function and list entry) and test/mutants.py (one added mutant) |
-| A3 | CI on the pushed branch at 4c7d35c41564 (running when written) |
+| A1 | 270101-145920-cd7b75 (multi_loop_lost passes at 492b2c8), 270101-145923-056c3d (mutants_apply_test); fails without: 270101-145931-2025d4 (mutant settle-skips-last-loop: FAIL group 2 on loop 3 stays lost at restart 0; group 200002 on loop 3 stays lost; group 2 stays refused) |
+| A2 | 270101-145927-6b570d (suite 258/258 pass, including Test #173 journal_placement_multi_loop_lost); diff vs main: test/placement_test.cc, test/mutants.py, and the one CMakeLists.txt list entry |
+| A3 | CI on the pushed branch at 492b2c88d387 (running when written) |
 
 ## Result
 
-journal:4c7d35c adds placement_test case multi_loop_lost and mutant settle-skips-last-loop (test/placement_test.cc, test/mutants.py only). A 4-loop host where every loop loses a victim group (and the fillers sharing its zeroed segments): each id the first open finds lost stays lost and refused through two reopens after retention recycles the damage, ~1,000 value checks. The mutant marks no lost id of the last loop only when loops_ > 1; lost_retention (one loop) cannot kill it, multi_loop_lost does, by value, on loop 3 only. Left open: ctest does not run the case until CMakeLists.txt lists it (Blocked on).
+journal:4c7d35c adds placement_test case multi_loop_lost and mutant settle-skips-last-loop (test/placement_test.cc, test/mutants.py only). A 4-loop host where every loop loses a victim group (and the fillers sharing its zeroed segments): each id the first open finds lost stays lost and refused through two reopens after retention recycles the damage, ~1,000 value checks. The mutant marks no lost id of the last loop only when loops_ > 1; lost_retention (one loop) cannot kill it, multi_loop_lost does, by value, on loop 3 only. ctest runs it as journal_placement_multi_loop_lost (492b2c8).
 
 ## Rulings I made
 
