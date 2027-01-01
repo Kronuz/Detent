@@ -45613,9 +45613,9 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "An open of an existing name that races a replace reopens, not refuses",
-      "updated": "2026-12-31T22:35:09",
+      "updated": "2026-12-31T23:00:58",
       "worktree": "../completion-wt/detent/hunt-open-replaced-name"
     },
     "hunt-peers-close-tests": {
