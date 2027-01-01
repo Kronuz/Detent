@@ -45698,18 +45698,59 @@
         "docs/mechanisms/open-existing.md",
         "CHANGELOG.md"
       ],
-      "journal": "../Detent-wt/detent/hunt-moved-name-estale",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T03:59:58",
+          "ci": {
+            "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+            "runs": [
+              53118274338
+            ]
+          },
+          "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+          "criteria": {
+            "A1": "270101-031812-13b002, 270101-031822-0c6ee7; fails without: 270101-031819-85494c",
+            "A2": "270101-031812-13b002",
+            "A3": "[artifact] `docs/mechanisms/open-existing.md` (The bound; A reclaim candidate), `CHANGELOG.md` (2027-01-01, Changed)",
+            "A4": "CI green at e6e2d9ce717c"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-031822-0c6ee7",
+              "level": "light",
+              "seconds": 75.1,
+              "state": "done",
+              "what": "hunt-moved-name-estale check suite at e6e2d9ce717c"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "e6e2d9ce717c7e19d39708249e5c87a53dc18545",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "c4e84dd6041ba723e6727c1db9046ab15c130453",
+          "reason": "",
+          "tested": "e6e2d9ce717c7e19d39708249e5c87a53dc18545"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/completion",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "A name that kept moving fails with ESTALE, not ENOENT",
-      "updated": "2027-01-01T03:12:34",
-      "worktree": "../completion-wt/detent/hunt-moved-name-estale"
+      "updated": "2027-01-01T04:00:02",
+      "worktree": ""
     },
     "hunt-mutant-leader-sync": {
       "accepted": {},
