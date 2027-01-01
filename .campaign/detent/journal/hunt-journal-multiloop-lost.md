@@ -1,6 +1,6 @@
 # hunt-journal-multiloop-lost: journal
 
-State: evidence round at 4c7d35c41564
+State: waiting on jobs 270101-144957-a0f2fd 270101-145114-7f1803 270101-145118-9bbd19 270101-145122-a1b548
 Quest: .campaign/detent/quests/hunt-journal-multiloop-lost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
