@@ -1,0 +1,12 @@
+# A crate that depends on detent-rust, outside its package: the consumer the binding's link path serves.
+# Its own workspace root keeps cargo from reading the parent package's manifest as one.
+[package]
+name = "detent-dependent"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+detent-rust = { path = "../.." }
