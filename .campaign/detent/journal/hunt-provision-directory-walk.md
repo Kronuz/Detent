@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: evidence round at b399c506
+State: waiting on jobs 270101-164412-c2df05 270101-162030-1639e5 270101-162039-1935a8 270101-162049-2de969 270101-162057-9824e3 270101-162106-ae93d9
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -73,7 +73,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A1 | pending: 270101-161952-189410 at head (both walks, by value); fails-without 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main) |
 | A2 | pending: 270101-161952-189410; fails-without 270101-162106-ae93d9 (follow) |
 | A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
-| A4 | the suite and CI at b399c506 (after msg-3's lazy-page change) |
+| A4 | pending: suite 270101-164412-c2df05 at b399c506 (after msg-3's lazy-page change); CI at the pushed head |
 
 Other jobs: probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
 
