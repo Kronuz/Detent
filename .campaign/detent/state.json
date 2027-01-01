@@ -48104,19 +48104,68 @@
         "bindings/rust/**",
         "src/detent_reader/CMakeLists.txt"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T14:41:59",
+          "ci": {
+            "commit": "932dc9440229a65ec72472bb652f75893f24e672",
+            "runs": [
+              53185141584,
+              53168704217
+            ]
+          },
+          "commit": "ceb303742b22d3ed3d2ad57a82e3532fd902106b",
+          "criteria": {
+            "A1": "270101-111537-50e91e (passed at 1c09676a0cc3; ignores docs-only bindings/rust/README.md); fails without: 270101-111542-69d694",
+            "A2": "270101-111547-add275 (passed at 1c09676a0cc3; ignores docs-only bindings/rust/README.md)",
+            "A3": "`bindings/rust/README.md` (\"A crate that depends on detent-rust\")",
+            "A4": "CI green at 932dc9440229"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_RUST=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "6702da31b8a272eb0debed44b9fa6b6c283e8ab6",
+              "docs": [
+                "bindings/rust/README.md"
+              ],
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-123943-7998b4",
+              "level": "light",
+              "seconds": 901.9,
+              "state": "done",
+              "what": "hunt-rust-dependent-rpath check suite at 6702da31b8a2"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "932dc9440229a65ec72472bb652f75893f24e672",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "12951d6a87630d863c2d4ac228985ee9f8e272bc",
+          "reason": "",
+          "tested": "932dc9440229a65ec72472bb652f75893f24e672",
+          "waived": {
+            "270101-105018-c2bb87": "both failed at build setup (ninja: unknown target test_reader_exports, a ctest name passed as a build target), not in a test; superseded at the same code by 270101-111537-50e91e (A1) and 270101-111547-add275 (A2)",
+            "270101-105025-ecdde5": "both failed at build setup (ninja: unknown target test_reader_exports, a ctest name passed as a build target), not in a test; superseded at the same code by 270101-111537-50e91e (A1) and 270101-111547-add275 (A2)"
+          }
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "A binary that depends on detent-rust finds libdetent_reader at launch",
-      "updated": "2027-01-01T13:05:23",
-      "worktree": "../Detent-wt/detent/hunt-rust-dependent-rpath"
+      "updated": "2027-01-01T14:42:05",
+      "worktree": ""
     },
     "hunt-sim-membership-oracle": {
       "accepted": {
