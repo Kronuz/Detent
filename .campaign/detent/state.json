@@ -46290,6 +46290,8 @@
     "hunt-journal-multiloop-lost": {
       "accepted": {},
       "after": [],
+      "base": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+      "branch": "quest/detent/hunt-journal-multiloop-lost",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
@@ -46308,6 +46310,7 @@
       "files": [
         "test/**"
       ],
+      "journal": "../Detent-wt/detent/hunt-journal-multiloop-lost",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -46315,9 +46318,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The journal suite opens a multi-loop host with lost ids",
-      "updated": "2027-01-01T14:43:20"
+      "updated": "2027-01-01T14:43:31",
+      "worktree": "../journal-wt/detent/hunt-journal-multiloop-lost"
     },
     "hunt-journal-mutants": {
       "accepted": {},
