@@ -46155,6 +46155,40 @@
       "title": "Release mutants: only a value or record failure is a kill, and a rotted mutant fails loudly",
       "updated": "2026-12-30T14:43:34"
     },
+    "hunt-release-tooling-tests": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "bash .github/actions/build-bottle/attach_test.sh",
+          "level": "light",
+          "minutes": 10,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        ".github/actions/build-bottle/attach_test.sh",
+        ".github/workflows/rpm.yml",
+        "packaging/rpm/package-e2e.sh"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "Release tooling tests fail on what they guard",
+      "updated": "2026-12-31T20:43:15"
+    },
     "hunt-rest-config-commit": {
       "accepted": {
         "correctness": {
