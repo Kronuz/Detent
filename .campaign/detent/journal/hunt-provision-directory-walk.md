@@ -71,12 +71,12 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 261230-155015-6f7440 passed at aca93823 (rerun of 261230-150018-6b46af; every case ok, foreign-owner case skipped as non-root: the 0777 and 0770 ancestor cases stand in); fails-without 261230-150025-534b1c at mutant a53321c1: every refusal case FAIL (links first/middle/last/trailing slash, other- and group-writable ancestor, both swaps), compliant tree, sticky ancestor and system temp ok |
-| A2 | the same jobs: "swap between walks" and "swap during the walk" ok at head, FAIL at the mutant |
-| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat); docs/mechanisms/agent-store.md (its provisioning section, under the table naming --initialize-managed, states the walk and links the page); check_docs.py clean but the pre-existing seeded-image.md:29 finding (file unchanged here) |
-| A4 | suite 261230-154441-b38a6b passed at 32f82990, 272/272 (test_local_trusted_paths skipped as before: needs root); CI at aca93823 running (pushed; this journal commit is not pushed so that run completes); round 1 suite 261230-150031-16d1ab at a31b81da failed, 270/272: test_state_door (macOS acl A) and test_founding (retargeted), Blocked on 1 and 3; CI not run |
+| A1 | pending: 270101-161952-189410 at head (both walks, by value); fails-without 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main) |
+| A2 | pending: 270101-161952-189410; fails-without 270101-162106-ae93d9 (follow) |
+| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
+| A4 | the suite and CI after the lazy-page change (msg-3) |
 
-Other jobs: probe 261230-145555-297758 cancelled (superseded).
+Other jobs: probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
 
 - msg-1 (lead: file set extended to the three tests, the two docs and rule_exceptions.txt; door tests
   as recommended; caller links option a, D280): taken. test_state_door acl A and the container's
