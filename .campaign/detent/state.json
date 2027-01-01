@@ -47244,18 +47244,12 @@
       ],
       "milestone": "",
       "needs": [],
-      "parked": "2026-12-30T19:50:23",
       "provides": [],
-      "question": "provision_directory's rule for the store's path: (a) strict as built, refusing a caller-linked HOME and a 0775 ancestor; (b) OpenSSH StrictModes, follow the caller's own links and refuse group- or other-writable ancestors; (c) narrowest, keep everything that works today",
-      "reason": "security review approved; accepted and landed after the owner chooses (lead recommends b)",
       "repo": ".",
       "risk": "high",
-      "status": "blocked",
+      "status": "active",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "until": [
-        "owner"
-      ],
-      "updated": "2026-12-30T19:50:23",
+      "updated": "2027-01-01T15:40:14",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
