@@ -47,6 +47,15 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   non-root branch expects the store opened through the caller's link, by identity; root's self-loop
   stays refused.
 
+- Security fix round 1 (review CHANGES at b399c506): 739eba9a. F1: one queue, WalkComponents
+  (directory.hh), for both walks: every component taken (links' targets, `.`, `..`) counts against 256,
+  links against 40; a retried component counts again. F2: page reworded (no octal spellings outside the
+  table); check_docs.py exits 0 locally. F3: provisioning names `.`/`..` as the reader
+  (walked / walked.parent_path()). F4 (lead: keep) stated in "The reader's walk", with a test. Tests:
+  302 components through the caller's link (both exact messages), agreement at every link depth 1..100
+  across the limit, the link climbing with `..` into 0777 named normalized, `L/.`. Mutants rebuilt on
+  739eba9a (mutants.py); new queued-count = 293e943c (provisioning's own queue, queued-only count).
+
 ## Next
 
 1. Lead: security review of the D282 code (the quest's Decision), CI at the pushed head.
