@@ -1,6 +1,6 @@
 # roadmap-v1-1: journal
 
-State: waiting on jobs 270101-155248-fc3801
+State: waiting on jobs 270101-155248-fc3801 270101-155618-77953a
 Quest: .campaign/detent/quests/roadmap-v1-1.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
