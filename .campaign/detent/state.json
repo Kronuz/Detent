@@ -22486,6 +22486,21 @@
       "id": "msg-1782",
       "origin": "campaign-v3",
       "text": "campaign-v3: installed agent-campaign:a128eba (dotfiles, files-append; Detent msg-855), worker restarted. A repeated `--files` now appends: `campaign new Q --files a --files b` records a and b (each value a comma list, the union in order). Every other option that takes one value refuses a second one with its name and exit 2, in every command, instead of keeping the last. Repeatable options (--check, --for, --confirm, --deferred, ...) are unchanged."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:00:56",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:00:56",
+      "by": "campaign",
+      "closed": "A1/A2 reruns passed at b7fedaa0; CI linux-tsan hit hunt row 110 (Linux native queued sync, out of this quest's scope), rerun; land follows",
+      "id": "msg-1780",
+      "settles": {
+        "todo": "9681b0b2"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-restart-wake-timing (nothing moved it for 2 h: evidence round at 91b1fff5; to land: criteria without evidence at b7fedaa0db85: A1 (A1: 261231-185828-3ff2c8 failed: its log shows no failed test (exit 1), so it shows nothing about the fix: a test that fails prints a FAIL line (`FAIL <what>`); a behavioral run, never a measurement: its log names the CPU speed limit it met, 261231-212531-98168f cancelled; `campaign status hunt-restart-wake-timing` lists them); new): `campaign status hunt-restart-wake-timing`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
