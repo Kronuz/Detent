@@ -11,7 +11,7 @@
 +			const auto old_cap = synced_ms(started, old_to, [&](const SyncSpan &span) { return span.thread == owner; }) + drive_ms(startup, true);
 +			std::cout << "probe window " << name << " round " << round << ": slack " << elapsed_ms - start_wall_ms << " ms (elapsed "
 +					  << elapsed_ms << ", start_ns " << start_wall_ms << "), storage " << start_storage_ms << " ms; old window syncs "
-+					  << old_hook << " cap " << old_cap << "; overlap " << start_sure_ms << ", union " << start_hook_ms << " cap " << start_cap_ms
++					  << old_hook << " cap " << old_cap << "; lower " << start_lower_ms << ", union " << start_hook_ms << " cap " << start_cap_ms
 +					  << "; old window fails:" << (hooked && start_storage_ms + 50 < old_hook ? " LOWER" : "")
 +					  << (hooked && start_storage_ms > old_hook + 50 ? " UPPER" : "") << (start_storage_ms > old_cap + 50 ? " CAP" : "") << "\n";
 +		}
