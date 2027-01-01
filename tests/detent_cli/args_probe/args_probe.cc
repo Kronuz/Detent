@@ -2,7 +2,8 @@
 // control, which parses its table through detent_cli::start and refuses an unknown word past a
 // program's `catch (const std::exception&)`; each other SHAPE is a reader outside the table and must
 // not compile. args_probes.sh compiles each and checks the first error is inside one of its blocks (a
-// shape may have one at namespace scope and one in a function).
+// shape may have one at namespace scope and one in a function); shapes 31-40 are the token kinds and the
+// lists' rule, and each log also names its rule.
 #include "detent_cli/args.hh"
 #include "detent_cli/config.hh"
 #include "detent_cli/host.hh"
@@ -24,10 +25,12 @@ struct Probe {
 	static constexpr std::string_view kValueRule = "--", kUnknown = "unknown argument: ";
 	static constexpr char kProgram[] = "probe";
 	static constexpr int kRefusedStatus = 9;
-	static constexpr E system{"--system", detent_cli::Kind::mode}, config{"--config", detent_cli::Kind::value};
-	static constexpr const E* all[]{&system, &config};
-	static constexpr E home{"ARGS_PROBE_HOME", detent_cli::Kind::variable};
-	static constexpr const E* variables[]{&home};
+	static constexpr E system{"--system", detent_cli::Kind::mode}, config{"--config", detent_cli::Kind::value},
+		workers{"--workers", detent_cli::Kind::refused, " was removed"};
+	static constexpr const E* all[]{&system, &config, &workers};
+	static constexpr E home{"ARGS_PROBE_HOME", detent_cli::Kind::variable},
+		workers_variable{"ARGS_PROBE_WORKERS", detent_cli::Kind::refused};
+	static constexpr const E* variables[]{&home, &workers_variable};
 	static constexpr E hidden{"--hidden", detent_cli::Kind::mode}; // in no list
 };
 // A command with positionals: NAME, then flags in any order.
@@ -164,6 +167,28 @@ struct Unlocated {
 	static constexpr const E* all[]{&system};
 };
 inline int configure_unlocated(const detent_cli::Host&, detent_cli::Args<Unlocated>) { return 0; }
+#elif SHAPE == 33 || SHAPE == 34 || SHAPE == 35 || SHAPE == 36 || SHAPE == 37 || SHAPE == 39 || SHAPE == 40 // a table whose one variable is the shape's entry
+#define ARGS_PROBE_NAME(x) #x
+struct Kinds {
+	using E = detent_cli::Entry<Kinds>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E any{"--any", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&any};
+	#if SHAPE == 33 // a value entry among the variables
+	static constexpr E entry{"ARGS_PROBE_VALUE", detent_cli::Kind::value};
+	#elif SHAPE == 34 || SHAPE == 39 // getenv reads HOME for "HOME=" where it matches to the first `=`
+	static constexpr E entry{"HOME=", detent_cli::Kind::variable};
+	#elif SHAPE == 35 // the same, its name made by `#`
+	static constexpr E entry{ARGS_PROBE_NAME(XDG_STATE_HOME=), detent_cli::Kind::variable};
+	#elif SHAPE == 36 // a name no variable has: a dot
+	static constexpr E entry{"ARGS_PROBE.PORT", detent_cli::Kind::variable};
+	#elif SHAPE == 37 // a name no variable has: a digit first
+	static constexpr E entry{"1ARGS_PROBE", detent_cli::Kind::variable};
+	#else // 40: a location variable as written
+	static constexpr E entry{"XDG_STATE_HOME", detent_cli::Kind::variable};
+	#endif
+	static constexpr const E* variables[]{&entry};
+};
 #endif
 
 // The probe image's configure, run and refuse: inline, so args_probes.sh's link of detent_cli's main
@@ -186,6 +211,11 @@ inline int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 	}
 	if (args.environment(Probe::home) != "probe-home") {
 		std::puts("FAIL control: the table's variable reads wrong");
+		return 1;
+	}
+	if (args.given(Probe::workers) || !args.given(Probe::workers_variable) ||
+		!detent_cli::testing::args<Probe>({"--config", "--workers"}).given(Probe::workers)) {
+		std::puts("FAIL control: the refused entries' presence reads wrong");
 		return 1;
 	}
 	if (!args.as<Command>().present(Command::system)) {
@@ -289,6 +319,16 @@ inline int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 	return detent_cli::testing::args<Nul>({}).environment(Nul::state).has_value();
 #elif SHAPE == 30 // a program's table that hands no words to ConfigInputs
 	return detent_cli::start(detent_cli::testing::argv({}), configure_unlocated, run, refuse);
+#elif SHAPE == 31 // the word after a refused flag
+	return args.first(Probe::workers).has_value();
+#elif SHAPE == 32 // a refused variable's value
+	return args.environment(Probe::workers_variable).has_value();
+#elif SHAPE == 33 || SHAPE == 34 || SHAPE == 35 || SHAPE == 36 || SHAPE == 37 || SHAPE == 40 // the table's entry read as a variable
+	return detent_cli::testing::args<Kinds>({}).environment(Kinds::entry).has_value();
+#elif SHAPE == 38 // given() of an entry that is not refused
+	return args.given(Probe::config);
+#elif SHAPE == 39 // the table alone, its variable never read
+	return detent_cli::testing::args<Kinds>({}).empty();
 #endif
 	return 0;
 }
@@ -303,6 +343,7 @@ inline int refuse(const std::exception& error) {
 // The probe's own main, which args_probes.sh also links beside detent_cli's main object: a duplicate.
 int main(int, char**) {
 	::setenv("ARGS_PROBE_HOME", "probe-home", 1);
+	::setenv("ARGS_PROBE_WORKERS", "1", 1);
 	return detent_cli::start(detent_cli::testing::argv({"--config", "file.json", "--color=never", "-v", "--system"}),
 		configure, run, refuse);
 }

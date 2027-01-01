@@ -50,8 +50,19 @@ names=("" "X1 a compared word" "X2 an index" "X3 a character matcher" "X4 a comp
 	"an Args made from words outside start" "take_logging under a table that names no LoggingInputs" \
 	"the logging words by a computed key" "a variable entry read as a flag" \
 	"a location variable by index, through ConfigInputs" "a table's own location variable named by #" \
-	"a table's own location variable with a NUL after it" "a program's table that lists no ConfigInputs")
-for shape in $(seq 1 30); do
+	"a table's own location variable with a NUL after it" "a program's table that lists no ConfigInputs" \
+	"the word after a refused flag" "a refused variable's value" "a value entry among the variables" \
+	"a variable named HOME=" "a variable named XDG_STATE_HOME= by #" "a variable's name with a dot" \
+	"a variable's name with a digit first" "given() of an entry that is not refused" \
+	"a variable named HOME= in a table never read" "a location variable as written, among the variables")
+# The rule each of shapes 31-40 breaks, as its log names it: a token's refusal text (args.hh) or the
+# lists' rule, ListedTable.
+rules=()
+rules[31]="no mode or value entry"
+rules[32]="no variable entry"
+rules[38]="an entry that is not refused"
+for shape in 33 34 35 36 37 39 40; do rules[$shape]="ListedTable"; done
+for shape in $(seq 1 40); do
 	# Each block of the shape: its #if/#elif line to the next #elif, #else or #endif.
 	blocks=$(awk -v shape="SHAPE == $shape " 'index($0, shape) && /^#(el)?if/ { from = NR; next }
 		from && /^#(elif|else|endif)/ { print from "-" NR; from = 0 }
@@ -73,6 +84,12 @@ for shape in $(seq 1 30); do
 		status=1
 		continue
 	fi
-	echo "PASS ${names[$shape]}: does not compile ($cxx): ${error##*error: }"
+	rule=${rules[$shape]:-}
+	if [ -n "$rule" ] && ! grep -qF -- "$rule" "$log"; then
+		echo "FAIL ${names[$shape]}: its log does not name its rule ($rule): $error"
+		status=1
+		continue
+	fi
+	echo "PASS ${names[$shape]}: does not compile ($cxx): ${error##*error: }${rule:+ [$rule]}"
 done
 exit $status

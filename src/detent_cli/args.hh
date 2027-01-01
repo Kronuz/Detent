@@ -35,29 +35,6 @@ enum class Answer { help, version, usage };
 template <class Table> class Args;
 struct Host;
 class Argv;
-// A test's words and Argv: detent_cli_testing (testing.cc) makes them, and no shipped image links it.
-class Refused;
-namespace testing {
-class Words;
-template <class Table> Args<Table> args(Words words);
-Argv argv(std::vector<std::string> words);
-std::string text(const Refused& refused);
-} // namespace testing
-// The tables a table hands its words to (Args::as): `using hands_to = detent_cli::Tables<A, B>;`.
-// Membership is detent_cli's own: `lists` is false for any other type.
-template <class... Listed> struct Tables {};
-template <class List, class Other> inline constexpr bool lists = false;
-template <class... Listed, class Other>
-inline constexpr bool lists<Tables<Listed...>, Other> = (std::is_same_v<Listed, Other> || ...);
-
-struct ConfigInputs; // config.hh
-// A table start runs: it hands its words to ConfigInputs, whose locations the location functions read
-// (config.hh) for every program, so the census prints them in each program's closure.
-template <class Table> concept ProgramTable = lists<typename Table::hands_to, ConfigInputs>;
-template <ProgramTable Table, class Configuration>
-int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
-	int (*refuse)(const std::exception&));
-
 // One input of TABLE. Only TABLE constructs one, as a constant, and none is copied: readers know an
 // entry by its address in the table.
 template <class Table> class Entry {
@@ -135,6 +112,33 @@ template <class Table> constexpr bool well_formed() {
 	return ok;
 }
 } // namespace detail
+
+// A table an Args is made of: each list holds only its kinds (detail::admits). Every maker of an Args
+// requires it (start, testing::args, Args::as), so a table that breaks it is refused where it is named.
+template <class Table> concept ListedTable = detail::well_formed<Table>();
+
+// A test's words and Argv: detent_cli_testing (testing.cc) makes them, and no shipped image links it.
+class Refused;
+namespace testing {
+class Words;
+template <ListedTable Table> Args<Table> args(Words words);
+Argv argv(std::vector<std::string> words);
+std::string text(const Refused& refused);
+} // namespace testing
+// The tables a table hands its words to (Args::as): `using hands_to = detent_cli::Tables<A, B>;`.
+// Membership is detent_cli's own: `lists` is false for any other type.
+template <class... Listed> struct Tables {};
+template <class List, class Other> inline constexpr bool lists = false;
+template <class... Listed, class Other>
+inline constexpr bool lists<Tables<Listed...>, Other> = (std::is_same_v<Listed, Other> || ...);
+
+struct ConfigInputs; // config.hh
+// A table start runs: it hands its words to ConfigInputs, whose locations the location functions read
+// (config.hh) for every program, so the census prints them in each program's closure.
+template <class Table> concept ProgramTable = ListedTable<Table> && lists<typename Table::hands_to, ConfigInputs>;
+template <ProgramTable Table, class Configuration>
+int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
+	int (*refuse)(const std::exception&));
 
 // What a reader takes, each made from an entry only at compile time, only when its list holds the
 // entry and only of its kind, so an entry in no list, in another or of another kind reaches no reader;
@@ -339,7 +343,7 @@ template <class Table> class Args {
 	// mode with its own.
 	template <class Other>
 	Args<Other> as() const
-		requires lists<typename Table::hands_to, Other>
+		requires lists<typename Table::hands_to, Other> && ListedTable<Other>
 	{
 		return Args<Other>(words_);
 	}
@@ -426,7 +430,7 @@ template <class Table> class Args {
 	template <ProgramTable T, class Configuration>
 	friend int start(Argv, Configuration (*)(const Host&, Args<T>), int (*)(const Configuration&),
 		int (*)(const std::exception&));
-	template <class T> friend Args<T> testing::args(testing::Words);
+	template <ListedTable T> friend Args<T> testing::args(testing::Words);
 	explicit Args(std::vector<std::string> words) : words_(std::move(words)) {}
 	const E* find(const std::string& word) const {
 		for (const auto* entry : Table::all)

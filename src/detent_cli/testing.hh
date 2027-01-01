@@ -18,7 +18,7 @@ class Words {
 
   private:
 	friend Words words(std::vector<std::string> words);
-	template <class Table> friend Args<Table> args(Words words);
+	template <ListedTable Table> friend Args<Table> args(Words words);
 	explicit Words(std::vector<std::string> words) : words_(std::move(words)) {}
 	std::vector<std::string> words_;
 };
@@ -27,7 +27,7 @@ Words words(std::vector<std::string> words);
 std::string text(const Refused& refused);
 
 // WORDS as TABLE's Args, as start builds a program's.
-template <class Table> Args<Table> args(Words words) { return Args<Table>(std::move(words.words_)); }
-template <class Table> Args<Table> args(std::vector<std::string> list) { return args<Table>(words(std::move(list))); }
+template <ListedTable Table> Args<Table> args(Words words) { return Args<Table>(std::move(words.words_)); }
+template <ListedTable Table> Args<Table> args(std::vector<std::string> list) { return args<Table>(words(std::move(list))); }
 
 } // namespace detent_cli::testing
