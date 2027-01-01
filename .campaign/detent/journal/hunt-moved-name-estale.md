@@ -1,6 +1,6 @@
 # hunt-moved-name-estale: journal
 
-State: evidence round at completion:e6e2d9c
+State: waiting on jobs 270101-031812-13b002 270101-031819-85494c 270101-031822-0c6ee7
 Quest: .campaign/detent/quests/hunt-moved-name-estale.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
