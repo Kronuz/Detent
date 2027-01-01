@@ -143,3 +143,4 @@ Design only, no product code. Revision 5 of `docs/design/restore.md` and its mod
   stays inside its 10 minutes on a loaded machine.
 - Ablation `no-seal` is now `no-close`; `cluster-blind`, `dropped-only`, `cursor-kept` and
   `mirror-unlabelled` went with the load rule and the table cluster they ablated.
+- `ruff format` and `ruff check` are clean on the model.

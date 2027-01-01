@@ -96,10 +96,15 @@ OLD_CA, NEW_CA = "ca0", "ca1"
 VOTERS, TXNS, JOB = 3, 3, "job1"
 CLOSE = "close"
 OLD_HEAD = 900  # the artifact header's revision, the export's cut
-OLD_ISSUED = 950  # every position and revision the old group issued is in 1..950 (Limits 1)
+OLD_ISSUED = (
+    950  # every position and revision the old group issued is in 1..950 (Limits 1)
+)
 OLD_GENERATIONS = 40  # every generation the old group issued is in 1..40
 FLOOR = ((OLD_HEAD >> 48) + 1) << 48  # F: the next era
-OLD_SEAL, NEW_SEAL = 900, 4  # relay seals are log indexes: the old group's above the new one's
+OLD_SEAL, NEW_SEAL = (
+    900,
+    4,
+)  # relay seals are log indexes: the old group's above the new one's
 TORN = "torn"
 OLD_DIRECTORY = 30  # the old group's directory head, held by an `all` agent (S1)
 NAMES = ("again", "dropme", "gone", "late", "ns")
@@ -182,7 +187,10 @@ MECHANISMS: dict[str, set[str]] = {
 # The ablations whose counterexample lies in the client phase: they run every combination, the
 # plain variables, and crash in that phase. The others run the first combination everywhere.
 CLIENT_PHASE = (
-    MECHANISMS["answer"] | MECHANISMS["stamp"] | MECHANISMS["file"] | MECHANISMS["procedure"]
+    MECHANISMS["answer"]
+    | MECHANISMS["stamp"]
+    | MECHANISMS["file"]
+    | MECHANISMS["procedure"]
 ) | {"old-ca", "keep-cluster", "replace-at-load", "layouts-ungated", "seal-uncovered"}
 
 
@@ -205,7 +213,9 @@ class Voter:
 class Gen:
     """One generation of a namespace in the agent's store."""
 
-    origin: str  # "old", "new" or "empty": the model's ground truth, never read by a client
+    origin: (
+        str  # "old", "new" or "empty": the model's ground truth, never read by a client
+    )
     cluster: str  # the cluster its cursor records
     position: int
     serial: int
@@ -353,9 +363,7 @@ def _derived(w: World) -> None:
 def _mirror_seal(w: World) -> None:
     for r in w.relays:
         r.table = {"seal": OLD_SEAL, "origin": "old", "names": set()}
-        r.stamp = (
-            OLD[0] if r.before == "rc4" else None
-        )  # release 1 keeps no stamp (D8)
+        r.stamp = OLD[0] if r.before == "rc4" else None  # release 1 keeps no stamp (D8)
 
 
 def _mirror_entries(w: World) -> None:
@@ -626,10 +634,10 @@ def stale_identifiers(w: World, v: Voter) -> list[str]:
     # W3: a key's revision is its namespace position (state.cc:380-382).
     if "wire.revision" in w.offered:
         base = w.floor("bootstrap")
-        if any(
-            1 <= base + k <= OLD_ISSUED for k in range(1, head(w, v) - base + 1)
-        ):
-            bad.append("[wire.revision] an old position matches a new one: a lost update")
+        if any(1 <= base + k <= OLD_ISSUED for k in range(1, head(w, v) - base + 1)):
+            bad.append(
+                "[wire.revision] an old position matches a new one: a lost update"
+            )
     # W4: a namespace first written after the restore (state.cc:169-175).
     if v.late and "wire.late" in w.offered and w.floor("late") + 1 <= OLD_ISSUED:
         bad.append(
@@ -835,7 +843,9 @@ def final(w: World) -> list[str]:
                 f"I8 [{KEY_OF.get(name, 'agent.entry')}] the agent holds the old group's {name}"
             )
     if s.directory is not None and (s.directory[0] != c or s.directory[1] > top):
-        bad.append("I8 [agent.directory] the agent keeps the old group's directory cursor")
+        bad.append(
+            "I8 [agent.directory] the agent keeps the old group's directory cursor"
+        )
     if any(g.origin == "old" for g in s.files):
         bad.append("I8 [agent.derived] the agent keeps the old group's files")
     for name in live:
@@ -849,7 +859,9 @@ def final(w: World) -> list[str]:
             key = "wire.ca" if r.ready else "relay.seal"
             bad.append(f"I6 [{key}] relay {n} never serves the new group")
     if w.producer["state"] == "old":
-        bad.append("I8 [producer.state] the producer uses the old group's session state")
+        bad.append(
+            "I8 [producer.state] the producer uses the old group's session state"
+        )
     for h in w.handles:
         for name, gen in h.attached.items():
             if gen.origin == "old":
@@ -1165,7 +1177,9 @@ class Run:
             r.table = None
             self.crash_point("relay discard")
         if r.stamp != c:
-            r.stamp = c  # an unstamped mirror, release 1's, is adopted: the upgrade path
+            r.stamp = (
+                c  # an unstamped mirror, release 1's, is adopted: the upgrade path
+            )
             self.crash_point("relay stamp")
 
     def relay_sync(self, n: int) -> bool:
@@ -1458,7 +1472,12 @@ def scenario_procedure(
             if not done:
                 note([f"I6 {tag}: the job did not finish"])
             else:
-                note([f"{b.split(' ', 1)[0]} {tag}: {b.split(' ', 1)[1]}" for b in final(full.w)])
+                note(
+                    [
+                        f"{b.split(' ', 1)[0]} {tag}: {b.split(' ', 1)[1]}"
+                        for b in final(full.w)
+                    ]
+                )
             # The first combination crashes everywhere; the others where they differ.
             first = 0 if whole or full.client_from is None else full.client_from
             for k, drop in itertools.product(
@@ -1473,7 +1492,10 @@ def scenario_procedure(
                     recover(run, how)
                     runs += 1
                     note(
-                        [f"{tag} crash {k} drop {drop} {how}: {f}" for f in run.w.failures]
+                        [
+                            f"{tag} crash {k} drop {drop} {how}: {f}"
+                            for f in run.w.failures
+                        ]
                     )
                 # I6 and I8 after a resume, and after a crash inside it, resumed again.
                 for k2 in itertools.count():
