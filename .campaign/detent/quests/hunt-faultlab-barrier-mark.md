@@ -23,6 +23,8 @@ None.
 
 Lead, 2026-12-29: hunt.md rows 25 and 21, one seam. Rows were "after release (D193)": v1.0.0 has shipped.
 
+Lead, 2026-12-30 (converge): ruling: Class: a dropped point leaves the crash model as if it never happened (round 1 F1-F4, round 2 F8-F9). It ends by one oracle, not more instance tests: the suite's drop_oracle becomes the reviewer's extended oracle (ext_oracle in .scratch/detent/review-hunt-faultlab-barrier-mark-r2/), every interleaving of open, stage, push, write, check and drop for up to three points, with points opening after drops, an op after each check and kept points staging a file, compared with the reference that runs only the kept points. Every branch of drop_mark, inode::forget (next_point, the pushed-bytes fallback) and file::stage's lookup has a mutant that this oracle kills, each a fails-without job. The F7 skip is narrowed to exactly F7's condition (F10).; the count resets after a design-lens APPROVE reviewed after it.
+
 ## May land early
 
 None.

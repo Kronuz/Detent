@@ -1,0 +1,20 @@
+--- a/tests/detent_authority/test_restart_wake.cc
++++ b/tests/detent_authority/test_restart_wake.cc
+@@ -570,6 +570,17 @@
+ 		// The cap: the owner's own syncs (any file) and the journal jobs' drive, which a start waits on.
+ 		const auto start_cap_ms =
+ 			synced_ms(started, start_to, [&](const SyncSpan &span) { return span.thread == owner; }) + drive_ms(startup, true);
++		{
++			// Probe (A1): the window anchored at `started`, start_ns long, that these checks replaced, and the checks it would fail.
++			const auto old_to = started + std::chrono::milliseconds(start_wall_ms);
++			const auto old_hook = synced_ms(started, old_to, start_awaited);
++			const auto old_cap = synced_ms(started, old_to, [&](const SyncSpan &span) { return span.thread == owner; }) + drive_ms(startup, true);
++			std::cout << "probe window " << name << " round " << round << ": slack " << elapsed_ms - start_wall_ms << " ms (elapsed "
++					  << elapsed_ms << ", start_ns " << start_wall_ms << "), storage " << start_storage_ms << " ms; old window syncs "
++					  << old_hook << " cap " << old_cap << "; lower " << start_lower_ms << ", union " << start_hook_ms << " cap " << start_cap_ms
++					  << "; old window fails:" << (hooked && start_storage_ms + 50 < old_hook ? " LOWER" : "")
++					  << (hooked && start_storage_ms > old_hook + 50 ? " UPPER" : "") << (start_storage_ms > old_cap + 50 ? " CAP" : "") << "\n";
++		}
+ 		if (round == 0) {
+ 			Writer opened;
+ 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {

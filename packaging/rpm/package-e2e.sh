@@ -1,8 +1,8 @@
 #!/bin/bash
 # The first run against the installed RPM (design C7, B9) in rpm.yml's rockylinux 8 container: the
 # docs' blocks as a login user (run_e2e.py --installed /usr --port 8317, user mode), the first
-# run's three commands as another (tests/release/services/first-run-e2e.sh), then system mode as
-# the units run it: the authority founds as `detent` with no configuration, /etc/detent stays as the package left it, the
+# run's commands, read from the formula's caveats, as another (tests/release/services/first-run-e2e.sh),
+# then system mode as the units run it: the authority founds as `detent` with no configuration, /etc/detent stays as the package left it, the
 # agent starts from the founded managed.json, the account's `detent set --system` publishes, and a
 # login user reads the agent's generation with --system. The units' text is checked too, since a container has no
 # systemd to sandbox them. Prints one PASS or FAIL line per check and exits 1 on any FAIL; `setup:`
@@ -55,7 +55,7 @@ done
 
 echo "== User mode: the docs' blocks as a login user"
 work=/srv/work
-mkdir -p "$work" && cp -R "$repository/site" "$repository/tests" "$repository/packaging" "$work/" &&
+mkdir -p "$work" && cp -R "$repository/site" "$repository/tests" "$work/" &&
 	chmod -R a+rX "$work" && chown -R alice "$work" || setup "$work"
 as alice HOME=/home/alice python3.12 -I "$work/tests/docs/run_e2e.py" --installed /usr --port 8317 --root "$work" \
 	>/root/e2e.log 2>&1
@@ -64,12 +64,11 @@ rc=$?
 if [ "$rc" = 0 ]; then tail -1 /root/e2e.log; else sed 's/^/    /' /root/e2e.log; fi
 check "run_e2e.py --installed /usr --port 8317 as alice exits 0 (exit $rc)" test "$rc" = 0
 
-echo "== User mode: the first run's three commands as a login user"
-as bob bash "$work/tests/release/services/first-run-e2e.sh" /usr /home/bob 25 <<'EOF'
-  detent-authority --daemonize
-  detent set search:max_results '{"default":25}'
-  detent get search:max_results
-EOF
+echo "== User mode: the first run's commands (the formula's caveats) as a login user"
+# The commands are the formula's caveats, heredoc body unindented as Ruby's <<~ does.
+caveats=$(sed -n '/^  def caveats$/,/^  end$/p' "$repository/packaging/homebrew/detent.rb" | sed -n '/<<~EOS/,/^    EOS$/p' |
+	sed '1d;$d;s/^      //')
+as bob bash "$work/tests/release/services/first-run-e2e.sh" /usr /home/bob 25 <<<"$caveats"
 rc=$?
 check "first-run-e2e.sh as bob exits 0 (exit $rc)" test "$rc" = 0
 

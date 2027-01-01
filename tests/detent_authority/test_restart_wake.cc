@@ -559,14 +559,17 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 		const auto startup = health(service);
 		const auto start_storage_ms = number(startup, "start_storage_wait_ns").value_or(0) / 1000000;
 		const auto start_wall_ms = std::min(elapsed_ms, number(startup, "start_ns").value_or(elapsed_ms * 1000000) / 1000000);
-		const auto start_hook_ms = synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
-											 [&](const SyncSpan &span) { return !span.history || span.thread == owner; });
+		// The start lasts start_wall_ms from run_began, somewhere in [started, started + elapsed]: the owner can
+		// begin late. The lower check reads [started, started + start_wall]: it ends by the start's end and no
+		// awaited sync precedes run_began, so it holds only the start's syncs. The upper and cap read the union.
+		const auto lower_to = started + std::chrono::milliseconds(start_wall_ms), start_to = started + std::chrono::milliseconds(elapsed_ms);
+		auto start_awaited = [&](const SyncSpan &span) { return !span.history || span.thread == owner; };
+		const auto start_lower_ms = synced_ms(started, lower_to, start_awaited);
+		const auto start_hook_ms = synced_ms(started, start_to, start_awaited);
 		const auto start_ms = elapsed_ms - start_storage_ms;
 		// The cap: the owner's own syncs (any file) and the journal jobs' drive, which a start waits on.
 		const auto start_cap_ms =
-			synced_ms(started, started + std::chrono::milliseconds(start_wall_ms),
-					  [&](const SyncSpan &span) { return span.thread == owner; }) +
-			drive_ms(startup, true);
+			synced_ms(started, start_to, [&](const SyncSpan &span) { return span.thread == owner; }) + drive_ms(startup, true);
 		if (round == 0) {
 			Writer opened;
 			for (unsigned attempt = 0; attempt < 50 && opened.code != 200; ++attempt) {
@@ -698,7 +701,7 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 			synced_ms(baseline, ended, [&](const SyncSpan &span) { return span.thread == owner; }) + journal_drive_ms + history_drive_ms;
 		const auto figure_wall_ms = std::chrono::duration_cast<std::chrono::milliseconds>(ended - baseline).count();
 		std::cout << name << " round " << round << ": start " << start_ms << " ms (" << elapsed_ms << " ms, storage "
-				  << start_storage_ms << " ms, syncs " << start_hook_ms << " ms, cap " << start_cap_ms << " ms, " << start_history_lagged
+				  << start_storage_ms << " ms, syncs " << start_lower_ms << " to " << start_hook_ms << " ms, cap " << start_cap_ms << " ms, " << start_history_lagged
 				  << " history syncs delayed), stop " << stop_ms << " ms (" << stopped_ms << " ms, storage "
 				  << stop_storage_ms << " ms, syncs " << hook_ms << " ms, cap " << stop_cap_ms << " ms, " << sync_lagged - stop_lagged
 				  << " delayed, blocks " << block_ms << " ms, " << before_ms << " ms before it, " << history_before_ms << " ms history's, " << stall_ms << " ms stalled); jobs " << number(stopped, "io_native_submitted").value_or(0) << " native, "
@@ -739,9 +742,9 @@ int restarts(const std::string &backend, bool hooked, std::string name = {}) {
 		job_lag_budget = 0;
 		if (hooked && !round && blocks_run != 2)
 			status = fail(in_round + " ran " + std::to_string(blocks_run) + " of its 2 blocks: the test did not exercise owner work in a storage wait");
-		if (hooked && start_storage_ms + 50 < start_hook_ms)
+		if (hooked && start_storage_ms + 50 < start_lower_ms)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage for " +
-						  std::to_string(start_hook_ms) + " ms of syncs in its start");
+						  std::to_string(start_lower_ms) + " ms of syncs in its start");
 		if (hooked && start_storage_ms > start_hook_ms + 50)
 			status = fail(in_round + " published " + std::to_string(start_storage_ms) + " ms of storage over " +
 						  std::to_string(start_hook_ms) + " ms of syncs in its start");

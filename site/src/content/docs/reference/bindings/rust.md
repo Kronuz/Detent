@@ -8,6 +8,18 @@ builds; cargo compiles no C++. Build CMake first with `DETENT_BUILD_RUST=ON`,
 which also runs `cargo build`; set `DETENT_BUILD_DIR` when the build directory
 isn't `<repo>/build`.
 
+A crate that depends on `detent-rust` directly gets the library's directory as
+`DEP_DETENT_READER_LIBDIR` in its build script, which turns it into an rpath so
+the binary starts with no `DYLD_LIBRARY_PATH` or `LD_LIBRARY_PATH`:
+
+```rust
+fn main() {
+    if let Some(dir) = std::env::var_os("DEP_DETENT_READER_LIBDIR") {
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", dir.to_string_lossy());
+    }
+}
+```
+
 ---
 
 ## `detent::Reader`

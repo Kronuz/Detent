@@ -11,13 +11,18 @@
 #include <vector>
 
 namespace detent::testing {
+// The store's size the writer opens it for: records and bytes of one generation, for both the disk
+// store's limits and its recovery. The default (zero) keeps the writer's own, sized for small stores.
+struct WriterLimits {
+	std::uint64_t records = 0, bytes = 0;
+};
 class GenerationWriter {
   public:
 	// How `selected` holds the knobs: an entry per namespace, as the agent writes it, or the disk store's
 	// one entry holding every namespace (`disk_store_entry`), which store-level tests read.
 	enum class Layout { OneEntry, PerNamespace };
 	// Creates the store directory (mode 0700) when it does not exist and opens it for publication.
-	explicit GenerationWriter(std::filesystem::path store, Layout layout = Layout::OneEntry);
+	explicit GenerationWriter(std::filesystem::path store, Layout layout = Layout::OneEntry, WriterLimits limits = {});
 	~GenerationWriter();
 	GenerationWriter(const GenerationWriter &) = delete;
 	GenerationWriter &operator=(const GenerationWriter &) = delete;

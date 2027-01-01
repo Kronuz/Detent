@@ -19,7 +19,8 @@ root=$(mktemp -d "$PWD/.scratch/attach.XXXXXX") || { echo "setup: scratch direct
 trap 'rm -rf "$root"' EXIT
 mkdir -p "$root/bin" "$root/files"
 # gh release view|create|upload against GH_STUB_STATE: `tag` (the tag is pushed), `release` (it
-# exists), `race` (another publisher creates it just before this create), assets/, and calls.
+# exists), `race` (another publisher creates it just before this create), assets/, and calls. A
+# create is logged as `TAG title=TITLE draft=yes|no` in created; without --verify-tag it makes the tag.
 cat >"$root/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 state=$GH_STUB_STATE
@@ -28,10 +29,24 @@ echo "$*" >>"$state/calls"
 case $2 in
 view) [ -e "$state/release" ] || { echo "release not found" >&2; exit 1; } ;;
 create)
-	[ -e "$state/tag" ] || { echo "tag $3 doesn't exist in the repo" >&2; exit 1; }
+	tag=$3 title= draft=no verify=no
+	shift 3
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--title) title=$2; shift ;;
+		--draft) draft=yes ;;
+		--verify-tag) verify=yes ;;
+		esac
+		shift
+	done
+	# Without --verify-tag, gh creates the missing tag itself.
+	if [ ! -e "$state/tag" ]; then
+		[ "$verify" = yes ] || : >"$state/tag"
+	fi
+	[ -e "$state/tag" ] || { echo "tag $tag doesn't exist in the repo" >&2; exit 1; }
 	if [ -e "$state/race" ]; then rm "$state/race" && : >"$state/release"; fi
 	[ ! -e "$state/release" ] || { echo "a release with the same tag name already exists" >&2; exit 1; }
-	: >"$state/release" && echo "$3" >>"$state/created"
+	: >"$state/release" && echo "$tag title=$title draft=$draft" >>"$state/created"
 	;;
 upload)
 	[ -e "$state/release" ] || { echo "release not found" >&2; exit 1; }
@@ -71,6 +86,10 @@ publish "${rpms[@]}"
 [ "$rc" = 0 ] && [ "$(creates)" = 1 ] && [ "$(assets)" = "detent-1.0.0-1.aarch64.rpm detent-1.0.0-1.x86_64.rpm " ] &&
 	pass "release absent: the RPM job creates it and attaches both RPMs" ||
 	fail "release absent: exit $rc, $(creates) creates, assets: $(assets); $(cat "$state/out")"
+
+[ "$(cat "$state/created")" = "v1.0.0 title=v1.0.0 draft=no" ] &&
+	pass "the release is created titled with its tag, published, not a draft" ||
+	fail "the created release: $(cat "$state/created")"
 
 fresh present tag release
 publish "${rpms[@]}"
@@ -121,13 +140,14 @@ GH_STUB_STATE=$state PATH="$root/bin:$PATH" gh release upload v1.0.0 "${rpms[@]}
 	fail "the stand-in accepted an upload with no release"
 
 # Wiring: each publisher attaches through attach.sh, and nothing else uploads or creates a release.
-rpm=$repo/.github/workflows/rpm.yml action=$here/action.yml
+rpm=$repo/.github/workflows/rpm.yml bottles=$repo/.github/workflows/bottles.yml action=$here/action.yml
 grep -qF 'bash .github/actions/build-bottle/attach.sh "${GITHUB_REPOSITORY}" "${TAG}" dist/*.rpm' "$rpm" &&
 	pass "rpm.yml attaches the RPMs through attach.sh" || fail "rpm.yml does not run attach.sh on dist/*.rpm"
-grep -qF 'bash "${{ github.action_path }}/attach.sh" "${{ inputs.repository }}" "${{ inputs.tag }}" ./*.bottle.tar.gz' "$action" &&
-	pass "the bottle action attaches the bottle through attach.sh" || fail "action.yml does not run attach.sh on the bottle"
-others=$(grep -nE 'gh release (upload|create)|action-gh-release' "$rpm" "$action")
-[ -z "$others" ] && pass "no other step of rpm.yml or action.yml uploads or creates a release" ||
+grep -qF 'bash .github/actions/build-bottle/attach.sh "${GITHUB_REPOSITORY}" "${TAG}" tar/*.bottle.tar.gz' "$bottles" &&
+	pass "bottles.yml attaches the bottles through attach.sh" ||
+	fail "bottles.yml does not run attach.sh on tar/*.bottle.tar.gz"
+others=$(grep -nE 'gh release (upload|create)|action-gh-release' "$rpm" "$bottles" "$action")
+[ -z "$others" ] && pass "no other step of rpm.yml, bottles.yml or action.yml uploads or creates a release" ||
 	fail "another step publishes: $others"
 
 exit $status

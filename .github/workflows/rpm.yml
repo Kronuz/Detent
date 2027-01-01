@@ -36,6 +36,7 @@ on:
       - src/CMakeLists.txt
       - src/**/CMakeLists.txt
       - tests/release/services/first-run-e2e.sh
+      - .github/actions/build-bottle/**
       - tests/docs/**
       - site/src/content/docs/**
       - .github/workflows/rpm.yml
@@ -250,6 +251,16 @@ jobs:
           docker run --rm -v "${GITHUB_WORKSPACE}:/w:ro" rockylinux:8 \
             bash /w/packaging/rpm/package-e2e.sh /w "/w/dist/${rpm_file}"
 
+  # attach.sh against a stand-in gh (.github/actions/build-bottle/attach_test.sh): the release job's
+  # upload and the bottle attach job both run it.
+  attach-test:
+    name: attach.sh dry run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: bash .github/actions/build-bottle/attach_test.sh
+
   # detent set as root, as a login user under --system, and held while a second user plants S
   # (docs/mechanisms/producer-state.md): the installed detent, which runs the installed detent-agent
   # beside it, and detent-agent's hold-hooked twin, test_set, built static here so it runs on the
@@ -284,7 +295,7 @@ jobs:
 
   release:
     name: Check the version and publish
-    needs: [test, state-door, founding, agent-default-source, package-e2e, producer]
+    needs: [test, state-door, founding, agent-default-source, package-e2e, producer, attach-test]
     if: ${{ github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/') }}
     # The only job that writes: a branch push never runs it.
     permissions:

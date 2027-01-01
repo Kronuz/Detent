@@ -9,8 +9,7 @@ Main's fresh first read with resident data is measured for repeatability, with n
 
 ## Acceptance criteria
 
-- A1 Repeatability in the four 10K cells: at least five runs of 200 per cell at one main commit, each a strict job of at most 30 minutes (D135), reporting count below 1 ms, p50, p99 and max. Evidence: strict jobs tagged `--for A1`, and [artifact] `docs/perf/first-read-repeat.md` citing every job id.
-- A2 The 5M cell: 200 fresh first reads of an agent-prepared `5000000-restore-r12` store, publisher running and stopped, measured from `detent_open` entry to the first checked value (reader.md T2): strict jobs tagged `--for A2`.
+- A1 Repeatability in the four 10K cells: at least five runs of 200 per cell at one main commit, each a strict job of at most 30 minutes (D135), reporting count below 1 ms, p50, p99 and max. Evidence: strict jobs tagged `--for A1`, and [artifact] `docs/results/first-read-repeat.md` citing every job id (outside the script directory, so the jobs stay docs-apart).
 - A3 A noise floor: two A/A runs at the same commit, and their difference recorded beside every cell: strict jobs.
 - A4 Every run that misses 200/200 has the phases of its slowest samples recorded (`first-read-gate.sh profile`): strict jobs.
 - A5 The runner's counting rule passes a self-test on fixed numbers: a job at level `none`.
@@ -24,9 +23,13 @@ None.
 
 Lead, 2026-12-29: first step of rc2-client-performance, measurement only. Runs are strict (D135); the M3 row's "exclusive" reads as strict under D135. A miss is a result, never retried to a pass.
 
+Lead, 2026-12-29: the 5M cell (former A2) moves to quest rc2-first-read-5m. Main has no writer of a 5M store the reader core reads: the r12 store is gone, and first_read_export writes the old one-entry table (jobs 261229-193500-f37cf1, 261229-195627-7e0531). Fixing the export here would change code under the 22 queued 10K jobs at Detent:6ce44687.
+
 Owner decisions this step flags, not decided here:
 1. A6, the reader metadata capsule (D27 was the owner's). Adopting it changes refusal behavior. Retiring it ends a prototype the owner commissioned (5M acceptance fails three of four rows). The choice belongs to the owner.
 2. The milestone wording conflicts with D135. The M3 validation row says "exclusive" and D135 says strict. The lead reconciles this, not the owner.
+
+Lead, 2026-12-30 (converge): extended by 1 rounds: D277.
 
 ## May land early
 

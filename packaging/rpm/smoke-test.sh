@@ -17,7 +17,8 @@ install_packages() { # PACKAGE...: through this distribution's package manager
 	elif command -v tdnf >/dev/null 2>&1; then
 		tdnf install -y "$@"
 	elif command -v zypper >/dev/null 2>&1; then
-		zypper --non-interactive install --allow-unsigned-rpm "$@"
+		# 106 (ZYPPER_EXIT_INF_REPOS_SKIPPED): installed, though a repository could not be refreshed.
+		zypper --non-interactive install --allow-unsigned-rpm "$@" || [ $? -eq 106 ]
 	else
 		fail "no supported package manager"
 	fi

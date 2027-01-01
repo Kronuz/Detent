@@ -324,6 +324,14 @@ if(TARGET detent::local_publication)
   add_test(NAME test_local_derived_names COMMAND test_local_derived_names)
 endif()
 
+if(TARGET detent::seeded_image AND TARGET detent::reader)
+  add_executable(test_local_seeded_image test_seeded_image.cc)
+  target_include_directories(test_local_seeded_image PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
+  target_link_libraries(test_local_seeded_image PRIVATE detent::seeded_image detent::reader)
+  add_test(NAME test_local_seeded_image COMMAND test_local_seeded_image --digests
+           "${CMAKE_CURRENT_SOURCE_DIR}/seeded_image.sha256")
+endif()
+
 add_executable(test_local_paged_canonical_copy test_paged_canonical_copy.cc)
 target_include_directories(test_local_paged_canonical_copy PRIVATE "${PROJECT_SOURCE_DIR}/src/detent_local")
 target_link_libraries(test_local_paged_canonical_copy PRIVATE detent::local_canonical_copy detent::local_builder)
