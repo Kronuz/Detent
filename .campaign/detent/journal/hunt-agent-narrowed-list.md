@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: evidence round at aaa5f0663b04
+State: waiting on jobs 270101-025324-4a825f (suite), CI (A3)
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
