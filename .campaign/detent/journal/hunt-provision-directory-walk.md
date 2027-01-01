@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 270101-164412-c2df05 270101-162030-1639e5 270101-162039-1935a8 270101-162049-2de969 270101-162057-9824e3 270101-162106-ae93d9
+State: waiting on jobs 270101-170428-82d024
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
