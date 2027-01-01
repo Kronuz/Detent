@@ -22227,6 +22227,19 @@
       "id": "msg-1762",
       "notice": "skill landed 930365fec3a4d317bbfb67efac8eba056736dd20",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:930365f campaign: land traced-parity (#95)"
+    },
+    {
+      "announced": {
+        "at": "2026-12-31T19:00:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2026-12-31T19:00:40",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: traced-parity (agent-campaign:930365f) installed; Linux-only, no change for Detent's macOS jobs",
+      "id": "msg-1763",
+      "notice": "skill installed 930365fec3a4d317bbfb67efac8eba056736dd20",
+      "text": "campaign skill: agent-campaign:930365f installed here, 1 commit: agent-campaign:930365f campaign: land traced-parity (#95)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
