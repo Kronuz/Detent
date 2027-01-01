@@ -1,6 +1,6 @@
 # roadmap-v1-1: journal
 
-State: ready for review
+State: waiting on jobs 270101-155248-fc3801
 Quest: .campaign/detent/quests/roadmap-v1-1.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,7 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `site/src/content/docs/roadmap.md`: "## v1.1" lists D284's items (operator input doors, short strings steps 1 and 2, `detent set` latency, client performance with reader-s7-s9, the three removals) and "## v1.2" (RC-3, RC-4, detent-image); "## Not Scheduled" keeps the five public groups |
-| A2 | pending: jobs in State |
+| A2 | job 270101-155248-fc3801 (check_docs, site build, link check), pending |
 | A3 | [manual] the lead reads the page against D284, CHANGELOG.md and the code |
 
 ## Result
