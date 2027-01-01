@@ -230,6 +230,8 @@ Release: 4 items (R1, R2, a working install, no lost data), served by 6 quests; 
 | M3 Client performance (RC-2) | rc2-client-performance, reader-s7-s9 | Sub-millisecond resident-data first read held, 200/200, exclusive, on `main` |
 | M4 Capacity and restoration (RC-3, RC-4) | rc3-sustained-capacity, namespace-s4-s10, rc4-restoration | Published operating envelope; fresh three-voter restore |
 | M5 Release candidate (RC-5) | rc5-release-candidate | Platform/sanitizer matrix, clean install, service lifecycle, upgrade and rollback; tagged release |
+| v1.1 (D284) | operator-input-doors, short-string-codec step 2, set-latency-floor, rc2-client-performance, reader-s7-s9, legacy-i, v1-codec-removal, worker-pump-removal | Full CI matrix and sanitizers on `main`; RC-2's sub-millisecond first read held 200/200, exclusive; tagged v1.1.0 on the owner's word |
+| v1.2 (D284) | rc3-sustained-capacity, namespace-s9-s10 (detent-image), rc4-restoration | Published operating envelope; fresh three-voter restore; tagged on the owner's word |
 | After the release: the public roadmap | (none yet: `website/src/content/docs/roadmap.md`, Knob Model to Qualification, when the owner schedules them) | none until scheduled |
 
 The rows follow the plans' own order. A finished Stage 6 component sits in the Stage 6 row; the

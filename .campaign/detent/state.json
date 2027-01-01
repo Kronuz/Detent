@@ -74967,6 +74967,8 @@
     "roadmap-v1-1": {
       "accepted": {},
       "after": [],
+      "base": "c1da2d6c768c9004ace26c0d0fee1512abd969a3",
+      "branch": "quest/detent/roadmap-v1-1",
       "checks": [
         {
           "cmd": "cd site && npm ci && npm run build",
@@ -74986,9 +74988,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The public roadmap page states today's state and the v1.1 and v1.2 scope",
-      "updated": "2027-01-01T15:41:40"
+      "updated": "2027-01-01T15:41:58",
+      "worktree": "../Detent-wt/detent/roadmap-v1-1"
     },
     "rpc-lane-codec": {
       "accepted": {
