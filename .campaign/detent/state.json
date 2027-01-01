@@ -46122,7 +46122,8 @@
         "test/mutants.py",
         "test/host_test.cc",
         "test/lost_bound_test.cc",
-        "test/journal_reopen_test.cc"
+        "test/journal_reopen_test.cc",
+        "docs/mechanisms/lost-bound.md"
       ],
       "journal": "../Detent-wt/detent/hunt-journal-lost-once",
       "landed": [],
@@ -46136,7 +46137,7 @@
       "risk": "normal",
       "status": "active",
       "title": "A journal host marks lost ids in one place",
-      "updated": "2027-01-01T10:42:41",
+      "updated": "2027-01-01T11:10:22",
       "worktree": "../journal-wt/detent/hunt-journal-lost-once"
     },
     "hunt-journal-mutants": {
