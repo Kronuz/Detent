@@ -1,6 +1,6 @@
 # hunt-journal-multiloop-lost: journal
 
-State: waiting on jobs 270101-144957-a0f2fd 270101-145114-7f1803 270101-145118-9bbd19 270101-145122-a1b548
+State: ready for review
 Quest: .campaign/detent/quests/hunt-journal-multiloop-lost.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Evidence jobs for A1/A2 (see Evidence), then lead reads the diff.
+1. Lead: read the diff; decide the CMakeLists.txt registration (Blocked on); A3 CI run pending.
 
 ## Blocked on
 
@@ -34,15 +34,14 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | pending |
-| A2 | pending |
+| A1 | 270101-144957-a0f2fd (multi_loop_lost passes at 4c7d35c, 1084 checks), 270101-145118-9bbd19 (mutants_apply_test: every mutant applies); fails without: 270101-145114-7f1803 (mutant settle-skips-last-loop: FAIL group 2 on loop 3 stays lost at restart 0; FAIL group 200002 on loop 3 stays lost; FAIL group 2 stays refused; only loop 3 fails) |
+| A2 | 270101-145122-a1b548 (suite, 257/257 pass); diff vs main touches only test/placement_test.cc (one added function and list entry) and test/mutants.py (one added mutant) |
+| A3 | CI on the pushed branch at 4c7d35c41564 (running when written) |
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+journal:4c7d35c adds placement_test case multi_loop_lost and mutant settle-skips-last-loop (test/placement_test.cc, test/mutants.py only). A 4-loop host where every loop loses a victim group (and the fillers sharing its zeroed segments): each id the first open finds lost stays lost and refused through two reopens after retention recycles the damage, ~1,000 value checks. The mutant marks no lost id of the last loop only when loops_ > 1; lost_retention (one loop) cannot kill it, multi_loop_lost does, by value, on loop 3 only. Left open: ctest does not run the case until CMakeLists.txt lists it (Blocked on).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+One victim per loop (not the probe's two of four) so a mutant aimed at any single loop is killed. Writers after the first open are fresh groups created then, not the tail fillers: retention forwarded a victim's record into the active segment of loop 3, and zeroing it lost the tail group. The mutant is aimed at the last loop and gated on loops_ > 1, so it is the one the one-loop test cannot see.
