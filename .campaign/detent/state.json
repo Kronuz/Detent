@@ -22654,6 +22654,19 @@
       "id": "msg-1793",
       "notice": "skill installed 27fd56775475a069e686bc42c68048dec0c1428e",
       "text": "campaign skill: agent-campaign:27fd567 installed here, 1 commit: agent-campaign:27fd567 campaign: land gate-callers-rest (#102)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T09:40:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T09:40:23",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted dotfiles:667c613",
+      "id": "msg-1794",
+      "origin": "campaign-v3",
+      "text": "campaign skill: gate-callers-rest landed (agent-campaign:27fd567, PR #102), installed as dotfiles:667c613. Every send now goes through one entry, mail.sending, under the move gate (campaign.reached, post and send_message are gone); a quest drop tells each dependent once; an uncontended gate takes a non-blocking fast path with no thread. Nothing to do on your side: the worker restarts on it after its tick."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
