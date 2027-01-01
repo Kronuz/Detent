@@ -46311,18 +46311,58 @@
         "test/**",
         "CMakeLists.txt"
       ],
-      "journal": "../Detent-wt/detent/hunt-journal-multiloop-lost",
-      "landed": [],
+      "journal": "",
+      "landed": [
+        {
+          "at": "2027-01-01T15:24:39",
+          "ci": {
+            "commit": "492b2c88d38780798f0ae97d684e7d4072ac9933",
+            "runs": [
+              53198724064
+            ]
+          },
+          "commit": "492b2c88d38780798f0ae97d684e7d4072ac9933",
+          "criteria": {
+            "A1": "270101-145920-cd7b75, 270101-145923-056c3d; fails without: 270101-145931-2025d4",
+            "A2": "270101-145927-6b570d",
+            "A3": "CI green at 492b2c88d387"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure -j4 --timeout 600",
+              "commit": "492b2c88d38780798f0ae97d684e7d4072ac9933",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-145927-6b570d",
+              "level": "light",
+              "seconds": 98.4,
+              "state": "done",
+              "what": "hunt-journal-multiloop-lost check suite at 492b2c88d387"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "492b2c88d38780798f0ae97d684e7d4072ac9933",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "6e18b9c2e9d3fb75dbccb9a49229cda63038d996",
+          "reason": "",
+          "tested": "492b2c88d38780798f0ae97d684e7d4072ac9933"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "low",
-      "status": "active",
+      "status": "landed",
       "title": "The journal suite opens a multi-loop host with lost ids",
-      "updated": "2027-01-01T14:58:31",
-      "worktree": "../journal-wt/detent/hunt-journal-multiloop-lost"
+      "updated": "2027-01-01T15:24:43",
+      "worktree": ""
     },
     "hunt-journal-mutants": {
       "accepted": {},
