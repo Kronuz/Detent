@@ -44582,19 +44582,61 @@
         "tests/detent_delivery/test_namespace_coordinator.cc",
         "tests/detent_delivery/coordinator_agent_fixture.hh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T04:18:32",
+          "ci": {
+            "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+            "runs": [
+              53118620109,
+              53117656179,
+              53117656529
+            ]
+          },
+          "commit": "6ae08d27f3ce571c7df8fe2ed8e2ab0770eed968",
+          "criteria": {
+            "A1": "270101-030949-50bf25; fails without: 270101-022916-0f86f6, 270101-031125-041a72, 270101-031142-f30a74, 270101-031148-6c101f, 270101-031154-f21ca8",
+            "A2": "270101-032100-0d82ca",
+            "A3": "CI green at 809a7075b49a"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "966785b4f1ebb2b47745ff5cb8e0fc163831eea2",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-031131-57c64c",
+              "level": "light",
+              "seconds": 990.9,
+              "state": "done",
+              "what": "hunt-agent-narrowed-list check suite at 966785b4f1eb"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "809a7075b49af6a86c87c10c36e40c785f7015d2",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "49187bdfe8ba72222bee4a530987d23ca7c33660",
+          "reason": "",
+          "tested": "809a7075b49af6a86c87c10c36e40c785f7015d2"
+        }
+      ],
       "lenses": [
         "correctness"
       ],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "review",
+      "status": "landed",
       "title": "An agent whose namespace list narrows stops serving the names it dropped",
-      "updated": "2027-01-01T04:17:01",
-      "worktree": "../Detent-wt/detent/hunt-agent-narrowed-list"
+      "updated": "2027-01-01T04:18:59",
+      "worktree": ""
     },
     "hunt-authority-routes-one-place": {
       "accepted": {},
