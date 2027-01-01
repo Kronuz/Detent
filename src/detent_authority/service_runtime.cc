@@ -22,6 +22,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <http_owned_stream.h>
+#include <logger.h>
 #include <time.h>
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
 #include <completion/asio_completion.h>
@@ -1514,8 +1515,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 									slot.retiring = true;
 								}
 							}
-						} catch (const std::length_error &) {
+						} catch (const std::length_error &error) {
 							export_limits.add();
+							// One line per stopped export: the slot retires here, so a retry is a new export.
+							L_WARNING("detent-authority: frames export for session {} (producer {}) stopped at a limit: {}; {}",
+									  hex(slot.task->session), slot.task->admission->credential->producer, error.what(),
+									  delivery.started ? "stream cut" : "answered 503 distribution_unavailable");
 							terminate();
 						} catch (const std::exception &) {
 							frames_errors.add();

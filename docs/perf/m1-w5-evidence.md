@@ -126,9 +126,8 @@ done
 # 2. Input classes (drivers write .scratch/id/{old,new}); the reports go to docs/perf/m1-w5-evidence.
 quiet light id 40 "identity drivers" -- tools/w5/run_both.sh .scratch/build-old .scratch/build-new .scratch/id
 tools/w5/identity_report.sh .scratch/id docs/perf/m1-w5-evidence
-# 3. Classic replay: needs an authority daemon that still has the classic profile, one per arm (OLD_DAEMON, and F7267D5_DAEMON built at Detent:f7267d5).
-python3 -I tools/w5/http_replay.py --daemon OLD_DAEMON --out .scratch/replay-old --port 18402
-python3 -I tools/w5/http_replay.py --daemon F7267D5_DAEMON --out .scratch/replay-new --port 18401
+# 3. Replay: each arm's authority, three voters over its TLS fixture, through the routes it serves.
+quiet light replay 20 "replay" -- tools/w5/run_replay.sh .scratch/build-old .scratch/replay-old 18402   # and build-new, port 18401
 python3 -I tools/w5/replay_compare.py .scratch/replay-old .scratch/replay-new
 # 4. Hot path (each under quiet exclusive, at most ten minutes).
 quiet exclusive ab-read 10 "A/B read" -- tools/w5/run_ab.sh read 6 .scratch/ab/read

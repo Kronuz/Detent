@@ -16,8 +16,7 @@ A release mutant counts as killed only when a value or record line fails; a harn
 
 ## Contracts
 
-<What this quest provides or consumes (APIs, formats, protocols), stated precisely enough that a
-quest depending on it can start before it lands.>
+None.
 
 ## Decisions
 
@@ -25,8 +24,7 @@ Lead, 2026-12-30: one hunt for the class "a mutant result that is not a kill cou
 
 ## May land early
 
-<Internal code behind tests, unless the quest is a format, wire or public API. "None" when
-everything waits for the review; `land --upto` refuses then.>
+None.
 
 ## Tasks
 
