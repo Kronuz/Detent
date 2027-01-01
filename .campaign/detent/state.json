@@ -44354,6 +44354,8 @@
     "hunt-agent-narrowed-list": {
       "accepted": {},
       "after": [],
+      "base": "c5f63e65b0011a34ba2abecd86b7d6355b99b9ed",
+      "branch": "quest/detent/hunt-agent-narrowed-list",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -44381,9 +44383,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "An agent whose namespace list narrows stops serving the names it dropped",
-      "updated": "2027-01-01T02:22:33"
+      "updated": "2027-01-01T02:23:07",
+      "worktree": "../Detent-wt/detent/hunt-agent-narrowed-list"
     },
     "hunt-authority-routes-one-place": {
       "accepted": {},
