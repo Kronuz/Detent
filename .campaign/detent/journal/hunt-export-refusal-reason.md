@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs 270101-074941-f95e9c 270101-074945-f3f27a (A1 reruns at 3fe0dfed) and CI; R1 jobs done
+State: waiting on CI at 0a7ea510 (all jobs done); then `campaign accept ... correctness --confirm R1=270101-073633-8cf617`
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
