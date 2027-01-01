@@ -1,6 +1,6 @@
 # hunt-rust-dependent-rpath: journal
 
-State: evidence round at 4c67922418a3
+State: waiting on jobs 270101-105018-c2bb87 270101-105022-4f6248 270101-105025-ecdde5 270101-105027-94db8a
 Quest: .campaign/detent/quests/hunt-rust-dependent-rpath.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,7 +17,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Submit the evidence round (A1 head + mutant, A2 head and main), wait, fill Evidence and Result.
+1. Wait for the jobs (A1 head c2bb87, A1 mutant 4f6248, A2 head ecdde5, A2 main 94db8a), fill Evidence and Result.
 
 ## Blocked on
 
