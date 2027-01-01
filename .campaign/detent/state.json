@@ -22514,6 +22514,21 @@
       "id": "msg-1783",
       "notice": "skill installed a128eba38cefc5441a5aacd4b2cfcea3c2284f2e",
       "text": "campaign skill: agent-campaign:a128eba installed here, 1 commit: agent-campaign:a128eba campaign: land files-append (#100)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T04:16:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T04:16:39",
+      "by": "campaign",
+      "closed": "accepted and landed",
+      "id": "msg-1784",
+      "settles": {
+        "todo": "19f1e6b7"
+      },
+      "text": "to do, critical path first:\ntodo: resume hunt-agent-narrowed-list (its journal waits on jobs 270101-031131-57c64c and 270101-032100-0d82ca, which passed 3 min ago; new): `campaign status hunt-agent-narrowed-list`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
