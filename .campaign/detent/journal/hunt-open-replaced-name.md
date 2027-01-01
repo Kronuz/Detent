@@ -1,6 +1,6 @@
 # hunt-open-replaced-name: journal
 
-State: waiting on jobs 270101-000315-fa9f22 270101-000319-729ad3 270101-000328-dac454 270101-000336-7d871b 270101-000339-346e7d
+State: ready for review (F1 fixed at completion:40da064: jobs 270101-000315-fa9f22 270101-000319-729ad3 270101-000328-dac454 270101-000336-7d871b 270101-000339-346e7d passed; CI run 53098029643 queued)
 Quest: .campaign/detent/quests/hunt-open-replaced-name.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -17,8 +17,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read round 3 jobs at completion:40da064 (head 270101-000315-fa9f22, a1 270101-000319-729ad3, a2 270101-000328-dac454, a3 270101-000336-7d871b, suite 270101-000339-346e7d) and CI; then `campaign accept hunt-open-replaced-name correctness --confirm F1=<suite job>`, State ready for review.
-2. N3: the A4 row now names the exact strings (done below). N1, N2: Follow-ups.
+1. Lead: read CI run 53098029643 at completion:40da064 to a terminal state (runners were saturated at hand-off; freebsd passed, the rest queued). If green: `campaign accept hunt-open-replaced-name correctness --confirm F1=270101-000339-346e7d` (the suite job; F1's without-fix failure is CI run 53090760962 at completion:7505bac, linux-tsan). If linux-tsan fails: read its `race:` line (the most reopens in one open) before changing the pause.
+2. N3: the A4 row now names only paths (the tool read a backticked exception as a path); the artifact text was already right. N1, N2: Follow-ups.
 
 ## Blocked on
 
@@ -39,7 +39,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | A2 | 270101-000315-fa9f22; fails without: 261231-225110-0423f8, 261231-231132-dbb7ce, 270101-000328-dac454 |
 | A3 | 270101-000315-fa9f22; fails without: 261231-225114-0d599c, 261231-231136-3899c2, 270101-000336-7d871b |
 | A4 | [artifact] `docs/mechanisms/open-existing.md` (rule table, moved name, pause, bound 16, the ENOENT system_error) and `CHANGELOG.md` (2026-12-31, Fixed) |
-| A5 | ci:ci (CI run 53098029643 at completion:40da064, pending) |
+| A5 | `ci:ci` (CI run 53098029643 at completion:40da064, queued at hand-off; run 53093387267 at completion:25c2ac2, same library code, passed every leg) |
 
 Round 3 values (completion:40da064): head 270101-000315-fa9f22 `unpaused: 96989 opens beside 5001 renames: 4805 met st_nlink == 0 (0 with the name still on that inode) in 4805 runs; longest run 1 opens`, `race: 48961 opens (3078 reopens, at most 1 in one open) beside 5002 renames: 0 refused, 0 wrong`, ok; a1 `3134 refused`, FAIL line 198 (breach message); a2 FAIL line 227 `opens: 1001`; a3 FAIL line 250 `st_nlink == 2 ... got: opened`; suite 270101-000339-346e7d 30/30. Round 2 (completion:07391aa) and round 1 (completion:7505bac) values below.
 
