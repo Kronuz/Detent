@@ -1,6 +1,6 @@
 # hunt-export-refusal-reason: journal
 
-State: waiting on jobs 270101-073626-7d6769 270101-073628-417c44 270101-073633-8cf617 (R1: A2 pass at head, A2 fails-without at 9ce88454, suite) and CI
+State: waiting on jobs 270101-074941-f95e9c 270101-074945-f3f27a (A1 reruns at 3fe0dfed) and CI; R1 jobs done
 Quest: .campaign/detent/quests/hunt-export-refusal-reason.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,9 +39,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-070406-ea6ed0, 270101-070719-154d88; fails without: 270101-072016-8bc911 |
+| A1 | 270101-074941-f95e9c, 270101-074945-f3f27a (reruns at 3fe0dfed); fails without: 270101-072016-8bc911 |
 | A2 | 270101-073626-7d6769 (adds R1's bound test); fails without: 270101-070639-d9ab46 (refusal dropped), 270101-073628-417c44 (bound dropped) |
-| A3 | 270101-070624-57dd0d (whole suite green, existing frames and coordinator tests unchanged) |
+| A3 | 270101-073633-8cf617 (whole suite green at the R1 round; R1 fails without: 270101-073628-417c44, test_delivery_namespace_session failed at the mutant) |
 | A4 | CI on the pushed head (pending) |
 
 Failed iteration jobs named above under Doing (3d8b06, e91793, 00e811): each a fix of my own new test, not of main. Mutant 41651e/392f5cbc was stale for the tool and is superseded by 8bc911.
