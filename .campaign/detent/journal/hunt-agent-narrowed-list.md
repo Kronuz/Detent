@@ -1,6 +1,6 @@
 # hunt-agent-narrowed-list: journal
 
-State: evidence round at 016daef4c9d6
+State: waiting on jobs 270101-031131-57c64c (suite) 270101-031125-041a72 270101-031142-f30a74 270101-031148-6c101f 270101-031154-f21ca8 (mutants), CI
 Quest: .campaign/detent/quests/hunt-agent-narrowed-list.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -21,6 +21,13 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 ## Blocked on
 
 Nothing.
+
+## Fix round 1 (correctness review CHANGES at aaa5f066)
+
+Code 016daef4. F1: F32 now keeps m and drops b (b sorts first). F2: `unfollowed()` lists selected and failed stored names not in `followed`; apply's drop and the idle path use it. The F32 test ends with a restart where b's `.live` is removed (b fails verification) and b is unlisted: a reader can no longer open it.
+- Pass at 016daef4: 270101-030949-50bf25. Suite: 270101-031131-57c64c.
+- Fails-without (mutants are branches mutant/nl2-*, each head minus one line): note_published guard 270101-031125-041a72 (71d15826); compact guard (F1) 270101-031142-f30a74 (6bb193a8); failed drop (F2) 270101-031148-6c101f (e0a7bf91); request_repair guard 270101-031154-f21ca8 (5c767582, F3/F2: repair guard now load-bearing).
+- F3 reconcile guard stays untested (nit); F4 left.
 
 ## Evidence
 
