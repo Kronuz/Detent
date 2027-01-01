@@ -22913,6 +22913,21 @@
       "closed": "lead: file set widened (generation_file_access.hh, test_trusted_paths.cc, directory_internal.hh); sticky: one rule, the reader accepts a sticky ancestor as provisioning does",
       "id": "msg-1812",
       "text": "hunt-provision-directory-walk, addendum to msg-1811: the reader side also needs tests/detent_local/test_trusted_paths.cc (its root-only user-link case, a publisher-owned link, is refused today and D282 makes it open; I add a foreign-owned link there). Full list: src/detent_local/generation_file_access.hh, src/detent_local/directory_internal.hh, tests/detent_local/test_trusted_paths.cc. One owner-level point rides with it: the provisioning rule excepts sticky ancestors (Linux /tmp, where every Linux test HOME lives) and the reader refuses them; one rule means the reader gains the sticky exception (safe: others cannot rename or remove the owner's entries there, and what they plant fails the owner check). Recommendation: sticky excepted in both; the alternative narrows founding under /tmp."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:05:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:05:23",
+      "by": "campaign",
+      "closed": "roadmap-v1-1 landed (Detent:af7cd0df); provision answered by the lead's rulings and a fresh contributor",
+      "id": "msg-1811",
+      "settles": {
+        "todo": "49a5f476"
+      },
+      "text": "to do, critical path first:\ntodo: land roadmap-v1-1 (nothing keeps it from landing; new): `campaign land roadmap-v1-1`\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
