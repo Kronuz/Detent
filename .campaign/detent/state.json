@@ -46308,7 +46308,8 @@
       ],
       "consumes": [],
       "files": [
-        "test/**"
+        "test/**",
+        "CMakeLists.txt"
       ],
       "journal": "../Detent-wt/detent/hunt-journal-multiloop-lost",
       "landed": [],
@@ -46320,7 +46321,7 @@
       "risk": "low",
       "status": "active",
       "title": "The journal suite opens a multi-loop host with lost ids",
-      "updated": "2027-01-01T14:43:31",
+      "updated": "2027-01-01T14:58:31",
       "worktree": "../journal-wt/detent/hunt-journal-multiloop-lost"
     },
     "hunt-journal-mutants": {
