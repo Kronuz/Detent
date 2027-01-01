@@ -44959,7 +44959,60 @@
       "worktree": "../Detent-wt/detent/hunt-distribution-idle-timing"
     },
     "hunt-export-refusal-reason": {
-      "accepted": {},
+      "accepted": {
+        "correctness": {
+          "at": "2027-01-01T07:52:17",
+          "base": "4d989449a2506085dfb26126dfded22180f93721",
+          "blobs": {
+            "include/detent_delivery/client.hh": "100644:49d8762f28361d1a75917916dd2441115d27c588",
+            "src/detent_authority/CMakeLists.txt": "100644:cb2f73f4210d5d5b4fcf60da3375f8d5a12b7e70",
+            "src/detent_authority/frames_export.cc": "100644:ebd9e430b25fc0e535dc19366c87ed435e7d3642",
+            "src/detent_authority/service_runtime.cc": "100644:c2997600b2cc2b83c8cee20b5bbde16bece395a8",
+            "src/detent_delivery/client.cc": "100644:c946185e95b1f524dbe17f60c62e4d8776004c63",
+            "src/detent_delivery/namespace_session.cc": "100644:94d7d01f548d83cf6e9be5179d3fa2c5f19c98c6",
+            "tests/detent_authority/test_frames_service.cc": "100644:b56e2f7a8aaf7a0326981fbdcde886e2a9f876f9",
+            "tests/detent_delivery/test_client_reset.cc": "100644:e3b236aa2518c1af3cf47166a8c692fa8b29587e",
+            "tests/detent_delivery/test_namespace_session.cc": "100644:ced806e988e910ee418ceff32dd2b8b4edbd831f"
+          },
+          "by": "review",
+          "commit": "a4518b24aaf7825127423be089eb8b2efa81b421",
+          "criteria": "153986140867ff1f",
+          "diffs": {
+            "include/detent_delivery/client.hh": "b041b51d6049bd29",
+            "src/detent_authority/CMakeLists.txt": "50ab387ccb30a512",
+            "src/detent_authority/frames_export.cc": "95f30f45de3e991d",
+            "src/detent_authority/service_runtime.cc": "8c80afe8d299de5f",
+            "src/detent_delivery/client.cc": "bac840914d67ac30",
+            "src/detent_delivery/namespace_session.cc": "79887b6f0e4686a9",
+            "tests/detent_authority/test_frames_service.cc": "5421f12786d68757",
+            "tests/detent_delivery/test_client_reset.cc": "935ea13c43255043",
+            "tests/detent_delivery/test_namespace_session.cc": "93fd75855346b2a4"
+          },
+          "findings": {
+            "R1": {
+              "jobs": [
+                {
+                  "cmd": "ctest --test-dir .scratch/build --output-on-failure --no-tests=error -R 'test_client_reset|test_delivery_namespace_session'",
+                  "commit": "2e8e78136678eaff2512e3d2b794b95fa440dc86",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-073626-7d6769",
+                  "level": "light",
+                  "seconds": 1.6,
+                  "state": "done",
+                  "what": "A2 refusal text bound (R1) at head"
+                }
+              ],
+              "kind": "gap",
+              "reproduced": false
+            }
+          },
+          "note": "",
+          "review": "2824f7b0a019318edd08089af7bfc5c3fd91fc46",
+          "reviewed": "ec328e37ea0b41b8d65ced7ec842a4a8f1f33aa7",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "4d989449a2506085dfb26126dfded22180f93721",
       "branch": "quest/detent/hunt-export-refusal-reason",
@@ -44995,7 +45048,9 @@
         "tests/detent_delivery/test_client_reset.cc"
       ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -45003,7 +45058,7 @@
       "risk": "normal",
       "status": "review",
       "title": "A frames export stopped on a limit names its reason in both logs",
-      "updated": "2027-01-01T07:21:56",
+      "updated": "2027-01-01T07:52:17",
       "worktree": "../Detent-wt/detent/hunt-export-refusal-reason"
     },
     "hunt-faultfs-dirty-rules": {
