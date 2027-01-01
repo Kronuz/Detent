@@ -22583,6 +22583,21 @@
         "todo": "1e506453"
       },
       "text": "to do, critical path first:\ntodo: land hunt-restart-wake-timing (nothing keeps it from landing; new): `campaign land hunt-restart-wake-timing`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T06:54:53",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T06:54:53",
+      "by": "campaign",
+      "closed": "answered: file set widened (5 paths), logger linked PUBLIC to detent_authority_service; contributor resumed",
+      "id": "msg-1789",
+      "settles": {
+        "todo": "06ba1ac3"
+      },
+      "text": "to do, critical path first:\ntodo: answer hunt-export-refusal-reason (its journal waits on the lead: blocked on lead: file set lacks the paths both logs need (see Blocked on); it asks: The file set cannot reach either log. Paths needed (I touch none until ruled): - A1: `src/detent_authority/CMakeLists.txt` (link `logger::logger` PUBLIC to `detent_authority_service`; tests then get the logger transitively, no tests CMake edit). Alternative without logger in the library: a `Service\u2026; new): `campaign status hunt-export-refusal-reason`, answer it (`campaign message hunt-export-refusal-reason TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
