@@ -10,12 +10,12 @@ For each round's start, the test reads the first snapshot after the `Service` co
 
 | Check | Fails when | Measured quantity |
 |---|---|---|
-| lower (hooked pass) | storage + 50 < syncs | journal syncs and the owner's history syncs in the overlap window, less the owner's blocks |
+| lower (hooked pass) | storage + 50 < syncs | journal syncs and the owner's history syncs in the lower window, less the owner's blocks |
 | upper (hooked pass) | storage > syncs + 50 | the same, in the union window |
 | cap (every pass) | storage > cap + 50 | the owner's syncs in the union window, plus the journal jobs' drive (`io_original_drive_ns`, published when a job's last primitive is reaped) |
 | wall (every pass) | storage > min(elapsed, start_ns) + 50 | the start's length |
 
-`started` is read just before the constructor and `elapsed` when it returns. The runtime's start runs somewhere inside `[started, started + elapsed]` and lasts `start_ns` (capped at `elapsed`): the constructor sets things up before the owner runs `Runtime::run`, whose clock (`run_began`) `start_ns` counts from. The difference, `elapsed - start_ns`, is the start's slack. The union window, `[started, started + elapsed]`, holds every placement of the start, so no sync the figure counted lies outside it. The overlap window, `[started + slack, started + start_ns]`, lies inside every placement, so every sync in it belongs to the start; it is empty when the slack reaches `start_ns`. Each check reads the window that cannot blame the figure for the placement: a figure too small for the syncs surely inside the start, or too large for every sync that could be.
+`started` is read just before the constructor and `elapsed` when it returns. The runtime's start runs somewhere inside `[started, started + elapsed]` and lasts `start_ns` (capped at `elapsed`): the constructor sets things up before the owner runs `Runtime::run`, whose clock (`run_began`) `start_ns` counts from. The difference, `elapsed - start_ns`, is the start's slack. The union window, `[started, started + elapsed]`, holds every placement of the start, so no sync the figure counted lies outside it. The lower window, `[started, started + start_ns]`, holds only the start's syncs: it ends no later than the start does, and the time it adds before the start, `[started, run_began)`, runs no awaited sync (the constructor syncs nothing before it spawns the owner, and the start's first I/O, the parent directory's fsync, follows `run_began`). Each check reads the window that cannot blame the figure for the placement: a figure too small for syncs that are surely the start's, or too large for every sync that could be.
 
 ## Slack under load (macOS, TSan, 24 burners)
 
@@ -26,7 +26,7 @@ A window anchored at `started` and `start_ns` long, `[started, started + start_n
 | 261231-170407-2260d6 (E1) | 16 | 1 | about 90 ms (elapsed 223 ms) | 24 ms, cap 45 ms | not measured | 111 ms: owner 91.0 ms, one job 20.7 ms (its drive 21.4 ms) |
 | 261231-180659-d35e7a (E2) | 40 | 2 | 66 and 60 ms (elapsed 185 and 179 ms, start_ns 119 ms) | 50 and 56 ms, cap 70 and 76 ms | 107 and 106 ms, cap 106 ms | 107 ms |
 
-In every run the runtime's figure agrees with the syncs behind it. The runtime probe (`.campaign/detent/probes/hunt-restart-wake-timing/runtime-probe.patch`) splits it into the owner's own syncs and asleep-on-a-job time, and the job part never exceeds that job's drive. What moves is where the start sits. Over the 160 rounds of E2, the lower check over the overlap window and the upper and cap checks over the union window fail none (`test-window-probe.patch` prints both); the test reads those windows.
+In every run the runtime's figure agrees with the syncs behind it. The runtime probe (`.campaign/detent/probes/hunt-restart-wake-timing/runtime-probe.patch`) splits it into the owner's own syncs and asleep-on-a-job time, and the job part never exceeds that job's drive. What moves is where the start sits. Over the 160 rounds of E2, the upper and cap checks over the union window fail none (`test-window-probe.patch` prints them), and no soak before or after the change failed the lower check; the test reads the union for the upper and cap and the lower window for the lower check.
 
 No start on macOS ended with storage counted for a job still in flight. In 1104 probe lines, the in-flight counted time is 0 in every start: 16 starts end with the first append after leading dispatched 168 to 172 us earlier, and the owner never slept on it. No start slept in replay.
 
