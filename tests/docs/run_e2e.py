@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run the docs as the end-to-end suite.
 
-Every ```sh and ```rest block on the pages, in sidebar order, runs as written against a build of
-this checkout, in one bash session per run (the pages continue each other's shell). The hidden
-`<!-- e2e:begin ... e2e:end -->` block after a block asserts on what it printed. A block with no
+Every ```sh and ```rest block on the pages (.md and .mdx), in sidebar order, runs as written against
+a build of this checkout, in one bash session per run (the pages continue each other's shell). The
+hidden `<!-- e2e:begin ... e2e:end -->` block after a block (`{/* e2e:begin ... e2e:end */}` on an
+.mdx page) asserts on what it printed. A block with no
 assertion block must be listed in e2e_exceptions.txt (`page#N -- reason`). See docs/dev/docs-e2e.md.
 
     run_e2e.py [--fresh-build | --build-dir DIR | --installed PREFIX] [--root DIR] [--port N] [--page SLUG ...]
@@ -42,8 +43,13 @@ RUNNABLE = ("sh", "rest")
 BLOCK_TIMEOUT = 120.0
 BINARIES = ("detent-authority", "detent-agent", "detent")
 
+# The splash page is not in the sidebar: its quick start runs after the Quick-start pages, before
+# the page that stops their daemons.
+SPLASH = ("index", "next")
+
 FENCE = re.compile(
-    r"^```(\w*)[^\n]*\n(.*?)^```[ \t]*(?:\n|\Z)(?:[ \t]*\n)*(<!-- e2e:begin\n(.*?)e2e:end -->)?",
+    r"^```(\w*)[^\n]*\n(.*?)^```[ \t]*(?:\n|\Z)(?:[ \t]*\n)*"
+    r"(?:<!-- e2e:begin\n(.*?)e2e:end -->|\{/\* e2e:begin\n(.*?)e2e:end \*/\})?",
     re.DOTALL | re.MULTILINE,
 )
 
@@ -68,6 +74,7 @@ class Block:
     text: str
     spec: Spec | None
     line: int
+    file: str
 
     @property
     def id(self) -> str:
@@ -156,7 +163,11 @@ def page_path(docs: Path, slug: str) -> Path | None:
 def extract(root: Path) -> list[Block]:
     docs = root / "site" / "src" / "content" / "docs"
     blocks: list[Block] = []
-    for slug in sidebar_order(root):
+    order = sidebar_order(root)
+    splash, before = SPLASH
+    if splash not in order and before in order:
+        order.insert(order.index(before), splash)
+    for slug in order:
         path = page_path(docs, slug)
         if path is None:
             continue
@@ -168,8 +179,9 @@ def extract(root: Path) -> list[Block]:
                 continue
             index += 1
             line = text.count("\n", 0, m.start()) + 1
-            spec = parse_spec(m.group(4), f"{slug}#{index}") if m.group(3) else None
-            blocks.append(Block(slug, index, lang, m.group(2), spec, line))
+            body = m.group(3) if m.group(3) is not None else m.group(4)
+            spec = parse_spec(body, f"{slug}#{index}") if body is not None else None
+            blocks.append(Block(slug, index, lang, m.group(2), spec, line, path.name))
     return blocks
 
 
@@ -194,7 +206,7 @@ def validate(blocks: list[Block], exceptions: dict[str, str]) -> list[str]:
         excepted = b.id in exceptions
         if b.spec is None and not excepted:
             errors.append(
-                f"{b.page}.md:{b.line}: {b.id} has no e2e assertion block and is not in e2e_exceptions.txt"
+                f"{b.file}:{b.line}: {b.id} has no e2e assertion block and is not in e2e_exceptions.txt"
             )
         if b.spec is not None and excepted:
             errors.append(
@@ -605,7 +617,7 @@ def execute(
                 run_rest(b, spec, sandbox, port, state, result)
             results.append(result)
             if result.failures:
-                print(f"FAIL {b.id} ({b.page}.md:{b.line}), exit {result.exit}")
+                print(f"FAIL {b.id} ({b.file}:{b.line}), exit {result.exit}")
                 for f in result.failures:
                     print(f"    {f}")
                 print(

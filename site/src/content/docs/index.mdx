@@ -41,6 +41,10 @@ detent set checkout:new_path '{"default":0}'
 sleep 1; detent get checkout:new_path  # => 0
 ```
 
+{/* e2e:begin
+stdout-matches: ^applied revision=\d+\n1\napplied revision=\d+\n0$
+e2e:end */}
+
 </div>
 </div>
 
