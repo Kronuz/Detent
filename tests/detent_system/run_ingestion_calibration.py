@@ -16,10 +16,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import bisect
+import itertools
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -266,6 +269,293 @@ def phases(
     }
 
 
+# The round trace a DETENT_ROUND_TRACE build writes beside each voter's journal directory at stop
+# (service_runtime.cc, Runtime::write_trace): a header, then 32-byte records (t, kind, detail, a, b).
+TRACE_KINDS = {
+    1: "job_admitted",
+    2: "job_ended",
+    3: "send",
+    4: "commit",
+    5: "receipt",
+    6: "turn",
+    7: "admitted",
+    8: "proposed",
+    9: "taken",
+}
+TRACE_RECORD = struct.Struct("<qIIQQ")
+# Kinds every voter records while seeding, and the ones only the leader's proposals add.
+TRACE_EVERY = ("job_admitted", "job_ended", "send", "commit", "turn")
+TRACE_LEADER = ("receipt", "admitted", "proposed", "taken")
+WRITE_KIND = 0  # PrimitiveKind::Write, the first primitive of a journal append job
+
+
+def trace_path(directory: Path, index: int) -> Path:
+    return directory / f"state-{index}.round-trace"
+
+
+def read_trace(path: Path) -> dict[str, list[tuple[int, int, int, int]]]:
+    """One voter's trace by kind, each event (t, detail, a, b) in record order."""
+    data = path.read_bytes()
+    if data[:8] != b"DETENTRT":
+        raise ValueError(f"{path} is not a round trace")
+    version, size, count = struct.unpack_from("<IIQ", data, 8)
+    if (version, size) != (1, TRACE_RECORD.size) or len(data) != 24 + count * size:
+        raise ValueError(f"{path}: version {version}, record {size}, {count} records")
+    events: dict[str, list[tuple[int, int, int, int]]] = {
+        name: [] for name in TRACE_KINDS.values()
+    }
+    for t, kind, detail, a, b in TRACE_RECORD.iter_unpack(data[24:]):
+        events[TRACE_KINDS[kind]].append((t, detail, a, b))
+    return events
+
+
+class Busy:
+    """Disjoint intervals (a process's owner turns, or its serial storage jobs): the busy time
+    inside any window."""
+
+    def __init__(self, spans: list[tuple[int, int]]) -> None:
+        spans = sorted(spans)
+        self.starts = [s for s, _ in spans]
+        self.ends = [e for _, e in spans]
+        self.prefix = [0]
+        for s, e in spans:
+            self.prefix.append(self.prefix[-1] + e - s)
+
+    def within(self, low: int, high: int) -> int:
+        if high <= low:
+            return 0
+        first = bisect.bisect_right(self.ends, low)
+        last = bisect.bisect_left(self.starts, high)
+        if last <= first:
+            return 0
+        total = self.prefix[last] - self.prefix[first]
+        total -= max(0, low - self.starts[first])
+        total -= max(0, self.ends[last - 1] - high)
+        return max(0, total)
+
+
+def jobs(
+    events: dict[str, list[tuple[int, int, int, int]]],
+) -> list[tuple[int, int, int, int]]:
+    """Each settled job as (admitted, ended, settled, first primitive): one is in flight at a time,
+    so admissions and ends alternate in record order."""
+    admitted, ended = events["job_admitted"], events["job_ended"]
+    if len(ended) not in (len(admitted), len(admitted) - 1):
+        raise ValueError(f"{len(admitted)} jobs admitted, {len(ended)} ended")
+    return [(a[0], e[0], e[2], a[1]) for a, e in zip(admitted, ended, strict=False)]
+
+
+def first_at_least(times: list[int], values: list[int], index: int) -> int | None:
+    """The first time whose running maximum value reaches INDEX (values in time order)."""
+    position = bisect.bisect_left(values, index)
+    return times[position] if position < len(times) else None
+
+
+class Chain:
+    """One voter's events indexed for the walk from a commit back to its proposal."""
+
+    def __init__(self, events: dict[str, list[tuple[int, int, int, int]]]) -> None:
+        self.events = events
+        self.busy = Busy([(t, t + a) for t, _, a, _ in events["turn"]])
+        self.jobs = jobs(events)
+        self.storage = Busy([(job[0], job[2]) for job in self.jobs])
+        self.writes = [job for job in self.jobs if job[3] == WRITE_KIND]
+        self.write_starts = [job[0] for job in self.writes]
+        for detail, name in ((0, "requests"), (1, "responses")):
+            sends = sorted((t, b) for t, d, _, b in events["send"] if d == detail)
+            running, times, values = 0, [], []
+            for t, b in sends:
+                if b > running:
+                    running = b
+                    times.append(t)
+                    values.append(b)
+            setattr(self, name, (times, values))
+        self.commits = sorted((t, a) for t, _, a, _ in events["commit"])
+        self.receipts = sorted(t for t, *_ in events["receipt"])
+        self.proposed = sorted((t, a) for t, _, a, _ in events["proposed"])
+        self.proposed_times = [t for t, _ in self.proposed]
+        self.admissions: dict[int, int] = {}
+        for t, _, a, _ in events["admitted"]:
+            self.admissions[a] = min(t, self.admissions.get(a, t))
+        self.taken = sorted(a for _, _, a, _ in events["taken"])
+        self.taken_at = {a: t for t, _, a, _ in events["taken"]}
+
+    def write_after(self, time: int) -> tuple[int, int, int, int] | None:
+        position = bisect.bisect_left(self.write_starts, time)
+        return self.writes[position] if position < len(self.writes) else None
+
+
+SEGMENTS = (
+    "receipt",  # previous commit to the first receipt after it
+    "client_and_http",  # that receipt to the proposal's first admission (client, TLS, HTTP)
+    "batch_hold",  # admission to the owner taking it from the queue
+    "encode_and_seal",  # taken to proposed
+    "leader_queue",  # proposed to the leader's append job admitted
+    "leader_write",  # that job's drive
+    "leader_reaping",  # its end to the owner's settlement
+    "leader_send",  # proposed to the AppendRequest send
+    "to_follower",  # the send to the follower's append job admitted
+    "follower_write",
+    "follower_reaping",
+    "follower_ack",  # the follower's settlement to its AppendResponse send
+    "to_commit",  # the quorum's last step to the leader's commit advance
+    "unplaced",  # a round whose path misses an event: the residual
+)
+
+
+def attribute(
+    leader: Chain, followers: list[Chain], low: int, high: int
+) -> dict[str, Any]:
+    """Tiles each leader commit round between two commits with index in (LOW, HIGH] (the first
+    such commit starts the first round, so no round spans the quiet before) along its critical path:
+    the previous commit, the receipt, the proposal's admission, hold and encoding, then the quorum's
+    second-completing branch (the leader's own append or a follower's append and ack). Each segment
+    also reports the time inside it that its process's owner turns, its process's storage jobs and
+    the leader's storage jobs were busy (overlapping measures, never added)."""
+    commits = [(t, index) for t, index in leader.commits if low < index <= high]
+    totals = dict.fromkeys(SEGMENTS, 0)
+    measures = ("owner", "storage", "leader_storage")
+    busy = {measure: dict.fromkeys(SEGMENTS, 0) for measure in measures}
+    rounds = []
+    for (t0, _), (t1, index) in itertools.pairwise(commits):
+        parts: list[tuple[str, int, Chain]] = []
+        request = first_at_least(*leader.requests, index)
+        position = (
+            bisect.bisect_left(leader.proposed_times, request) - 1 if request else -1
+        )
+        if request is None or position < 0:
+            parts = [("unplaced", t1, leader)]
+        else:
+            proposed, proposal = leader.proposed[position]
+            admitted = leader.admissions.get(proposal)
+            taken = leader.taken_at.get(admitted) if admitted is not None else None
+            receipt_at = bisect.bisect_left(leader.receipts, t0)
+            receipt = (
+                leader.receipts[receipt_at]
+                if receipt_at < len(leader.receipts)
+                else None
+            )
+            pre = [
+                ("receipt", receipt),
+                ("client_and_http", admitted),
+                ("batch_hold", taken),
+                ("encode_and_seal", proposed),
+            ]
+            parts = [(name, at, leader) for name, at in pre if at is not None]
+            branches: list[tuple[int, list[tuple[str, int, Chain]]]] = []
+            own = leader.write_after(proposed)
+            if own is not None:
+                branches.append(
+                    (
+                        own[2],
+                        [
+                            ("leader_queue", own[0], leader),
+                            ("leader_write", own[1], leader),
+                            ("leader_reaping", own[2], leader),
+                        ],
+                    )
+                )
+            for follower in followers:
+                ack = first_at_least(*follower.responses, index)
+                job = follower.write_after(request)
+                if ack is None or job is None:
+                    continue
+                branches.append(
+                    (
+                        ack,
+                        [
+                            ("leader_send", request, leader),
+                            ("to_follower", job[0], follower),
+                            ("follower_write", job[1], follower),
+                            ("follower_reaping", job[2], follower),
+                            ("follower_ack", ack, follower),
+                        ],
+                    )
+                )
+            if len(branches) < 2:
+                parts = [("unplaced", t1, leader)]
+            else:
+                parts += sorted(branches, key=lambda branch: branch[0])[1][1]
+                parts.append(("to_commit", t1, leader))
+        row = dict.fromkeys(SEGMENTS, 0)
+        at = t0
+        for name, end, chain in parts:
+            end = min(max(end, at), t1)
+            row[name] += end - at
+            busy["owner"][name] += chain.busy.within(at, end)
+            busy["storage"][name] += chain.storage.within(at, end)
+            busy["leader_storage"][name] += leader.storage.within(at, end)
+            at = end
+        for name in SEGMENTS:
+            totals[name] += row[name]
+        rounds.append({"index": index, "ns": t1 - t0, **row})
+    interval = sum(r["ns"] for r in rounds)
+    return {
+        "rounds": len(rounds),
+        "interval_s": interval / 1e9,
+        "segments_s": {name: totals[name] / 1e9 for name in SEGMENTS},
+        "segments_busy_s": {
+            measure: {name: busy[measure][name] / 1e9 for name in SEGMENTS}
+            for measure in measures
+        },
+        "segments_fraction": {
+            name: totals[name] / interval if interval else 0.0 for name in SEGMENTS
+        },
+        "residual_fraction": totals["unplaced"] / interval if interval else 1.0,
+        "round_ms": percentiles([r["ns"] / 1e6 for r in rounds]),
+        "segment_ms": {
+            name: percentiles([r[name] / 1e6 for r in rounds]) for name in SEGMENTS
+        },
+        "per_round": rounds,
+    }
+
+
+def percentiles(values: list[float]) -> dict[str, float]:
+    if not values:
+        return {}
+    ordered = sorted(values)
+
+    def pick(q: float) -> float:
+        return ordered[min(len(ordered) - 1, int(q * len(ordered)))]
+
+    return {
+        "p10": round(pick(0.1), 3),
+        "p50": round(pick(0.5), 3),
+        "p90": round(pick(0.9), 3),
+        "mean": round(sum(ordered) / len(ordered), 3),
+    }
+
+
+def check_trace(
+    directory: Path, leader: int | None, expect: str
+) -> dict[str, dict[str, int]] | None:
+    """EXPECT present: every voter's trace holds every kind it records while seeding (the leader's
+    proposal kinds on the leader); absent: no voter wrote one (a default build)."""
+    paths = [trace_path(directory, index) for index in range(3)]
+    if expect == "absent":
+        written = [str(path) for path in paths if path.exists()]
+        if written:
+            raise RuntimeError(f"a default build wrote round traces: {written}")
+        return None
+    counts = {}
+    for index, path in enumerate(paths):
+        if not path.exists():
+            raise RuntimeError(
+                f"no round trace at {path}: build without DETENT_ROUND_TRACE?"
+            )
+        events = read_trace(path)
+        counts[str(index)] = {name: len(value) for name, value in events.items()}
+        wanted = (
+            ()
+            if leader is None
+            else TRACE_EVERY + (TRACE_LEADER if index == leader else ())
+        )
+        missing = [name for name in wanted if not events[name]]
+        if missing:
+            raise RuntimeError(f"authority-{index} trace lacks {missing}")
+    return counts
+
+
 class Profiler:
     """macOS `sample` of one pid in back-to-back chunks, each parsed into per-thread leaf counts."""
 
@@ -495,6 +785,10 @@ async def timed_interval(
         "operations_per_s": counts["atomic_operation_intents"] / seconds,
         "client_latency_s": latency,
         "leader": leader,
+        "leader_committed": [
+            before[leader]["health"]["committed"],
+            after[leader]["health"]["committed"],
+        ],
         "capture_after_boundary_ms": [
             (shot["captured_latest_ns"] - ended) / 1e6 for shot in after
         ],
@@ -564,6 +858,13 @@ def load_oracle(writers: MixedWriters, path: Path) -> None:
     writers.namespace_revisions = oracle["namespace_revisions"]
 
 
+def clone_state(kept: Path, directory: Path) -> None:
+    """An APFS clone of the kept seed (copy on write: no data copied)."""
+    subprocess.run(
+        ["cp", "-c", "-R", str(kept), str(directory)], check=True, timeout=600
+    )
+
+
 def state_bytes(directory: Path) -> list[int]:
     return [
         sum(
@@ -592,9 +893,15 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
         if directory.exists():
             shutil.rmtree(directory)
         directory.mkdir(parents=True, mode=0o700)
+    kept = directory
     if phase == "verify":
-        if not (directory / ORACLE).is_file():
-            raise ValueError(f"no saved seed in {directory}")
+        if not (kept / ORACLE).is_file():
+            raise ValueError(f"no saved seed in {kept}")
+        # Each attempt restarts on its own clone, so a retried job finds the seed unconsumed.
+        directory = kept.parent / f"{kept.name}.verify"
+        if directory.exists():
+            shutil.rmtree(directory)
+        clone_state(kept, directory)
         for path in directory.glob("runtime-*"):
             shutil.rmtree(path)
     else:
@@ -704,10 +1011,37 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
         for process in profiler.processes if profiler is not None else ():
             if process.returncode is None:
                 process.kill()
+    if arguments.trace:
+        result["trace"] = traced(arguments.trace, directory, result)
+    if phase == "verify":
+        shutil.rmtree(directory)
     if phase != "seed" and not arguments.keep_state:
-        for path in directory.glob("state-*"):
-            shutil.rmtree(path, ignore_errors=True)
+        for path in kept.glob("state-*"):
+            if path.is_dir():
+                shutil.rmtree(path, ignore_errors=True)
+            else:
+                path.unlink()
     return result
+
+
+def traced(expect: str, directory: Path, result: dict[str, Any]) -> dict[str, Any]:
+    """The voters' round traces, written at their stop: checked, then each timed interval's commit
+    rounds attributed along their critical path."""
+    intervals = [name for name in ("seed", "hot") if name in result]
+    counts = check_trace(
+        directory, result[intervals[0]]["leader"] if intervals else None, expect
+    )
+    if counts is None:
+        return {"expect": expect}
+    chains = [Chain(read_trace(trace_path(directory, index))) for index in range(3)]
+    report: dict[str, Any] = {"expect": expect, "counts": counts}
+    for name in intervals:
+        low, high = result[name]["leader_committed"]
+        leader = result[name]["leader"]
+        followers = [chain for index, chain in enumerate(chains) if index != leader]
+        report[name] = attribute(chains[leader], followers, low, high)
+        report[name]["seed_s"] = result[name]["seconds"]
+    return report
 
 
 def line(name: str, value: dict[str, Any]) -> str:
@@ -759,6 +1093,7 @@ async def run(arguments: argparse.Namespace) -> int:
             "hot_seconds": arguments.hot_seconds,
             "hot_keys": HOT_KEYS if arguments.hot_seconds else 0,
             "profile": arguments.profile,
+            "trace": arguments.trace,
             "phase": arguments.phase,
             "state": str(arguments.state) if arguments.state else None,
             "capacity": "tests/detent_system/presets/capacity-5000000.json",
@@ -797,6 +1132,31 @@ async def run(arguments: argparse.Namespace) -> int:
             )
         if "hot" in result:
             print(line(f"repeat {repeat} hot", result["hot"]), flush=True)
+        for name in ("seed", "hot"):
+            rounds = result.get("trace", {}).get(name)
+            if rounds:
+                print(
+                    f"repeat {repeat} {name} rounds: {rounds['rounds']} over "
+                    f"{rounds['interval_s']:.3f} s of the {rounds['seed_s']:.3f} s interval, round ms {rounds['round_ms']}, residual "
+                    f"{100 * rounds['residual_fraction']:.1f}%",
+                    flush=True,
+                )
+                for segment in SEGMENTS:
+                    print(
+                        f"  {segment}: {rounds['segments_s'][segment]:.3f} s "
+                        f"({100 * rounds['segments_fraction'][segment]:.1f}%; busy owner "
+                        f"{rounds['segments_busy_s']['owner'][segment]:.3f}, storage "
+                        f"{rounds['segments_busy_s']['storage'][segment]:.3f}, leader storage "
+                        f"{rounds['segments_busy_s']['leader_storage'][segment]:.3f} s) per round "
+                        f"{rounds['segment_ms'][segment]}",
+                        flush=True,
+                    )
+        if "trace" in result:
+            print(
+                f"repeat {repeat} trace {result['trace']['expect']}: "
+                f"{result['trace'].get('counts')}",
+                flush=True,
+            )
         for name in ("seed", "hot"):
             if result.get(name, {}).get("profile"):
                 for thread, value in list(result[name]["profile"]["threads"].items())[
@@ -844,6 +1204,11 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--hot-seconds", type=float, default=0)
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument(
+        "--trace",
+        choices=("present", "absent"),
+        help="present: a DETENT_ROUND_TRACE build's traces, checked and attributed; absent: none",
+    )
     parser.add_argument("--keep-state", action="store_true")
     parser.add_argument("--phase", choices=("all", "seed", "verify"), default="all")
     parser.add_argument(
