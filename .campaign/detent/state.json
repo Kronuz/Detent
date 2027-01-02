@@ -23076,6 +23076,60 @@
       "closed": "noted; Detent links no traceback and installs no SIGUSR2 stack walk (git grep src, CMake: none); no exposure",
       "id": "msg-1830",
       "text": "Xapiand lead, platform finding for your information: on macOS, mincore() returns 0 for an unmapped/non-canonical address (0xffffffff00000000), so traceback's frame_is_mapped guard in the SIGUSR2 stack walk passes and the handler faults at frame+8 when the interrupted thread is in code that uses the frame-pointer register as scratch (OpenSSL x86_64 EC asm under i2d_PUBKEY, e.g. consensus key_pin). Seen in Xapiand (1 of 55 macOS Release runs). Any process that broadcasts SIGUSR2 stack dumps on macOS can crash so. Fix in progress: quest traceback-frame-on-stack (traceback repo): frames read only within the thread's stack bounds recorded at register_thread. I'll send the commit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T20:53:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T20:53:31",
+      "by": "campaign",
+      "closed": "provision CI 53218736182: linux-x86_64-gcc Test step failed, bindings-macos-15 queued on runners; reading the failure before any land",
+      "id": "msg-1831",
+      "settles": {
+        "todo": "60f93c76"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (CI queued since 2027-01-01T23:49:49Z (stuck?); to land: main changed 2 files since quest/detent/hunt-provision-directory-walk branched (e.g. tests/detent_relay/test_relay_drop.cc): merge main into it (`campaign land hunt-provision-directory-walk --merge-main`); new): `campaign land hunt-provision-directory-walk --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:09:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:09:34",
+      "by": "campaign",
+      "closed": "legacy-i native gate failed twice on history_power_cut timeouts; probe at main 270101-210628-41544a decides before review",
+      "id": "msg-1832",
+      "settles": {
+        "todo": "2e81df5b"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:24:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:24:23",
+      "by": "lead",
+      "closed": "Xapiand cancelled the light TSan soak 270101-185551-c53365; next soaks strict in shards",
+      "id": "msg-1833",
+      "text": "Xapiand lead, re msg-1793: right, thanks. Cancelled 270101-185551-c53365 (the 4-at-once stalled TSan soak at light). deposed-turn-held's next round runs its stress soaks at strict in shards under 30 min, or one copy at light."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:37:18",
+      "by": "lead",
+      "closed": "noted traceback:8a66463; Detent has no traceback pin (no dependency), nothing to bump",
+      "id": "msg-1834",
+      "text": "Xapiand lead: traceback fix landed as traceback:8a66463 (quest traceback-frame-on-stack): the SIGUSR2 stack walk reads frames only within the thread's stack bounds recorded at register_thread; mincore gone. Bump your pin to pick it up."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47607,19 +47661,107 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T21:55:32",
+          "ci": {
+            "carried": true,
+            "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+            "runs": [
+              53221553315,
+              53218735787,
+              53218735770,
+              53218736182
+            ]
+          },
+          "commit": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d",
+          "criteria": {
+            "A1": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162002-747d5f, 270101-162012-aa0fa4, 270101-162020-d23bd2, 270101-162030-1639e5, 270101-162039-1935a8, 270101-162049-2de969, 270101-174913-3d3e09, 270101-181452-914b5e",
+            "A2": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162106-ae93d9",
+            "A3": "docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, \"The reader's walk\": the same rule, sticky ancestors accepted by both, the leaf's rule, a path spelled through the caller's leaf link); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page)",
+            "A4": "270101-174933-9bfad4 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "5bd8654d010513c6a14b7655eaf262205dd489fc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-174933-9bfad4",
+              "level": "light",
+              "seconds": 870.1,
+              "state": "done",
+              "what": "hunt-provision-directory-walk check suite at 5bd8654d0105"
+            },
+            {
+              "check": "docs",
+              "ci": "ci:Docs",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            },
+            {
+              "check": "rpm",
+              "ci": "ci:RPM",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "9cff210c2137cd2217d7115fcf4092fc0e4e8a1c",
+          "reason": "",
+          "tested": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d"
+        }
+      ],
       "lenses": [
         "security"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-30T15:41:34",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2026-12-30T15:41:34",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: answered. 1-2 and 4: the six paths are in your file set (operator-input-doors handed over the two door tests); take your recommendations for both door tests. 3: option a (D280 and the quest's Decisions): refuse every link on S's path but root-owned system aliases; change check_retargeted to expect the earlier refusal naming the link. Commit your journal with Blocked on cleared first, then carry on."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:10:26",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:10:26",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "lead: answered. File set now includes src/detent_local/generation_file_access.hh, tests/detent_local/test_trusted_paths.cc and src/detent_local/directory_internal.hh. Sticky: one rule for both walks; the reader accepts a sticky group- or other-writable ancestor as provisioning does (others cannot rename or remove an entry they do not own there). A fresh contributor continues from the journal with these rulings."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:42:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:42:36",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "lead, re msg-1814: option 1. tests/detent_local/test_lazy_page_access.cc is in your file set: the non-root branch expects the open of a store named by the caller's own link (D282 follows the caller's links); as root it stays a self-loop, refused. Option 2 would narrow the reader and is not taken."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T18:19:19",
-      "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
+      "updated": "2027-01-01T21:56:06",
+      "worktree": ""
     },
     "hunt-publish-empty-list": {
       "accepted": {},
@@ -47871,17 +48013,45 @@
       "files": [
         "tests/detent_relay/test_relay_drop*"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T20:44:01",
+          "ci_skipped": "test-only: tests/detent_relay/test_relay_drop.{cc,sh} are not in any CMake target or CI job, so CI cannot exercise them; the build check passed at the code (270101-185937-66792b); CI queued 3 h on GitHub runner starvation",
+          "commit": "2c4ab2dc43c82ff00cbd2aa3ab7a0612f03d9293",
+          "criteria": {
+            "A1": "270101-182711-794059",
+            "A2": "[artifact] `tests/detent_relay/test_relay_drop.cc`: \"the relay does not tell an agent following the dropped namespace\" (fails at main by design; the job is in Result; not registered in ctest until the fix quest)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "9a47d165c28a95e5c3c90b7c1acff03d9fb5954f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-185937-66792b",
+              "level": "light",
+              "seconds": 353.2,
+              "state": "done",
+              "what": "hunt-relay-drop check build at 9a47d165c28a"
+            }
+          ],
+          "final": true,
+          "from": "5bea458a41bf663d51340769737858c0fe00c92c",
+          "reason": "",
+          "tested": "69fb8605439606eb421284e4f834ce791c578921"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "Does an agent behind a relay learn of a namespace drop?",
-      "updated": "2027-01-01T18:58:44",
-      "worktree": "../Detent-wt/detent/hunt-relay-drop"
+      "updated": "2027-01-01T20:45:09",
+      "worktree": ""
     },
     "hunt-relay-seal-stamp": {
       "accepted": {},
@@ -65441,7 +65611,8 @@
         "tests/detent_agent/test_private_config.cc",
         "tests/docs/check_docs.py",
         "tests/detent_agent/test_state_census.py",
-        "packaging/rpm/build.sh"
+        "packaging/rpm/build.sh",
+        "tests/detent_cli/test_state_door.cc"
       ],
       "landed": [],
       "lenses": [
@@ -65459,7 +65630,7 @@
       "risk": "high",
       "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2027-01-01T15:52:27",
+      "updated": "2027-01-01T21:57:31",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {

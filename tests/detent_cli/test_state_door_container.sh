@@ -128,13 +128,35 @@ probe "S bob's, alice's entry under a mask without write: read" "own" "/srv/stat
 	bob HOME=/home/bob XDG_STATE_HOME=/srv/states "$door" probe read
 runuser -u alice -- touch "$s/x" 2>/dev/null && fail "alice wrote in bob's S through a masked entry" ||
 	pass "alice cannot write in bob's S through a masked entry"
+# An ancestor of alice's, any user's to write in: the walk refuses it and creates nothing below it.
 p=/srv/states/alice-parent
-runuser -u alice -- mkdir -m 0777 "$p" && runuser -u alice -- chmod 0777 "$p" &&
-	runuser -u alice -- setfacl -d -m "u:alice:rwx,m::rwx,o::rwx" "$p" || setup "alice's parent with a default entry"
-probe "bob's provisioning below alice's default entry" "own" "/home/alice" -- \
+runuser -u alice -- mkdir -m 0777 "$p" && runuser -u alice -- chmod 0777 "$p" || setup "alice's parent"
+probe "bob's provisioning below alice's parent" \
+	"config: state directory $p/detent: managed directory component $p is owned by uid $alice, not the caller (uid $bob) or root" \
+	"$p" -- bob HOME=/home/bob XDG_STATE_HOME="$p" "$door" probe provision
+rm -rf "$p"
+# A link another user planted in the sticky directory is refused by its owner; the caller's own is
+# followed (D282), and S is created where it leads.
+l=/srv/states/linked
+runuser -u bob -- mkdir -m 0700 /home/bob/linked && runuser -u alice -- ln -s /home/bob/linked "$l" || setup "alice's link"
+probe "bob's provisioning through alice's link" \
+	"config: state directory $l/detent: managed directory component $l is a symbolic link owned by uid $alice, not the caller (uid $bob) or root" \
+	"/home/bob/linked" -- bob HOME=/home/bob XDG_STATE_HOME="$l" "$door" probe provision
+rm -f "$l" && runuser -u bob -- ln -s /home/bob/linked "$l" || setup "bob's link"
+probe "bob's provisioning through his own link" "own" "/home/alice" -- \
+	bob HOME=/home/bob XDG_STATE_HOME="$l" "$door" probe provision
+[ "$(stat -c '%u %a' /home/bob/linked/detent)" = "$bob 700" ] && pass "the S through bob's link is bob's, 0700" ||
+	fail "the S through bob's link: $(stat -c '%u %a' /home/bob/linked/detent 2>&1)"
+rm -rf "$l" /home/bob/linked
+# Bob's own parent, searchable by others, whose default entry grants alice write: the S it creates is
+# bob's, its mask empty.
+p=/srv/states/bob-parent
+runuser -u bob -- mkdir -m 0711 "$p" && runuser -u bob -- chmod 0711 "$p" &&
+	runuser -u bob -- setfacl -d -m "u:alice:rwx,m::rwx,o::rwx" "$p" || setup "bob's parent with a default entry"
+probe "bob's provisioning below his parent's default entry" "own" "/home/alice" -- \
 	bob HOME=/home/bob XDG_STATE_HOME="$p" "$door" probe provision
-[ "$(stat -c '%u %a' "$p/detent")" = "$bob 700" ] && pass "the S below alice's default entry is bob's, its mask empty" ||
-	fail "the S below alice's default entry: $(stat -c '%u %a' "$p/detent"); $(getfacl -p "$p/detent" 2>&1 | tr '\n' ' ')"
+[ "$(stat -c '%u %a' "$p/detent")" = "$bob 700" ] && pass "the S below the default entry is bob's, its mask empty" ||
+	fail "the S below the default entry: $(stat -c '%u %a' "$p/detent"); $(getfacl -p "$p/detent" 2>&1 | tr '\n' ' ')"
 runuser -u alice -- touch "$p/detent/x" 2>/dev/null && fail "alice wrote in bob's S through an inherited entry" ||
 	pass "alice cannot write in bob's S through an inherited entry"
 rm -rf "$p"

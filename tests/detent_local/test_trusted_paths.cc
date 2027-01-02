@@ -100,13 +100,21 @@ void exercise(const fs::path &parent) {
 	fixture.rejects(root / "link-0");
 	fs::create_directory_symlink("loop", root / "loop");
 	fixture.rejects(root / "loop");
+	// D282: the publisher's own link is followed, another user's is refused.
 	fs::create_directory_symlink("target", root / "user-link");
-	check(::lchown((root / "user-link").c_str(), publisher ? publisher : 1, gid_t(-1)) == 0);
-	fixture.rejects(root / "user-link");
+	check(::lchown((root / "user-link").c_str(), publisher, gid_t(-1)) == 0);
+	fixture.opens(root / "user-link");
+	fs::create_directory_symlink("target", root / "foreign-link");
+	check(::lchown((root / "foreign-link").c_str(), publisher == 1 ? 2 : 1, gid_t(-1)) == 0);
+	fixture.rejects(root / "foreign-link");
 	check(fs::create_directory(root / "writable"));
 	check(::chmod((root / "writable").c_str(), 0777) == 0);
 	fs::create_directory_symlink(fixture.target, root / "writable/alias");
 	fixture.rejects(root / "writable/alias");
+	check(fs::create_directory(root / "sticky"));
+	check(::chmod((root / "sticky").c_str(), 01777) == 0);
+	fs::create_directory_symlink(fixture.target, root / "sticky/alias");
+	fixture.opens(root / "sticky/alias");
 	check(fs::create_directory(root / "foreign"));
 	check(::chown((root / "foreign").c_str(), publisher == 1 ? 2 : 1, gid_t(-1)) == 0);
 	fixture.rejects(root / "foreign");

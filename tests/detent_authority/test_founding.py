@@ -761,6 +761,41 @@ def check_retargeted() -> None:
         case.close()
 
 
+def check_linked_home() -> None:
+    """D282: a HOME that is the caller's own link founds, below the link's target."""
+    case = Case("linked-home")
+    try:
+        target = case.root / "home-a"
+        case.home.rename(target)
+        case.home.symlink_to(target.name)
+        result = case.start()
+        check("linked home: founds through the caller's link", result.returncode == 0
+              and founded_line(result.stderr) is not None, (result.returncode, result.stderr))
+        founded_whole(case, "linked home")
+        check("linked home: S is below the link's target", case.state.resolve().is_relative_to(target.resolve()))
+    finally:
+        case.close()
+
+
+def check_group_writable() -> None:
+    """D282: an ancestor of S group members may write in (umask 002's 0775) is refused, naming it, and
+    nothing is created below it."""
+    case = Case("group-writable")
+    try:
+        ancestor = case.home / ("Library" if APPLE else ".local")
+        ancestor.mkdir(mode=0o775)
+        ancestor.chmod(0o775)
+        before = snapshot(ancestor)
+        result = case.start()
+        check("group-writable: exits EX_CONFIG naming the 0775 ancestor",
+              result.returncode == EX_CONFIG
+              and f"state directory {case.state}: managed directory component {ancestor.resolve()} "
+              "is group- or other-writable (mode 0775)" in result.stderr, (result.returncode, result.stderr))
+        check("group-writable: nothing created below it", snapshot(ancestor) == before)
+    finally:
+        case.close()
+
+
 def check_acl_deny() -> None:
     """Review F11 (macOS): an own S with `everyone deny delete,add_file`, the door's own S, founds."""
     if not APPLE:
@@ -789,6 +824,8 @@ CHECKS: dict[str, Callable[[], None]] = {
     "failed-cleanup": check_failed_cleanup,
     "recheck": check_recheck,
     "retargeted": check_retargeted,
+    "linked-home": check_linked_home,
+    "group-writable": check_group_writable,
     "acl-deny": check_acl_deny,
     "kills": check_kills,
     "leftover": check_leftover,

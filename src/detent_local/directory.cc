@@ -1,8 +1,12 @@
 #include "directory_internal.hh"
+#include "directory.hh"
+#include <array>
 #include <cerrno>
+#include <cstdio>
 #include <fcntl.h>
-#include <iterator>
 #include <optional>
+#include <stdexcept>
+#include <string>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <system_error>
@@ -13,6 +17,9 @@ namespace detent::local {
 namespace {
 [[noreturn]] void failure(const char *operation) {
 	throw std::system_error(errno, std::generic_category(), operation);
+}
+[[noreturn]] void refuse(const std::filesystem::path &component, const std::string &reason) {
+	throw std::runtime_error("managed directory component " + component.string() + " " + reason);
 }
 struct File {
 	int descriptor = -1;
@@ -29,6 +36,18 @@ struct stat inspect(int descriptor) {
 }
 DirectoryIdentity identity_of(const struct stat &value) {
 	return {std::uint64_t(value.st_dev), std::uint64_t(value.st_ino)};
+}
+// The leaf is its caller's to judge (R2, the store's owner check), by their stricter rule and words.
+void enter(int descriptor, const struct stat &status, const std::filesystem::path &component, bool leaf,
+		   uid_t caller) {
+	if (auto reason = leaf ? std::string() : detail::directory_refusal(descriptor, status, caller); !reason.empty())
+		refuse(component, reason);
+}
+int open_anchor(const std::filesystem::path &anchor) {
+	const int descriptor = ::open(anchor.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	if (descriptor < 0)
+		failure("open provisioning ancestor");
+	return descriptor;
 }
 bool readonly(int descriptor) {
 	struct statvfs status{};
@@ -63,7 +82,7 @@ void ProvisionedDirectory::verify_name() const {
 		throw std::runtime_error("provisioned directory was replaced");
 }
 ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::path &input, unsigned mode,
-														Sync sync) {
+														Sync sync, uid_t caller) {
 	if (input.empty() || input.native().size() > 4096 || !sync || (mode & ~0777u) || (mode & 0022) ||
 		(mode & 0700) != 0700)
 		throw std::invalid_argument("invalid directory provisioning options");
@@ -71,22 +90,35 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	auto path = input;
 	while (path.filename().empty() && path.has_relative_path())
 		path = path.parent_path();
-	File parent{::open(path.is_absolute() ? "/" : ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC)};
-	if (parent.descriptor < 0)
-		failure("open provisioning ancestor");
+	// The input's components (a relative one's below the working directory, as the reader resolves it),
+	// then those of the links it follows, under the reader's limit.
+	detail::WalkComponents components;
+	auto prepend = [&](const std::filesystem::path &target) {
+		if (!components.prepend(target))
+			throw std::runtime_error("managed directory path has too many components");
+	};
+	prepend(path.is_absolute() ? path : std::filesystem::current_path() / path);
+	// `walked` names the directory `parent` holds, as the walk reached it.
+	std::filesystem::path walked = "/";
+	File parent{open_anchor(walked)};
+	enter(parent.descriptor, inspect(parent.descriptor), walked, components.empty(), caller);
 	std::optional<dev_t> created_device;
 #ifdef __APPLE__
 	std::optional<dev_t> writable_device;
 #endif
-	for (auto iterator = path.begin(); iterator != path.end(); ++iterator) {
-		if (*iterator == path.root_directory() || iterator->empty())
-			continue;
-		const auto component = iterator->native();
-		const bool final = std::next(iterator) == path.end();
+	while (!components.empty()) {
+		const auto taken = components.take();
+		if (!taken)
+			throw std::runtime_error("managed directory path has too many components");
+		const auto component = taken->native();
+		const bool final = components.empty();
+		// Named as the reader names it: `.` and `..` resolve against the directory the walk holds.
+		const auto named = component == "." ? walked : component == ".." ? walked.parent_path() : walked / component;
 		const bool created = ::mkdirat(parent.descriptor, component.c_str(), mode) == 0;
 		if (!created && errno != EEXIST)
 			failure("create managed directory component");
-		const int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC | ((created || final) ? O_NOFOLLOW : 0);
+		// Every component is opened relative to the descriptor of the one before, never through a link.
+		constexpr int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
 		File child{::openat(parent.descriptor, component.c_str(), flags)};
 		// A umask that clears the owner's bits leaves a new component unopenable: set its mode on
 		// the entry itself, never through a link, and open it again.
@@ -95,9 +127,42 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 				failure("set new managed directory permissions");
 			child.descriptor = ::openat(parent.descriptor, component.c_str(), flags);
 		}
-		if (child.descriptor < 0)
-			failure("open managed directory component");
+		if (child.descriptor < 0) {
+			// O_NOFOLLOW on a link fails ELOOP, or EMLINK on FreeBSD; O_DIRECTORY on a file, ENOTDIR.
+			if (created || (errno != ELOOP && errno != EMLINK && errno != ENOTDIR))
+				failure("open managed directory component");
+			struct stat entry{};
+			if (::fstatat(parent.descriptor, component.c_str(), &entry, AT_SYMLINK_NOFOLLOW))
+				failure("inspect managed directory component");
+			if (!S_ISLNK(entry.st_mode))
+				refuse(named, S_ISDIR(entry.st_mode) ? "was replaced while it was opened" : "is not a directory");
+			// The leaf is never a link; an ancestor link is followed by the rule, its parent already entered.
+			if (final)
+				refuse(named, "is a symbolic link");
+			if (auto reason = detail::link_refusal(entry, caller); !reason.empty())
+				refuse(named, reason);
+			if (!components.follow())
+				refuse(named, "leads through too many symbolic links");
+			std::array<char, 4097> target{};
+			struct stat after{};
+			const auto count = ::readlinkat(parent.descriptor, component.c_str(), target.data(), target.size());
+			if (count <= 0 || std::size_t(count) >= target.size() ||
+				::fstatat(parent.descriptor, component.c_str(), &after, AT_SYMLINK_NOFOLLOW) ||
+				identity_of(after) != identity_of(entry) || after.st_uid != entry.st_uid ||
+				after.st_mode != entry.st_mode)
+				refuse(named, "changed while it was read");
+			const std::filesystem::path resolved(std::string(target.data(), std::size_t(count)));
+			prepend(resolved);
+			if (resolved.is_absolute()) {
+				walked = "/";
+				File anchor{open_anchor(walked)};
+				enter(anchor.descriptor, inspect(anchor.descriptor), walked, components.empty(), caller);
+				std::swap(parent.descriptor, anchor.descriptor);
+			}
+			continue;
+		}
 		const auto before = inspect(parent.descriptor), current = inspect(child.descriptor);
+		enter(child.descriptor, current, named, final, caller);
 		const bool child_readonly = readonly(child.descriptor), parent_readonly = readonly(parent.descriptor);
 #ifdef __APPLE__
 		// Also cover retries whose names survived an earlier incomplete attempt.
@@ -126,12 +191,12 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 			sync(child.descriptor);
 		if (created || !parent_readonly)
 			sync(parent.descriptor);
-		struct stat named{};
-		if (::fstatat(parent.descriptor, component.c_str(), &named,
-					  (created || final) ? AT_SYMLINK_NOFOLLOW : 0))
+		struct stat entry{};
+		if (::fstatat(parent.descriptor, component.c_str(), &entry, AT_SYMLINK_NOFOLLOW))
 			failure("verify provisioned name");
-		if (!S_ISDIR(named.st_mode) || identity_of(named) != identity_of(current))
+		if (!S_ISDIR(entry.st_mode) || identity_of(entry) != identity_of(current))
 			throw std::runtime_error("managed directory component was replaced");
+		walked = named;
 		::close(parent.descriptor);
 		parent.descriptor = std::exchange(child.descriptor, -1);
 	}
@@ -141,7 +206,7 @@ ProvisionedDirectory detail::DirectoryProvisioning::run(const std::filesystem::p
 	return result;
 }
 ProvisionedDirectory provision_directory(const std::filesystem::path &path, unsigned mode) {
-	return detail::DirectoryProvisioning::run(path, mode, synchronize);
+	return detail::DirectoryProvisioning::run(path, mode, synchronize, ::geteuid());
 }
 ProvisionedDirectory open_directory(const std::filesystem::path &path) {
 	File opened{::open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)};
