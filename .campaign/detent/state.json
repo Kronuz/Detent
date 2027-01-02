@@ -56521,9 +56521,27 @@
         "docs/design/leader-journal-path.md",
         "tests/detent_authority/model_leader_journal_path*"
       ],
+      "history": [
+        {
+          "at": "2027-01-02T05:00:36",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review by the dominant risk's lens: the design's question is durability of the reordered round",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [
-        "correctness"
+        "durability"
       ],
       "milestone": "v1.2 (D284)",
       "needs": [],
@@ -56532,7 +56550,7 @@
       "risk": "high",
       "status": "active",
       "title": "The leader's journal leaves the replication path",
-      "updated": "2027-01-02T05:00:19",
+      "updated": "2027-01-02T05:00:36",
       "worktree": "../Detent-wt/detent/leader-journal-path-design"
     },
     "legacy-h": {
