@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 270101-183142-d93153 270101-183148-89aa61 270101-183154-f2d915 270101-183159-10050f 270101-183203-cc9f6e 270101-183209-3313be 270101-183213-2b16b0 270101-183218-90255e 270101-183223-49de1f 270101-183229-28574a 270101-183235-8ad154 270101-183242-b71e35 270101-183249-26e9c4 270101-183255-307ddd 270101-183302-8457ea 270101-183308-6a2211 270101-183314-63cd04 270101-183319-513188 270101-183324-0e6ae3 270101-183330-af382a 270101-183335-146b67 270101-183340-669fc0 270101-183346-e009bf 270101-183352-8ebada 270101-183357-372e30 270101-183403-ced7be 270101-183408-ea320c 270101-183413-cd2af7 270101-183418-6820f1 270101-183424-2db055 270101-195911-64e504
+State: working (round 5 evidence jobs read; main merged; pushing, then CI on the pushed head)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -8,27 +8,6 @@ status` reads State and the first step under Next. State is one of: working, wai
 ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
-
-- Round 5 (D281, owner: one holistic fix on reviews/operator-input-doors-architecture.md; design
-  review D23-D28 at Detent:d0d845b5). Merged origin/main (Detent:b581389e, no conflict, pushed).
-  Rounds 1-4: operator-input-doors-history.md.
-- The three changes (each named by its number in the tables below):
-  1. **Census record.** `detail::each<Table>` (args.hh) is the one enumeration of a table's lists.
-     `census<Table>()` (census.hh, consteval) writes every entry of every list of the closure over
-     `hands_to`, unfiltered, through it; `start<Table>` holds that record in the image's
-     `__TEXT,__detent_census` / `.detent_census` section with a code reference;
-     `inputs ROLE` prints the same generator's lines; census_read.py reads the section of each built
-     image and test_release_config_effective compares it with `inputs ROLE`, then runs coverage on
-     the image's record.
-  2. **OBJECT main.** `detent_cli_main` is an OBJECT library of detent_cli/main.cc alone (it
-     includes main.hh, links nothing, takes no image's property) and calls `detent_cli::program(Argv)`,
-     which each image defines outside its settings part. `detent_image`, the DETENT_IMAGE* defines
-     and the dumper's DETENT_TABLE_* go.
-  3. **Token kinds.** Each list holds only its kinds (asserted by `Args<Table>` and by `census`);
-     `Flag` takes mode and value entries of `all` or `commands`, `Positional` positional entries,
-     `Variable` variable entries named `[A-Za-z_][A-Za-z0-9_]*` and no location, `Removed` refused
-     entries, read only by `given`. The tokens find their entry through `detail::each`, so an entry a
-     token takes is a census line.
 
 ### Sites, table first (D281): classes D14, D15, D16, D18
 
@@ -98,32 +77,15 @@ D18, invariant: a table entry reads only the input it names; every token kind, b
 
 ## Next
 
-Done and committed: the sites table; change 3 (Detent:df7b4069, Detent:7134b649); change 2
-(Detent:26a076a3, Detent:14dbc884); change 1 (Detent:25b8783c, Detent:0ab0a5d2), its mutants
-(Detent:5fd428ad); freeze.md and the compat README (Detent:25ab9f4f); main_per_image refreshed
-(Detent:69ca433a); shape 42 and commands_added (Detent:9567e955). Contributors take no holds: every
-compile is a job.
+All round-5 code and jobs are done and read (Evidence): every fails-without is a `MUTANT KILLED`.
+Main merged at the head below.
 
-1. Read the State's 31 jobs whole (`campaign job show ID`, then its log): the import-list mutants
-   (A2) and main_includes_image 270101-195911-64e504 (A1). Names by id: the home's
-   .scratch/detent/operator-input-doors/round5_jobs.txt (submit_round5.sh there resubmits). A
-   fails-without job counts only with its `MUTANT KILLED` line; a `NO VERDICT` (exit 126) is a
-   failed job: fix its cause (a mutant that no longer builds under the lists' rule becomes a shape,
-   as commands_value did), never the EXPECT. The 15 jobs read so far are in Evidence.
-   main_includes_image's first form failed (126): with change 1 the mutant leaves three true FAIL
-   lines, not two (main's object then carries the image's census: `FAIL detent_cli's main object:
-   the reader answered: env ARGS_PROBE_HOME`); the resubmitted job requires exactly those three.
-   The failed job 270101-183135-45cae8 is tagged A1: if brief holds A1 on it, tell the lead.
-2. When `campaign brief` shows A1-A3 and A5 met: paste its Evidence table below, commit State
-   "ready for review", then "waiting on jobs" for what remains (A4: CI on the pushed head).
-3. CI on the pushed head (A4). Not pushed since Detent:c55532db: the later commits are
-   journal-only and a push cancels the queued CI and RPM runs (53223879079, 53223878674), whose
-   ELF build is the signal still missing. Push with the round's last State commit. The first ELF
-   run of test_release_config_effective's census equality (GCC 13 and clang) is CI's: if a record
-   is missing or differs there, fix census.hh's attributes (architecture A7 names `retain`) or
-   census_read.py's ELF reader. rpm.yml already passed at Detent:6e2f64fa (Evidence).
-4. Merge main (`git -C <worktree> merge main`: site docs and campaign files only, no code) once the
-   jobs are read, then `campaign verify operator-input-doors --for A1,A2,A3` if brief asks.
+1. Push the branch (two local journal commits and the merge), watch CI on the pushed head
+   (`gh run watch -i 120`); A4 is its result. The first ELF run of test_release_config_effective's
+   census equality (GCC 13 and clang) is CI's: if a record is missing or differs, fix census.hh's
+   attributes (architecture A7 names `retain`) or census_read.py's ELF reader. Rerun nothing.
+2. When `campaign brief` shows every criterion met: paste its Evidence table, write Result, State
+   "ready for review", push. `campaign verify operator-input-doors --for A1,A2,A3` only if brief asks.
 
 ## Blocked on
 
@@ -148,8 +110,8 @@ of this file at Detent:6e2f64fa.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-183030-d041d9 (clang++) and 270101-183034-74ece1 (g++-16): args_probes 53 PASS, 0 FAIL each: control, two mains, main's sources (args.hh census.hh host.hh main.cc main.hh), the macro image captures no word, the probe image's census (21 lines, one record, 400 bytes) as linked, optimized, with dropped sections and stripped, main.o carries none, shapes 1-42 (42: `[ListedTable]`); suite 270101-183430-8799fc. Pending: main_includes_image 270101-195911-64e504 (fails-without; its first form 270101-183135-45cae8 gave no verdict on a third true FAIL line, below) |
-| A2 | main_per_image 270101-183128-39c5f1: `MUTANT KILLED ... defines main by detent-agent:detent_cli/main.cc.o, not its owner`; suite 270101-183430-8799fc. Pending, each `--fails-without` by mutant.sh: imports_stdin 270101-183142-d93153, p3_proc_path_join 270101-183148-89aa61, p3_proc_root_join 270101-183154-f2d915, p6_exec_shell 270101-183159-10050f, p1b_constructor 270101-183203-cc9f6e, defines_exec 270101-183209-3313be, defines_testing_text 270101-183213-2b16b0, defines_main 270101-183218-90255e, reader_literal_after_identifier 270101-183223-49de1f, reader_offset_anchor 270101-183229-28574a, reader_nul_split 270101-183235-8ad154, reader_separator_collapse 270101-183242-b71e35, reader_mod_init_funcs 270101-183249-26e9c4, reader_shapes 270101-183255-307ddd, imports_x7_launch_shell 270101-183302-8457ea, imports_x8_config_from_env 270101-183308-6a2211, imports_x9_setlocale 270101-183314-63cd04, imports_x10_dependency_environ 270101-183319-513188, imports_getenv_outside_owner 270101-183324-0e6ae3, imports_proc_self_files 270101-183330-af382a, imports_proc_pid_environ 270101-183335-146b67, imports_proc_self_auxv 270101-183340-669fc0, imports_proc_unlisted 270101-183346-e009bf, imports_dev_fd 270101-183352-8ebada, imports_nsgetargv 270101-183357-372e30, logger_constructor 270101-183403-ced7be, p3a_proc_tail 270101-183408-ea320c, p3_proc_directory 270101-183413-cd2af7, p3_proc_append 270101-183418-6820f1, census_environment_object 270101-183424-2db055; suite 270101-183430-8799fc |
+| A1 | 270101-183030-d041d9 (clang++) and 270101-183034-74ece1 (g++-16): args_probes 53 PASS, 0 FAIL each: control, two mains, main's sources (args.hh census.hh host.hh main.cc main.hh), the macro image captures no word, the probe image's census (21 lines, one record, 400 bytes) as linked, optimized, with dropped sections and stripped, main.o carries none, shapes 1-42 (42: `[ListedTable]`); suite 270101-183430-8799fc. fails-without main_includes_image 270101-195911-64e504: `MUTANT KILLED ... by the text, by the run and by the census main.s object then carries; no other FAIL line`. It supersedes 270101-183135-45cae8 (exit 126, NO VERDICT: the mutant leaves three true FAIL lines, the first form required two); the lead waives 45cae8 at landing |
+| A2 | main_per_image 270101-183128-39c5f1: `MUTANT KILLED ... defines main by detent-agent:detent_cli/main.cc.o, not its owner`; suite 270101-183430-8799fc. Fails-without, each `MUTANT KILLED` by the test and FAIL line mutant.sh names (read whole, all 30 done): imports_stdin 270101-183142-d93153, p3_proc_path_join 270101-183148-89aa61, p3_proc_root_join 270101-183154-f2d915, p6_exec_shell 270101-183159-10050f, p1b_constructor 270101-183203-cc9f6e, defines_exec 270101-183209-3313be, defines_testing_text 270101-183213-2b16b0, defines_main 270101-183218-90255e, reader_literal_after_identifier 270101-183223-49de1f, reader_offset_anchor 270101-183229-28574a, reader_nul_split 270101-183235-8ad154, reader_separator_collapse 270101-183242-b71e35, reader_mod_init_funcs 270101-183249-26e9c4, reader_shapes 270101-183255-307ddd, imports_x7_launch_shell 270101-183302-8457ea, imports_x8_config_from_env 270101-183308-6a2211, imports_x9_setlocale 270101-183314-63cd04, imports_x10_dependency_environ 270101-183319-513188, imports_getenv_outside_owner 270101-183324-0e6ae3, imports_proc_self_files 270101-183330-af382a, imports_proc_pid_environ 270101-183335-146b67, imports_proc_self_auxv 270101-183340-669fc0, imports_proc_unlisted 270101-183346-e009bf, imports_dev_fd 270101-183352-8ebada, imports_nsgetargv 270101-183357-372e30, logger_constructor 270101-183403-ced7be, p3a_proc_tail 270101-183408-ea320c, p3_proc_directory 270101-183413-cd2af7, p3_proc_append 270101-183418-6820f1, census_environment_object 270101-183424-2db055; suite 270101-183430-8799fc |
 | A3 | suite 270101-183430-8799fc: 274 tests, 100% passed (test_local_trusted_paths skips); test_set 270101-183046-6ce139: passed. Fails-without, each `MUTANT KILLED` by test_release_config_effective's named line: logging_flag_added 270101-183051-246854 (`coverage: authority's flag --log-format has no row`), image_table_spy 270101-183055-670358 and image_only_entry 270101-183059-e6872f (`census: detent-relay has flag --spy; the dumper's relay table has not`), dumper_table_other 270101-183103-1a0d9a (`census: the dumper's relay table has env DETENT_AUTHORITY_PORT; detent-relay has not`), removed_entry 270101-183108-522e70 (`coverage: relay's removed-flag --old has no row`), record_dropped 270101-183112-f8cdff (`census: detent-authority (authority): no census section`), commands_added 270101-183117-44cb53 (`coverage: relay's command --review-secret has no row`), positional_added 270101-183122-fcf40e (`coverage: agent's positional EXTRA has no row`) |
 | A5 | bindings 270101-183038-3f26b8: `PASS binding probes: 74 probes`; differential 270101-183043-177366 (`--ref BASE=/Users/kronuz/code/Kronuz/Detent@b3286931d9ee`): A 207 of 207 vectors identical, B 39 of 39 identical |
 | A4 | CI on the pushed head: runs 53223879079 (CI) and 53223878674 (RPM) queued at Detent:c55532db; Docs and Unprefixed API passed there |

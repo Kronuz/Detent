@@ -444,3 +444,26 @@ works: docs/mechanisms/operator-input-freeze.md (Args items 1-6, the doors table
   the limit is stated by value.
 
 - Rulings of rounds 1-3 and round 2's design-review probes: operator-input-doors-history.md.
+- Round 5 (D281, owner: one holistic fix on reviews/operator-input-doors-architecture.md; design
+  review D23-D28 at Detent:d0d845b5). Merged origin/main (Detent:b581389e, no conflict, pushed).
+  Rounds 1-4: operator-input-doors-history.md.
+
+- The three changes (each named by its number in the tables below):
+  1. **Census record.** `detail::each<Table>` (args.hh) is the one enumeration of a table's lists.
+     `census<Table>()` (census.hh, consteval) writes every entry of every list of the closure over
+     `hands_to`, unfiltered, through it; `start<Table>` holds that record in the image's
+     `__TEXT,__detent_census` / `.detent_census` section with a code reference;
+     `inputs ROLE` prints the same generator's lines; census_read.py reads the section of each built
+     image and test_release_config_effective compares it with `inputs ROLE`, then runs coverage on
+     the image's record.
+  2. **OBJECT main.** `detent_cli_main` is an OBJECT library of detent_cli/main.cc alone (it
+     includes main.hh, links nothing, takes no image's property) and calls `detent_cli::program(Argv)`,
+     which each image defines outside its settings part. `detent_image`, the DETENT_IMAGE* defines
+     and the dumper's DETENT_TABLE_* go.
+  3. **Token kinds.** Each list holds only its kinds (asserted by `Args<Table>` and by `census`);
+     `Flag` takes mode and value entries of `all` or `commands`, `Positional` positional entries,
+     `Variable` variable entries named `[A-Za-z_][A-Za-z0-9_]*` and no location, `Removed` refused
+     entries, read only by `given`. The tokens find their entry through `detail::each`, so an entry a
+     token takes is a census line.
+
+
