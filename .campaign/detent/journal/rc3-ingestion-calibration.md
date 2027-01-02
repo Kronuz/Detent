@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: waiting on jobs 270102-010222-9a9a68 270102-010225-7be032
+State: ready to land
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,19 +31,22 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. On 270102-010222-9a9a68 (r2 seed again) and 270102-010225-7be032 (its strict verify) passing:
-   swap 270101-231138-ba3f79 for them in A1's row, paste `campaign brief`'s table, State "ready
-   to land", push. Head round otherwise passed: seeds 177.8, 175.1, 181.7, 179.6 s (inside the
-   doc's 173.4-182.4 s), verifies 500000, hot 38.3 receipts/s; A4 rerun 6a4818 REPRODUCED
-   (3.052, 3.517 s; the second 7% above the pair's max, inside the widened interval).
+1. Nothing for a contributor: the lead's waivers and land below.
 
 ## Blocked on
 
-Nothing. Lead ruled (Detent:26fbc4c3): A4 is option (a), the harness is stable at 10K (strict A/A
-pair d522d8, then rerun 270101-224744-6a4818 with `--expect-seconds 3.030,3.277`) and the doc
-accounts the gap to seeding-waits by counters; A5 is D286 in PLAN.md (the proposed row). The doc's
-rule 1 already says the 500k rows count once the difference is explained, so it stays unchanged
-(a doc edit would clear the head round).
+Lead, at land (not owner decisions):
+- Waive my four argparse failures, tagged at this code: 270101-211105-8ebb9c, 270101-211116-aaf1fb,
+  270101-211127-9686e9 (A2), 270101-211020-fe1c41 (A3). Reason: zsh passed the shared arguments as
+  one word (`'--records 500000 --producers 4 --batch 128'`), exit 2 in under 1 s before any voter
+  started; the same commands with the arguments inline passed (A2 729865, 1dac88, 5910aa; A3
+  3857d4, b65264). Also 270101-231138-ba3f79 (untagged, F2): attempt 1 verified 500000, quiet voided
+  it, the retry hit the consumed state; replaced by 270102-010222-9a9a68 + 270102-010225-7be032.
+- CI 53240584677 failed only linux-tsan `test_authority_restart_wake`, the hunt-restart-wake-linux
+  target that landed on main at 04:44 after my merge (6e91aa15). Main moved 19 files; `land
+  --merge-main` takes it (a merge clears this code's jobs: rerun the round or land on the rulings).
+
+Lead rulings recorded (Detent:26fbc4c3): A4 option (a), the pair d522d8 then rerun 6a4818; A5 D286.
 
 ## Findings for the lead (pre-existing, outside the file set)
 
@@ -65,13 +68,13 @@ rule 1 already says the 500k rows count once the difference is explained, so it 
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa, strict verifies 270101-231134-6186e8, 270101-231143-7a22ed, 270101-231138-ba3f79 (pending) |
-| A2 | 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa (pending) |
-| A3 | 270101-231145-3857d4, 270101-231147-b65264 (pending) |
-| A4 | A/A pair 270101-191546-d522d8 (3.030, 3.277 s; its baseline check against seeding-waits failed as the doc explains), rerun 270101-224744-6a4818 (pending); gap accounted in docs/perf/ingestion-calibration.md "A4" |
+| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-231132-729865 (177.8 s), 270102-010222-9a9a68 (177.7 s), 270101-231141-5910aa (181.7 s), their strict verifies 270101-231134-6186e8, 270102-010225-7be032, 270101-231143-7a22ed (500000 each) |
+| A2 | 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa (seeds 177.8, 175.1, 181.7 s; residual 53.3-54.3%); waivers above |
+| A3 | 270101-231145-3857d4 (profiled seed 179.6 s, no spin frames), 270101-231147-b65264 (hot 38.3 receipts/s, verify 500000); waiver above |
+| A4 | 270101-224744-6a4818 (3.052, 3.517 s, REPRODUCED against the pair); A/A pair 270101-191546-d522d8 (3.030, 3.277 s; its seeding-waits check failed as the doc accounts) |
 | A5 | [decision] D286 |
 
-Build check 270101-211211-342f95 passed at 5b240533. The first head round (270101-211105-8ebb9c .. 270101-211027-43027c) failed in argparse: zsh passed the shared arguments as one word; resubmitted with them inline. Examined, superseded by the head round (code moved
+Build check 270101-211211-342f95 passed at 5b240533 (same code). The first head round (270101-211105-8ebb9c .. 270101-211027-43027c) failed in argparse: zsh passed the shared arguments as one word; resubmitted with them inline. Examined, superseded by the head round (code moved
 by the merge and the doc): 270101-191803-bdd683, 270101-191808-bf6c09, 270101-191812-1559d0,
 270101-191817-904380, 270101-191822-d6987f, 270101-191826-132852, 270101-191830-00d9a4,
 270101-191834-3a1bdd (all passed; the doc's rows). Smokes 270101-183423-180dea, 270101-184537-ea9641,
