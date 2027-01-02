@@ -57601,12 +57601,24 @@
           "weakened": [
             "gate check native changed"
           ]
+        },
+        {
+          "at": "2027-01-01T22:28:25",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (D135); the change is two doc lines and one test's message",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "landed": [],
-      "lenses": [
-        "correctness"
-      ],
+      "lenses": [],
       "milestone": "N1",
       "needs": [
         "dense-pages",
@@ -57619,7 +57631,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2027-01-01T18:14:18",
+      "updated": "2027-01-01T22:28:25",
       "worktree": "../Detent-wt/detent/legacy-i"
     },
     "legacy-wave2": {
