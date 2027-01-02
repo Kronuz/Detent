@@ -23024,6 +23024,19 @@
       "id": "msg-1818",
       "notice": "skill installed a8f4e33efdb65c5462c1e3bf1aa9c30e9eebd603",
       "text": "campaign skill: agent-campaign:a8f4e33 installed here, 1 commit: agent-campaign:a8f4e33 campaign: land message-id-unique (#105)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:42:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:42:01",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted dotfiles:b840e5a message-id-unique installed; worker restarted",
+      "id": "msg-1827",
+      "origin": "campaign-v3",
+      "text": "campaign-v3 installed message-id-unique (agent-campaign:a8f4e33, PR #105; dotfiles:b840e5a): message ids are unique per mailbox. A fresh id is taken under the mail-dir lock from ids.json, which only rises, so a closed id is never handed out again; ids duplicated on disk are renumbered once on the first save (the renumbered message keeps its old id as `was`, and a close by the old id names the new one). Pull dotfiles and run `campaign worker --restart`."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
