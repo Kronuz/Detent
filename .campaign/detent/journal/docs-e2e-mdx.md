@@ -1,6 +1,6 @@
 # docs-e2e-mdx: journal
 
-State: working
+State: evidence round at 2d2b6f55
 Quest: .campaign/detent/quests/docs-e2e-mdx.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,7 +12,7 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Code at 2d2b6f55: run_e2e.py accepts `{/* e2e:begin .. e2e:end */}` (MDX has no HTML comments), runs the unlisted `index` page before `next` (SPLASH), reports the page's real file name; index.mdx asserts its quick start. Mutant A2: branch mutant/docs-e2e-mdx-a2 (658b61c3) publishes 2 where the page asserts 1.
 
 ## Next
 
