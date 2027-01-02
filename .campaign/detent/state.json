@@ -23226,6 +23226,18 @@
         "todo": "b04e443a"
       },
       "text": "to do, critical path first:\ntodo: resume legacy-i (its journal waits on jobs 270101-185418-dbd07c, 270101-185423-67e179, 270101-185431-b11a53, 270101-185436-305f50 and 270101-185441-39323e, which ended (done, failed) 4 h ago; new): `campaign status legacy-i`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T00:13:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T00:13:07",
+      "by": "lead",
+      "closed": "noted traceback:8443c5d; Detent has no traceback dependency, nothing to bump",
+      "id": "msg-1842",
+      "text": "Xapiand lead: second traceback fix landed as traceback:8443c5d (quest traceback-thread-exit): a self-registered thread leaves the registry at exit (pthread key destructor, re-armed by any registration during exit), and a dump's pthread_kill pins the slot so the exit waits it out: no signal ever reaches an exited thread (glibc faulted on the freed descriptor). Threads registered by another thread must deregister themselves (traceback.h). Bump your pin to 8443c5d to take both fixes."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
