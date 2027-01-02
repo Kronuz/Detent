@@ -68586,6 +68586,33 @@
       "updated": "2027-01-02T03:42:49",
       "worktree": ""
     },
+    "rc3-round-attribution": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+          "level": "light",
+          "minutes": 30,
+          "name": "build"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_system/run_ingestion_calibration.py",
+        "docs/perf/ingestion-calibration.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "v1.2 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "Each commit round of the 500k seed is attributed",
+      "updated": "2027-01-02T03:43:16"
+    },
     "rc3-sustained-capacity": {
       "accepted": {},
       "after": [],
