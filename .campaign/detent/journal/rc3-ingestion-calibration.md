@@ -12,11 +12,20 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- Harness `tests/detent_system/run_ingestion_calibration.py` (b84caa37): MixedWriters seed on three
+  fresh voters (capacity-5000000 profile), /health of every voter at a quiet instant before and at a
+  capture after the final receipt (snapshot_age_ms bounds it), phase split of the leader, optional
+  hot rewrites of 20 keys, `--profile` (macOS `sample` of the leader in 20 s chunks, 2 ms),
+  `--expect-seconds LOW,HIGH` (A4 rule). Syscall time: `storage_wait_ns`, the seam-timed sync
+  calls while the owner sleeps on them (service_runtime.cc StorageWait), cross-checked by the
+  profile's storage-call samples. Smoke job 270101-183423-180dea (light, 2000 records).
 
 ## Next
 
-1. <step>
+1. Read smoke 270101-183423-180dea; fix the harness if any arm misbehaves.
+2. A4: strict 10K A/A pair (`--records 10000 --repeat 2 --expect-seconds 10.084,10.363`).
+3. A1/A2: three strict 500k runs (r1..r3), one job each; A3: strict 500k `--profile --hot-seconds 60`.
+4. Write docs/perf/ingestion-calibration.md from the summaries; A5 row proposal for the lead.
 
 ## Blocked on
 
