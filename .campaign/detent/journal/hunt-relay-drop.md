@@ -35,6 +35,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 ## Result
 
+Job 270101-183946-c26697 ran the test at main and failed by design (exit 1): "the relay does not tell an agent following the dropped namespace c that it is dropped: 0 frames".
+
 Verdict: CONFIRMED. An agent behind a relay is never told of a namespace drop. Probe at main (job
 270101-182711-794059; three voters, one relay, the agent's store of `c` at the relay's head, 9; `c`
 dropped at the authority, at 10, the next seal taken, the relay synced):
