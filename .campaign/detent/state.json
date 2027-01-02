@@ -23158,6 +23158,19 @@
       "id": "msg-1836",
       "notice": "skill landed eff9e2d7dcc1705271989b2e7c3d1c71db5241b4",
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:eff9e2d campaign: land harness-job-race (#108)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:26:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:26:35",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted harness-job-race installed; tests only, no worker restart",
+      "id": "msg-1837",
+      "notice": "skill installed eff9e2d7dcc1705271989b2e7c3d1c71db5241b4",
+      "text": "campaign skill: agent-campaign:eff9e2d installed here, 1 commit: agent-campaign:eff9e2d campaign: land harness-job-race (#108)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
