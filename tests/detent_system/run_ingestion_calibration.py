@@ -227,44 +227,36 @@ def delta(
 def phases(
     seconds: float, leader: dict[str, Any], client_latency_s: float
 ) -> dict[str, Any]:
-    """The leader's seed interval split into storage occupancy by primitive and its residual.
+    """The leader's interval split by its storage jobs, which run one at a time.
 
-    Occupancy is the sum of submitted-to-reaped intervals; it is serial time only while the
-    queue held one operation at a time (io_maximum_outstanding == 1). Storage-wait is the
-    sync calls' own time while the owner slept on them (the seam times each call)."""
+    Settlement is a job's admission to the owner's observation of its end; the driver runs
+    it, issuing timed primitives (Write, Scan, Next, ...) and the sync calls, which the
+    journal's seam times while the owner sleeps on them (storage_wait, a lower bound)."""
     io = leader["io"]
-    sums = {name: value["sum_s"] for name, value in io.items()}
-    syncs = sum(
-        v
-        for k, v in sums.items()
-        if k in ("Sync", "SyncData", "SyncFiles", "OrderFiles")
-    )
-    occupancy = sum(sums.values())
+    write = io.get("Write", {"sum_s": 0.0})["sum_s"]
+    primitives = sum(value["sum_s"] for name, value in io.items() if name != "Write")
+    settlement = leader["io_job_settlement_ns"]["sum_s"]
+    driver = leader["io_original_drive_ns"]["sum_s"]
+    syncs = leader["storage_wait_s"]
     return {
         "seed_s": seconds,
-        "write_s": sums.get("Write", 0.0),
-        "sync_s": syncs,
-        "directory_sync_s": sums.get("DirectorySync", 0.0),
-        "other_storage_s": occupancy
-        - sums.get("Write", 0.0)
-        - syncs
-        - sums.get("DirectorySync", 0.0),
-        "occupancy_s": occupancy,
+        "jobs": leader["io_job_settlement_ns"]["count"],
+        "write_s": write,
+        "other_primitives_s": primitives,
+        "sync_call_s": syncs,
+        "in_job_rest_s": driver - write - primitives - syncs,
+        "driver_s": driver,
+        "queue_and_reaping_s": settlement - driver,
+        "settlement_s": settlement,
         "serial": leader["io_maximum_outstanding"] == 1,
-        "sync_call_s": leader["storage_wait_s"],
-        "queue_and_reaping_s": syncs
-        + sums.get("DirectorySync", 0.0)
-        - leader["storage_wait_s"],
-        "residual_s": seconds - occupancy,
-        "residual_fraction": (seconds - occupancy) / seconds,
+        "residual_s": seconds - settlement,
+        "residual_fraction": (seconds - settlement) / seconds,
         "server_request_overlap": leader["publisher_admitted_to_ready_ns"]["sum_s"]
         / seconds,
         "client_request_overlap": client_latency_s / seconds,
         "replication_response_s": leader["append_emit_to_response_ns"]["sum_s"],
         "owner_cpu_s": leader["owner_turn_cpu_ns"]["sum_s"],
-        "driver_s": leader["io_original_drive_ns"]["sum_s"],
-        "driver_count": leader["io_original_drive_ns"]["count"],
-        # Kinds that ran but /health does not time (past Remove): occupancy misses them.
+        "wake_lateness_s": leader["wake_lateness_ns"]["sum_s"],
         "untimed_kinds": {
             name: count
             for table in ("io_fallback_by_primitive", "io_native_by_primitive")
@@ -348,6 +340,19 @@ def parse_sample(path: Path) -> dict[str, Any]:
                 stack[-1][3] += count
                 if count > children:
                     threads[thread]["leaves"][name] += count - children
+                    if STORAGE_CALLS.match(name):
+                        # A storage call's site: its nearest caller in the service's own code.
+                        site = next(
+                            (
+                                n
+                                for *_, n, _ in reversed(stack)
+                                if "kronuz::" in n or "detent::" in n
+                            ),
+                            "?",
+                        )
+                        threads[thread]["sites"][
+                            f"{name.split()[0]} <- {site[:160]}"
+                        ] += count - children
 
     for raw in path.read_text(errors="replace").splitlines():
         if raw.startswith("Call graph:"):
@@ -369,7 +374,11 @@ def parse_sample(path: Path) -> dict[str, Any]:
         if text.startswith("Thread_"):
             thread = re.sub(r"^Thread_\d+\s*", "", text).strip() or text.split()[0]
             thread = f"{thread} [{text.split()[0]}]"
-            threads[thread] = {"samples": count, "leaves": Counter()}
+            threads[thread] = {
+                "samples": count,
+                "leaves": Counter(),
+                "sites": Counter(),
+            }
             stack.append([depth, count, thread, 0])
             continue
         stack.append([depth, count, name, 0])
@@ -393,10 +402,13 @@ def summarize(chunks: list[dict[str, Any]], chunk_seconds: int) -> dict[str, Any
                     "seconds": 0.0,
                     "busy_s": 0.0,
                     "storage_call_s": 0.0,
+                    "sites": Counter(),
                     "leaves": Counter(),
                 },
             )
             entry["seconds"] += chunk_seconds
+            for site, count in value["sites"].items():
+                entry["sites"][site] += count * scale
             for leaf, count in value["leaves"].items():
                 if STORAGE_CALLS.match(leaf):
                     entry["storage_call_s"] += count * scale
@@ -409,6 +421,9 @@ def summarize(chunks: list[dict[str, Any]], chunk_seconds: int) -> dict[str, Any
             "sampled_s": entry["seconds"],
             "busy_s": round(entry["busy_s"], 3),
             "storage_call_s": round(entry["storage_call_s"], 3),
+            "storage_sites": [
+                (site, round(s, 3)) for site, s in entry["sites"].most_common(8)
+            ],
             "top_running": [
                 (leaf, round(s, 3)) for leaf, s in entry["leaves"].most_common(12)
             ],
@@ -700,13 +715,13 @@ def line(name: str, value: dict[str, Any]) -> str:
     return (
         f"{name}: {value['seconds']:.3f} s, {value['receipts']} receipts "
         f"({value['receipts_per_s']:.1f}/s, {value['operations_per_s']:.0f} ops/s); leader "
-        f"write {p['write_s']:.3f} sync {p['sync_s']:.3f} dirsync {p['directory_sync_s']:.3f} "
-        f"other {p['other_storage_s']:.3f} = occupancy {p['occupancy_s']:.3f} s "
-        f"(serial {p['serial']}), sync calls {p['sync_call_s']:.3f}, queue+reaping "
-        f"{p['queue_and_reaping_s']:.3f}, residual {p['residual_s']:.3f} s "
-        f"({100 * p['residual_fraction']:.1f}%), overlap server {p['server_request_overlap']:.2f} "
-        f"client {p['client_request_overlap']:.2f}; driver {p['driver_s']:.3f} s over "
-        f"{p['driver_count']} ops, untimed kinds {p['untimed_kinds']}"
+        f"{p['jobs']} storage jobs: write {p['write_s']:.3f} + other primitives "
+        f"{p['other_primitives_s']:.3f} + sync calls {p['sync_call_s']:.3f} + in-job rest "
+        f"{p['in_job_rest_s']:.3f} = driver {p['driver_s']:.3f}; + queue and reaping "
+        f"{p['queue_and_reaping_s']:.3f} = settlement {p['settlement_s']:.3f} s (serial "
+        f"{p['serial']}); residual {p['residual_s']:.3f} s ({100 * p['residual_fraction']:.1f}%); "
+        f"overlap server {p['server_request_overlap']:.2f} client "
+        f"{p['client_request_overlap']:.2f}; untimed kinds {p['untimed_kinds']}"
     )
 
 
@@ -789,7 +804,7 @@ async def run(arguments: argparse.Namespace) -> int:
                 ]:
                     print(
                         f"  {name} profile {thread}: busy {value['busy_s']} s, storage calls "
-                        f"{value['storage_call_s']} s, spin frames {value['running_spin_frames']}, "
+                        f"{value['storage_call_s']} s {value['storage_sites'][:3]}, spin frames {value['running_spin_frames']}, "
                         f"top {value['top_running'][:4]}",
                         flush=True,
                     )
