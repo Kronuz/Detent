@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e
+State: ready to land
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs at 5d5f8e2d: A1 dbd07c, A2 67e179, A2 fails-without b11a53 (mutant 8fe7ec38 on branch mutant-a2), A3 305f50, native 39323e. Wait, paste the Evidence table, Result, State ready to land.
+1. Nothing: ready to land; the lead waives the three native failures and a correctness review follows.
 
 ## Blocked on
 
@@ -33,13 +33,15 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 270101-185418-dbd07c |
+| A2 | 270101-185423-67e179 (passes); fails-without 270101-185431-b11a53 (fails at mutant 8fe7ec38: test_managed_config failed) |
+| A3 | 270101-185436-305f50 (ASan/UBSan paged codec replay, managed_config, dense fuzz 20 s; passes) |
+
+Native gate, failed and not mine, for the lead to waive at landing: 270101-185441-39323e, 270101-193848-29d615 and 270101-213530-8a1ca4 each hit test_authority_history_power_cut's TIMEOUT 600 in a Debug build (515.98 s alone at main in Debug, job 270101-234416-6bd429; a hunt row); one run also hit the known test_system_agent_build_sites flake.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+One local image format: the source and tests had no format names left; four in-scope hits remained and are gone. docs/IMPLEMENTATION.md and docs/PREPARED_ACTIVATION_ARCHITECTURE.md no longer describe the image option. test_managed_config.cc checks that a configuration naming `image_format` is refused with `unknown field "image_format"`; at a mutant that accepts the key it fails (270101-185431-b11a53). A1's job excludes that one test by path (lead ruling). No code change in src.
 
 ## Rulings I made
 
