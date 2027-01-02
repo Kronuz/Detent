@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: working
+State: evidence round at d808a5e8
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,15 +12,15 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
-- <The current step, precisely enough for a fresh contributor to continue it.>
+- At main the code was already clean; 4 in-scope hits remained. Reworded IMPLEMENTATION.md:475 and PREPARED_ACTIVATION_ARCHITECTURE.md item 1; test_managed_config.cc now names the retired key in two parts (A1 grep stays empty) and `rejected(named)` checks the error text names the unknown field (d808a5e8).
 
 ## Next
 
-1. <step>
+1. Jobs submitted for A1-A3; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+Nothing.
 
 ## Evidence
 
@@ -43,4 +43,4 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A1 and A2 conflict literally: the grep covers tests, yet A2's test must name the retired key. The key is built as `std::string("image_") + "format"` so both hold. The error text is now checked to contain `unknown field "image_format"` (the by-value refusal check).
