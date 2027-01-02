@@ -26,7 +26,7 @@ Removes the `image_format` configuration key (owner-approved, D35 O18).
 
 D35 O18 (owner), D43 (owner). Baggage found by the dense-pages D43 round.
 
-Lead, 2027-01-01 (D284: legacy-i is v1.1 scope): the code is already gone. At main a `git grep` finds 71 hits, in one test (tests/detent_delivery/test_managed_config.cc:207-212) and docs only. A1's grep covers src, include, tests and the living docs; dated records (docs/measurements/**, docs/reviews/**, docs/handoffs/**, docs/status/**, docs/dev/docs-site-audit.md, docs/PAGED_DELIVERY_REVIEW.md) stay as history and are excluded from it. A2's refusal keeps its by-value test (the test above may be it: keep it if it checks the refusal, rename only what distinguishes formats).
+Lead, 2027-01-01 (D284: legacy-i is v1.1 scope): the code is already gone. At main a `git grep` finds 71 hits, in one test (tests/detent_delivery/test_managed_config.cc:207-212) and docs only. A1's grep covers src, include, tests and the living docs; dated records (docs/measurements/**, docs/reviews/**, docs/handoffs/**, docs/status/**, docs/dev/docs-site-audit.md, docs/PAGED_DELIVERY_REVIEW.md) stay as history and are excluded from it. A2's refusal keeps its by-value test (the test above may be it: keep it if it checks the refusal, rename only what distinguishes formats). A1's grep excludes that one refusal test, which names the retired key as a plain literal.
 
 ## May land early
 
