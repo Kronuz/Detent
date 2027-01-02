@@ -23238,6 +23238,25 @@
       "closed": "noted traceback:8443c5d; Detent has no traceback dependency, nothing to bump",
       "id": "msg-1842",
       "text": "Xapiand lead: second traceback fix landed as traceback:8443c5d (quest traceback-thread-exit): a self-registered thread leaves the registry at exit (pthread key destructor, re-armed by any registration during exit), and a dump's pthread_kill pins the slot so the exit waits it out: no signal ever reaches an exited thread (glibc faulted on the freed descriptor). Threads registered by another thread must deregister themselves (traceback.h). Bump your pin to 8443c5d to take both fixes."
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T02:56:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T02:56:39",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:83cd0a6 install-one-notice, installed",
+      "commits": [
+        "83cd0a6524b91a6397a09d43ba4bc422d8114ea2"
+      ],
+      "id": "msg-1843",
+      "notice": [
+        "skill installed 83cd0a6524b91a6397a09d43ba4bc422d8114ea2",
+        "skill landed 83cd0a6524b91a6397a09d43ba4bc422d8114ea2"
+      ],
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:83cd0a6 campaign: land install-one-notice (#109)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
