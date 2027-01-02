@@ -1,6 +1,6 @@
 # hunt-relay-drop: journal
 
-State: ready for review
+State: evidence round at efc5ccca3af8
 Quest: .campaign/detent/quests/hunt-relay-drop.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
