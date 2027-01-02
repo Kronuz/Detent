@@ -23211,6 +23211,21 @@
         "todo": "faf8c858"
       },
       "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T23:43:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T23:43:00",
+      "by": "campaign",
+      "closed": "read: A1-A3 passed; the native gate failed twice on load-caused power_cut timeouts (hunt row); its rerun 270101-213530-8a1ca4 is queued, watched",
+      "id": "msg-1841",
+      "settles": {
+        "todo": "b04e443a"
+      },
+      "text": "to do, critical path first:\ntodo: resume legacy-i (its journal waits on jobs 270101-185418-dbd07c, 270101-185423-67e179, 270101-185431-b11a53, 270101-185436-305f50 and 270101-185441-39323e, which ended (done, failed) 4 h ago; new): `campaign status legacy-i`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
