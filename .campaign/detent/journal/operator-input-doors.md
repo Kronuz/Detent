@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working: changes 3, 2 and 1 are committed and probed on both compilers (change 1: Detent:25b8783c, Detent:0ab0a5d2, mutants Detent:5fd428ad; pushed); the five census mutants' probes are pending (270101-174258-81994e, 270101-174302-cfbe82); freeze.md (Next 3) and the evidence round (Next 4) are open
+State: evidence round at 9567e955
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
