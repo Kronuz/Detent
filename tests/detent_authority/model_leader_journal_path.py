@@ -26,7 +26,7 @@ import itertools
 import sys
 from dataclasses import dataclass, replace
 
-ROUNDS = 2  # client commands receipted in a run without restarts
+ROUNDS = 2  # client commands, each a unique value
 RESTARTS = 2  # run-continuing restarts of the leader: close and reopen, or crash and restart
 VOTERS = (0, 1, 2)
 QUORUM = 2
@@ -184,7 +184,7 @@ def events(state: State, d: Design):
     L = state.leader
     leader = state.voters[L]
     committed_all = leader.commit == len(leader.log)
-    if state.proposed < ROUNDS + state.restarts and leader.pending is None and committed_all:
+    if state.proposed < ROUNDS and leader.pending is None and committed_all:
         n = state.proposed + 1
         grown = replace(leader, log=leader.log + ((leader.term, f"v{n}"),))
         early = d.send_at_proposal and not (d.resumed_sends_late and leader.resumed)
@@ -246,7 +246,7 @@ def events(state: State, d: Design):
             s = replace(state, acks=tuple(acks), matched=tuple(matched))
             yield f"leader takes follower {f}'s ack", advance(s, d)
     if state.restarts < RESTARTS:
-        if closable(leader, d) and leader.log and state.record != (leader.term, leader.durable, leader.durable_commit):
+        if closable(leader, d) and state.record != (leader.term, leader.durable, leader.durable_commit):
             s = replace(state, record=(leader.term, leader.durable, leader.durable_commit))
             yield from restart(s, replace(leader, commit=leader.durable_commit), "leader closes and reopens", d)
         lost = replace(leader, log=leader.durable, commit=leader.durable_commit, pending=None)
@@ -337,6 +337,8 @@ def explore(d: Design) -> tuple[int, int, int, list[str]]:
         if state in seen:
             continue
         seen.add(state)
+        if len(seen) % 100000 == 0:
+            print(f"  {d.name}: {len(seen)} states, {len(failures)} failures so far")
         crashes += 7
         resumed += state.voters[state.leader].resumed
         failures += crash_failures(state, path)
