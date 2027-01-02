@@ -68589,6 +68589,8 @@
     "rc3-round-attribution": {
       "accepted": {},
       "after": [],
+      "base": "2ad0be06a3d433c7b651ed473a80220ea5b76e70",
+      "branch": "quest/detent/rc3-round-attribution",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
@@ -68609,9 +68611,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Each commit round of the 500k seed is attributed",
-      "updated": "2027-01-02T03:43:16"
+      "updated": "2027-01-02T03:43:23",
+      "worktree": "../Detent-wt/detent/rc3-round-attribution"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
