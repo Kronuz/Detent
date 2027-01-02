@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: waiting on jobs 270101-231132-729865 270101-231134-6186e8 270101-231136-1dac88 270101-231138-ba3f79 270101-231141-5910aa 270101-231143-7a22ed 270101-231145-3857d4 270101-231147-b65264 270101-224744-6a4818
+State: waiting on jobs 270102-010222-9a9a68 270102-010225-7be032
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,11 +31,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. `campaign wait` on the round; read each log whole (`campaign job log ID`), check the head
-   seeds land inside the doc's spread (173.4-182.4 s) and every verify says "verified 500000".
-   If a head number falls outside, add it to the doc's tables (a doc change clears the jobs: rerun).
-2. Paste `campaign brief`'s Evidence table below; set State "ready for review" once the lead
-   rules A4 and A5.
+1. On 270102-010222-9a9a68 (r2 seed again) and 270102-010225-7be032 (its strict verify) passing:
+   swap 270101-231138-ba3f79 for them in A1's row, paste `campaign brief`'s table, State "ready
+   to land", push. Head round otherwise passed: seeds 177.8, 175.1, 181.7, 179.6 s (inside the
+   doc's 173.4-182.4 s), verifies 500000, hot 38.3 receipts/s; A4 rerun 6a4818 REPRODUCED
+   (3.052, 3.517 s; the second 7% above the pair's max, inside the widened interval).
 
 ## Blocked on
 
@@ -46,6 +46,11 @@ rule 1 already says the 500k rows count once the difference is explained, so it 
 (a doc edit would clear the head round).
 
 ## Findings for the lead (pre-existing, outside the file set)
+
+- F2 (inside the file set, not fixed: a harness edit reruns the whole round) The verify phase is
+  not retryable: 270101-231138-ba3f79 attempt 1 verified 500000 but quiet voided it (CPU speed
+  limit 76%), and the retry on the consumed state got 409 unknown_session. Recommendation: the
+  next harness change copies the kept state per attempt, or rc3-round-attribution folds it in.
 
 - F1 `tests/detent_system/mixed.py` `MixedWriters.submit` rejects every applied receipt whose
   `namespace_revision` differs from `revision` — what D3 per-namespace positions give with more than
