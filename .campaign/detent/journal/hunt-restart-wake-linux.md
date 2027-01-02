@@ -15,9 +15,9 @@ when a sync *ends*; `blocks`, `stalls` (owner probe); `drive_ms` of a snapshot.
 
 | # | Check (pass) | Fails when | Reads | Window | Failures seen | What the window misses |
 |---|---|---|---|---|---|---|
-| S1 | start lower (hooked) | storage + 50 < syncs | start_storage_wait_ns, start_ns; spans (journal any thread, history owner's) less blocks | [started, started + min(elapsed, start_ns)] | none | nothing it must see: no awaited sync precedes run_began (P1, 261231-230226-469306) |
-| S2 | start upper (hooked) | storage > syncs + 50 | the same spans | [started, started + elapsed] | ceb30374 fallback round 1: 81 ms over 0 ms (CI 53196780377, job 164734511913); macOS round 0 before Detent:5890955a (E1/E2, window [started, started+start_ns]: late owner) | a sync still in progress at the start's snapshot: spans are recorded at the sync's end (round 1's job sync delayed 2 s is in flight) |
-| S3 | start cap (all) | storage > owner's syncs + journal drive + 50 | owner-thread spans over the union; io_original_drive_ns at the start snapshot | [started, started + elapsed] | aa89c8eb default round 1: 72 for 0 (run 53043562391, job 164248615248); b7fedaa0 default round 1: 177 for 0 (run 53112282440, job 164468686381); ceb30374 fallback round 1: 81 for 0 | a journal job in flight at the snapshot: its drive is published only when its last primitive is reaped; its sync (io_uring: submission to reap) is counted while the owner sleeps |
+| S1 | start lower (hooked) | storage + 50 < syncs | start_storage_wait_ns, start_ns; spans (journal any thread, history owner's) less blocks | [started, started + min(elapsed, start_ns)] | diag 53224653834 burners run: fallback round 0, 113 for 198 (1 of 60, beside 4 CPU burners) | the owner's late resumes in the start: the stall probe starts after the constructor, so S1 cannot leave them out (T1 does); a separate class, reported |
+| S2 | start upper (hooked) | storage > syncs + 50 | the same spans | [started, started + elapsed] | ceb30374 fallback round 1: 81 ms over 0 ms (CI 53196780377, job 164734511913); diag 53224653834: fallback round 1 102-447 over 0-3 (10 runs), round 2 1160-1194 over 1100-1103 (3); macOS round 0 before Detent:5890955a (E1/E2: late owner, fixed there) | the owner's `syncfs` (recovery's device flush, Linux): the runtime times it, the hook replaced only fsync and fdatasync |
+| S3 | start cap (all) | storage > owner's syncs + journal drive + 50 | owner-thread spans over the union; io_original_drive_ns at the start snapshot | [started, started + elapsed] | aa89c8eb default round 1: 72 for 0 (run 53043562391, job 164248615248); b7fedaa0 default round 1: 177 for 0 (run 53112282440, job 164468686381); ceb30374 fallback round 1: 81 for 0; diag 53224653834: the same 13 rounds as S2, and default round 1 124 for 5 | the same: the owner's `syncfs` is not in the owner-thread spans |
 | S4 | start wall (all) | storage > min(elapsed, start_ns) + 50 | start_storage_wait_ns, start_ns | the start | none | nothing |
 | S5 | start bound (rounds 1-3) | elapsed - storage >= 1000 | the same | the start | none | nothing |
 | S6-S8 | exercised: round 2's delayed start >= 1 s; round 1's job delay taken once; round 1's first journal sync the owner's (hooked) | counts | sync_lagged, job_lagged, first_syncer | the start | none | nothing |
@@ -30,12 +30,18 @@ when a sync *ends*; `blocks`, `stalls` (owner probe); `drive_ms` of a snapshot.
 | T7 | exercised: round 0's stop wrote and ran 2 blocks; round 3's 3 delays, stalls recorded, history before >= 250 ms | counts | sync_lagged, blocks_run, injected, spans | round 3's writes | none | nothing |
 | P1-P3 | pass: io_uring used when available; native syncs started == ended; slot limit | counts | io_native_submitted, probe_timer | the pass | none | nothing |
 
-Every failure at main is round 1's start (S2, S3), with no owner sync, drive 0 and 72-177 ms counted:
-the start ends while a journal job's sync is still in flight, having slept beside it. Class (the
-invariant the fix must hold): *every ms a start's figure counts is a sync the start's snapshot can
-account for: the owner's own, or a job's whose drive is published in that snapshot.* Sites: S2 (spans
-at a sync's end), S3 (drive at a job's reap); the stop's T2/T4 cannot miss it (drained). Cause of the
-sleep (what the start waited on while that job ran, and what woke it) to be shown on Linux: Next 2.
+Cause, shown on Linux (diag run 53224653834, probe lines): every failing start dispatched no journal
+job and never slept (`jobs 0`, no `probe sleep` line), yet its figure held almost all of it (447.9 ms
+of a 450.0 ms start). The owner was blocked in its own sync: journal recovery's device flush
+(`journal.h` recover: `io_.flush_device()`, `syncfs` on Linux), timed by the slot timer as the owner's
+sync and invisible to the hook, which replaced only `fsync` and `fdatasync`. `syncfs` flushes the whole
+filesystem, so it is slow beside other writers (1 of 30 runs plain, 11 of 30 beside an fsync burner).
+The in-flight-job hypothesis (session 1) is refuted. Class: *every sync call the runtime times is a
+call the test's hook records.* Sites: the Linux seam's fsync, fdatasync, syncfs (missing) and the
+sync_file_range writeback hint (not a sync: untimed); macOS fsync and fcntl (both hooked); FreeBSD
+fsync (hooked) and aio_fsync (queued, counted by the timer probe). Fix: hook syncfs, and a check
+that each timed call brackets one hooked call on its thread (fails by count; a mutant without the
+syncfs hook must trip it).
 
 ## Doing
 
@@ -52,13 +58,15 @@ sleep (what the start waited on while that job ran, and what woke it) to be show
   `.campaign/detent/probes/hunt-restart-wake-linux/linux-probe.patch`: one `probe sleep:` line per
   start sleep, with what was in flight before and after, and a `probe start end:` line): ci:53224653834.
 
+- Session 1, later: diag run 53224653834 at Detent:0441ef9d: 12 of 60 failed (plain 1/30, burners
+  11/30), the FAIL lines above. Fix Detent:c41e6da5 (test: syncfs hooked, coverage check; doc
+  section "Linux: the recovery's device flush"); diag mutant step Detent:1446f2e8.
+
 ## Next
 
-1. Diagnostic CI commit: a `restart-wake-diag` job in ci.yml (linux TSan, this target only, the
-   runtime probe `.campaign/detent/probes/hunt-restart-wake-timing/runtime-probe.patch` applied, soak
-   N runs, plain and beside burners); other jobs off on the branch while it runs.
-2. From the probe lines of a failing round 1: which loop slept, with history or the journal in flight,
-   what ended the sleep; then the fix and its lifecycle note in docs/mechanisms/restart-wake.md.
+1. Read the diag run at the fix (Detent:1446f2e8): soak 60 runs pass, mutant step trips the
+   coverage check. Then revert Detent:0441ef9d and Detent:1446f2e8, set State "evidence round",
+   submit A3 (macOS suite and this test) and push for A4's CI.
 
 ## Blocked on
 
