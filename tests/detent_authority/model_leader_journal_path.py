@@ -45,16 +45,18 @@ class Design:
     deliver_at_known_commit: bool  # D2: delivery follows the commit in memory
     read_at_known_commit: bool  # a read's index is the commit in memory, not the durable one
     close_flushes_commit: bool  # a clean close needs the commit in memory durable first
-    resumed_sends_late: bool  # D1: a resumed leader sends only what it holds durably, until a log batch lands
+    resumed_sends_late: bool  # a resumed leader sends only what it holds durably, until its first batch lands
+    resumed_persists_commit: bool  # a resumed leader persists a commit advance before delivery, until then
 
 
-CURRENT = Design("D0 current", False, False, False, False, False, True, True)
-PROPOSED = Design("D1+D2 proposed", True, False, True, True, True, True, True)
+CURRENT = Design("D0 current", False, False, False, False, False, True, True, True)
+PROPOSED = Design("D1+D2 proposed", True, False, True, True, True, True, True, True)
 MUTANTS = (
     replace(PROPOSED, name="M1 ack before the leader's write is durable", self_counts_pending=True),
     replace(PROPOSED, name="M2 D2 with reads at the durable commit", read_at_known_commit=False),
     replace(PROPOSED, name="M3 D2 with a close that keeps the commit lag", close_flushes_commit=False),
     replace(PROPOSED, name="M4 a resumed leader's first batch sent before it is durable", resumed_sends_late=False),
+    replace(PROPOSED, name="M5 a resumed leader delivering a commit it has not persisted", resumed_persists_commit=False),
 )
 
 
@@ -78,7 +80,7 @@ class Voter:
     pending: Batch | None = None
     inbox: tuple[Request, ...] = ()  # a follower's held AppendRequests
     delivered: int = 0  # the application's prefix
-    resumed: bool = False  # reopened as leader, no log batch durable since
+    resumed: bool = False  # reopened as leader, no batch durable since
 
 
 @dataclass(frozen=True)
@@ -120,14 +122,15 @@ def deliver(state: State, leader: Voter, through: int) -> State:
 def advance(state: State, d: Design) -> State:
     """advance_commit: a quorum of matches at an entry of the term, the leader's own at its durable end."""
     leader = state.voters[state.leader]
-    if leader.pending and not d.deliver_at_known_commit:
+    today = not d.deliver_at_known_commit or (leader.resumed and d.resumed_persists_commit)
+    if leader.pending and today:
         return state  # today's Core advances only while no batch persists
     own = len(leader.log) if d.self_counts_pending else len(leader.durable)
     candidate = sorted((own, *(state.matched[f] for f in others(state))), reverse=True)[QUORUM - 1]
     if candidate <= leader.commit or leader.log[candidate - 1][0] != leader.term:
         return state
     leader = replace(leader, commit=candidate)
-    if d.deliver_at_known_commit:
+    if not today:
         return deliver(replace(state, voters=put(state.voters, state.leader, leader)), leader, candidate)
     # D0: the commit record persists alone; delivery waits for it.
     leader = replace(leader, pending=Batch(len(leader.durable), candidate, "commit"))
@@ -159,8 +162,8 @@ def restart(state: State, leader: Voter, how: str, d: Design) -> list[tuple[str,
     acks = tuple(() for _ in VOTERS)
     s = replace(state, acks=acks, matched=(0, 0, 0), restarts=state.restarts + 1)
     if state.record == (leader.term, leader.durable, leader.durable_commit):
-        resumed = replace(leader, resumed=True)
-        return [(f"{how}, resumes term {leader.term}", replace(s, voters=put(s.voters, s.leader, resumed)))]
+        resumed = replace(leader, resumed=True)  # its heartbeat goes at once: it sends what it holds, durable
+        return [(f"{how}, resumes term {leader.term}", send(replace(s, voters=put(s.voters, s.leader, resumed)), resumed))]
     voters = put(s.voters, s.leader, leader)
     term = max(v.term for v in voters) + 1
 
@@ -199,7 +202,7 @@ def events(state: State, d: Design):
             durable=leader.log[: batch.length],
             durable_commit=max(leader.durable_commit, batch.commit),
             pending=None,
-            resumed=leader.resumed and batch.kind not in ("entry", "noop"),
+            resumed=False,  # the batch writes what the record does not name: it no longer matches
         )
         s = replace(state, voters=put(state.voters, L, done))
         if batch.kind in ("entry", "noop") and not batch.sent:
