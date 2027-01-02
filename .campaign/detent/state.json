@@ -56506,6 +56506,8 @@
     "leader-journal-path-design": {
       "accepted": {},
       "after": [],
+      "base": "abe2466770bbae01f70b155e15e018cca6a01bc3",
+      "branch": "quest/detent/leader-journal-path-design",
       "checks": [
         {
           "cmd": "/usr/local/bin/python3 -I tests/detent_authority/model_leader_journal_path.py",
@@ -56528,9 +56530,10 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "planned",
+      "status": "active",
       "title": "The leader's journal leaves the replication path",
-      "updated": "2027-01-02T04:59:57"
+      "updated": "2027-01-02T05:00:19",
+      "worktree": "../Detent-wt/detent/leader-journal-path-design"
     },
     "legacy-h": {
       "accepted": {
