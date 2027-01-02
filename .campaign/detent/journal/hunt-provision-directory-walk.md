@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: waiting on jobs 270101-181452-914b5e, CI and RPM at 5bd8654d
+State: ready for review
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,8 +58,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Lead: accept the security review's F1-F3 (confirming jobs under Evidence), once reader-main
-   270101-181452-914b5e and CI/RPM/Docs at the pushed head are green.
+1. Lead: accept the security review (confirming jobs per finding under Evidence) once CI and RPM
+   at the pushed head are green (Docs 53218735770 green at 5bd8654d, the same docs).
 
 ## Blocked on
 
@@ -79,9 +79,9 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-174905-9aa551 (32 ok at 739eba9a, both walks by value, foreign-owned chown case skipped as non-root; F1's 302-components and one-limit sweep 44 accepted/56 refused, F3's climbing link, F4's `L/.`); fails without: 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-174913-3d3e09 (queued-count, F1: 302 and the sweep FAIL, 56 depths disagree), 270101-181452-914b5e (reader-main rebuilt on 739eba9a, pending), each read whole |
+| A1 | 270101-174905-9aa551 (32 ok at 739eba9a, both walks by value, foreign-owned chown case skipped as non-root; F1's 302-components and one-limit sweep 44 accepted/56 refused, F3's climbing link, F4's `L/.`); fails without: 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-174913-3d3e09 (queued-count, F1: 302 and the sweep FAIL, 56 depths disagree), 270101-181452-914b5e (reader-main rebuilt on 739eba9a: every reader case FAILs), each read whole |
 | A2 | 270101-174905-9aa551; fails without: 270101-162106-ae93d9 (follow: components opened by name; both swaps FAIL) |
-| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule, `L/.`); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
+| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule, a path spelled through the caller's leaf link); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
 | A4 | 270101-174933-9bfad4 (suite 272/272 at 5bd8654d, test_local_trusted_paths skipped: needs root; it runs as root in CI and RPM, pending at 5bd8654d) |
 
 Security review confirmations: F1 = 270101-174905-9aa551 (head) with 270101-174913-3d3e09 (queued-count
