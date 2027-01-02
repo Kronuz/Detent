@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: ready for review
+State: waiting on jobs 270102-061628-82f76f 270102-061633-b65cae
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,7 +32,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Evidence round: A2 at the head, fails-without at the M1 and F1 mutants; then ready for review.
+1. Wait on 270102-061628-82f76f and 270102-061633-b65cae (fails-without, about 6 min each); paste
+   `campaign brief`'s table; the lead re-reviews (durability) and writes A3's row.
 
 ## Findings (durability review, 07eb25ed)
 
@@ -90,7 +91,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/leader-journal-path.md` |
-| A2 | 270102-051653-5cc11a; fails without: 270102-051703-4f5238 (mutant 7ee60e9d, `refs/mutants/leader-journal-path-design/m1`, pushed) |
+| A2 | 270102-060516-47450f (model at 377e9658: D0, D1+D2 pass, M1-M5 caught); fails without: 270102-061628-82f76f (M1 mutant c5f4e37e, `refs/mutants/leader-journal-path-design/r2-m1`), 270102-061633-b65cae (F1 mutant 2b033932, the resumed leader's rule off, `r2-m4`) |
 | A3 | <names no decision in PLAN.md's Decisions table>: the lead's row from "A3 proposal" |
 
 ## A3 proposal (for the lead's PLAN.md row)
@@ -113,6 +114,11 @@ What changed: docs/design/leader-journal-path.md and tests/detent_authority/mode
 D1+D2 249 states pass every crash case (721, 1,743); M1 caught in 160 cases, M2 in 106, M3 in 24. At
 the mutant (270102-051703-4f5238) the proposed order loses receipt 1 in 160 cases: FAIL lines, exit 1.
 Open: the gain is a bound (65.8-70.4 ms a round), measured only by S4; Q1 before S3.
+
+Examined, not cited: 270102-054439-6269db, 270102-055048-6e04dd, 270102-055247-8f9a4b (model
+iterations, cancelled: unbounded proposals, then I3 read before a new leader's NoOp, then the D2
+reopen hole); 270102-055703-a3b749 (M3 not caught as first written; retargeted); the review's
+270102-052928-eea596 (fails at 07eb25ed, F1's evidence) and 270102-053041-c954b2.
 
 ## Rulings I made
 
