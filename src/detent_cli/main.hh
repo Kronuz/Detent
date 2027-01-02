@@ -42,7 +42,7 @@ class Argv {
 template <ProgramTable Table, class Configuration>
 int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
-	asm volatile("" : : "r"(Census<Table>::record.bytes));
+	asm volatile("" : : "r"(&Census<Table>::record));
 	const auto host = Host::live();
 	try {
 		return run(configure(host, Args<Table>(std::move(argv.words_))));
