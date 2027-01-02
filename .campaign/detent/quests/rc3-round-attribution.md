@@ -29,6 +29,8 @@ under Blocked on with the exact site and cost first: the lead widens the file se
 
 Lead, 2027-01-02: follows D286. The lead reads the diff (normal risk, D135).
 
+Lead, 2027-01-02 (answers the contributor's Blocked on): the round trace is compiled in, never an input. `-DDETENT_ROUND_TRACE` in the harness's own build (CMAKE_CXX_FLAGS, no CMake option, no environment variable, no main.cc change) compiles it into service_runtime.cc; a default build compiles none of it, so the shipped image gains no input, no branch and no census line (operator-input-doors freezes the input set). The trace writes one file in the service's data directory at stop. File set widened to service_runtime.cc and .hh. The harness's trace build is the trace's test: a job shows the six events per round and a default build shows none. F2 (copy the kept state per verify attempt) is in scope.
+
 ## May land early
 
 None.
