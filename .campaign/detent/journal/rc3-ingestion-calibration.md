@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: waiting on jobs 270101-191546-d522d8 270101-191803-bdd683 270101-191808-bf6c09 270101-191812-1559d0 270101-191817-904380 270101-191822-d6987f 270101-191826-132852 270101-191830-00d9a4 270101-191834-3a1bdd
+State: evidence round at 6ad3bfeba1c5
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
