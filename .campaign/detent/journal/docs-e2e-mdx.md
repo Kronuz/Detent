@@ -1,6 +1,6 @@
 # docs-e2e-mdx: journal
 
-State: evidence round at 7c3bc8af
+State: waiting on jobs 270102-070844-07d038 270102-070849-d1655b 270102-070854-61b321
 Quest: .campaign/detent/quests/docs-e2e-mdx.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
