@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: evidence round at 292a650a19bc
+State: waiting on jobs 270101-191546-d522d8 270101-191803-bdd683 270101-191808-bf6c09 270101-191812-1559d0 270101-191817-904380 270101-191822-d6987f 270101-191826-132852 270101-191830-00d9a4 270101-191834-3a1bdd
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -12,6 +12,10 @@ round at <sha>, waiting on jobs <ids>, ready for review, fixing <findings>, bloc
 One entry (a `-` bullet) per step, newest last; the live part of this journal (State, Next, Evidence,
 open findings) stays under about 150 lines: `campaign journal <id> --trim` moves old entries out.
 
+- Smokes: 270101-183423-180dea failed (F1); 270101-185355-23b754 failed (/health times only
+  primitives through Remove); 270101-185735-64b165 + 270101-185739-8d7257 passed (2000 records,
+  seed then restart, hot 3 s, profile). Storage is one job at a time (io_job_settlement_ns);
+  syncs run inside jobs, not as primitives, so phases split settlement, not Sync/DirectorySync.
 - Harness `tests/detent_system/run_ingestion_calibration.py` (b84caa37): MixedWriters seed on three
   fresh voters (capacity-5000000 profile), /health of every voter at a quiet instant before and at a
   capture after the final receipt (snapshot_age_ms bounds it), phase split of the leader, optional
@@ -22,10 +26,18 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Read smoke 270101-183423-180dea; fix the harness if any arm misbehaves.
-2. A4: strict 10K A/A pair (`--records 10000 --repeat 2 --expect-seconds 10.084,10.363`).
-3. A1/A2: three strict 500k runs (r1..r3), one job each; A3: strict 500k `--profile --hot-seconds 60`.
-4. Write docs/perf/ingestion-calibration.md from the summaries; A5 row proposal for the lead.
+1. Read the round's jobs (all at 292a650a19bc, the harness over main's source):
+   A4 270101-191546-d522d8 (10K A/A pair, strict); 500k seed/verify pairs
+   r1 270101-191803-bdd683 / 270101-191808-bf6c09, r2 270101-191812-1559d0 / 270101-191817-904380,
+   r3 270101-191822-d6987f / 270101-191826-132852 (seeds strict --for A2, verifies light, untagged);
+   A3 r4 270101-191830-00d9a4 (seed profiled) / 270101-191834-3a1bdd (60 s hot, profiled, verify).
+   Summaries: `campaign job log ID` prints `summary <path>`; kept voter state in
+   /Users/kronuz/code/Kronuz/Detent/.scratch/rc3-ingestion-calibration/500000-rN (verify removes it).
+2. If A4 reports NOT REPRODUCED (main is likely faster than seeding-waits' build: smoke 4 seeded
+   2,000 in 0.874 s), explain the difference in the doc (R1's shared namespace; code since
+   `Detent:1cc2f38`) and bring it to the lead before the 500k rows count.
+3. Fill docs/perf/ingestion-calibration.md Results (phase table per run, spread, profile, hot
+   rows, the limit), the A5 row proposal for the lead, then State "ready for review".
 
 ## Blocked on
 
