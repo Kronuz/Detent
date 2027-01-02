@@ -493,36 +493,112 @@ def tls_fixture(certificates: Path) -> None:
     )
 
 
+ORACLE = "oracle.json"
+
+
+def save_oracle(writers: MixedWriters, path: Path) -> None:
+    """What `verify` needs after a restart: every producer's session, last transaction and
+    receipt, and each namespace's position. Every seeded definition is generation 0."""
+    if any(value != 0 for value in writers.values):
+        raise RuntimeError("a seeded definition is not generation 0")
+    path.write_text(
+        json.dumps(
+            {
+                "records": writers.records,
+                "producers": writers.producers,
+                "generations": writers.generations,
+                "sequences": writers.sequences,
+                "receipts": writers.receipts,
+                "transactions": writers.transactions,
+                "positions": writers.positions,
+                "namespace_revisions": writers.namespace_revisions,
+            }
+        )
+    )
+
+
+def load_oracle(writers: MixedWriters, path: Path) -> None:
+    oracle = json.loads(path.read_text())
+    if (oracle["records"], oracle["producers"]) != (writers.records, writers.producers):
+        raise ValueError("the saved seed has other records or producers")
+    for ordinal in range(writers.records):
+        writers.values[ordinal] = 0
+    for name in ("generations", "sequences", "receipts", "transactions", "positions"):
+        setattr(writers, name, oracle[name])
+    writers.namespace_revisions = oracle["namespace_revisions"]
+
+
+def state_bytes(directory: Path) -> list[int]:
+    return [
+        sum(
+            p.stat().st_size
+            for p in (directory / f"state-{index}").rglob("*")
+            if p.is_file()
+        )
+        for index in range(3)
+    ]
+
+
 async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str, Any]:
+    """One repeat: `all` seeds, verifies and removes the state; `seed` seeds and keeps the
+    voters' state and the oracle in --state; `verify` restarts the voters on that state,
+    runs any hot rewrites, verifies the complete state and removes it."""
     build = arguments.build_dir.resolve()
     binary = build / "src/detent-authority"
     primitives = primitive_names(build)
-    directory = out / f"repeat-{repeat}"
-    directory.mkdir(mode=0o700)
-    certificates = directory / "tls"
-    tls_fixture(certificates)
+    phase = arguments.phase
+    if phase == "all":
+        directory = out / f"repeat-{repeat}"
+        directory.mkdir(mode=0o700)
+    else:
+        directory = arguments.state.resolve()
+    if phase == "seed":
+        if directory.exists():
+            shutil.rmtree(directory)
+        directory.mkdir(parents=True, mode=0o700)
+    if phase == "verify":
+        if not (directory / ORACLE).is_file():
+            raise ValueError(f"no saved seed in {directory}")
+        for path in directory.glob("runtime-*"):
+            shutil.rmtree(path)
+    else:
+        tls_fixture(directory / "tls")
     capacity = CapacityProfile.load(
         TREE / "tests/detent_system/presets/capacity-5000000.json"
     )
-    evidence = Evidence(directory / "events.jsonl", 64 * 1024 * 1024)
+    evidence = Evidence(out / f"events-{phase}-{repeat}.jsonl", 64 * 1024 * 1024)
     snapshots: Snapshots | None = None
-    result: dict[str, Any] = {"repeat": repeat}
+    result: dict[str, Any] = {"repeat": repeat, "phase": phase, "state": str(directory)}
     try:
         async with Actors(evidence, 60) as actors:
             authority = Authority(
                 binary,
-                certificates,
+                directory / "tls",
                 directory,
                 actors,
                 arguments.producers,
                 http_workers=arguments.producers,
                 capacity=capacity,
             )
-            await authority.start()
-            snapshots = Snapshots(authority, directory / "snapshots.jsonl")
+            began = time.monotonic()
+            try:
+                await authority.start()
+            except RuntimeError as error:
+                # Voters restarted on a large state replay it first; wait up to 5 minutes.
+                if str(error) != "authority did not elect an available leader":
+                    raise
+                while True:
+                    try:
+                        await authority.leader()
+                        break
+                    except RuntimeError:
+                        if time.monotonic() - began > 300:
+                            raise
+            result["start_seconds"] = time.monotonic() - began
+            snapshots = Snapshots(authority, out / f"snapshots-{phase}-{repeat}.jsonl")
             pids = [member.process.pid for member in authority.members]
             profiler = (
-                Profiler(pids[authority.leader_index], directory)
+                Profiler(pids[authority.leader_index], out)
                 if arguments.profile
                 else None
             )
@@ -533,18 +609,31 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
                 17,
                 maximum_records=max(arguments.records, 500000),
             )
+            if phase == "verify":
+                load_oracle(writers, directory / ORACLE)
+            else:
 
-            async def seed() -> None:
-                await writers.phase("prepare")
+                async def seed() -> None:
+                    await writers.phase("prepare")
 
-            result["seed"] = await timed_interval(
-                "seed", authority, writers, snapshots, profiler, pids, primitives, seed
-            )
-            began = time.monotonic()
-            await writers.phase("verify")
-            result["verify_seconds"] = time.monotonic() - began
-            result["verified_records"] = arguments.records
-            if arguments.hot_seconds:
+                result["seed"] = await timed_interval(
+                    "seed",
+                    authority,
+                    writers,
+                    snapshots,
+                    profiler,
+                    pids,
+                    primitives,
+                    seed,
+                )
+            if phase == "seed":
+                save_oracle(writers, directory / ORACLE)
+            else:
+                began = time.monotonic()
+                await writers.phase("verify")
+                result["verify_seconds"] = time.monotonic() - began
+                result["verified_records"] = arguments.records
+            if arguments.hot_seconds and phase != "seed":
 
                 async def rewrite() -> None:
                     deadline = time.monotonic() + arguments.hot_seconds
@@ -566,24 +655,15 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
                 await writers.phase("verify")
                 result["hot_verify_seconds"] = time.monotonic() - began
             result["counts"] = dict(writers.counts)
-            result["state_bytes"] = [
-                sum(
-                    p.stat().st_size
-                    for p in (directory / f"state-{index}").rglob("*")
-                    if p.is_file()
-                )
-                for index in range(3)
-            ]
+            result["state_bytes"] = state_bytes(directory)
             result["disk_free_bytes"] = shutil.disk_usage(directory).free
             authority.release_ports()
     finally:
         if snapshots is not None:
             snapshots.close()
         evidence.close()
-    if not arguments.keep_state:
+    if phase != "seed" and not arguments.keep_state:
         for path in directory.glob("state-*"):
-            shutil.rmtree(path)
-        for path in directory.glob("state-*.history"):
             shutil.rmtree(path, ignore_errors=True)
     return result
 
@@ -607,14 +687,22 @@ async def run(arguments: argparse.Namespace) -> int:
         raise ValueError(
             f"MixedWriters seeds transactions of {ATOMIC_OPERATIONS} operations"
         )
+    if (arguments.phase == "all") == (arguments.state is not None) or (
+        arguments.phase != "all" and arguments.repeat != 1
+    ):
+        raise ValueError(
+            "--state names a seed/verify phase's one repeat, and only then"
+        )
+    if arguments.phase == "seed" and arguments.hot_seconds:
+        raise ValueError("hot rewrites run in the verify phase")
     if not 1 <= arguments.producers <= 256 or arguments.records < arguments.producers:
         raise ValueError("records and producers out of range")
     configure_workers(arguments.producers, None)
     job = os.environ.get("JOB_OUT")
     base = Path(job) if job else arguments.out
     out = (
-        base
-        / f"ingestion-{arguments.records}-r{arguments.run}-{time.strftime('%Y%m%dT%H%M%S')}"
+        base / f"ingestion-{arguments.records}-r{arguments.run}-{arguments.phase}-"
+        f"{time.strftime('%Y%m%dT%H%M%S')}"
     )
     out.mkdir(parents=True, mode=0o700)
     binary = arguments.build_dir.resolve() / "src/detent-authority"
@@ -628,6 +716,8 @@ async def run(arguments: argparse.Namespace) -> int:
             "hot_seconds": arguments.hot_seconds,
             "hot_keys": HOT_KEYS if arguments.hot_seconds else 0,
             "profile": arguments.profile,
+            "phase": arguments.phase,
+            "state": str(arguments.state) if arguments.state else None,
             "capacity": "tests/detent_system/presets/capacity-5000000.json",
             "writers": "MixedWriters (mixed definitions, prepare then verify)",
         },
@@ -651,12 +741,17 @@ async def run(arguments: argparse.Namespace) -> int:
     for repeat in range(arguments.repeat):
         result = await one(arguments, repeat, out)
         summary["repeats"].append(result)
-        print(line(f"repeat {repeat} seed", result["seed"]), flush=True)
         print(
-            f"repeat {repeat} verified {result['verified_records']} records "
-            f"in {result['verify_seconds']:.3f} s",
-            flush=True,
+            f"repeat {repeat} {arguments.phase}: voters up in {result['start_seconds']:.3f} s"
         )
+        if "seed" in result:
+            print(line(f"repeat {repeat} seed", result["seed"]), flush=True)
+        if "verify_seconds" in result:
+            print(
+                f"repeat {repeat} verified {result['verified_records']} records "
+                f"in {result['verify_seconds']:.3f} s",
+                flush=True,
+            )
         if "hot" in result:
             print(line(f"repeat {repeat} hot", result["hot"]), flush=True)
         for name in ("seed", "hot"):
@@ -707,6 +802,10 @@ def main() -> None:
     parser.add_argument("--hot-seconds", type=float, default=0)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--keep-state", action="store_true")
+    parser.add_argument("--phase", choices=("all", "seed", "verify"), default="all")
+    parser.add_argument(
+        "--state", type=Path, help="seed/verify: the kept voters' directory"
+    )
     parser.add_argument(
         "--expect-seconds", help="LOW,HIGH: fail unless the A/A pair reaches it"
     )
