@@ -47691,6 +47691,8 @@
     "hunt-relay-drop": {
       "accepted": {},
       "after": [],
+      "base": "daa17a38e2ed8abcde3238d107a2121c2fd5f388",
+      "branch": "quest/detent/hunt-relay-drop",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
@@ -47710,9 +47712,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "Does an agent behind a relay learn of a namespace drop?",
-      "updated": "2027-01-01T18:13:37"
+      "updated": "2027-01-01T18:14:35",
+      "worktree": "../Detent-wt/detent/hunt-relay-drop"
     },
     "hunt-relay-seal-stamp": {
       "accepted": {},
