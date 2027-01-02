@@ -107,7 +107,7 @@ template <ProgramTable Table> struct Census {
 	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
 };
 
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 13
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 13
 // EXPERIMENT (GCC 13 ELF): where each form lands; removed with the result.
 template <ProgramTable Table> struct CensusV2 {
 	static inline const auto record __attribute__((used, section(".detent_v2"))) = census<Table>();

@@ -43,7 +43,7 @@ template <ProgramTable Table, class Configuration>
 int start(Argv argv, Configuration (*configure)(const Host&, Args<Table>), int (*run)(const Configuration&),
 	int (*refuse)(const std::exception&)) {
 	asm volatile("" : : "r"(&Census<Table>::record));
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 13
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 13
 	static const auto v1 __attribute__((used, section(".detent_v1"))) = census<Table>();
 	static auto v5 __attribute__((used, section(".detent_v5"))) = census<Table>();
 	asm volatile("" : : "r"(&v1), "r"(&v5), "r"(&CensusV2<Table>::record), "r"(&census_v3<Table>),
