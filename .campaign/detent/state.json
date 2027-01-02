@@ -47982,6 +47982,8 @@
     "hunt-restart-wake-linux": {
       "accepted": {},
       "after": [],
+      "base": "1db6cd99dd9b6fecfb5d2ce1f267bf504cf52095",
+      "branch": "quest/detent/hunt-restart-wake-linux",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
@@ -48011,9 +48013,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T18:13:28"
+      "updated": "2027-01-01T18:14:26",
+      "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
     },
     "hunt-restart-wake-timing": {
       "accepted": {
