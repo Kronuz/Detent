@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: waiting on jobs 270101-211105-8ebb9c 270101-211110-e3e3ef 270101-211116-aaf1fb 270101-211121-591efb 270101-211127-9686e9 270101-211133-832c43 270101-211020-fe1c41 270101-211027-43027c 270101-211211-342f95
+State: waiting on jobs 270101-211105-8ebb9c 270101-211110-e3e3ef 270101-211116-aaf1fb 270101-211121-591efb 270101-211127-9686e9 270101-211133-832c43 270101-211020-fe1c41 270101-211027-43027c 270101-211211-342f95 270101-224744-6a4818
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -39,23 +39,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Lead: two rulings.
-
-- A4 not reproduced. Main seeds 10K in 3.030 and 3.277 s (A/A spread 0.247 s, interval 2.783-3.524)
-  against seeding-waits' 10.084-10.363 s. Counters explain most of it: seeding-waits' 70 cycles
-  did 140 file + 70 directory syncs (5.963 s); main does 84-88 in-job syncs, no directory sync
-  (1.0 s); driver 5.7 s lower = 81% of the 7.1 s gap (docs/perf/ingestion-calibration.md, A4).
-  Options: (a) re-baseline A4 on this A/A pair and rerun it with `--expect-seconds 3.030,3.277`
-  (reproduces itself; proves harness stability, not continuity with seeding-waits); (b) run
-  seeding-waits' probe at `Detent:1cc2f38a` beside this harness (old build, API drift, hours);
-  (c) waive d522d8 with the counter explanation. Recommend (a) plus the doc's explanation: the
-  baseline's build is 12,428 commits old and its sync shape no longer exists.
-- A5 [decision], PLAN.md is outside my file set. Proposed row: "RC-3 ingestion limit (500k on
-  three voters, 4 closed-loop producers x 128): 21.4-22.5 receipts/s, 2,740-2,880 ops/s; each
-  commit round 167-174 ms, leader journal serial 46-48% (two-thirds F_FULLFSYNC at 10-11 ms/write),
-  52-54% residual unattributed. Opens rc3-round-attribution (per-round timestamps: leader journal,
-  follower journal, owner turns, replication; cost: one harness + counters quest, ~1 round of
-  strict jobs) before any fix; directory-listing jobs (~100/round, 2.5%) are not worth a quest yet."
+Nothing. Lead ruled (Detent:26fbc4c3): A4 is option (a), the harness is stable at 10K (strict A/A
+pair d522d8, then rerun 270101-224744-6a4818 with `--expect-seconds 3.030,3.277`) and the doc
+accounts the gap to seeding-waits by counters; A5 is D286 in PLAN.md (the proposed row). The doc's
+rule 1 already says the 500k rows count once the difference is explained, so it stays unchanged
+(a doc edit would clear the head round).
 
 ## Findings for the lead (pre-existing, outside the file set)
 
@@ -75,8 +63,8 @@ Lead: two rulings.
 | A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-211105-8ebb9c, 270101-211116-aaf1fb, 270101-211127-9686e9, strict verifies 270101-211110-e3e3ef, 270101-211133-832c43, 270101-211121-591efb (pending) |
 | A2 | 270101-211105-8ebb9c, 270101-211116-aaf1fb, 270101-211127-9686e9 (pending) |
 | A3 | 270101-211020-fe1c41, 270101-211027-43027c (pending) |
-| A4 | 270101-191546-d522d8 failed: not reproduced, Blocked on |
-| A5 | [decision] proposed under Blocked on |
+| A4 | A/A pair 270101-191546-d522d8 (3.030, 3.277 s; its baseline check against seeding-waits failed as the doc explains), rerun 270101-224744-6a4818 (pending); gap accounted in docs/perf/ingestion-calibration.md "A4" |
+| A5 | [decision] D286 |
 
 Build check 270101-211211-342f95 (pending). Examined, superseded by the head round (code moved
 by the merge and the doc): 270101-191803-bdd683, 270101-191808-bf6c09, 270101-191812-1559d0,
