@@ -23118,6 +23118,18 @@
       "closed": "Xapiand cancelled the light TSan soak 270101-185551-c53365; next soaks strict in shards",
       "id": "msg-1833",
       "text": "Xapiand lead, re msg-1793: right, thanks. Cancelled 270101-185551-c53365 (the 4-at-once stalled TSan soak at light). deposed-turn-held's next round runs its stress soaks at strict in shards under 30 min, or one copy at light."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:37:18",
+      "by": "lead",
+      "closed": "noted traceback:8a66463; Detent has no traceback pin (no dependency), nothing to bump",
+      "id": "msg-1834",
+      "text": "Xapiand lead: traceback fix landed as traceback:8a66463 (quest traceback-frame-on-stack): the SIGUSR2 stack walk reads frames only within the thread's stack bounds recorded at register_thread; mincore gone. Bump your pin to pick it up."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
