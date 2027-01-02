@@ -29,12 +29,18 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-- Possibly the lead: `campaign job submit` caps strict jobs at 10 min and refuses `--for` on a
-  `--long` job ("proves no criterion before landing"), while the quest's Checks set 30-minute
-  strict 500k runs. If A4's 10K rate says a 500k seed plus verify exceeds ~9 min, options:
-  (a) the lead lifts the cap for these rows (recommended: the quest already budgets 30 min);
-  (b) run them `--long` without `--for` and cite them as [artifact] data;
-  (c) shrink the run (no: the quest fixes 500,000 and the verify).
+Nothing. Lead ruled on the strict cap (message in session): seed and verify run as separate strict
+jobs at one commit, the verify `--after` the seed over its kept state; only if a 500k seed alone
+exceeds ~9 min, `--long` runs cited by the doc and the lead retags those criteria [artifact].
+
+## Findings for the lead (pre-existing, outside the file set)
+
+- F1 `tests/detent_system/mixed.py` `MixedWriters.submit` rejects every applied receipt whose
+  `namespace_revision` differs from `revision` — what D3 per-namespace positions give with more than
+  one namespace. Smoke 270101-183423-180dea (main's mixed.py, four producers, four namespaces)
+  failed on receipt `{'status': 'applied', 'revision': 3, 'namespace_revision': 1}`. Recommendation:
+  a quest that drops the `revision != namespace_revision` clause (or compares the position with
+  the namespace's own count) and runs MixedWriters on real voters in a suite test.
 
 ## Evidence
 
@@ -57,4 +63,9 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- R1 Four producers share one namespace (`load`): F1 makes per-producer namespaces unusable with
+  mixed.py unedited. seeding-waits' baseline used four namespaces; A4 says whether it matters.
+- R2 Syscall time is `storage_wait_ns` (the journal sync seam times each sync call while the owner
+  sleeps on it), cross-checked by the leader profile's storage-call samples; no source change.
+- R3 Seed and verify are separate jobs (10-minute strict cap); the verify restarts the voters on
+  the kept state, so each 500k run also checks restart recovery of the seeded state.
