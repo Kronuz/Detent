@@ -136,7 +136,7 @@ def undefined(
 ) -> dict[str, set[str]]:
     """Undefined symbols of an object, an image or each archive member, by member ("" else); with
     DEFINED, the external symbols each defines instead (weak ones too)."""
-    flags = ["-g", "--defined-only"] if defined else ["-u"]
+    flags = (["-g", "-U" if DARWIN else "--defined-only"]) if defined else ["-u"]
     command = ["nm", *flags] + (["-D"] if dynamic else []) + [str(path)]
     out: dict[str, set[str]] = defaultdict(set)
     member = ""

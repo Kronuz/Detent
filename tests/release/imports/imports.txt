@@ -73,7 +73,7 @@ door getpwuid_r
 door getpwuid
 door getlogin
 door getlogin_r
-door geteuid detent-agent:detent_agent/main.cc.o detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_agent_store:agent_store.cc.o detent_authority_founding:founding.cc.o detent_authority_service:service_options.cc.o detent_authority_service:service_runtime.cc.o detent_cli:config.cc.o detent_cli_host:host.cc.o detent_delivery_config:configuration.cc.o detent_delivery_coordinator:coordinator.cc.o detent_local_publication:disk_store.cc.o detent_managed_agent:managed_host.cc.o detent_relay_config:configuration.cc.o detent_relay_host:host.cc.o detent_relay_http:service.cc.o detent_relay_mirror:mirror.cc.o detent_relay_mirror:namespace_relay.cc.o detent_relay_mirror_service:http_upstream.cc.o detent_relay_mirror_service:mirror_service.cc.o release_config_dump:release/compat/config_dump.cc.o
+door geteuid detent-agent:detent_agent/main.cc.o detent-agent:detent_agent/producer.cc.o detent-authority:detent_authority/main.cc.o detent-relay:detent_relay/main.cc.o detent_agent_store:agent_store.cc.o detent_authority_founding:founding.cc.o detent_authority_service:service_options.cc.o detent_authority_service:service_runtime.cc.o detent_cli:config.cc.o detent_cli_host:host.cc.o detent_delivery_config:configuration.cc.o detent_delivery_coordinator:coordinator.cc.o detent_local_directory:directory.cc.o detent_local_publication:disk_store.cc.o detent_managed_agent:managed_host.cc.o detent_relay_config:configuration.cc.o detent_relay_host:host.cc.o detent_relay_http:service.cc.o detent_relay_mirror:mirror.cc.o detent_relay_mirror:namespace_relay.cc.o detent_relay_mirror_service:http_upstream.cc.o detent_relay_mirror_service:mirror_service.cc.o release_config_dump:release/compat/config_dump.cc.o
 
 # The locale from the environment: a named std::locale or setlocale.
 door setlocale
@@ -100,11 +100,11 @@ door dlsym detent_authority_founding:founding.cc.o detent_authority_service:serv
 # The working directory and the temporary directory (libc++, then libstdc++ spellings).
 door std::filesystem::__absolute detent_authority_founding:founding.cc.o detent_cli:config.cc.o detent_relay_config:configuration.cc.o
 door std::filesystem::__canonical detent-reader:detent_agent/main.cc.o
-door std::filesystem::__current_path detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
+door std::filesystem::__current_path detent_local_directory:directory.cc.o detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
 door std::filesystem::__temp_directory_path detent_cli:config.cc.o
 door std::filesystem::absolute detent_authority_founding:founding.cc.o detent_cli:config.cc.o detent_relay_config:configuration.cc.o
 door std::filesystem::canonical detent-reader:detent_agent/main.cc.o
-door std::filesystem::current_path detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
+door std::filesystem::current_path detent_local_directory:directory.cc.o detent_local_view:prepared_reader.cc.o detent_reader:core.cc.o
 door std::filesystem::temp_directory_path detent_cli:config.cc.o
 door getcwd
 door realpath
