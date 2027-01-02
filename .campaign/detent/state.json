@@ -53637,6 +53637,41 @@
       "updated": "2026-11-21T08:29:19",
       "worktree": ""
     },
+    "journal-mutants-verdict": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
+          "level": "light",
+          "minutes": 30,
+          "name": "suite"
+        },
+        {
+          "cmd": "python3 test/mutants.py",
+          "later": true,
+          "level": "light",
+          "minutes": 60,
+          "name": "mutants"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "test/mutants.py",
+        "test/README.md",
+        "AGENTS.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": "/Users/kronuz/code/Kronuz/journal",
+      "risk": "low",
+      "status": "planned",
+      "title": "journal's mutants.py reports kills truthfully",
+      "updated": "2027-01-02T06:47:58"
+    },
     "journal-open-kill-power": {
       "accepted": {},
       "after": [
