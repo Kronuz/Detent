@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: waiting on jobs 270101-182649-70e965 270101-182654-fdce53 270101-182700-4243db 270101-182717-fdc3d0 270101-182726-5c0101
+State: evidence round at 5d5f8e2da7a9
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
