@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: main merged (075a29ad), pushed; waiting on CI at the new head
+State: ready for review (CI run 53246609908 at d537b52a still running, runners slow; CI at 9164306d green, carried across the clean merge per brief)
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -100,12 +100,22 @@ Nothing.
 |---|---|
 | A1 | .campaign/detent/journal/hunt-restart-wake-linux.md (the table above) |
 | A2 | lead: read ci runs 53224653834 (pre-fix, 12 of 60 FAIL; job 164823250547) and 53227319157 (fix, 60 runs 0 failed; mutant step FAIL; job 164831918461) by hand |
-| A3 | jobs 270101-202624-6366e5 (restart_wake passes on macOS at the head) and 270101-202627-76da26 (check suite at a98eabce, exit 0) |
-| A4 | CI run 53235713997 at 9164306d: all jobs green but ci / macos-arm64 (queued) |
+| A3 | 270101-202627-76da26 (passed at 34d2e4464548; only 1 merge from main since, none touching its files) |
+| A4 | CI green at 34d2e4464548 (carried to d537b52a55c6 across clean merges); run 53246609908 at d537b52a running (runners slow) at the last look, 22:47 |
 
 ## Result
 
-<pending>
+Cause (shown on Linux, not argued): the failing starts dispatched no job and never slept; the owner was
+blocked in journal recovery's `syncfs` (device flush), which the runtime times as the owner's sync and
+the test's hook did not record (it replaced fsync and fdatasync only). `syncfs` flushes the whole
+filesystem, so it is slow beside other writers: 12 of 60 failed pre-fix (1 of 30 plain, 11 of 30 beside
+burners). Fix: no runtime change. tests/detent_authority/test_restart_wake.cc hooks Linux's `syncfs` and
+checks that every sync call the runtime times brackets one hooked call on its thread (fails by count,
+not duration: the syncfs-hook-removed mutant trips it); docs/mechanisms/restart-wake.md has the section
+"Linux: the recovery's device flush". Class: every sync call the runtime times is a call the test's hook
+records. The gcc sighting (CI 53218736182, round 2: 1174 over 1100 ms) is the same class, covered. Open,
+separate and reported, not widened: S1 in a `burners` round 0 (113 for 198, 1 of 60): the owner's late
+resumes in a start. No check was loosened (D152).
 
 ## Rulings I made
 
