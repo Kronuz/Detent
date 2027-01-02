@@ -16,8 +16,8 @@ when a sync *ends*; `blocks`, `stalls` (owner probe); `drive_ms` of a snapshot.
 | # | Check (pass) | Fails when | Reads | Window | Failures seen | What the window misses |
 |---|---|---|---|---|---|---|
 | S1 | start lower (hooked) | storage + 50 < syncs | start_storage_wait_ns, start_ns; spans (journal any thread, history owner's) less blocks | [started, started + min(elapsed, start_ns)] | diag 53224653834 burners run: fallback round 0, 113 for 198 (1 of 60, beside 4 CPU burners) | the owner's late resumes in the start: the stall probe starts after the constructor, so S1 cannot leave them out (T1 does); a separate class, reported |
-| S2 | start upper (hooked) | storage > syncs + 50 | the same spans | [started, started + elapsed] | ceb30374 fallback round 1: 81 ms over 0 ms (CI 53196780377, job 164734511913); diag 53224653834: fallback round 1 102-447 over 0-3 (10 runs), round 2 1160-1194 over 1100-1103 (3); macOS round 0 before Detent:5890955a (E1/E2: late owner, fixed there) | the owner's `syncfs` (recovery's device flush, Linux): the runtime times it, the hook replaced only fsync and fdatasync |
-| S3 | start cap (all) | storage > owner's syncs + journal drive + 50 | owner-thread spans over the union; io_original_drive_ns at the start snapshot | [started, started + elapsed] | aa89c8eb default round 1: 72 for 0 (run 53043562391, job 164248615248); b7fedaa0 default round 1: 177 for 0 (run 53112282440, job 164468686381); ceb30374 fallback round 1: 81 for 0; diag 53224653834: the same 13 rounds as S2, and default round 1 124 for 5 | the same: the owner's `syncfs` is not in the owner-thread spans |
+| S2 | start upper (hooked) | storage > syncs + 50 | the same spans | [started, started + elapsed] | ceb30374 fallback round 1: 81 ms over 0 ms (CI 53196780377, job 164734511913); diag 53224653834: fallback round 1 102-447 over 0-3 (10 runs), round 2 1160-1194 over 1100-1103 (3); macOS round 0 before Detent:5890955a (E1/E2: late owner, fixed there); provision's CI 53218736182 (Detent:739eba9a, no fix) linux-x86_64-gcc fallback round 2: 1174 over 1100 (msg from lead) | the owner's `syncfs` (recovery's device flush, Linux): the runtime times it, the hook replaced only fsync and fdatasync |
+| S3 | start cap (all) | storage > owner's syncs + journal drive + 50 | owner-thread spans over the union; io_original_drive_ns at the start snapshot | [started, started + elapsed] | aa89c8eb default round 1: 72 for 0 (run 53043562391, job 164248615248); b7fedaa0 default round 1: 177 for 0 (run 53112282440, job 164468686381); ceb30374 fallback round 1: 81 for 0; diag 53224653834: the same 13 rounds as S2, and default round 1 124 for 5; CI 53218736182 gcc fallback round 2: 1174 for 1100 cap | the same: the owner's `syncfs` is not in the owner-thread spans |
 | S4 | start wall (all) | storage > min(elapsed, start_ns) + 50 | start_storage_wait_ns, start_ns | the start | none | nothing |
 | S5 | start bound (rounds 1-3) | elapsed - storage >= 1000 | the same | the start | none | nothing |
 | S6-S8 | exercised: round 2's delayed start >= 1 s; round 1's job delay taken once; round 1's first journal sync the owner's (hooked) | counts | sync_lagged, job_lagged, first_syncer | the start | none | nothing |
@@ -42,6 +42,18 @@ sync_file_range writeback hint (not a sync: untimed); macOS fsync and fcntl (bot
 fsync (hooked) and aio_fsync (queued, counted by the timer probe). Fix: hook syncfs, and a check
 that each timed call brackets one hooked call on its thread (fails by count; a mutant without the
 syncfs hook must trip it).
+
+Lead's sighting (CI 53218736182, Detent:739eba9a, linux-x86_64-gcc, fallback round 2: storage 1174 ms,
+syncs 1100 to 1100 ms, cap 1100 ms; the same round's other lines: round 0 1 ms over 1, round 1 0 over 0).
+By the mechanism it is the syncfs class, covered by the fix: round 2 delays the journal's first sync
+1.1 s (hooked fsync, so 1100 ms of spans), and the start's remaining 74 ms is the recovery's `syncfs`
+(unhooked at that code), beside a loaded runner (ctest runs tests in parallel; `syncfs` flushes the
+whole filesystem). It is the same signature as the diag's pre-fix round 2 lines (1160-1194 over
+1100-1103, 3 runs, 60-94 ms over: the S2 row), and both checks that fired (S2: 1174 > 1100 + 50; S3: 1174 >
+1100 + 50) read the same spans. At the fix the diag ran round 2 60 times on Linux TSan, 0 failed, and the
+coverage check fails by count when any timed call is unhooked, so a partly hooked syncfs or another
+untimed call cannot pass as a duration flake. Not a separate window; nothing under Blocked on. The log
+has no probe lines, so the 74 ms is attributed by the matching diag signature, not seen directly.
 
 ## Doing
 
