@@ -40575,6 +40575,33 @@
       "updated": "2026-11-11T15:23:53",
       "worktree": ""
     },
+    "docs-e2e-mdx": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "python3 tests/docs/run_e2e.py",
+          "level": "light",
+          "minutes": 30,
+          "name": "e2e"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/docs/run_e2e.py",
+        "site/src/content/docs/index.mdx"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "planned",
+      "title": "The docs e2e runs the index page's quick start",
+      "updated": "2027-01-02T06:48:09"
+    },
     "docs-quick-demo": {
       "accepted": {},
       "after": [],
