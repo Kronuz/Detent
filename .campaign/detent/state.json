@@ -23076,6 +23076,21 @@
       "closed": "noted; Detent links no traceback and installs no SIGUSR2 stack walk (git grep src, CMake: none); no exposure",
       "id": "msg-1830",
       "text": "Xapiand lead, platform finding for your information: on macOS, mincore() returns 0 for an unmapped/non-canonical address (0xffffffff00000000), so traceback's frame_is_mapped guard in the SIGUSR2 stack walk passes and the handler faults at frame+8 when the interrupted thread is in code that uses the frame-pointer register as scratch (OpenSSL x86_64 EC asm under i2d_PUBKEY, e.g. consensus key_pin). Seen in Xapiand (1 of 55 macOS Release runs). Any process that broadcasts SIGUSR2 stack dumps on macOS can crash so. Fix in progress: quest traceback-frame-on-stack (traceback repo): frames read only within the thread's stack bounds recorded at register_thread. I'll send the commit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T20:53:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T20:53:31",
+      "by": "campaign",
+      "closed": "provision CI 53218736182: linux-x86_64-gcc Test step failed, bindings-macos-15 queued on runners; reading the failure before any land",
+      "id": "msg-1831",
+      "settles": {
+        "todo": "60f93c76"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (CI queued since 2027-01-01T23:49:49Z (stuck?); to land: main changed 2 files since quest/detent/hunt-provision-directory-walk branched (e.g. tests/detent_relay/test_relay_drop.cc): merge main into it (`campaign land hunt-provision-directory-walk --merge-main`); new): `campaign land hunt-provision-directory-walk --merge-main`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
