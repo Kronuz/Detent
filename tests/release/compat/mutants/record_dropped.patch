@@ -1,12 +1,11 @@
 diff --git a/src/detent_cli/census.hh b/src/detent_cli/census.hh
-index 14e4223e..c8843fc6 100644
 --- a/src/detent_cli/census.hh
 +++ b/src/detent_cli/census.hh
-@@ -104,7 +104,7 @@ template <ProgramTable Table> consteval CensusRecord<census_size<Table>()> censu
- // The image's record of the table it starts. start takes its address: GCC 13 folds a use of the bytes to
- // a copy in .rodata and never emits the variable.
+@@ -115,7 +115,7 @@
+ 
+ // The image's record of the table it starts, whose address start takes.
  template <ProgramTable Table> struct Census {
--	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
+-	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION_OF(Table))]] = census<Table>();
 +	static constexpr auto record [[gnu::used]] = census<Table>(); // Mutant: the record outside its section
  };
  

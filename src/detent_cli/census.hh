@@ -101,10 +101,21 @@ template <ProgramTable Table> consteval CensusRecord<census_size<Table>()> censu
 	return record;
 }
 
-// The image's record of the table it starts. start takes its address: GCC 13 folds a use of the bytes to
-// a copy in .rodata and never emits the variable.
+// The section's name as the record's attribute takes it. GCC before 14 gives an object a template makes
+// its section only when the attribute's argument depends on the template's parameter, so GCC reads the
+// name from a constant that does; Clang takes only a literal.
+namespace detail {
+template <class Table> inline constexpr char census_section[] = DETENT_CENSUS_SECTION;
+} // namespace detail
+#if defined(__clang__)
+#define DETENT_CENSUS_SECTION_OF(Table) DETENT_CENSUS_SECTION
+#else
+#define DETENT_CENSUS_SECTION_OF(Table) detail::census_section<Table>
+#endif
+
+// The image's record of the table it starts, whose address start takes.
 template <ProgramTable Table> struct Census {
-	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
+	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION_OF(Table))]] = census<Table>();
 };
 
 } // namespace detent_cli

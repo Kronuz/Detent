@@ -481,7 +481,10 @@ review at Detent:13fa4056, section 3.2):
    `.detent_census` (ELF) section and references it from its code, so the record is of whatever
    table the image's own compile instantiates `start` with, under the image's own definitions,
    and a link that drops unreferenced sections (`-dead_strip`, `--gc-sections`) or a strip keeps
-   it. An image that starts two tables carries two records.
+   it. An image that starts two tables carries two records. The record's attribute takes the
+   section's name as a literal on Clang, which accepts nothing else, and on GCC as a constant
+   that depends on `Table`: GCC before 14 drops the section of an object a template makes unless
+   the attribute is dependent (GCC PR 70435 and PR 88061).
 3. tests/release/compat/census_read.py reads the section of a built file (Mach-O and ELF, no
    tool but the standard library): the records' programs and the union of their lines. A file with
    no section, no record or a malformed one is an error, never an empty census.
