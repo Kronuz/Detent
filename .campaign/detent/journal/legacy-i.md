@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs (A1 grep 70e965, A2 test fdce53, A3 ASan/UBSan+dense fuzz 4243db, A2 fails-without fdc3d0 at mutant 2b3f6746 on branch mutant-a2, native gate 5c0101) submitted at f0b27706; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
+1. At the last look A1 (70e965) and A2 (fdce53) were done exit 0; A3 (4243db) and the fails-without (fdc3d0) queued behind the running native gate (5c0101). A fresh contributor: `campaign wait` those, paste `campaign brief`'s Evidence table, fill Result, State ready for review. Jobs (A1 grep 70e965, A2 test fdce53, A3 ASan/UBSan+dense fuzz 4243db, A2 fails-without fdc3d0 at mutant 2b3f6746 on branch mutant-a2, native gate 5c0101) submitted at f0b27706; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
 
 ## Blocked on
 
