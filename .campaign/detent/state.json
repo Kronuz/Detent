@@ -22970,6 +22970,26 @@
         "todo": "14c96789"
       },
       "text": "to do, critical path first:\ntodo: review hunt-provision-directory-walk (its journal says ready for review; then launch its security review; required probes, the last round's Not run: security: - Root, Linux and FreeBSD runs. There is no sudo or Docker on this host. The root and container cases depend on CI 53211430780 and RPM 53208613818 (F5). - A concurrent attacker loop racing `mkdirat` in a sticky directory. This is argued from sticky semantics and not stressed. - macOS inherit-only ACEs (`only_inherit`) on an ancestor: I did not check whether `acceptable_acl` counts them. The walk checks each component it creates, so a created ancestor that inherited a grant is refused. The state door checks the leaf's ACL; the agent store does not (notes).; new): `campaign set hunt-provision-directory-walk status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:13:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:13:22",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1816",
+      "items": {
+        "legacy-i": "frees tests/detent_delivery/test_managed_config.cc, src/detent_delivery/configuration.cc, docs/IMPLEMENTATION.md, docs/PREPARED_ACTIVATION_ARCHITECTURE.md for legacy-i"
+      },
+      "settles": {
+        "start": [
+          "legacy-i"
+        ]
+      },
+      "text": "set legacy-i: unlocks frees tests/detent_delivery/test_managed_config.cc, src/detent_delivery/configuration.cc, docs/IMPLEMENTATION.md, docs/PREPARED_ACTIVATION_ARCHITECTURE.md for legacy-i"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -57114,6 +57134,8 @@
     "legacy-i": {
       "accepted": {},
       "after": [],
+      "base": "86b53dbf5c6959be316901da9f7700847e9f3ee4",
+      "branch": "quest/detent/legacy-i",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -57171,9 +57193,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2027-01-01T18:13:22"
+      "updated": "2027-01-01T18:14:18",
+      "worktree": "../Detent-wt/detent/legacy-i"
     },
     "legacy-wave2": {
       "accepted": {},
