@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: evidence round at d1ae0d09
+State: waiting on jobs 270102-051653-5cc11a 270102-051703-4f5238
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -48,7 +48,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/leader-journal-path.md` |
-| A2 | pending (State) |
+| A2 | 270102-051653-5cc11a (model at d1ae0d09), 270102-051703-4f5238 (fails-without at mutant 7ee60e9d, refs/mutants/leader-journal-path-design/m1) |
 | A3 | [decision] pending: the lead writes the PLAN.md row from "A3 proposal" |
 
 ## A3 proposal (for the lead's PLAN.md row)
