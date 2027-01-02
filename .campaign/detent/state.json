@@ -65611,7 +65611,8 @@
         "tests/detent_agent/test_private_config.cc",
         "tests/docs/check_docs.py",
         "tests/detent_agent/test_state_census.py",
-        "packaging/rpm/build.sh"
+        "packaging/rpm/build.sh",
+        "tests/detent_cli/test_state_door.cc"
       ],
       "landed": [],
       "lenses": [
@@ -65629,7 +65630,7 @@
       "risk": "high",
       "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2027-01-01T15:52:27",
+      "updated": "2027-01-01T21:57:31",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
