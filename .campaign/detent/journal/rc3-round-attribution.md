@@ -26,6 +26,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (reads `state-N.round-trace`, checks kinds, tiles each leader commit round: `attribute`), F2
   (verify restarts on an APFS clone `<state>.verify`, removed after). Synthetic 3-voter round
   checked the tiling's values locally (no build). Next: smokes, trace and default builds.
+- Smokes at 727e318d (light, 2000 records): 270102-035717-e137cf (trace build, `--trace present`),
+  270102-035718-dfc5c5 (default build, `--trace absent`).
 
 ## Next
 
