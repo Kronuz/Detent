@@ -1,93 +1,123 @@
 # hunt-provision-directory-walk review: security
 
-Commit: aca9382308833dda752e3477e12293989ab8f468
-Verdict: APPROVE
-Date: 2026-12-30
+Commit: b399c50622f1aca3e63360dd4345617837ae72ca
+Verdict: CHANGES
+Date: 2027-01-01
 
-Attacker: another local user. The code is the same at 115db65b, which only changes the journal. I
-found no path through `provision_directory` that follows an attacker's link or enters a directory
-the attacker owns or can write. Two findings are the owner's call (F1, F2). The walk narrows layouts
-that work on main, and D280's reason for accepting that is wrong in one place. F3 is a second copy of
-the publisher walk, which is a hunt candidate. Nothing blocks.
+Attacker: another local user. This round reviews the D282 code (OpenSSH StrictModes in both walks).
+The later commits up to head 777c4903 change only the journal. I found no path by which another user
+can redirect either walk or hand the publisher a store that someone else can write. Two findings
+block. F1: the two walks count components differently, so provisioning accepts a store that the
+reader refuses. This breaks D282's "a store provisioning accepts is one the reader opens". F2: the
+Docs leg fails on the quest's own page, and the land gate does not list that leg. F3-F5 do not block.
 
 ## Evidence I relied on
 
-- 261230-155015-6f7440 (A1/A2 at aca93823): 13 cases ok, and the foreign-owner case is skipped
-  because it needs root. 261230-150025-534b1c (fails-without at mutant a53321c1): every refusal case
-  FAILs. I read both logs.
-- 261230-154441-b38a6b: suite 272/272 at 32f82990. The diff from there to aca93823 is the journal
-  only.
-- The callers' leaf checks, read in the code: `provision_state_dir` runs `not_own` on the returned
-  descriptor (src/detent_cli/config.cc:172). The managed store refuses a leaf that is not the euid's
-  or that has 0022 (src/detent_local/agent_store.cc:251), and managed_host compares identities
-  (src/detent_agent/managed_host.cc:369).
+- 270101-170428-82d024 (A1/A2 at 4a11c1d4, the same code as b399c506): 25 cases ok, and the
+  foreign-owner chown case is skipped because it needs root. I read the whole log. Every
+  `refused_with` compares the exact message.
+- The fails-without mutants on a9b6e8b0, whose only code difference from b399c506 is
+  test_lazy_page_access.cc. I read each log whole, and each fails for its own rule:
+  - caller-link 747d5f fails the caller's-link cases.
+  - foreign-link aa0fa4 fails only the three another-user's-link cases.
+  - writable d23bd2 fails the 0777 and 0775 cases in both walks.
+  - sticky 1639e5 fails the sticky cases. It also fails the /tmp link cases, because the walk stops at
+    /private/tmp.
+  - relative 1935a8 and reader-relative 2de969 each fail only their own walk's relative case.
+  - reader-main 9824e3 fails every reader case.
+  - follow ae93d9 (A2) fails the links, both swaps and the system temporary directory.
+- 270101-164412-c2df05: suite 272/272 at 83731a7c. test_local_trusted_paths is skipped because it
+  needs root.
+- The callers' leaf checks, read at b399c506:
+  - `provision_state_dir` runs `not_own` (owner, 0022, ACL) on the descriptor
+    (src/detent_cli/config.cc:170, :99-111).
+  - The managed store checks owner and 0022 (src/detent_local/agent_store.cc:251).
+  - managed_host compares the provisioned identity with the opened store's
+    (src/detent_agent/managed_host.cc:369).
 
 ## What I checked myself
 
-The scripts are in `.scratch/detent/review-hunt-provision-directory-walk/`:
-`run_walk.sh`+`probe_walk.cc`, `run_found.sh`+`found_link.py` and `run_upg.sh`+`found_upg.py`.
+The scripts are in `.scratch/detent/review-hunt-provision-d282-security/`. `run.sh probe|mutant-owner|mutant-leafmode`
+compiles `probe_d282.cc` or a mutated copy of the walk files with the slot's compile flags and links
+the test's libraries. `cmd.py` builds those commands.
 
-- 261230-163233-0f47a5 (walk probes at 115db65b, all as expected):
-  - Q3: an ancestor owned by another user with mode 0755 (`/var/at`, uid 1) is refused by the owner
-    rule alone: "/private/var/at is owned by uid 1, not the caller (uid 501) or root".
-  - Q2: a directory another user planted in sticky `/Users/Shared` (`adi`, uid 265, 0777) is refused
-    by its owner, and nothing is created.
-  - Q1: these are all refused, by value: `..` into a 0777 directory (entered physically through
-    `openat("..")`, then checked), `open/./b` and `open/.`, a caller link to `..`, a dangling middle
-    link (its target is not created), and a file at a middle component.
-  - Q1, continued: the root alias `/tmp` is followed, and `/tmp` as the leaf is refused.
-  - Noted: a relative path from a working directory inside a 0777 directory provisions (F4). An
-    existing 0777 leaf is handed back, as it is the caller's to refuse.
-- 261230-160958-9ffcd5 (main, merge-base f7c20e7b): founding with HOME a caller-owned link succeeds
-  ("founded authority ..."). 261230-160956-66378a (head) refuses it, naming the link (F1).
-- 261230-161100-c96cc3 (main): founding below a caller-owned 0775 ancestor (`HOME/Library`) succeeds.
-  261230-161059-61a8c8 (head) refuses "is group- or other-writable (mode 0775)" (F2).
-- 261230-160955-f79765 failed because of my runner, not the product: it read `flags.make`, but the
-  build directory is ninja. 0f47a5 is its corrected rerun.
-- Read for each question:
-  - Q1, a component the walk created and then swapped: replacing it needs write on the parent. The
-    parent was checked as caller- or root-owned with no 0022 unless sticky, and a sticky parent
-    forbids renaming the caller's entry. Every open is `O_NOFOLLOW` from the held descriptor, and a
-    created entry that fails to open errors out (directory.cc:151).
-  - Q1, mkdir races: EEXIST is followed by open, then the owner check; a link is ELOOP, then lstat;
-    ENOENT errors out.
-  - Q1, aliases: a symlink's uid is its creator's, so a non-root user cannot make one that passes
-    `entry.st_uid == 0 && parent uid == 0` (directory.cc:160). Even a root alias only redirects the
-    walk: each target component is checked under the same rule, with at most 40 links and 256
-    components.
-  - Q1, the root caller (`--system`, 0755): "caller or root" collapses to root, so every user-owned
-    ancestor or link is refused.
-  - Q5: the claim at detent_reader core.cc:397 holds. `open_publisher_directory` refuses any link
-    that is not a root alias (src/detent_local/generation_file_access.hh:153). core.cc:405 maps
-    that to DETENT_UNTRUSTED, so `detent get` refuses a store under a caller's own link on main.
-  - Q5, continued: what does not hold is the rest of D280's reason (F1).
+- 270101-173349-6c4bd7 (probe r2 at b399c506) covers both walks. Cases walked as uid 4242 use
+  `DirectoryProvisioning::run`'s `caller` and the reader's `owner`, so this user plays the attacker.
+  - P1 fails; this is F1. The path has 200 components, then a caller link that expands to 100 more,
+    then the store: 302 components entered in all. The reader refuses it with "publisher directory
+    has too many components", and provisioning provisions it.
+  - P2: a directory this user planted in sticky /private/tmp is refused by its owner in both walks,
+    as an ancestor and, in the reader, as the leaf.
+  - P3: a sticky directory another user owns is refused by its owner in both walks.
+  - P4: a leaf link planted in /tmp is refused by both walks: "is a symbolic link" in provisioning
+    and "is a symbolic link owned by uid 501" in the reader.
+  - P5: the caller's own 01770 ancestor passes in both walks (the lead's sticky ruling).
+  - P6: `l/../z` through a relative link is physical in both walks and lands on the same directory.
+  - P7: a caller link that climbs into 0777 is refused by both walks. Provisioning spells the
+    component unnormalized (F3).
+  - P8: a store below the root alias /tmp provisions, and the reader opens the same inode.
+  - P9: `../../ff/h` from a working directory two levels down agrees in both walks.
+  - P10: a 0777 leaf is handed back by provisioning (the caller's check) and refused by the reader.
+  - P11: `L/.` provisions through the caller's leaf link (F4).
+- 270101-173050-625d09 was the first probe run. Its P1 was a NOTE that showed the same mismatch, and
+  its P7 expected the normalized spelling. 6c4bd7 replaced it.
+- 270101-173052-9698ce (mutant-owner: directory_refusal's uid check removed) is killed, but only by
+  "another user's directory of the system" (/private/var/dextcores here). See F5.
+- 270101-173054-ca7315 (mutant-leafmode: the reader's leaf 0022 check removed) is killed by "the
+  reader refuses a sticky store" ("no refusal").
+- 270101-173057-1ff076: `check_docs.py` at b399c506 exits 1 (F2).
+- CI. Main's run 53196780377 passed test_local_trusted_paths on linux-x86_64-gcc and macos-arm64.
+  It ran through `sudo -n` (test_trusted_paths.sh) on the hosted runners, not in a container; the
+  log is saved as `ci-main-*.log`. At this code, CI 53211430780 (4a11c1d4) is queued. RPM 53208613818
+  (e35635e9, code equal but for test_lazy_page_access.cc) is queued. Docs 53208613830 (e35635e9,
+  docs equal) failed.
+- Read for each risk:
+  - Risk 1, races. Every component opens `O_NOFOLLOW` from the held descriptor
+    (directory.cc:125). A link's `lstat`, `readlinkat` and `lstat` must agree (directory.cc:151-157,
+    generation_file_access.hh:166-172). Only the caller or root can write a non-sticky ancestor. In a
+    sticky ancestor, only an entry's owner can rename it, and anything another user plants there has
+    that user as owner and is refused.
+  - Risk 1, group write. A group-writable ancestor is refused whatever the group
+    (directory.hh:23). A sticky ancestor owned by another user is refused by its owner first (P3),
+    which matters because a sticky directory's owner may rename entries in it.
+  - Risk 2. The reader's leaf must be the owner's, with no 0022 bits, sticky or not, and its loop
+    applies the ACL check to the leaf too (generation_file_access.hh:179-203). Provisioning leaves the
+    leaf to its callers, as listed above. The leaf ACL gap in the agent store predates this branch
+    (notes).
 
 ## Findings
 
 | ID | Blocking | Kind | Introduced | Finding | Evidence | Fix | Class | Regression |
 |---|---|---|---|---|---|---|---|---|
-| F1 | no | gap | this branch | D280 says "founding fails later on" a caller-owned link and that option a "narrows nothing that works". On main, founding through a HOME that is the caller's own link succeeds, and head now refuses it. The old check_retargeted failed only on a retarget in mid-run. `detent-agent --status`'s unprepared reader also follows ancestor links (src/detent_local/generation.cc:218). Only reads through the reader core and the prepared reader refuse such a store. | 261230-160958-9ffcd5 (main FOUNDED), 261230-160956-66378a (head REFUSED) | Owner's call. 1. Keep option a and correct D280's text (the walk refuses what founding accepted, and readers refuse anyway). 2. Option b: follow a caller-owned link in a trusted directory, in both walks. 3. Keep as is. | honest layouts narrowed | "" |
-| F2 | no | gap | this branch | A caller-owned ancestor that is group-writable is now refused. This is the user-private-group layout: Fedora/RHEL's umask 002 leaves `~/.local` and `~/.local/state` at 0775 when another tool creates them. Founding below it works on main. The reader already refuses such an ancestor (generation_file_access.hh:174), so this matches D280's reasoning but has no decision of its own. The quest's Decision says to ask when a legitimate layout is refused. | 261230-161100-c96cc3 (main FOUNDED), 261230-161059-61a8c8 (head REFUSED) | Owner's call. 1. Keep it (consistent with the reader) and record it beside D280. 2. Accept group write when the group is the caller's private, single-member group, in both walks. | honest layouts narrowed | "" |
-| F3 | no | gap | this branch | The walk is a second copy of `open_publisher_directory`'s walk (generation_file_access.hh:99-187), not one rule: the alias, readlink and identity code is duplicated. The two already differ. Sticky ancestors pass here (directory.cc:49) but are refused there (:174). `..` is physical here but logical there (:131-137). A relative path starts at the working directory here but at `current_path()` from `/` there. Every difference is safe today (0f47a5), but two copies can drift. Only `acceptable_acl` is shared. | directory.cc:41-58,110-180; generation_file_access.hh:99-187 | Hunt row: one ancestor walk in one header, with a policy for create and sticky, serving both. | one ancestor walk | "" |
-| F4 | no | nit | this branch | For a relative path, only the working directory and what lies below it are checked. An ancestor above it that others can write is not. This is safe for the process, which resolves against the working directory's inode, and the reader refuses such a store from `/`. The refusal is still weaker than for the absolute spelling of the same path. | 0f47a5, "note relative below other-writable: provisioned" | Optionally, check the working directory's ancestors (or resolve against `current_path()`) as the publisher walk does. | one ancestor walk | "" |
+| F1 | yes | defect | this branch | The walks apply different component limits. Provisioning checks only the pending queue when it prepends (`parts.size() + pending.size() > 256`, directory.cc:102). The reader also counts every component it enters (`++components > 256`, generation_file_access.hh:131). A path through the caller's own link that enters more than 256 components in all provisions, and the reader then refuses it. This is a case of "provisioning accepts, the reader refuses", against D282 and the lead's ruling that a build-wide rule is one rule for both walks. The page's "at most 40 links and 256 components" (directory-provisioning.md) is true only of the reader. No other user can cause it, because it needs the caller's own links. | 270101-173349-6c4bd7 P1: reader "publisher directory has too many components", provisioning "provisioned" | Count the components provisioning enters, as the reader does, ideally with one limit constant in directory.hh that both walks use. Fails-without test: P1 as a test_directory.cc case expecting "managed directory path has too many components". | one rule for both walks | round 3 (D282 link following) |
+| F2 | yes | defect | this branch | The Docs leg fails at b399c506. `check_docs.py` reports '0775' (lines 29, 63, 64, 77) and '002' (line 30) in docs/mechanisms/directory-provisioning.md as "outside the file-permissions table". The land gate lists only "Unprefixed API, CI" at 777c4903, because Docs does not rerun for journal-only commits, so the failure can land unseen. | 270101-173057-1ff076; GitHub run 53208613830 (e35635e9, same docs) | Reword those lines, or add rows to tests/docs/rule_exceptions.txt. The test is `check_docs.py` passing, with Docs green at the fixed head. | quest docs pass the docs check | round 3 |
+| F3 | no | nit | this branch | Provisioning's refusal names a component reached through a link's `..` unnormalized: `.../ee/in/../../open7` where the reader says `.../open7`. It is the right directory, refused, but the two walks word the same refusal differently. `named = walked / component` does not treat `..` (directory.cc:120); the reader uses `walked.parent_path()`. | 6c4bd7 P7 NOTE | Handle `..` and `.` when naming, as the reader does. | one rule for both walks | round 3 |
+| F4 | no | gap | this branch | The leaf-link refusal depends only on the spelling. `L/.` follows the caller's leaf link and provisions its target, while `L` is refused "is a symbolic link". No other user gains from it: link_refusal and the rule still apply, and the callers check the leaf. It is also what the reader does for `L`. | 6c4bd7 P11 | The lead's or owner's call. 1. Keep it, since it is consistent with the reader and gives an attacker nothing, and say so in the page. 2. Treat a final `.` or `..` entered through a link as a leaf link. | one rule for both walks | round 3 |
+| F5 | no | gap | this branch | Without root, the owner rule has one kill, and it depends on the host. Mutant-owner is killed only by "another user's directory of the system", which prints `skip` when `foreign_directory` finds nothing. No non-root test covers the reader's owner rule on a directory. The root cases that do cover it have not run at this code: test_local_trusted_paths (foreign, and D282's publisher link, foreign link and sticky alias) runs on CI's runners by `sudo -n`, and test_state_door_container.sh runs in RPM. Both are queued. | 270101-173052-9698ce; CI 53211430780 and RPM 53208613818 queued | Optional: a non-root case like P2, where this user's directory in /tmp is walked as uid 4242, for both walks. Land only with CI and RPM green at this code (RPM is not in the gate's list). | owner rule covered where it runs | "" |
 
 ## Notes (non-blocking)
 
-- test_directory.cc's root-only foreign-owner case cannot pass as root. As root, every link the test
-  creates is root-owned and sits in a root-owned directory, so the walk follows it and the link cases
-  would fail. I argued this and did not run it. The owner rule is still covered by value in CI's
-  container case (test_state_door_container.sh, "owned by uid $alice"), which runs before the mode
-  check, and by 0f47a5 locally.
-- Owner-based trust everywhere, not only on this branch, takes FUSE's reported uid at its word. The
-  risk exists only where the admin has enabled `user_allow_other`.
+- test_local_trusted_paths runs as root on the hosted CI runners by `sudo -n`, not in CI's container.
+  It passed on main, and its D282 cases wait on CI 53211430780. test_directory.cc's root branch
+  (`caller == 0`) runs nowhere. The container's door test covers its owner and link refusals by value.
+- The managed store's leaf check (agent_store.cc:251) has no ACL test, and the reader's leaf does. A
+  leaf with an ACL grant starts the agent, and the reader refuses it. Only the owner puts one there,
+  for example through an inheritable entry on the caller's own parent. This is on main and is a hunt
+  candidate (as last round).
+- A hard link to another user's or root's symlink, planted in sticky /tmp, is owned by that
+  symlink's owner. It can only redirect the walk to a target that is walked under the same rule, so
+  the attacker gains at most a refusal, which planting anything already gives. This is argued, not
+  run: Linux's `protected_hardlinks` forbids it, and macOS's root aliases sit on another volume.
+- Owner-based trust takes FUSE's reported uid at its word, as before.
 - This session is a subagent, so the session title does not apply.
 
 ## Not run
 
-- Linux, FreeBSD and root runs. There is no Docker daemon or sudo on this host. The Linux owner case
-  and the ACL default-entry case rely on rpm.yml's container leg. CI at aca93823 (RPM, CI, Bottles,
-  Docs) was pending or queued when this review was written; the land gate waits for it.
-- A concurrent attacker loop racing mkdirat in a sticky directory: argued from sticky semantics, not
-  stressed.
-- Leaf ACL on a pre-existing managed store leaf: agent_store.cc:251 checks the owner and 0022 only,
-  not ACLs. This is outside the quest. An attacker cannot set an ACL on the victim's directory.
+- Root, Linux and FreeBSD runs. There is no sudo or Docker on this host. The root and container
+  cases depend on CI 53211430780 and RPM 53208613818 (F5).
+- A concurrent attacker loop racing `mkdirat` in a sticky directory. This is argued from sticky
+  semantics and not stressed.
+- macOS inherit-only ACEs (`only_inherit`) on an ancestor: I did not check whether
+  `acceptable_acl` counts them. The walk checks each component it creates, so a created ancestor
+  that inherited a grant is refused. The state door checks the leaf's ACL; the agent store does not
+  (notes).

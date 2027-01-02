@@ -308,14 +308,19 @@ int main(int argc, char** argv) {
 			same(provision(me, system), "config: " + refusal + s.string() + " is not the caller's own: " + reason,
 				name + ": provisioning");
 		};
-		{ // A: a parent whose inheritable entry grants everyone write; the S provisioning creates inherits it.
+		{ // A: a parent whose inheritable entry grants everyone write. Provisioning refuses the parent, an
+		  // ancestor others may write in, and creates nothing; an S made there inherits the entry: foreign.
 			const auto s = state_home("acl-inherited");
 			check(shell("/bin/chmod +a 'everyone allow " + writes + ",file_inherit,directory_inherit' '" +
 				s.parent_path().string() + "'"), "acl A: chmod +a");
-			same(provision(me), "config: " + refusal + s.string() + " is not the caller's own: " + everyone,
-				"acl A: provisioning");
-			check(directory_mode(s) == 0700, "acl A: S private by mode, yet foreign");
-			refused(s, everyone, "acl A, S created");
+			same(provision(me), "config: " + refusal + s.string() + ": managed directory component " +
+				s.parent_path().string() + " has an access control list that grants beyond its mode", "acl A: provisioning");
+			same(entries(s.parent_path()), "", "acl A: provisioning created nothing");
+			fs::create_directory(s);
+			check(::chmod(s.c_str(), 0700) == 0 && directory_mode(s) == 0700, "acl A: S private by mode, yet foreign");
+			same(standing(detent_cli::read_state_dir(me)), "foreign: " + everyone, "acl A, S inherited: read");
+			same(start(me), "config: " + refusal + s.string() + " is not the caller's own: " + everyone,
+				"acl A, S inherited: start");
 			same(entries(s), "", "acl A: nothing created inside S");
 		}
 		{ // B: the caller's S private by mode, an explicit entry granting everyone write.
