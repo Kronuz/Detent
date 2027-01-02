@@ -7,7 +7,7 @@ hidden `<!-- e2e:begin ... e2e:end -->` block after a block (`{/* e2e:begin ... 
 .mdx page) asserts on what it printed. A block with no
 assertion block must be listed in e2e_exceptions.txt (`page#N -- reason`). See docs/dev/docs-e2e.md.
 
-    run_e2e.py [--fresh-build | --build-dir DIR | --installed PREFIX] [--root DIR] [--port N] [--page SLUG ...]
+    run_e2e.py [--fresh-build (default) | --build-dir DIR | --installed PREFIX] [--root DIR] [--port N] [--page SLUG ...]
                [--keep] [--list]
 
 Exit status: 0 every block passed and every block is asserted or excepted, 1 a block failed or a
@@ -473,7 +473,9 @@ def main() -> int:
         help="tree holding the pages, tests and source",
     )
     ap.add_argument(
-        "--fresh-build", action="store_true", help="configure and build the tree first"
+        "--fresh-build",
+        action="store_true",
+        help="configure and build the tree first (the default without --build-dir or --installed)",
     )
     ap.add_argument(
         "--build-dir", type=Path, help="use the binaries of this existing build"
@@ -526,16 +528,14 @@ def main() -> int:
     build_dir: Path | None = args.build_dir.resolve() if args.build_dir else None
     fresh = scratch / f"build-{port}"
     try:
-        if args.fresh_build:
+        if args.fresh_build or not (build_dir or args.installed):
             build_dir = fresh
             build(root, fresh, args.deps_from.resolve() if args.deps_from else None)
         if args.installed:
             bindir = args.installed.resolve() / "bin"
-        elif build_dir:
-            bindir = build_dir / "src"
         else:
-            print("need --fresh-build, --build-dir or --installed")
-            return 2
+            assert build_dir is not None
+            bindir = build_dir / "src"
         missing = [n for n in BINARIES if not (bindir / n).exists()]
         if missing:
             print(f"missing binaries in {bindir}: {', '.join(missing)}")
