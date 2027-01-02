@@ -6,6 +6,8 @@
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
+#include <string>
+#include <string_view>
 #include <unistd.h>
 
 void check(bool value) {
@@ -70,12 +72,12 @@ int main(int argc, char **argv) {
 														detent::local::StoreOpenMode::FreshEmpty, true);
 		check(fresh.disk.mode == detent::local::StoreOpenMode::FreshEmpty &&
 			  fresh.disk.artifact_mode == 0644);
-		auto rejected = [&] {
+		auto rejected = [&](std::string_view named = {}) {
 			bool failed = false;
 			try {
 				load();
-			} catch (const std::exception &) {
-				failed = true;
+			} catch (const std::exception &error) {
+				failed = std::string_view(error.what()).find(named) != std::string_view::npos;
 			}
 			check(failed);
 		};
@@ -204,11 +206,11 @@ int main(int argc, char **argv) {
 			write();
 			rejected();
 		}
-		// The agent stores one format: an `image_format` key is unknown.
+		// The agent stores one image format: a key that once chose it is unknown, and the refusal names it.
 		object["compaction_interval_ms"].SetUint64(86400000);
-		object.AddMember("image_format", "flat-v1", object.GetAllocator());
+		object.AddMember("image_format", "dense", object.GetAllocator());
 		write();
-		rejected();
+		rejected("unknown field \"image_format\"");
 		object.RemoveMember("image_format");
 		object.RemoveMember("compaction_interval_ms");
 		write();

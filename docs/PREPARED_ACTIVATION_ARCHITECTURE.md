@@ -8,7 +8,7 @@ Managed applications attach to publisher-prepared paged data. The publisher perf
 
 ## Consequential defaults
 
-1. Change `CoordinatorOptions::image_format` to `PagedV2`, including managed configuration's omitted-field behavior. Keep explicit `image_format: "flat-v1"` for compatibility; flat-specific fixtures select it explicitly.
+1. Make the paged image the managed default, including managed configuration's omitted-field behavior.
 2. Managed CLI reads/status and a named SDK managed-source factory use prepared attachment and `ViewLimits::prepared()`. Low-level standalone recovery remains explicit and unchanged. Add trusted `reader_validation: "full"` for flat/untrusted compatibility; never choose it because metadata is missing or malformed.
 3. Prepared-data readiness requires a durable readable head. Process initialization and empty-store liveness remain distinct; an empty store can receive its first snapshot without claiming data readiness.
 
