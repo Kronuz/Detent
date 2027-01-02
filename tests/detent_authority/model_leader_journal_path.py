@@ -44,7 +44,7 @@ class Design:
     acks_while_busy: bool  # acknowledgements count while a leader batch persists
     deliver_at_known_commit: bool  # D2: delivery follows the commit in memory
     read_at_known_commit: bool  # a read's index is the commit in memory, not the durable one
-    close_flushes_commit: bool  # a clean close needs the commit in memory durable first
+    close_at_durable_commit: bool  # closed_state() needs applied at the durable commit (core.h:398), not the known one
     resumed_sends_late: bool  # a resumed leader sends only what it holds durably, until its first batch lands
     resumed_persists_commit: bool  # a resumed leader persists a commit advance before delivery, until then
 
@@ -54,7 +54,7 @@ PROPOSED = Design("D1+D2 proposed", True, False, True, True, True, True, True, T
 MUTANTS = (
     replace(PROPOSED, name="M1 ack before the leader's write is durable", self_counts_pending=True),
     replace(PROPOSED, name="M2 D2 with reads at the durable commit", read_at_known_commit=False),
-    replace(PROPOSED, name="M3 D2 with a close that keeps the commit lag", close_flushes_commit=False),
+    replace(PROPOSED, name="M3 D2 with a close guard at the known commit", close_at_durable_commit=False),
     replace(PROPOSED, name="M4 a resumed leader's first batch sent before it is durable", resumed_sends_late=False),
     replace(PROPOSED, name="M5 a resumed leader delivering a commit it has not persisted", resumed_persists_commit=False),
 )
@@ -149,12 +149,8 @@ def merge(log: Log, entries: Log) -> Log:
 
 def closable(leader: Voter, d: Design) -> bool:
     """closed_state(): nothing persisting, applied at the durable commit (a lagging commit is not)."""
-    return (
-        leader.pending is None
-        and leader.log == leader.durable
-        and leader.delivered == leader.durable_commit
-        and (leader.commit == leader.durable_commit or not d.close_flushes_commit)
-    )
+    at = leader.durable_commit if d.close_at_durable_commit else leader.commit
+    return leader.pending is None and leader.log == leader.durable and leader.delivered == at
 
 
 def restart(state: State, leader: Voter, how: str, d: Design) -> list[tuple[str, State]]:
@@ -243,7 +239,7 @@ def events(state: State, d: Design):
         if state.acks[f] and (d.acks_while_busy or leader.pending is None):
             acks, matched = list(state.acks), list(state.matched)
             term, index = acks[f][0]
-            if term == leader.term:
+            if term == leader.term and index <= len(leader.log):  # Core counts answers to its own flights
                 matched[f] = max(matched[f], index)
             acks[f] = acks[f][1:]
             s = replace(state, acks=tuple(acks), matched=tuple(matched))
