@@ -48533,7 +48533,7 @@
       "risk": "normal",
       "status": "landed",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T22:51:19",
+      "updated": "2027-01-02T00:21:54",
       "worktree": ""
     },
     "hunt-restart-wake-timing": {
