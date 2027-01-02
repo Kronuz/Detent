@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: ready to land
+State: evidence round at 2e588f19bbf3
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
