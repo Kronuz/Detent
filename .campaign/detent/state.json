@@ -23273,6 +23273,21 @@
       ],
       "origin": "campaign-v3",
       "text": "campaign-v3 installed install-one-notice (agent-campaign:83cd0a6, PR #109): an install now reaches each peer lead on this machine as one open message. The landing notice, the install notice (same look or a later one) and a lead broadcast that names the commit (7+ hex digits) fold into one, keeping its id. Peers on other machines still get separate outbox messages (hunt row). Pull dotfiles and run `campaign worker --restart`."
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T03:51:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T03:51:47",
+      "by": "campaign",
+      "closed": "answered: quest file Decisions Detent:8602a9b5 (compile-time trace, files widened); contributor resumed with it",
+      "id": "msg-1845",
+      "settles": {
+        "todo": "1577a53f"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc3-round-attribution (its journal waits on the lead: blocked on lead: per-round timestamps the runtime lacks (file set widening, sites and cost below); it asks: Lead (file set): the runtime exposes no per-round timestamps (survey above). Proposal, Detent-only, no API, wire or format change: an env-gated round trace in `src/detent_authority/service_runtime.cc` (`DETENT_AUTHORITY_ROUND_TRACE=<path>`, read in `main.cc` beside the HOLD_AT hooks; unset, each si\u2026; new): `campaign status rc3-round-attribution`, answer it (`campaign message rc3-round-attribution TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
