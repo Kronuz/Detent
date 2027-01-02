@@ -23257,6 +23257,22 @@
         "skill landed 83cd0a6524b91a6397a09d43ba4bc422d8114ea2"
       ],
       "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:83cd0a6 campaign: land install-one-notice (#109)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T02:56:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T02:56:49",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "install-one-notice installed; worker restarted",
+      "id": "msg-1844",
+      "notice": [
+        "campaign-v3-all-34c46806d84a"
+      ],
+      "origin": "campaign-v3",
+      "text": "campaign-v3 installed install-one-notice (agent-campaign:83cd0a6, PR #109): an install now reaches each peer lead on this machine as one open message. The landing notice, the install notice (same look or a later one) and a lead broadcast that names the commit (7+ hex digits) fold into one, keeping its id. Peers on other machines still get separate outbox messages (hunt row). Pull dotfiles and run `campaign worker --restart`."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
