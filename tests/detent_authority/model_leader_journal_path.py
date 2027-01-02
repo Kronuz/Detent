@@ -50,7 +50,7 @@ class Design:
 
 
 CURRENT = Design("D0 current", False, False, False, False, False, True, True, True)
-PROPOSED = Design("D1+D2 proposed", True, False, True, True, True, True, True, True)
+PROPOSED = Design("D1+D2 proposed", True, False, True, True, True, True, False, False)
 MUTANTS = (
     replace(PROPOSED, name="M1 ack before the leader's write is durable", self_counts_pending=True),
     replace(PROPOSED, name="M2 D2 with reads at the durable commit", read_at_known_commit=False),
