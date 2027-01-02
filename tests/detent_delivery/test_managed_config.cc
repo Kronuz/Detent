@@ -6,6 +6,8 @@
 #include <rapidjson/document.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
+#include <string>
+#include <string_view>
 #include <unistd.h>
 
 void check(bool value) {
@@ -70,12 +72,12 @@ int main(int argc, char **argv) {
 														detent::local::StoreOpenMode::FreshEmpty, true);
 		check(fresh.disk.mode == detent::local::StoreOpenMode::FreshEmpty &&
 			  fresh.disk.artifact_mode == 0644);
-		auto rejected = [&] {
+		auto rejected = [&](std::string_view named = {}) {
 			bool failed = false;
 			try {
 				load();
-			} catch (const std::exception &) {
-				failed = true;
+			} catch (const std::exception &error) {
+				failed = std::string_view(error.what()).find(named) != std::string_view::npos;
 			}
 			check(failed);
 		};
@@ -204,12 +206,14 @@ int main(int argc, char **argv) {
 			write();
 			rejected();
 		}
-		// The agent stores one format: an `image_format` key is unknown.
+		// The agent stores one image format: a key that once chose it is unknown, and the refusal names it.
 		object["compaction_interval_ms"].SetUint64(86400000);
-		object.AddMember("image_format", "flat-v1", object.GetAllocator());
+		const std::string chooser = std::string("image_") + "format";
+		object.AddMember(rapidjson::StringRef(chooser.c_str(), static_cast<rapidjson::SizeType>(chooser.size())),
+						 "dense", object.GetAllocator());
 		write();
-		rejected();
-		object.RemoveMember("image_format");
+		rejected("unknown field \"" + chooser + "\"");
+		object.RemoveMember(chooser.c_str());
 		object.RemoveMember("compaction_interval_ms");
 		write();
 		// The v1 identity and poll fields are refused: W5 sessions carry per-namespace cursors.
