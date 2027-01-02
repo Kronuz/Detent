@@ -45,7 +45,8 @@ def macho(data: bytes, base: int) -> list[tuple[str, bytes]]:
     return found
 
 
-def elf(data: bytes) -> list[tuple[str, bytes]]:
+def elf_sections(data: bytes) -> list[tuple[str, int, int, int]]:
+    """Each section of a 64-bit ELF: (name, type, file offset, size)."""
     if data[4] != 2:
         raise CensusError("not a 64-bit ELF")
     order = "<" if data[5] == 1 else ">"
@@ -62,9 +63,26 @@ def elf(data: bytes) -> list[tuple[str, bytes]]:
     for index in range(shnum):
         name_offset, kind, _flags, _address, offset, size = header(index)[:6]
         name = data[strings + name_offset : data.index(b"\0", strings + name_offset)].decode("latin-1")
-        if name == ELF_NAME:
-            found.append((name, b"" if kind == 8 else data[offset : offset + size]))  # SHT_NOBITS holds no byte
+        found.append((name, kind, offset, size))
     return found
+
+
+def elf(data: bytes) -> list[tuple[str, bytes]]:
+    return [(name, b"" if kind == 8 else data[offset : offset + size])  # SHT_NOBITS holds no byte
+            for name, kind, offset, size in elf_sections(data) if name == ELF_NAME]
+
+
+def holding(path: str) -> list[str]:
+    """The names of the ELF sections that hold a record's text (a diagnosis; none for another format)."""
+    with open(path, "rb") as file:
+        data = file.read()
+    if data[:4] != b"\x7fELF":
+        return []
+    try:
+        return [name for name, kind, offset, size in elf_sections(data)
+                if kind != 8 and MARK in data[offset : offset + size]]
+    except (struct.error, ValueError, IndexError, CensusError):
+        return []
 
 
 def sections(path: str) -> list[tuple[str, bytes]]:

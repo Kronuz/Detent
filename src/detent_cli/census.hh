@@ -101,4 +101,10 @@ template <ProgramTable Table> consteval CensusRecord<census_size<Table>()> censu
 	return record;
 }
 
+// The image's record of the table it starts; a class template's member keeps its section on GCC 13, which
+// drops it from a function's local static.
+template <ProgramTable Table> struct Census {
+	static constexpr auto record [[gnu::used, gnu::section(DETENT_CENSUS_SECTION)]] = census<Table>();
+};
+
 } // namespace detent_cli

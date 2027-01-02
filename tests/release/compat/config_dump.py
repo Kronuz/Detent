@@ -354,8 +354,8 @@ def image_census(role: str, image: Path) -> set[tuple[str, str]] | None:
     try:
         return census_read.census(str(image))[1]
     except (census_read.CensusError, OSError) as error:
-        held = image.read_bytes().count(census_read.MARK) if image.is_file() else 0
-        fail(f"census: {image.name} ({role}): {error} ({held} record text in the image)")
+        held = census_read.holding(str(image)) if image.is_file() else []
+        fail(f"census: {image.name} ({role}): {error} (a record's text is in {held or 'no section'})")
         return None
 
 
