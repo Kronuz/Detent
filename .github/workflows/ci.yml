@@ -14,7 +14,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ci:
-    if: false # hunt-restart-wake-linux diagnostic only
     uses: Kronuz/cpp-libraries/.github/workflows/cmake.yml@main
     with:
       nightly: ${{ inputs.nightly || false }}
@@ -40,7 +39,6 @@ jobs:
         .scratch/stage6/*/*/*.json
   # Benchmarks default to ON but the matrix above turns them off; this job builds them (no run).
   benchmarks:
-    if: false # hunt-restart-wake-linux diagnostic only
     name: linux-benchmarks
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -58,7 +56,6 @@ jobs:
   # T6 of docs/design/client-local-source.md: the Python and Rust bindings over libdetent_reader, against real
   # stores written by the shared test writer. Both options default OFF, so no other job builds them.
   bindings:
-    if: false # hunt-restart-wake-linux diagnostic only
     name: bindings-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -85,7 +82,6 @@ jobs:
         run: ctest --test-dir build --output-on-failure --no-tests=error --repeat until-fail:3 -R 'test_reader_scenarios|test_reader_exports|test_reader_exports_unlisted|test_testing_exports|detent_python_test|detent_rust_test'
   # T12 and T10 of docs/design/http-coroutines.md: one coroutine type, and nothing of the removed path.
   source-checks:
-    if: false # hunt-restart-wake-linux diagnostic only
     name: source-checks
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -109,7 +105,6 @@ jobs:
           fi
   # M1: a shared dependency is pinned in the manifest as in each library it pins.
   pin-check:
-    if: false # hunt-restart-wake-linux diagnostic only
     name: pin-check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -121,7 +116,6 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
   # The read counters compile out by default; this job builds them in and checks their values.
   read-counters:
-    if: false # hunt-restart-wake-linux diagnostic only
     name: linux-read-counters
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -138,62 +132,3 @@ jobs:
         run: cmake --build build --parallel 4 --target test_local_read_counters test_local_lazy_page_access test_local_reader
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error -R '^test_local_(read_counters|lazy_page_access|reader)$'
-  # hunt-restart-wake-linux diagnostic (never lands): test_authority_restart_wake under TSan, repeated,
-  # with the runtime probe printing each start sleep; plain, then beside CPU and fsync burners.
-  restart-wake-diag:
-    name: linux-tsan-restart-wake-diag
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      CMAKE_C_COMPILER_LAUNCHER: ccache
-      CMAKE_CXX_COMPILER_LAUNCHER: ccache
-      CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_NOHASHDIR: "true"
-      CCACHE_COMPRESS: "true"
-      CCACHE_MAXSIZE: 500M
-    steps:
-      - uses: actions/checkout@v5
-      - name: ccache
-        run: |
-          echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
-          sudo apt-get update -q && sudo apt-get install -y -q ccache ninja-build
-      - uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-linux-tsan-${{ github.sha }}-diag
-          restore-keys: ccache-linux-tsan-
-      - name: Probe
-        run: git apply .campaign/detent/probes/hunt-restart-wake-linux/linux-probe.patch
-      - name: Configure
-        env: { CC: clang, CXX: clang++ }
-        run: >-
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O1 -g -fsanitize=thread -fno-omit-frame-pointer"
-          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON
-          -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=OFF
-      - name: Build
-        run: cmake --build build --parallel 4 --target test_authority_restart_wake
-      - name: Soak
-        env: { TSAN_OPTIONS: "halt_on_error=1 second_deadlock_stack=1" }
-        run: |
-          bin=$PWD/build/tests/detent_authority/test_authority_restart_wake
-          mkdir -p build/soak && cd build/soak
-          failed=0 total=0
-          soak() { # RUNS LABEL
-            n=1
-            while [ "$n" -le "$1" ]; do
-              if "$bin" > run.log 2>&1; then r=pass; else r="FAIL (exit $?)"; failed=$((failed + 1)); fi
-              total=$((total + 1))
-              echo "$2 run $n: $r"
-              grep -E 'round [0-9]:|restart wake:|probe |ThreadSanitizer|SUMMARY' run.log | sed 's/^/  /'
-              n=$((n + 1))
-            done
-          }
-          soak 30 plain
-          pids=
-          for i in 1 2 3 4; do yes > /dev/null & pids="$pids $!"; done
-          ( while :; do dd if=/dev/zero of=burn.bin bs=1M count=32 conv=fsync status=none; done ) & pids="$pids $!"
-          soak 30 burners
-          kill $pids 2> /dev/null || true
-          echo "restart_wake diag: $total runs, $failed failed"
-          [ "$failed" -eq 0 ]
