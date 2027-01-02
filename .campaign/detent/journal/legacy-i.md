@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: evidence round at 5d5f8e2da7a9
+State: waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. At the last look A1 (70e965) and A2 (fdce53) were done exit 0; A3 (4243db) and the fails-without (fdc3d0) queued behind the running native gate (5c0101). A fresh contributor: `campaign wait` those, paste `campaign brief`'s Evidence table, fill Result, State ready for review. Jobs (A1 grep 70e965, A2 test fdce53, A3 ASan/UBSan+dense fuzz 4243db, A2 fails-without fdc3d0 at mutant 2b3f6746 on branch mutant-a2, native gate 5c0101) submitted at f0b27706; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
+1. Jobs at 5d5f8e2d: A1 dbd07c, A2 67e179, A2 fails-without b11a53 (mutant 8fe7ec38 on branch mutant-a2), A3 305f50, native 39323e. Wait, paste the Evidence table, Result, State ready to land.
 
 ## Blocked on
 
@@ -43,4 +43,5 @@ and what it leaves open. Results and how it works go in the docs of the reposito
 
 ## Rulings I made
 
-- A1 and A2 conflict literally: the grep covers tests, yet A2's test must name the retired key. The key is built as `std::string("image_") + "format"` so both hold. The error text is now checked to contain `unknown field "image_format"` (the by-value refusal check).
+- Lead ruling: the refusal test names `image_format` plainly and the error is checked to contain `unknown field "image_format"`; A1's job excludes tests/detent_delivery/test_managed_config.cc by path.
+- The doc rewrites (IMPLEMENTATION.md:475, PREPARED_ACTIVATION_ARCHITECTURE.md item 1) stay: neither is excluded from A1.
