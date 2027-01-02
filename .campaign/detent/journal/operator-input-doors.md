@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (CI at a8f00a1d failed on three causes; the first two fixed at 976117a7, the third (GCC 13 ELF: no census section) waits on 976117a7's CI diagnostic)
+State: working (GCC 13 census experiment at 1c7610f3 in CI; the fix waits on its result)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -78,18 +78,37 @@ D18, invariant: a table entry reads only the input it names; every token kind, b
 ## Next
 
 Round-5 jobs: all 31 read, every fails-without a `MUTANT KILLED` (Evidence). Main merged (a8f00a1d).
-CI at a8f00a1d (run 53249211965) failed on five jobs, three causes (log: the home's
-.scratch/detent/operator-input-doors/ci_a8f00a1d.log):
-1. Main's new detent_local_directory (directory.cc: geteuid, current_path) was no owner of those
-   doors in tests/release/imports/imports.txt: added (976117a7).
-2. macos-x86_64: Apple cctools `nm` has no `--defined-only` (imports.py): `-U` on Darwin (976117a7).
-3. linux gcc (13.3, both archs): every image: `no census section`; clang ELF and GCC 14 (rpm.yml at
-   6e2f64fa) pass. 976117a7's config_dump FAIL now adds `(N record text in the image)`: N=0 means
-   the record was dropped, N>0 the attribute put it in another section. Read it from CI's log of the
-   new head; then fix census.hh/main.hh's record (GCC 13 drops or moves a `static constexpr`
-   template-local's `[[gnu::section]]`) and push.
-After CI is green: `campaign verify operator-input-doors --for A1,A2,A3` (the merge and imports.txt
-changed the head), then paste brief's Evidence table, Result, "ready for review", push.
+CI history (logs in the home's .scratch/detent/operator-input-doors/ci_*.log):
+- a8f00a1d: imports (main's detent_local_directory: geteuid, current_path not listed) and macos-x86_64
+  `nm --defined-only`. Both fixed at 976117a7 (imports.txt; imports.py `-U` on Darwin); both green since.
+- 976117a7 and 78d6df33: only linux gcc (13.3, x86_64 and arm64) fail, test_release_config_effective:
+  `no census section (a record's text is in ['.rodata', '.debug_info'])` on all 7 images. So GCC 13
+  never writes `.detent_census`: the text is in .rodata. Tried and failed: the record as a function-local
+  static (976117a7), as a class template's static member `Census<Table>::record` (d66bb346), with
+  `start` taking its address, not `.bytes` (78d6df33; census.hh's comment says GCC folds the bytes to a
+  copy: UNPROVEN, rewrite it with the result). clang ELF, macOS, GCC 14 (rpm.yml) and g++-16 are fine.
+  test_relay_read_lease flaked once on linux-arm64-gcc (d66bb346; passed elsewhere and later): not ours.
+- EXPERIMENT, CI run for 1c7610f3 (find it: `gh run list --branch quest/detent/operator-input-doors`),
+  log read for the FAIL lines `census: ... (a record's text is in [...])`: commits e93f5d4e and
+  1c7610f3 add, only under GCC 13 (`__GNUC__ == 13`, census.hh's end and main.hh's `start`), four more
+  records in their own sections: `.detent_v1` function-local `static const` (GNU attribute),
+  `.detent_v2` `CensusV2<T>::record` (static inline const, GNU attribute), `.detent_v3` variable
+  template `census_v3` (inline constexpr), `.detent_v4` variable template `census_v4` (inline const),
+  `.detent_v5` function-local non-const `static auto`. The FAIL line lists the sections holding the
+  text: a `.detent_vN` present means form N keeps its section on GCC 13 (use it, with the name
+  `.detent_census`, and keep the address-taking); only `.rodata` means the section attribute is dropped
+  on every form (then try `constexpr` removal on the main record, or `asm` with `.pushsection`, or
+  a non-template variable per table; report to the lead if none works).
+1. Read that run; make the winning form the one record (`Census<Table>` or its replacement), then REVERT
+   the experiment: the `#if ... __GNUC__ == 13` block at the end of census.hh (CensusV2, census_v3,
+   census_v4) and in main.hh's `start` (v1, v5 and their asm) (commits e93f5d4e, 1c7610f3).
+   Refresh tests/release/compat/mutants/record_dropped.patch (`git apply --check`; it edits the line
+   of the record's declaration in census.hh), push, and watch CI to green.
+2. Then `campaign verify operator-input-doors --for A1,A2,A3` (head moved: main merged, imports.txt,
+   the record's form), read each whole, paste brief's Evidence table, write Result, State "ready for
+   review", push. A4 is CI green at the final head. The probes args_probes clang++/g++-16 must pass
+   at the final head (jobs 270102-030823-5ab049 and 270102-030836-4aae28 passed at 78d6df33).
+3. Not pushed: this journal commit (a push cancels the experiment's CI run); push it with step 1.
 
 ## Blocked on
 
