@@ -23091,6 +23091,21 @@
         "todo": "60f93c76"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (CI queued since 2027-01-01T23:49:49Z (stuck?); to land: main changed 2 files since quest/detent/hunt-provision-directory-walk branched (e.g. tests/detent_relay/test_relay_drop.cc): merge main into it (`campaign land hunt-provision-directory-walk --merge-main`); new): `campaign land hunt-provision-directory-walk --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:09:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:09:34",
+      "by": "campaign",
+      "closed": "legacy-i native gate failed twice on history_power_cut timeouts; probe at main 270101-210628-41544a decides before review",
+      "id": "msg-1832",
+      "settles": {
+        "todo": "2e81df5b"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
