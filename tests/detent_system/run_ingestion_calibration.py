@@ -39,6 +39,9 @@ from mixed import ATOMIC_OPERATIONS, MAXIMUM_GENERATION, MixedWriters
 from runtime import Actors, Evidence
 
 HOT_KEYS = 20
+# One namespace for every producer: mixed.py's receipt check holds an applied write's namespace
+# position equal to its revision, which per-producer namespaces (D3 positions) no longer give.
+NAMESPACE = "load"
 # Leaf frames of a thread that is blocked, not running: a wait, a poll, a parked worker.
 WAITS = re.compile(
     r"^(__psynch_cvwait|__psynch_mutexwait|kevent|kevent64|kevent_id|__semwait_signal|"
@@ -268,6 +271,7 @@ class Profiler:
         self.stop = asyncio.Event()
         self.files: list[tuple[Path, float]] = []
         self.task: asyncio.Task[None] | None = None
+        self.processes: list[asyncio.subprocess.Process] = []
 
     def start(self, label: str) -> None:
         self.label = label
@@ -276,7 +280,7 @@ class Profiler:
         self.task = asyncio.create_task(self._run())
 
     async def _run(self) -> None:
-        pending = []
+        pending: list[asyncio.Task[int]] = []
         ordinal = 0
         while not self.stop.is_set():
             path = self.directory / f"{self.label}-{ordinal:03}.txt"
@@ -292,7 +296,8 @@ class Profiler:
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL,
             )
-            pending.append(process.wait())
+            self.processes.append(process)
+            pending.append(asyncio.create_task(process.wait()))
             self.files.append((path, began))
             ordinal += 1
             try:
@@ -568,6 +573,7 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
     )
     evidence = Evidence(out / f"events-{phase}-{repeat}.jsonl", 64 * 1024 * 1024)
     snapshots: Snapshots | None = None
+    profiler: Profiler | None = None
     result: dict[str, Any] = {"repeat": repeat, "phase": phase, "state": str(directory)}
     try:
         async with Actors(evidence, 60) as actors:
@@ -577,6 +583,7 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
                 directory,
                 actors,
                 arguments.producers,
+                shared_namespace=NAMESPACE,
                 http_workers=arguments.producers,
                 capacity=capacity,
             )
@@ -607,6 +614,7 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
                 arguments.records,
                 arguments.producers,
                 17,
+                shared_namespace=NAMESPACE,
                 maximum_records=max(arguments.records, 500000),
             )
             if phase == "verify":
@@ -662,6 +670,9 @@ async def one(arguments: argparse.Namespace, repeat: int, out: Path) -> dict[str
         if snapshots is not None:
             snapshots.close()
         evidence.close()
+        for process in profiler.processes if profiler is not None else ():
+            if process.returncode is None:
+                process.kill()
     if phase != "seed" and not arguments.keep_state:
         for path in directory.glob("state-*"):
             shutil.rmtree(path, ignore_errors=True)
