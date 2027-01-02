@@ -1,0 +1,115 @@
+diff --git a/src/detent_authority/service_runtime.cc b/src/detent_authority/service_runtime.cc
+index c2997600..b413f02a 100644
+--- a/src/detent_authority/service_runtime.cc
++++ b/src/detent_authority/service_runtime.cc
+@@ -19,6 +19,7 @@
+ #include <array>
+ #include <asio.hpp>
+ #include <cctype>
++#include <cstdio>
+ #include <cerrno>
+ #include <fcntl.h>
+ #include <http_owned_stream.h>
+@@ -333,6 +334,8 @@ struct Service::Runtime {
+ 	std::optional<Flight> storage_flight;
+ 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
+ 	bool history_active = false;
++	unsigned probe_jobs = 0, probe_history_jobs = 0;
++	Clock::time_point probe_job_began{}, probe_history_began{};
+ 	// The owner's storage wait: the syncs it awaits are the journal's always, history's once it stops (its
+ 	// drain waits for them; a start or a serving pass does not). The slot outlives the queues' workers.
+ 	StorageWait storage;
+@@ -377,6 +380,8 @@ struct Service::Runtime {
+ 				throw std::logic_error("authority overlapped unsettled storage observations");
+ 			}
+ 			storage_flight.emplace(Flight{operation, Clock::now()});
++			++probe_jobs;
++			probe_job_began = Clock::now();
+ 			active = true;
+ 			try {
+ 				task::spawn(task::scheduler_ref::of(scheduler), driver->run(operation),
+@@ -404,6 +409,8 @@ struct Service::Runtime {
+ 		}
+ 		if (auto operation = history_active ? nullptr : node.take_history_operation()) {
+ 			history_active = true;
++			++probe_history_jobs;
++			probe_history_began = Clock::now();
+ 			try {
+ 				task::spawn(task::scheduler_ref::of(scheduler), history_driver->run(operation),
+ 							[this, operation](std::exception_ptr error) {
+@@ -1029,8 +1036,25 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 						fence_reason(node, "authority storage initialization fenced", std::move(drained)));
+ 				}
+ 				// Once ready, the I/O in flight is not this step's to wait on.
+-				if (!node.worker().ready() && idle(budget))
++				if (!node.worker().ready() && idle(budget)) {
++					const auto probe_before = storage.ns();
++					const auto probe_at = Clock::now();
++					const int probe_in = (active ? 1 : 0) | (history_active ? 2 : 0);
++					unsigned probe_j, probe_h;
++					{
++						std::lock_guard probe_lock(storage.mutex);
++						probe_j = storage.syncs[0];
++						probe_h = storage.syncs[1];
++					}
+ 					co_await sleep(timer, Clock::now() + storage_wait);
++					std::fprintf(stderr, "probe sleep: loop %d in %d out %d syncs j%u h%u slept %lld us counted %llu us job %u age %lld us history %u age %lld us\n", 0,
++								 probe_in, (active ? 1 : 0) | (history_active ? 2 : 0), probe_j, probe_h,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_at).count(),
++								 (unsigned long long)((storage.ns() - probe_before) / 1000), probe_jobs,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_job_began).count(),
++								 probe_history_jobs,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_history_began).count());
++				}
+ 				else
+ 					co_await task::yield();
+ 			}
+@@ -1055,7 +1079,23 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 					throw std::invalid_argument(fence_reason(node, "authority recovery application fenced"));
+ 				// An application step spends budget without moving the applied index; a finished replay waits on nothing.
+ 				if (replaying() && node.state().applied_index() == applied && idle(budget)) {
++					const auto probe_before = storage.ns();
++					const auto probe_at = Clock::now();
++					const int probe_in = (active ? 1 : 0) | (history_active ? 2 : 0);
++					unsigned probe_j, probe_h;
++					{
++						std::lock_guard probe_lock(storage.mutex);
++						probe_j = storage.syncs[0];
++						probe_h = storage.syncs[1];
++					}
+ 					co_await sleep(timer, Clock::now() + storage_wait);
++					std::fprintf(stderr, "probe sleep: loop %d in %d out %d syncs j%u h%u slept %lld us counted %llu us job %u age %lld us history %u age %lld us\n", 1,
++								 probe_in, (active ? 1 : 0) | (history_active ? 2 : 0), probe_j, probe_h,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_at).count(),
++								 (unsigned long long)((storage.ns() - probe_before) / 1000), probe_jobs,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_job_began).count(),
++								 probe_history_jobs,
++								 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_history_began).count());
+ 				} else {
+ 					co_await task::yield();
+ 				}
+@@ -1073,6 +1113,24 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
+ 		}
+ 		if (unstamped)
+ 			write_format_stamp(history_directory);
++		{
++			const auto probe_ns = storage.ns();
++			unsigned probe_j, probe_h;
++			{
++				std::lock_guard probe_lock(storage.mutex);
++				probe_j = storage.syncs[0];
++				probe_h = storage.syncs[1];
++			}
++			const auto drive = driver->stats().original_drive;
++			std::fprintf(stderr, "probe start end: storage %llu us, %lld us since run began; active %d history_active %d syncs j%u h%u; jobs %u (last %lld us old), history jobs %u (last %lld us old); drive count %llu sum %llu us\n",
++						 (unsigned long long)(probe_ns / 1000),
++						 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - run_began).count(),
++						 int(active), int(history_active), probe_j, probe_h, probe_jobs,
++						 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_job_began).count(),
++						 probe_history_jobs,
++						 (long long)std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - probe_history_began).count(),
++						 (unsigned long long)drive.count, (unsigned long long)(drive.sum_ns / 1000));
++		}
+ 		publish_health();
+ 		ready.set_value();
+ 		started = true;
