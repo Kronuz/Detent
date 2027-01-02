@@ -31,7 +31,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 270101-182711-794059 (probe at main's relay: authority 1 frame `c Dropped at 10`, relay 0 frames, changes() nothing) |
-| A2 | [artifact] `tests/detent_relay/test_relay_drop.cc`: "the relay does not tell an agent following the dropped namespace" (fails at main by design in job 270101-183946-c26697; not registered in ctest until the fix quest) |
+| A2 | [artifact] `tests/detent_relay/test_relay_drop.cc`: "the relay does not tell an agent following the dropped namespace" (fails at main by design; the job is in Result; not registered in ctest until the fix quest) |
 
 ## Result
 
