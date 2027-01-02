@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: working
+State: evidence round at 43d17d9a235e
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
