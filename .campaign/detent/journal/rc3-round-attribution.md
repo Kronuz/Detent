@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: ready to land
+State: evidence round at 5ce87b6c945d
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -119,7 +119,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 |---|---|
 | A1 | 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4, 270102-040929-cc629b |
 | A2 | `docs/perf/ingestion-calibration.md` "Round attribution": every round of r1-r3 tiled into named parts, unplaced 0.0%, with the job ids above |
-| A3 | the "A3 proposal" section of this journal; the lead writes the PLAN.md row |
+| A3 | D287 |
 
 Other jobs examined: smokes 270102-035717-e137cf (trace build) and 270102-035718-dfc5c5 (default
 build), both passed at 727e318d, superseded by the round at ef978269.
