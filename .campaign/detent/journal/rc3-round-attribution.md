@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: evidence round at ef978269
+State: waiting on jobs 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4, 270102-040929-cc629b
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,6 +33,11 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   commit inside the interval, and each segment also reports owner-turn, own-storage and
   leader-storage busy time (the smoke's `leader_send`, proposed to AppendRequest, was 45 ms mean:
   whether the leader's journal fills it is what those splits show).
+- Round at ef978269 (all `--for A1`): trace tests 270102-040857-bc5071 (trace build, light) and
+  270102-040900-c09286 (default build, no file); strict 500k seeds r1-r3 270102-040915-b04b1f,
+  270102-040920-2594db, 270102-040926-a083e4 (after the trace test), strict behavioral verifies
+  270102-040918-0c2fb2, 270102-040924-19faab, 270102-040929-cc629b (each after its seed). State
+  dirs `.scratch/rc3-round-attribution/trace-500000-rN` in the home.
 
 ## Next
 
