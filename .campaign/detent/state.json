@@ -67860,6 +67860,8 @@
     "rc3-ingestion-calibration": {
       "accepted": {},
       "after": [],
+      "base": "72f60e4871d7174d70c1e04c2cedc2f04f13b416",
+      "branch": "quest/detent/rc3-ingestion-calibration",
       "checks": [
         {
           "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
@@ -67880,9 +67882,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "The 500k-key seed on three voters is measured and its phases accounted",
-      "updated": "2027-01-01T18:13:43"
+      "updated": "2027-01-01T18:14:43",
+      "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
