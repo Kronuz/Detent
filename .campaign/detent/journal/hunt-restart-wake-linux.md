@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: A3 jobs passed; waiting on CI run 53235713997 (A4) at the head
+State: waiting on CI run 53235713997 (A4): every job green except ci / macos-arm64, queued since ~20:45 (runner starvation); A3 jobs passed
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -81,14 +81,14 @@ has no probe lines, so the 74 ms is attributed by the matching diag signature, n
 
 ## Next
 
-Evidence round at Detent:a98eabce (head 9164306d pushed; diagnostics reverted, `git diff main -- .github`
-empty). Jobs: 270101-202627-76da26 (A3 suite, running), 270101-202624-6366e5 (A3 plain test, queued
-behind it in the quest slot); CI run 53235713997 (A4, full matrix; macOS legs queued at 20:45).
-1. `campaign wait 270101-202624-6366e5 270101-202627-76da26`; read both results whole.
-2. Once `campaign brief` shows A1-A4 met and CI at the head is green, paste its Evidence table below,
-   fill Result (test hooks syncfs, coverage check for timed-but-unhooked syncs, doc section; no runtime
-   change), set State "ready for review", push.
-3. Any S1 failure in a burners round 0 is the separate stall class (table S1): report, do not widen.
+Head b56f9bfd+ (journal commits only after 9164306d, the code head). A1-A3 met; gcc sighting answered (covered).
+1. Wait for CI run 53235713997: `gh run watch 53235713997 -R Kronuz/Detent -i 120`; only
+   `ci / macos-arm64` was queued (others green: linux-tsan, asan-ubsan, gcc, clang, arm64-gcc, benchmarks,
+   bindings-ubuntu). If it fails, read with `gh run view ... --log-failed`.
+2. Green: `campaign brief` (main moved 2 files: the lead's `--merge-main` at land), paste its Evidence
+   table below (A2 cites ci jobs 164823250547 pre-fix FAIL and 164831918461 at the fix; the brief wants
+   the quest's own CI jobs, those diag runs are outside the head's workflow, so the lead rules A2's form),
+   Result, State "ready for review".
 
 ## Blocked on
 
@@ -98,10 +98,10 @@ Nothing.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | this table |
-| A2 | ci:53224653834 (pre-fix, Detent:0441ef9d: 12 of 60 FAIL, burners 11/30, plain 1/30); ci:53227319157 (fix, Detent:7afceb68: "restart_wake diag: 60 runs, 0 failed"; mutant step, syncfs hook removed: "mutant run: FAIL (exit 1)", "the service timed 6 sync calls the seam's hook did not record") |
+| A1 | .campaign/detent/journal/hunt-restart-wake-linux.md (the table above) |
+| A2 | ci:164823250547 = run 53224653834 (pre-fix, Detent:0441ef9d: 12 of 60 FAIL, burners 11/30, plain 1/30); ci:164831918461 = run 53227319157 (fix, Detent:7afceb68: "restart_wake diag: 60 runs, 0 failed"; mutant step, syncfs hook removed: "mutant run: FAIL (exit 1)", "the service timed 6 sync calls the seam's hook did not record") |
 | A3 | jobs 270101-202624-6366e5 (restart_wake passes on macOS at the head) and 270101-202627-76da26 (check suite at a98eabce, exit 0) |
-| A4 | <no evidence yet> |
+| A4 | CI run 53235713997 at 9164306d: all jobs green but ci / macos-arm64 (queued) |
 
 ## Result
 
