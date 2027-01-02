@@ -23288,6 +23288,21 @@
         "todo": "1577a53f"
       },
       "text": "to do, critical path first:\ntodo: answer rc3-round-attribution (its journal waits on the lead: blocked on lead: per-round timestamps the runtime lacks (file set widening, sites and cost below); it asks: Lead (file set): the runtime exposes no per-round timestamps (survey above). Proposal, Detent-only, no API, wire or format change: an env-gated round trace in `src/detent_authority/service_runtime.cc` (`DETENT_AUTHORITY_ROUND_TRACE=<path>`, read in `main.cc` beside the HOLD_AT hooks; unset, each si\u2026; new): `campaign status rc3-round-attribution`, answer it (`campaign message rc3-round-attribution TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T04:49:19",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T04:49:19",
+      "by": "campaign",
+      "closed": "resumed: a fresh contributor reads the passed round and writes the attribution",
+      "id": "msg-1846",
+      "settles": {
+        "todo": "ba051eae"
+      },
+      "text": "to do, critical path first:\ntodo: resume rc3-round-attribution (its journal waits on jobs 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4 and 270102-040929-cc629b, which passed 3 min ago; new): `campaign status rc3-round-attribution`, read them, or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -56488,6 +56503,56 @@
       "updated": "2026-12-14T19:28:15",
       "worktree": ""
     },
+    "leader-journal-path-design": {
+      "accepted": {},
+      "after": [],
+      "base": "abe2466770bbae01f70b155e15e018cca6a01bc3",
+      "branch": "quest/detent/leader-journal-path-design",
+      "checks": [
+        {
+          "cmd": "/usr/local/bin/python3 -I tests/detent_authority/model_leader_journal_path.py",
+          "level": "light",
+          "minutes": 30,
+          "name": "model"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/leader-journal-path.md",
+        "tests/detent_authority/model_leader_journal_path*"
+      ],
+      "history": [
+        {
+          "at": "2027-01-02T05:00:36",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            [
+              "durability"
+            ]
+          ],
+          "reason": "one review by the dominant risk's lens: the design's question is durability of the reordered round",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
+      "landed": [],
+      "lenses": [
+        "durability"
+      ],
+      "milestone": "v1.2 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "review",
+      "title": "The leader's journal leaves the replication path",
+      "updated": "2027-01-02T05:18:43",
+      "worktree": "../Detent-wt/detent/leader-journal-path-design"
+    },
     "legacy-h": {
       "accepted": {
         "correctness": {
@@ -68621,17 +68686,52 @@
         "src/detent_authority/service_runtime.cc",
         "src/detent_authority/service_runtime.hh"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-02T04:58:43",
+          "ci": {
+            "commit": "3c681ef11e69d55f286f43861feab76e32c5b118",
+            "runs": [
+              53287116156,
+              53282629000
+            ]
+          },
+          "commit": "5080df3db379ab9d70356b55e2b30f14c42837f2",
+          "criteria": {
+            "A1": "270102-040857-bc5071 (passed at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040900-c09286 (passed at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040915-b04b1f (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040918-0c2fb2 (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040920-2594db (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040924-19faab (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040926-a083e4 (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md), 270102-040929-cc629b (measured at ac1275b51c41; ignores docs-only docs/perf/ingestion-calibration.md)",
+            "A2": "`docs/perf/ingestion-calibration.md` \"Round attribution\": every round of r1-r3 tiled into named parts, unplaced 0.0%, with the job ids above",
+            "A3": "D287"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "3c681ef11e69d55f286f43861feab76e32c5b118",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270102-045147-3a48d0",
+              "level": "light",
+              "seconds": 341.9,
+              "state": "done",
+              "what": "rc3-round-attribution check build at 3c681ef11e69"
+            }
+          ],
+          "final": true,
+          "from": "b3553a25b74a82c078a9de6329f3fcf009ae1084",
+          "reason": "",
+          "tested": "3c681ef11e69d55f286f43861feab76e32c5b118"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "v1.2 (D284)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Each commit round of the 500k seed is attributed",
-      "updated": "2027-01-02T03:49:35",
-      "worktree": "../Detent-wt/detent/rc3-round-attribution"
+      "updated": "2027-01-02T04:59:19",
+      "worktree": ""
     },
     "rc3-sustained-capacity": {
       "accepted": {},
