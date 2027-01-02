@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: waiting on jobs 270102-051653-5cc11a 270102-051703-4f5238
+State: ready for review
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -26,7 +26,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait for the round's jobs (State names them); then State "ready for review" (lens durability).
+1. Nothing for the contributor until the durability review: the lead launches it and writes A3's
+   PLAN.md row from "A3 proposal".
 2. Fold in review findings by id.
 
 ## Blocked on
@@ -48,8 +49,8 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/leader-journal-path.md` |
-| A2 | 270102-051653-5cc11a (model at d1ae0d09), 270102-051703-4f5238 (fails-without at mutant 7ee60e9d, refs/mutants/leader-journal-path-design/m1) |
-| A3 | [decision] pending: the lead writes the PLAN.md row from "A3 proposal" |
+| A2 | 270102-051653-5cc11a; fails without: 270102-051703-4f5238 (mutant 7ee60e9d, `refs/mutants/leader-journal-path-design/m1`, pushed) |
+| A3 | <names no decision in PLAN.md's Decisions table>: the lead's row from "A3 proposal" |
 
 ## A3 proposal (for the lead's PLAN.md row)
 
@@ -65,8 +66,11 @@ contract: Xapiand consumes it.
 
 ## Result
 
-Pending the round's jobs. What changed: docs/design/leader-journal-path.md and
-tests/detent_authority/model_leader_journal_path.py (no runtime code).
+What changed: docs/design/leader-journal-path.md and tests/detent_authority/model_leader_journal_path.py
+(no runtime code). The model at bc9d605a (270102-051653-5cc11a, log read whole): D0 103 states and
+D1+D2 249 states pass every crash case (721, 1,743); M1 caught in 160 cases, M2 in 106, M3 in 24. At
+the mutant (270102-051703-4f5238) the proposed order loses receipt 1 in 160 cases: FAIL lines, exit 1.
+Open: the gain is a bound (65.8-70.4 ms a round), measured only by S4; Q1 before S3.
 
 ## Rulings I made
 
