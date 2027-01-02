@@ -208,12 +208,10 @@ int main(int argc, char **argv) {
 		}
 		// The agent stores one image format: a key that once chose it is unknown, and the refusal names it.
 		object["compaction_interval_ms"].SetUint64(86400000);
-		const std::string chooser = std::string("image_") + "format";
-		object.AddMember(rapidjson::StringRef(chooser.c_str(), static_cast<rapidjson::SizeType>(chooser.size())),
-						 "dense", object.GetAllocator());
+		object.AddMember("image_format", "dense", object.GetAllocator());
 		write();
-		rejected("unknown field \"" + chooser + "\"");
-		object.RemoveMember(chooser.c_str());
+		rejected("unknown field \"image_format\"");
+		object.RemoveMember("image_format");
 		object.RemoveMember("compaction_interval_ms");
 		write();
 		// The v1 identity and poll fields are refused: W5 sessions carry per-namespace cursors.
