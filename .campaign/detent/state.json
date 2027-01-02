@@ -40578,6 +40578,8 @@
     "docs-e2e-mdx": {
       "accepted": {},
       "after": [],
+      "base": "8503ac7a882837cc2ce0815564df11112ccdff09",
+      "branch": "quest/detent/docs-e2e-mdx",
       "checks": [
         {
           "cmd": "python3 tests/docs/run_e2e.py",
@@ -40598,9 +40600,10 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "The docs e2e runs the index page's quick start",
-      "updated": "2027-01-02T06:48:09"
+      "updated": "2027-01-02T06:48:38",
+      "worktree": "../Detent-wt/detent/docs-e2e-mdx"
     },
     "docs-quick-demo": {
       "accepted": {},
