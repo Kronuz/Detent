@@ -29,7 +29,7 @@ No API, wire or format change.
 
 ## Decisions
 
-Lead, 2027-01-01: one correctness review. The diagnostic workflow edit never lands.
+Lead, 2027-01-01: the lead reads the diff (normal risk, D135). The diagnostic workflow edit never lands.
 
 Lead, 2027-01-01: A2 is [manual]: its runs are CI diagnostics at commits the quest reverts (they never run at the head), so the lead reads them by hand; the new coverage check and its mutant are the lasting proof.
 

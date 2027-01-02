@@ -25,7 +25,7 @@ Risk: normal. The lead writes this quest; contributors read it and never edit it
 
 ## Decisions
 
-Lead, 2027-01-01: one correctness review of the harness and the doc; measurements are strict, split per run (30 min each).
+Lead, 2027-01-01: the lead reads the diff of the harness and the doc (normal risk, D135); measurements are strict, split per run (30 min each).
 
 ## May land early
 
