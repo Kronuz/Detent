@@ -47839,9 +47839,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "Does an agent behind a relay learn of a namespace drop?",
-      "updated": "2027-01-01T18:14:35",
+      "updated": "2027-01-01T18:58:44",
       "worktree": "../Detent-wt/detent/hunt-relay-drop"
     },
     "hunt-relay-seal-stamp": {
