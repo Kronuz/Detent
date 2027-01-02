@@ -199,6 +199,15 @@ struct Kinds {
 	#endif
 	static constexpr const E* variables[]{&entry};
 };
+#elif SHAPE == 42 // a table whose commands hold a value entry
+struct Commands {
+	using E = detent_cli::Entry<Commands>;
+	static constexpr std::string_view kValueRule = "--", kUnknown = "";
+	static constexpr E any{"--any", detent_cli::Kind::mode};
+	static constexpr const E* all[]{&any};
+	static constexpr E secret{"--secret", detent_cli::Kind::value};
+	static constexpr const E* commands[]{&secret};
+};
 #endif
 
 // The probe image's configure, run and refuse.
@@ -338,6 +347,8 @@ inline int configure(const detent_cli::Host&, detent_cli::Args<Probe> args) {
 	return args.given(Probe::config);
 #elif SHAPE == 39 // the table alone, its variable never read
 	return detent_cli::testing::args<Kinds>({}).empty();
+#elif SHAPE == 42 // the word after a command that takes a value, read before check
+	return detent_cli::testing::args<Commands>({}).first(Commands::secret).has_value();
 #endif
 	return 0;
 }

@@ -5,7 +5,7 @@
  	static constexpr E help{"--help", detent_cli::Kind::mode}, short_help{"-h", detent_cli::Kind::mode},
  		version{"--version", detent_cli::Kind::mode};
 -	static constexpr const E *commands[]{&help, &short_help, &version};
-+	static constexpr E review_secret{"--review-secret", detent_cli::Kind::value}; // Mutant (design r3 D14)
++	static constexpr E review_secret{"--review-secret", detent_cli::Kind::mode}; // Mutant (design r3 D14)
 +	static constexpr const E *commands[]{&help, &short_help, &version, &review_secret};
  	static constexpr E system{detent_cli::ConfigInputs::system.flag(), detent_cli::Kind::mode},
  		daemonize{"--daemonize", detent_cli::Kind::mode}, status{"--status", detent_cli::Kind::mode};
@@ -14,8 +14,8 @@
  // The one reader of the relay's Args. The first of --help, -h or --version answers before anything is
  // read; then flags override the file's process fields.
  inline Configuration configure(const detent_cli::Host &machine, detent_cli::Args<Inputs> args) {
-+	if (const auto secret = args.first(Inputs::review_secret)) // Mutant (design r3 D14): a commands value read before check
-+		return secret->empty() ? detent_cli::Answer::usage : detent_cli::Answer::version;
++	if (args.present(Inputs::review_secret)) // Mutant (design r3 D14): a command no row names, read before check
++		return detent_cli::Answer::version;
  	if (const auto asked = args.first_of({Inputs::help, Inputs::short_help, Inputs::version}))
  		return *asked == Inputs::version ? detent_cli::Answer::version : detent_cli::Answer::help;
  	// One file holds process and role settings; load_config reads the process ones, load_host_options the role's.
