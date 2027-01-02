@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: waiting on jobs 270102-061735-2e9565 270102-061628-82f76f 270102-061633-b65cae
+State: ready for review
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -32,8 +32,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Wait on 270102-061628-82f76f and 270102-061633-b65cae (fails-without, about 6 min each); paste
-   `campaign brief`'s table; the lead re-reviews (durability) and writes A3's row.
+1. Nothing for the contributor: the lead re-reviews (durability, at 505cf19a or later) and writes
+   A3's PLAN.md row from "A3 proposal".
+2. CI at 49372612 failed with no code run: ci / macos-arm64 "not acquired by Runner of type hosted"
+   (run 53296140437; also 38e9c681, and main's last two CI runs fail): infrastructure, the lead's.
 
 ## Findings (durability review, 07eb25ed)
 
@@ -91,7 +93,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/leader-journal-path.md` |
-| A2 | 270102-061735-2e9565 (the model check at the head); 270102-060516-47450f (probe at 377e9658, the same model: D0, D1+D2 pass, M1-M5 caught); fails without: 270102-061628-82f76f (M1 mutant c5f4e37e, `refs/mutants/leader-journal-path-design/r2-m1`), 270102-061633-b65cae (F1 mutant 2b033932, the resumed leader's rule off, `r2-m4`) |
+| A2 | 270102-061735-2e9565, 270102-060516-47450f (passed at 377e96584af4; ignores docs-only docs/design/leader-journal-path.md); fails without: 270102-061628-82f76f (M1 mutant c5f4e37e, `refs/mutants/leader-journal-path-design/r2-m1`: 1,993,219 I1 cases), 270102-061633-b65cae (F1 mutant 2b033932, `r2-m4`, round 1's D1 without the resumed leader's rule: 3,208 I4 conflict states, plus I1, I2, I3) |
 | A3 | <names no decision in PLAN.md's Decisions table>: the lead's row from "A3 proposal" |
 
 ## A3 proposal (for the lead's PLAN.md row)
@@ -110,15 +112,14 @@ contract: Xapiand consumes it.
 ## Result
 
 What changed: docs/design/leader-journal-path.md and tests/detent_authority/model_leader_journal_path.py
-(no runtime code). The model at bc9d605a (270102-051653-5cc11a, log read whole): D0 103 states and
-D1+D2 249 states pass every crash case (721, 1,743); M1 caught in 160 cases, M2 in 106, M3 in 24. At
-the mutant (270102-051703-4f5238) the proposed order loses receipt 1 in 160 cases: FAIL lines, exit 1.
-Open: the gain is a bound (65.8-70.4 ms a round), measured only by S4; Q1 before S3.
-
-Examined, not cited: 270102-054439-6269db, 270102-055048-6e04dd, 270102-055247-8f9a4b (model
-iterations, cancelled: unbounded proposals, then I3 read before a new leader's NoOp, then the D2
-reopen hole); 270102-055703-a3b749 (M3 not caught as first written; retargeted); the review's
-270102-052928-eea596 (fails at 07eb25ed, F1's evidence) and 270102-053041-c954b2.
+(no runtime code). Round 2 (review fix): D1 adds the resumed leader's rule (today's order until its
+first batch lands) and the self-match table on durable_last(); D2's sweep covers all 50 durable_
+lines of core.h at the pin plus Worker, Driver and Detent consumers; bounds: D2 33.0-35.2 ms, both
+at most 61.4-65.0 ms a round. The model now has terms and leader restarts (close and reopen, crash
+with the batch lost or kept, resume or election): at 377e9658 (270102-061735-2e9565) D0 203,001
+states and D1+D2 399,287 pass every crash case with 0 values in conflict (I4); M1-M5 caught. The
+review's F1 case (I4) is 0 at D1+D2 and 3,208 states at round 1's D1 (270102-061633-b65cae).
+Open: the gain is a bound, measured only by S4; Q1 before S3.
 
 ## Rulings I made
 
