@@ -23303,6 +23303,21 @@
         "todo": "ba051eae"
       },
       "text": "to do, critical path first:\ntodo: resume rc3-round-attribution (its journal waits on jobs 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4 and 270102-040929-cc629b, which passed 3 min ago; new): `campaign status rc3-round-attribution`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T05:36:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T05:36:29",
+      "by": "campaign",
+      "closed": "stale: reviewed at 07eb25ed (durability CHANGES, F1-F3 blocking); fix round 1 is under way, the review's Not-run items are in its brief",
+      "id": "msg-1847",
+      "settles": {
+        "todo": "33f60300"
+      },
+      "text": "to do, critical path first:\ntodo: review leader-journal-path-design (its journal says ready for review; then launch its durability review; required probes, the last round's Not run: durability: - D1 across terms in executable form: a step-down with a leader batch outstanding, an ack of an older leadership, a membership change in flight, a witness. Read at the pin only (risk 1 above); S2's `simulation_test` owns them, and F3 names the two cases it must add. - Any real-code run of D1 or D2: neither exists. Every claim here about the proposed order is the model's or a reading of the pin. - strata's recovery with its durable head above the recovered commit (F7), and Xapiand under a consensus with D1 or D2. The Xapiand survey read sources at its own pin (`consensus:1f288fc`), not `7c511340`. - The journal's append primitives beyond `mutation.h`'s phases: the \"4.5 Write primitives\" arithmetic is S1's to confirm; the two `Persist` actions a round are confirmed by code.; new): `campaign set leader-journal-path-design status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
