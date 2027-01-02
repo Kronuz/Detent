@@ -47325,7 +47325,87 @@
       "worktree": ""
     },
     "hunt-provision-directory-walk": {
-      "accepted": {},
+      "accepted": {
+        "security": {
+          "at": "2027-01-01T18:19:19",
+          "base": "88c68be9b9dd399c6833da7db6ab7fb36150f823",
+          "blobs": {
+            "docs/mechanisms/agent-store.md": "100644:83927b33026273d584d02d1673ae561d79dc87e3",
+            "docs/mechanisms/directory-provisioning.md": "100644:3a2499b166b3b61ceef33d5cff80257dddfdaf0c",
+            "include/detent_local/directory.hh": "100644:f1b27fa235c88f00ce6d75cc09d6d6ec577e9610",
+            "src/detent_local/directory.cc": "100644:d207683f5e43f3581d9d3c800de664b624f6d899",
+            "src/detent_local/directory.hh": "100644:a0ba0885e42803265b9d54d69f6166633367d5f8",
+            "src/detent_local/directory_internal.hh": "100644:3fedf16f9f7410ca01991bf53fd9bf0636bdce7b",
+            "src/detent_local/generation_file_access.hh": "100644:27cf3edfd4cf3edd74992a32637e4a12b247500f",
+            "tests/detent_authority/test_founding.py": "100644:b6b0a1d199c95126d620008368ee837426d86cfd",
+            "tests/detent_cli/test_state_door.cc": "100644:e9dc87019309ba68b324b9b454662c99b605a37b",
+            "tests/detent_cli/test_state_door_container.sh": "100644:3f32de08b3d862bba55051c8d2d9e6565f914b01",
+            "tests/detent_local/test_directory.cc": "100644:1c4c5d0eb5fe7114f9fb254a52946046d997692f",
+            "tests/detent_local/test_lazy_page_access.cc": "100644:d8a75278c24de03101363048247b7696e85201b6",
+            "tests/detent_local/test_trusted_paths.cc": "100644:284419c676bc0f489afd9114dcc52be515decb65",
+            "tests/docs/rule_exceptions.txt": "100644:7feafc92a25fe65473845fec2b6f038dfedea216"
+          },
+          "by": "review",
+          "commit": "ba9550d75d3c83d787e1ab8281b6cae523c20ab8",
+          "criteria": "0e9016528c4beae5",
+          "diffs": {
+            "docs/mechanisms/agent-store.md": "28b317373be6060a",
+            "docs/mechanisms/directory-provisioning.md": "50d77cb51fc1b097",
+            "include/detent_local/directory.hh": "1e50d21cb9a5c967",
+            "src/detent_local/directory.cc": "fb3883dca83d2bc3",
+            "src/detent_local/directory.hh": "e5d12d45998487d7",
+            "src/detent_local/directory_internal.hh": "9f5aadc764082f60",
+            "src/detent_local/generation_file_access.hh": "7481179311094073",
+            "tests/detent_authority/test_founding.py": "01caf872ad2eceae",
+            "tests/detent_cli/test_state_door.cc": "2bd733a2c2b05a02",
+            "tests/detent_cli/test_state_door_container.sh": "a3a768f815cff02a",
+            "tests/detent_local/test_directory.cc": "29bd66de945963b8",
+            "tests/detent_local/test_lazy_page_access.cc": "92848eaeda60b7bb",
+            "tests/detent_local/test_trusted_paths.cc": "6cd9c260681202a7",
+            "tests/docs/rule_exceptions.txt": "6227a07e990b262d"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/build-walk/tests/detent_local/test_local_directory_provisioning",
+                  "commit": "5bd8654d010513c6a14b7655eaf262205dd489fc",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-174905-9aa551",
+                  "level": "light",
+                  "seconds": 2.7,
+                  "state": "done",
+                  "what": "A1/A2 walk cases at head, F1/F3 fix (both walks)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "python3 -I tests/docs/check_docs.py",
+                  "commit": "bea0d6671021f6aaf4fe874927b34acb17a58bd4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-174821-ade730",
+                  "level": "light",
+                  "seconds": 10.0,
+                  "state": "done",
+                  "what": "F2: docs check at head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "18f574a5817e73ec04e4b1d855bde705137f7c24",
+          "reviewed": "b399c50622f1aca3e63360dd4345617837ae72ca",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "f7c20e7b2bcd067db9395a839013d8bc7f2ce565",
       "branch": "quest/detent/hunt-provision-directory-walk",
@@ -47452,7 +47532,7 @@
       "risk": "high",
       "status": "review",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T18:19:01",
+      "updated": "2027-01-01T18:19:19",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
