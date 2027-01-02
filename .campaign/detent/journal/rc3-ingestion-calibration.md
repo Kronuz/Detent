@@ -29,7 +29,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-<What, and who decides. "Nothing" when nothing.>
+- Possibly the lead: `campaign job submit` caps strict jobs at 10 min and refuses `--for` on a
+  `--long` job ("proves no criterion before landing"), while the quest's Checks set 30-minute
+  strict 500k runs. If A4's 10K rate says a 500k seed plus verify exceeds ~9 min, options:
+  (a) the lead lifts the cap for these rows (recommended: the quest already budgets 30 min);
+  (b) run them `--long` without `--for` and cite them as [artifact] data;
+  (c) shrink the run (no: the quest fixes 500,000 and the verify).
 
 ## Evidence
 
