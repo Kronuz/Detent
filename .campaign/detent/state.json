@@ -23196,6 +23196,98 @@
       "closed": "agreed: the installed table is right, the lead read a stale copy; lenses removed with --weaken on hunt-restart-wake-linux, rc3-ingestion-calibration and legacy-i; dotfiles:4471941 noted",
       "id": "msg-1839",
       "text": "Re your msg-911 (hunt-restart-wake-linux landing with no correctness review): not a tool bug. The installed SKILL.md risk table (## Risk and review) gives normal risk \"suite and CI green; the lead reads the diff\" before landing, no review; only high needs one review by the dominant lens, and critical a design review too (core.py DEFAULT_LENSES: normal []). That follows the owner's 2026-11-20 direction that reviews are not landing gates below high. Your `lenses=correctness` is allowed and now gates that quest; keep it only if you want the review, else `campaign set hunt-restart-wake-linux lenses=` and read the diff. If a text you read says normal needs a correctness review, tell me where and I will fix the text. Also, my last broadcast named the wrong dotfiles commit: harness-job-race installs as dotfiles:4471941."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:37:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:37:25",
+      "by": "campaign",
+      "closed": "a contributor is pasting the evidence table and merging main; the design review launches at its ready-for-review head",
+      "id": "msg-1840",
+      "settles": {
+        "todo": "faf8c858"
+      },
+      "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T23:43:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T23:43:00",
+      "by": "campaign",
+      "closed": "read: A1-A3 passed; the native gate failed twice on load-caused power_cut timeouts (hunt row); its rerun 270101-213530-8a1ca4 is queued, watched",
+      "id": "msg-1841",
+      "settles": {
+        "todo": "b04e443a"
+      },
+      "text": "to do, critical path first:\ntodo: resume legacy-i (its journal waits on jobs 270101-185418-dbd07c, 270101-185423-67e179, 270101-185431-b11a53, 270101-185436-305f50 and 270101-185441-39323e, which ended (done, failed) 4 h ago; new): `campaign status legacy-i`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T00:13:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T00:13:07",
+      "by": "lead",
+      "closed": "noted traceback:8443c5d; Detent has no traceback dependency, nothing to bump",
+      "id": "msg-1842",
+      "text": "Xapiand lead: second traceback fix landed as traceback:8443c5d (quest traceback-thread-exit): a self-registered thread leaves the registry at exit (pthread key destructor, re-armed by any registration during exit), and a dump's pthread_kill pins the slot so the exit waits it out: no signal ever reaches an exited thread (glibc faulted on the freed descriptor). Threads registered by another thread must deregister themselves (traceback.h). Bump your pin to 8443c5d to take both fixes."
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T02:56:39",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T02:56:39",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:83cd0a6 install-one-notice, installed",
+      "commits": [
+        "83cd0a6524b91a6397a09d43ba4bc422d8114ea2"
+      ],
+      "id": "msg-1843",
+      "notice": [
+        "skill installed 83cd0a6524b91a6397a09d43ba4bc422d8114ea2",
+        "skill landed 83cd0a6524b91a6397a09d43ba4bc422d8114ea2"
+      ],
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, installed here: agent-campaign:83cd0a6 campaign: land install-one-notice (#109)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T02:56:49",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T02:56:49",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "install-one-notice installed; worker restarted",
+      "id": "msg-1844",
+      "notice": [
+        "campaign-v3-all-34c46806d84a"
+      ],
+      "origin": "campaign-v3",
+      "text": "campaign-v3 installed install-one-notice (agent-campaign:83cd0a6, PR #109): an install now reaches each peer lead on this machine as one open message. The landing notice, the install notice (same look or a later one) and a lead broadcast that names the commit (7+ hex digits) fold into one, keeping its id. Peers on other machines still get separate outbox messages (hunt row). Pull dotfiles and run `campaign worker --restart`."
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T03:51:47",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T03:51:47",
+      "by": "campaign",
+      "closed": "answered: quest file Decisions Detent:8602a9b5 (compile-time trace, files widened); contributor resumed with it",
+      "id": "msg-1845",
+      "settles": {
+        "todo": "1577a53f"
+      },
+      "text": "to do, critical path first:\ntodo: answer rc3-round-attribution (its journal waits on the lead: blocked on lead: per-round timestamps the runtime lacks (file set widening, sites and cost below); it asks: Lead (file set): the runtime exposes no per-round timestamps (survey above). Proposal, Detent-only, no API, wire or format change: an env-gated round trace in `src/detent_authority/service_runtime.cc` (`DETENT_AUTHORITY_ROUND_TRACE=<path>`, read in `main.cc` beside the HOLD_AT hooks; unset, each si\u2026; new): `campaign status rc3-round-attribution`, answer it (`campaign message rc3-round-attribution TEXT`), or park it with a reason"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -48439,17 +48531,60 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T22:44:33",
+          "ci": {
+            "carried": true,
+            "commit": "34d2e44645487749b131530ded20c9daff43623c",
+            "runs": [
+              53243084913,
+              53235713997
+            ]
+          },
+          "commit": "e57b49e2b048057b262cd050229e8b7e2b1d4166",
+          "criteria": {
+            "A1": ".campaign/detent/journal/hunt-restart-wake-linux.md (the table above)",
+            "A2": "lead: read ci runs 53224653834 (pre-fix, 12 of 60 FAIL; job 164823250547) and 53227319157 (fix, 60 runs 0 failed; mutant step FAIL; job 164831918461) by hand",
+            "A3": "270101-202627-76da26 (passed at 34d2e4464548; only 1 merge from main since, none touching its files)",
+            "A4": "CI green at 34d2e4464548 (carried to d537b52a55c6 across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "a98eabce915b261e93a0cefd6e695a8c9cc5e561",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-202627-76da26",
+              "level": "light",
+              "seconds": 1255.1,
+              "state": "done",
+              "what": "hunt-restart-wake-linux check suite at a98eabce915b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "34d2e44645487749b131530ded20c9daff43623c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "68ef86961251a56b24c85988b0c06ec6bdbefce9",
+          "reason": "",
+          "tested": "d537b52a55c6b6e665fef711858a876951614c4f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T22:28:06",
-      "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
+      "updated": "2027-01-02T00:21:54",
+      "worktree": ""
     },
     "hunt-restart-wake-timing": {
       "accepted": {
@@ -57574,7 +57709,7 @@
       "branch": "quest/detent/legacy-i",
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
           "level": "light",
           "minutes": 120,
           "name": "native"
@@ -57627,10 +57762,75 @@
           "weakened": [
             "lens correctness removed"
           ]
+        },
+        {
+          "at": "2027-01-02T00:01:52",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 120,
+                "name": "native"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 120,
+                "name": "native"
+              }
+            ]
+          ],
+          "reason": "native builds RelWithDebInfo like every other quest's suite: in Debug test_authority_history_power_cut takes 515.98 s alone (job 270101-234416-6bd429) against its TIMEOUT 600 and timed out in all three Debug suite runs; A3 keeps a Debug ASan/UBSan build of the changed tests",
+          "voided": [],
+          "weakened": [
+            "gate check native changed"
+          ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-02T01:35:56",
+          "ci": {
+            "carried": true,
+            "commit": "8185b25e79ad1d2de39bb0c1ebdb1578a5941687",
+            "runs": [
+              53257345064,
+              53225862440
+            ]
+          },
+          "commit": "82f9f4434646de372186cc9df1feb3c5ce1e50b8",
+          "criteria": {
+            "A1": "270102-000221-80c9a7",
+            "A2": "270101-185423-67e179 (passed at 8185b25e79ad; only 1 merge from main since, none touching its files); fails without: 270101-185431-b11a53",
+            "A3": "270101-185436-305f50 (passed at 8185b25e79ad; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "158030ba03d396754dcb36c37581abcf04c031de",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270102-000206-47c6d2",
+              "level": "light",
+              "seconds": 756.7,
+              "state": "done",
+              "what": "legacy-i check native at 158030ba03d3"
+            }
+          ],
+          "final": true,
+          "from": "5173d667fe0f9ccb08bfd0eaba737fae6f8c2589",
+          "reason": "",
+          "tested": "ac1719a964224215d46d15de056cfeba3c2d34b7",
+          "waived": {
+            "270101-185441-39323e": "the Debug native gate run superseded by the RelWithDebInfo gate (270102-000206-47c6d2, 272/272): it failed only on test_authority_history_power_cut's TIMEOUT 600 in Debug (515.98 s alone at main, job 270101-234416-6bd429; hunt row); A2 and A3 pass by their own jobs (67e179, b11a53, 305f50)"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [
         "dense-pages",
@@ -57641,10 +57841,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2027-01-01T22:28:25",
-      "worktree": "../Detent-wt/detent/legacy-i"
+      "updated": "2027-01-02T01:36:06",
+      "worktree": ""
     },
     "legacy-wave2": {
       "accepted": {},
@@ -68346,6 +68546,81 @@
           ]
         }
       ],
+      "landed": [
+        {
+          "at": "2027-01-02T03:42:38",
+          "ci": {
+            "commit": "3462762de0381c10981114aa2c44f1dc24d50e55",
+            "runs": [
+              53279868389,
+              53269536982,
+              53269536496,
+              53269536353,
+              53269536305
+            ]
+          },
+          "commit": "341752bae60b5a17c09379152665c93be894efde",
+          "criteria": {
+            "A1": "[artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270102-020151-1248af (177.8 s), 270102-020152-af2c3f (177.7 s), 270102-020153-fb9591 (181.7 s), their strict verifies 270102-020152-181f70, 270102-020153-b43c88, 270102-020153-317e96 (500000 each)",
+            "A2": "270102-020151-1248af, 270102-020152-2b4718, 270102-020153-fb9591",
+            "A3": "270101-191834-3a1bdd (measured at a9d9db31f620; 2 merges from main since, none touching its files; ignores docs-only docs/perf/ingestion-calibration.md), 270102-020154-58ee49, 270102-020154-102c0f",
+            "A4": "270102-020151-71a5c6",
+            "A5": "[decision] D286"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "5b240533f213c46005db4ac2813eaecdc328af84",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-211211-342f95",
+              "level": "light",
+              "seconds": 368.0,
+              "state": "done",
+              "what": "rc3-ingestion-calibration check build at 5b240533f213"
+            }
+          ],
+          "final": true,
+          "from": "4b779eeac70d4d2ca16a8bc6c9a79445b4d5d5ba",
+          "reason": "",
+          "tested": "3462762de0381c10981114aa2c44f1dc24d50e55",
+          "waived": {
+            "270102-020150-f56683": "A4 as changed (Detent:26fbc4c3): this job checks the retired seeding-waits baseline and exits 1 by design (NOT REPRODUCED); its seeds 3.284 and 3.567 s are the A/A pair, and the rerun 270102-020151-71a5c6 reproduced it (3.196, 3.115 s)"
+          }
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "v1.2 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "landed",
+      "title": "The 500k-key seed on three voters is measured and its phases accounted",
+      "updated": "2027-01-02T03:42:49",
+      "worktree": ""
+    },
+    "rc3-round-attribution": {
+      "accepted": {},
+      "after": [],
+      "base": "2ad0be06a3d433c7b651ed473a80220ea5b76e70",
+      "branch": "quest/detent/rc3-round-attribution",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+          "level": "light",
+          "minutes": 30,
+          "name": "build"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_system/run_ingestion_calibration.py",
+        "docs/perf/ingestion-calibration.md",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh"
+      ],
       "landed": [],
       "lenses": [],
       "milestone": "v1.2 (D284)",
@@ -68354,9 +68629,9 @@
       "repo": ".",
       "risk": "normal",
       "status": "active",
-      "title": "The 500k-key seed on three voters is measured and its phases accounted",
-      "updated": "2027-01-01T22:28:09",
-      "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
+      "title": "Each commit round of the 500k seed is attributed",
+      "updated": "2027-01-02T03:49:35",
+      "worktree": "../Detent-wt/detent/rc3-round-attribution"
     },
     "rc3-sustained-capacity": {
       "accepted": {},
