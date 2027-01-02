@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: waiting on jobs 270101-202624-6366e5 270101-202627-76da26 and CI at the head (evidence round at a98eabce)
+State: A3 jobs passed; waiting on CI run 53235713997 (A4) at the head
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -88,7 +88,7 @@ Nothing.
 |---|---|
 | A1 | this table |
 | A2 | ci:53224653834 (pre-fix, Detent:0441ef9d: 12 of 60 FAIL, burners 11/30, plain 1/30); ci:53227319157 (fix, Detent:7afceb68: "restart_wake diag: 60 runs, 0 failed"; mutant step, syncfs hook removed: "mutant run: FAIL (exit 1)", "the service timed 6 sync calls the seam's hook did not record") |
-| A3 | <no evidence yet> |
+| A3 | jobs 270101-202624-6366e5 (restart_wake passes on macOS at the head) and 270101-202627-76da26 (check suite at a98eabce, exit 0) |
 | A4 | <no evidence yet> |
 
 ## Result
