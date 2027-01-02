@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: waiting on jobs 270102-045014-ded47a 270102-045059-ad32ff 270102-045100-e1f83c 270102-045100-bd3a48 270102-045104-7cb419 and CI run 53286943897
+State: ready for review
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,21 +31,23 @@ the record's exact shape under `-Wall -Wextra -Wpedantic -Werror`: `.rec` kept o
 13.2, 13.3 (both architectures), 14.1, 15.1, 16.1 and Clang 15, 18.1.
 The experiment is reverted (Detent:4d82fe83); record_dropped.patch follows the record's line.
 
-Probes at Detent:b514960a, args_probes, each 53 PASS, 0 FAIL, the probe image's census `21 lines;
-__TEXT,__detent_census: 400 bytes, 1 records` as linked, optimized, dropped and stripped:
-270102-044637-9baea9 (clang++, the literal) and 270102-044640-a0015b (g++-16, the dependent name).
-Main merged at Detent:3fcbb7df (tests and docs of other quests; no file of this set).
-
-1. Pushed at Detent:3fcbb7df: watch CI (`GH_TOKEN=$(gh auth token --user Kronuz) gh run watch ID
-   -i 120`); the linux gcc legs must pass test_release_config_effective. `campaign verify
-   operator-input-doors --for A1,A2,A3` runs beside it.
-2. CI green and the jobs read whole: paste brief's Evidence table, write Result, State "ready for
-   review", push. CI history before this round: the journal at Detent:c9c597d5.
+Nothing open: A1-A5 have evidence at the head (Evidence). The final push's CI run is A4's at the
+pushed head; if a leg fails there, read whether main's merge (Detent:eb73fb9d, other quests' code)
+or this quest's files cause it before any fix. CI history before this round: the journal at
+Detent:c9c597d5.
 
 ## Blocked on
 
 Nothing.
 
+- For the lead, an option and no block: the record could be found by its frame (`DETENT-CENSUS 1` to
+  `end`) in the image's loaded sections instead of by a section's name. It needs no attribute, so one
+  spelling serves every compiler, and no compiler can drop it unseen again. It departs from change
+  1's design (the architecture review's 3.2), so it is not built: census_read.py would scan the ELF
+  sections with SHF_ALLOC and the Mach-O sections outside `__DWARF` (a debug copy must not count),
+  `no census section` becomes `no census record`, and args_probes, record_dropped, freeze.md and
+  the compat README follow. Recommendation: keep the section as built unless the design review
+  objects to the two spellings.
 - For the lead: 53 of the 130 patches in tests/release/compat/mutants no longer apply at this head
   (7 of 92 on main). None is cited by this quest's criteria; they are landed quests' mutants of
   code this quest moved (history, round 2's note). Refreshing them is a quest of its own.
@@ -59,19 +61,19 @@ Nothing.
 
 ## Evidence
 
-Jobs prove criteria by their tags (`--for A1`); a row cites only what proves its criterion. The
-round's head for code is Detent:9567e955. Probes of changes 3, 2 and 1 on both compilers: history
-of this file at Detent:6e2f64fa.
+Jobs prove criteria by their tags; the table is brief's at Detent:474967af, with what each run showed.
+The code's head is Detent:b514960a (main merged twice since, no file of this set). Round 5's first
+table, with each mutant's FAIL line: the journal at Detent:c9c597d5.
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-183030-d041d9 (clang++) and 270101-183034-74ece1 (g++-16): args_probes 53 PASS, 0 FAIL each: control, two mains, main's sources (args.hh census.hh host.hh main.cc main.hh), the macro image captures no word, the probe image's census (21 lines, one record, 400 bytes) as linked, optimized, with dropped sections and stripped, main.o carries none, shapes 1-42 (42: `[ListedTable]`); suite 270101-183430-8799fc. fails-without main_includes_image 270101-195911-64e504: `MUTANT KILLED ... by the text, by the run and by the census main.s object then carries; no other FAIL line`. It supersedes 270101-183135-45cae8 (exit 126, NO VERDICT: the mutant leaves three true FAIL lines, the first form required two); the lead waives 45cae8 at landing |
-| A2 | main_per_image 270101-183128-39c5f1: `MUTANT KILLED ... defines main by detent-agent:detent_cli/main.cc.o, not its owner`; suite 270101-183430-8799fc. Fails-without, each `MUTANT KILLED` by the test and FAIL line mutant.sh names (read whole, all 30 done): imports_stdin 270101-183142-d93153, p3_proc_path_join 270101-183148-89aa61, p3_proc_root_join 270101-183154-f2d915, p6_exec_shell 270101-183159-10050f, p1b_constructor 270101-183203-cc9f6e, defines_exec 270101-183209-3313be, defines_testing_text 270101-183213-2b16b0, defines_main 270101-183218-90255e, reader_literal_after_identifier 270101-183223-49de1f, reader_offset_anchor 270101-183229-28574a, reader_nul_split 270101-183235-8ad154, reader_separator_collapse 270101-183242-b71e35, reader_mod_init_funcs 270101-183249-26e9c4, reader_shapes 270101-183255-307ddd, imports_x7_launch_shell 270101-183302-8457ea, imports_x8_config_from_env 270101-183308-6a2211, imports_x9_setlocale 270101-183314-63cd04, imports_x10_dependency_environ 270101-183319-513188, imports_getenv_outside_owner 270101-183324-0e6ae3, imports_proc_self_files 270101-183330-af382a, imports_proc_pid_environ 270101-183335-146b67, imports_proc_self_auxv 270101-183340-669fc0, imports_proc_unlisted 270101-183346-e009bf, imports_dev_fd 270101-183352-8ebada, imports_nsgetargv 270101-183357-372e30, logger_constructor 270101-183403-ced7be, p3a_proc_tail 270101-183408-ea320c, p3_proc_directory 270101-183413-cd2af7, p3_proc_append 270101-183418-6820f1, census_environment_object 270101-183424-2db055; suite 270101-183430-8799fc |
-| A3 | suite 270101-183430-8799fc: 274 tests, 100% passed (test_local_trusted_paths skips); test_set 270101-183046-6ce139: passed. Fails-without, each `MUTANT KILLED` by test_release_config_effective's named line: logging_flag_added 270101-183051-246854 (`coverage: authority's flag --log-format has no row`), image_table_spy 270101-183055-670358 and image_only_entry 270101-183059-e6872f (`census: detent-relay has flag --spy; the dumper's relay table has not`), dumper_table_other 270101-183103-1a0d9a (`census: the dumper's relay table has env DETENT_AUTHORITY_PORT; detent-relay has not`), removed_entry 270101-183108-522e70 (`coverage: relay's removed-flag --old has no row`), record_dropped 270101-183112-f8cdff (`census: detent-authority (authority): no census section`), commands_added 270101-183117-44cb53 (`coverage: relay's command --review-secret has no row`), positional_added 270101-183122-fcf40e (`coverage: agent's positional EXTRA has no row`) |
-| A5 | bindings 270101-183038-3f26b8: `PASS binding probes: 74 probes`; differential 270101-183043-177366 (`--ref BASE=/Users/kronuz/code/Kronuz/Detent@b3286931d9ee`): A 207 of 207 vectors identical, B 39 of 39 identical |
-| A4 | CI on the pushed head: runs 53223879079 (CI) and 53223878674 (RPM) queued at Detent:c55532db; Docs and Unprefixed API passed there |
-| probe | change 1's mutants at Detent:5fd428ad (read by the lead): 270101-174258-81994e: image_table_spy, image_only_entry and dumper_table_other each `MUTANT KILLED` by test_release_config_effective's census line; 270101-174302-cfbe82: removed_entry killed by coverage (`relay's removed-flag --old has no row`), record_dropped by `no census section` (so the ctest reads its seven images) |
-| probe | rpm.yml run 53219422580 at Detent:6e2f64fa: success, both architectures, every install and package job; the record's first ELF and gcc-toolset-14 build. aarch64's log: `PASS config-effective: census: every input of each image's own table is named in inputs.txt: detent-authority 34, detent-relay 26, detent-agent 56, detent 36` (the packaged, stripped binaries) |
+| A1 | 270102-044637-9baea9 (clang++) and 270102-044640-a0015b (g++-16): args_probes 53 PASS, 0 FAIL each, the probe image's census `21 lines; __TEXT,__detent_census: 400 bytes, 1 records` as linked, optimized, dropped and stripped; suite 270102-045014-ded47a: 274 tests, 100% passed (test_local_trusted_paths skips); fails without: 270101-195911-64e504 |
+| A2 | 270102-045014-ded47a; fails without: 270101-183128-39c5f1, 270101-183142-d93153, 270101-183148-89aa61, 270101-183154-f2d915, 270101-183159-10050f, 270101-183203-cc9f6e, 270101-183209-3313be, 270101-183213-2b16b0, 270101-183218-90255e, 270101-183223-49de1f, 270101-183229-28574a, 270101-183235-8ad154, 270101-183242-b71e35, 270101-183249-26e9c4, 270101-183255-307ddd, 270101-183302-8457ea, 270101-183308-6a2211, 270101-183314-63cd04, 270101-183319-513188, 270101-183324-0e6ae3, 270101-183330-af382a, 270101-183335-146b67, 270101-183340-669fc0, 270101-183346-e009bf, 270101-183352-8ebada, 270101-183357-372e30, 270101-183403-ced7be, 270101-183408-ea320c, 270101-183413-cd2af7, 270101-183418-6820f1, 270101-183424-2db055 |
+| A3 | 270102-045014-ded47a, 270102-045100-bd3a48 (test_set passed); fails without: 270101-183051-246854, 270101-183055-670358, 270101-183059-e6872f, 270101-183103-1a0d9a, 270101-183108-522e70, 270101-183117-44cb53, 270101-183122-fcf40e, 270102-045104-7cb419 (record_dropped at the record's new line: `MUTANT KILLED ... census: detent-authority (authority): no census section`, all seven images) |
+| A5 | 270102-045100-e1f83c (differential: A 207 of 207 vectors identical, B 39 of 39), 270102-045059-ad32ff (`PASS binding probes: 74 probes`) |
+| A4 | CI green at Detent:9002c0a2, run 53286943897, every leg: linux-x86_64-gcc and linux-arm64-gcc (GNU 13.3.0) pass test_release_config_effective, `100% tests passed, 0 tests failed out of 274` each; Docs 53286943594 and Unprefixed API 53286943644 passed. It failed there at Detent:78d6df33 (run 53276397993) and Detent:1c7610f3 (run 53282531960): the fix's fails-without. The pushed head adds main's merge and this journal: its run is brief's A4 |
+| probe | Compiler Explorer, the forms by compiler (Next's table): .scratch/detent/operator-input-doors/gcc13/ in the home |
+| probe | rpm.yml run 53219422580 at Detent:6e2f64fa: success, both architectures (gcc-toolset-14); not rerun at this head, whose change GCC 14.1 honors by both spellings |
 
 ## Result
 
@@ -86,7 +88,13 @@ docs/mechanisms/operator-input-freeze.md states them (the doors table, "Args" it
 "The census an image carries", the fixes table) and the limits as they stand: C1 any detent_cli
 template, C4 with the build's own flags and definitions, C6 the import list's `file` and `init`
 rules only. tests/release/compat/README.md names `--image`, the census equality, `config_dump.py
-census` and census_read.py. Evidence at the head is queued (State).
+census` and census_read.py.
+
+A4: CI's GCC 13.3 legs read no census section because GCC before 14 drops the section of any
+object a template makes (PR 70435, PR 88061). The record's attribute now takes the section's name
+as a constant that depends on Table on GCC, applied at instantiation, and as the literal on Clang
+(src/detent_cli/census.hh; freeze.md, "The census an image carries", item 2). CI is green on every
+leg at Detent:9002c0a2.
 
 ## Rulings I made
 
@@ -136,4 +144,14 @@ census` and census_read.py. Evidence at the head is queued (State).
   classes' list (it was only a row of the limits table).
 - Round 5: the push waited for rpm.yml's run at Detent:6e2f64fa to end (a push cancels it), so the
   docs and evidence commits went up in one push.
+- Round 5, A4: the section's name has two spellings by compiler family and no version test. The
+  numbers (Next's table) leave no single one: Clang takes only a literal and GCC before 14 honors
+  only a dependent argument on an object a template makes. The one form every compiler honors with
+  a literal is an object no template makes, an explicit specialization per table, which each
+  program's text would have to write: change 1 has `start` make the record so that no program
+  text does (D15, D26; C1).
+- Round 5, A4: the reproduction ran on Compiler Explorer under generic names, not in a CI step: it
+  has CI's GCC 13.3 on both architectures, answers in seconds and takes no runner.
+- Round 5, A4: main merged before the push, so one CI run covers the final code; A5's two jobs and
+  test_set rerun with A1-A3's because brief listed them as run on other code.
 - Rulings of rounds 1-4: operator-input-doors-history.md.
