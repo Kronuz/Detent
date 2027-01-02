@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: evidence round at d808a5e8
+State: waiting on jobs 270101-182649-70e965 270101-182654-fdce53 270101-182700-4243db 270101-182717-fdc3d0 270101-182726-5c0101
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -16,7 +16,7 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Jobs submitted for A1-A3; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
+1. Jobs (A1 grep 70e965, A2 test fdce53, A3 ASan/UBSan+dense fuzz 4243db, A2 fails-without fdc3d0 at mutant 2b3f6746 on branch mutant-a2, native gate 5c0101) submitted at f0b27706; when they pass paste `campaign brief`'s table, fill Result, State ready for review.
 
 ## Blocked on
 
