@@ -48506,8 +48506,8 @@
       "risk": "normal",
       "status": "landed",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T22:44:39",
-      "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
+      "updated": "2027-01-01T22:51:19",
+      "worktree": ""
     },
     "hunt-restart-wake-timing": {
       "accepted": {
