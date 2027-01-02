@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: evidence round at 3fcbb7df
+State: waiting on jobs 270102-045014-ded47a 270102-045059-ad32ff 270102-045100-e1f83c 270102-045100-bd3a48 270102-045104-7cb419 and CI run 53286943897
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
