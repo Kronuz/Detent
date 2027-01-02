@@ -8,7 +8,8 @@
 // `start_storage_wait_ns`, fixed when the start completes, and the difference in `storage_wait_ns` across
 // the stop, history's writes included (its drain waits for them).
 // Where the sync seam sees every storage sync (any backend on macOS, the fallback backend on Linux,
-// FreeBSD's with aio_fsync refused), a hook on it checks each figure is within 50 ms of the time the syncs
+// FreeBSD's with aio_fsync refused), a hook on each of its sync calls (Linux's syncfs device flush
+// included) checks each figure is within 50 ms of the time the syncs
 // it covers were in progress (their union), less the owner's blocks below: the owner waits on nothing else
 // for long. The figure leaves out an owner that resumes late, so the lower check also leaves out the
 // intervals a 2 ms timer on the owner's loop ran 5 ms or more late (the owner blocked, its thread not
@@ -40,6 +41,8 @@
 // process (SIGSTOP from a helper process), the second holds the owner's thread with a posted handler. The
 // probe must record each stall, and the figure is then 50 ms or more under the syncs; the first write's
 // sync has no stall, so the lower check covers it whole.
+// Every sync call the service times must be one the hook recorded: a call it misses is storage time no
+// check can see.
 // A process holds 64 services' sync slots: a 65th start fails with the refusal, and a destroyed
 // service's slot serves the next start.
 #include "service.hh"
@@ -371,7 +374,12 @@ long long blocked_ms(Clock::time_point from, Clock::time_point to) {
 		total += std::max(Clock::duration{}, std::min(to, ended) - std::max(from, begun));
 	return std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
 }
+// Each sync call the service times (the timer told its start and end on this thread) and whether the
+// seam's hook below recorded it: a call the hook misses is storage time no check can see.
+thread_local bool timed_call = false, hooked_call = false;
+std::atomic<long long> unhooked_calls{0};
 template <class Call> auto timed(int fd, Call call) {
+	hooked_call = timed_call;
 	const auto history = in_history(fd);
 	const auto begun = Clock::now();
 	bool lag = slow_syncs.load(std::memory_order_relaxed), budgeted = false, job = false;
@@ -440,12 +448,19 @@ int lagging_fcntl(int fd, int command) {
 int lagging_fdatasync(int fd) {
 	return timed(fd, [&] { return ::fdatasync(fd); });
 }
+int lagging_syncfs(int fd) { // a device flush: full-flush files' directory durability
+	return timed(fd, [&] { return ::syncfs(fd); });
+}
 #endif
 // Told every sync the service times, by the slot timer: queued syncs (io_uring, aio_fsync) run in the kernel.
 std::atomic<long long> queued_started{0}, queued_ended{0}, native_submitted{0};
 void probe_timer(kronuz::journal::SyncRun run, bool started) noexcept {
 	if (run == kronuz::journal::SyncRun::queued)
 		++(started ? queued_started : queued_ended);
+	else if ((timed_call = started))
+		hooked_call = false;
+	else if (!hooked_call)
+		++unhooked_calls;
 }
 void lag_syncs() {
 	auto &seam = kronuz::journal::detail::sync_seams.entries[0];
@@ -456,6 +471,7 @@ void lag_syncs() {
 #endif
 #ifdef __linux__
 	seam.fdatasync_call = &lagging_fdatasync;
+	seam.syncfs_call = &lagging_syncfs;
 #endif
 }
 #ifdef __FreeBSD__
@@ -846,6 +862,9 @@ int main() {
 		status = fail("the default pass timed " + std::to_string(queued_started.load()) + " native syncs and ended " +
 					  std::to_string(queued_ended.load()) + ": the service's timer did not see the kernel's syncs");
 #endif
+	if (unhooked_calls)
+		status = fail("the service timed " + std::to_string(unhooked_calls.load()) +
+					  " sync calls the seam's hook did not record: the checks cannot see their storage time");
 	status |= slot_limit();
 	if (!status)
 		std::cout << "restart wake: starts and stops without sleeping through work\n";
