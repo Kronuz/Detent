@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: waiting on jobs ci:53227319157 (diag at the fix; GitHub runners idle: 0 in progress, 15 queued at 01:50Z)
+State: evidence round (diagnostics reverted, main merged); submitting A3 jobs
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -84,6 +84,9 @@ syncfs hook must trip it).
 4. Evidence table: A2 = ci:53224653834 (pre-fix, 12 of 60 FAIL) and ci:53227319157 (fix, N of N
    pass, mutant trips the check).
 
+- Session 2: ci:53227319157 passed (60 runs, 0 failed; mutant FAIL). Reverted Detent:1446f2e8 and
+  Detent:0441ef9d (`git diff main -- .github` empty), merged main.
+
 ## Blocked on
 
 Nothing.
@@ -93,7 +96,7 @@ Nothing.
 | Criterion | Evidence |
 |---|---|
 | A1 | this table |
-| A2 | <no evidence yet> |
+| A2 | ci:53224653834 (pre-fix, Detent:0441ef9d: 12 of 60 FAIL, burners 11/30, plain 1/30); ci:53227319157 (fix, Detent:7afceb68: "restart_wake diag: 60 runs, 0 failed"; mutant step, syncfs hook removed: "mutant run: FAIL (exit 1)", "the service timed 6 sync calls the seam's hook did not record") |
 | A3 | <no evidence yet> |
 | A4 | <no evidence yet> |
 
