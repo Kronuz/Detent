@@ -1,4 +1,4 @@
-> Status: CURRENT (2026-12-31) how `test_authority_restart_wake` checks a start's published storage time against the syncs it sees, and where that comparison and the runtime's figure part under load; read from `tests/detent_authority/test_restart_wake.cc` and `src/detent_authority/service_runtime.cc`.
+> Status: CURRENT (2027-01-01) how `test_authority_restart_wake` checks a start's published storage time against the syncs it sees, and where that comparison and the runtime's figure part under load; read from `tests/detent_authority/test_restart_wake.cc` and `src/detent_authority/service_runtime.cc`.
 
 # Restart wake: a start's storage figure and the test's window
 
@@ -30,6 +30,10 @@ In every run the runtime's figure agrees with the syncs behind it. The runtime p
 
 No start on macOS ended with storage counted for a job still in flight. In 1104 probe lines, the in-flight counted time is 0 in every start: 16 starts end with the first append after leading dispatched 168 to 172 us earlier, and the owner never slept on it. No start slept in replay.
 
-## Linux io_uring: a different case
+## Linux: the recovery's device flush
 
-Detent:aa89c8eb's linux-tsan leg (run 53043562391) failed the cap in the default pass, where the hook does not see native syncs: round 1's start, `start 3 ms (75 ms, storage 72 ms, syncs 0 ms, cap 0 ms)`. Slack does not explain it: storage 72 ms <= start_ns <= elapsed 75 ms, so the slack is at most 3 ms and the union window adds no sync. The hook saw none of the owner's syncs, and no journal job had completed (drive 0). The 72 ms is asleep-on-a-job time: a native queued sync, counted from its submission to the poll that reaps it (completion's `SyncRun::queued`), belonging to a journal job that was not done at the start's snapshot. So that job's drive was not yet published. A macOS job cannot show this, because macOS syncs are calls. Which job the start slept beside, and why the start ended before it did, needs a probe on Linux; it is a separate hunt row.
+Journal recovery ends with a device flush in every mode (`journal.h`, `flush_device`), which on Linux is `syncfs` on the journal's directory, issued by the owner inside the start. The runtime times it as the owner's own sync (the slot timer, `SyncRun::call`). The test's hook replaced only `fsync` and `fdatasync` on Linux, so it recorded none of it: the upper and cap checks compared the owner's `syncfs` time against 0 ms of syncs. `syncfs` flushes every dirty page of the filesystem, so it is slow when anything else writes, such as a build or another test on a CI runner, and the first restart (round 1) pays for what ran before it.
+
+Shown on CI linux-tsan with a probe that prints each start sleep and the start's end state (`.campaign/detent/probes/hunt-restart-wake-linux/linux-probe.patch`, run 53224653834): 12 of 60 runs failed, 1 of 30 plain and 11 of 30 beside 4 CPU burners and an `fsync` burner. In every failing round-1 start, no journal job was dispatched and the owner never slept (`jobs 0`, no sleep line), yet the figure held almost the whole start (447.9 ms of a 450.0 ms start); the hook saw 0 ms. The failing round 2s read 1160 to 1194 ms of storage over the 1100 to 1103 ms of the delayed sync the hook saw.
+
+The test now hooks `syncfs` too, and every sync call the runtime times must be one the hook recorded: the timer's start and end of a call on a thread bracket one hooked call there, or the test fails, naming how many it missed. The cap and the upper check then cover the owner's device flush like any other of its syncs.
