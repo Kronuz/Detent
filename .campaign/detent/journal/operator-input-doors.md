@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (A4's fix at b514960a: its probes, then CI)
+State: evidence round at 3fcbb7df
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,13 +31,16 @@ the record's exact shape under `-Wall -Wextra -Wpedantic -Werror`: `.rec` kept o
 13.2, 13.3 (both architectures), 14.1, 15.1, 16.1 and Clang 15, 18.1.
 The experiment is reverted (Detent:4d82fe83); record_dropped.patch follows the record's line.
 
-1. Probes 270102-044637-9baea9 (clang++) and 270102-044640-a0015b (g++-16), args_probes at
-   Detent:b514960a: read each whole (53 PASS expected). Then push and watch CI
-   (`GH_TOKEN=$(gh auth token --user Kronuz) gh run watch ID -i 120`): the linux gcc legs must pass
-   test_release_config_effective.
-2. CI green: State "evidence round at <sha>", `campaign verify operator-input-doors --for A1,A2,A3`,
-   read each whole, paste brief's Evidence table, write Result, State "ready for review", push.
-   CI history before this round: the journal at Detent:c9c597d5.
+Probes at Detent:b514960a, args_probes, each 53 PASS, 0 FAIL, the probe image's census `21 lines;
+__TEXT,__detent_census: 400 bytes, 1 records` as linked, optimized, dropped and stripped:
+270102-044637-9baea9 (clang++, the literal) and 270102-044640-a0015b (g++-16, the dependent name).
+Main merged at Detent:3fcbb7df (tests and docs of other quests; no file of this set).
+
+1. Pushed at Detent:3fcbb7df: watch CI (`GH_TOKEN=$(gh auth token --user Kronuz) gh run watch ID
+   -i 120`); the linux gcc legs must pass test_release_config_effective. `campaign verify
+   operator-input-doors --for A1,A2,A3` runs beside it.
+2. CI green and the jobs read whole: paste brief's Evidence table, write Result, State "ready for
+   review", push. CI history before this round: the journal at Detent:c9c597d5.
 
 ## Blocked on
 
