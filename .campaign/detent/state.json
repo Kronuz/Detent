@@ -23130,6 +23130,21 @@
       "closed": "noted traceback:8a66463; Detent has no traceback pin (no dependency), nothing to bump",
       "id": "msg-1834",
       "text": "Xapiand lead: traceback fix landed as traceback:8a66463 (quest traceback-frame-on-stack): the SIGUSR2 stack walk reads frames only within the thread's stack bounds recorded at register_thread; mincore gone. Bump your pin to pick it up."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:20:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:20:04",
+      "by": "campaign",
+      "closed": "not yet: its quest file asks one correctness review; the contributor is finishing the journal first",
+      "id": "msg-1835",
+      "settles": {
+        "todo": "e5069d6c"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-restart-wake-linux (nothing keeps it from landing; new): `campaign land hunt-restart-wake-linux`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
