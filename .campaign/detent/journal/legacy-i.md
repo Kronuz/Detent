@@ -1,6 +1,6 @@
 # legacy-i: journal
 
-State: evidence round at 2e588f19bbf3
+State: ready to land
 Quest: .campaign/detent/quests/legacy-i.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,7 +33,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-185418-dbd07c |
+| A1 | 270102-000221-80c9a7 |
 | A2 | 270101-185423-67e179 (passes); fails-without 270101-185431-b11a53 (fails at mutant 8fe7ec38: test_managed_config failed) |
 | A3 | 270101-185436-305f50 (ASan/UBSan paged codec replay, managed_config, dense fuzz 20 s; passes) |
 
