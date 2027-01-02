@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: waiting on CI run 53235713997 (A4): every job green except ci / macos-arm64, queued since ~20:45 (runner starvation); A3 jobs passed
+State: main merged (075a29ad), pushed; waiting on CI at the new head
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -99,7 +99,7 @@ Nothing.
 | Criterion | Evidence |
 |---|---|
 | A1 | .campaign/detent/journal/hunt-restart-wake-linux.md (the table above) |
-| A2 | ci:164823250547 = run 53224653834 (pre-fix, Detent:0441ef9d: 12 of 60 FAIL, burners 11/30, plain 1/30); ci:164831918461 = run 53227319157 (fix, Detent:7afceb68: "restart_wake diag: 60 runs, 0 failed"; mutant step, syncfs hook removed: "mutant run: FAIL (exit 1)", "the service timed 6 sync calls the seam's hook did not record") |
+| A2 | lead: read ci runs 53224653834 (pre-fix, 12 of 60 FAIL; job 164823250547) and 53227319157 (fix, 60 runs 0 failed; mutant step FAIL; job 164831918461) by hand |
 | A3 | jobs 270101-202624-6366e5 (restart_wake passes on macOS at the head) and 270101-202627-76da26 (check suite at a98eabce, exit 0) |
 | A4 | CI run 53235713997 at 9164306d: all jobs green but ci / macos-arm64 (queued) |
 
