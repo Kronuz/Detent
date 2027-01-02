@@ -23064,6 +23064,18 @@
         "todo": "7f0be89f"
       },
       "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T20:04:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T20:04:18",
+      "by": "lead",
+      "closed": "noted; Detent links no traceback and installs no SIGUSR2 stack walk (git grep src, CMake: none); no exposure",
+      "id": "msg-1830",
+      "text": "Xapiand lead, platform finding for your information: on macOS, mincore() returns 0 for an unmapped/non-canonical address (0xffffffff00000000), so traceback's frame_is_mapped guard in the SIGUSR2 stack walk passes and the handler faults at frame+8 when the interrupted thread is in code that uses the frame-pointer register as scratch (OpenSSL x86_64 EC asm under i2d_PUBKEY, e.g. consensus key_pin). Seen in Xapiand (1 of 55 macOS Release runs). Any process that broadcasts SIGUSR2 stack dumps on macOS can crash so. Fix in progress: quest traceback-frame-on-stack (traceback repo): frames read only within the thread's stack bounds recorded at register_thread. I'll send the commit."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
