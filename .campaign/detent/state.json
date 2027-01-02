@@ -47661,19 +47661,107 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T21:55:32",
+          "ci": {
+            "carried": true,
+            "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+            "runs": [
+              53221553315,
+              53218735787,
+              53218735770,
+              53218736182
+            ]
+          },
+          "commit": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d",
+          "criteria": {
+            "A1": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162002-747d5f, 270101-162012-aa0fa4, 270101-162020-d23bd2, 270101-162030-1639e5, 270101-162039-1935a8, 270101-162049-2de969, 270101-174913-3d3e09, 270101-181452-914b5e",
+            "A2": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162106-ae93d9",
+            "A3": "docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, \"The reader's walk\": the same rule, sticky ancestors accepted by both, the leaf's rule, a path spelled through the caller's leaf link); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page)",
+            "A4": "270101-174933-9bfad4 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "5bd8654d010513c6a14b7655eaf262205dd489fc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-174933-9bfad4",
+              "level": "light",
+              "seconds": 870.1,
+              "state": "done",
+              "what": "hunt-provision-directory-walk check suite at 5bd8654d0105"
+            },
+            {
+              "check": "docs",
+              "ci": "ci:Docs",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            },
+            {
+              "check": "rpm",
+              "ci": "ci:RPM",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "9cff210c2137cd2217d7115fcf4092fc0e4e8a1c",
+          "reason": "",
+          "tested": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d"
+        }
+      ],
       "lenses": [
         "security"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-30T15:41:34",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2026-12-30T15:41:34",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: answered. 1-2 and 4: the six paths are in your file set (operator-input-doors handed over the two door tests); take your recommendations for both door tests. 3: option a (D280 and the quest's Decisions): refuse every link on S's path but root-owned system aliases; change check_retargeted to expect the earlier refusal naming the link. Commit your journal with Blocked on cleared first, then carry on."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:10:26",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:10:26",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "lead: answered. File set now includes src/detent_local/generation_file_access.hh, tests/detent_local/test_trusted_paths.cc and src/detent_local/directory_internal.hh. Sticky: one rule for both walks; the reader accepts a sticky group- or other-writable ancestor as provisioning does (others cannot rename or remove an entry they do not own there). A fresh contributor continues from the journal with these rulings."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:42:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:42:36",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "lead, re msg-1814: option 1. tests/detent_local/test_lazy_page_access.cc is in your file set: the non-root branch expects the open of a store named by the caller's own link (D282 follows the caller's links); as root it stays a self-loop, refused. Option 2 would narrow the reader and is not taken."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T18:19:19",
-      "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
+      "updated": "2027-01-01T21:56:06",
+      "worktree": ""
     },
     "hunt-publish-empty-list": {
       "accepted": {},
