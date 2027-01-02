@@ -47871,17 +47871,45 @@
       "files": [
         "tests/detent_relay/test_relay_drop*"
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T20:44:01",
+          "ci_skipped": "test-only: tests/detent_relay/test_relay_drop.{cc,sh} are not in any CMake target or CI job, so CI cannot exercise them; the build check passed at the code (270101-185937-66792b); CI queued 3 h on GitHub runner starvation",
+          "commit": "2c4ab2dc43c82ff00cbd2aa3ab7a0612f03d9293",
+          "criteria": {
+            "A1": "270101-182711-794059",
+            "A2": "[artifact] `tests/detent_relay/test_relay_drop.cc`: \"the relay does not tell an agent following the dropped namespace\" (fails at main by design; the job is in Result; not registered in ctest until the fix quest)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "9a47d165c28a95e5c3c90b7c1acff03d9fb5954f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-185937-66792b",
+              "level": "light",
+              "seconds": 353.2,
+              "state": "done",
+              "what": "hunt-relay-drop check build at 9a47d165c28a"
+            }
+          ],
+          "final": true,
+          "from": "5bea458a41bf663d51340769737858c0fe00c92c",
+          "reason": "",
+          "tested": "69fb8605439606eb421284e4f834ce791c578921"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "review",
+      "status": "landed",
       "title": "Does an agent behind a relay learn of a namespace drop?",
-      "updated": "2027-01-01T18:58:44",
-      "worktree": "../Detent-wt/detent/hunt-relay-drop"
+      "updated": "2027-01-01T20:45:09",
+      "worktree": ""
     },
     "hunt-relay-seal-stamp": {
       "accepted": {},
