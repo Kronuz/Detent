@@ -310,10 +310,11 @@ def read_trace(path: Path) -> dict[str, list[tuple[int, int, int, int]]]:
 
 
 class Busy:
-    """A process's owner turns as sorted intervals: the busy time inside any window."""
+    """Disjoint intervals (a process's owner turns, or its serial storage jobs): the busy time
+    inside any window."""
 
-    def __init__(self, turns: list[tuple[int, int, int, int]]) -> None:
-        spans = sorted((t, t + a) for t, _, a, _ in turns)
+    def __init__(self, spans: list[tuple[int, int]]) -> None:
+        spans = sorted(spans)
         self.starts = [s for s, _ in spans]
         self.ends = [e for _, e in spans]
         self.prefix = [0]
@@ -355,8 +356,9 @@ class Chain:
 
     def __init__(self, events: dict[str, list[tuple[int, int, int, int]]]) -> None:
         self.events = events
-        self.busy = Busy(events["turn"])
+        self.busy = Busy([(t, t + a) for t, _, a, _ in events["turn"]])
         self.jobs = jobs(events)
+        self.storage = Busy([(job[0], job[2]) for job in self.jobs])
         self.writes = [job for job in self.jobs if job[3] == WRITE_KIND]
         self.write_starts = [job[0] for job in self.writes]
         for detail, name in ((0, "requests"), (1, "responses")):
@@ -404,12 +406,16 @@ SEGMENTS = (
 def attribute(
     leader: Chain, followers: list[Chain], low: int, high: int
 ) -> dict[str, Any]:
-    """Tiles each leader commit round with committed index in (LOW, HIGH] along its critical path:
+    """Tiles each leader commit round between two commits with index in (LOW, HIGH] (the first
+    such commit starts the first round, so no round spans the quiet before) along its critical path:
     the previous commit, the receipt, the proposal's admission, hold and encoding, then the quorum's
-    second-completing branch (the leader's own append or a follower's append and ack)."""
-    commits = [(t, index) for t, index in leader.commits if low <= index <= high]
+    second-completing branch (the leader's own append or a follower's append and ack). Each segment
+    also reports the time inside it that its process's owner turns, its process's storage jobs and
+    the leader's storage jobs were busy (overlapping measures, never added)."""
+    commits = [(t, index) for t, index in leader.commits if low < index <= high]
     totals = dict.fromkeys(SEGMENTS, 0)
-    busy = dict.fromkeys(SEGMENTS, 0)
+    measures = ("owner", "storage", "leader_storage")
+    busy = {measure: dict.fromkeys(SEGMENTS, 0) for measure in measures}
     rounds = []
     for (t0, _), (t1, index) in itertools.pairwise(commits):
         parts: list[tuple[str, int, Chain]] = []
@@ -472,23 +478,26 @@ def attribute(
                 parts += sorted(branches, key=lambda branch: branch[0])[1][1]
                 parts.append(("to_commit", t1, leader))
         row = dict.fromkeys(SEGMENTS, 0)
-        row_busy = dict.fromkeys(SEGMENTS, 0)
         at = t0
         for name, end, chain in parts:
             end = min(max(end, at), t1)
             row[name] += end - at
-            row_busy[name] += chain.busy.within(at, end)
+            busy["owner"][name] += chain.busy.within(at, end)
+            busy["storage"][name] += chain.storage.within(at, end)
+            busy["leader_storage"][name] += leader.storage.within(at, end)
             at = end
         for name in SEGMENTS:
             totals[name] += row[name]
-            busy[name] += row_busy[name]
         rounds.append({"index": index, "ns": t1 - t0, **row})
     interval = sum(r["ns"] for r in rounds)
     return {
         "rounds": len(rounds),
         "interval_s": interval / 1e9,
         "segments_s": {name: totals[name] / 1e9 for name in SEGMENTS},
-        "segments_owner_busy_s": {name: busy[name] / 1e9 for name in SEGMENTS},
+        "segments_busy_s": {
+            measure: {name: busy[measure][name] / 1e9 for name in SEGMENTS}
+            for measure in measures
+        },
         "segments_fraction": {
             name: totals[name] / interval if interval else 0.0 for name in SEGMENTS
         },
@@ -1031,6 +1040,7 @@ def traced(expect: str, directory: Path, result: dict[str, Any]) -> dict[str, An
         leader = result[name]["leader"]
         followers = [chain for index, chain in enumerate(chains) if index != leader]
         report[name] = attribute(chains[leader], followers, low, high)
+        report[name]["seed_s"] = result[name]["seconds"]
     return report
 
 
@@ -1127,15 +1137,17 @@ async def run(arguments: argparse.Namespace) -> int:
             if rounds:
                 print(
                     f"repeat {repeat} {name} rounds: {rounds['rounds']} over "
-                    f"{rounds['interval_s']:.3f} s, round ms {rounds['round_ms']}, residual "
+                    f"{rounds['interval_s']:.3f} s of the {rounds['seed_s']:.3f} s interval, round ms {rounds['round_ms']}, residual "
                     f"{100 * rounds['residual_fraction']:.1f}%",
                     flush=True,
                 )
                 for segment in SEGMENTS:
                     print(
                         f"  {segment}: {rounds['segments_s'][segment]:.3f} s "
-                        f"({100 * rounds['segments_fraction'][segment]:.1f}%, owner busy "
-                        f"{rounds['segments_owner_busy_s'][segment]:.3f} s) per round "
+                        f"({100 * rounds['segments_fraction'][segment]:.1f}%; busy owner "
+                        f"{rounds['segments_busy_s']['owner'][segment]:.3f}, storage "
+                        f"{rounds['segments_busy_s']['storage'][segment]:.3f}, leader storage "
+                        f"{rounds['segments_busy_s']['leader_storage'][segment]:.3f} s) per round "
                         f"{rounds['segment_ms'][segment]}",
                         flush=True,
                     )

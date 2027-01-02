@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: working
+State: evidence round at HEAD
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -27,7 +27,12 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   (verify restarts on an APFS clone `<state>.verify`, removed after). Synthetic 3-voter round
   checked the tiling's values locally (no build). Next: smokes, trace and default builds.
 - Smokes at 727e318d (light, 2000 records): 270102-035717-e137cf (trace build, `--trace present`),
-  270102-035718-dfc5c5 (default build, `--trace absent`).
+  270102-035718-dfc5c5 (default build, `--trace absent`). Both passed. Trace smoke: every kind on every voter (leader
+  receipts 20, proposals 5, turns 9,896), 5 rounds, residual 0%; its first round spanned the quiet
+  before the seed (the anchor commit at the before snapshot), so rounds now start at the first
+  commit inside the interval, and each segment also reports owner-turn, own-storage and
+  leader-storage busy time (the smoke's `leader_send`, proposed to AppendRequest, was 45 ms mean:
+  whether the leader's journal fills it is what those splits show).
 
 ## Next
 
