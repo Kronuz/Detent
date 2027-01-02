@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: evidence round (diagnostics reverted, main merged); submitting A3 jobs
+State: waiting on jobs 270101-202624-6366e5 270101-202627-76da26 and CI at the head (evidence round at a98eabce)
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
