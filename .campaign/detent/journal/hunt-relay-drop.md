@@ -1,6 +1,6 @@
 # hunt-relay-drop: journal
 
-State: evidence round at HEADSHA
+State: evidence round at 5ecd3b15e116
 Quest: .campaign/detent/quests/hunt-relay-drop.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
