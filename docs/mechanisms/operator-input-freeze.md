@@ -3,7 +3,7 @@
 Release 1 freezes every operator input of detent-authority, detent-relay, detent-agent and detent
 by its effective value (PLAN D235, D236): a later release given release 1's flags, variables and
 files produces the same parsed configuration and the same acts release 1 names. This note is the
-converged design (PLAN D242 and D244, the architecture reviews at Detent:de35bb27, Detent:68de23ef and Detent:01591c31):
+converged design (PLAN D242, D244 and D281, the architecture reviews at Detent:de35bb27, Detent:68de23ef, Detent:01591c31 and Detent:13fa4056):
 today's table made complete and proved so by a door census, a dump no host state reaches, the parse
 through `main`'s own calls, and the launch recorded from the shipped binary. Closure against readers a
 later edit adds (an opaque argument type, one environment door, an import list per image) and `main`'s
@@ -276,7 +276,7 @@ and the dumper) and the sources that reach them. Each own read has a row.
 | `mkdirat`, `openat`, `fchmodat`, `fstat` | agent managed_host.cc `DefaultStore` (D4), relative to `provision_state_dir`'s descriptor | `S/agent`'s entry and identity | no row: test_agent_default_source's swap and planted cases |
 | `geteuid` | completion's `PosixIO`, inlined into founding.cc | none: compared with the staging directories' owner, never a value | no row: a refusal, not a dumped value |
 | `absolute` (cwd) | authority founding.cc | the cwd under a relative `HOME`: the founded `directory` and `settle`'s comparison | no row: founding runs only where no main file is; test_founding's fresh case holds the absolute `directory` |
-| argv | each image's main object (detent_cli/main.cc), through `start`'s `Args<Table>` | every flag | the per-program flag rows |
+| argv | detent_cli's one main object (detent_cli/main.cc), through the image's `program` and `start`'s `Args<Table>` | every flag | the per-program flag rows |
 | files | `load_config`, the role loaders | each key; the config locations | key rows; */--system-location, */user-location |
 
 Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unsetenv`, `environ`,
@@ -285,41 +285,47 @@ Doors no image opens today, or platform doors (Q1): `setenv`, `putenv`, `unseten
 ## Doors of operator input
 
 Every route by which operator input reaches program code passes one check that the toolchain runs
-where the input is delivered (operator-input-doors, the architecture review at Detent:01591c31,
-section 2). A line that takes input directly from where it is delivered (a parameter the runtime
+where the input is delivered (operator-input-doors, the architecture reviews at Detent:01591c31,
+section 2, and Detent:13fa4056, section 3). A line that takes input directly from where it is delivered (a parameter the runtime
 passes, a value a detent_cli or platform interface returns, a file a string literal names) outside
 its program's table is a defect, refused by the compiler, the linker or the import list. A named
 limit is a route that reaches the line only through one of these classes, each a reason no check of
 it can be sound:
 
-- C1, access the language cannot refuse: an explicit specialization of a befriended detent_cli
-  template for the program's own type, a cast or `memcpy` of an object's representation, an ODR
-  violation.
+- C1, access the language cannot refuse: an explicit specialization of any detent_cli template for
+  the program's own type, a cast or `memcpy` of an object's representation, an ODR violation.
 - C2, a name made at run time: characters or numbers assembled into a name, fragments joined at run
   time, `dlsym`, `syscall` and inline assembly, a sysctl MIB, `read(0, ...)`.
 - C3, a second process or a channel the code wired: running a program and reading its output,
   status or files, or reading back the program's own output.
 - C4, code or configuration outside the checked objects: toolchain objects (crt, the compiler
-  runtime), the platform's shared libraries (Q1), the image's entry point and link flags.
+  runtime), the platform's shared libraries (Q1), the image's entry point and link flags, and the
+  build's own flags and definitions (the top CMakeLists.txt's `add_compile_definitions` and
+  `CMAKE_CXX_FLAGS`, which reach every compile, detent_cli's main included).
 - C5, inside an owner: a door's owner object reads more than its row names; the list's unit is the
   object.
+- C6 (D272), a spelling crafted to defeat the lexical source reader, in the import list's `file`
+  and `init` rules only: no other check reads a spelling. main's route is the build's shape, a
+  name is a type rule the compiler runs after the preprocessor, and the table is the image's own
+  record.
 
 | Route | Door and owner | Check | Test |
 |---|---|---|---|
-| argv to `main` | each image's main object (detent_cli/main.cc, compiled into it by `detent_cli_main`), the process's `Argv` | link: a program's own `main` is a duplicate symbol; the import list's `defines main` | args_probes.sh's link check; mutant defines_main |
+| argv to `main` | detent_cli's one main object (`detent_cli_main`, an OBJECT library of detent_cli/main.cc alone: compiled once, from main.hh and what it includes, with no image's text or definition), which makes the process's `Argv` and hands it to the image's `program(Argv)` | link: a program's own `main` is a duplicate symbol; the import list's `defines main` names `detent_cli_main:detent_cli/main.cc.o` in every image of src/ | args_probes.sh's link check, its list of main's sources and the macro image that captures no word; mutants defines_main, main_per_image, main_includes_image |
 | argv and envp to initializers | none; an `init NAME OWNER...` line for a listed exception | import list rule 4: a constructor attribute or an init section's name in an own or pinned source | mutants p1b_constructor (relay main.cc), logger_constructor (the pinned logger.cc); test_release_imports_names |
-| the words after argv[0], compared, indexed, matched by character or named at run time (X1-X4) | `Args<Table>`, made only by `start` from the `Argv` (tests: `detent_cli_testing`, which no image links) | access: no word, index or iterator leaves Args | args_probe shapes 1-4, 21, 23 |
+| the words after argv[0], compared, indexed, matched by character or named at run time (X1-X4) | `Args<Table>`, made only by `start` from the `Argv`, which is opaque to the image's `program` (tests: `detent_cli_testing`, which no image links) | access: no word, index or iterator leaves Args or the Argv | args_probe shapes 1-4, 21, 23, 41 |
 | an entry made beside the table, copied out of it or spelled at run time | `Entry`: its table's `consteval` constant, never copied | access, `consteval` | shapes 5, 6, 13 |
-| an entry outside the table's lists (unlisted, a member template, a flag as a positional, a variable as a flag) | `Flag`, `Positional`, `Variable` tokens: each `consteval`, from an entry of `all` (or `commands`), `positionals` or `variables` | `consteval` membership | shapes 15-19, 26 |
-| the table an image starts | `detent_image` (src/CMakeLists.txt), once per image: its main object starts that table, and the dumper prints it for the role; `start` requires `ProgramTable` (hands to `ConfigInputs`) | compile, and the golden's coverage | shape 30; mutant image_table_spy |
-| a location variable (`XDG_CONFIG_HOME`, `HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR`) | `ConfigInputs::locations`, read only by config.cc's location functions (C5); no token accepts the list, and `Variable` refuses the names in any table | `consteval` | shapes 27-29; test_state_census |
+| an entry outside the table's lists (unlisted, a member template, a flag as a positional, a variable as a flag) or of another kind (the word after a refused flag, a refused variable's value, a live entry read as removed) | `Flag`, `Positional`, `Variable`, `Removed` tokens: each `consteval`, from an entry of its list and of its kind, found through `detail::each` | `consteval` membership and kind | shapes 15-19, 26, 31, 32, 38 |
+| a list that holds another kind or name (a variable in `all`, a flag in `variables`, a name that is no POSIX variable's or is a location's, a name that is not one graphic word) | `ListedTable`, required by every maker of an `Args` (`start`, `testing::args`, `Args::as`), by `census` and asserted by `Args<Table>` | compile, where the table is named | shapes 33-37, 39, 40 |
+| the table an image starts | `start<Table>`, which leaves the census of the table it runs in the image (`__TEXT,__detent_census`, `.detent_census`); `start` requires `ProgramTable` (hands to `ConfigInputs`) | compile; each built image's record equals the dumper's `inputs ROLE` (census_read.py, config_dump.py); the packaged binaries' records against inputs.txt (packaging/rpm/build.sh) | shape 30; args_probes.sh's record through -O2, a link that drops unreferenced sections and strip; mutants image_table_spy, image_only_entry, dumper_table_other, record_dropped |
+| a location variable (`XDG_CONFIG_HOME`, `HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR`) | `ConfigInputs::locations`, read only by config.cc's location functions (C5); no token accepts the list, and a table's `variables` holds only names of `[A-Za-z_][A-Za-z0-9_]*` that are no location's, so `HOME=` (getenv reads to the first `=`) names no entry | `consteval`, and the lists' rule | shapes 27-29, 33-37; test_state_census |
 | the words under a table the program does not name | `as<Other>()` requires `lists<hands_to, Other>`, over `detent_cli::Tables<...>` only | compile | shapes 12, 20 |
 | a command's positionals | `Split::positional(Positional<Table>)`; a table without positionals has no `split` | access | shapes 7-9 |
 | a forwarded argv | `Forwarded`, read only by `exec`, a function | access | shapes 10, 14 |
 | argv[0] | nothing: `Argv` drops it, `Host` has no executable, detent finds its sibling from the platform's record of the image | access | shape 11 |
 | a refusal's text | `Refused` (no `std::exception`), its text private, printed only by `start` as `PROGRAM: TEXT` | access | shape 22; the control's refusal passes `catch (const std::exception&)` |
 | the logging words | `take_logging` requires `LoggingInputs` in `hands_to` and returns named fields | compile | shapes 24, 25 |
-| the environment | `Args<Table>::environment(Variable<Table>)`, through `Environment::read` (config.cc); `getenv` owned by config.cc, the pinned logger's two objects and the dumper | compile, and the import list's owner rule | shape 19, mutants p4_relay_agent_variable, census_environment_object, imports_getenv_outside_owner, imports_x8_config_from_env |
+| the environment | `Args<Table>::environment(Variable<Table>)` and, for a removed variable's presence, `given(Removed<Table>)`, through `Environment::read` (config.cc); `getenv` owned by config.cc, the pinned logger's two objects and the dumper | compile, and the import list's owner rule | shapes 19, 32, mutants p4_relay_agent_variable, census_environment_object, imports_getenv_outside_owner, imports_x8_config_from_env |
 | the C runtime's argv and environment (`_NSGetArgv`, `_NSGetArgc`, `environ`, `__environ`, `_NSGetEnviron`, `secure_getenv`, `setenv`, `putenv`, `unsetenv`, `clearenv`) | doors with no owner; `program_invocation_name`, `__progname` and `__libc_stack_end` fail as unclassified | import list | mutants imports_nsgetargv, imports_x10_dependency_environ |
 | `getauxval`, `__getauxval` (`AT_EXECFN`) | doors, their owners the objects CI's Linux census names | import list | mutant imports_getauxval (relay main.cc) |
 | a library call that reads the environment: a shell (`system`), `popen`, a named locale (`setlocale`, `newlocale`, `std::locale(name)`), the time zone (`localtime`, `tzset`) | doors with no owner; `popen` unlisted | import list | mutants imports_x7_launch_shell, imports_x9_setlocale |
@@ -330,18 +336,18 @@ it can be sound:
 | configuration files | `Location` through `ConfigInputs`; the strict loaders refuse a key their schema lacks | the golden, the census of fields | test_release_config_effective |
 | a dependency's own reads | the same rules over its objects and sources, at its pin | import list | mutants imports_x10_dependency_environ, logger_constructor |
 | a configure result's fields | `fields()` beside each struct, which every TU that defines it compiles | compile, in every flavor | binding_probes.py |
-| coverage | `inputs ROLE` prints the closure of the program's table over `hands_to`, every list a token accepts | the golden, config_dump.py | test_release_config_effective |
+| coverage | the image's census: every entry of every list of its table and of each table its `hands_to` reaches, unfiltered, written through `detail::each`, the enumeration the tokens read; `inputs ROLE` prints the same generator's lines, and inputs.txt names each by a row or excludes it with its reason | the golden, config_dump.py on the image's record | test_release_config_effective; mutant removed_entry |
 
 Named limits, each with its class and why no check of the route can be sound:
 
 | Limit | Class | Why no check is sound |
 |---|---|---|
-| a specialization of a befriended detent_cli template for the program's own type (`Args<T>`, `start`, the tokens, `lists`); an object's bytes by cast or `memcpy` | C1 | the language admits a specialization for a new type as a friend of whatever befriends the template, and access control does not cover representation |
+| a specialization of any detent_cli template for the program's own type (`Args<T>`, `start`, the tokens, `lists`, `detail::each`, `census`); an object's bytes by cast or `memcpy` | C1 | the language admits a specialization for a new type, as a friend of whatever befriends the template, and access control does not cover representation. A specialization of `census` or of `each` writes the same false record into the image and the dumper; one of `start` alone is caught, its record differing from the dumper's table or missing |
 | a name built from characters, numbers or fragments at run time; `dlsym`; `syscall` and assembly; a sysctl MIB; `read(0, ...)` | C2 | the name exists only in run-time values: no symbol, literal or type carries it |
 | another program run to read for the caller (an `exec` by an owner); the program's own output read back | C3 | the reading line reads a pipe or a file like any other data; telling them apart needs flow analysis across processes |
-| toolchain objects, the platform's shared libraries (Q1), the entry point and link flags | C4 | outside the objects and sources the build checks; their symbols are still classified |
+| toolchain objects, the platform's shared libraries (Q1), the entry point and link flags; the build's own flags and definitions (`add_compile_definitions` and `CMAKE_CXX_FLAGS` in the top CMakeLists.txt: a `-D` or `-include` there reaches main's compile as it reaches every other) | C4 | outside the objects and sources the build checks; their symbols are still classified. They are build configuration, one reviewed file, and no image's target property reaches main's compile. The census record depends on the link keeping its section, and fails safe: an image with no record FAILs |
 | a door's owner object reading more than its row (a second `getenv` in config.cc, `getauxval`'s other entries in its owner) | C5 | the list's unit is the object; a function-level unit (-ffunction-sections) is a cost choice, not soundness |
-| a spelling crafted to defeat the lexical source reader: a literal made by `#` (`STR(/proc/self/auxv)`), a macro's literal joined with the next (`ROOT "oc/self/stat"`), an attribute pasted by `##` (`CAT(constr, uctor)`) | C6 (D272) | the reader reads tokens as written, and only the preprocessor knows what a macro makes: a macro can build any spelling from pieces no lexical rule tells from ordinary tokens, so a lexical check of it is a pattern, never a rule. A literal or attribute spelled as written, after any token and at any offset, is read (test_release_imports_names) |
+| a spelling crafted to defeat the lexical source reader: a literal made by `#` (`STR(/proc/self/auxv)`), a macro's literal joined with the next (`ROOT "oc/self/stat"`), an attribute pasted by `##` (`CAT(constr, uctor)`) | C6 (D272), the import list's `file` and `init` rules only | the reader reads tokens as written, and only the preprocessor knows what a macro makes: a macro can build any spelling from pieces no lexical rule tells from ordinary tokens, so a lexical check of it is a pattern, never a rule. A literal or attribute spelled as written, after any token and at any offset, is read (test_release_imports_names). No other door reads a spelling: a variable's name is checked by the compiler after `#`, `##` and joined literals, main is compiled apart from every image, and the table is read from the built image |
 
 Out of scope, not limits: FreeBSD, which runs no list.
 
@@ -350,32 +356,45 @@ Out of scope, not limits: FreeBSD, which runs no list.
 A reader outside a program's table does not compile, and only detent_cli holds argv (operator-input-doors,
 the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
 
-1. detent_cli owns the process's one `main` (src/detent_cli/main.cc), which `detent_cli_main`
-   (src/CMakeLists.txt) compiles into each image with the image's table: `detent_image` names, once
-   per image, its main.cc, the namespace of its `configure`, `run` and `refuse` and its table
-   (detent-agent's `AgentInputs`, detent's `GetInputs`, each daemon's `process::Inputs`). The main
-   object includes the process part of that main.cc, makes the move-only `Argv` (main.hh; its one
-   maker in an image is `::main`, and it drops argv[0]) and calls
-   `start<TABLE>(Argv, NS::configure, NS::run, NS::refuse)`, so no program chooses the table its
-   image starts. A program's own `main` is a duplicate symbol at link time, and the import list's
-   `defines main` names each image's main object. `start` requires a table that hands its words to
-   `ConfigInputs` (`ProgramTable`: the location variables print in every program's closure), builds
+1. detent_cli owns the process's one `main` (src/detent_cli/main.cc), compiled once:
+   `detent_cli_main` (src/CMakeLists.txt) is an OBJECT library of that file alone, which links
+   nothing and takes no image's property, so its text is main.hh and what main.hh includes
+   (args.hh, census.hh, host.hh) and no image's source, include path or definition reaches it. It
+   makes the move-only `Argv` (main.hh; its one maker in an image is `::main`, and it drops
+   argv[0]) and calls `detent_cli::program(Argv)`, which each image defines below its settings
+   part as `start<TABLE>(std::move(argv), configure, run, refuse)` (detent-agent's `AgentInputs`,
+   detent's `GetInputs`, each daemon's `process::Inputs`). `program` can only hand the Argv on: it
+   is opaque to it, and `start` is its one reader. `detent_cli_main(TARGET ROLE)` gives an image
+   the object and records `TARGET=ROLE` in `DETENT_CLI_MAINS`, which the census test reads. A
+   program's own `main` is a duplicate symbol at link time, and the import list's `defines main`
+   names `detent_cli_main:detent_cli/main.cc.o` in every executable of src/. `start` requires a
+   table that hands its words to `ConfigInputs` (`ProgramTable`: the location variables print in
+   every program's census), leaves that table's census in the image (below), builds
    `Host::live()` and the program's one `Args<Table>` from the Argv, and calls
-   `run(configure(host, args))`. A4's dumper reads the same `detent_image` list for its roles, so
-   `inputs ROLE` prints the table the image starts. The dumper keeps its own `main` and links no main object.
-   Tests make their words with `detent_cli_testing` (`testing::args`, `testing::argv`,
-   `testing::text`), non-inline in testing.cc, which no image links.
+   `run(configure(host, args))`. The dumper keeps its own `main`, links no main object and names
+   each role's table itself; the equality of its `inputs ROLE` with the image's record is what
+   ties the two. Tests make their words with `detent_cli_testing` (`testing::args`,
+   `testing::argv`, `testing::text`), non-inline in testing.cc, which no image links.
 2. `detent_cli::Args<Table>` (src/detent_cli/args.hh) holds the words; no word, index or iterator
    leaves it but through a reader, and its constructor is private to `start`, the readers that
-   hand words on (`as`, `split`) and the test library. Every reader takes a token: `Flag<Table>`
-   (an entry of `all`, or of `commands`, the words configure reads before `check`: help, version,
-   detent's and detent-agent's commands), `Positional<Table>` (of `positionals`) or
-   `Variable<Table>` (of `variables`). Each token's constructor from an entry is `consteval` and
-   fails unless the entry's address is in its list, so an entry in no list, a member-template entry,
-   a flag read as a positional or a variable read as a flag does not compile, and `inputs ROLE`
-   prints every entry a reader can take: each list's (`flag`, `command`, `positional`, `env`), which
-   inputs.txt names by a row or excludes with its reason. The entry itself is its table's `consteval` constant, never
-   copied.
+   hand words on (`as`, `split`) and the test library. Every reader takes a token, and each token
+   takes only its kind: `Flag<Table>` a mode or value entry of `all`, or of `commands` (the words
+   configure reads before `check`: help, version, detent's and detent-agent's commands);
+   `Positional<Table>` a positional entry of `positionals`; `Variable<Table>` a variable entry of
+   `variables`; `Removed<Table>` a refused entry of `all` or `variables`, which only `given`
+   reads, for presence. Each token's constructor from an entry is `consteval` and fails unless
+   the entry's address is in its list and its kind is the token's, so an entry in no list, a
+   member-template entry, a flag read as a positional, a variable read as a flag, the word after
+   a refused flag or a refused variable's value does not compile. Each list holds only its kinds
+   (`detail::admits`: `all` mode, value and refused entries; `commands` mode entries;
+   `positionals` positional entries; `variables` variable and refused entries named
+   `[A-Za-z_][A-Za-z0-9_]*` and no location; `locations` the four location variables; every name
+   one graphic ASCII word), a rule every maker of an `Args` requires of its table (`ListedTable`)
+   and `Args<Table>` asserts, so a table that breaks it is refused where it is named. The tokens,
+   that rule and the census read a table only through `detail::each`, its one enumeration: an
+   entry a token takes is a line of the census, which prints each list's (`flag`, `removed-flag`,
+   `command`, `positional`, `env`, `removed-env`) and which inputs.txt names by a row or excludes
+   with its reason. The entry itself is its table's `consteval` constant, never copied.
 3. The tables: detent-authority's and detent-relay's `process::Inputs` (their main.cc), detent-agent's
    `AgentInputs`, detent's `GetInputs` and detent set's `SetInputs` (src/detent_agent/config.hh),
    `detent_cli::ConfigInputs` (`--config`, `--system` and the location variables) and
@@ -398,7 +417,10 @@ the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
    prints it as `Table::kProgram: TEXT` and returns `Table::kRefusedStatus` (EX_USAGE for the relay
    and the authority, 1 for detent-agent, detent and detent set), the texts, order and statuses of
    release 1. A removed option (`detent_cli::RemovedOption`, the authority's `--workers` and
-   `DETENT_AUTHORITY_WORKERS`) is a `Kind::refused` entry and variable, refused by `reject_removed`.
+   `DETENT_AUTHORITY_WORKERS`) is a `Kind::refused` entry of `all` and of `variables`: configure
+   reads whether each is given (`given(Removed<Table>)`: the word among the words, the variable
+   set and not empty) and `reject_removed` refuses it. No reader answers a refused entry's word or
+   value, and `check` refuses its word.
 6. The environment door is `Args<Table>::environment(Variable<Table>)`: its one reader is
    `detent_cli::Environment::read`, private, defined in config.cc (getenv's one owner among the
    shipped images' own objects), friend of `Args`. Unset and empty both answer none. Each table lists
@@ -406,9 +428,11 @@ the architecture review at Detent:01591c31, sections 3.1-3.3 and 3.6):
    managed, generation and reader variables, set's `DETENT_PRODUCER_CONFIG`). `XDG_CONFIG_HOME`,
    `HOME`, `XDG_STATE_HOME` and `XDG_RUNTIME_DIR` are `ConfigInputs::locations`, a list no token
    accepts: only config.cc's location functions read them, through a file-static reader in the same
-   object (C5). `Variable`'s `consteval` constructor refuses any table's entry with one of those
-   names (`kLocationVariables`, args.hh) or with a NUL in its name, so the compiler checks the name
-   after `#`, `##` and joined literals (args_probe shapes 27-29). configure stores each variable's
+   object (C5). `Variable`'s `consteval` constructor and the lists' rule admit in `variables` only
+   a name of `[A-Za-z_][A-Za-z0-9_]*` that is none of those (`kLocationVariables`, args.hh): the
+   name getenv reads is exactly the entry's on every libc (no `=`, which macOS's getenv reads up
+   to, no NUL, no empty name), and the compiler checks it after `#`, `##` and joined literals
+   (args_probe shapes 27-29, 33-37, 39, 40). configure stores each variable's
    value in its result (detent-agent's and detent's `Settings::variables`, the authority's
    `Request::variables`), so `run` receives values, not the door; setenv, putenv, unsetenv and
    clearenv are doors with no owner, so the environment does not change within the process. The
@@ -443,13 +467,46 @@ getenv calls, which config_dump.py's coverage reads; each location and the confi
 lookup searched (`ConfigFile::searched`, each program's `config_path`) are dump lines, and the
 location variables are rows (inputs.txt names those a program's lookup never reads).
 
+## The census an image carries
+
+The table an image starts is read from the image, not from a list beside it (the architecture
+review at Detent:13fa4056, section 3.2):
+
+1. `census<Table>()` (src/detent_cli/census.hh, `consteval`) writes the record of a table: the
+   frame `DETENT-CENSUS 1`, `table PROGRAM`, one `KIND NAME` line for every entry of every list
+   of the table and of each table its `hands_to` reaches, and `end`. It filters nothing and reads
+   the table through `detail::each`. `LoggingInputs`' lines are its spellings as `take_logging`
+   matches them (`-v` to `-vvv`, each value flag alone and with `=`).
+2. `start<Table>` holds that record in the image's `__TEXT,__detent_census` (Mach-O) or
+   `.detent_census` (ELF) section and references it from its code, so the record is of whatever
+   table the image's own compile instantiates `start` with, under the image's own definitions,
+   and a link that drops unreferenced sections (`-dead_strip`, `--gc-sections`) or a strip keeps
+   it. An image that starts two tables carries two records.
+3. tests/release/compat/census_read.py reads the section of a built file (Mach-O and ELF, no
+   tool but the standard library): the records' programs and the union of their lines. A file with
+   no section, no record or a malformed one is an error, never an empty census.
+4. test_release_config_effective passes every `DETENT_CLI_MAINS` image (the four programs and
+   the tests' twins, each with its role) as `--image ROLE=IMAGE`, and config_dump.py holds each
+   image's lines equal to the dumper's `inputs ROLE`, line by line in both directions, and set's
+   lines within the agent image's, before it reads coverage from them. get's `env PATH` is the
+   exec door's line, no table entry, added after the equality. A census that differs or is
+   missing fails and ends the run before coverage.
+5. packaging/rpm/build.sh extracts the RPMs it built and runs `config_dump.py census` on the four
+   packaged binaries against inputs.txt: every line of a shipped binary's record has a row or an
+   exclusion, with the package's own compiler and flags and no dumper.
+
+A forged record in the section can only add lines, each of which needs a row. Main's object
+carries no record.
+
 ## Import list
 
 The linker and the sources hold the environment and the platform's other doors (operator-input-doors,
 the architecture review at Detent:01591c31, sections 3.1, 3.4 and 3.5): an object that reads a door
 imports its symbol, however the read is spelled, and a file or an initializer is spelled in a source.
-test_release_imports checks each shipped image (detent, detent-agent, detent-authority, detent-relay)
-and release_config_dump against tests/release/imports/imports.txt:
+test_release_imports checks each shipped image (detent, detent-agent, detent-authority, detent-relay:
+every executable of src/, whichever object gives it its main) and release_config_dump against
+tests/release/imports/imports.txt. A `defines NAME OWNER...` line names the only objects that may
+define a symbol: `main` is detent_cli_main's object and the dumper's.
 
 1. Every symbol the image leaves undefined (`nm -u`; ELF: its dynamic symbols) has a line: `c NAME`
    or `c++ NAME`, a symbol that is no door, or `door NAME OWNER...`. An unlisted one fails, so a
@@ -537,6 +594,7 @@ reads (C3), a read inside a shared library the image loads (Q1) and the toolchai
 | The corpus's `@UID@` renders as 60123, the dumper host's UID | a golden that changes with the recording account | the golden with and without the publisher account; mutant corpus_uid_host |
 | get/--reader-validation is a KEYS `-` row: accepted, changing nothing of get's own; its forwarding is launch.sh's sibling-every-flag | a row keyed by a value get no longer prints (the flag is the agent's, forwarded) | mutants get_validation_refused (the row does not load), launch_reader_validation_dropped (the record) |
 | Round 3 (the architecture review at Detent:01591c31): detent_cli's one `main` and `Argv`; `Flag`, `Positional`, `Variable` tokens and `lists`; `Args::environment` and `Refused`; `LoggingInputs`; `fields()` beside each struct; the import list's source reader and rule 4; doors `detent_cli::exec`, `getauxval`, `stdin` | design r2 D5-D12, row 310, A1; D8 is a C3 limit | args_probes.sh on Clang and GCC 16 (26 shapes and the duplicate `main`); binding_probes.py (74 probes in five flavors); test_release_imports_names; mutants p1b_constructor, logger_constructor, p6_exec_shell, imports_stdin, imports_getauxval (Linux), p3a_proc_tail, p3_proc_directory, p3_proc_path_join, p3_proc_root_join, p3_proc_append, and round 2's import mutants at the round's code |
+| Round 5 (D281, the architecture review at Detent:13fa4056), three changes: (1) each image carries the census of the table it starts, read from the built image and held equal to the dumper's table; (2) main is compiled once, an OBJECT library that calls the image's `program(Argv)`; (3) each token takes only its kind and each list holds only its kinds, all through one enumeration, `detail::each` | by construction, the classes of design r4 D23-D27: D14's (D23: an entry a reader takes is a census line, since tokens and census share the enumeration and the census filters nothing), D18's (D24: a variable's name is a whitelist the compiler checks), D16's (D25: no image's text or definition reaches main's compile) and D15's (D26, D27: the table checked is the one in the image, made by the image's own compile, with no role-to-table list). The named limits stay C1-C6, none added | args_probes.sh on Clang and GCC 16 (shapes 31-41, main's sources, the macro image, the record through `-O2`, dropped sections and strip); test_release_config_effective on seven images; mutants image_table_spy, image_only_entry, dumper_table_other, record_dropped, removed_entry, main_per_image, main_includes_image, defines_main; rpm.yml's census of the packaged binaries |
 
 Superseded by the architecture reviews: design r3 F1 and F2 (rules over text), the structural test,
 the registry (D1, D2, D8) and its S mutants; the dump's launch rows, their `argv0:` and `exec:` tokens
