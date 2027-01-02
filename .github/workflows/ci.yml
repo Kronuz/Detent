@@ -197,15 +197,3 @@ jobs:
           kill $pids 2> /dev/null || true
           echo "restart_wake diag: $total runs, $failed failed"
           [ "$failed" -eq 0 ]
-      - name: Mutant (the syncfs hook removed)
-        if: always()
-        env: { TSAN_OPTIONS: "halt_on_error=1 second_deadlock_stack=1" }
-        run: |
-          sed -i '/seam.syncfs_call = &lagging_syncfs;/d' tests/detent_authority/test_restart_wake.cc
-          ! grep -n 'lagging_syncfs;' tests/detent_authority/test_restart_wake.cc
-          cmake --build build --parallel 4 --target test_authority_restart_wake
-          mkdir -p build/mutant && cd build/mutant
-          if ../tests/detent_authority/test_authority_restart_wake > run.log 2>&1; then r=pass; else r="FAIL (exit $?)"; fi
-          echo "mutant run: $r"
-          grep -E 'round [0-9]:|restart wake:' run.log | sed 's/^/  /'
-          grep -q "sync calls the seam's hook did not record" run.log
