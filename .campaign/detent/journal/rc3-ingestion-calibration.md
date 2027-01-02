@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: waiting on jobs 270101-211105-8ebb9c 270101-211110-e3e3ef 270101-211116-aaf1fb 270101-211121-591efb 270101-211127-9686e9 270101-211133-832c43 270101-211020-fe1c41 270101-211027-43027c 270101-211211-342f95 270101-224744-6a4818
+State: waiting on jobs 270101-231132-729865 270101-231134-6186e8 270101-231136-1dac88 270101-231138-ba3f79 270101-231141-5910aa 270101-231143-7a22ed 270101-231145-3857d4 270101-231147-b65264 270101-224744-6a4818
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -60,13 +60,13 @@ rule 1 already says the 500k rows count once the difference is explained, so it 
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-211105-8ebb9c, 270101-211116-aaf1fb, 270101-211127-9686e9, strict verifies 270101-211110-e3e3ef, 270101-211133-832c43, 270101-211121-591efb (pending) |
-| A2 | 270101-211105-8ebb9c, 270101-211116-aaf1fb, 270101-211127-9686e9 (pending) |
-| A3 | 270101-211020-fe1c41, 270101-211027-43027c (pending) |
+| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa, strict verifies 270101-231134-6186e8, 270101-231143-7a22ed, 270101-231138-ba3f79 (pending) |
+| A2 | 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa (pending) |
+| A3 | 270101-231145-3857d4, 270101-231147-b65264 (pending) |
 | A4 | A/A pair 270101-191546-d522d8 (3.030, 3.277 s; its baseline check against seeding-waits failed as the doc explains), rerun 270101-224744-6a4818 (pending); gap accounted in docs/perf/ingestion-calibration.md "A4" |
 | A5 | [decision] D286 |
 
-Build check 270101-211211-342f95 (pending). Examined, superseded by the head round (code moved
+Build check 270101-211211-342f95 passed at 5b240533. The first head round (270101-211105-8ebb9c .. 270101-211027-43027c) failed in argparse: zsh passed the shared arguments as one word; resubmitted with them inline. Examined, superseded by the head round (code moved
 by the merge and the doc): 270101-191803-bdd683, 270101-191808-bf6c09, 270101-191812-1559d0,
 270101-191817-904380, 270101-191822-d6987f, 270101-191826-132852, 270101-191830-00d9a4,
 270101-191834-3a1bdd (all passed; the doc's rows). Smokes 270101-183423-180dea, 270101-184537-ea9641,
