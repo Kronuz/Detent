@@ -141,8 +141,99 @@ The seed is latency-bound by its closed loop: four producers with one command ou
 (overlap 3.86 server, 3.99 client) finish a transaction per 171 to 180 ms from admission to ready,
 so throughput is 4 / 0.178 s = 22 receipts/s, 2,750 to 2,880 ops/s. Inside that latency the
 leader's journal is busy 46 to 48% of the time, about two-thirds of it in `F_FULLFSYNC` at 10 to
-11 ms per write; the other half of each round is spent outside the leader's storage and is not
-attributed here. Two fixes follow, each its own quest with its cost measured first: attribute the
-residual per round (leader journal, follower journal, owner turns, replication) with per-round
-timestamps, then remove its largest serial term; the 100 directory-listing jobs per round are a
+11 ms per write; the other half of each round is spent outside the leader's storage, and
+"Round attribution" below places it per round. The 100 directory-listing jobs per round are a
 2.5% term.
+
+## Round attribution
+
+### The round trace
+
+A build with `-DCMAKE_CXX_FLAGS=-DDETENT_ROUND_TRACE` compiles a per-voter event trace into
+`service_runtime.cc`; a default build compiles none of it (no input, no branch, no file). Each
+voter appends 32-byte records (steady-clock ns, kind, three values) from its start and writes them
+once at stop to `<journal directory>.round-trace`. All voters share the host's steady clock, so
+their events order without mapping.
+
+| Kind | Site | Values |
+|---|---|---|
+| JobAdmitted, JobEnded | a storage job's admission and its driver's end | first primitive kind; settlement ns |
+| Send | the owner's `take_network_actions()` | AppendRequest or AppendResponse; peer; last or matched index |
+| Commit | after `node.service`, when `committed()` rises | committed, applied |
+| Receipt | a Command's completion | completion index, request id |
+| Turn | each owner turn | duration, CPU ns |
+| Admitted, Taken, Proposed | HTTP admission, the owner taking the Command from its queue, `propose_prepared` accepted | proposal id, tasks |
+
+`--trace present` reads the three traces and checks every kind on every voter; `--trace absent`
+checks a default build writes none. The harness tiles each interval between two leader commit
+advances along the round's critical path: the previous commit, the first receipt after it, the
+next proposal's HTTP admission, the owner taking it, the proposal, then the quorum's
+second-completing branch (the leader's first Write job after the proposal, or a follower's request
+send, append job and AppendResponse), and the commit. Segments end at these events, so they
+tile the round exactly; a round missing an event is `unplaced`, the residual. Inside each segment
+the harness also reports the time the segment's process ran owner turns or storage jobs, and the
+time the leader's storage ran; those overlap and are never added.
+
+### Results
+
+Three strict seeds of the trace build at `Detent:b31d0924`, each followed by its restart-and-verify
+job on the kept state (all exit 0, all 500,000 definitions and every receipt verified): r1
+270102-040915-b04b1f (verify 270102-040918-0c2fb2), r2 270102-040920-2594db (270102-040924-19faab),
+r3 270102-040926-a083e4 (270102-040929-cc629b). The trace tests are 270102-040857-bc5071 (trace
+build: every kind on every voter) and 270102-040900-c09286 (default build: no trace file).
+
+| Run | Seed | Rounds | Round ms p10 / p50 / p90 / mean | Unplaced |
+|---|---|---|---|---|
+| r1 | 178.490 s | 1,049 | 130.3 / 151.4 / 213.3 / 170.0 | 0.0% |
+| r2 | 179.296 s | 1,048 | 127.2 / 150.9 / 212.9 / 170.9 | 0.0% |
+| r3 | 180.340 s | 1,053 | 126.0 / 152.4 / 214.5 / 171.1 | 0.0% |
+
+The traced seeds (178.5 to 180.3 s) fall inside the untraced runs' 173.4 to 180.2 s above; the
+trace's cost was not A/B-measured. Every round of the three runs is placed; the rounds cover all
+but 0.13 to 0.16 s of each seed (the time before the first commit inside it).
+
+Per round, mean ms (share of the round) and what ran inside it, r1 to r3:
+
+| Part | Segment | ms per round | Share | Busy inside |
+|---|---|---|---|---|
+| Commit to reply | `receipt`: commit advance to the first receipt | 42.0 to 47.5 (p50 39.7 to 42.8) | 24.6 to 27.9% | leader owner 13.6 to 15.7, leader storage 8.5 to 9.5 |
+| Client, TLS, HTTP | `client_and_http`: receipt to the next proposal's admission | 5.4 to 5.6 | 3.2 to 3.3% | client work |
+| Batch hold | `batch_hold`: admission to the owner taking it | 3.2 to 4.6 (p50 5.1) | 1.9 to 2.7% | the owner's 5 ms hold |
+| Encode and seal | `encode_and_seal`: taken to proposed | 6.9 to 8.0 | 4.0 to 4.7% | leader owner 2.1 to 3.2 |
+| Leader storage before the send | `leader_send`: proposed to the AppendRequest | 31.2 to 32.9 (p50 25.1 to 25.2) | 18.4 to 19.2% | leader storage 28.5 to 29.8 (90 to 92%) |
+| Transit to the follower | `to_follower`: the send to the follower's append job | 4.1 to 5.8 (p50 0.53 to 0.56) | 2.4 to 3.4% | follower owner 3.4 to 5.1 |
+| Follower journal | `follower_write`: its append job | 22.8 to 23.9 (p50 20.5 to 20.7) | 13.4 to 14.0% | follower storage, all of it |
+| Follower reap and ack | `follower_reaping`, `follower_ack` | 1.5 to 1.8 | 0.9 to 1.0% | |
+| Leader storage after the ack | `to_commit`: the ack to the commit advance | 45.9 to 48.6 (p50 40.2 to 40.3) | 27.0 to 28.4% | leader storage 37.3 to 39.5 (81%), leader owner 7.5 to 7.8 |
+
+The leader's own append is never the second-completing branch: its first Write job after the
+proposal settles before either follower acks in every round, so `leader_queue`, `leader_write`
+and `leader_reaping` are 0 in all three runs. What the commit waits on after the ack is the
+leader's later storage jobs: 81% of `to_commit` is leader storage.
+
+The leader's storage is busy 81.9, 84.6 and 85.2 s inside the rounds, 78.1 to 80.9 ms per round
+(45.9 to 47.3%), which is all of its settlement (81.98, 84.71, 85.27 s): none of the leader's
+storage runs off the round's path. Only 1.0 to 1.4 ms per round of it overlaps a follower's
+journal. The round is serial: the leader's journal (29 ms), then the AppendRequest and a
+follower's journal (28.5 to 30.9 ms with transit and ack), then the leader's journal again (37 to
+40 ms), then the reply and the next proposal's client, hold and encoding (59 to 64 ms).
+
+Idle on the path, time in which the segment's process runs neither an owner turn nor a storage
+job, is 20.3 to 21.5% of the rounds at least and 31.4 to 33.3% at most (the two busy measures
+overlap). Client, TLS and the batch hold account for 5.6 to 5.9 points of it by design. The rest
+is mostly commit to reply: 19.7 to 22.3 ms per round in which the leader neither turns nor
+stores; the trace places that wait after the commit and before the reply but does not name it.
+
+### The largest part
+
+The leader's serial storage on the commit path, 78 to 81 ms of each 170 to 171 ms round (46 to
+47%), of which 66 to 69 ms sit between the proposal and the commit (`leader_send` and
+`to_commit`) and never overlap the followers' journals. The untraced runs above measure about
+4.5 Write jobs per round of 5 ms of `pwrite` and 10 to 11 ms of `F_FULLFSYNC` each, plus the
+directory listings; the trace does not say which of them the AppendRequest and the commit advance
+wait for, since it records a job's first primitive only.
+
+Two bounds follow from the measured parts. Sending the AppendRequest at the proposal, beside the
+leader's journal, removes at most the follower branch's 28.5 to 30.9 ms per round (17 to 18%). One
+Write job per round instead of about 4.5 removes at most 3.5 x 15.5 = 54 ms (32%). The second
+largest part, commit to reply at 42 to 48 ms, holds the path's unnamed 20 to 22 ms of idle.

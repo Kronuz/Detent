@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: waiting on jobs 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4, 270102-040929-cc629b
+State: ready to land
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -38,14 +38,32 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   270102-040920-2594db, 270102-040926-a083e4 (after the trace test), strict behavioral verifies
   270102-040918-0c2fb2, 270102-040924-19faab, 270102-040929-cc629b (each after its seed). State
   dirs `.scratch/rc3-round-attribution/trace-500000-rN` in the home.
+- Round at ef978269 ended, all exit 0 (logs read whole). Seeds r1-r3 178.490, 179.296, 180.340 s;
+  1,049, 1,048, 1,053 rounds, mean 170.0-171.1 ms, p50 150.9-152.4 ms, unplaced 0.0%; verifies
+  read all 500,000 after restart (10.4-10.7 s). Trace test: every kind on every voter; default
+  build: `trace absent: None`. Written up in docs/perf/ingestion-calibration.md "Round attribution".
 
 ## Next
 
-1. On the lead's ruling: write the lifecycle table of the round trace (events x sites) in
-   docs/perf/ingestion-calibration.md, commit, State "blocked on lead: design check"; then the
-   runtime trace, a light smoke (2000 records, every event kind non-zero on every voter), the
-   harness's round attribution, three strict 500k seeds at one commit with verifies `--after`.
-2. Fold in F2 (rc3-ingestion-calibration): the verify copies the kept state per attempt.
+1. Nothing for the contributor: the lead writes A3's PLAN.md row from the proposal below and lands.
+
+## A3 proposal (for the lead's PLAN.md row)
+
+Largest part: the leader's serial storage on the commit path, 78.1-80.9 ms of each 170.0-171.1 ms
+round (45.9-47.3%, r1-r3), all of its settlement (none runs off the path) and overlapping a
+follower's journal by only 1.0-1.4 ms per round. 65.7-69.3 ms of it lie between the proposal and
+the commit: 28.5-29.8 ms before the AppendRequest leaves (`leader_send`, 90-92% leader storage) and
+37.3-39.5 ms after the follower's ack (`to_commit`, 81%). The leader's own first Write after the
+proposal is never the quorum's second branch; the commit waits on its later jobs.
+
+Fix quest (proposed): "the leader's journal leaves the replication path". Step 1 (measure): tag
+each leader storage job with what it serves (entry append, its sync, commit or applied record,
+listing) so the trace names the jobs `leader_send` and `to_commit` wait on. Step 2 (fix) by that
+result: send the AppendRequest at the proposal beside the leader's journal (bound: the follower
+branch, 28.5-30.9 ms per round, 17-18%), and/or one Write job per round instead of about 4.5
+(bound: 3.5 x 15.5 = 54 ms, 32%). Attributed cost: 65.7-69.3 ms per round (38.5-40.5%).
+Second part, for a later quest: commit to reply, 42.0-47.5 ms (24.6-27.9%), holding 19.7-22.3 ms
+per round in which the leader neither turns nor stores (unnamed by this trace).
 
 ## Blocked on
 
@@ -99,14 +117,29 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| <A1> | <from `campaign brief`> |
+| A1 | 270102-040857-bc5071, 270102-040900-c09286, 270102-040915-b04b1f, 270102-040918-0c2fb2, 270102-040920-2594db, 270102-040924-19faab, 270102-040926-a083e4, 270102-040929-cc629b |
+| A2 | `docs/perf/ingestion-calibration.md` "Round attribution": every round of r1-r3 tiled into named parts, unplaced 0.0%, with the job ids above |
+| A3 | the "A3 proposal" section of this journal; the lead writes the PLAN.md row |
+
+Other jobs examined: smokes 270102-035717-e137cf (trace build) and 270102-035718-dfc5c5 (default
+build), both passed at 727e318d, superseded by the round at ef978269.
 
 ## Result
 
-<When the round's jobs pass: what changed, its measured effect with numbers and the jobs behind them,
-and what it leaves open. Results and how it works go in the docs of the repository it changed
-(docs/perf/, docs/mechanisms/, a library's own); name them here. `campaign map` shows this.>
+What changed: a compiled-in round trace in `src/detent_authority/service_runtime.cc` (only under
+`-DDETENT_ROUND_TRACE`; a default build compiles none of it), the harness's `--trace present|absent`
+check and per-round attribution in `tests/detent_system/run_ingestion_calibration.py`, and F2 (the
+verify restarts on an APFS clone of the kept state). Results: docs/perf/ingestion-calibration.md
+"Round attribution". D286's 52-54% residual is placed: each 170-171 ms round is serial, the
+leader's journal 29 ms, the follower branch 28.5-30.9 ms, the leader's journal again 37-40 ms,
+then commit to reply 42-48 ms and the next proposal's client, hold and encoding 15.5-18.2 ms. The
+leader's storage is 46-47% of the round and entirely on its path. Open: the 20-22 ms unnamed wait
+between commit and reply, and which leader jobs the send and the commit wait on (A3 proposal).
 
 ## Rulings I made
 
-<Decisions inside the quest's scope, so the reviewer can check them.>
+- A2's residual is the harness's `unplaced` (rounds the path cannot tile): 0.0%. The stricter idle
+  on the path (neither owner turns nor storage in the segment's process) is reported beside it,
+  20.3-33.3%, with its location (commit to reply), not hidden inside the placed parts.
+- No kind split of leader jobs within segments: the traces are not kept (only summary.json), and
+  the trace records first primitives only; the fix quest's first step measures it.
