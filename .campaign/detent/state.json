@@ -4330,11 +4330,12 @@
       "at": "2026-11-24T07:27:28",
       "by": "campaign",
       "closed": "legacy-h: round 3 in progress (D154); rpc-host-stream-gap: reruns cited, waits on CI at c363ad4; pipelined-sim: waits on CI at 0301530",
-      "id": "msg-329",
+      "id": "msg-1819",
       "settles": {
         "todo": "94a61dfe"
       },
-      "text": "to do, critical path first:\ntodo: review legacy-h (its journal says ready for review (fix round 2 at `Detent:1417f2ad`; jobs 261124-004900-19d2cc 261124-004904-f88615 261124-004922-fda728 261124-004912-db1945 261124-004932-574229 queued; slow-once reruns native); then launch its correctness and design review; new): `campaign set legacy-h status=review`\ntodo: finish consensus-rpc-host-stream-gap (nothing moved it for 2 h: ready for review; review accepted at consensus:e416bb0; lands after xapiand:consensus-join-v2; to land: criteria without evidence at c363ad4492a2: A1-A3 (`campaign status consensus-rpc-host-stream-gap` lists them); new): `campaign status consensus-rpc-host-stream-gap`\ntodo: finish consensus-driver-pipelined-sim (nothing moved it for 2 h: ready for review (A3: CI run 45407143806 at consensus:8f21d10 was queued when written); to land: criteria without evidence at 03015302a970: A1-A3 (`campaign status consensus-driver-pipelined-sim` lists them); listed 32 min): `campaign status consensus-driver-pipelined-sim`"
+      "text": "to do, critical path first:\ntodo: review legacy-h (its journal says ready for review (fix round 2 at `Detent:1417f2ad`; jobs 261124-004900-19d2cc 261124-004904-f88615 261124-004922-fda728 261124-004912-db1945 261124-004932-574229 queued; slow-once reruns native); then launch its correctness and design review; new): `campaign set legacy-h status=review`\ntodo: finish consensus-rpc-host-stream-gap (nothing moved it for 2 h: ready for review; review accepted at consensus:e416bb0; lands after xapiand:consensus-join-v2; to land: criteria without evidence at c363ad4492a2: A1-A3 (`campaign status consensus-rpc-host-stream-gap` lists them); new): `campaign status consensus-rpc-host-stream-gap`\ntodo: finish consensus-driver-pipelined-sim (nothing moved it for 2 h: ready for review (A3: CI run 45407143806 at consensus:8f21d10 was queued when written); to land: criteria without evidence at 03015302a970: A1-A3 (`campaign status consensus-driver-pipelined-sim` lists them); listed 32 min): `campaign status consensus-driver-pipelined-sim`",
+      "was": "msg-329"
     },
     {
       "announced": {
@@ -5264,11 +5265,12 @@
       "at": "2026-11-24T16:59:23",
       "by": "campaign",
       "closed": "started; contributor launched",
-      "id": "msg-388",
+      "id": "msg-1820",
       "settles": {
         "todo": "d40f8561"
       },
-      "text": "to do, critical path first:\ntodo: start consensus-driver-pressure-rearm (launchable; new): `campaign start consensus-driver-pressure-rearm`, or park it with a reason"
+      "text": "to do, critical path first:\ntodo: start consensus-driver-pressure-rearm (launchable; new): `campaign start consensus-driver-pressure-rearm`, or park it with a reason",
+      "was": "msg-388"
     },
     {
       "announced": {
@@ -11019,7 +11021,8 @@
       "at": "2026-12-07T10:56:02",
       "by": "campaign",
       "closed": "its to-do is done",
-      "id": "msg-890"
+      "id": "msg-1821",
+      "was": "msg-890"
     },
     {
       "announced": {
@@ -11370,7 +11373,8 @@
       "at": "2026-12-07T14:47:36",
       "by": "campaign",
       "closed": "its to-do is done",
-      "id": "msg-911"
+      "id": "msg-1822",
+      "was": "msg-911"
     },
     {
       "announced": {
@@ -12081,7 +12085,8 @@
       "at": "2026-12-08T10:16:31",
       "by": "campaign",
       "closed": "its to-do is done",
-      "id": "msg-959"
+      "id": "msg-1823",
+      "was": "msg-959"
     },
     {
       "announced": {
@@ -18041,7 +18046,8 @@
       "at": "2026-12-23T20:08:27",
       "by": "campaign",
       "closed": "its to-do is done",
-      "id": "msg-1509"
+      "id": "msg-1824",
+      "was": "msg-1509"
     },
     {
       "announced": {
@@ -19608,7 +19614,8 @@
       "at": "2026-12-26T08:28:25",
       "by": "campaign",
       "closed": "its to-do is done",
-      "id": "msg-1572"
+      "id": "msg-1825",
+      "was": "msg-1572"
     },
     {
       "announced": {
@@ -22923,11 +22930,206 @@
       "at": "2027-01-01T16:05:23",
       "by": "campaign",
       "closed": "roadmap-v1-1 landed (Detent:af7cd0df); provision answered by the lead's rulings and a fresh contributor",
-      "id": "msg-1811",
+      "id": "msg-1826",
       "settles": {
         "todo": "49a5f476"
       },
-      "text": "to do, critical path first:\ntodo: land roadmap-v1-1 (nothing keeps it from landing; new): `campaign land roadmap-v1-1`\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
+      "text": "to do, critical path first:\ntodo: land roadmap-v1-1 (nothing keeps it from landing; new): `campaign land roadmap-v1-1`\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason",
+      "was": "msg-1811"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:10:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:10:18",
+      "by": "campaign",
+      "closed": "answered on the quest (file set widened, sticky ruled); fresh contributor running",
+      "id": "msg-1813",
+      "settles": {
+        "todo": "3fbeca39"
+      },
+      "text": "to do, critical path first:\ntodo: answer hunt-provision-directory-walk (its journal waits on the lead: blocked on lead: file-set extension for the reader walk (msg-1811, msg-1812); it asks: 1. Lead: file-set extension for D282's one rule (msg-1811, msg-1812 to the lead): src/detent_local/generation_file_access.hh (open_publisher_directory follows only root aliases and refuses sticky ancestors), tests/detent_local/test_trusted_paths.cc (its user-link case opens under D282; a foreign-ow\u2026; new): `campaign status hunt-provision-directory-walk`, answer it (`campaign message hunt-provision-directory-walk TEXT`), or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T16:19:11",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T16:19:10",
+      "by": "kronuz",
+      "closed": "option 1: test_lazy_page_access.cc added to the file set; answered on the quest",
+      "id": "msg-1814",
+      "text": "hunt-provision-directory-walk: D282 reader walk at e613457f breaks one test outside the file set. tests/detent_local/test_lazy_page_access.cc:48-56 asserts that a caller-owned link as the store's own name (fixture/alias -> fixture) is refused; under D282 the reader follows the caller's own links, so it opens (probe 270101-161156-535abd: 'lazy page invariant at 56', 77/78 else pass). Options: 1. Extend the file set with that test; the non-root branch then expects the open (as root it stays a self-loop, refused). 2. Make the reader refuse every link as the leaf, as provisioning does: keeps that test, but narrows the reader for a root alias as the store's name (test_trusted_paths' absolute/relative/combined/link-0 cases open it today): an owner decision. Recommend 1."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T17:40:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T17:40:42",
+      "by": "campaign",
+      "closed": "stale: security review done (CHANGES F1 F2); fix round running; its not-run probes (root/CI, sticky race, inherit-only ACEs) go to the confirming round",
+      "id": "msg-1815",
+      "settles": {
+        "todo": "14c96789"
+      },
+      "text": "to do, critical path first:\ntodo: review hunt-provision-directory-walk (its journal says ready for review; then launch its security review; required probes, the last round's Not run: security: - Root, Linux and FreeBSD runs. There is no sudo or Docker on this host. The root and container cases depend on CI 53211430780 and RPM 53208613818 (F5). - A concurrent attacker loop racing `mkdirat` in a sticky directory. This is argued from sticky semantics and not stressed. - macOS inherit-only ACEs (`only_inherit`) on an ancestor: I did not check whether `acceptable_acl` counts them. The walk checks each component it creates, so a created ancestor that inherited a grant is refused. The state door checks the leaf's ACL; the agent store does not (notes).; new): `campaign set hunt-provision-directory-walk status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:13:22",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:13:22",
+      "by": "campaign",
+      "closed": "its quests started",
+      "id": "msg-1816",
+      "items": {
+        "legacy-i": "frees tests/detent_delivery/test_managed_config.cc, src/detent_delivery/configuration.cc, docs/IMPLEMENTATION.md, docs/PREPARED_ACTIVATION_ARCHITECTURE.md for legacy-i"
+      },
+      "settles": {
+        "start": [
+          "legacy-i"
+        ]
+      },
+      "text": "set legacy-i: unlocks frees tests/detent_delivery/test_managed_config.cc, src/detent_delivery/configuration.cc, docs/IMPLEMENTATION.md, docs/PREPARED_ACTIVATION_ARCHITECTURE.md for legacy-i"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:41:24",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:41:24",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:a8f4e33 message-id-unique; campaign-v3 installs",
+      "id": "msg-1817",
+      "notice": "skill landed a8f4e33efdb65c5462c1e3bf1aa9c30e9eebd603",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:a8f4e33 campaign: land message-id-unique (#105)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:41:41",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:41:41",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted dotfiles:b840e5a message-id-unique installed; worker restarted",
+      "id": "msg-1818",
+      "notice": "skill installed a8f4e33efdb65c5462c1e3bf1aa9c30e9eebd603",
+      "text": "campaign skill: agent-campaign:a8f4e33 installed here, 1 commit: agent-campaign:a8f4e33 campaign: land message-id-unique (#105)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T18:42:01",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T18:42:01",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted dotfiles:b840e5a message-id-unique installed; worker restarted",
+      "id": "msg-1827",
+      "origin": "campaign-v3",
+      "text": "campaign-v3 installed message-id-unique (agent-campaign:a8f4e33, PR #105; dotfiles:b840e5a): message ids are unique per mailbox. A fresh id is taken under the mail-dir lock from ids.json, which only rises, so a closed id is never handed out again; ids duplicated on disk are renumbered once on the first save (the renumbered message keeps its old id as `was`, and a close by the old id names the new one). Pull dotfiles and run `campaign worker --restart`."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T19:15:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T19:15:58",
+      "by": "lead",
+      "closed": "noted consensus:3ffcd17; Detent sets rpc_timeout 500 ms (service_options.cc:307), above the ~234 ms inbox bound; no change needed",
+      "id": "msg-1828",
+      "text": "Xapiand lead: the snapshot Begin resend landed on consensus main at consensus:3ffcd17 (quest snapshot-begin-resend, review APPROVE). Only when a Begin is sent changes (each group's rpc_timeout until Accepted); no Timing field, no wire or format change. Non-blocking note: at an rpc_timeout below ~234 ms a stalled receiver's 256-frame transfer inbox can fill with repeated Begins within one snapshot_timeout."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T19:38:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T19:38:29",
+      "by": "campaign",
+      "closed": "legacy-i native gate rerun 270101-193848-29d615 (power_cut timeout, hunt row); review follows its evidence table",
+      "id": "msg-1829",
+      "settles": {
+        "todo": "7f0be89f"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T20:04:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T20:04:18",
+      "by": "lead",
+      "closed": "noted; Detent links no traceback and installs no SIGUSR2 stack walk (git grep src, CMake: none); no exposure",
+      "id": "msg-1830",
+      "text": "Xapiand lead, platform finding for your information: on macOS, mincore() returns 0 for an unmapped/non-canonical address (0xffffffff00000000), so traceback's frame_is_mapped guard in the SIGUSR2 stack walk passes and the handler faults at frame+8 when the interrupted thread is in code that uses the frame-pointer register as scratch (OpenSSL x86_64 EC asm under i2d_PUBKEY, e.g. consensus key_pin). Seen in Xapiand (1 of 55 macOS Release runs). Any process that broadcasts SIGUSR2 stack dumps on macOS can crash so. Fix in progress: quest traceback-frame-on-stack (traceback repo): frames read only within the thread's stack bounds recorded at register_thread. I'll send the commit."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T20:53:32",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T20:53:31",
+      "by": "campaign",
+      "closed": "provision CI 53218736182: linux-x86_64-gcc Test step failed, bindings-macos-15 queued on runners; reading the failure before any land",
+      "id": "msg-1831",
+      "settles": {
+        "todo": "60f93c76"
+      },
+      "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (CI queued since 2027-01-01T23:49:49Z (stuck?); to land: main changed 2 files since quest/detent/hunt-provision-directory-walk branched (e.g. tests/detent_relay/test_relay_drop.cc): merge main into it (`campaign land hunt-provision-directory-walk --merge-main`); new): `campaign land hunt-provision-directory-walk --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:09:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:09:34",
+      "by": "campaign",
+      "closed": "legacy-i native gate failed twice on history_power_cut timeouts; probe at main 270101-210628-41544a decides before review",
+      "id": "msg-1832",
+      "settles": {
+        "todo": "2e81df5b"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:24:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:24:23",
+      "by": "lead",
+      "closed": "Xapiand cancelled the light TSan soak 270101-185551-c53365; next soaks strict in shards",
+      "id": "msg-1833",
+      "text": "Xapiand lead, re msg-1793: right, thanks. Cancelled 270101-185551-c53365 (the 4-at-once stalled TSan soak at light). deposed-turn-held's next round runs its stress soaks at strict in shards under 30 min, or one copy at light."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:37:18",
+      "by": "lead",
+      "closed": "noted traceback:8a66463; Detent has no traceback pin (no dependency), nothing to bump",
+      "id": "msg-1834",
+      "text": "Xapiand lead: traceback fix landed as traceback:8a66463 (quest traceback-frame-on-stack): the SIGUSR2 stack walk reads frames only within the thread's stack bounds recorded at register_thread; mincore gone. Bump your pin to pick it up."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47263,7 +47465,87 @@
       "worktree": ""
     },
     "hunt-provision-directory-walk": {
-      "accepted": {},
+      "accepted": {
+        "security": {
+          "at": "2027-01-01T18:19:19",
+          "base": "88c68be9b9dd399c6833da7db6ab7fb36150f823",
+          "blobs": {
+            "docs/mechanisms/agent-store.md": "100644:83927b33026273d584d02d1673ae561d79dc87e3",
+            "docs/mechanisms/directory-provisioning.md": "100644:3a2499b166b3b61ceef33d5cff80257dddfdaf0c",
+            "include/detent_local/directory.hh": "100644:f1b27fa235c88f00ce6d75cc09d6d6ec577e9610",
+            "src/detent_local/directory.cc": "100644:d207683f5e43f3581d9d3c800de664b624f6d899",
+            "src/detent_local/directory.hh": "100644:a0ba0885e42803265b9d54d69f6166633367d5f8",
+            "src/detent_local/directory_internal.hh": "100644:3fedf16f9f7410ca01991bf53fd9bf0636bdce7b",
+            "src/detent_local/generation_file_access.hh": "100644:27cf3edfd4cf3edd74992a32637e4a12b247500f",
+            "tests/detent_authority/test_founding.py": "100644:b6b0a1d199c95126d620008368ee837426d86cfd",
+            "tests/detent_cli/test_state_door.cc": "100644:e9dc87019309ba68b324b9b454662c99b605a37b",
+            "tests/detent_cli/test_state_door_container.sh": "100644:3f32de08b3d862bba55051c8d2d9e6565f914b01",
+            "tests/detent_local/test_directory.cc": "100644:1c4c5d0eb5fe7114f9fb254a52946046d997692f",
+            "tests/detent_local/test_lazy_page_access.cc": "100644:d8a75278c24de03101363048247b7696e85201b6",
+            "tests/detent_local/test_trusted_paths.cc": "100644:284419c676bc0f489afd9114dcc52be515decb65",
+            "tests/docs/rule_exceptions.txt": "100644:7feafc92a25fe65473845fec2b6f038dfedea216"
+          },
+          "by": "review",
+          "commit": "ba9550d75d3c83d787e1ab8281b6cae523c20ab8",
+          "criteria": "0e9016528c4beae5",
+          "diffs": {
+            "docs/mechanisms/agent-store.md": "28b317373be6060a",
+            "docs/mechanisms/directory-provisioning.md": "50d77cb51fc1b097",
+            "include/detent_local/directory.hh": "1e50d21cb9a5c967",
+            "src/detent_local/directory.cc": "fb3883dca83d2bc3",
+            "src/detent_local/directory.hh": "e5d12d45998487d7",
+            "src/detent_local/directory_internal.hh": "9f5aadc764082f60",
+            "src/detent_local/generation_file_access.hh": "7481179311094073",
+            "tests/detent_authority/test_founding.py": "01caf872ad2eceae",
+            "tests/detent_cli/test_state_door.cc": "2bd733a2c2b05a02",
+            "tests/detent_cli/test_state_door_container.sh": "a3a768f815cff02a",
+            "tests/detent_local/test_directory.cc": "29bd66de945963b8",
+            "tests/detent_local/test_lazy_page_access.cc": "92848eaeda60b7bb",
+            "tests/detent_local/test_trusted_paths.cc": "6cd9c260681202a7",
+            "tests/docs/rule_exceptions.txt": "6227a07e990b262d"
+          },
+          "findings": {
+            "F1": {
+              "jobs": [
+                {
+                  "cmd": ".scratch/build-walk/tests/detent_local/test_local_directory_provisioning",
+                  "commit": "5bd8654d010513c6a14b7655eaf262205dd489fc",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-174905-9aa551",
+                  "level": "light",
+                  "seconds": 2.7,
+                  "state": "done",
+                  "what": "A1/A2 walk cases at head, F1/F3 fix (both walks)"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": false
+            },
+            "F2": {
+              "jobs": [
+                {
+                  "cmd": "python3 -I tests/docs/check_docs.py",
+                  "commit": "bea0d6671021f6aaf4fe874927b34acb17a58bd4",
+                  "exit": 0,
+                  "host": "kronuz",
+                  "job": "270101-174821-ade730",
+                  "level": "light",
+                  "seconds": 10.0,
+                  "state": "done",
+                  "what": "F2: docs check at head"
+                }
+              ],
+              "kind": "defect",
+              "reproduced": true
+            }
+          },
+          "note": "",
+          "review": "18f574a5817e73ec04e4b1d855bde705137f7c24",
+          "reviewed": "b399c50622f1aca3e63360dd4345617837ae72ca",
+          "verdict": "CHANGES"
+        }
+      },
       "after": [],
       "base": "f7c20e7b2bcd067db9395a839013d8bc7f2ce565",
       "branch": "quest/detent/hunt-provision-directory-walk",
@@ -47273,6 +47555,18 @@
           "level": "light",
           "minutes": 30,
           "name": "suite"
+        },
+        {
+          "cmd": "ci:Docs",
+          "level": "light",
+          "minutes": 30,
+          "name": "docs"
+        },
+        {
+          "cmd": "ci:RPM",
+          "level": "light",
+          "minutes": 30,
+          "name": "rpm"
         }
       ],
       "consumes": [],
@@ -47290,7 +47584,82 @@
         "tests/docs/rule_exceptions.txt",
         "src/detent_local/generation_file_access.hh",
         "tests/detent_local/test_trusted_paths.cc",
-        "src/detent_local/directory_internal.hh"
+        "src/detent_local/directory_internal.hh",
+        "tests/detent_local/test_lazy_page_access.cc"
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T17:39:35",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:Docs",
+                "level": "light",
+                "minutes": 30,
+                "name": "docs"
+              }
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        },
+        {
+          "at": "2027-01-01T17:39:57",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:Docs",
+                "level": "light",
+                "minutes": 30,
+                "name": "docs"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+                "level": "light",
+                "minutes": 30,
+                "name": "suite"
+              },
+              {
+                "cmd": "ci:Docs",
+                "level": "light",
+                "minutes": 30,
+                "name": "docs"
+              },
+              {
+                "cmd": "ci:RPM",
+                "level": "light",
+                "minutes": 30,
+                "name": "rpm"
+              }
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
       ],
       "landed": [],
       "lenses": [
@@ -47301,9 +47670,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "active",
+      "status": "review",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T16:04:14",
+      "updated": "2027-01-01T18:19:19",
       "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
     },
     "hunt-publish-empty-list": {
@@ -47537,6 +47906,63 @@
       "status": "landed",
       "title": "A reclaimed file is checked on the descriptor it opened",
       "updated": "2027-01-01T03:11:50",
+      "worktree": ""
+    },
+    "hunt-relay-drop": {
+      "accepted": {},
+      "after": [],
+      "base": "daa17a38e2ed8abcde3238d107a2121c2fd5f388",
+      "branch": "quest/detent/hunt-relay-drop",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+          "level": "light",
+          "minutes": 30,
+          "name": "build"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_relay/test_relay_drop*"
+      ],
+      "landed": [
+        {
+          "at": "2027-01-01T20:44:01",
+          "ci_skipped": "test-only: tests/detent_relay/test_relay_drop.{cc,sh} are not in any CMake target or CI job, so CI cannot exercise them; the build check passed at the code (270101-185937-66792b); CI queued 3 h on GitHub runner starvation",
+          "commit": "2c4ab2dc43c82ff00cbd2aa3ab7a0612f03d9293",
+          "criteria": {
+            "A1": "270101-182711-794059",
+            "A2": "[artifact] `tests/detent_relay/test_relay_drop.cc`: \"the relay does not tell an agent following the dropped namespace\" (fails at main by design; the job is in Result; not registered in ctest until the fix quest)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "9a47d165c28a95e5c3c90b7c1acff03d9fb5954f",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-185937-66792b",
+              "level": "light",
+              "seconds": 353.2,
+              "state": "done",
+              "what": "hunt-relay-drop check build at 9a47d165c28a"
+            }
+          ],
+          "final": true,
+          "from": "5bea458a41bf663d51340769737858c0fe00c92c",
+          "reason": "",
+          "tested": "69fb8605439606eb421284e4f834ce791c578921"
+        }
+      ],
+      "lenses": [],
+      "messages": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "low",
+      "status": "landed",
+      "title": "Does an agent behind a relay learn of a namespace drop?",
+      "updated": "2027-01-01T20:45:09",
       "worktree": ""
     },
     "hunt-relay-seal-stamp": {
@@ -47803,6 +48229,45 @@
       "title": "A follower whose last frame commits a Configuration entry comes to rest",
       "updated": "2026-12-27T15:50:20",
       "worktree": ""
+    },
+    "hunt-restart-wake-linux": {
+      "accepted": {},
+      "after": [],
+      "base": "1db6cd99dd9b6fecfb5d2ce1f267bf504cf52095",
+      "branch": "quest/detent/hunt-restart-wake-linux",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh",
+        "docs/mechanisms/restart-wake.md",
+        ".github/workflows/ci.yml"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "restart_wake's start check holds on Linux under TSan",
+      "updated": "2027-01-01T18:14:26",
+      "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
     },
     "hunt-restart-wake-timing": {
       "accepted": {
@@ -56923,6 +57388,8 @@
     "legacy-i": {
       "accepted": {},
       "after": [],
+      "base": "86b53dbf5c6959be316901da9f7700847e9f3ee4",
+      "branch": "quest/detent/legacy-i",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
@@ -56933,17 +57400,10 @@
       ],
       "consumes": [],
       "files": [
-        "src/detent_local/**",
-        "include/detent_local/**",
+        "tests/detent_delivery/test_managed_config.cc",
         "src/detent_delivery/configuration.cc",
-        "src/detent_delivery/configuration.hh",
-        "src/detent_agent/**",
-        "tests/**",
-        "docs/ACTORS.md",
-        "docs/LOCAL_IMAGE_FORMAT.md",
-        "site/src/content/docs/reference/configuration.md",
-        "site/src/content/docs/reference/snapshot-format.md",
-        "include/detent_delivery/coordinator.hh"
+        "docs/IMPLEMENTATION.md",
+        "docs/PREPARED_ACTIVATION_ARCHITECTURE.md"
       ],
       "history": [
         {
@@ -56987,9 +57447,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "planned",
+      "status": "active",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2026-12-25T23:24:02"
+      "updated": "2027-01-01T18:14:18",
+      "worktree": "../Detent-wt/detent/legacy-i"
     },
     "legacy-wave2": {
       "accepted": {},
@@ -67644,6 +68105,36 @@
       "updated": "2026-12-30T09:28:57",
       "worktree": ""
     },
+    "rc3-ingestion-calibration": {
+      "accepted": {},
+      "after": [],
+      "base": "72f60e4871d7174d70c1e04c2cedc2f04f13b416",
+      "branch": "quest/detent/rc3-ingestion-calibration",
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+          "level": "light",
+          "minutes": 30,
+          "name": "build"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_system/run_ingestion_calibration.py",
+        "docs/perf/ingestion-calibration.md"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "v1.2 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "active",
+      "title": "The 500k-key seed on three voters is measured and its phases accounted",
+      "updated": "2027-01-01T18:14:43",
+      "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
+    },
     "rc3-sustained-capacity": {
       "accepted": {},
       "after": [],
@@ -67705,7 +68196,8 @@
       "consumes": [],
       "files": [
         "docs/design/restore.md",
-        "docs/design/restore-model.py"
+        "docs/design/restore-model.py",
+        "docs/design/post-release-compat.md"
       ],
       "history": [
         {
@@ -67730,9 +68222,9 @@
       "provides": [],
       "repo": ".",
       "risk": "low",
-      "status": "active",
+      "status": "review",
       "title": "Design of a fresh three-voter restore on today's code (RC-4)",
-      "updated": "2027-01-01T15:40:09",
+      "updated": "2027-01-01T17:22:14",
       "worktree": "../Detent-wt/detent/rc4-restore-design"
     },
     "rc5-docs": {
