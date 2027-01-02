@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (round 5 evidence jobs read; main merged; pushing, then CI on the pushed head)
+State: working (CI at a8f00a1d failed on three causes; the first two fixed at 976117a7, the third (GCC 13 ELF: no census section) waits on 976117a7's CI diagnostic)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -77,15 +77,19 @@ D18, invariant: a table entry reads only the input it names; every token kind, b
 
 ## Next
 
-All round-5 code and jobs are done and read (Evidence): every fails-without is a `MUTANT KILLED`.
-Main merged at the head below.
-
-1. Push the branch (two local journal commits and the merge), watch CI on the pushed head
-   (`gh run watch -i 120`); A4 is its result. The first ELF run of test_release_config_effective's
-   census equality (GCC 13 and clang) is CI's: if a record is missing or differs, fix census.hh's
-   attributes (architecture A7 names `retain`) or census_read.py's ELF reader. Rerun nothing.
-2. When `campaign brief` shows every criterion met: paste its Evidence table, write Result, State
-   "ready for review", push. `campaign verify operator-input-doors --for A1,A2,A3` only if brief asks.
+Round-5 jobs: all 31 read, every fails-without a `MUTANT KILLED` (Evidence). Main merged (a8f00a1d).
+CI at a8f00a1d (run 53249211965) failed on five jobs, three causes (log: the home's
+.scratch/detent/operator-input-doors/ci_a8f00a1d.log):
+1. Main's new detent_local_directory (directory.cc: geteuid, current_path) was no owner of those
+   doors in tests/release/imports/imports.txt: added (976117a7).
+2. macos-x86_64: Apple cctools `nm` has no `--defined-only` (imports.py): `-U` on Darwin (976117a7).
+3. linux gcc (13.3, both archs): every image: `no census section`; clang ELF and GCC 14 (rpm.yml at
+   6e2f64fa) pass. 976117a7's config_dump FAIL now adds `(N record text in the image)`: N=0 means
+   the record was dropped, N>0 the attribute put it in another section. Read it from CI's log of the
+   new head; then fix census.hh/main.hh's record (GCC 13 drops or moves a `static constexpr`
+   template-local's `[[gnu::section]]`) and push.
+After CI is green: `campaign verify operator-input-doors --for A1,A2,A3` (the merge and imports.txt
+changed the head), then paste brief's Evidence table, Result, "ready for review", push.
 
 ## Blocked on
 
