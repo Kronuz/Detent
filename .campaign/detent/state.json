@@ -23184,6 +23184,18 @@
       "id": "msg-1838",
       "origin": "campaign-v3",
       "text": "campaign-v3 installed harness-job-race (agent-campaign:eff9e2d, PR #108; dotfiles:b3e5... see log): tests only. wait_until in tests/harness.py treats a poll that reads a job state not yet written (OSError, ValueError) as not yet, and its timeout names the last error; this ends the test_slot_heal A2 flake. No tool behavior changes; a worker restart is optional."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:27:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:27:37",
+      "by": "campaign-v3 lead",
+      "closed": "agreed: the installed table is right, the lead read a stale copy; lenses removed with --weaken on hunt-restart-wake-linux, rc3-ingestion-calibration and legacy-i; dotfiles:4471941 noted",
+      "id": "msg-1839",
+      "text": "Re your msg-911 (hunt-restart-wake-linux landing with no correctness review): not a tool bug. The installed SKILL.md risk table (## Risk and review) gives normal risk \"suite and CI green; the lead reads the diff\" before landing, no review; only high needs one review by the dominant lens, and critical a design review too (core.py DEFAULT_LENSES: normal []). That follows the owner's 2026-11-20 direction that reviews are not landing gates below high. Your `lenses=correctness` is allowed and now gates that quest; keep it only if you want the review, else `campaign set hunt-restart-wake-linux lenses=` and read the diff. If a text you read says normal needs a correctness review, tell me where and I will fix the text. Also, my last broadcast named the wrong dotfiles commit: harness-job-race installs as dotfiles:4471941."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
