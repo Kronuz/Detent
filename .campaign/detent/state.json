@@ -68531,17 +68531,60 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-02T03:42:38",
+          "ci": {
+            "commit": "3462762de0381c10981114aa2c44f1dc24d50e55",
+            "runs": [
+              53279868389,
+              53269536982,
+              53269536496,
+              53269536353,
+              53269536305
+            ]
+          },
+          "commit": "341752bae60b5a17c09379152665c93be894efde",
+          "criteria": {
+            "A1": "[artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270102-020151-1248af (177.8 s), 270102-020152-af2c3f (177.7 s), 270102-020153-fb9591 (181.7 s), their strict verifies 270102-020152-181f70, 270102-020153-b43c88, 270102-020153-317e96 (500000 each)",
+            "A2": "270102-020151-1248af, 270102-020152-2b4718, 270102-020153-fb9591",
+            "A3": "270101-191834-3a1bdd (measured at a9d9db31f620; 2 merges from main since, none touching its files; ignores docs-only docs/perf/ingestion-calibration.md), 270102-020154-58ee49, 270102-020154-102c0f",
+            "A4": "270102-020151-71a5c6",
+            "A5": "[decision] D286"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4",
+              "commit": "5b240533f213c46005db4ac2813eaecdc328af84",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-211211-342f95",
+              "level": "light",
+              "seconds": 368.0,
+              "state": "done",
+              "what": "rc3-ingestion-calibration check build at 5b240533f213"
+            }
+          ],
+          "final": true,
+          "from": "4b779eeac70d4d2ca16a8bc6c9a79445b4d5d5ba",
+          "reason": "",
+          "tested": "3462762de0381c10981114aa2c44f1dc24d50e55",
+          "waived": {
+            "270102-020150-f56683": "A4 as changed (Detent:26fbc4c3): this job checks the retired seeding-waits baseline and exits 1 by design (NOT REPRODUCED); its seeds 3.284 and 3.567 s are the A/A pair, and the rerun 270102-020151-71a5c6 reproduced it (3.196, 3.115 s)"
+          }
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "v1.2 (D284)",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "The 500k-key seed on three voters is measured and its phases accounted",
-      "updated": "2027-01-01T22:28:09",
-      "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
+      "updated": "2027-01-02T03:42:49",
+      "worktree": ""
     },
     "rc3-sustained-capacity": {
       "accepted": {},
