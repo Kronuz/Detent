@@ -48360,8 +48360,24 @@
         "docs/mechanisms/restart-wake.md",
         ".github/workflows/ci.yml"
       ],
+      "history": [
+        {
+          "at": "2027-01-01T22:20:51",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        }
+      ],
       "landed": [],
-      "lenses": [],
+      "lenses": [
+        "correctness"
+      ],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -48369,7 +48385,7 @@
       "risk": "normal",
       "status": "active",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T18:14:26",
+      "updated": "2027-01-01T22:20:51",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
     },
     "hunt-restart-wake-timing": {
