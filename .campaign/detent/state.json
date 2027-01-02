@@ -53667,6 +53667,8 @@
     "journal-mutants-verdict": {
       "accepted": {},
       "after": [],
+      "base": "492b2c88d38780798f0ae97d684e7d4072ac9933",
+      "branch": "quest/detent/journal-mutants-verdict",
       "checks": [
         {
           "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 600",
@@ -53688,6 +53690,7 @@
         "test/README.md",
         "AGENTS.md"
       ],
+      "journal": "../Detent-wt/detent/journal-mutants-verdict",
       "landed": [],
       "lenses": [],
       "milestone": "",
@@ -53695,9 +53698,10 @@
       "provides": [],
       "repo": "/Users/kronuz/code/Kronuz/journal",
       "risk": "low",
-      "status": "planned",
+      "status": "active",
       "title": "journal's mutants.py reports kills truthfully",
-      "updated": "2027-01-02T06:47:58"
+      "updated": "2027-01-02T06:48:31",
+      "worktree": "../journal-wt/detent/journal-mutants-verdict"
     },
     "journal-open-kill-power": {
       "accepted": {},
