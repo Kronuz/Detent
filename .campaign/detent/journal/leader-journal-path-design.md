@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: waiting on jobs 270102-061628-82f76f 270102-061633-b65cae
+State: waiting on jobs 270102-061735-2e9565 270102-061628-82f76f 270102-061633-b65cae
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -91,7 +91,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | [artifact] `docs/design/leader-journal-path.md` |
-| A2 | 270102-060516-47450f (model at 377e9658: D0, D1+D2 pass, M1-M5 caught); fails without: 270102-061628-82f76f (M1 mutant c5f4e37e, `refs/mutants/leader-journal-path-design/r2-m1`), 270102-061633-b65cae (F1 mutant 2b033932, the resumed leader's rule off, `r2-m4`) |
+| A2 | 270102-061735-2e9565 (the model check at the head); 270102-060516-47450f (probe at 377e9658, the same model: D0, D1+D2 pass, M1-M5 caught); fails without: 270102-061628-82f76f (M1 mutant c5f4e37e, `refs/mutants/leader-journal-path-design/r2-m1`), 270102-061633-b65cae (F1 mutant 2b033932, the resumed leader's rule off, `r2-m4`) |
 | A3 | <names no decision in PLAN.md's Decisions table>: the lead's row from "A3 proposal" |
 
 ## A3 proposal (for the lead's PLAN.md row)
