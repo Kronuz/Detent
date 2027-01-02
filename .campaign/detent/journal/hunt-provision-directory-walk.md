@@ -1,6 +1,6 @@
 # hunt-provision-directory-walk: journal
 
-State: evidence round at 739eba9a
+State: waiting on jobs 270101-181452-914b5e, CI and RPM at 5bd8654d
 Quest: .campaign/detent/quests/hunt-provision-directory-walk.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -58,7 +58,8 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Next
 
-1. Lead: security review of the D282 code (the quest's Decision), CI at the pushed head.
+1. Lead: accept the security review's F1-F3 (confirming jobs under Evidence), once reader-main
+   270101-181452-914b5e and CI/RPM/Docs at the pushed head are green.
 
 ## Blocked on
 
@@ -78,12 +79,19 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 
 | Criterion | Evidence |
 |---|---|
-| A1 | 270101-170428-82d024 (25 cases ok at 4a11c1d4, both walks by value; foreign-owned chown case skipped as non-root, the /tmp link walked as uid 4242 stands in); fails without: 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-162057-9824e3 (reader-main), each with its rule's cases FAIL, read whole |
-| A2 | 270101-170428-82d024; fails without: 270101-162106-ae93d9 (follow: components opened by name; both swaps FAIL) |
-| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
-| A4 | 270101-164412-c2df05 (suite 272/272, test_local_trusted_paths skipped: needs root); CI at the pushed head running |
+| A1 | 270101-174905-9aa551 (32 ok at 739eba9a, both walks by value, foreign-owned chown case skipped as non-root; F1's 302-components and one-limit sweep 44 accepted/56 refused, F3's climbing link, F4's `L/.`); fails without: 270101-162002-747d5f (caller-link), 270101-162012-aa0fa4 (foreign-link), 270101-162020-d23bd2 (writable), 270101-162030-1639e5 (sticky), 270101-162039-1935a8 (relative), 270101-162049-2de969 (reader-relative), 270101-174913-3d3e09 (queued-count, F1: 302 and the sweep FAIL, 56 depths disagree), 270101-181452-914b5e (reader-main rebuilt on 739eba9a, pending), each read whole |
+| A2 | 270101-174905-9aa551; fails without: 270101-162106-ae93d9 (follow: components opened by name; both swaps FAIL) |
+| A3 | docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, "The reader's walk": the same rule, sticky ancestors accepted by both, the leaf's rule, `L/.`); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page) |
+| A4 | 270101-174933-9bfad4 (suite 272/272 at 5bd8654d, test_local_trusted_paths skipped: needs root; it runs as root in CI and RPM, pending at 5bd8654d) |
 
-Other jobs: 270101-161952-189410 (A1/A2 at e613457f, passed; replaced by its rerun 82d024 after the lazy-page commit); probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
+Security review confirmations: F1 = 270101-174905-9aa551 (head) with 270101-174913-3d3e09 (queued-count
+mutant, fails); F2 = 270101-174821-ade730 (check_docs.py exit 0 at bea0d667, same docs as the head), CI
+Docs at 5bd8654d pending; F3 = 270101-174905-9aa551 ("caller's link climbing into an other-writable
+directory", normalized name); F4 stated in the page's "The reader's walk", its case in the same job.
+Suite for `campaign accept`: 270101-174933-9bfad4.
+
+Other jobs: 270101-162057-9824e3 (reader-main at a9b6e8b0, superseded by 914b5e: the reader's file
+changed); 270101-161952-189410 (A1/A2 at e613457f, passed; replaced by its rerun 82d024 after the lazy-page commit); probe 261230-145555-297758 cancelled (superseded); round 1-2 jobs 261230-150018-6b46af, 261230-150025-534b1c, 261230-155015-6f7440, 261230-154441-b38a6b, 261230-150031-16d1ab (pre-D282 code); probe 270101-161156-535abd (D282 reader, lazy-page failure that msg-3 rules on).
 
 - msg-1 (lead: file set extended to the three tests, the two docs and rule_exceptions.txt; door tests
   as recommended; caller links option a, D280): taken. test_state_door acl A and the container's
@@ -99,12 +107,20 @@ refuses, naming the component: an ancestor owned by neither the caller nor root,
 other-writable unless sticky, or with an ACL grant; a link another user owns; a link as the leaf.
 The reader's open_publisher_directory (src/detent_local/generation_file_access.hh) applies the same
 checks with the publisher as owner, so the caller's links, sticky ancestors (Linux /tmp) and relative
-paths open as they provision; its leaf stays the publisher's with no 0022, sticky or not; refusals name
+paths open as they provision; both take components from one queue under one limit
+(WalkComponents, directory.hh: 256 components taken, 40 links); its leaf stays the publisher's with no 0022, sticky or not; refusals name
 the component. DirectoryProvisioning::run takes the walking uid (directory_internal.hh), so a
 non-root test walks as another user. Docs: docs/mechanisms/directory-provisioning.md ("The rule",
 "The reader's walk"), docs/mechanisms/agent-store.md.
 
 ## Rulings I made
+
+- Security fix round 1: the shared queue counts a component the reader takes again (replaced while
+  opened) a second time, so a replacement loop stays bounded; provisioning refuses that race instead,
+  so the reader accepts no path provisioning refuses. Empty components (a trailing slash) count in
+  neither walk (the reader counted them before).
+- F1's mutant is provisioning's own queue with the queued-only count (directory.cc), the reader
+  unchanged, which is the asymmetry the review found; a mutant of the shared class would change both.
 
 - D282 round: the rule lives in src/detent_local/directory.hh (directory_refusal, link_refusal; the
   listed file did not exist), which the reader walk is to include. A link before the leaf is followed
