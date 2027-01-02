@@ -48411,12 +48411,24 @@
           "reason": "",
           "voided": [],
           "weakened": []
+        },
+        {
+          "at": "2027-01-01T22:28:06",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (installed skill risk table, D135); the lens was added by the lead from a stale copy of the table",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "landed": [],
-      "lenses": [
-        "correctness"
-      ],
+      "lenses": [],
       "milestone": "",
       "needs": [],
       "provides": [],
@@ -48424,7 +48436,7 @@
       "risk": "normal",
       "status": "active",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T22:20:51",
+      "updated": "2027-01-01T22:28:06",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
     },
     "hunt-restart-wake-timing": {
