@@ -57062,17 +57062,10 @@
       ],
       "consumes": [],
       "files": [
-        "src/detent_local/**",
-        "include/detent_local/**",
+        "tests/detent_delivery/test_managed_config.cc",
         "src/detent_delivery/configuration.cc",
-        "src/detent_delivery/configuration.hh",
-        "src/detent_agent/**",
-        "tests/**",
-        "docs/ACTORS.md",
-        "docs/LOCAL_IMAGE_FORMAT.md",
-        "site/src/content/docs/reference/configuration.md",
-        "site/src/content/docs/reference/snapshot-format.md",
-        "include/detent_delivery/coordinator.hh"
+        "docs/IMPLEMENTATION.md",
+        "docs/PREPARED_ACTIVATION_ARCHITECTURE.md"
       ],
       "history": [
         {
@@ -57118,7 +57111,7 @@
       "risk": "normal",
       "status": "planned",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2026-12-25T23:24:02"
+      "updated": "2027-01-01T18:13:22"
     },
     "legacy-wave2": {
       "accepted": {},
