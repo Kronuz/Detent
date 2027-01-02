@@ -56548,9 +56548,9 @@
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "active",
       "title": "The leader's journal leaves the replication path",
-      "updated": "2027-01-02T05:18:43",
+      "updated": "2027-01-02T05:35:30",
       "worktree": "../Detent-wt/detent/leader-journal-path-design"
     },
     "legacy-h": {
