@@ -176,15 +176,22 @@ def delta(
         before["io_submitted_to_reaped_ns"],
         after["io_submitted_to_reaped_ns"],
     )
-    if len(reaped_b) != len(primitives):
+    # /health times the primitives through Remove; the later kinds count only by primitive.
+    if primitives[len(reaped_b) - 1] != "Remove":
         raise RuntimeError(
-            f"/health lists {len(reaped_b)} primitives, the build {len(primitives)}"
+            f"/health lists {len(reaped_b)} timed primitives, not through Remove"
         )
     result["io"] = {
         name: histogram(a, b)
-        for name, a, b in zip(primitives, reaped_a, reaped_b, strict=True)
+        for name, a, b in zip(primitives, reaped_a, reaped_b, strict=False)
         if b["count"] != a["count"]
     }
+    for key in ("io_fallback_by_primitive", "io_native_by_primitive"):
+        result[key] = {
+            name: b - a
+            for name, a, b in zip(primitives, before[key], after[key], strict=False)
+            if b != a
+        }
     for key in (
         "io_original_drive_ns",
         "io_history_drive_ns",
@@ -255,6 +262,15 @@ def phases(
         "client_request_overlap": client_latency_s / seconds,
         "replication_response_s": leader["append_emit_to_response_ns"]["sum_s"],
         "owner_cpu_s": leader["owner_turn_cpu_ns"]["sum_s"],
+        "driver_s": leader["io_original_drive_ns"]["sum_s"],
+        "driver_count": leader["io_original_drive_ns"]["count"],
+        # Kinds that ran but /health does not time (past Remove): occupancy misses them.
+        "untimed_kinds": {
+            name: count
+            for table in ("io_fallback_by_primitive", "io_native_by_primitive")
+            for name, count in leader[table].items()
+            if name not in io and count
+        },
     }
 
 
@@ -689,7 +705,8 @@ def line(name: str, value: dict[str, Any]) -> str:
         f"(serial {p['serial']}), sync calls {p['sync_call_s']:.3f}, queue+reaping "
         f"{p['queue_and_reaping_s']:.3f}, residual {p['residual_s']:.3f} s "
         f"({100 * p['residual_fraction']:.1f}%), overlap server {p['server_request_overlap']:.2f} "
-        f"client {p['client_request_overlap']:.2f}"
+        f"client {p['client_request_overlap']:.2f}; driver {p['driver_s']:.3f} s over "
+        f"{p['driver_count']} ops, untimed kinds {p['untimed_kinds']}"
     )
 
 
