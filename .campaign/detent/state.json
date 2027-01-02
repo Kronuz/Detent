@@ -23318,6 +23318,24 @@
         "todo": "33f60300"
       },
       "text": "to do, critical path first:\ntodo: review leader-journal-path-design (its journal says ready for review; then launch its durability review; required probes, the last round's Not run: durability: - D1 across terms in executable form: a step-down with a leader batch outstanding, an ack of an older leadership, a membership change in flight, a witness. Read at the pin only (risk 1 above); S2's `simulation_test` owns them, and F3 names the two cases it must add. - Any real-code run of D1 or D2: neither exists. Every claim here about the proposed order is the model's or a reading of the pin. - strata's recovery with its durable head above the recovered commit (F7), and Xapiand under a consensus with D1 or D2. The Xapiand survey read sources at its own pin (`consensus:1f288fc`), not `7c511340`. - The journal's append primitives beyond `mutation.h`'s phases: the \"4.5 Write primitives\" arithmetic is S1's to confirm; the two `Persist` actions a round are confirmed by code.; new): `campaign set leader-journal-path-design status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T05:41:26",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T05:41:25",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted: campaign-v3 installs agent-campaign:c087a07; the lead never runs install.sh",
+      "commits": [
+        "c087a074d20d56e8d420731732edb811dc25d20f"
+      ],
+      "id": "msg-1848",
+      "notice": [
+        "skill landed c087a074d20d56e8d420731732edb811dc25d20f"
+      ],
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:c087a07 campaign: land replace-wait-flake (#110)"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
