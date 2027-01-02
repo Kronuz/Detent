@@ -1,6 +1,6 @@
 # hunt-relay-drop: journal
 
-State: waiting on jobs 270101-183946-c26697
+State: ready for review
 Quest: .campaign/detent/quests/hunt-relay-drop.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -31,7 +31,7 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 | Criterion | Evidence |
 |---|---|
 | A1 | 270101-182711-794059 (probe at main's relay: authority 1 frame `c Dropped at 10`, relay 0 frames, changes() nothing) |
-| A2 | [artifact] the Result below; tests/detent_relay/test_relay_drop.cc at 5ecd3b15e116; it fails at main in job 270101-183946-c26697 (exit 1, "FAIL: test_relay_drop", named here: a plain job, a failure by design) |
+| A2 | [artifact] the Result below; tests/detent_relay/test_relay_drop.cc at 5ecd3b15e116; it fails at main in job 270101-183946-c26697 (finished: exit 1, "the relay does not tell an agent following the dropped namespace c that it is dropped: 0 frames", named here: a plain job, a failure by design) |
 
 ## Result
 
