@@ -47933,6 +47933,42 @@
       "updated": "2026-12-27T15:50:20",
       "worktree": ""
     },
+    "hunt-restart-wake-linux": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+          "level": "light",
+          "minutes": 60,
+          "name": "suite"
+        },
+        {
+          "cmd": "ci:ci",
+          "level": "light",
+          "minutes": 30,
+          "name": "ci"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "tests/detent_authority/test_restart_wake.cc",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh",
+        "docs/mechanisms/restart-wake.md",
+        ".github/workflows/ci.yml"
+      ],
+      "landed": [],
+      "lenses": [],
+      "milestone": "",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "normal",
+      "status": "planned",
+      "title": "restart_wake's start check holds on Linux under TSan",
+      "updated": "2027-01-01T18:13:28"
+    },
     "hunt-restart-wake-timing": {
       "accepted": {
         "correctness": {
