@@ -42,6 +42,15 @@ sleep (what the start waited on while that job ran, and what woke it) to be show
 - Session 1 (2027-01-01): read the test, StorageWait and the three failing CI logs whole
   (.scratch/hunt-restart-wake-linux/ci-*.log); the table above. ceb30374's log has both S2 and S3
   lines for fallback round 1, where the 2 s job delay is armed; the start ended 84 ms in.
+- The test's round 1 is a detector for this very case (header: a start that slept on the in-flight
+  job "would end with the job still in flight, its sleeps counted and the job's drive not yet
+  published"), and AUTHORITY_READINESS.md says a start never "waits on a job it does not need". So
+  S3 firing is the test catching the runtime: a start slept 72-177 ms and ended with a journal job in
+  flight. Hypothesis to test: the sleep waited on something else (history, in=3) while the journal
+  job ran, and StorageWait counted it because `syncs[journal]` > 0.
+- Diagnostic commit Detent:0441ef9d (ci.yml `restart-wake-diag`, probe
+  `.campaign/detent/probes/hunt-restart-wake-linux/linux-probe.patch`: one `probe sleep:` line per
+  start sleep, with what was in flight before and after, and a `probe start end:` line): ci:53224653834.
 
 ## Next
 
