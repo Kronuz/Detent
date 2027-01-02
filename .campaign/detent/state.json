@@ -56503,6 +56503,35 @@
       "updated": "2026-12-14T19:28:15",
       "worktree": ""
     },
+    "leader-journal-path-design": {
+      "accepted": {},
+      "after": [],
+      "checks": [
+        {
+          "cmd": "/usr/local/bin/python3 -I tests/detent_authority/model_leader_journal_path.py",
+          "level": "light",
+          "minutes": 30,
+          "name": "model"
+        }
+      ],
+      "consumes": [],
+      "files": [
+        "docs/design/leader-journal-path.md",
+        "tests/detent_authority/model_leader_journal_path*"
+      ],
+      "landed": [],
+      "lenses": [
+        "correctness"
+      ],
+      "milestone": "v1.2 (D284)",
+      "needs": [],
+      "provides": [],
+      "repo": ".",
+      "risk": "high",
+      "status": "planned",
+      "title": "The leader's journal leaves the replication path",
+      "updated": "2027-01-02T04:59:57"
+    },
     "legacy-h": {
       "accepted": {
         "correctness": {
