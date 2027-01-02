@@ -1,6 +1,6 @@
 # rc3-ingestion-calibration: journal
 
-State: evidence round at e4da58c72b69
+State: ready to land
 Quest: .campaign/detent/quests/rc3-ingestion-calibration.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -68,10 +68,10 @@ Lead rulings recorded (Detent:26fbc4c3): A4 option (a), the pair d522d8 then rer
 
 | Criterion | Evidence |
 |---|---|
-| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270101-231132-729865 (177.8 s), 270102-010222-9a9a68 (177.7 s), 270101-231141-5910aa (181.7 s), their strict verifies 270101-231134-6186e8, 270102-010225-7be032, 270101-231143-7a22ed (500000 each) |
-| A2 | 270101-231132-729865, 270101-231136-1dac88, 270101-231141-5910aa (seeds 177.8, 175.1, 181.7 s; residual 53.3-54.3%); waivers above |
-| A3 | 270101-231145-3857d4 (profiled seed 179.6 s, no spin frames), 270101-231147-b65264 (hot 38.3 receipts/s, verify 500000); waiver above |
-| A4 | 270101-224744-6a4818 (3.052, 3.517 s, REPRODUCED against the pair); A/A pair 270101-191546-d522d8 (3.030, 3.277 s; its seeding-waits check failed as the doc accounts) |
+| A1 | [artifact] `docs/perf/ingestion-calibration.md` (A1 and A2 table); runs at the head: seeds 270102-020151-1248af (177.8 s), 270102-020152-af2c3f (177.7 s), 270102-020153-fb9591 (181.7 s), their strict verifies 270102-020152-181f70, 270102-020153-b43c88, 270102-020153-317e96 (500000 each) |
+| A2 | 270102-020151-1248af, 270102-020152-2b4718, 270102-020153-fb9591 (seeds 177.8, 175.1, 181.7 s; residual 53.3-54.3%); waivers above |
+| A3 | 270102-020154-58ee49 (profiled seed 179.6 s, no spin frames), 270102-020154-102c0f (hot 38.3 receipts/s, verify 500000); waiver above |
+| A4 | 270102-020151-71a5c6 (3.052, 3.517 s, REPRODUCED against the pair); A/A pair 270102-020150-f56683 (3.030, 3.277 s; its seeding-waits check failed as the doc accounts) |
 | A5 | [decision] D286 |
 
 Build check 270101-211211-342f95 passed at 5b240533 (same code). The first head round (270101-211105-8ebb9c .. 270101-211027-43027c) failed in argparse: zsh passed the shared arguments as one word; resubmitted with them inline. Examined, superseded by the head round (code moved
@@ -82,6 +82,8 @@ by the merge and the doc): 270101-191803-bdd683, 270101-191808-bf6c09, 270101-19
 270101-183800-1e3f7d, 270101-184547-c6ed4d, 270101-1916*-* (superseded).
 
 ## Result
+
+Lead, at the merge of main (e4da58c7): every evidence job reran at 8907cbfd. Seeds 185.1, 191.3 and 189.9 s (the doc's runs at the pre-merge head: 177.7-181.7 s); verifies 24.0-26.9 s; A4's pair 3.284 and 3.567 s, its rerun 3.196 and 3.115 s REPRODUCED (270102-020151-71a5c6). 270102-020150-f56683 exits 1 by design: it checks the retired seeding-waits baseline (NOT REPRODUCED), and its seeds are the A/A pair; the lead waives it. Four jobs of the first head round exited in under a second on a zsh quoting slip (211105-8ebb9c, 211116-aaf1fb, 211127-9686e9, 211020-fe1c41); their reruns passed.
 
 docs/perf/ingestion-calibration.md: 500k seeds 173.4-182.4 s (2,741-2,883 ops/s, 21.4-22.5
 receipts/s), spread 3.9%; leader serial storage 45.6-47.5% (write 22-23 s, F_FULLFSYNC 48-52 s,
