@@ -48454,16 +48454,59 @@
           ]
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T22:44:33",
+          "ci": {
+            "carried": true,
+            "commit": "34d2e44645487749b131530ded20c9daff43623c",
+            "runs": [
+              53243084913,
+              53235713997
+            ]
+          },
+          "commit": "e57b49e2b048057b262cd050229e8b7e2b1d4166",
+          "criteria": {
+            "A1": ".campaign/detent/journal/hunt-restart-wake-linux.md (the table above)",
+            "A2": "lead: read ci runs 53224653834 (pre-fix, 12 of 60 FAIL; job 164823250547) and 53227319157 (fix, 60 runs 0 failed; mutant step FAIL; job 164831918461) by hand",
+            "A3": "270101-202627-76da26 (passed at 34d2e4464548; only 1 merge from main since, none touching its files)",
+            "A4": "CI green at 34d2e4464548 (carried to d537b52a55c6 across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "a98eabce915b261e93a0cefd6e695a8c9cc5e561",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-202627-76da26",
+              "level": "light",
+              "seconds": 1255.1,
+              "state": "done",
+              "what": "hunt-restart-wake-linux check suite at a98eabce915b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "34d2e44645487749b131530ded20c9daff43623c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "68ef86961251a56b24c85988b0c06ec6bdbefce9",
+          "reason": "",
+          "tested": "d537b52a55c6b6e665fef711858a876951614c4f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T22:28:06",
+      "updated": "2027-01-01T22:44:39",
       "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
     },
     "hunt-restart-wake-timing": {
