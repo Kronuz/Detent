@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: blocked on lead: per-round timestamps the runtime lacks (file set widening, sites and cost below)
+State: working
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -33,29 +33,40 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
 
 ## Blocked on
 
-Lead (file set): the runtime exposes no per-round timestamps (survey above). Proposal, Detent-only,
-no API, wire or format change: an env-gated round trace in `src/detent_authority/service_runtime.cc`
-(`DETENT_AUTHORITY_ROUND_TRACE=<path>`, read in `main.cc` beside the HOLD_AT hooks; unset, each
-site costs one predictable branch). Each event is (kind, value, steady_clock ns); the three voters
-share the host's steady clock, so their events line up without a client mapping. Sites (at 9c586591):
-1. Job admitted, `storage_flight.emplace` (:379), value = the operation's first primitive kind
-   (Write vs Scan/Next): the leader's and each follower's journal append start.
-2. Driver end, the completion callback `active = false` (:394); owner observes it, settlement
-   observe (:368): append end and its reaping.
-3. Sends, the `take_network_actions()` loop (:1132): AppendRequest (peer, previous + entries) on
-   the leader, AppendResponse (matched) on each follower: replication out and the follower's ack.
-4. Commit advance: `worker().committed()` compared after `node.service` (:1121), value = index.
-5. Receipt: the completion loop after `take_completions` (:1154), value = request id.
-6. Owner turn start and end (the loop head and the `owner_turn.observe` site): owner turns.
-The leader's receipt of an ack is not visible in Detent (consensus peers.h:806 holds
-`received_at`); the round puts ack-send to commit-advance as "transit and leader turn". A
-consensus hook would split it, a second repository: not recommended for this quest.
-Cost: about 100 jobs per round on the leader (106,000 per seed), so about 250 events per round,
-270k per voter per seed, 24 B each = 6.5 MB, written once at stop (preallocated, no allocation on
-the path); at ~30 ns a clock read and store, 8 ms of CPU per 180 s seed (under 0.01%). Job sites
-already read the clock (:379), reuse it. Widening asked: `src/detent_authority/service_runtime.cc`,
-`src/detent_authority/main.cc`, a suite test of the trace (file at stop, every kind present, commit
-values increasing), and the harness/doc already in the set. Recommendation: widen as above.
+Nothing. msg (lead ruling, quest Decisions at Detent:8602a9b5): done as ruled. The trace is compiled
+only under `-DDETENT_ROUND_TRACE` in CMAKE_CXX_FLAGS of the harness's trace build dir; no option,
+variable or main.cc change; one file at stop; F2 folded in. The quest's `service_runtime.hh` does
+not exist; every change is in service_runtime.cc.
+
+## Round trace lifecycle (the design, before code)
+
+One per voter process, compiled only under DETENT_ROUND_TRACE; a default build compiles none of it.
+Each event is 32 bytes: steady_clock ns `t`, `kind`, `detail`, `a`, `b`. All three voters read the
+host's one steady clock, so their events order without mapping.
+
+| Event (kind) | Site in service_runtime.cc | t | detail, a, b |
+|---|---|---|---|
+| 1 JobAdmitted | `dispatch`, `storage_flight.emplace` | the Flight's admission | first primitive kind; 0; 0 |
+| 2 JobEnded | `dispatch`, settlement observe | the driver's end (set in its completion callback) | 0; settled ns (owner sees it); fenced |
+| 3 Send | owner loop, `take_network_actions()` | the turn's send | 0 AppendRequest / 1 AppendResponse; peer; last index (previous + entries) or matched |
+| 4 Commit | owner loop, after `node.service` | when `committed()` rises | 0; committed; applied |
+| 5 Receipt | completion loop, a Command's `complete` | the reply is ready | 0; completion index; request id |
+| 6 Turn | owner loop head to `owner_turn.observe` | turn start | 0; duration ns; CPU ns |
+
+States: Recording (from the runtime's start) and Written (at stop, after drain, beside the final
+publish_health). Events only append; nothing is read while recording. Stop writes
+`<directory>.round-trace` (a sibling of the journal directory, as `.history` is: the journal's
+inventory never meets it) as a header (magic `DETENTRT`, version 1, record size, count) and the
+records; no sync (a trace, not state). A crash leaves no file; the harness then fails the run.
+Capacity: 2^19 records reserved (16 MiB); growth past it allocates, never drops.
+
+Round (harness): the interval between two leader Commit events. Its critical path: previous commit
+-> receipts -> the first leader AppendRequest Send covering the new index (client, HTTP and
+proposal) -> two branches, the leader's journal (its jobs admitted after that send, up to the one
+whose settlement precedes the commit) and each follower's (its jobs between the request and its
+AppendResponse Send with matched >= the index), the quorum's later-completing one; ack send ->
+commit (transit and leader turn). Within each segment the time is split into job busy, owner turn
+busy and idle; idle on the path is the residual.
 
 ## Evidence
 
