@@ -69,23 +69,14 @@ syncfs hook must trip it).
 
 ## Next
 
-1. When ci:53227319157 ends, read job `linux-tsan-restart-wake-diag` whole
-   (`GH_TOKEN=$(gh auth token --user Kronuz) gh api --allow-escape-sequences
-   repos/Kronuz/Detent/actions/jobs/<id>/logs`): the soak must print `restart_wake diag: 60 runs, 0
-   failed`, round 1 lines with `syncs` now near `storage`, and the Mutant step `mutant run: FAIL` with
-   "sync calls the seam's hook did not record". A failure of S1 in a `burners` round 0 is the separate
-   stall class (A1 table, S1 row): report it to the lead, do not widen S1. If it is queued again,
-   `gh run rerun 53227319157 -R Kronuz/Detent` is not needed; it runs when runners return.
-2. Revert the diagnostics: `git -C <wt> revert --no-edit 1446f2e8 0441ef9d` (ci.yml back to main's,
-   the probe patch file removed); check `git -C <wt> diff main -- .github` is empty.
-3. Commit State "evidence round at <sha>", then submit: A3 `campaign verify hunt-restart-wake-linux
-   --for A3` and the plain test (the build/cmd of 270101-190948-677e60, `--for A3`); push for A4's CI
-   (full matrix); State "waiting on jobs <ids>", `campaign wait` in background.
-4. Evidence table: A2 = ci:53224653834 (pre-fix, 12 of 60 FAIL) and ci:53227319157 (fix, N of N
-   pass, mutant trips the check).
-
-- Session 2: ci:53227319157 passed (60 runs, 0 failed; mutant FAIL). Reverted Detent:1446f2e8 and
-  Detent:0441ef9d (`git diff main -- .github` empty), merged main.
+Evidence round at Detent:a98eabce (head 9164306d pushed; diagnostics reverted, `git diff main -- .github`
+empty). Jobs: 270101-202627-76da26 (A3 suite, running), 270101-202624-6366e5 (A3 plain test, queued
+behind it in the quest slot); CI run 53235713997 (A4, full matrix; macOS legs queued at 20:45).
+1. `campaign wait 270101-202624-6366e5 270101-202627-76da26`; read both results whole.
+2. Once `campaign brief` shows A1-A4 met and CI at the head is green, paste its Evidence table below,
+   fill Result (test hooks syncfs, coverage check for timed-but-unhooked syncs, doc section; no runtime
+   change), set State "ready for review", push.
+3. Any S1 failure in a burners round 0 is the separate stall class (table S1): report, do not widen.
 
 ## Blocked on
 
