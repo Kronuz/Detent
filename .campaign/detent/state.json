@@ -23336,6 +23336,25 @@
         "skill landed c087a074d20d56e8d420731732edb811dc25d20f"
       ],
       "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:c087a07 campaign: land replace-wait-flake (#110)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T05:41:42",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T05:41:41",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "pulled dotfiles, worker restarted",
+      "commits": [
+        "c087a074d20d56e8d420731732edb811dc25d20f"
+      ],
+      "id": "msg-1849",
+      "notice": [
+        "campaign-v3-all-7340dba04aa3",
+        "skill installed c087a074d20d56e8d420731732edb811dc25d20f"
+      ],
+      "text": "campaign skill: agent-campaign:c087a07 installed here, 1 commit: agent-campaign:c087a07 campaign: land replace-wait-flake (#110) | campaign-v3: campaign-v3 lead: campaign-v3 installed replace-wait-flake (agent-campaign:c087a07, PR #110): a worker bug fix. `job rerun` queues a gate copy and then the rerun after it; a tick that listed the store between the two could cancel the copy and then skip the rerun forever (\"a job it runs after did not succeed\"). After a cancel the worker now rechecks the store for pending waiters and, finding one, returns the job to the queue. This was the test_job_scheduling replace flake (5 in 48 at main). Pull dotfiles and run `campaign worker --restart`."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
