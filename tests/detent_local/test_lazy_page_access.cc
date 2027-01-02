@@ -45,15 +45,19 @@ int main() {
 	}
 	{
 		auto fixture = std::make_shared<Fixture>();
+		// The caller's own link naming the store is followed (D282); as root it is a loop, refused.
 		const auto alias = fixture->path / "alias";
 		std::filesystem::create_directory_symlink(::getuid() ? fixture->path : alias, alias);
 		bool refused = false;
 		try {
 			x::RecoveryFile directory(x::open_publisher_directory(alias, ::getuid()));
+			struct stat held{}, expected{};
+			check(::fstat(directory.fd, &held) == 0 && ::stat(fixture->path.c_str(), &expected) == 0);
+			check(held.st_dev == expected.st_dev && held.st_ino == expected.st_ino);
 		} catch (const std::runtime_error &) {
 			refused = true;
 		}
-		check(refused);
+		check(refused == !::getuid());
 		std::filesystem::remove(alias);
 	}
 	auto fixture = std::make_shared<Fixture>();

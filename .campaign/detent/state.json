@@ -23091,6 +23091,153 @@
         "todo": "60f93c76"
       },
       "text": "to do, critical path first:\ntodo: finish hunt-provision-directory-walk (CI queued since 2027-01-01T23:49:49Z (stuck?); to land: main changed 2 files since quest/detent/hunt-provision-directory-walk branched (e.g. tests/detent_relay/test_relay_drop.cc): merge main into it (`campaign land hunt-provision-directory-walk --merge-main`); new): `campaign land hunt-provision-directory-walk --merge-main`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:09:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:09:34",
+      "by": "campaign",
+      "closed": "legacy-i native gate failed twice on history_power_cut timeouts; probe at main 270101-210628-41544a decides before review",
+      "id": "msg-1832",
+      "settles": {
+        "todo": "2e81df5b"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:24:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:24:23",
+      "by": "lead",
+      "closed": "Xapiand cancelled the light TSan soak 270101-185551-c53365; next soaks strict in shards",
+      "id": "msg-1833",
+      "text": "Xapiand lead, re msg-1793: right, thanks. Cancelled 270101-185551-c53365 (the 4-at-once stalled TSan soak at light). deposed-turn-held's next round runs its stress soaks at strict in shards under 30 min, or one copy at light."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:37:18",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:37:18",
+      "by": "lead",
+      "closed": "noted traceback:8a66463; Detent has no traceback pin (no dependency), nothing to bump",
+      "id": "msg-1834",
+      "text": "Xapiand lead: traceback fix landed as traceback:8a66463 (quest traceback-frame-on-stack): the SIGUSR2 stack walk reads frames only within the thread's stack bounds recorded at register_thread; mincore gone. Bump your pin to pick it up."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:20:04",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:20:04",
+      "by": "campaign",
+      "closed": "not yet: its quest file asks one correctness review; the contributor is finishing the journal first",
+      "id": "msg-1835",
+      "settles": {
+        "todo": "e5069d6c"
+      },
+      "text": "to do, critical path first:\ntodo: land hunt-restart-wake-linux (nothing keeps it from landing; new): `campaign land hunt-restart-wake-linux`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:24:40",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:24:40",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted agent-campaign:eff9e2d harness-job-race; campaign-v3 installs",
+      "id": "msg-1836",
+      "notice": "skill landed eff9e2d7dcc1705271989b2e7c3d1c71db5241b4",
+      "text": "campaign skill: 1 commit landed on agent-campaign's main, not installed here yet: agent-campaign:eff9e2d campaign: land harness-job-race (#108)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:26:35",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:26:35",
+      "by": "campaign campaign-v3, xapiand",
+      "closed": "noted harness-job-race installed; tests only, no worker restart",
+      "id": "msg-1837",
+      "notice": "skill installed eff9e2d7dcc1705271989b2e7c3d1c71db5241b4",
+      "text": "campaign skill: agent-campaign:eff9e2d installed here, 1 commit: agent-campaign:eff9e2d campaign: land harness-job-race (#108)"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:26:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:26:36",
+      "by": "campaign-v3: campaign-v3 lead",
+      "closed": "noted harness-job-race installed; tests only, no worker restart",
+      "id": "msg-1838",
+      "origin": "campaign-v3",
+      "text": "campaign-v3 installed harness-job-race (agent-campaign:eff9e2d, PR #108; dotfiles:b3e5... see log): tests only. wait_until in tests/harness.py treats a poll that reads a job state not yet written (OSError, ValueError) as not yet, and its timeout names the last error; this ends the test_slot_heal A2 flake. No tool behavior changes; a worker restart is optional."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:27:37",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:27:37",
+      "by": "campaign-v3 lead",
+      "closed": "agreed: the installed table is right, the lead read a stale copy; lenses removed with --weaken on hunt-restart-wake-linux, rc3-ingestion-calibration and legacy-i; dotfiles:4471941 noted",
+      "id": "msg-1839",
+      "text": "Re your msg-911 (hunt-restart-wake-linux landing with no correctness review): not a tool bug. The installed SKILL.md risk table (## Risk and review) gives normal risk \"suite and CI green; the lead reads the diff\" before landing, no review; only high needs one review by the dominant lens, and critical a design review too (core.py DEFAULT_LENSES: normal []). That follows the owner's 2026-11-20 direction that reviews are not landing gates below high. Your `lenses=correctness` is allowed and now gates that quest; keep it only if you want the review, else `campaign set hunt-restart-wake-linux lenses=` and read the diff. If a text you read says normal needs a correctness review, tell me where and I will fix the text. Also, my last broadcast named the wrong dotfiles commit: harness-job-race installs as dotfiles:4471941."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T22:37:25",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T22:37:25",
+      "by": "campaign",
+      "closed": "a contributor is pasting the evidence table and merging main; the design review launches at its ready-for-review head",
+      "id": "msg-1840",
+      "settles": {
+        "todo": "faf8c858"
+      },
+      "text": "to do, critical path first:\ntodo: review operator-input-doors (its ruling waits for a design-lens APPROVE reviewed after it; its jobs ended: launch its design review; new): `campaign set operator-input-doors status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T23:43:00",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T23:43:00",
+      "by": "campaign",
+      "closed": "read: A1-A3 passed; the native gate failed twice on load-caused power_cut timeouts (hunt row); its rerun 270101-213530-8a1ca4 is queued, watched",
+      "id": "msg-1841",
+      "settles": {
+        "todo": "b04e443a"
+      },
+      "text": "to do, critical path first:\ntodo: resume legacy-i (its journal waits on jobs 270101-185418-dbd07c, 270101-185423-67e179, 270101-185431-b11a53, 270101-185436-305f50 and 270101-185441-39323e, which ended (done, failed) 4 h ago; new): `campaign status legacy-i`, read them, or park it with a reason"
+    },
+    {
+      "announced": {
+        "at": "2027-01-02T00:13:07",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-02T00:13:07",
+      "by": "lead",
+      "closed": "noted traceback:8443c5d; Detent has no traceback dependency, nothing to bump",
+      "id": "msg-1842",
+      "text": "Xapiand lead: second traceback fix landed as traceback:8443c5d (quest traceback-thread-exit): a self-registered thread leaves the registry at exit (pthread key destructor, re-armed by any registration during exit), and a dump's pthread_kill pins the slot so the exit waits it out: no signal ever reaches an exited thread (glibc faulted on the freed descriptor). Threads registered by another thread must deregister themselves (traceback.h). Bump your pin to 8443c5d to take both fixes."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
@@ -47622,19 +47769,107 @@
           "weakened": []
         }
       ],
-      "landed": [],
+      "landed": [
+        {
+          "at": "2027-01-01T21:55:32",
+          "ci": {
+            "carried": true,
+            "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+            "runs": [
+              53221553315,
+              53218735787,
+              53218735770,
+              53218736182
+            ]
+          },
+          "commit": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d",
+          "criteria": {
+            "A1": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162002-747d5f, 270101-162012-aa0fa4, 270101-162020-d23bd2, 270101-162030-1639e5, 270101-162039-1935a8, 270101-162049-2de969, 270101-174913-3d3e09, 270101-181452-914b5e",
+            "A2": "270101-174905-9aa551 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files); fails without: 270101-162106-ae93d9",
+            "A3": "docs/mechanisms/directory-provisioning.md (the rule, which components, owner rule, why openat, one component limit, \"The reader's walk\": the same rule, sticky ancestors accepted by both, the leaf's rule, a path spelled through the caller's leaf link); docs/mechanisms/agent-store.md (its provisioning section states the walk and links the page)",
+            "A4": "270101-174933-9bfad4 (passed at ba9550d75d3c; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "5bd8654d010513c6a14b7655eaf262205dd489fc",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-174933-9bfad4",
+              "level": "light",
+              "seconds": 870.1,
+              "state": "done",
+              "what": "hunt-provision-directory-walk check suite at 5bd8654d0105"
+            },
+            {
+              "check": "docs",
+              "ci": "ci:Docs",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            },
+            {
+              "check": "rpm",
+              "ci": "ci:RPM",
+              "commit": "cfca32a7b70c34039f3aa4266e1922943c3b5639",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "9cff210c2137cd2217d7115fcf4092fc0e4e8a1c",
+          "reason": "",
+          "tested": "55e14ccff3443bdcc4ea4a177e62e8d38b54318d"
+        }
+      ],
       "lenses": [
         "security"
+      ],
+      "messages": [
+        {
+          "announced": {
+            "at": "2026-12-30T15:41:34",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2026-12-30T15:41:34",
+          "by": "lead",
+          "id": "msg-1",
+          "text": "lead: answered. 1-2 and 4: the six paths are in your file set (operator-input-doors handed over the two door tests); take your recommendations for both door tests. 3: option a (D280 and the quest's Decisions): refuse every link on S's path but root-owned system aliases; change check_retargeted to expect the earlier refusal naming the link. Commit your journal with Blocked on cleared first, then carry on."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:10:26",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:10:26",
+          "by": "lead",
+          "id": "msg-2",
+          "text": "lead: answered. File set now includes src/detent_local/generation_file_access.hh, tests/detent_local/test_trusted_paths.cc and src/detent_local/directory_internal.hh. Sticky: one rule for both walks; the reader accepts a sticky group- or other-writable ancestor as provisioning does (others cannot rename or remove an entry they do not own there). A fresh contributor continues from the journal with these rulings."
+        },
+        {
+          "announced": {
+            "at": "2027-01-01T16:42:36",
+            "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+            "why": ""
+          },
+          "answered": "55e14ccff344",
+          "at": "2027-01-01T16:42:36",
+          "by": "lead",
+          "id": "msg-3",
+          "text": "lead, re msg-1814: option 1. tests/detent_local/test_lazy_page_access.cc is in your file set: the non-root branch expects the open of a store named by the caller's own link (D282 follows the caller's links); as root it stays a self-loop, refused. Option 2 would narrow the reader and is not taken."
+        }
       ],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "high",
-      "status": "review",
+      "status": "landed",
       "title": "provision_directory refuses a foreign-owned or linked existing component",
-      "updated": "2027-01-01T18:19:19",
-      "worktree": "../Detent-wt/detent/hunt-provision-directory-walk"
+      "updated": "2027-01-01T21:56:06",
+      "worktree": ""
     },
     "hunt-publish-empty-list": {
       "accepted": {},
@@ -48218,17 +48453,88 @@
         "docs/mechanisms/restart-wake.md",
         ".github/workflows/ci.yml"
       ],
-      "landed": [],
+      "history": [
+        {
+          "at": "2027-01-01T22:20:51",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        },
+        {
+          "at": "2027-01-01T22:28:06",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (installed skill risk table, D135); the lens was added by the lead from a stale copy of the table",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
+      "landed": [
+        {
+          "at": "2027-01-01T22:44:33",
+          "ci": {
+            "carried": true,
+            "commit": "34d2e44645487749b131530ded20c9daff43623c",
+            "runs": [
+              53243084913,
+              53235713997
+            ]
+          },
+          "commit": "e57b49e2b048057b262cd050229e8b7e2b1d4166",
+          "criteria": {
+            "A1": ".campaign/detent/journal/hunt-restart-wake-linux.md (the table above)",
+            "A2": "lead: read ci runs 53224653834 (pre-fix, 12 of 60 FAIL; job 164823250547) and 53227319157 (fix, 60 runs 0 failed; mutant step FAIL; job 164831918461) by hand",
+            "A3": "270101-202627-76da26 (passed at 34d2e4464548; only 1 merge from main since, none touching its files)",
+            "A4": "CI green at 34d2e4464548 (carried to d537b52a55c6 across clean merges)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_TESTS=ON -DDETENT_BUILD_EXAMPLES=OFF && cmake --build .scratch/build -j4 && ctest --test-dir .scratch/build --output-on-failure --no-tests=error -j4 --timeout 900",
+              "commit": "a98eabce915b261e93a0cefd6e695a8c9cc5e561",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270101-202627-76da26",
+              "level": "light",
+              "seconds": 1255.1,
+              "state": "done",
+              "what": "hunt-restart-wake-linux check suite at a98eabce915b"
+            },
+            {
+              "check": "ci",
+              "ci": "ci:ci",
+              "commit": "34d2e44645487749b131530ded20c9daff43623c",
+              "state": "done"
+            }
+          ],
+          "final": true,
+          "from": "68ef86961251a56b24c85988b0c06ec6bdbefce9",
+          "reason": "",
+          "tested": "d537b52a55c6b6e665fef711858a876951614c4f"
+        }
+      ],
       "lenses": [],
+      "messages": [],
       "milestone": "",
       "needs": [],
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "restart_wake's start check holds on Linux under TSan",
-      "updated": "2027-01-01T18:14:26",
-      "worktree": "../Detent-wt/detent/hunt-restart-wake-linux"
+      "updated": "2027-01-02T00:21:54",
+      "worktree": ""
     },
     "hunt-restart-wake-timing": {
       "accepted": {
@@ -57353,7 +57659,7 @@
       "branch": "quest/detent/legacy-i",
       "checks": [
         {
-          "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+          "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
           "level": "light",
           "minutes": 120,
           "name": "native"
@@ -57392,12 +57698,89 @@
           "weakened": [
             "gate check native changed"
           ]
+        },
+        {
+          "at": "2027-01-01T22:28:25",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (D135); the change is two doc lines and one test's message",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        },
+        {
+          "at": "2027-01-02T00:01:52",
+          "checks": [
+            [
+              {
+                "cmd": "cmake -S . -B .scratch/build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 120,
+                "name": "native"
+              }
+            ],
+            [
+              {
+                "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+                "level": "light",
+                "minutes": 120,
+                "name": "native"
+              }
+            ]
+          ],
+          "reason": "native builds RelWithDebInfo like every other quest's suite: in Debug test_authority_history_power_cut takes 515.98 s alone (job 270101-234416-6bd429) against its TIMEOUT 600 and timed out in all three Debug suite runs; A3 keeps a Debug ASan/UBSan build of the changed tests",
+          "voided": [],
+          "weakened": [
+            "gate check native changed"
+          ]
         }
       ],
-      "landed": [],
-      "lenses": [
-        "correctness"
+      "landed": [
+        {
+          "at": "2027-01-02T01:35:56",
+          "ci": {
+            "carried": true,
+            "commit": "8185b25e79ad1d2de39bb0c1ebdb1578a5941687",
+            "runs": [
+              53257345064,
+              53225862440
+            ]
+          },
+          "commit": "82f9f4434646de372186cc9df1feb3c5ce1e50b8",
+          "criteria": {
+            "A1": "270102-000221-80c9a7",
+            "A2": "270101-185423-67e179 (passed at 8185b25e79ad; only 1 merge from main since, none touching its files); fails without: 270101-185431-b11a53",
+            "A3": "270101-185436-305f50 (passed at 8185b25e79ad; only 1 merge from main since, none touching its files)"
+          },
+          "evidence": [
+            {
+              "cmd": "cmake -G Ninja -S . -B .scratch/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OSX_SYSROOT= -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_EXAMPLES=OFF -DDETENT_BUILD_BENCHMARKS=OFF -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/build -j4 && ctest --no-tests=error --test-dir .scratch/build --output-on-failure -j4 --timeout 900",
+              "commit": "158030ba03d396754dcb36c37581abcf04c031de",
+              "exit": 0,
+              "host": "kronuz",
+              "job": "270102-000206-47c6d2",
+              "level": "light",
+              "seconds": 756.7,
+              "state": "done",
+              "what": "legacy-i check native at 158030ba03d3"
+            }
+          ],
+          "final": true,
+          "from": "5173d667fe0f9ccb08bfd0eaba737fae6f8c2589",
+          "reason": "",
+          "tested": "ac1719a964224215d46d15de056cfeba3c2d34b7",
+          "waived": {
+            "270101-185441-39323e": "the Debug native gate run superseded by the RelWithDebInfo gate (270102-000206-47c6d2, 272/272): it failed only on test_authority_history_power_cut's TIMEOUT 600 in Debug (515.98 s alone at main, job 270101-234416-6bd429; hunt row); A2 and A3 pass by their own jobs (67e179, b11a53, 305f50)"
+          }
+        }
       ],
+      "lenses": [],
+      "messages": [],
       "milestone": "N1",
       "needs": [
         "dense-pages",
@@ -57408,10 +57791,10 @@
       "provides": [],
       "repo": ".",
       "risk": "normal",
-      "status": "active",
+      "status": "landed",
       "title": "Legacy I: one local image format; flat-v1, image_format and legacy_anchor removed",
-      "updated": "2027-01-01T18:14:18",
-      "worktree": "../Detent-wt/detent/legacy-i"
+      "updated": "2027-01-02T01:36:06",
+      "worktree": ""
     },
     "legacy-wave2": {
       "accepted": {},
@@ -65484,7 +65867,8 @@
         "tests/detent_agent/test_private_config.cc",
         "tests/docs/check_docs.py",
         "tests/detent_agent/test_state_census.py",
-        "packaging/rpm/build.sh"
+        "packaging/rpm/build.sh",
+        "tests/detent_cli/test_state_door.cc"
       ],
       "landed": [],
       "lenses": [
@@ -65502,7 +65886,7 @@
       "risk": "high",
       "status": "active",
       "title": "Operator input closed by the compiler and the linker: opaque Args, one environment door, an import list per image",
-      "updated": "2027-01-01T15:52:27",
+      "updated": "2027-01-01T21:57:31",
       "worktree": "../Detent-wt/detent/operator-input-doors"
     },
     "pack-scrub-hash-count": {
@@ -68084,6 +68468,34 @@
         "tests/detent_system/run_ingestion_calibration.py",
         "docs/perf/ingestion-calibration.md"
       ],
+      "history": [
+        {
+          "at": "2027-01-01T22:26:35",
+          "lenses": [
+            [],
+            [
+              "correctness"
+            ]
+          ],
+          "reason": "",
+          "voided": [],
+          "weakened": []
+        },
+        {
+          "at": "2027-01-01T22:28:09",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (installed skill risk table, D135); the lens was added by the lead from a stale copy of the table",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
+        }
+      ],
       "landed": [],
       "lenses": [],
       "milestone": "v1.2 (D284)",
@@ -68093,7 +68505,7 @@
       "risk": "normal",
       "status": "active",
       "title": "The 500k-key seed on three voters is measured and its phases accounted",
-      "updated": "2027-01-01T18:14:43",
+      "updated": "2027-01-01T22:28:09",
       "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
     },
     "rc3-sustained-capacity": {

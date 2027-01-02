@@ -16,7 +16,7 @@ cannot see, with the cause shown on Linux, not argued.
 - A1 [artifact] The journal opens with a table (V5, third round in this mechanism): every check in
   test_restart_wake.cc, the service_runtime.cc counters it reads, each CI failure seen (row 110,
   row 109, restart-wake-timing's journal), and which window each misses; the fix names the class.
-- A2 The failure reproduced on Linux before the fix: a CI diagnostic run on the quest branch (a
+- A2 [manual] The failure reproduced on Linux before the fix: a CI diagnostic run on the quest branch (a
   repeat of the test under linux-tsan, e.g. `--repeat until-fail:N`, added to the branch's
   workflow only and removed before review) shows the FAIL line; then the same run passes N times
   at the fix: `ci:` runs named in the journal.
@@ -29,7 +29,9 @@ No API, wire or format change.
 
 ## Decisions
 
-Lead, 2027-01-01: one correctness review. The diagnostic workflow edit never lands.
+Lead, 2027-01-01: the lead reads the diff (normal risk, D135). The diagnostic workflow edit never lands.
+
+Lead, 2027-01-01: A2 is [manual]: its runs are CI diagnostics at commits the quest reverts (they never run at the head), so the lead reads them by hand; the new coverage check and its mutant are the lasting proof.
 
 ## May land early
 
