@@ -68602,7 +68602,9 @@
       "consumes": [],
       "files": [
         "tests/detent_system/run_ingestion_calibration.py",
-        "docs/perf/ingestion-calibration.md"
+        "docs/perf/ingestion-calibration.md",
+        "src/detent_authority/service_runtime.cc",
+        "src/detent_authority/service_runtime.hh"
       ],
       "landed": [],
       "lenses": [],
@@ -68613,7 +68615,7 @@
       "risk": "normal",
       "status": "active",
       "title": "Each commit round of the 500k seed is attributed",
-      "updated": "2027-01-02T03:43:23",
+      "updated": "2027-01-02T03:49:35",
       "worktree": "../Detent-wt/detent/rc3-round-attribution"
     },
     "rc3-sustained-capacity": {
