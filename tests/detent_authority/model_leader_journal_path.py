@@ -12,8 +12,8 @@ from what is durable, and checks every election the recovered logs allow:
   I1 every receipted entry is in the live leader's log and in the elected leader's, by value;
   I2 every voter's recovered application (its log through its durable commit) and every live
      voter's delivered prefix are prefixes of that log, by value;
-  I3 a read the live leader serves, and one a cleanly closed and resumed leader serves,
-     covers every receipted index;
+  I3 a read the live leader serves (once its commit holds an entry of its term), resumed or
+     not, covers every receipted index;
   I4 one value per index and term, across every log, durable log and request in flight.
 
 The current round (D0) and the proposed one (D1 + D2) must pass; each mutant must be caught.
@@ -308,7 +308,8 @@ def state_failures(state: State, d: Design, path: tuple[str, ...]) -> list[str]:
             failures.append(f"I1 receipt {index}={value} not in leader {state.leader}'s log {list(leader.log)} {where}")
     top = max((index for index, _ in state.receipts), default=0)
     index = leader.commit if d.read_at_known_commit else leader.durable_commit
-    if index < top:
+    # reads_at_commit() (core.h:1293): a leader serves reads once its commit holds an entry of its term.
+    if index and leader.log[index - 1][0] == leader.term and index < top:
         failures.append(f"I3 live read at {index} misses receipt {top} {where}")
     values: dict[tuple[int, int], set[str]] = {}
     logs = [log for v in state.voters for log in (v.log, v.durable)] + [r[1] for v in state.voters for r in v.inbox]
@@ -367,8 +368,9 @@ def main() -> int:
             f"{design.name}: {states} states ({resumed} with a resumed leader), {crashes} crash cases, "
             f"{conflicts} resumed-leader conflicts (I4), {len(failures)} failures"
         )
-        for failure in failures[:5]:
-            print(f"FAIL: {design.name}: {failure}")
+        for kind in sorted({f.split()[0] for f in failures}):
+            first = next(f for f in failures if f.split()[0] == kind)
+            print(f"FAIL: {design.name}: {sum(f.split()[0] == kind for f in failures)} {kind} failures; first: {first}")
         ok &= not failures
     for mutant in MUTANTS:
         states, crashes, _, failures = explore(mutant)
