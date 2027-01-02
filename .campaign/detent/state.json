@@ -68306,12 +68306,24 @@
           "reason": "",
           "voided": [],
           "weakened": []
+        },
+        {
+          "at": "2027-01-01T22:28:09",
+          "lenses": [
+            [
+              "correctness"
+            ],
+            []
+          ],
+          "reason": "normal risk lands on suite and CI green with the lead reading the diff (installed skill risk table, D135); the lens was added by the lead from a stale copy of the table",
+          "voided": [],
+          "weakened": [
+            "lens correctness removed"
+          ]
         }
       ],
       "landed": [],
-      "lenses": [
-        "correctness"
-      ],
+      "lenses": [],
       "milestone": "v1.2 (D284)",
       "needs": [],
       "provides": [],
@@ -68319,7 +68331,7 @@
       "risk": "normal",
       "status": "active",
       "title": "The 500k-key seed on three voters is measured and its phases accounted",
-      "updated": "2027-01-01T22:26:35",
+      "updated": "2027-01-01T22:28:09",
       "worktree": "../Detent-wt/detent/rc3-ingestion-calibration"
     },
     "rc3-sustained-capacity": {
