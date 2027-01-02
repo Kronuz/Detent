@@ -1,6 +1,6 @@
 # hunt-restart-wake-linux: journal
 
-State: working
+State: waiting on jobs ci:53227319157 (diag at the fix; GitHub runners idle: 0 in progress, 15 queued at 01:50Z)
 Quest: .campaign/detent/quests/hunt-restart-wake-linux.md (the lead's; never edit it)
 
 ## A1: the checks, the counters they read, the failures and what each window misses (V5)
@@ -62,11 +62,27 @@ syncfs hook must trip it).
   11/30), the FAIL lines above. Fix Detent:c41e6da5 (test: syncfs hooked, coverage check; doc
   section "Linux: the recovery's device flush"); diag mutant step Detent:1446f2e8.
 
+- Session 1, end: macOS probe 270101-190948-677e60 at Detent:7afceb68 passed (build + test, the
+  coverage check silent on macOS). ci:53227319157 (diag at the fix, Detent:7afceb68) queued since
+  01:07Z and not started by 01:50Z: the repository had 0 runs in progress and 15 queued, so the runners
+  are out (account minutes or an outage), not this branch. Handed off.
+
 ## Next
 
-1. Read the diag run at the fix (Detent:1446f2e8): soak 60 runs pass, mutant step trips the
-   coverage check. Then revert Detent:0441ef9d and Detent:1446f2e8, set State "evidence round",
-   submit A3 (macOS suite and this test) and push for A4's CI.
+1. When ci:53227319157 ends, read job `linux-tsan-restart-wake-diag` whole
+   (`GH_TOKEN=$(gh auth token --user Kronuz) gh api --allow-escape-sequences
+   repos/Kronuz/Detent/actions/jobs/<id>/logs`): the soak must print `restart_wake diag: 60 runs, 0
+   failed`, round 1 lines with `syncs` now near `storage`, and the Mutant step `mutant run: FAIL` with
+   "sync calls the seam's hook did not record". A failure of S1 in a `burners` round 0 is the separate
+   stall class (A1 table, S1 row): report it to the lead, do not widen S1. If it is queued again,
+   `gh run rerun 53227319157 -R Kronuz/Detent` is not needed; it runs when runners return.
+2. Revert the diagnostics: `git -C <wt> revert --no-edit 1446f2e8 0441ef9d` (ci.yml back to main's,
+   the probe patch file removed); check `git -C <wt> diff main -- .github` is empty.
+3. Commit State "evidence round at <sha>", then submit: A3 `campaign verify hunt-restart-wake-linux
+   --for A3` and the plain test (the build/cmd of 270101-190948-677e60, `--for A3`); push for A4's CI
+   (full matrix); State "waiting on jobs <ids>", `campaign wait` in background.
+4. Evidence table: A2 = ci:53224653834 (pre-fix, 12 of 60 FAIL) and ci:53227319157 (fix, N of N
+   pass, mutant trips the check).
 
 ## Blocked on
 
