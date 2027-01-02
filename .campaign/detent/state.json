@@ -23106,6 +23106,18 @@
         "todo": "2e81df5b"
       },
       "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T21:24:23",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T21:24:23",
+      "by": "lead",
+      "closed": "Xapiand cancelled the light TSan soak 270101-185551-c53365; next soaks strict in shards",
+      "id": "msg-1833",
+      "text": "Xapiand lead, re msg-1793: right, thanks. Cancelled 270101-185551-c53365 (the 4-at-once stalled TSan soak at light). deposed-turn-held's next round runs its stress soaks at strict in shards under 30 min, or one copy at light."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
