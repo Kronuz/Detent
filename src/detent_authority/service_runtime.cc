@@ -331,6 +331,42 @@ struct Service::Runtime {
 		Clock::time_point admitted;
 	};
 	std::optional<Flight> storage_flight;
+#ifdef DETENT_ROUND_TRACE
+	// A trace build's per-round events, written beside the journal directory at stop
+	// (docs/perf/ingestion-calibration.md, "Round attribution").
+	struct TraceEvent {
+		std::int64_t t;
+		std::uint32_t kind, detail;
+		std::uint64_t a, b;
+	};
+	enum TraceKind : std::uint32_t { trace_job_admitted = 1, trace_job_ended_kind, trace_send, trace_commit, trace_receipt, trace_turn,
+								 trace_admitted, trace_proposed, trace_taken };
+	std::vector<TraceEvent> trace = [] {
+		std::vector<TraceEvent> events;
+		events.reserve(std::size_t{1} << 20);
+		return events;
+	}();
+	Clock::time_point trace_job_ended{};
+	std::uint64_t trace_committed = 0;
+	static std::int64_t trace_ns(Clock::time_point at) noexcept {
+		return std::chrono::duration_cast<std::chrono::nanoseconds>(at.time_since_epoch()).count();
+	}
+	void record(Clock::time_point at, TraceKind kind, std::uint32_t detail, std::uint64_t a, std::uint64_t b) {
+		trace.push_back({trace_ns(at), kind, detail, a, b});
+	}
+	void write_trace(std::filesystem::path path) const {
+		path += ".round-trace";
+		std::ofstream out(path, std::ios::binary | std::ios::trunc);
+		const std::uint32_t version = 1, size = sizeof(TraceEvent);
+		const std::uint64_t count = trace.size();
+		out.write("DETENTRT", 8);
+		out.write(reinterpret_cast<const char *>(&version), sizeof version);
+		out.write(reinterpret_cast<const char *>(&size), sizeof size);
+		out.write(reinterpret_cast<const char *>(&count), sizeof count);
+		out.write(reinterpret_cast<const char *>(trace.data()), static_cast<std::streamsize>(count * size));
+		check(static_cast<bool>(out.flush()), "round trace write");
+	}
+#endif
 	// History's writes (D6) run on their own queue, beside the journal's storage jobs.
 	bool history_active = false;
 	// The owner's storage wait: the syncs it awaits are the journal's always, history's once it stops (its
@@ -366,6 +402,10 @@ struct Service::Runtime {
 			(!node.worker().owns_io_operation(storage_flight->operation) || node.worker().fenced())) {
 			auto &histogram = node.worker().fenced() ? fenced_job_observed : job_settlement;
 			histogram.observe(elapsed_ns(storage_flight->admitted));
+#ifdef DETENT_ROUND_TRACE
+			record(trace_job_ended, trace_job_ended_kind, 0, static_cast<std::uint64_t>(trace_ns(Clock::now())),
+				   node.worker().fenced());
+#endif
 			storage_flight.reset();
 		}
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)
@@ -377,6 +417,10 @@ struct Service::Runtime {
 				throw std::logic_error("authority overlapped unsettled storage observations");
 			}
 			storage_flight.emplace(Flight{operation, Clock::now()});
+#ifdef DETENT_ROUND_TRACE
+			record(storage_flight->admitted, trace_job_admitted,
+				   operation->done() ? ~std::uint32_t{0} : static_cast<std::uint32_t>(operation->request().kind), 0, 0);
+#endif
 			active = true;
 			try {
 				task::spawn(task::scheduler_ref::of(scheduler), driver->run(operation),
@@ -391,6 +435,9 @@ struct Service::Runtime {
 									owner->worker().storage_operation_failed(
 										operation, "authority completion driver failed");
 								}
+#ifdef DETENT_ROUND_TRACE
+								trace_job_ended = Clock::now();
+#endif
 								active = false;
 								wake.raise();
 							});
@@ -1119,6 +1166,12 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			node_budget.updates = publisher_budget.updates = 4;
 			node_budget.receipts = publisher_budget.receipts = 16;
 			node.service({tick, election_delay()}, node_budget);
+#ifdef DETENT_ROUND_TRACE
+			if (const auto committed = node.worker().committed(); committed != trace_committed) {
+				trace_committed = committed;
+				record(Clock::now(), trace_commit, 0, committed, node.state().applied_index());
+			}
+#endif
 			// Node always runs first. Reuse only its unspent allocation so idle
 			// application work does not turn frontend progress into extra wakes.
 			publisher_budget.bytes += node_budget.bytes;
@@ -1130,6 +1183,14 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 				std::rethrow_exception(failure);
 			}
 			for (auto &action : node.take_network_actions()) {
+#ifdef DETENT_ROUND_TRACE
+				if (auto *sent = std::get_if<kronuz::consensus::Send>(&action)) {
+					if (auto *append = std::get_if<kronuz::consensus::AppendRequest>(&sent->message))
+						record(Clock::now(), trace_send, 0, sent->peer, append->previous + append->entries.size());
+					else if (auto *response = std::get_if<kronuz::consensus::AppendResponse>(&sent->message))
+						record(Clock::now(), trace_send, 1, sent->peer, response->matched);
+				}
+#endif
 				if (std::holds_alternative<kronuz::consensus::Send>(action)) {
 					if (std::holds_alternative<kronuz::consensus::AppendResponse>(
 							std::get<kronuz::consensus::Send>(action).message) &&
@@ -1176,6 +1237,9 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 					complete(task, {503, read_failure(completion, node.worker().fenced())});
 				else if (task->kind == Task::Kind::Command) {
 					auto r = completion.results.at(i);
+#ifdef DETENT_ROUND_TRACE
+					record(Clock::now(), trace_receipt, 0, completion.index, completion.request);
+#endif
 					complete(task, {result_status(r), result_json(r)});
 				} else if (task->kind == Task::Kind::Result) {
 					auto r = node.state().lookup(task->admission->credential->producer, task->generation,
@@ -1638,6 +1702,11 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						 now >= queue_.front()->deadline - options_.timeout + std::chrono::milliseconds(5))) {
 						first = queue_.front();
 						queue_.pop_front();
+#ifdef DETENT_ROUND_TRACE
+						if (first->kind == Task::Kind::Command)
+							record(Clock::now(), trace_taken, 0,
+								   static_cast<std::uint64_t>(trace_ns(first->deadline - options_.timeout)), 0);
+#endif
 					}
 				}
 				if (first && (first->kind == Task::Kind::HistoryLayouts || first->kind == Task::Kind::HistoryFile)) {
@@ -1772,6 +1841,13 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 						auto id = p.request;
 						pending.insert(std::move(p.waiter));
 						auto result = node.propose_prepared(id, *p.proposal);
+#ifdef DETENT_ROUND_TRACE
+						if (result == kronuz::consensus::SubmitResult::Accepted) {
+							for (const auto &task : p.tasks)
+								record(task->deadline - options_.timeout, trace_admitted, 0, id, 0);
+							record(Clock::now(), trace_proposed, 0, id, p.tasks.size());
+						}
+#endif
 						if (result == kronuz::consensus::SubmitResult::Accepted)
 							preparing.reset();
 						else {
@@ -1787,6 +1863,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 			}
 			auto cpu_finished = owner_cpu_ns();
 			owner_turn.observe(elapsed_ns(owner_started));
+#ifdef DETENT_ROUND_TRACE
+			record(owner_started, trace_turn, 0, elapsed_ns(owner_started),
+				   cpu_started && cpu_finished && *cpu_finished >= *cpu_started ? *cpu_finished - *cpu_started : 0);
+#endif
 			if (cpu_started && cpu_finished && *cpu_finished >= *cpu_started) {
 				owner_cpu.observe(*cpu_finished - *cpu_started);
 			} else {
@@ -1973,6 +2053,10 @@ task::task<void> Service::Runtime::run(Service &service, std::promise<void> &rea
 	// The stop's own storage work is in the snapshot a reader sees after drain().
 	if (started && owned_node && !service.failure())
 		publish_health();
+#ifdef DETENT_ROUND_TRACE
+	if (started)
+		write_trace(options_.directory);
+#endif
 
 	while (!pending.empty()) {
 		auto current = pending.begin();

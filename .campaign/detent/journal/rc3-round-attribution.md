@@ -22,6 +22,10 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
      has no timestamps.
   4. Client: per-transaction admission and receipt times (MixedWriters) only; no server split.
   Conclusion: A1's timestamps are missing; Blocked on names the sites and cost.
+- Round 1 code: trace in service_runtime.cc (9 kinds, table below); harness `--trace present|absent`
+  (reads `state-N.round-trace`, checks kinds, tiles each leader commit round: `attribute`), F2
+  (verify restarts on an APFS clone `<state>.verify`, removed after). Synthetic 3-voter round
+  checked the tiling's values locally (no build). Next: smokes, trace and default builds.
 
 ## Next
 
@@ -41,7 +45,8 @@ not exist; every change is in service_runtime.cc.
 ## Round trace lifecycle (the design, before code)
 
 One per voter process, compiled only under DETENT_ROUND_TRACE; a default build compiles none of it.
-Each event is 32 bytes: steady_clock ns `t`, `kind`, `detail`, `a`, `b`. All three voters read the
+Kinds 7-9 were added while building: the pre-send path (receipt, HTTP admission, the owner's
+5 ms batch hold at the queue, encoding) is otherwise one untimed gap. Each event is 32 bytes: steady_clock ns `t`, `kind`, `detail`, `a`, `b`. All three voters read the
 host's one steady clock, so their events order without mapping.
 
 | Event (kind) | Site in service_runtime.cc | t | detail, a, b |
@@ -52,13 +57,16 @@ host's one steady clock, so their events order without mapping.
 | 4 Commit | owner loop, after `node.service` | when `committed()` rises | 0; committed; applied |
 | 5 Receipt | completion loop, a Command's `complete` | the reply is ready | 0; completion index; request id |
 | 6 Turn | owner loop head to `owner_turn.observe` | turn start | 0; duration ns; CPU ns |
+| 7 Admitted | proposal accepted, per task | the task's HTTP admission (deadline - timeout) | 0; proposal id; 0 |
+| 8 Proposed | `propose_prepared` Accepted | the proposal | 0; proposal id; tasks |
+| 9 Taken | a Command popped from `queue_` | the owner takes it | 0; its admission ns; 0 |
 
 States: Recording (from the runtime's start) and Written (at stop, after drain, beside the final
 publish_health). Events only append; nothing is read while recording. Stop writes
 `<directory>.round-trace` (a sibling of the journal directory, as `.history` is: the journal's
 inventory never meets it) as a header (magic `DETENTRT`, version 1, record size, count) and the
 records; no sync (a trace, not state). A crash leaves no file; the harness then fails the run.
-Capacity: 2^19 records reserved (16 MiB); growth past it allocates, never drops.
+Capacity: 2^20 records reserved (32 MiB); growth past it allocates, never drops.
 
 Round (harness): the interval between two leader Commit events. Its critical path: previous commit
 -> receipts -> the first leader AppendRequest Send covering the new index (client, HTTP and
