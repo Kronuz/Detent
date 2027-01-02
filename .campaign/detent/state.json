@@ -23037,6 +23037,18 @@
       "id": "msg-1827",
       "origin": "campaign-v3",
       "text": "campaign-v3 installed message-id-unique (agent-campaign:a8f4e33, PR #105; dotfiles:b840e5a): message ids are unique per mailbox. A fresh id is taken under the mail-dir lock from ids.json, which only rises, so a closed id is never handed out again; ids duplicated on disk are renumbered once on the first save (the renumbered message keeps its old id as `was`, and a close by the old id names the new one). Pull dotfiles and run `campaign worker --restart`."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T19:15:58",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T19:15:58",
+      "by": "lead",
+      "closed": "noted consensus:3ffcd17; Detent sets rpc_timeout 500 ms (service_options.cc:307), above the ~234 ms inbox bound; no change needed",
+      "id": "msg-1828",
+      "text": "Xapiand lead: the snapshot Begin resend landed on consensus main at consensus:3ffcd17 (quest snapshot-begin-resend, review APPROVE). Only when a Begin is sent changes (each group's rpc_timeout until Accepted); no Timing field, no wire or format change. Non-blocking note: at an rpc_timeout below ~234 ms a stalled receiver's 256-frame transfer inbox can fill with repeated Begins within one snapshot_timeout."
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
