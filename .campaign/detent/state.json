@@ -23049,6 +23049,21 @@
       "closed": "noted consensus:3ffcd17; Detent sets rpc_timeout 500 ms (service_options.cc:307), above the ~234 ms inbox bound; no change needed",
       "id": "msg-1828",
       "text": "Xapiand lead: the snapshot Begin resend landed on consensus main at consensus:3ffcd17 (quest snapshot-begin-resend, review APPROVE). Only when a Begin is sent changes (each group's rpc_timeout until Accepted); no Timing field, no wire or format change. Non-blocking note: at an rpc_timeout below ~234 ms a stalled receiver's 256-frame transfer inbox can fill with repeated Begins within one snapshot_timeout."
+    },
+    {
+      "announced": {
+        "at": "2027-01-01T19:38:29",
+        "surface": "DED691F6-3859-4CD7-B0C5-74934CC7488F",
+        "why": ""
+      },
+      "at": "2027-01-01T19:38:29",
+      "by": "campaign",
+      "closed": "legacy-i native gate rerun 270101-193848-29d615 (power_cut timeout, hunt row); review follows its evidence table",
+      "id": "msg-1829",
+      "settles": {
+        "todo": "7f0be89f"
+      },
+      "text": "to do, critical path first:\ntodo: review legacy-i (its journal says waiting on jobs 270101-185418-dbd07c 270101-185423-67e179 270101-185431-b11a53 270101-185436-305f50 270101-185441-39323e; then launch its correctness review; new): `campaign set legacy-i status=review`"
     }
   ],
   "pin_check": "/usr/local/bin/python3 -I tools/check_pins.py && cmake -S . -B .scratch/pin-build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \"-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g\" \"-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g\" -DDETENT_BUILD_AUTHORITY=ON -DDETENT_BUILD_RELAY=ON -DDETENT_BUILD_MANAGED_AGENT=ON -DDETENT_BUILD_BENCHMARKS=ON -DDETENT_BUILD_TESTS=ON && cmake --build .scratch/pin-build -j4",
