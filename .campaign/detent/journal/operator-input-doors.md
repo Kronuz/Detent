@@ -1,6 +1,6 @@
 # operator-input-doors: journal
 
-State: working (GCC 13 census experiment at 1c7610f3 in CI; the fix waits on its result)
+State: working (A4's fix at b514960a: its probes, then CI)
 Quest: .campaign/detent/quests/operator-input-doors.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -9,106 +9,35 @@ ready for review, fixing <findings>, blocked on <who>: <what>.
 
 ## Doing
 
-### Sites, table first (D281): classes D14, D15, D16, D18
-
-D14, invariant: every entry a reader can take is a line of the image's census.
-
-| Site | Closed by |
-|---|---|
-| `Flag` over an entry of any Kind in `all` or `commands` (args.hh:102; D23) | 3: mode and value only; a refused entry is `Removed`'s |
-| `Variable` over any Kind in `variables` (args.hh:134; D23) | 3: `Kind::variable` only |
-| `Positional` over `positionals` (args.hh:117) | 3: list holds positional entries only; 1 prints them |
-| `Flag::Found` in `check` (args.hh:306), `find` in `split` (:373): entries of `all` by word | 3: `check` refuses a refused entry before the token; 1 prints `all` whole |
-| Readers of a `Flag`: present, first_of, first, required, after, command, forward (args.hh:213-341) | 3, through the token |
-| `environment(Variable)` (args.hh:264) | 3, through the token |
-| A refused entry's presence: the authority's `present(workers)` and `environment(workers_variable)` (authority main.cc:215) | 3: `given(Removed)`; 1 prints it as `removed-flag`, `removed-env` |
-| Entries by index: agent `first_words` (`*Table::all[I]`, main.cc:95), `variables` (`*Table::variables[I]`, :107) | 3: value entries by `if constexpr`; get's nine refused flags make no `Flag` |
-| `take_logging` (args.hh:279): LoggingInputs' entries, matched by Args itself | 1: the generator writes its spellings (`-v`..`-vvv`, `FLAG`, `FLAG=`) |
-| `as<Other>()` (args.hh:271): another table's readers | 1: the closure walks `hands_to`; `lists` refuses any other table |
-| The census's Kind filter (config_dump.cc:625, :636): a second enumeration | 1: `closure<Table>` goes; the dumper prints `census<T>()` |
-| The 11 refused entries (authority 2, get 9) | 1: printed; inputs.txt excludes each by reason |
-| `testing::args<T>`, `testing::argv` | unchanged: doors only detent_cli_testing defines (imports.txt `defines`) |
-
-D15, invariant: the table the image starts, as its own compile made it, is the table the census checks.
-
-| Site | Closed by |
-|---|---|
-| `program()` starting another table (D15, round 3) | 1: the record is of whatever `start<T>` the image instantiates |
-| main.cc's `start<DETENT_IMAGE_TABLE>`, the name redefined by the process part (D26) | 2 (no such name, no include) and 1 |
-| An entry under a define only the image's compile has (D27): DETENT_IMAGE_TABLE, DETENT_READER (src/CMakeLists.txt:160; agent main.cc:249), DETENT_WITH_PRODUCER, DETENT_WITH_MANAGED_AGENT, REACTOR_TRACE_HEADER, the build type's, and the dumper-only DETENT_PROCESS_SETTINGS_ONLY | 1: the record comes from the image's compile |
-| The dumper's role-to-table mapping (DETENT_TABLE_*, config_dump.cc:651-659; tests/CMakeLists.txt:121) | 1: the dumper names each table; equality with the image's record is the tie |
-| A second `start<T>` in the image (another table, moved-from Argv) | 1: the image's census is the union of its records |
-| The twins' hook defines (DETENT_AUTHORITY_STOP_HOOK, DETENT_AGENT_HOLD_HOOK, DETENT_SET_HOOK) | 1 for a table entry; their `getenv` is the import list's (unshipped images, not in its list) |
-| The test's image list and the import test's (two hand lists, tests/CMakeLists.txt:121, :148) | 2: the import test lists every executable of src/ (BUILDSYSTEM_TARGETS), so an image with a main of its own is still read; `detent_cli_main(TARGET ROLE)` records TARGET=ROLE in DETENT_CLI_MAINS, which 1's census test reads (twins included) |
-| A link that drops the record (-dead_strip, --gc-sections, strip) | 1: no section or no record FAILs; the code reference keeps it (architecture A7) |
-| A forged record in the section | 1: it can only add lines |
-| `configure` differing under DETENT_PROCESS_SETTINGS_ONLY | not an input route (architecture 3.6): both read table entries; A5's differential and the golden hold it |
-| A specialization of `census` or `start` for the program's table | C1, wording widened to any detent_cli template (architecture A9) |
-| The shipped RPM's binaries (gcc-toolset-14, its own flags) | 1's reader, run by packaging/rpm/build.sh on the RPM's payload after cpack (`config_dump.py census`) |
-
-D16, invariant: main's parameters reach only `Argv`, in a TU no program text reaches.
-
-| Site | Closed by |
-|---|---|
-| The image's process part included before main (main.cc:8-9): its macros rewrite `Argv`, `detent_cli`, `start` (D25) | 2: main.cc includes main.hh alone |
-| A define of the image's target reaching main's compile (detent_cli_main's target_sources, src/CMakeLists.txt:109-114) | 2: an OBJECT library takes no consumer's PRIVATE property and links nothing |
-| A program's own `main` (D16 1) | 2: duplicate symbol; imports.txt `defines main` names detent_cli_main's object and the dumper's |
-| `program(Argv)` in program code | 2: Argv is opaque and move-only, program is no friend; it can only hand it to `start` (shape) |
-| Argv's friends: `::main`, `testing::argv`, `start` (main.hh:26-29) | unchanged: `defines` lines; a specialization of `start` is C1 |
-| argv and envp to initializers (constructor attribute, init sections) | unchanged: import list rule 4; `##` is C6 |
-| The C runtime's argv (`_NSGetArgv`, /proc, getauxval) | unchanged: import list doors |
-| A definition the whole build sets (CMakeLists.txt:25, :58, CMAKE_CXX_FLAGS) | no change closes it: Blocked on, recommendation C4 |
-
-D18, invariant: a table entry reads only the input it names; every token kind, by kind:
-
-| Token | Site | Closed by |
-|---|---|---|
-| `Variable` | an exact location name, by index or by `#` (m3, m6) | unchanged: the name refused after the preprocessor (shapes 27, 28) |
-| `Variable` | `"HOME="`, `"XDG_STATE_HOME="`: getenv reads to the first `=` (D24) | 3: the POSIX-name whitelist |
-| `Variable` | a NUL, a dot, a digit first, an empty name | 3: the same whitelist |
-| `Variable` | a location name in `variables` never made a token | 3: `Args<Table>` and `census` assert the list's names |
-| `Removed` | a refused entry of `variables`: `given` reads getenv for presence | 3: the same list assertion (POSIX name, no location) |
-| `Removed` | a live entry read through `given` | 3: refused entries only |
-| `Flag` | a variable or positional entry in `all` or `commands`; a refused entry | 3: the lists' kinds |
-| `Positional` | a flag entry as a positional (shape 18) | unchanged, and 3 |
-| none | `ConfigInputs::locations`, read by config.cc's `location_variable` | unchanged (C5); 1 prints them as `env` for every program |
-| none | `Environment::read`'s callers: `environment`, `given` | private to Args |
-| none | get's `env PATH` line (the exec door's, no table entry) | config_dump.py adds it after the equality check (architecture A8) |
+Round 5's sites, table first (D281: classes D14, D15, D16, D18, each site and what closes it):
+operator-input-doors-history.md, "Round 5: sites, table first".
 
 ## Next
 
-Round-5 jobs: all 31 read, every fails-without a `MUTANT KILLED` (Evidence). Main merged (a8f00a1d).
-CI history (logs in the home's .scratch/detent/operator-input-doors/ci_*.log):
-- a8f00a1d: imports (main's detent_local_directory: geteuid, current_path not listed) and macos-x86_64
-  `nm --defined-only`. Both fixed at 976117a7 (imports.txt; imports.py `-U` on Darwin); both green since.
-- 976117a7 and 78d6df33: only linux gcc (13.3, x86_64 and arm64) fail, test_release_config_effective:
-  `no census section (a record's text is in ['.rodata', '.debug_info'])` on all 7 images. So GCC 13
-  never writes `.detent_census`: the text is in .rodata. Tried and failed: the record as a function-local
-  static (976117a7), as a class template's static member `Census<Table>::record` (d66bb346), with
-  `start` taking its address, not `.bytes` (78d6df33; census.hh's comment says GCC folds the bytes to a
-  copy: UNPROVEN, rewrite it with the result). clang ELF, macOS, GCC 14 (rpm.yml) and g++-16 are fine.
-  test_relay_read_lease flaked once on linux-arm64-gcc (d66bb346; passed elsewhere and later): not ours.
-- EXPERIMENT, CI run for 1c7610f3 (find it: `gh run list --branch quest/detent/operator-input-doors`),
-  log read for the FAIL lines `census: ... (a record's text is in [...])`: commits e93f5d4e and
-  1c7610f3 add, only under GCC 13 (`__GNUC__ == 13`, census.hh's end and main.hh's `start`), four more
-  records in their own sections: `.detent_v1` function-local `static const` (GNU attribute),
-  `.detent_v2` `CensusV2<T>::record` (static inline const, GNU attribute), `.detent_v3` variable
-  template `census_v3` (inline constexpr), `.detent_v4` variable template `census_v4` (inline const),
-  `.detent_v5` function-local non-const `static auto`. The FAIL line lists the sections holding the
-  text: a `.detent_vN` present means form N keeps its section on GCC 13 (use it, with the name
-  `.detent_census`, and keep the address-taking); only `.rodata` means the section attribute is dropped
-  on every form (then try `constexpr` removal on the main record, or `asm` with `.pushsection`, or
-  a non-template variable per table; report to the lead if none works).
-1. Read that run; make the winning form the one record (`Census<Table>` or its replacement), then REVERT
-   the experiment: the `#if ... __GNUC__ == 13` block at the end of census.hh (CensusV2, census_v3,
-   census_v4) and in main.hh's `start` (v1, v5 and their asm) (commits e93f5d4e, 1c7610f3).
-   Refresh tests/release/compat/mutants/record_dropped.patch (`git apply --check`; it edits the line
-   of the record's declaration in census.hh), push, and watch CI to green.
-2. Then `campaign verify operator-input-doors --for A1,A2,A3` (head moved: main merged, imports.txt,
-   the record's form), read each whole, paste brief's Evidence table, write Result, State "ready for
-   review", push. A4 is CI green at the final head. The probes args_probes clang++/g++-16 must pass
-   at the final head (jobs 270102-030823-5ab049 and 270102-030836-4aae28 passed at 78d6df33).
-3. Not pushed: this journal commit (a push cancels the experiment's CI run); push it with step 1.
+A4's cause, proven (Compiler Explorer; source in the home's .scratch/detent/operator-input-doors/gcc13/,
+repro.cc, late.cc, shape.cc, run by gb.py): GCC before 14 sets a section only on the declaration it
+parses, never on what a template instantiates from it (GCC PR 70435, PR 88061; fixed in 14). So no
+form of a template-made record keeps a literal section there:
+
+| Form, `[[gnu::section]]` with | GCC 13.2, 13.3 (x86_64), 13.3 (arm64) | GCC 14.1, 15.1, 16.1 | Clang 15, 18.1 |
+|---|---|---|---|
+| a literal, on a class template's member, a variable template, a function template's local static, a function template | `.rodata._Z...` (dropped) | kept | kept |
+| a literal, on an explicit specialization or a plain inline variable or function's static | kept | kept | kept |
+| an argument that depends on the template's parameter (five spellings; a `const char*` cast is refused) | kept | kept | error: expected string literal |
+
+The fix (Detent:b514960a): GCC reads the name from `detail::census_section<Table>`, a constant that
+depends on Table, so the attribute is applied at instantiation; Clang keeps the literal. shape.cc,
+the record's exact shape under `-Wall -Wextra -Wpedantic -Werror`: `.rec` kept on GCC 11.4, 12.2,
+13.2, 13.3 (both architectures), 14.1, 15.1, 16.1 and Clang 15, 18.1.
+The experiment is reverted (Detent:4d82fe83); record_dropped.patch follows the record's line.
+
+1. Probes 270102-044637-9baea9 (clang++) and 270102-044640-a0015b (g++-16), args_probes at
+   Detent:b514960a: read each whole (53 PASS expected). Then push and watch CI
+   (`GH_TOKEN=$(gh auth token --user Kronuz) gh run watch ID -i 120`): the linux gcc legs must pass
+   test_release_config_effective.
+2. CI green: State "evidence round at <sha>", `campaign verify operator-input-doors --for A1,A2,A3`,
+   read each whole, paste brief's Evidence table, write Result, State "ready for review", push.
+   CI history before this round: the journal at Detent:c9c597d5.
 
 ## Blocked on
 

@@ -466,4 +466,68 @@ works: docs/mechanisms/operator-input-freeze.md (Args items 1-6, the doors table
      entries, read only by `given`. The tokens find their entry through `detail::each`, so an entry a
      token takes is a census line.
 
+## Round 5: sites, table first
 
+D14, invariant: every entry a reader can take is a line of the image's census.
+
+| Site | Closed by |
+|---|---|
+| `Flag` over an entry of any Kind in `all` or `commands` (args.hh:102; D23) | 3: mode and value only; a refused entry is `Removed`'s |
+| `Variable` over any Kind in `variables` (args.hh:134; D23) | 3: `Kind::variable` only |
+| `Positional` over `positionals` (args.hh:117) | 3: list holds positional entries only; 1 prints them |
+| `Flag::Found` in `check` (args.hh:306), `find` in `split` (:373): entries of `all` by word | 3: `check` refuses a refused entry before the token; 1 prints `all` whole |
+| Readers of a `Flag`: present, first_of, first, required, after, command, forward (args.hh:213-341) | 3, through the token |
+| `environment(Variable)` (args.hh:264) | 3, through the token |
+| A refused entry's presence: the authority's `present(workers)` and `environment(workers_variable)` (authority main.cc:215) | 3: `given(Removed)`; 1 prints it as `removed-flag`, `removed-env` |
+| Entries by index: agent `first_words` (`*Table::all[I]`, main.cc:95), `variables` (`*Table::variables[I]`, :107) | 3: value entries by `if constexpr`; get's nine refused flags make no `Flag` |
+| `take_logging` (args.hh:279): LoggingInputs' entries, matched by Args itself | 1: the generator writes its spellings (`-v`..`-vvv`, `FLAG`, `FLAG=`) |
+| `as<Other>()` (args.hh:271): another table's readers | 1: the closure walks `hands_to`; `lists` refuses any other table |
+| The census's Kind filter (config_dump.cc:625, :636): a second enumeration | 1: `closure<Table>` goes; the dumper prints `census<T>()` |
+| The 11 refused entries (authority 2, get 9) | 1: printed; inputs.txt excludes each by reason |
+| `testing::args<T>`, `testing::argv` | unchanged: doors only detent_cli_testing defines (imports.txt `defines`) |
+
+D15, invariant: the table the image starts, as its own compile made it, is the table the census checks.
+
+| Site | Closed by |
+|---|---|
+| `program()` starting another table (D15, round 3) | 1: the record is of whatever `start<T>` the image instantiates |
+| main.cc's `start<DETENT_IMAGE_TABLE>`, the name redefined by the process part (D26) | 2 (no such name, no include) and 1 |
+| An entry under a define only the image's compile has (D27): DETENT_IMAGE_TABLE, DETENT_READER (src/CMakeLists.txt:160; agent main.cc:249), DETENT_WITH_PRODUCER, DETENT_WITH_MANAGED_AGENT, REACTOR_TRACE_HEADER, the build type's, and the dumper-only DETENT_PROCESS_SETTINGS_ONLY | 1: the record comes from the image's compile |
+| The dumper's role-to-table mapping (DETENT_TABLE_*, config_dump.cc:651-659; tests/CMakeLists.txt:121) | 1: the dumper names each table; equality with the image's record is the tie |
+| A second `start<T>` in the image (another table, moved-from Argv) | 1: the image's census is the union of its records |
+| The twins' hook defines (DETENT_AUTHORITY_STOP_HOOK, DETENT_AGENT_HOLD_HOOK, DETENT_SET_HOOK) | 1 for a table entry; their `getenv` is the import list's (unshipped images, not in its list) |
+| The test's image list and the import test's (two hand lists, tests/CMakeLists.txt:121, :148) | 2: the import test lists every executable of src/ (BUILDSYSTEM_TARGETS), so an image with a main of its own is still read; `detent_cli_main(TARGET ROLE)` records TARGET=ROLE in DETENT_CLI_MAINS, which 1's census test reads (twins included) |
+| A link that drops the record (-dead_strip, --gc-sections, strip) | 1: no section or no record FAILs; the code reference keeps it (architecture A7) |
+| A forged record in the section | 1: it can only add lines |
+| `configure` differing under DETENT_PROCESS_SETTINGS_ONLY | not an input route (architecture 3.6): both read table entries; A5's differential and the golden hold it |
+| A specialization of `census` or `start` for the program's table | C1, wording widened to any detent_cli template (architecture A9) |
+| The shipped RPM's binaries (gcc-toolset-14, its own flags) | 1's reader, run by packaging/rpm/build.sh on the RPM's payload after cpack (`config_dump.py census`) |
+
+D16, invariant: main's parameters reach only `Argv`, in a TU no program text reaches.
+
+| Site | Closed by |
+|---|---|
+| The image's process part included before main (main.cc:8-9): its macros rewrite `Argv`, `detent_cli`, `start` (D25) | 2: main.cc includes main.hh alone |
+| A define of the image's target reaching main's compile (detent_cli_main's target_sources, src/CMakeLists.txt:109-114) | 2: an OBJECT library takes no consumer's PRIVATE property and links nothing |
+| A program's own `main` (D16 1) | 2: duplicate symbol; imports.txt `defines main` names detent_cli_main's object and the dumper's |
+| `program(Argv)` in program code | 2: Argv is opaque and move-only, program is no friend; it can only hand it to `start` (shape) |
+| Argv's friends: `::main`, `testing::argv`, `start` (main.hh:26-29) | unchanged: `defines` lines; a specialization of `start` is C1 |
+| argv and envp to initializers (constructor attribute, init sections) | unchanged: import list rule 4; `##` is C6 |
+| The C runtime's argv (`_NSGetArgv`, /proc, getauxval) | unchanged: import list doors |
+| A definition the whole build sets (CMakeLists.txt:25, :58, CMAKE_CXX_FLAGS) | no change closes it: Blocked on, recommendation C4 |
+
+D18, invariant: a table entry reads only the input it names; every token kind, by kind:
+
+| Token | Site | Closed by |
+|---|---|---|
+| `Variable` | an exact location name, by index or by `#` (m3, m6) | unchanged: the name refused after the preprocessor (shapes 27, 28) |
+| `Variable` | `"HOME="`, `"XDG_STATE_HOME="`: getenv reads to the first `=` (D24) | 3: the POSIX-name whitelist |
+| `Variable` | a NUL, a dot, a digit first, an empty name | 3: the same whitelist |
+| `Variable` | a location name in `variables` never made a token | 3: `Args<Table>` and `census` assert the list's names |
+| `Removed` | a refused entry of `variables`: `given` reads getenv for presence | 3: the same list assertion (POSIX name, no location) |
+| `Removed` | a live entry read through `given` | 3: refused entries only |
+| `Flag` | a variable or positional entry in `all` or `commands`; a refused entry | 3: the lists' kinds |
+| `Positional` | a flag entry as a positional (shape 18) | unchanged, and 3 |
+| none | `ConfigInputs::locations`, read by config.cc's `location_variable` | unchanged (C5); 1 prints them as `env` for every program |
+| none | `Environment::read`'s callers: `environment`, `given` | private to Args |
+| none | get's `env PATH` line (the exec door's, no table entry) | config_dump.py adds it after the equality check (architecture A8) |
