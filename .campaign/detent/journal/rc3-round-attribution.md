@@ -1,6 +1,6 @@
 # rc3-round-attribution: journal
 
-State: evidence round at HEAD
+State: evidence round at ef978269
 Quest: .campaign/detent/quests/rc3-round-attribution.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
