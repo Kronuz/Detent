@@ -1,6 +1,6 @@
 # leader-journal-path-design: journal
 
-State: ready for review
+State: working
 Quest: .campaign/detent/quests/leader-journal-path-design.md (the lead's; never edit it)
 
 Keep this current and commit it with the work, so a fresh contributor can continue. `campaign
@@ -24,18 +24,59 @@ open findings) stays under about 150 lines: `campaign journal <id> --trim` moves
   tests/detent_authority/model_leader_journal_path.py (D0 103 states, D1+D2 249 states, 7 crash
   sets each; M1-M3 caught). Mutant commit for A2's fails-without: PROPOSED counts pending entries.
 
+- Fix round 1 (durability review CHANGES at 07eb25ed, F1-F3 blocking). The model gains terms,
+  close and reopen, leader crash with batch lost or kept, resume on a matching record or election
+  of any voter the logs allow, I4 (one value per index and term), M4, M5. Its first run found a
+  second reopen hole, D2's: a resumed leader delivers a commit it has not persisted, crashes, and
+  resumes at the record's lower commit (I3). One rule closes both (the design's D1).
+
 ## Next
 
-1. Nothing for the contributor until the durability review: the lead launches it and writes A3's
-   PLAN.md row from "A3 proposal".
-2. Fold in review findings by id.
+1. Evidence round: A2 at the head, fails-without at the M1 and F1 mutants; then ready for review.
+
+## Findings (durability review, 07eb25ed)
+
+- F1 (blocking) fixed: D1's rule "a resumed leader runs today's order until its first batch
+  lands" (sends through durable_last(), persists a commit before delivering it) keeps "a leader's
+  term holds every entry it sent and every commit it delivered, or it never leads that term
+  again". Class: the reopen premise (quiescence.md:185-186); sites: the resumed leader's send
+  (M4, I4) and its commit delivery (M5, I3, found by the new model); an elected leader has no
+  record of its term (records exist only from a close, after which the Core is gone). The
+  probe's measure is the model's I4 count: 0 at D1+D2, caught at M4 and at the F1 mutant. The
+  review's probe itself no longer runs against the model (State changed shape: terms, three
+  acks slots); it took every closable state as a record without a reopen, which the contract
+  forbids (Driver: record, then close).
+- F2 (blocking) fixed: D2's sweep lists all 50 `durable_` lines of core.h at 7c511340 (47 reads,
+  the declaration, durable_last() and its caller) with a verdict each, plus Worker, Driver,
+  storage.h and Detent consumers; names the commit an AppendRequest and a flight carry (known);
+  moves "carry hard_ when it differs" into persist() (the reviewer's note on :827/:918); the Tick
+  flush's deadline (a heartbeat after the commit rises, next_deadline reports it). Class: every
+  consumer that answers a client or admits work reads the known commit; sites: the rows marked
+  known, each a value-checking test in S3.
+- F3 (blocking) fixed: D1's self-match table: :2048, :2037 data_matched(), :338 progress(local)
+  take durable_last() (:1397, the one mechanism, derived, falls with truncation and install);
+  :1229 transfer and :724 at rest keep last_index() with reasons. Class: the leader's own match is
+  its durable log end at every site; S2 gets a witness-bound and a lead-truncate-lead-again case.
+- F4 (non-blocking) left for S3: the mutant "the checkpoint's capture persists durable_" with a
+  recover-after-checkpoint test (named in S3's row); the sweep rows :1035, :1050, :1059 say hard_.
+  The model's M3 is retargeted to :398's guard reading the known commit.
+- F5 (non-blocking) folded: Checks lists what the model does not cover and the code test owning
+  each.
+- F6 (non-blocking) folded: D2's bound 33.0-35.2 ms (listings ~4.3 ms move, not removed), both
+  at most 61.4-65.0 ms, round at least 105-110 ms, 33-36 receipts/s; the Tick flush delay.
+- F7 (non-blocking) folded into Q1: two contracts (ARCHITECTURE.md:23, DRIVER.md:200-202), options
+  (a) with a strata recovery check, (b), (c); recommendation (a).
+- Notes: "a success of its own term" wording fixed; the pins archive stays in the home's
+  .scratch/leader-journal-path-design/ (the reviewer's citations use it).
 
 ## Blocked on
 
-Q1 (owner, via the lead) is needed before S3 only, not this design's landing: D2 removes
-consensus's stated contract "commit-index advances are persisted before application delivery".
-Options: (a) remove it as designed; (b) D1 only now. Recommendation (a). Q2 (lead): tell Xapiand's
-lead before S2 (the quest's contract rule).
+Q1 (owner, via the lead) is needed before S3 only, not this design's landing: D2 changes two
+stated consensus contracts (ARCHITECTURE.md:23 "commit-index advances are persisted before
+application delivery", docs/DRIVER.md:200-202 "the commit index is the durable one"). Options:
+(a) change both, after a strata recovery check with its durable head above the recovered commit;
+(b) D1 only now; (c) D2 with committed_membership() kept durable. Recommendation (a). Q2 (lead):
+tell Xapiand's lead before S2 (the quest's contract rule).
 
 ## Evidence
 
@@ -57,10 +98,11 @@ lists failed jobs no journal names), and answer each message by its id (msg-N).
 The design (docs/design/leader-journal-path.md) splits into: S1 `leader-job-tags` (Detent, low:
 tag each leader storage job in the round trace, confirm two barriers a round; measures the
 65.7-69.3 ms), S2 `consensus-early-append` (consensus, high, D1: AppendRequest at the proposal,
-self-match at the durable log end; 28.5-30.9 ms a round), S3 `consensus-lagging-commit`
-(consensus, high, D2 and its nine-site sweep, needs Q1; 37.3-39.5 ms), S4 `leader-path-adoption`
-(Detent, medium: pin bump and three strict 500k seeds; needs S2, S3). Combined bound 65.8-70.4 ms
-of 170-171 ms (38-40 receipts/s at most). D287's 54 ms bound for "one write job a round" counted
+self-match at durable_last() at every site, a resumed leader's first batch at today's order;
+28.5-30.9 ms a round), S3 `consensus-lagging-commit` (consensus, high, D2 and its 50-line sweep,
+needs Q1; 33.0-35.2 ms), S4 `leader-path-adoption`
+(Detent, medium: pin bump and three strict 500k seeds; needs S2, S3). Combined bound at most
+61.4-65.0 ms of 170-171 ms (33-36 receipts/s at most). D287's 54 ms bound for "one write job a round" counted
 Write primitives: the leader runs two barriers a round, not 4.5. S2 and S3 change consensus's host
 contract: Xapiand consumes it.
 
@@ -77,8 +119,16 @@ Open: the gain is a bound (65.8-70.4 ms a round), measured only by S4; Q1 before
 - The model is a Python probe, not a C++ test: the question is the ordering of sends, barriers and
   acks, which Core's test harness would need D1 to exist to express; the consensus quests add the
   C++ tests (simulation_test, Worker) against the real code.
-- The model has one leader term and two rounds: election safety across terms stays with
-  consensus's simulation_test. Crash of a voter loses its pending batch; a live voter's completes.
+- The model covers terms through two run-continuing leader restarts (close and reopen, or crash
+  with the batch lost or kept), two client values in all: enough for a record, a lost early send
+  and a second proposal, or an election and a new term's NoOp. Follower crashes stay terminal
+  checks (every crash set at every state); membership, witnesses, leases and checkpoints stay
+  with the code quests' tests (the design's Checks names each owner).
+- F1's fix covers both reopen holes with one rule on the resumed leader, not two mechanisms; the
+  rejected alternatives (refuse a leader reopen, a new term at reopen) are in D1. It changes no
+  user-visible behavior: a reopen still resumes, and its first round runs today's order.
+- F2's "the model gains the leased follower read": left to S3's Core tests with its mutant (an
+  anchor recording the durable commit), as M2 is, since the lease is Core's clock and grants.
 - D1 lets acks count while the leader's batch persists (quorum from followers alone): the model
   covers it; holding them (today's core.h:1465) is also safe but overlaps less.
 - Citations are at Detent's pins (consensus 7c511340, journal 9e507b4b) with consensus main's
